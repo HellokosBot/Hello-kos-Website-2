@@ -74,21 +74,29 @@ body.hk-page .shops-hero .lead{color:#fff;margin:0;text-shadow:0 1px 6px rgba(0,
     if (!audioCtx) audioCtx = new Ctx();
     if (audioCtx.state === "suspended") audioCtx.resume();
     var t = audioCtx.currentTime;
-    var osc = audioCtx.createOscillator();
-    var gain = audioCtx.createGain();
-    osc.type = "square";
-    osc.frequency.setValueAtTime(220, t);
-    osc.frequency.setValueAtTime(150, t + 0.14);
-    gain.gain.setValueAtTime(0.0001, t);
-    gain.gain.exponentialRampToValueAtTime(0.16, t + 0.02);
-    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.12);
-    gain.gain.setValueAtTime(0.0001, t + 0.15);
-    gain.gain.exponentialRampToValueAtTime(0.14, t + 0.17);
-    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.3);
-    osc.connect(gain);
-    gain.connect(audioCtx.destination);
-    osc.start(t);
-    osc.stop(t + 0.3);
+    var master = audioCtx.createGain();
+    master.gain.setValueAtTime(0.0001, t);
+    master.gain.exponentialRampToValueAtTime(0.95, t + 0.012);
+    master.gain.setValueAtTime(0.95, t + 0.24);
+    master.gain.exponentialRampToValueAtTime(0.0001, t + 0.28);
+    master.gain.setValueAtTime(0.0001, t + 0.34);
+    master.gain.exponentialRampToValueAtTime(0.95, t + 0.352);
+    master.gain.setValueAtTime(0.95, t + 0.64);
+    master.gain.exponentialRampToValueAtTime(0.0001, t + 0.7);
+    master.connect(audioCtx.destination);
+    function tone(freq, type) {
+      var osc = audioCtx.createOscillator();
+      var amp = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, t);
+      amp.gain.value = 0.55;
+      osc.connect(amp);
+      amp.connect(master);
+      osc.start(t);
+      osc.stop(t + 0.7);
+    }
+    tone(110, "square");
+    tone(124, "sawtooth");
   }
   tile.addEventListener("click", function () {
     playDenied();
