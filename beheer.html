@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0D1A1A">
+<meta name="robots" content="noindex, nofollow">
+<title>Beheer – Hello Kos</title>
+<link rel="stylesheet" href="hello-kos.css">
+<style>
+.panel { margin-top: 8px; }
+.panel[hidden] { display: none; }
+.form { display: grid; gap: 10px; }
+.form label { font-size: .86rem; font-weight: 700; }
+.form input {
+  width: 100%; margin-top: 4px; box-sizing: border-box; padding: 12px;
+  border-radius: 12px; border: 1px solid var(--border); background: #152222;
+  color: var(--text); font: inherit; font-size: 1rem;
+}
+.btn {
+  width: 100%; border: 0; border-radius: 14px; padding: 12px; cursor: pointer;
+  background: var(--gold); color: #1a1404; font-weight: 800; font-size: 1rem;
+}
+.btn.quiet { margin-top: 8px; background: transparent; color: var(--petrol); border: 1px solid var(--border); }
+.linkish { background: none; border: 0; color: var(--petrol); font-weight: 700; font-size: .9rem; padding: 4px 0; cursor: pointer; }
+.msg { font-size: .9rem; margin: 8px 0 0; }
+.msg.ok { color: #9ccc9c; }
+.msg.bad { color: #ef9a9a; }
+.note { color: var(--text-soft); font-size: .9rem; text-align: center; }
+.list { list-style: none; margin: 0; padding: 0; }
+.row {
+  display: grid; gap: 2px 8px; margin: 0 0 8px; padding: 10px 12px;
+  background: #152525; border: 1px solid var(--border); border-radius: 12px;
+}
+.row .no { font-weight: 800; color: var(--gold); }
+.row .name { font-weight: 700; }
+.row .meta { color: var(--text-soft); font-size: .82rem; }
+.on { color: #9ccc9c; font-weight: 700; }
+.off { color: #ef9a9a; font-weight: 700; }
+h2 { font-size: 1.05rem; margin: 16px 0 8px; color: var(--gold); }
+</style>
+</head>
+<body class="hk-page">
+<header class="app-header">
+  <div class="nav-btns">
+    <a class="nav-btn" href="index.html" title="Home">🏠</a>
+    <a class="nav-btn" href="javascript:history.back()" title="Terug">←</a>
+  </div>
+  <a class="logo" href="index.html"><span class="logo-icon">🔅</span><span class="logo-text">Hello <span>Kos</span></span></a>
+  <div class="lang-wrap">
+    <button class="lang-btn" id="langBtn" type="button" aria-haspopup="true" aria-expanded="false"><span id="flag">🇳🇱</span> <span id="code">NL</span></button>
+    <div class="lang-menu" id="langMenu">
+      <button class="lang-option" data-lang="nl" data-flag="🇳🇱" type="button">🇳🇱 Nederlands</button>
+      <button class="lang-option" data-lang="de" data-flag="🇩🇪" type="button">🇩🇪 Deutsch</button>
+      <button class="lang-option" data-lang="en" data-flag="🇬🇧" type="button">🇬🇧 English</button>
+      <button class="lang-option" data-lang="it" data-flag="🇮🇹" type="button">🇮🇹 Italiano</button>
+      <button class="lang-option" data-lang="tr" data-flag="🇹🇷" type="button">🇹🇷 Türkçe</button>
+      <button class="lang-option" data-lang="es" data-flag="🇪🇸" type="button">🇪🇸 Español</button>
+    </div>
+  </div>
+</header>
+<div class="overlay" id="overlay"></div>
+<main class="main">
+  <h1 data-i18n="title">Beheer</h1>
+
+  <section class="panel" id="view-loading">
+    <p class="note" data-i18n="loading">Laden…</p>
+  </section>
+
+  <section class="panel" id="view-login" hidden>
+    <p class="lead" data-i18n="loginLead">Log in om de verhuur te beheren.</p>
+    <form class="form" id="loginForm">
+      <label><span data-i18n="email">E-mail</span><input name="email" type="email" autocomplete="username" required></label>
+      <label><span data-i18n="password">Wachtwoord</span><input name="password" type="password" autocomplete="current-password" required></label>
+      <button class="btn" type="submit" data-i18n="login">Inloggen</button>
+    </form>
+    <button class="linkish" type="button" id="showForgot" data-i18n="forgot">Wachtwoord vergeten</button>
+    <p class="msg bad" id="loginMsg" hidden></p>
+  </section>
+
+  <section class="panel" id="view-forgot" hidden>
+    <p class="lead" data-i18n="forgotLead">Vul je e-mail in. We sturen een link om een nieuw wachtwoord te kiezen.</p>
+    <form class="form" id="forgotForm">
+      <label><span data-i18n="email">E-mail</span><input name="email" type="email" autocomplete="username" required></label>
+      <button class="btn" type="submit" data-i18n="sendReset">Stuur de link</button>
+    </form>
+    <button class="linkish" type="button" id="backLogin" data-i18n="backLogin">← Terug naar inloggen</button>
+    <p class="msg" id="forgotMsg" hidden></p>
+  </section>
+
+  <section class="panel" id="view-newpass" hidden>
+    <p class="lead" data-i18n="newLead">Kies een nieuw wachtwoord.</p>
+    <form class="form" id="newForm">
+      <label><span data-i18n="newPass">Nieuw wachtwoord</span><input name="password" type="password" autocomplete="new-password" required></label>
+      <label><span data-i18n="newPass2">Nog een keer</span><input name="password2" type="password" autocomplete="new-password" required></label>
+      <button class="btn" type="submit" data-i18n="savePass">Wachtwoord opslaan</button>
+    </form>
+    <p class="msg" id="newMsg" hidden></p>
+  </section>
+
+  <section class="panel" id="view-norights" hidden>
+    <p class="note" data-i18n="noRights">Je account heeft nog geen rechten</p>
+    <button class="btn quiet" type="button" id="logoutNone" data-i18n="logout">Uitloggen</button>
+  </section>
+
+  <section class="panel" id="view-dash" hidden>
+    <p class="lead" id="dashLead"></p>
+    <button class="btn quiet" type="button" id="logoutDash" data-i18n="logout">Uitloggen</button>
+    <h2 data-i18n="itemsH">Items</h2>
+    <ul class="list" id="itemList"></ul>
+    <p class="note" id="itemEmpty" hidden></p>
+    <div id="supplierBlock">
+      <h2 data-i18n="suppliersH">Verhuurders</h2>
+      <ul class="list" id="supplierList"></ul>
+      <p class="note" id="supplierEmpty" hidden></p>
+    </div>
+    <p class="msg bad" id="dashMsg" hidden></p>
+  </section>
+</main>
+<footer class="hk-footer"><div>Hello Kos</div><p><a href="mailto:info@hellokos.com">info@hellokos.com</a></p></footer>
+<script>
+window.HK_DICT = {
+  nl: {
+    title: "Beheer", loginLead: "Log in om de verhuur te beheren.",
+    email: "E-mail", password: "Wachtwoord", login: "Inloggen", forgot: "Wachtwoord vergeten",
+    forgotLead: "Vul je e-mail in. We sturen een link om een nieuw wachtwoord te kiezen.",
+    sendReset: "Stuur de link", backLogin: "← Terug naar inloggen",
+    resetSent: "Als dit adres bij ons bekend is, sturen we een mail.",
+    newLead: "Kies een nieuw wachtwoord.", newPass: "Nieuw wachtwoord", newPass2: "Nog een keer",
+    savePass: "Wachtwoord opslaan", passSaved: "Je wachtwoord is opgeslagen.",
+    passShort: "Kies minstens 6 tekens.", passMismatch: "De wachtwoorden zijn niet hetzelfde.",
+    loginFail: "Inloggen lukt niet. Controleer e-mail en wachtwoord.",
+    logout: "Uitloggen", noRights: "Je account heeft nog geen rechten",
+    ownerLead: "Je ziet alles. Aanpassen komt later.",
+    supplierLead: "Je ziet alleen je eigen items.",
+    itemsH: "Items", suppliersH: "Verhuurders",
+    active: "Actief", inactive: "Niet actief",
+    emptyItems: "Er zijn nog geen items.", emptySuppliers: "Er zijn nog geen verhuurders.",
+    loadFail: "De lijst kon niet worden geladen.", loading: "Laden…"
+  },
+  de: {
+    title: "Verwaltung", loginLead: "Melde dich an, um die Vermietung zu verwalten.",
+    email: "E-Mail", password: "Passwort", login: "Anmelden", forgot: "Passwort vergessen",
+    forgotLead: "Gib deine E-Mail ein. Wir schicken einen Link für ein neues Passwort.",
+    sendReset: "Link senden", backLogin: "← Zurück zur Anmeldung",
+    resetSent: "Wenn uns diese Adresse bekannt ist, senden wir eine E-Mail.",
+    newLead: "Wähle ein neues Passwort.", newPass: "Neues Passwort", newPass2: "Nochmal",
+    savePass: "Passwort speichern", passSaved: "Dein Passwort ist gespeichert.",
+    passShort: "Mindestens 6 Zeichen.", passMismatch: "Die Passwörter sind nicht gleich.",
+    loginFail: "Anmeldung fehlgeschlagen. Prüfe E-Mail und Passwort.",
+    logout: "Abmelden", noRights: "Dein Konto hat noch keine Rechte",
+    ownerLead: "Du siehst alles. Ändern kommt später.",
+    supplierLead: "Du siehst nur deine eigenen Artikel.",
+    itemsH: "Artikel", suppliersH: "Vermieter",
+    active: "Aktiv", inactive: "Nicht aktiv",
+    emptyItems: "Es gibt noch keine Artikel.", emptySuppliers: "Es gibt noch keine Vermieter.",
+    loadFail: "Die Liste konnte nicht geladen werden.", loading: "Laden…"
+  },
+  en: {
+    title: "Admin", loginLead: "Log in to manage the rentals.",
+    email: "Email", password: "Password", login: "Log in", forgot: "Forgot password",
+    forgotLead: "Enter your email. We will send a link to choose a new password.",
+    sendReset: "Send the link", backLogin: "← Back to log in",
+    resetSent: "If we know this address, we will send an email.",
+    newLead: "Choose a new password.", newPass: "New password", newPass2: "Again",
+    savePass: "Save password", passSaved: "Your password is saved.",
+    passShort: "Use at least 6 characters.", passMismatch: "The passwords do not match.",
+    loginFail: "Log in failed. Check the email and password.",
+    logout: "Log out", noRights: "This account has no access yet",
+    ownerLead: "You can see everything. Editing comes later.",
+    supplierLead: "You only see your own items.",
+    itemsH: "Items", suppliersH: "Suppliers",
+    active: "Active", inactive: "Not active",
+    emptyItems: "There are no items yet.", emptySuppliers: "There are no suppliers yet.",
+    loadFail: "The list could not be loaded.", loading: "Loading…"
+  },
+  it: {
+    title: "Gestione", loginLead: "Accedi per gestire i noleggi.",
+    email: "E-mail", password: "Password", login: "Accedi", forgot: "Password dimenticata",
+    forgotLead: "Inserisci l’e-mail. Inviamo un link per scegliere una nuova password.",
+    sendReset: "Invia il link", backLogin: "← Torna all’accesso",
+    resetSent: "Se conosciamo questo indirizzo, inviamo un’e-mail.",
+    newLead: "Scegli una nuova password.", newPass: "Nuova password", newPass2: "Di nuovo",
+    savePass: "Salva password", passSaved: "La password è salvata.",
+    passShort: "Almeno 6 caratteri.", passMismatch: "Le password non coincidono.",
+    loginFail: "Accesso non riuscito. Controlla e-mail e password.",
+    logout: "Esci", noRights: "Questo account non ha ancora diritti",
+    ownerLead: "Vedi tutto. Le modifiche arrivano dopo.",
+    supplierLead: "Vedi solo i tuoi articoli.",
+    itemsH: "Articoli", suppliersH: "Noleggiatori",
+    active: "Attivo", inactive: "Non attivo",
+    emptyItems: "Non ci sono ancora articoli.", emptySuppliers: "Non ci sono ancora noleggiatori.",
+    loadFail: "Impossibile caricare l’elenco.", loading: "Caricamento…"
+  },
+  tr: {
+    title: "Yönetim", loginLead: "Kiralamayı yönetmek için giriş yap.",
+    email: "E-posta", password: "Şifre", login: "Giriş", forgot: "Şifremi unuttum",
+    forgotLead: "E-postanı yaz. Yeni şifre için bir bağlantı göndeririz.",
+    sendReset: "Bağlantıyı gönder", backLogin: "← Girişe dön",
+    resetSent: "Bu adresi tanıyorsak bir e-posta göndeririz.",
+    newLead: "Yeni bir şifre seç.", newPass: "Yeni şifre", newPass2: "Tekrar",
+    savePass: "Şifreyi kaydet", passSaved: "Şifren kaydedildi.",
+    passShort: "En az 6 karakter.", passMismatch: "Şifreler aynı değil.",
+    loginFail: "Giriş olmadı. E-posta ve şifreyi kontrol et.",
+    logout: "Çıkış", noRights: "Bu hesabın henüz yetkisi yok",
+    ownerLead: "Her şeyi görürsün. Düzenleme sonra gelecek.",
+    supplierLead: "Yalnızca kendi kayıtlarını görürsün.",
+    itemsH: "Kayıtlar", suppliersH: "Kiralayanlar",
+    active: "Aktif", inactive: "Aktif değil",
+    emptyItems: "Henüz kayıt yok.", emptySuppliers: "Henüz kiralayan yok.",
+    loadFail: "Liste yüklenemedi.", loading: "Yükleniyor…"
+  },
+  es: {
+    title: "Gestión", loginLead: "Entra para gestionar los alquileres.",
+    email: "Correo", password: "Contraseña", login: "Entrar", forgot: "Olvidé la contraseña",
+    forgotLead: "Escribe tu correo. Enviaremos un enlace para elegir una contraseña nueva.",
+    sendReset: "Enviar el enlace", backLogin: "← Volver a entrar",
+    resetSent: "Si conocemos esta dirección, enviaremos un correo.",
+    newLead: "Elige una contraseña nueva.", newPass: "Contraseña nueva", newPass2: "Otra vez",
+    savePass: "Guardar contraseña", passSaved: "La contraseña está guardada.",
+    passShort: "Al menos 6 caracteres.", passMismatch: "Las contraseñas no coinciden.",
+    loginFail: "No se pudo entrar. Revisa el correo y la contraseña.",
+    logout: "Salir", noRights: "Esta cuenta aún no tiene acceso",
+    ownerLead: "Ves todo. Editar llegará después.",
+    supplierLead: "Solo ves tus propios artículos.",
+    itemsH: "Artículos", suppliersH: "Alquiladores",
+    active: "Activo", inactive: "No activo",
+    emptyItems: "Aún no hay artículos.", emptySuppliers: "Aún no hay alquiladores.",
+    loadFail: "No se pudo cargar la lista.", loading: "Cargando…"
+  }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function () {
+  var URL = "https://wqmmnnuyejzocovrvzdd.supabase.co";
+  var KEY = "sb_publishable_VlQG6RaoLTTdLwSP2mYIZg_rIA3NNfn";
+  var client = null;
+  var recovery = false;
+  var profile = null;
+  var items = [];
+  var suppliers = [];
+
+  function lang() {
+    var value = "nl";
+    try { value = localStorage.getItem("hk-lang") || "nl"; } catch (e) {}
+    return window.HK_DICT && window.HK_DICT[value] ? value : "nl";
+  }
+  function t() { return window.HK_DICT[lang()]; }
+
+  function show(name) {
+    ["loading", "login", "forgot", "newpass", "norights", "dash"].forEach(function (id) {
+      document.getElementById("view-" + id).hidden = id !== name;
+    });
+  }
+  function setMsg(id, key, ok) {
+    var el = document.getElementById(id);
+    if (!key) { el.hidden = true; el.textContent = ""; return; }
+    el.hidden = false;
+    el.className = "msg " + (ok ? "ok" : "bad");
+    el.textContent = t()[key] || "";
+    el.dataset.key = key;
+    el.dataset.ok = ok ? "1" : "0";
+  }
+
+  function one(rel) { return Array.isArray(rel) ? rel[0] : rel; }
+
+  function renderDash() {
+    var pack = t();
+    var owner = profile && profile.role === "owner";
+    document.getElementById("dashLead").textContent = owner ? pack.ownerLead : pack.supplierLead;
+    document.getElementById("supplierBlock").hidden = !owner;
+    var list = document.getElementById("itemList");
+    list.textContent = "";
+    items.forEach(function (item) {
+      var li = document.createElement("li");
+      li.className = "row";
+      var no = document.createElement("span");
+      no.className = "no";
+      no.textContent = item.item_no || "—";
+      var name = document.createElement("span");
+      name.className = "name";
+      name.textContent = item.title || "—";
+      var meta = document.createElement("span");
+      meta.className = "meta";
+      var supplier = one(item.suppliers);
+      meta.textContent = (supplier && supplier.name) || "—";
+      var state = document.createElement("span");
+      state.className = item.active ? "on" : "off";
+      state.textContent = item.active ? pack.active : pack.inactive;
+      li.appendChild(no);
+      li.appendChild(name);
+      li.appendChild(meta);
+      li.appendChild(state);
+      list.appendChild(li);
+    });
+    document.getElementById("itemEmpty").hidden = items.length > 0;
+    document.getElementById("itemEmpty").textContent = pack.emptyItems;
+    var sl = document.getElementById("supplierList");
+    sl.textContent = "";
+    suppliers.forEach(function (row) {
+      var li = document.createElement("li");
+      li.className = "row";
+      var name = document.createElement("span");
+      name.className = "name";
+      name.textContent = row.name || "—";
+      var state = document.createElement("span");
+      state.className = row.active ? "on" : "off";
+      state.textContent = row.active ? pack.active : pack.inactive;
+      li.appendChild(name);
+      li.appendChild(state);
+      sl.appendChild(li);
+    });
+    document.getElementById("supplierEmpty").hidden = !owner || suppliers.length > 0;
+    document.getElementById("supplierEmpty").textContent = pack.emptySuppliers;
+  }
+
+  function loadLists() {
+    var owner = profile.role === "owner";
+    var query = client.from("rental_items").select("item_no, title, active, supplier_id, suppliers(name)").order("item_no");
+    if (!owner) query = query.eq("supplier_id", profile.supplier_id);
+    var jobs = [query];
+    if (owner) jobs.push(client.from("suppliers").select("name, active").order("name"));
+    return Promise.all(jobs).then(function (res) {
+      if (res[0].error || (res[1] && res[1].error)) {
+        setMsg("dashMsg", "loadFail", false);
+        items = [];
+        suppliers = [];
+      } else {
+        setMsg("dashMsg", "", false);
+        items = res[0].data || [];
+        suppliers = res[1] ? (res[1].data || []) : [];
+      }
+      renderDash();
+      show("dash");
+    }).catch(function () {
+      setMsg("dashMsg", "loadFail", false);
+      show("dash");
+    });
+  }
+
+  function enter() {
+    if (recovery) return;
+    client.auth.getUser().then(function (res) {
+      var user = res.data && res.data.user;
+      if (!user) { show("login"); return; }
+      return client.from("profiles").select("role, supplier_id").eq("id", user.id).maybeSingle();
+    }).then(function (res) {
+      if (!res) return;
+      if (res.error || !res.data || (res.data.role !== "owner" && res.data.role !== "supplier") || (res.data.role === "supplier" && !res.data.supplier_id)) {
+        profile = null;
+        show("norights");
+        return;
+      }
+      profile = res.data;
+      return loadLists();
+    }).catch(function () {
+      show("norights");
+    });
+  }
+
+  function redirectTo() {
+    return window.location.origin + window.location.pathname;
+  }
+
+  document.getElementById("loginForm").addEventListener("submit", function (event) {
+    event.preventDefault();
+    var form = event.target;
+    setMsg("loginMsg", "", false);
+    client.auth.signInWithPassword({
+      email: form.email.value.trim(),
+      password: form.password.value
+    }).then(function (res) {
+      if (res.error) setMsg("loginMsg", "loginFail", false);
+    }).catch(function () { setMsg("loginMsg", "loginFail", false); });
+  });
+
+  document.getElementById("showForgot").addEventListener("click", function () {
+    setMsg("forgotMsg", "", false);
+    show("forgot");
+  });
+  document.getElementById("backLogin").addEventListener("click", function () { show("login"); });
+  document.getElementById("forgotForm").addEventListener("submit", function (event) {
+    event.preventDefault();
+    var email = event.target.email.value.trim();
+    client.auth.resetPasswordForEmail(email, { redirectTo: redirectTo() }).then(function () {
+      setMsg("forgotMsg", "resetSent", true);
+    }).catch(function () {
+      setMsg("forgotMsg", "resetSent", true);
+    });
+  });
+
+  document.getElementById("newForm").addEventListener("submit", function (event) {
+    event.preventDefault();
+    var form = event.target;
+    var a = form.password.value;
+    var b = form.password2.value;
+    if (a.length < 6) { setMsg("newMsg", "passShort", false); return; }
+    if (a !== b) { setMsg("newMsg", "passMismatch", false); return; }
+    client.auth.updateUser({ password: a }).then(function (res) {
+      if (res.error) { setMsg("newMsg", "loadFail", false); return; }
+      recovery = false;
+      setMsg("newMsg", "passSaved", true);
+      form.reset();
+      if (window.history && window.history.replaceState) {
+        window.history.replaceState(null, "", window.location.pathname + window.location.search);
+      }
+      enter();
+    }).catch(function () { setMsg("newMsg", "loadFail", false); });
+  });
+
+  function logout() {
+    recovery = false;
+    profile = null;
+    items = [];
+    suppliers = [];
+    client.auth.signOut().then(function () { show("login"); });
+  }
+  document.getElementById("logoutNone").addEventListener("click", logout);
+  document.getElementById("logoutDash").addEventListener("click", logout);
+
+  document.addEventListener("hk-lang", function () {
+    document.title = t().title + " – Hello Kos";
+    ["loginMsg", "forgotMsg", "newMsg", "dashMsg"].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el.dataset.key) setMsg(id, el.dataset.key, el.dataset.ok === "1");
+    });
+    if (!document.getElementById("view-dash").hidden) renderDash();
+  });
+
+  if (!window.supabase || !window.supabase.createClient) {
+    show("login");
+    setMsg("loginMsg", "loadFail", false);
+  } else {
+    client = window.supabase.createClient(URL, KEY, {
+      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+    });
+    client.auth.onAuthStateChange(function (event, session) {
+      if (event === "PASSWORD_RECOVERY") {
+        recovery = true;
+        show("newpass");
+        return;
+      }
+      if (recovery) return;
+      if (event === "SIGNED_OUT" || !session) show("login");
+      else if (event === "SIGNED_IN" || event === "INITIAL_SESSION") enter();
+    });
+    if (window.location.hash.indexOf("type=recovery") !== -1) {
+      recovery = true;
+      show("newpass");
+    }
+    client.auth.getSession().then(function (res) {
+      if (recovery) return;
+      if (res.data && res.data.session) enter();
+      else show("login");
+    }).catch(function () { show("login"); });
+  }
+})();
+</script>
+<script src="hello-kos-i18n.js?v=20261123r"></script>
+</body>
+</html>

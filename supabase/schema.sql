@@ -20,12 +20,13 @@ create table if not exists public.suppliers (
 
 create table if not exists public.profiles (
   id uuid primary key references auth.users (id) on delete cascade,
-  role text not null check (role in ('owner', 'supplier')),
+  role text not null check (role in ('owner', 'supplier', 'none')),
   supplier_id uuid references public.suppliers (id) on delete restrict,
   created_at timestamptz not null default now(),
   constraint profiles_role_supplier check (
     (role = 'owner' and supplier_id is null)
     or (role = 'supplier' and supplier_id is not null)
+    or (role = 'none' and supplier_id is null)
   )
 );
 
@@ -131,6 +132,45 @@ comment on column public.rental_items.cash_payment is
   'Null follows suppliers.cash_payment. True or false overrides that company setting.';
 comment on column public.suppliers.cash_payment is
   'Whether this company accepts cash. An item can override it.';
+
+-- Allow a login with no rights yet. Existing databases keep the old check until this runs.
+alter table public.profiles drop constraint if exists profiles_role_check;
+alter table public.profiles drop constraint if exists profiles_role_supplier;
+alter table public.profiles add constraint profiles_role_check
+  check (role in ('owner', 'supplier', 'none'));
+alter table public.profiles add constraint profiles_role_supplier
+  check (
+    (role = 'owner' and supplier_id is null)
+    or (role = 'supplier' and supplier_id is not null)
+    or (role = 'none' and supplier_id is null)
+  );
+
+create or replace function public.handle_new_user()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  insert into public.profiles (id, role, supplier_id)
+  values (new.id, 'none', null)
+  on conflict (id) do nothing;
+  return new;
+end;
+$$;
+
+revoke all on function public.handle_new_user() from public;
+
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created
+  after insert on auth.users
+  for each row execute function public.handle_new_user();
+
+insert into public.profiles (id, role, supplier_id)
+select u.id, 'none', null
+from auth.users u
+where not exists (select 1 from public.profiles p where p.id = u.id)
+on conflict (id) do nothing;
 
 -- ---------------------------------------------------------------------------
 -- Helpers. security definer so policies can read profiles without recursion.
