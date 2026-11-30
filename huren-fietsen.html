@@ -167,7 +167,7 @@ window.HK_DICT = {
     pick: "Zoek je eigen fiets uit",
     prev: "Vorige", next: "Volgende", rent: "Huren",
     allRisk: "All risk", deliver: "Bezorgen", areas: "Bezorggebieden", included: "incl.", perDay: "p/d", noDeposit: "Geen borg nodig",
-    fromDays: "incl. vanaf {n} dagen",
+    fromDays: "incl. vanaf {n} dagen", delAlways: "Altijd gratis", delFromPublic: "gratis vanaf {n} dagen",
     day1: "1 dag", day2: "2 dagen", day3: "3 dagen", day7: "7 dagen", day14: "14 dagen", day21: "21 dagen",
     dayOne: "1 dag", dayMany: "{n} dagen", depositPct: "{n}% van huurbedrag",
     deposit: "Borg", childSeat: "Kinderzitje", insurance: "Verzekering",
@@ -190,7 +190,7 @@ window.HK_DICT = {
     pick: "Such dir dein eigenes Fahrrad aus",
     prev: "Zurück", next: "Weiter", rent: "Mieten",
     allRisk: "Allrisk", deliver: "Liefern", areas: "Liefergebiete", included: "inkl.", perDay: "/Tag", noDeposit: "Keine Kaution nötig",
-    fromDays: "inkl. ab {n} Tagen",
+    fromDays: "inkl. ab {n} Tagen", delAlways: "Immer gratis", delFromPublic: "gratis ab {n} Tagen",
     day1: "1 Tag", day2: "2 Tage", day3: "3 Tage", day7: "7 Tage", day14: "14 Tage", day21: "21 Tage",
     dayOne: "1 Tag", dayMany: "{n} Tage", depositPct: "{n}% des Mietbetrags",
     deposit: "Kaution", childSeat: "Kindersitz", insurance: "Versicherung",
@@ -213,7 +213,7 @@ window.HK_DICT = {
     pick: "Choose your own bike",
     prev: "Previous", next: "Next", rent: "Rent",
     allRisk: "All risk", deliver: "Delivery", areas: "Delivery areas", included: "incl.", perDay: "/day", noDeposit: "No deposit needed",
-    fromDays: "incl. from {n} days",
+    fromDays: "incl. from {n} days", delAlways: "Always free", delFromPublic: "free from {n} days",
     day1: "1 day", day2: "2 days", day3: "3 days", day7: "7 days", day14: "14 days", day21: "21 days",
     dayOne: "1 day", dayMany: "{n} days", depositPct: "{n}% of the rental",
     deposit: "Deposit", childSeat: "Child seat", insurance: "Insurance",
@@ -236,7 +236,7 @@ window.HK_DICT = {
     pick: "Scegli la tua bici",
     prev: "Indietro", next: "Avanti", rent: "Noleggia",
     allRisk: "All risk", deliver: "Consegna", areas: "Zone di consegna", included: "incl.", perDay: "/g", noDeposit: "Nessun deposito",
-    fromDays: "incl. da {n} giorni",
+    fromDays: "incl. da {n} giorni", delAlways: "Sempre gratis", delFromPublic: "gratis da {n} giorni",
     day1: "1 giorno", day2: "2 giorni", day3: "3 giorni", day7: "7 giorni", day14: "14 giorni", day21: "21 giorni",
     dayOne: "1 giorno", dayMany: "{n} giorni", depositPct: "{n}% del noleggio",
     deposit: "Deposito", childSeat: "Seggiolino", insurance: "Assicurazione",
@@ -259,7 +259,7 @@ window.HK_DICT = {
     pick: "Kendi bisikletini seç",
     prev: "Önceki", next: "Sonraki", rent: "Kirala",
     allRisk: "All risk", deliver: "Teslimat", areas: "Teslimat bölgeleri", included: "dahil", perDay: "/gün", noDeposit: "Depozito gerekmez",
-    fromDays: "{n} günden itibaren dahil",
+    fromDays: "{n} günden itibaren dahil", delAlways: "Her zaman ücretsiz", delFromPublic: "{n} günden itibaren ücretsiz",
     day1: "1 gün", day2: "2 gün", day3: "3 gün", day7: "7 gün", day14: "14 gün", day21: "21 gün",
     dayOne: "1 gün", dayMany: "{n} gün", depositPct: "kira bedelinin %{n}",
     deposit: "Depozito", childSeat: "Çocuk koltuğu", insurance: "Sigorta",
@@ -282,7 +282,7 @@ window.HK_DICT = {
     pick: "Elige tu propia bici",
     prev: "Anterior", next: "Siguiente", rent: "Alquilar",
     allRisk: "Todo riesgo", deliver: "Entrega", areas: "Zonas de entrega", included: "incl.", perDay: "/día", noDeposit: "Sin fianza",
-    fromDays: "incl. desde {n} días",
+    fromDays: "incl. desde {n} días", delAlways: "Siempre gratis", delFromPublic: "gratis desde {n} días",
     day1: "1 día", day2: "2 días", day3: "3 días", day7: "7 días", day14: "14 días", day21: "21 días",
     dayOne: "1 día", dayMany: "{n} días", depositPct: "{n}% del alquiler",
     deposit: "Fianza", childSeat: "Silla infantil", insurance: "Seguro",
@@ -582,17 +582,18 @@ window.HK_DICT = {
     }
     return { kind: "cross" };
   }
+  function deliveryMode(item) {
+    if (item.delivery_mode) return item.delivery_mode;
+    if (item.delivery_available !== true) return "";
+    if (!blank(item.delivery_free_min_days) && Number(item.delivery_free_min_days) > 0) return "free_from";
+    return "paid";
+  }
   function deliverySpec(item) {
     if (item.delivery_available !== true) return { kind: "cross" };
-    if (!blank(item.delivery_free_min_days) && Number(item.delivery_free_min_days) > 0) {
-      return { kind: "from", extra: item.delivery_free_min_days };
-    }
-    if (placePrices(item).length) return { kind: "included" };
-    if (!blank(item.delivery_price)) {
-      if (Number(item.delivery_price) === 0) return { kind: "included" };
-      return { kind: "amount", extra: money(item.delivery_price) };
-    }
-    return { kind: "included" };
+    var mode = deliveryMode(item);
+    if (mode === "always_free") return { kind: "words", extra: pack().delAlways };
+    if (mode === "free_from") return { kind: "from", extra: item.delivery_free_min_days };
+    return { kind: "yes" };
   }
   function sideRow(col, label, spec) {
     var t = pack();
@@ -612,9 +613,10 @@ window.HK_DICT = {
     else if (spec.kind === "included") {
       val.appendChild(glyph(true));
       valText(t.included);
-    } else if (spec.kind === "from") {
+    }     else if (spec.kind === "yes") val.appendChild(glyph(true));
+    else if (spec.kind === "from") {
       val.appendChild(glyph(true));
-      valText(t.fromDays.replace("{n}", String(spec.extra)));
+      valText(t.delFromPublic.replace("{n}", String(spec.extra)));
     }
     col.appendChild(lab);
     col.appendChild(val);
@@ -777,11 +779,16 @@ window.HK_DICT = {
     document.getElementById("dSupplier").textContent = text(supplier && supplier.name);
     fillFacts(document.getElementById("dFacts"), item);
     var areas = document.getElementById("dAreas");
+    var mode = deliveryMode(item);
     if (item.delivery_available === true && item._places && item._places.length) {
       areas.hidden = false;
-      areas.textContent = t.areas + ": " + item._places.map(function (row) {
-        return row.price == null || row.price === "" ? row.place : row.place + " " + money(row.price);
+      var line = t.areas + ": " + item._places.map(function (row) {
+        if (mode === "always_free" || row.price == null || row.price === "") return row.place;
+        return row.place + " " + money(row.price);
       }).join(", ");
+      if (mode === "always_free") line += " (" + t.delAlways + ")";
+      if (mode === "free_from" && item.delivery_free_min_days) line += ". " + t.delFromPublic.replace("{n}", String(item.delivery_free_min_days));
+      areas.textContent = line;
     } else {
       areas.hidden = true;
       areas.textContent = "";
@@ -881,7 +888,7 @@ window.HK_DICT = {
   } else {
     client = window.supabase.createClient(URL, KEY);
     showStatus("loading");
-    client.from("rental_items").select("id,item_no,title,photo_url,bike_audience,day_price,price_2d,price_3d,price_7d,price_14d,price_21d,day_prices,all_risk_available,all_risk_included,insurance_price,delivery_available,delivery_price,delivery_free_min_days,delivery_prices,deposit,deposit_required,deposit_type,deposit_value,child_seat_available,child_seat_price,child_seat_included,cash_payment,is_example,suppliers(name,cash_payment),condition_templates(title,body)").eq("category", "fietsen").eq("active", true).then(function (res) {
+    client.from("rental_items").select("id,item_no,title,photo_url,bike_audience,day_price,price_2d,price_3d,price_7d,price_14d,price_21d,day_prices,all_risk_available,all_risk_included,insurance_price,delivery_available,delivery_price,delivery_free_min_days,delivery_prices,delivery_mode,deposit,deposit_required,deposit_type,deposit_value,child_seat_available,child_seat_price,child_seat_included,cash_payment,is_example,suppliers(name,cash_payment),condition_templates(title,body)").eq("category", "fietsen").eq("active", true).then(function (res) {
       if (res.error) { fail(); return; }
       var kids = (res.data || []).filter(function (item) { return item.bike_audience === "kind"; }).sort(byDayPrice);
       var adults = (res.data || []).filter(function (item) { return item.bike_audience !== "kind"; }).sort(byDayPrice);

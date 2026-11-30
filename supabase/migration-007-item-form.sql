@@ -9,6 +9,7 @@ alter table public.rental_items add column if not exists deposit_required boolea
 alter table public.rental_items add column if not exists deposit_type text;
 alter table public.rental_items add column if not exists deposit_value numeric(10,2);
 alter table public.rental_items add column if not exists delivery_prices jsonb;
+alter table public.rental_items add column if not exists delivery_mode text;
 
 alter table public.suppliers add column if not exists mobile text;
 alter table public.suppliers add column if not exists contact_person text;
@@ -24,7 +25,22 @@ begin
       add constraint rental_items_deposit_type
       check (deposit_type is null or deposit_type in ('amount', 'percent'));
   end if;
+  if not exists (
+    select 1 from pg_constraint where conname = 'rental_items_delivery_mode'
+  ) then
+    alter table public.rental_items
+      add constraint rental_items_delivery_mode
+      check (delivery_mode is null or delivery_mode in ('always_free', 'free_from', 'paid'));
+  end if;
 end $$;
+
+update public.rental_items
+set delivery_mode = case
+  when delivery_free_min_days is not null and delivery_free_min_days > 0 then 'free_from'
+  else 'paid'
+end
+where delivery_mode is null
+  and delivery_available is true;
 
 -- Keep the old day columns. Copy them into day_prices once, without wiping a later edit.
 update public.rental_items
@@ -112,4 +128,6 @@ comment on table public.supplier_notes is
 comment on column public.rental_items.day_prices is
   'Object of day number to price, from "1" through "21".';
 comment on column public.rental_items.delivery_prices is
-  'Object of Kos place name to a one-time delivery and pickup price.';
+  'Object of Kos place name to a one-time delivery and pickup price. Null means the place is free.';
+comment on column public.rental_items.delivery_mode is
+  'always_free, free_from, or paid. Null when delivery is not offered.';

@@ -28,6 +28,7 @@
 .day-grid label { font-size: .72rem; font-weight: 700; }
 .day-grid input { width: 100%; padding: 8px; font-size: 1rem; }
 .sub { margin: 0; padding: 8px 10px; border: 1px solid var(--border); border-radius: 12px; display: grid; gap: 8px; }
+.copy { font-weight: 600; color: var(--text-soft); font-size: .82rem; }
 .sub[hidden], .form label[hidden], .coord-actions[hidden] { display: none; }
 .place-row { display: grid; grid-template-columns: minmax(0, 1fr) 5.4rem; gap: 6px; align-items: center; }
 .place-row input { margin-top: 0; padding: 8px; }
@@ -221,13 +222,16 @@ h2 { font-size: 1.05rem; margin: 16px 0 8px; color: var(--gold); }
       </label>
       <label><span data-i18n="description">Beschrijving</span><textarea id="b-desc"></textarea></label>
       <fieldset class="sub">
+        <label class="check copy"><input type="checkbox" id="copy-comm"> <span data-i18n="copyPrev">Neem over van vorige fiets</span></label>
         <h2 data-i18n="commH">Commissie</h2>
         <label class="check"><input type="radio" name="b-comm" value="percent"> <span data-i18n="commPercent">Percentage van huurbedrag</span></label>
         <label class="check"><input type="radio" name="b-comm" value="daily"> <span data-i18n="commDaily">Vast bedrag per dag</span></label>
         <label id="b-comm-wrap" hidden><span id="b-comm-label" data-i18n="commPercent">Percentage van huurbedrag</span><input id="b-comm-val" maxlength="6" inputmode="decimal"></label>
       </fieldset>
       <h2 data-i18n="pricesH">Huurprijzen</h2>
+      <label class="check copy"><input type="checkbox" id="copy-days"> <span data-i18n="copyPrev">Neem over van vorige fiets</span></label>
       <div class="day-grid" id="dayGrid"></div>
+      <label class="check copy"><input type="checkbox" id="copy-risk"> <span data-i18n="copyPrev">Neem over van vorige fiets</span></label>
       <label><span data-i18n="riskAsk">All risk verzekering beschikbaar?</span>
         <select id="b-risk-av"><option value="" data-i18n="choose">Kies een optie</option><option value="yes" data-i18n="yes">Ja</option><option value="no" data-i18n="no">Nee</option></select>
       </label>
@@ -237,6 +241,7 @@ h2 { font-size: 1.05rem; margin: 16px 0 8px; color: var(--gold); }
         </label>
         <label id="b-ins-wrap" hidden><span data-i18n="insPrice">Prijs verzekering per dag</span><input id="b-ins" maxlength="6" inputmode="decimal"></label>
       </div>
+      <label class="check copy"><input type="checkbox" id="copy-dep"> <span data-i18n="copyPrev">Neem over van vorige fiets</span></label>
       <label><span data-i18n="depAsk">Is borg verplicht?</span></label>
       <label class="check"><input type="radio" name="b-dep-req" value="no"> <span data-i18n="no">Nee</span></label>
       <label class="check"><input type="radio" name="b-dep-req" value="yes"> <span data-i18n="yes">Ja</span></label>
@@ -246,6 +251,7 @@ h2 { font-size: 1.05rem; margin: 16px 0 8px; color: var(--gold); }
         <label id="b-dep-amount-wrap" hidden><span data-i18n="deposit">Borg</span><input id="b-dep" maxlength="6" inputmode="decimal"></label>
         <label id="b-dep-pct-wrap" hidden><span data-i18n="depPct">Percentage (5 tot 100)</span><input id="b-dep-pct" maxlength="3" inputmode="numeric"></label>
       </div>
+      <label class="check copy"><input type="checkbox" id="copy-seat"> <span data-i18n="copyPrev">Neem over van vorige fiets</span></label>
       <label><span data-i18n="seatAsk">Kinderzitje beschikbaar?</span>
         <select id="b-seat-av"><option value="" data-i18n="choose">Kies een optie</option><option value="yes" data-i18n="yes">Ja</option><option value="no" data-i18n="no">Nee</option></select>
       </label>
@@ -255,14 +261,21 @@ h2 { font-size: 1.05rem; margin: 16px 0 8px; color: var(--gold); }
         </label>
         <label id="b-seat-price-wrap" hidden><span data-i18n="seatPrice">Prijs kinderzitje per dag</span><input id="b-seatprice" maxlength="6" inputmode="decimal"></label>
       </div>
+      <label class="check copy"><input type="checkbox" id="copy-del"> <span data-i18n="copyPrev">Neem over van vorige fiets</span></label>
       <label><span data-i18n="delAsk">Is bezorgen mogelijk?</span>
         <select id="b-del-av"><option value="" data-i18n="choose">Kies een optie</option><option value="yes" data-i18n="yes">Ja</option><option value="no" data-i18n="no">Nee</option></select>
       </label>
       <div class="sub" id="b-del-more" hidden>
-        <label><span data-i18n="delFreeAsk">Is bezorgen gratis vanaf (dagen)?</span>
-          <select id="b-free-av"><option value="no" data-i18n="no">Nee</option><option value="yes" data-i18n="yes">Ja</option></select>
+        <label><span data-i18n="delMode">Hoe is bezorgen?</span>
+          <select id="b-del-mode">
+            <option value="" data-i18n="choose">Kies een optie</option>
+            <option value="always_free" data-i18n="delAlways">Altijd gratis</option>
+            <option value="free_from" data-i18n="delFromMode">Gratis vanaf X dagen</option>
+            <option value="paid" data-i18n="delPaid">Niet gratis</option>
+          </select>
         </label>
         <label id="b-free-wrap" hidden><span data-i18n="delDays">Aantal dagen</span><input id="b-delfrom" inputmode="numeric"></label>
+        <p class="hint" id="b-del-note" hidden data-i18n="delShortNote">De prijs geldt bij een huur die korter is dan dit aantal dagen.</p>
         <p class="hint" data-i18n="delHelp">afleveren en ophalen</p>
         <div id="b-places"></div>
       </div>
@@ -323,6 +336,9 @@ window.HK_DICT = {
     depAsk: "Is borg verplicht?", depFixed: "Vast bedrag", depPercent: "Percentage", depPct: "Percentage (5 tot 100)",
     seatAsk: "Kinderzitje beschikbaar?", delAsk: "Is bezorgen mogelijk?",
     delFreeAsk: "Is bezorgen gratis vanaf (dagen)?", delDays: "Aantal dagen",
+    delMode: "Hoe is bezorgen?", delAlways: "Altijd gratis", delFromMode: "Gratis vanaf X dagen", delPaid: "Niet gratis",
+    delShortNote: "De prijs geldt bij een huur die korter is dan dit aantal dagen.",
+    copyPrev: "Neem over van vorige fiets", copyNone: "Er is nog geen vorige fiets.", needPlace: "Kies minstens één plaats.",
     mobile: "Mobiele telefoon", contactPerson: "Contactpersoon", coords: "Coördinaten (Google)",
     coordsHint: "Bijvoorbeeld 36.8932, 27.2877", openMaps: "Open locatie", openApple: "Apple Maps",
     badCoords: "Plak coördinaten als breedte, lengte. Bijvoorbeeld 36.8932, 27.2877.",
@@ -377,6 +393,9 @@ window.HK_DICT = {
     depAsk: "Ist eine Kaution Pflicht?", depFixed: "Fester Betrag", depPercent: "Prozent", depPct: "Prozent (5 bis 100)",
     seatAsk: "Kindersitz verfügbar?", delAsk: "Ist Lieferung möglich?",
     delFreeAsk: "Ist die Lieferung ab (Tagen) gratis?", delDays: "Anzahl Tage",
+    delMode: "Wie ist die Lieferung?", delAlways: "Immer gratis", delFromMode: "Gratis ab X Tagen", delPaid: "Nicht gratis",
+    delShortNote: "Der Preis gilt bei einer Miete, die kürzer ist als diese Anzahl Tage.",
+    copyPrev: "Vom vorherigen Fahrrad übernehmen", copyNone: "Es gibt noch kein vorheriges Fahrrad.", needPlace: "Wähle mindestens einen Ort.",
     mobile: "Mobiltelefon", contactPerson: "Ansprechpartner", coords: "Koordinaten (Google)",
     coordsHint: "Zum Beispiel 36.8932, 27.2877", openMaps: "Ort öffnen", openApple: "Apple Karten",
     badCoords: "Koordinaten als Breite, Länge einfügen. Zum Beispiel 36.8932, 27.2877.",
@@ -431,6 +450,9 @@ window.HK_DICT = {
     depAsk: "Is a deposit required?", depFixed: "Fixed amount", depPercent: "Percentage", depPct: "Percentage (5 to 100)",
     seatAsk: "Child seat available?", delAsk: "Is delivery possible?",
     delFreeAsk: "Is delivery free from (days)?", delDays: "Number of days",
+    delMode: "How is delivery?", delAlways: "Always free", delFromMode: "Free from X days", delPaid: "Not free",
+    delShortNote: "The price applies when the rental is shorter than this number of days.",
+    copyPrev: "Copy from the previous bike", copyNone: "There is no previous bike yet.", needPlace: "Choose at least one place.",
     mobile: "Mobile phone", contactPerson: "Contact person", coords: "Coordinates (Google)",
     coordsHint: "For example 36.8932, 27.2877", openMaps: "Open location", openApple: "Apple Maps",
     badCoords: "Paste coordinates as latitude, longitude. For example 36.8932, 27.2877.",
@@ -485,6 +507,9 @@ window.HK_DICT = {
     depAsk: "Il deposito è obbligatorio?", depFixed: "Importo fisso", depPercent: "Percentuale", depPct: "Percentuale (da 5 a 100)",
     seatAsk: "Seggiolino disponibile?", delAsk: "La consegna è possibile?",
     delFreeAsk: "La consegna è gratis da (giorni)?", delDays: "Numero di giorni",
+    delMode: "Come è la consegna?", delAlways: "Sempre gratis", delFromMode: "Gratis da X giorni", delPaid: "Non gratis",
+    delShortNote: "Il prezzo vale se il noleggio è più corto di questo numero di giorni.",
+    copyPrev: "Prendi dalla bici precedente", copyNone: "Non c'è ancora una bici precedente.", needPlace: "Scegli almeno una località.",
     mobile: "Cellulare", contactPerson: "Referente", coords: "Coordinate (Google)",
     coordsHint: "Per esempio 36.8932, 27.2877", openMaps: "Apri posizione", openApple: "Mappe Apple",
     badCoords: "Incolla le coordinate come latitudine, longitudine. Per esempio 36.8932, 27.2877.",
@@ -539,6 +564,9 @@ window.HK_DICT = {
     depAsk: "Depozito zorunlu mu?", depFixed: "Sabit tutar", depPercent: "Yüzde", depPct: "Yüzde (5 ile 100)",
     seatAsk: "Çocuk koltuğu var mı?", delAsk: "Teslimat mümkün mü?",
     delFreeAsk: "Teslimat şu günden itibaren ücretsiz mi?", delDays: "Gün sayısı",
+    delMode: "Teslimat nasıl?", delAlways: "Her zaman ücretsiz", delFromMode: "X günden itibaren ücretsiz", delPaid: "Ücretsiz değil",
+    delShortNote: "Fiyat, kiralama bu gün sayısından kısaysa geçerlidir.",
+    copyPrev: "Önceki bisikletten al", copyNone: "Henüz önceki bisiklet yok.", needPlace: "En az bir yer seç.",
     mobile: "Cep telefonu", contactPerson: "İlgili kişi", coords: "Koordinatlar (Google)",
     coordsHint: "Örnek 36.8932, 27.2877", openMaps: "Konumu aç", openApple: "Apple Haritalar",
     badCoords: "Koordinatları enlem, boylam olarak yapıştır. Örnek 36.8932, 27.2877.",
@@ -593,6 +621,9 @@ window.HK_DICT = {
     depAsk: "¿La fianza es obligatoria?", depFixed: "Importe fijo", depPercent: "Porcentaje", depPct: "Porcentaje (de 5 a 100)",
     seatAsk: "¿Silla infantil disponible?", delAsk: "¿La entrega es posible?",
     delFreeAsk: "¿La entrega es gratis desde (días)?", delDays: "Número de días",
+    delMode: "¿Cómo es la entrega?", delAlways: "Siempre gratis", delFromMode: "Gratis desde X días", delPaid: "No es gratis",
+    delShortNote: "El precio vale si el alquiler es más corto que este número de días.",
+    copyPrev: "Copiar de la bici anterior", copyNone: "Todavía no hay una bici anterior.", needPlace: "Elige al menos un lugar.",
     mobile: "Teléfono móvil", contactPerson: "Persona de contacto", coords: "Coordenadas (Google)",
     coordsHint: "Por ejemplo 36.8932, 27.2877", openMaps: "Abrir ubicación", openApple: "Mapas de Apple",
     badCoords: "Pega las coordenadas como latitud, longitud. Por ejemplo 36.8932, 27.2877.",
@@ -748,6 +779,8 @@ window.HK_DICT = {
   var depositTouched = false;
   var flashKey = "";
   var flashBike = "";
+  var previousItem = null;
+  var previousLoad = Promise.resolve(null);
   var previewUrl = "";
 
   function countOf(row) {
@@ -1198,18 +1231,20 @@ window.HK_DICT = {
     if (!seatPrice) document.getElementById("b-seatprice").value = "";
     var delYes = document.getElementById("b-del-av").value === "yes";
     document.getElementById("b-del-more").hidden = !delYes;
-    var freeYes = delYes && document.getElementById("b-free-av").value === "yes";
-    document.getElementById("b-free-wrap").hidden = !freeYes;
-    if (!freeYes) document.getElementById("b-delfrom").value = "";
-    if (!delYes) document.getElementById("b-free-av").value = "no";
+    var mode = delYes ? document.getElementById("b-del-mode").value : "";
+    var priced = mode === "paid" || mode === "free_from";
+    document.getElementById("b-free-wrap").hidden = mode !== "free_from";
+    document.getElementById("b-del-note").hidden = mode !== "free_from";
+    document.getElementById("b-places").hidden = !mode;
+    if (mode !== "free_from") document.getElementById("b-delfrom").value = "";
+    if (!delYes) document.getElementById("b-del-mode").value = "";
     Array.prototype.forEach.call(document.querySelectorAll("#b-places .place-row"), function (row) {
-      var on = row.querySelector('input[type="checkbox"]').checked && delYes;
+      var box = row.querySelector('input[type="checkbox"]');
       var price = row.querySelector("input[data-place]");
-      price.hidden = !on;
-      if (!on) {
-        row.querySelector('input[type="checkbox"]').checked = delYes ? row.querySelector('input[type="checkbox"]').checked : false;
-        price.value = "";
-      }
+      if (!delYes) box.checked = false;
+      var on = box.checked && !!mode;
+      price.hidden = !(on && priced);
+      if (!on || !priced) price.value = "";
     });
     var comm = checkedRadio("b-comm");
     document.getElementById("b-comm-wrap").hidden = !comm;
@@ -1236,7 +1271,10 @@ window.HK_DICT = {
     document.getElementById("b-seat-av").value = "";
     document.getElementById("b-seat-in").value = "";
     document.getElementById("b-del-av").value = "";
-    document.getElementById("b-free-av").value = "no";
+    document.getElementById("b-del-mode").value = "";
+    ["copy-comm", "copy-days", "copy-risk", "copy-dep", "copy-seat", "copy-del"].forEach(function (id) {
+      document.getElementById(id).checked = false;
+    });
     setRadio("b-dep-req", "no");
     setRadio("b-dep-type", "");
     setRadio("b-comm", "");
@@ -1313,14 +1351,16 @@ window.HK_DICT = {
     document.getElementById("b-seatprice").value = showNum(row.child_seat_price);
     if (row.delivery_available === true) {
       document.getElementById("b-del-av").value = "yes";
-      document.getElementById("b-free-av").value = row.delivery_free_min_days != null && Number(row.delivery_free_min_days) > 0 ? "yes" : "no";
-      document.getElementById("b-delfrom").value = row.delivery_free_min_days != null ? String(row.delivery_free_min_days) : "";
+      var mode = row.delivery_mode;
+      if (!mode) mode = row.delivery_free_min_days != null && Number(row.delivery_free_min_days) > 0 ? "free_from" : "paid";
+      document.getElementById("b-del-mode").value = mode;
+      document.getElementById("b-delfrom").value = mode === "free_from" && row.delivery_free_min_days != null ? String(row.delivery_free_min_days) : "";
     } else if (row.delivery_available === false) {
       document.getElementById("b-del-av").value = "no";
-      document.getElementById("b-free-av").value = "no";
+      document.getElementById("b-del-mode").value = "";
     } else {
       document.getElementById("b-del-av").value = "";
-      document.getElementById("b-free-av").value = "no";
+      document.getElementById("b-del-mode").value = "";
     }
     var places = row.delivery_prices || {};
     Array.prototype.forEach.call(document.querySelectorAll("#b-places .place-row"), function (line) {
@@ -1410,20 +1450,28 @@ window.HK_DICT = {
     }
     var del = document.getElementById("b-del-av").value;
     var deliveryAvailable = del === "" ? null : del === "yes";
+    var deliveryMode = null;
     var freeDays = null;
     var placePrices = {};
     if (del === "yes") {
-      if (document.getElementById("b-free-av").value === "yes") {
+      deliveryMode = document.getElementById("b-del-mode").value;
+      if (!deliveryMode) return { error: "needChoice" };
+      if (deliveryMode === "free_from") {
         freeDays = numOrNull(document.getElementById("b-delfrom").value);
         if (freeDays == null || freeDays <= 0 || Math.round(freeDays) !== freeDays) return { error: "badNumber" };
       }
       var missing = false;
+      var chosen = 0;
       Array.prototype.forEach.call(document.querySelectorAll("#b-places .place-row"), function (line) {
         if (!line.querySelector('input[type="checkbox"]').checked) return;
+        chosen++;
+        var name = line.querySelector('input[type="checkbox"]').value;
+        if (deliveryMode === "always_free") { placePrices[name] = null; return; }
         var amount = numOrNull(line.querySelector("input[data-place]").value);
         if (amount == null || (typeof amount === "number" && isNaN(amount)) || amount < 0) missing = true;
-        else placePrices[line.querySelector('input[type="checkbox"]').value] = amount;
+        else placePrices[name] = amount;
       });
+      if (!chosen) return { error: "needPlace" };
       if (missing) return { error: "badNumber" };
     }
     return {
@@ -1448,6 +1496,7 @@ window.HK_DICT = {
         child_seat_included: seatIncluded,
         child_seat_price: seatPrice,
         delivery_available: deliveryAvailable,
+        delivery_mode: deliveryMode,
         delivery_free_min_days: freeDays,
         delivery_price: null,
         delivery_prices: placePrices
@@ -1455,8 +1504,106 @@ window.HK_DICT = {
     };
   }
 
+  function loadPreviousItem(supplierId, exceptId) {
+    previousItem = null;
+    return client.from("rental_items").select("*").eq("supplier_id", supplierId).order("updated_at", { ascending: false }).limit(8).then(function (res) {
+      var rows = (res.data || []).filter(function (row) { return row.id !== exceptId; });
+      if (!rows.length) return null;
+      previousItem = rows[0];
+      return client.from("rental_item_commission").select("commission_type,commission_value").eq("rental_item_id", previousItem.id).maybeSingle().then(function (comm) {
+        previousItem.commission = comm && comm.data ? comm.data : null;
+        return previousItem;
+      });
+    }).catch(function () { previousItem = null; return null; });
+  }
+  function copySection(key) {
+    var row = previousItem;
+    if (!row) return false;
+    if (key === "comm") {
+      var comm = row.commission || null;
+      setRadio("b-comm", comm && comm.commission_type ? comm.commission_type : "");
+      document.getElementById("b-comm-val").value = comm && comm.commission_value != null ? showNum(comm.commission_value) : "";
+    }
+    if (key === "days") {
+      var map = row.day_prices || {};
+      for (var n = 1; n <= 21; n++) {
+        var value = map[String(n)] != null ? map[String(n)] : legacyDay(row, n);
+        document.getElementById("b-d" + n).value = showNum(value);
+      }
+    }
+    if (key === "risk") {
+      if (row.all_risk_available === true || row.all_risk_included === true || row.insurance_price != null) {
+        document.getElementById("b-risk-av").value = "yes";
+        document.getElementById("b-risk-in").value = row.all_risk_included === true ? "yes" : (row.insurance_price != null ? "no" : "");
+      } else if (row.all_risk_available === false) {
+        document.getElementById("b-risk-av").value = "no";
+        document.getElementById("b-risk-in").value = "";
+      } else {
+        document.getElementById("b-risk-av").value = "";
+        document.getElementById("b-risk-in").value = "";
+      }
+      document.getElementById("b-ins").value = showNum(row.insurance_price);
+    }
+    if (key === "dep") {
+      if (row.deposit_required === true || row.deposit_type === "percent" || (row.deposit != null && Number(row.deposit) > 0)) {
+        setRadio("b-dep-req", "yes");
+        if (row.deposit_type === "percent") {
+          setRadio("b-dep-type", "percent");
+          document.getElementById("b-dep-pct").value = row.deposit_value == null ? "" : String(row.deposit_value);
+          document.getElementById("b-dep").value = "";
+        } else {
+          setRadio("b-dep-type", "amount");
+          document.getElementById("b-dep").value = showNum(row.deposit_value != null ? row.deposit_value : row.deposit);
+          document.getElementById("b-dep-pct").value = "";
+        }
+      } else {
+        setRadio("b-dep-req", "no");
+        setRadio("b-dep-type", "");
+        document.getElementById("b-dep").value = "";
+        document.getElementById("b-dep-pct").value = "";
+      }
+    }
+    if (key === "seat") {
+      if (row.child_seat_available === true || row.child_seat_included === true) {
+        document.getElementById("b-seat-av").value = "yes";
+        document.getElementById("b-seat-in").value = row.child_seat_included === true ? "yes" : (row.child_seat_price != null ? "no" : "");
+      } else if (row.child_seat_available === false) {
+        document.getElementById("b-seat-av").value = "no";
+        document.getElementById("b-seat-in").value = "";
+      } else {
+        document.getElementById("b-seat-av").value = "";
+        document.getElementById("b-seat-in").value = "";
+      }
+      document.getElementById("b-seatprice").value = showNum(row.child_seat_price);
+    }
+    if (key === "del") {
+      if (row.delivery_available === true) {
+        document.getElementById("b-del-av").value = "yes";
+        var mode = row.delivery_mode;
+        if (!mode) mode = row.delivery_free_min_days != null && Number(row.delivery_free_min_days) > 0 ? "free_from" : "paid";
+        document.getElementById("b-del-mode").value = mode;
+        document.getElementById("b-delfrom").value = mode === "free_from" && row.delivery_free_min_days != null ? String(row.delivery_free_min_days) : "";
+      } else if (row.delivery_available === false) {
+        document.getElementById("b-del-av").value = "no";
+        document.getElementById("b-del-mode").value = "";
+      } else {
+        document.getElementById("b-del-av").value = "";
+        document.getElementById("b-del-mode").value = "";
+      }
+      var places = row.delivery_prices || {};
+      Array.prototype.forEach.call(document.querySelectorAll("#b-places .place-row"), function (line) {
+        var name = line.querySelector('input[type="checkbox"]').value;
+        var has = Object.prototype.hasOwnProperty.call(places, name);
+        line.querySelector('input[type="checkbox"]').checked = has;
+        line.querySelector("input[data-place]").value = has ? showNum(places[name]) : "";
+      });
+    }
+    syncItemForm();
+    return true;
+  }
   function openBike(supplierId, bikeKey) {
     currentSupplier = { id: supplierId };
+    previousLoad = loadPreviousItem(supplierId, bikeKey === "new" ? null : bikeKey);
     fillCats();
     if (!flashBike) setMsg("bikeMsg", "", false);
     client.from("condition_templates").select("id,title,supplier_id").order("title").then(function (res) {
@@ -1657,6 +1804,19 @@ window.HK_DICT = {
     if (coords.lat == null) { event.preventDefault(); setMsg("supplierMsg", "badCoords", false); }
   });
   document.getElementById("bikeForm").addEventListener("change", syncItemForm);
+  ["comm", "days", "risk", "dep", "seat", "del"].forEach(function (key) {
+    document.getElementById("copy-" + key).addEventListener("change", function () {
+      var box = this;
+      if (!box.checked) return;
+      previousLoad.then(function () {
+        if (!box.checked) return;
+        if (!copySection(key)) {
+          box.checked = false;
+          setMsg("bikeMsg", "copyNone", false);
+        }
+      });
+    });
+  });
   document.getElementById("bikeForm").addEventListener("submit", function (event) {
     event.preventDefault();
     var btn = document.getElementById("bikeSave");
