@@ -167,6 +167,7 @@ window.HK_DICT = {
     allRisk: "All risk", deliver: "Bezorgen", areas: "Bezorggebieden", included: "incl.", perDay: "p/d", noDeposit: "Geen borg nodig",
     fromDays: "incl. vanaf {n} dagen", delAlways: "Altijd gratis", delFromPublic: "gratis vanaf {n} dagen",
     delFree: "gratis", delFromMin: "gratis vanaf min. {n} dagen",
+    delFromAmount: "vanaf {price}", delFromPrice: "{price}, gratis vanaf min. {n} dagen",
     day1: "1 dag", day2: "2 dagen", day3: "3 dagen", day7: "7 dagen", day14: "14 dagen", day21: "21 dagen",
     dayOne: "1 dag", dayMany: "{n} dagen", depositPct: "{n}% van huurbedrag",
     deposit: "Borg", childSeat: "Kinderzitje", insurance: "Verzekering",
@@ -191,6 +192,7 @@ window.HK_DICT = {
     allRisk: "Allrisk", deliver: "Liefern", areas: "Liefergebiete", included: "inkl.", perDay: "/Tag", noDeposit: "Keine Kaution nötig",
     fromDays: "inkl. ab {n} Tagen", delAlways: "Immer gratis", delFromPublic: "gratis ab {n} Tagen",
     delFree: "gratis", delFromMin: "gratis ab min. {n} Tagen",
+    delFromAmount: "ab {price}", delFromPrice: "{price}, gratis ab min. {n} Tagen",
     day1: "1 Tag", day2: "2 Tage", day3: "3 Tage", day7: "7 Tage", day14: "14 Tage", day21: "21 Tage",
     dayOne: "1 Tag", dayMany: "{n} Tage", depositPct: "{n}% des Mietbetrags",
     deposit: "Kaution", childSeat: "Kindersitz", insurance: "Versicherung",
@@ -215,6 +217,7 @@ window.HK_DICT = {
     allRisk: "All risk", deliver: "Delivery", areas: "Delivery areas", included: "incl.", perDay: "/day", noDeposit: "No deposit needed",
     fromDays: "incl. from {n} days", delAlways: "Always free", delFromPublic: "free from {n} days",
     delFree: "free", delFromMin: "free from min. {n} days",
+    delFromAmount: "from {price}", delFromPrice: "{price}, free from min. {n} days",
     day1: "1 day", day2: "2 days", day3: "3 days", day7: "7 days", day14: "14 days", day21: "21 days",
     dayOne: "1 day", dayMany: "{n} days", depositPct: "{n}% of the rental",
     deposit: "Deposit", childSeat: "Child seat", insurance: "Insurance",
@@ -239,6 +242,7 @@ window.HK_DICT = {
     allRisk: "All risk", deliver: "Consegna", areas: "Zone di consegna", included: "incl.", perDay: "/g", noDeposit: "Nessun deposito",
     fromDays: "incl. da {n} giorni", delAlways: "Sempre gratis", delFromPublic: "gratis da {n} giorni",
     delFree: "gratis", delFromMin: "gratis da min. {n} giorni",
+    delFromAmount: "da {price}", delFromPrice: "{price}, gratis da min. {n} giorni",
     day1: "1 giorno", day2: "2 giorni", day3: "3 giorni", day7: "7 giorni", day14: "14 giorni", day21: "21 giorni",
     dayOne: "1 giorno", dayMany: "{n} giorni", depositPct: "{n}% del noleggio",
     deposit: "Deposito", childSeat: "Seggiolino", insurance: "Assicurazione",
@@ -263,6 +267,7 @@ window.HK_DICT = {
     allRisk: "All risk", deliver: "Teslimat", areas: "Teslimat bölgeleri", included: "dahil", perDay: "/gün", noDeposit: "Depozito gerekmez",
     fromDays: "{n} günden itibaren dahil", delAlways: "Her zaman ücretsiz", delFromPublic: "{n} günden itibaren ücretsiz",
     delFree: "ücretsiz", delFromMin: "min. {n} günden itibaren ücretsiz",
+    delFromAmount: "en az {price}", delFromPrice: "{price}, min. {n} günden itibaren ücretsiz",
     day1: "1 gün", day2: "2 gün", day3: "3 gün", day7: "7 gün", day14: "14 gün", day21: "21 gün",
     dayOne: "1 gün", dayMany: "{n} gün", depositPct: "kira bedelinin %{n}",
     deposit: "Depozito", childSeat: "Çocuk koltuğu", insurance: "Sigorta",
@@ -287,6 +292,7 @@ window.HK_DICT = {
     allRisk: "Todo riesgo", deliver: "Entrega", areas: "Zonas de entrega", included: "incl.", perDay: "/día", noDeposit: "Sin fianza",
     fromDays: "incl. desde {n} días", delAlways: "Siempre gratis", delFromPublic: "gratis desde {n} días",
     delFree: "gratis", delFromMin: "gratis desde mín. {n} días",
+    delFromAmount: "desde {price}", delFromPrice: "{price}, gratis desde mín. {n} días",
     day1: "1 día", day2: "2 días", day3: "3 días", day7: "7 días", day14: "14 días", day21: "21 días",
     dayOne: "1 día", dayMany: "{n} días", depositPct: "{n}% del alquiler",
     deposit: "Fianza", childSeat: "Silla infantil", insurance: "Seguro",
@@ -597,12 +603,37 @@ window.HK_DICT = {
     if (!blank(item.delivery_free_min_days) && Number(item.delivery_free_min_days) > 0) return "free_from";
     return "paid";
   }
+  function deliveryAmounts(item) {
+    var nums = [];
+    (item._places || []).forEach(function (row) {
+      var n = Number(row.price);
+      if (row.price != null && row.price !== "" && isFinite(n) && n > 0) nums.push(n);
+    });
+    var single = Number(item.delivery_price);
+    if (!nums.length && item.delivery_price != null && item.delivery_price !== "" && isFinite(single) && single > 0) nums.push(single);
+    return nums;
+  }
+  function deliveryQuote(item) {
+    var t = pack();
+    var mode = deliveryMode(item);
+    var nums = deliveryAmounts(item);
+    var low = nums.length ? Math.min.apply(null, nums) : null;
+    var varied = nums.length > 1 && Math.max.apply(null, nums) !== low;
+    var plain = low == null ? "" : moneyFixed(low);
+    if (mode === "always_free") return t.delFree;
+    if (mode === "free_from") {
+      var days = item.delivery_free_min_days || "";
+      if (!plain) return t.delFromMin.replace("{n}", String(days));
+      return t.delFromPrice.replace("{price}", plain).replace("{n}", String(days));
+    }
+    if (!plain) return "";
+    return varied ? t.delFromAmount.replace("{price}", plain) : plain;
+  }
   function deliverySpec(item) {
     if (item.delivery_available !== true) return { kind: "cross" };
-    var mode = deliveryMode(item);
-    if (mode === "always_free") return { kind: "words", extra: pack().delAlways };
-    if (mode === "free_from") return { kind: "from", extra: item.delivery_free_min_days };
-    return { kind: "yes" };
+    var text = deliveryQuote(item);
+    if (!text) return { kind: "yes" };
+    return { kind: "words", extra: text };
   }
   function sideRow(col, label, spec) {
     var t = pack();
@@ -663,35 +694,7 @@ window.HK_DICT = {
     sideRow(side, t.deposit, depositSpec(item));
     sideRow(side, t.childSeat, seatSpec(item));
     sideRow(side, t.insurance, insuranceSpec(item));
-    if (item.delivery_available === true && item._places && item._places.length) {
-      var delHead = document.createElement("p");
-      delHead.className = "block-h";
-      delHead.textContent = t.deliver;
-      side.appendChild(delHead);
-      var mode = deliveryMode(item);
-      item._places.forEach(function (row) {
-        var hasPrice = row.price != null && row.price !== "" && isFinite(Number(row.price));
-        var text = t.delFree;
-        if (mode === "paid") text = hasPrice ? moneyFixed(row.price) : t.delFree;
-        else if (mode === "free_from") {
-          var tail = t.delFromMin.replace("{n}", String(item.delivery_free_min_days || ""));
-          text = hasPrice ? moneyFixed(row.price) + " " + tail : tail;
-        }
-        var lab = document.createElement("span");
-        lab.className = "lbl";
-        lab.textContent = "✓ " + row.place;
-        var val = document.createElement("span");
-        val.className = "val";
-        var word = document.createElement("span");
-        word.className = "val-text";
-        word.textContent = text;
-        val.appendChild(word);
-        side.appendChild(lab);
-        side.appendChild(val);
-      });
-    } else {
-      sideRow(side, t.deliver, deliverySpec(item));
-    }
+    sideRow(side, t.deliver, deliverySpec(item));
     var extraBlock = document.createElement("section");
     extraBlock.className = "block extras";
     var extraHead = document.createElement("p");
