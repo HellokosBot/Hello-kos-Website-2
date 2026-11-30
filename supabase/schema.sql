@@ -12,6 +12,9 @@ create extension if not exists pgcrypto;
 create table if not exists public.suppliers (
   id uuid primary key default gen_random_uuid(),
   name text not null,
+  phone text,
+  email text,
+  address text,
   active boolean not null default true,
   is_example boolean not null default false,
   cash_payment boolean,
@@ -47,6 +50,7 @@ create table if not exists public.rental_items (
   category text not null,
   item_no text not null,
   title text not null,
+  description text,
   photo_url text,
   bike_audience text,
   day_price numeric(10,2),
@@ -102,6 +106,10 @@ comment on column public.rental_items.category is
 
 -- Columns added after the first install. Harmless on a fresh database.
 alter table public.suppliers add column if not exists cash_payment boolean;
+alter table public.suppliers add column if not exists phone text;
+alter table public.suppliers add column if not exists email text;
+alter table public.suppliers add column if not exists address text;
+alter table public.rental_items add column if not exists description text;
 alter table public.rental_items add column if not exists price_2d numeric(10,2);
 alter table public.rental_items add column if not exists price_3d numeric(10,2);
 alter table public.rental_items add column if not exists price_7d numeric(10,2);
