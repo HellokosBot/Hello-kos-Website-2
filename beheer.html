@@ -392,6 +392,7 @@ window.HK_DICT = {
     },
     itemsOf: "{Many} van deze verhuurder", addItem: "+ {One} toevoegen",
     itemCount: "{n} {many}", backList: "← Terug", toCats: "Naar categorieën", toSuppliers: "Naar verhuurders", save: "Opslaan", saved: "Opgeslagen.",
+    savedNoI18n: "Opgeslagen. De vertaling is niet gelukt; de Nederlandse tekst blijft staan.",
     name: "Naam", phone: "Telefoon", contactEmail: "E-mail van de verhuurder", address: "Adres of gebied",
     cash: "Contant betalen", choose: "Kies een optie", unset: "Kies een optie", yes: "Ja", no: "Nee",
     minAge: "Minimumleeftijd", licenseAsk: "Minimaal aantal jaren rijbewijs?", licenseYears: "Aantal jaren",
@@ -469,6 +470,7 @@ window.HK_DICT = {
     },
     itemsOf: "{Many} dieses Vermieters", addItem: "+ {One} hinzufügen",
     itemCount: "{n} {many}", backList: "← Zurück", toCats: "Zu den Kategorien", toSuppliers: "Zu den Vermietern", save: "Speichern", saved: "Gespeichert.",
+    savedNoI18n: "Gespeichert. Die Übersetzung ist nicht gelungen; der niederländische Text bleibt stehen.",
     name: "Name", phone: "Telefon", contactEmail: "E-Mail des Vermieters", address: "Adresse oder Gebiet",
     cash: "Bar zahlen", choose: "Option wählen", unset: "Option wählen", yes: "Ja", no: "Nein",
     minAge: "Mindestalter", licenseAsk: "Mindestjahre Führerschein?", licenseYears: "Anzahl Jahre",
@@ -546,6 +548,7 @@ window.HK_DICT = {
     },
     itemsOf: "{Many} from this supplier", addItem: "+ Add {one}",
     itemCount: "{n} {many}", backList: "← Back", toCats: "To categories", toSuppliers: "To suppliers", save: "Save", saved: "Saved.",
+    savedNoI18n: "Saved. The translation did not work; the Dutch text stays.",
     name: "Name", phone: "Phone", contactEmail: "Supplier email", address: "Address or area",
     cash: "Pay in cash", choose: "Choose an option", unset: "Choose an option", yes: "Yes", no: "No",
     minAge: "Minimum age", licenseAsk: "Minimum years of driving licence?", licenseYears: "Number of years",
@@ -623,6 +626,7 @@ window.HK_DICT = {
     },
     itemsOf: "{Many} di questo noleggiatore", addItem: "+ Aggiungi {one}",
     itemCount: "{n} {many}", backList: "← Indietro", toCats: "Alle categorie", toSuppliers: "Ai noleggiatori", save: "Salva", saved: "Salvato.",
+    savedNoI18n: "Salvato. La traduzione non è riuscita; resta il testo olandese.",
     name: "Nome", phone: "Telefono", contactEmail: "E-mail del noleggiatore", address: "Indirizzo o zona",
     cash: "Pagare in contanti", choose: "Scegli un'opzione", unset: "Scegli un'opzione", yes: "Sì", no: "No",
     minAge: "Età minima", licenseAsk: "Anni minimi di patente?", licenseYears: "Numero di anni",
@@ -700,6 +704,7 @@ window.HK_DICT = {
     },
     itemsOf: "Bu kiralayanın {many}", addItem: "+ {One} ekle",
     itemCount: "{n} {many}", backList: "← Geri", toCats: "Kategorilere", toSuppliers: "Kiralayanlara", save: "Kaydet", saved: "Kaydedildi.",
+    savedNoI18n: "Kaydedildi. Çeviri olmadı; Felemenkçe metin duruyor.",
     name: "Ad", phone: "Telefon", contactEmail: "Kiralayan e-postası", address: "Adres veya bölge",
     cash: "Nakit ödeme", choose: "Bir seçenek seç", unset: "Bir seçenek seç", yes: "Evet", no: "Hayır",
     minAge: "Minimum yaş", licenseAsk: "Ehliyet için minimum yıl?", licenseYears: "Yıl sayısı",
@@ -777,6 +782,7 @@ window.HK_DICT = {
     },
     itemsOf: "{Many} de este alquilador", addItem: "+ Añadir {one}",
     itemCount: "{n} {many}", backList: "← Volver", toCats: "A las categorías", toSuppliers: "A los alquiladores", save: "Guardar", saved: "Guardado.",
+    savedNoI18n: "Guardado. La traducción no salió; se queda el texto neerlandés.",
     name: "Nombre", phone: "Teléfono", contactEmail: "Correo del alquilador", address: "Dirección o zona",
     cash: "Pagar en efectivo", choose: "Elige una opción", unset: "Elige una opción", yes: "Sí", no: "No",
     minAge: "Edad mínima", licenseAsk: "¿Años mínimos de carnet?", licenseYears: "Número de años",
@@ -2316,6 +2322,42 @@ window.HK_DICT = {
       });
     });
   });
+  function translateTitle(dutch) {
+    var text = String(dutch || "").trim();
+    if (!text) return Promise.resolve({ map: null, failed: false });
+    if (text.length > 450) text = text.slice(0, 450);
+    var langs = ["de", "en", "it", "tr", "es"];
+    function one(target) {
+      var url = "https://api.mymemory.translated.net/get?q=" + encodeURIComponent(text) + "&langpair=nl|" + target;
+      return fetch(url).then(function (res) {
+        if (!res.ok) throw new Error("translate");
+        return res.json();
+      }).then(function (data) {
+        var out = data && data.responseData && data.responseData.translatedText;
+        if (!out || /MYMEMORY WARNING|INVALID/i.test(String(out))) throw new Error("translate");
+        if (data.responseStatus && Number(data.responseStatus) !== 200) throw new Error("translate");
+        return String(out);
+      });
+    }
+    return Promise.all(langs.map(function (code) {
+      return one(code).then(function (line) {
+        return { code: code, text: line };
+      }).catch(function () {
+        return { code: code, text: "" };
+      });
+    })).then(function (rows) {
+      var map = {};
+      var failed = false;
+      rows.forEach(function (row) {
+        if (row.text) map[row.code] = row.text;
+        else failed = true;
+      });
+      if (!Object.keys(map).length) return { map: null, failed: true };
+      return { map: map, failed: failed };
+    }).catch(function () {
+      return { map: null, failed: true };
+    });
+  }
   document.getElementById("bikeForm").addEventListener("submit", function (event) {
     event.preventDefault();
     var btn = document.getElementById("bikeSave");
@@ -2350,7 +2392,13 @@ window.HK_DICT = {
       var itemId = currentBike ? currentBike.id : (window.crypto && crypto.randomUUID ? crypto.randomUUID() : null);
       if (!itemId) { fail("saveFail", "crypto.randomUUID"); return; }
       file = document.getElementById("b-file").files[0] || null;
+      var dutchTitle = document.getElementById("b-title").value.trim();
+      var i18nState = { map: null, failed: false };
       var photoJob = file ? uploadPhoto(supplierId, itemId, file) : Promise.resolve(currentBike ? currentBike.photo_url : null);
+      var i18nJob = translateTitle(dutchTitle).then(function (result) {
+        i18nState = result || i18nState;
+        return i18nState;
+      });
       var tplValue = document.getElementById("tplBlock").hidden ? "" : document.getElementById("b-tpl").value;
       var tplJob = tplValue === "new"
         ? client.from("condition_templates").insert({
@@ -2359,14 +2407,15 @@ window.HK_DICT = {
             body: document.getElementById("b-tplbody").value.trim()
           }).select("id").single()
         : Promise.resolve({ data: { id: tplValue || null }, error: null });
-      Promise.all([photoJob, tplJob]).then(function (done) {
+      Promise.all([photoJob, tplJob, i18nJob]).then(function (done) {
         if (done[1].error) throw done[1].error;
         var cash = document.getElementById("b-cash").value;
         var payload = Object.assign({
           supplier_id: supplierId,
           item_no: document.getElementById("b-no").value.trim(),
-          title: document.getElementById("b-title").value.trim(),
+          title: dutchTitle,
           description: document.getElementById("b-desc").value.trim() || null,
+          description_i18n: done[2] && done[2].map ? done[2].map : null,
           category: document.getElementById("b-cat").value || currentCat || "fietsen",
           bike_audience: document.getElementById("b-cat").value === "autos" ? null : document.getElementById("b-aud").value,
           cash_payment: cash === "yes" ? true : cash === "no" ? false : null,
@@ -2374,10 +2423,21 @@ window.HK_DICT = {
           photo_url: done[0] || null,
           active: document.getElementById("b-active").checked
         }, itemForm.fields);
-        var query = currentBike
-          ? client.from("rental_items").update(payload).eq("id", itemId).select("id").maybeSingle()
-          : client.from("rental_items").insert(Object.assign({ id: itemId }, payload)).select("id").single();
-        return query;
+        function writeItem(body) {
+          return currentBike
+            ? client.from("rental_items").update(body).eq("id", itemId).select("id").maybeSingle()
+            : client.from("rental_items").insert(Object.assign({ id: itemId }, body)).select("id").single();
+        }
+        return writeItem(payload).then(function (res) {
+          var missing = res.error && /description_i18n/i.test(errText(res.error));
+          if (!missing) return res;
+          i18nState.failed = true;
+          var copy = {};
+          Object.keys(payload).forEach(function (key) {
+            if (key !== "description_i18n") copy[key] = payload[key];
+          });
+          return writeItem(copy);
+        });
       }).then(function (res) {
         if (!res || res.error || !res.data) {
           fail("saveFail", res && res.error ? errText(res.error) : "");
@@ -2394,7 +2454,7 @@ window.HK_DICT = {
         return commJob.then(function (commRes) {
           if (commRes.error) { fail("saveFail", errText(commRes.error)); return; }
           unlock();
-          flashBike = "saved";
+          flashBike = i18nState.failed ? "savedNoI18n" : "saved";
           go("cat/" + categoryInView() + "/supplier/" + supplierId + "/bike/" + savedId, { replace: true });
         });
       }).catch(function (err) {

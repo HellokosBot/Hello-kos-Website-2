@@ -131,6 +131,7 @@ alter table public.suppliers add column if not exists phone text;
 alter table public.suppliers add column if not exists email text;
 alter table public.suppliers add column if not exists address text;
 alter table public.rental_items add column if not exists description text;
+alter table public.rental_items add column if not exists description_i18n jsonb;
 alter table public.suppliers add column if not exists deposit numeric(10,2);
 alter table public.suppliers add column if not exists insurance_price numeric(10,2);
 alter table public.suppliers add column if not exists all_risk_included boolean;
