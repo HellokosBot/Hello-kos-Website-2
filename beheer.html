@@ -38,6 +38,28 @@
 .on { color: #9ccc9c; font-weight: 700; }
 .off { color: #ef9a9a; font-weight: 700; }
 h2 { font-size: 1.05rem; margin: 16px 0 8px; color: var(--gold); }
+.form select, .form textarea {
+  width: 100%; margin-top: 4px; box-sizing: border-box; padding: 12px;
+  border-radius: 12px; border: 1px solid var(--border); background: #152222;
+  color: var(--text); font: inherit; font-size: 1rem;
+}
+.form textarea { min-height: 88px; resize: vertical; }
+.check { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+.check input { width: auto; margin: 0; }
+.folders { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.folder, .bike {
+  display: flex; flex-direction: column; justify-content: flex-end; gap: 4px;
+  min-height: 104px; padding: 12px; border-radius: 16px; text-align: left;
+  background: #152525; border: 1px solid var(--border); color: inherit;
+  font: inherit; cursor: pointer;
+}
+.folder.add { align-items: center; justify-content: center; border-style: dashed; color: var(--gold); font-weight: 800; min-height: 104px; }
+.folder .count, .bike .meta { color: var(--text-soft); font-size: .8rem; }
+.areas { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 8px; margin-bottom: 8px; }
+.areas label { font-size: .82rem; font-weight: 600; display: flex; gap: 6px; align-items: flex-start; }
+.areas input { width: auto; margin-top: 2px; }
+.preview { width: 100%; max-height: 180px; object-fit: cover; border-radius: 12px; background: #1a2525; display: block; }
+.preview[hidden] { display: none; }
 </style>
 </head>
 <body class="hk-page">
@@ -116,6 +138,123 @@ h2 { font-size: 1.05rem; margin: 16px 0 8px; color: var(--gold); }
     </div>
     <p class="msg bad" id="dashMsg" hidden></p>
   </section>
+
+  <section class="panel" id="view-cats" hidden>
+    <button class="btn quiet" type="button" id="logoutCats" data-i18n="logout">Uitloggen</button>
+    <div class="folders" id="catGrid"></div>
+  </section>
+
+  <section class="panel" id="view-folders" hidden>
+    <button class="linkish" type="button" id="backCats" data-i18n="backList">← Terug</button>
+    <button class="btn quiet" type="button" id="logoutFolders" data-i18n="logout">Uitloggen</button>
+    <div class="folders" id="folderGrid"></div>
+    <label class="form" style="margin-top:14px"><span data-i18n="openExisting">Bestaande verhuurder</span><select id="existingSupplier"></select></label>
+    <p class="msg bad" id="folderMsg" hidden></p>
+  </section>
+
+  <section class="panel" id="view-supplier" hidden>
+    <button class="linkish" type="button" id="backFolders" data-i18n="backList">← Terug</button>
+    <form class="form" id="supplierForm">
+      <label><span data-i18n="name">Naam</span><input id="s-name" name="name" required></label>
+      <label><span data-i18n="phone">Telefoon</span><input id="s-phone" name="phone" type="tel"></label>
+      <label><span data-i18n="contactEmail">E-mail van de verhuurder</span><input id="s-email" name="email" type="email"></label>
+      <label><span data-i18n="address">Adres of gebied</span><input id="s-address" name="address"></label>
+      <h2 data-i18n="defaultsH">Standaard voor items</h2>
+      <label><span data-i18n="deposit">Borg</span><input id="s-dep" inputmode="decimal"></label>
+      <label><span data-i18n="insPrice">Prijs verzekering</span><input id="s-ins" inputmode="decimal"></label>
+      <label><span data-i18n="allRisk">All risk inbegrepen</span>
+        <select id="s-risk"><option value="" data-i18n="unset">Niet ingesteld</option><option value="yes" data-i18n="yes">Ja</option><option value="no" data-i18n="no">Nee</option></select>
+      </label>
+      <label><span data-i18n="seat">Kinderzitje beschikbaar</span>
+        <select id="s-seat"><option value="" data-i18n="unset">Niet ingesteld</option><option value="yes" data-i18n="yes">Ja</option><option value="no" data-i18n="no">Nee</option></select>
+      </label>
+      <label><span data-i18n="seatPrice">Prijs kinderzitje</span><input id="s-seatprice" inputmode="decimal"></label>
+      <label><span data-i18n="seatIncl">Kinderzitje inbegrepen</span>
+        <select id="s-seatincl"><option value="" data-i18n="unset">Niet ingesteld</option><option value="yes" data-i18n="yes">Ja</option><option value="no" data-i18n="no">Nee</option></select>
+      </label>
+      <label><span data-i18n="deliver">Bezorgen mogelijk</span>
+        <select id="s-del"><option value="" data-i18n="unset">Niet ingesteld</option><option value="yes" data-i18n="yes">Ja</option><option value="no" data-i18n="no">Nee</option></select>
+      </label>
+      <label><span data-i18n="delPrice">Prijs bezorging</span><input id="s-delprice" inputmode="decimal"></label>
+      <label><span data-i18n="delFrom">Inbegrepen vanaf (dagen)</span><input id="s-delfrom" inputmode="numeric"></label>
+      <label><span data-i18n="cash">Contante betaling</span>
+        <select id="s-cash">
+          <option value="" data-i18n="unset">Niet ingesteld</option>
+          <option value="yes" data-i18n="yes">Ja</option>
+          <option value="no" data-i18n="no">Nee</option>
+        </select>
+      </label>
+      <h2 data-i18n="areasH">Bezorggebieden</h2>
+      <div class="areas" id="s-areas"></div>
+      <label class="check"><input id="s-active" type="checkbox" checked> <span data-i18n="active">Actief</span></label>
+      <button class="btn" type="submit" data-i18n="save">Opslaan</button>
+    </form>
+    <p class="msg" id="supplierMsg" hidden></p>
+    <div id="bikeTools">
+      <h2 data-i18n="bikesH">Fietsen</h2>
+      <button class="folder add" type="button" id="addBike" data-i18n="addBike">+ Fiets toevoegen</button>
+      <div class="folders" id="bikeGrid" style="margin-top:10px"></div>
+      <p class="note" id="bikeEmpty" hidden></p>
+    </div>
+  </section>
+
+  <section class="panel" id="view-bike" hidden>
+    <button class="linkish" type="button" id="backSupplier" data-i18n="backList">← Terug</button>
+    <form class="form" id="bikeForm">
+      <label><span data-i18n="itemNo">Nummer</span><input id="b-no" required></label>
+      <label><span data-i18n="bikeName">Naam</span><input id="b-title" required></label>
+      <label><span data-i18n="category">Categorie</span><select id="b-cat"></select></label>
+      <label><span data-i18n="audience">Type</span>
+        <select id="b-aud">
+          <option value="volwassene" data-i18n="audAdult">Volwassenen</option>
+          <option value="kind" data-i18n="audKind">Kinderfiets</option>
+        </select>
+      </label>
+      <label><span data-i18n="description">Beschrijving</span><textarea id="b-desc"></textarea></label>
+      <label><span data-i18n="p1">1 dag</span><input id="b-p1" inputmode="decimal"></label>
+      <label><span data-i18n="p2">2 dagen</span><input id="b-p2" inputmode="decimal"></label>
+      <label><span data-i18n="p3">3 dagen</span><input id="b-p3" inputmode="decimal"></label>
+      <label><span data-i18n="p7">7 dagen</span><input id="b-p7" inputmode="decimal"></label>
+      <label><span data-i18n="p14">14 dagen</span><input id="b-p14" inputmode="decimal"></label>
+      <label><span data-i18n="p21">21 dagen</span><input id="b-p21" inputmode="decimal"></label>
+      <label><span data-i18n="allRisk">All risk inbegrepen</span>
+        <select id="b-risk"><option value="" data-i18n="cashInherit">Zoals de verhuurder</option><option value="yes" data-i18n="yes">Ja</option><option value="no" data-i18n="no">Nee</option></select>
+      </label>
+      <label><span data-i18n="insPrice">Prijs verzekering</span><input id="b-ins" inputmode="decimal"></label>
+      <label><span data-i18n="deposit">Borg</span><input id="b-dep" inputmode="decimal"></label>
+      <label><span data-i18n="seat">Kinderzitje beschikbaar</span>
+        <select id="b-seat"><option value="" data-i18n="cashInherit">Zoals de verhuurder</option><option value="yes" data-i18n="yes">Ja</option><option value="no" data-i18n="no">Nee</option></select>
+      </label>
+      <label><span data-i18n="seatPrice">Prijs kinderzitje</span><input id="b-seatprice" inputmode="decimal"></label>
+      <label><span data-i18n="seatIncl">Kinderzitje inbegrepen</span>
+        <select id="b-seatincl"><option value="" data-i18n="cashInherit">Zoals de verhuurder</option><option value="yes" data-i18n="yes">Ja</option><option value="no" data-i18n="no">Nee</option></select>
+      </label>
+      <label><span data-i18n="deliver">Bezorgen mogelijk</span>
+        <select id="b-del"><option value="" data-i18n="cashInherit">Zoals de verhuurder</option><option value="yes" data-i18n="yes">Ja</option><option value="no" data-i18n="no">Nee</option></select>
+      </label>
+      <label><span data-i18n="delPrice">Prijs bezorging</span><input id="b-delprice" inputmode="decimal"></label>
+      <label><span data-i18n="delFrom">Inbegrepen vanaf (dagen)</span><input id="b-delfrom" inputmode="numeric"></label>
+      <label><span data-i18n="cashOverride">Contant (afwijking)</span>
+        <select id="b-cash">
+          <option value="" data-i18n="cashInherit">Zoals de verhuurder</option>
+          <option value="yes" data-i18n="yes">Ja</option>
+          <option value="no" data-i18n="no">Nee</option>
+        </select>
+      </label>
+      <label><span data-i18n="template">Voorwaarden</span><select id="b-tpl"></select></label>
+      <div id="tplNew" hidden>
+        <label><span data-i18n="tplTitle">Titel van de voorwaarden</span><input id="b-tpltitle"></label>
+        <label><span data-i18n="tplBody">Tekst van de voorwaarden</span><textarea id="b-tplbody"></textarea></label>
+      </div>
+      <label class="check"><input id="b-active" type="checkbox" checked> <span data-i18n="active">Actief</span></label>
+      <label><span data-i18n="photo">Foto</span><input id="b-file" type="file" accept="image/*"></label>
+      <img class="preview" id="b-preview" alt="" hidden>
+      <button class="btn" type="submit" data-i18n="save">Opslaan</button>
+    </form>
+    <button class="btn quiet" type="button" id="deactivateBike" hidden data-i18n="deactivate">Deactiveren</button>
+    <button class="btn quiet" type="button" id="deleteBike" hidden data-i18n="deleteBike">Definitief verwijderen</button>
+    <p class="msg" id="bikeMsg" hidden></p>
+  </section>
 </main>
 <footer class="hk-footer"><div>Hello Kos</div><p><a href="mailto:info@hellokos.com">info@hellokos.com</a></p></footer>
 <script>
@@ -131,8 +270,31 @@ window.HK_DICT = {
     passShort: "Kies minstens 6 tekens.", passMismatch: "De wachtwoorden zijn niet hetzelfde.",
     loginFail: "Inloggen lukt niet. Controleer e-mail en wachtwoord.",
     logout: "Uitloggen", noRights: "Je account heeft nog geen rechten",
-    ownerLead: "Je ziet alles. Aanpassen komt later.",
+    ownerLead: "Kies een verhuurder.",
     supplierLead: "Je ziet alleen je eigen items.",
+    addSupplier: "+ Verhuurder toevoegen", addBike: "+ Fiets toevoegen",
+    openExisting: "Bestaande verhuurder", defaultsH: "Standaard voor items", areasH: "Bezorggebieden",
+    cat_autos: "Auto's", cat_fietsen: "Fietsen", cat_tandems: "Tandems", cat_elektrische_fietsen: "Elektrische fietsen",
+    cat_scooters: "Scooters", cat_mountainbikes: "Mountainbikes", cat_buggys: "Buggy's", cat_quads: "ATV quads",
+    cat_motoren: "Motoren", cat_boten: "Boten", cat_busjes: "Busjes", cat_touringcars: "Touringcars",
+    cat_scootmobielen: "Scootmobielen", cat_zorg: "Zorghulpmiddelen", cat_baby: "Babyspullen",
+    itemCount: "{n} items", backList: "← Terug", save: "Opslaan", saved: "Opgeslagen.",
+    name: "Naam", phone: "Telefoon", contactEmail: "E-mail van de verhuurder", address: "Adres of gebied",
+    cash: "Contante betaling", unset: "Niet ingesteld", yes: "Ja", no: "Nee",
+    bikesH: "Fietsen", itemNo: "Nummer", bikeName: "Naam", category: "Categorie",
+    audience: "Type", audKind: "Kinderfiets", audAdult: "Volwassenen", description: "Beschrijving",
+    p1: "1 dag", p2: "2 dagen", p3: "3 dagen", p7: "7 dagen", p14: "14 dagen", p21: "21 dagen",
+    allRisk: "All risk inbegrepen", insPrice: "Prijs verzekering", deposit: "Borg",
+    seat: "Kinderzitje beschikbaar", seatPrice: "Prijs kinderzitje", seatIncl: "Kinderzitje inbegrepen",
+    deliver: "Bezorgen mogelijk", delPrice: "Prijs bezorging", delFrom: "Inbegrepen vanaf (dagen)",
+    cashOverride: "Contant (afwijking)", cashInherit: "Zoals de verhuurder",
+    template: "Voorwaarden", tplNew: "Nieuwe voorwaarden", tplTitle: "Titel van de voorwaarden", tplBody: "Tekst van de voorwaarden",
+    photo: "Foto", needName: "Vul een naam in.", needBike: "Vul nummer en naam in.",
+    badEmail: "Vul een geldig e-mailadres in.", badNumber: "Vul een geldig getal in, of laat het leeg.",
+    deactivate: "Deactiveren", deactivateAsk: "Deze fiets op non-actief zetten?",
+    deleteBike: "Definitief verwijderen", deleteAsk1: "Deze fiets echt verwijderen? Dit kan niet ongedaan.",
+    deleteAsk2: "Tweede bevestiging: definitief verwijderen?",
+    saveFail: "Opslaan lukte niet.", uploadFail: "De foto lukte niet.",
     itemsH: "Items", suppliersH: "Verhuurders",
     active: "Actief", inactive: "Niet actief",
     emptyItems: "Er zijn nog geen items.", emptySuppliers: "Er zijn nog geen verhuurders.",
@@ -149,8 +311,31 @@ window.HK_DICT = {
     passShort: "Mindestens 6 Zeichen.", passMismatch: "Die Passwörter sind nicht gleich.",
     loginFail: "Anmeldung fehlgeschlagen. Prüfe E-Mail und Passwort.",
     logout: "Abmelden", noRights: "Dein Konto hat noch keine Rechte",
-    ownerLead: "Du siehst alles. Ändern kommt später.",
+    ownerLead: "Wähle einen Vermieter.",
     supplierLead: "Du siehst nur deine eigenen Artikel.",
+    addSupplier: "+ Vermieter hinzufügen", addBike: "+ Fahrrad hinzufügen",
+    openExisting: "Bestehender Vermieter", defaultsH: "Standard für Artikel", areasH: "Liefergebiete",
+    cat_autos: "Autos", cat_fietsen: "Fahrräder", cat_tandems: "Tandems", cat_elektrische_fietsen: "E-Bikes",
+    cat_scooters: "Scooter", cat_mountainbikes: "Mountainbikes", cat_buggys: "Buggys", cat_quads: "ATV-Quads",
+    cat_motoren: "Motorräder", cat_boten: "Boote", cat_busjes: "Kleinbusse", cat_touringcars: "Reisebusse",
+    cat_scootmobielen: "Elektromobile", cat_zorg: "Pflegehilfsmittel", cat_baby: "Babyartikel",
+    itemCount: "{n} Artikel", backList: "← Zurück", save: "Speichern", saved: "Gespeichert.",
+    name: "Name", phone: "Telefon", contactEmail: "E-Mail des Vermieters", address: "Adresse oder Gebiet",
+    cash: "Barzahlung", unset: "Nicht gesetzt", yes: "Ja", no: "Nein",
+    bikesH: "Fahrräder", itemNo: "Nummer", bikeName: "Name", category: "Kategorie",
+    audience: "Typ", audKind: "Kinderfahrrad", audAdult: "Erwachsene", description: "Beschreibung",
+    p1: "1 Tag", p2: "2 Tage", p3: "3 Tage", p7: "7 Tage", p14: "14 Tage", p21: "21 Tage",
+    allRisk: "Allrisk inklusive", insPrice: "Preis Versicherung", deposit: "Kaution",
+    seat: "Kindersitz verfügbar", seatPrice: "Preis Kindersitz", seatIncl: "Kindersitz inklusive",
+    deliver: "Lieferung möglich", delPrice: "Preis Lieferung", delFrom: "Inklusive ab (Tage)",
+    cashOverride: "Bar (Abweichung)", cashInherit: "Wie der Vermieter",
+    template: "Bedingungen", tplNew: "Neue Bedingungen", tplTitle: "Titel der Bedingungen", tplBody: "Text der Bedingungen",
+    photo: "Foto", needName: "Gib einen Namen ein.", needBike: "Gib Nummer und Name ein.",
+    badEmail: "Gib eine gültige E-Mail ein.", badNumber: "Gib eine gültige Zahl ein, oder lass es leer.",
+    deactivate: "Deaktivieren", deactivateAsk: "Dieses Fahrrad auf inaktiv setzen?",
+    deleteBike: "Endgültig löschen", deleteAsk1: "Dieses Fahrrad wirklich löschen? Das geht nicht zurück.",
+    deleteAsk2: "Zweite Bestätigung: endgültig löschen?",
+    saveFail: "Speichern fehlgeschlagen.", uploadFail: "Das Foto ist fehlgeschlagen.",
     itemsH: "Artikel", suppliersH: "Vermieter",
     active: "Aktiv", inactive: "Nicht aktiv",
     emptyItems: "Es gibt noch keine Artikel.", emptySuppliers: "Es gibt noch keine Vermieter.",
@@ -167,8 +352,31 @@ window.HK_DICT = {
     passShort: "Use at least 6 characters.", passMismatch: "The passwords do not match.",
     loginFail: "Log in failed. Check the email and password.",
     logout: "Log out", noRights: "This account has no access yet",
-    ownerLead: "You can see everything. Editing comes later.",
+    ownerLead: "Choose a supplier.",
     supplierLead: "You only see your own items.",
+    addSupplier: "+ Add supplier", addBike: "+ Add bike",
+    openExisting: "Existing supplier", defaultsH: "Defaults for items", areasH: "Delivery areas",
+    cat_autos: "Cars", cat_fietsen: "Bikes", cat_tandems: "Tandems", cat_elektrische_fietsen: "Electric bikes",
+    cat_scooters: "Scooters", cat_mountainbikes: "Mountain bikes", cat_buggys: "Buggies", cat_quads: "ATV quads",
+    cat_motoren: "Motorbikes", cat_boten: "Boats", cat_busjes: "Vans", cat_touringcars: "Coaches",
+    cat_scootmobielen: "Mobility scooters", cat_zorg: "Care aids", cat_baby: "Baby gear",
+    itemCount: "{n} items", backList: "← Back", save: "Save", saved: "Saved.",
+    name: "Name", phone: "Phone", contactEmail: "Supplier email", address: "Address or area",
+    cash: "Cash payment", unset: "Not set", yes: "Yes", no: "No",
+    bikesH: "Bikes", itemNo: "Number", bikeName: "Name", category: "Category",
+    audience: "Type", audKind: "Kids' bike", audAdult: "Adults", description: "Description",
+    p1: "1 day", p2: "2 days", p3: "3 days", p7: "7 days", p14: "14 days", p21: "21 days",
+    allRisk: "All risk included", insPrice: "Insurance price", deposit: "Deposit",
+    seat: "Child seat available", seatPrice: "Child seat price", seatIncl: "Child seat included",
+    deliver: "Delivery available", delPrice: "Delivery price", delFrom: "Included from (days)",
+    cashOverride: "Cash (override)", cashInherit: "Same as the supplier",
+    template: "Conditions", tplNew: "New conditions", tplTitle: "Condition title", tplBody: "Condition text",
+    photo: "Photo", needName: "Enter a name.", needBike: "Enter number and name.",
+    badEmail: "Enter a valid email.", badNumber: "Enter a valid number, or leave it empty.",
+    deactivate: "Deactivate", deactivateAsk: "Set this bike to inactive?",
+    deleteBike: "Delete permanently", deleteAsk1: "Really delete this bike? This cannot be undone.",
+    deleteAsk2: "Second confirmation: delete permanently?",
+    saveFail: "Could not save.", uploadFail: "The photo failed.",
     itemsH: "Items", suppliersH: "Suppliers",
     active: "Active", inactive: "Not active",
     emptyItems: "There are no items yet.", emptySuppliers: "There are no suppliers yet.",
@@ -185,8 +393,31 @@ window.HK_DICT = {
     passShort: "Almeno 6 caratteri.", passMismatch: "Le password non coincidono.",
     loginFail: "Accesso non riuscito. Controlla e-mail e password.",
     logout: "Esci", noRights: "Questo account non ha ancora diritti",
-    ownerLead: "Vedi tutto. Le modifiche arrivano dopo.",
+    ownerLead: "Scegli un noleggiatore.",
     supplierLead: "Vedi solo i tuoi articoli.",
+    addSupplier: "+ Aggiungi noleggiatore", addBike: "+ Aggiungi bici",
+    openExisting: "Noleggiatore esistente", defaultsH: "Standard per gli articoli", areasH: "Zone di consegna",
+    cat_autos: "Auto", cat_fietsen: "Biciclette", cat_tandems: "Tandem", cat_elektrische_fietsen: "Bici elettriche",
+    cat_scooters: "Scooter", cat_mountainbikes: "Mountain bike", cat_buggys: "Buggy", cat_quads: "Quad ATV",
+    cat_motoren: "Moto", cat_boten: "Barche", cat_busjes: "Pulmini", cat_touringcars: "Pullman",
+    cat_scootmobielen: "Scooter per la mobilità", cat_zorg: "Ausili sanitari", cat_baby: "Articoli per bebè",
+    itemCount: "{n} articoli", backList: "← Indietro", save: "Salva", saved: "Salvato.",
+    name: "Nome", phone: "Telefono", contactEmail: "E-mail del noleggiatore", address: "Indirizzo o zona",
+    cash: "Pagamento in contanti", unset: "Non impostato", yes: "Sì", no: "No",
+    bikesH: "Bici", itemNo: "Numero", bikeName: "Nome", category: "Categoria",
+    audience: "Tipo", audKind: "Bici per bambini", audAdult: "Adulti", description: "Descrizione",
+    p1: "1 giorno", p2: "2 giorni", p3: "3 giorni", p7: "7 giorni", p14: "14 giorni", p21: "21 giorni",
+    allRisk: "All risk incluso", insPrice: "Prezzo assicurazione", deposit: "Deposito",
+    seat: "Seggiolino disponibile", seatPrice: "Prezzo seggiolino", seatIncl: "Seggiolino incluso",
+    deliver: "Consegna possibile", delPrice: "Prezzo consegna", delFrom: "Incluso da (giorni)",
+    cashOverride: "Contanti (eccezione)", cashInherit: "Come il noleggiatore",
+    template: "Condizioni", tplNew: "Nuove condizioni", tplTitle: "Titolo condizioni", tplBody: "Testo condizioni",
+    photo: "Foto", needName: "Inserisci un nome.", needBike: "Inserisci numero e nome.",
+    badEmail: "Inserisci un’e-mail valida.", badNumber: "Inserisci un numero valido, oppure lascia vuoto.",
+    deactivate: "Disattiva", deactivateAsk: "Mettere questa bici come non attiva?",
+    deleteBike: "Elimina per sempre", deleteAsk1: "Eliminare davvero questa bici? Non si può annullare.",
+    deleteAsk2: "Seconda conferma: eliminare per sempre?",
+    saveFail: "Salvataggio non riuscito.", uploadFail: "La foto non è riuscita.",
     itemsH: "Articoli", suppliersH: "Noleggiatori",
     active: "Attivo", inactive: "Non attivo",
     emptyItems: "Non ci sono ancora articoli.", emptySuppliers: "Non ci sono ancora noleggiatori.",
@@ -203,8 +434,31 @@ window.HK_DICT = {
     passShort: "En az 6 karakter.", passMismatch: "Şifreler aynı değil.",
     loginFail: "Giriş olmadı. E-posta ve şifreyi kontrol et.",
     logout: "Çıkış", noRights: "Bu hesabın henüz yetkisi yok",
-    ownerLead: "Her şeyi görürsün. Düzenleme sonra gelecek.",
+    ownerLead: "Bir kiralayan seç.",
     supplierLead: "Yalnızca kendi kayıtlarını görürsün.",
+    addSupplier: "+ Kiralayan ekle", addBike: "+ Bisiklet ekle",
+    openExisting: "Mevcut kiralayan", defaultsH: "Kayıtlar için standart", areasH: "Teslimat bölgeleri",
+    cat_autos: "Arabalar", cat_fietsen: "Bisikletler", cat_tandems: "Tandemler", cat_elektrische_fietsen: "Elektrikli bisikletler",
+    cat_scooters: "Scooter", cat_mountainbikes: "Dağ bisikletleri", cat_buggys: "Buggy", cat_quads: "ATV quad",
+    cat_motoren: "Motosikletler", cat_boten: "Tekneler", cat_busjes: "Minibüsler", cat_touringcars: "Tur otobüsleri",
+    cat_scootmobielen: "Engelli scooterları", cat_zorg: "Bakım yardımcıları", cat_baby: "Bebek malzemesi",
+    itemCount: "{n} kayıt", backList: "← Geri", save: "Kaydet", saved: "Kaydedildi.",
+    name: "Ad", phone: "Telefon", contactEmail: "Kiralayan e-postası", address: "Adres veya bölge",
+    cash: "Nakit ödeme", unset: "Ayarlı değil", yes: "Evet", no: "Hayır",
+    bikesH: "Bisikletler", itemNo: "Numara", bikeName: "Ad", category: "Kategori",
+    audience: "Tür", audKind: "Çocuk bisikleti", audAdult: "Yetişkin", description: "Açıklama",
+    p1: "1 gün", p2: "2 gün", p3: "3 gün", p7: "7 gün", p14: "14 gün", p21: "21 gün",
+    allRisk: "All risk dahil", insPrice: "Sigorta fiyatı", deposit: "Depozito",
+    seat: "Çocuk koltuğu var", seatPrice: "Çocuk koltuğu fiyatı", seatIncl: "Çocuk koltuğu dahil",
+    deliver: "Teslimat mümkün", delPrice: "Teslimat fiyatı", delFrom: "Şu günden itibaren dahil",
+    cashOverride: "Nakit (istisna)", cashInherit: "Kiralayan gibi",
+    template: "Koşullar", tplNew: "Yeni koşullar", tplTitle: "Koşul başlığı", tplBody: "Koşul metni",
+    photo: "Fotoğraf", needName: "Bir ad yaz.", needBike: "Numara ve ad yaz.",
+    badEmail: "Geçerli bir e-posta yaz.", badNumber: "Geçerli bir sayı yaz ya da boş bırak.",
+    deactivate: "Pasif yap", deactivateAsk: "Bu bisiklet pasif olsun mu?",
+    deleteBike: "Kalıcı sil", deleteAsk1: "Bu bisiklet gerçekten silinsin mi? Geri alınamaz.",
+    deleteAsk2: "İkinci onay: kalıcı olarak silinsin mi?",
+    saveFail: "Kaydedilemedi.", uploadFail: "Fotoğraf olmadı.",
     itemsH: "Kayıtlar", suppliersH: "Kiralayanlar",
     active: "Aktif", inactive: "Aktif değil",
     emptyItems: "Henüz kayıt yok.", emptySuppliers: "Henüz kiralayan yok.",
@@ -221,8 +475,31 @@ window.HK_DICT = {
     passShort: "Al menos 6 caracteres.", passMismatch: "Las contraseñas no coinciden.",
     loginFail: "No se pudo entrar. Revisa el correo y la contraseña.",
     logout: "Salir", noRights: "Esta cuenta aún no tiene acceso",
-    ownerLead: "Ves todo. Editar llegará después.",
+    ownerLead: "Elige un alquilador.",
     supplierLead: "Solo ves tus propios artículos.",
+    addSupplier: "+ Añadir alquilador", addBike: "+ Añadir bici",
+    openExisting: "Alquilador existente", defaultsH: "Valores para los artículos", areasH: "Zonas de entrega",
+    cat_autos: "Coches", cat_fietsen: "Bicicletas", cat_tandems: "Tándems", cat_elektrische_fietsen: "Bicis eléctricas",
+    cat_scooters: "Scooters", cat_mountainbikes: "Bicicletas de montaña", cat_buggys: "Buggies", cat_quads: "Quads ATV",
+    cat_motoren: "Motos", cat_boten: "Barcos", cat_busjes: "Furgonetas", cat_touringcars: "Autocares",
+    cat_scootmobielen: "Scooters de movilidad", cat_zorg: "Ayudas sanitarias", cat_baby: "Artículos de bebé",
+    itemCount: "{n} artículos", backList: "← Volver", save: "Guardar", saved: "Guardado.",
+    name: "Nombre", phone: "Teléfono", contactEmail: "Correo del alquilador", address: "Dirección o zona",
+    cash: "Pago en efectivo", unset: "Sin definir", yes: "Sí", no: "No",
+    bikesH: "Bicis", itemNo: "Número", bikeName: "Nombre", category: "Categoría",
+    audience: "Tipo", audKind: "Bici infantil", audAdult: "Adultos", description: "Descripción",
+    p1: "1 día", p2: "2 días", p3: "3 días", p7: "7 días", p14: "14 días", p21: "21 días",
+    allRisk: "Todo riesgo incluido", insPrice: "Precio del seguro", deposit: "Fianza",
+    seat: "Silla infantil disponible", seatPrice: "Precio de la silla", seatIncl: "Silla incluida",
+    deliver: "Entrega posible", delPrice: "Precio de entrega", delFrom: "Incluido desde (días)",
+    cashOverride: "Efectivo (excepción)", cashInherit: "Como el alquilador",
+    template: "Condiciones", tplNew: "Condiciones nuevas", tplTitle: "Título de las condiciones", tplBody: "Texto de las condiciones",
+    photo: "Foto", needName: "Escribe un nombre.", needBike: "Escribe número y nombre.",
+    badEmail: "Escribe un correo válido.", badNumber: "Escribe un número válido, o déjalo vacío.",
+    deactivate: "Desactivar", deactivateAsk: "¿Poner esta bici como no activa?",
+    deleteBike: "Borrar del todo", deleteAsk1: "¿Borrar de verdad esta bici? No se puede deshacer.",
+    deleteAsk2: "Segunda confirmación: ¿borrar del todo?",
+    saveFail: "No se pudo guardar.", uploadFail: "La foto falló.",
     itemsH: "Artículos", suppliersH: "Alquiladores",
     active: "Activo", inactive: "No activo",
     emptyItems: "Aún no hay artículos.", emptySuppliers: "Aún no hay alquiladores.",
@@ -249,7 +526,7 @@ window.HK_DICT = {
   function t() { return window.HK_DICT[lang()]; }
 
   function show(name) {
-    ["loading", "login", "forgot", "newpass", "norights", "dash"].forEach(function (id) {
+    ["loading", "login", "forgot", "newpass", "norights", "dash", "cats", "folders", "supplier", "bike"].forEach(function (id) {
       document.getElementById("view-" + id).hidden = id !== name;
     });
   }
@@ -339,6 +616,398 @@ window.HK_DICT = {
     });
   }
 
+  var CATS = ["autos", "fietsen", "tandems", "elektrische-fietsen", "scooters", "mountainbikes", "buggys", "quads", "motoren", "boten", "busjes", "touringcars", "scootmobielen", "zorg", "baby"];
+  var PLACES = ["Kos-stad", "Lambi", "Psalidi", "Agios Fokas", "Platani", "Zipari", "Tigaki", "Marmari", "Pyli", "Zia", "Evangelistria", "Lagoudi", "Amaniou", "Asomatos", "Antimachia", "Mastichari", "Kardamena", "Kefalos", "Agios Stefanos", "Kamari", "Paradise", "Limnionas"];
+  var currentCat = "fietsen";
+  var currentSupplier = null;
+  var currentBike = null;
+  var templates = [];
+
+  function countOf(row) {
+    var c = row.rental_items;
+    if (Array.isArray(c) && c[0] && typeof c[0].count === "number") return c[0].count;
+    if (c && typeof c.count === "number") return c.count;
+    return 0;
+  }
+  function numOrNull(value) {
+    var s = String(value || "").trim().replace(",", ".");
+    if (!s) return null;
+    var n = Number(s);
+    return isFinite(n) ? n : NaN;
+  }
+  function setSelect(id, value) {
+    var el = document.getElementById(id);
+    el.value = value == null ? "" : String(value);
+  }
+  function fillCats() {
+    var sel = document.getElementById("b-cat");
+    var current = sel.value || "fietsen";
+    sel.textContent = "";
+    CATS.forEach(function (slug) {
+      var opt = document.createElement("option");
+      opt.value = slug;
+      opt.textContent = slug;
+      sel.appendChild(opt);
+    });
+    sel.value = CATS.indexOf(current) >= 0 ? current : "fietsen";
+  }
+  function fillTemplates() {
+    var sel = document.getElementById("b-tpl");
+    var current = sel.value;
+    sel.textContent = "";
+    var empty = document.createElement("option");
+    empty.value = "";
+    empty.textContent = "—";
+    sel.appendChild(empty);
+    templates.forEach(function (row) {
+      var opt = document.createElement("option");
+      opt.value = row.id;
+      opt.textContent = row.title;
+      sel.appendChild(opt);
+    });
+    var neu = document.createElement("option");
+    neu.value = "new";
+    neu.textContent = t().tplNew;
+    sel.appendChild(neu);
+    if (current && sel.querySelector('option[value="' + current + '"]')) sel.value = current;
+  }
+
+  function catName(slug) {
+    return t()["cat_" + String(slug || "").replace(/-/g, "_")] || slug;
+  }
+  function tri(id) {
+    var value = document.getElementById(id).value;
+    return value === "yes" ? true : value === "no" ? false : null;
+  }
+  function setTri(id, value) {
+    document.getElementById(id).value = value === true ? "yes" : value === false ? "no" : "";
+  }
+  function go(hash) {
+    var next = hash ? "#" + hash : "";
+    if ((location.hash || "") === next || (!hash && (location.hash === "" || location.hash === "#"))) route();
+    else location.hash = hash;
+  }
+  function showCats() {
+    show("cats");
+    var grid = document.getElementById("catGrid");
+    grid.textContent = "";
+    CATS.forEach(function (slug) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "folder";
+      var name = document.createElement("span");
+      name.className = "name";
+      name.textContent = catName(slug);
+      btn.appendChild(name);
+      btn.addEventListener("click", function () { go("cat/" + slug); });
+      grid.appendChild(btn);
+    });
+  }
+  function showFolders() {
+    show("folders");
+    setMsg("folderMsg", "", false);
+    client.from("rental_items").select("supplier_id, suppliers(id,name)").eq("category", currentCat).then(function (res) {
+      if (res.error) { setMsg("folderMsg", "loadFail", false); return; }
+      var map = {};
+      (res.data || []).forEach(function (item) {
+        var supplier = one(item.suppliers);
+        if (!supplier) return;
+        if (!map[supplier.id]) map[supplier.id] = { id: supplier.id, name: supplier.name, n: 0 };
+        map[supplier.id].n++;
+      });
+      var rows = Object.keys(map).map(function (id) { return map[id]; });
+      rows.sort(function (a, b) { return String(a.name).localeCompare(String(b.name)); });
+      var grid = document.getElementById("folderGrid");
+      grid.textContent = "";
+      var add = document.createElement("button");
+      add.type = "button";
+      add.className = "folder add";
+      add.textContent = t().addSupplier;
+      add.addEventListener("click", function () { go("cat/" + currentCat + "/supplier/new"); });
+      grid.appendChild(add);
+      rows.forEach(function (row) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "folder";
+        var name = document.createElement("span");
+        name.className = "name";
+        name.textContent = row.name || "—";
+        var count = document.createElement("span");
+        count.className = "count";
+        count.textContent = t().itemCount.replace("{n}", String(row.n));
+        btn.appendChild(name);
+        btn.appendChild(count);
+        btn.addEventListener("click", function () { go("cat/" + currentCat + "/supplier/" + row.id); });
+        grid.appendChild(btn);
+      });
+      client.from("suppliers").select("id,name").order("name").then(function (all) {
+        var sel = document.getElementById("existingSupplier");
+        sel.textContent = "";
+        var empty = document.createElement("option");
+        empty.value = "";
+        empty.textContent = t().openExisting;
+        sel.appendChild(empty);
+        (all.data || []).forEach(function (row) {
+          var opt = document.createElement("option");
+          opt.value = row.id;
+          opt.textContent = row.name || "—";
+          sel.appendChild(opt);
+        });
+      });
+    }).catch(function () { setMsg("folderMsg", "loadFail", false); });
+  }
+
+  function readSupplierForm() {
+    var email = document.getElementById("s-email").value.trim();
+    if (!document.getElementById("s-name").value.trim()) return { error: "needName" };
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { error: "badEmail" };
+    var nums = {};
+    var fields = ["s-dep", "s-ins", "s-seatprice", "s-delprice", "s-delfrom"];
+    for (var i = 0; i < fields.length; i++) {
+      var n = numOrNull(document.getElementById(fields[i]).value);
+      if (typeof n === "number" && isNaN(n)) return { error: "badNumber" };
+      if (n != null && n < 0) return { error: "badNumber" };
+      nums[fields[i]] = n;
+    }
+    var areas = [];
+    document.querySelectorAll("#s-areas input:checked").forEach(function (box) { areas.push(box.value); });
+    var cash = document.getElementById("s-cash").value;
+    return {
+      data: {
+        name: document.getElementById("s-name").value.trim(),
+        phone: document.getElementById("s-phone").value.trim() || null,
+        email: email || null,
+        address: document.getElementById("s-address").value.trim() || null,
+        deposit: nums["s-dep"],
+        insurance_price: nums["s-ins"],
+        all_risk_included: tri("s-risk"),
+        child_seat_available: tri("s-seat"),
+        child_seat_price: nums["s-seatprice"],
+        child_seat_included: tri("s-seatincl"),
+        delivery_available: tri("s-del"),
+        delivery_price: nums["s-delprice"],
+        delivery_free_min_days: nums["s-delfrom"],
+        delivery_areas: areas,
+        cash_payment: cash === "yes" ? true : cash === "no" ? false : null,
+        active: document.getElementById("s-active").checked
+      }
+    };
+  }
+
+  function showSupplierForm(row) {
+    currentSupplier = row;
+    document.getElementById("s-name").value = row ? row.name || "" : "";
+    document.getElementById("s-phone").value = row ? row.phone || "" : "";
+    document.getElementById("s-email").value = row ? row.email || "" : "";
+    document.getElementById("s-address").value = row ? row.address || "" : "";
+    document.getElementById("s-dep").value = row && row.deposit != null ? String(row.deposit) : "";
+    document.getElementById("s-ins").value = row && row.insurance_price != null ? String(row.insurance_price) : "";
+    setTri("s-risk", row ? row.all_risk_included : null);
+    setTri("s-seat", row ? row.child_seat_available : null);
+    document.getElementById("s-seatprice").value = row && row.child_seat_price != null ? String(row.child_seat_price) : "";
+    setTri("s-seatincl", row ? row.child_seat_included : null);
+    setTri("s-del", row ? row.delivery_available : null);
+    document.getElementById("s-delprice").value = row && row.delivery_price != null ? String(row.delivery_price) : "";
+    document.getElementById("s-delfrom").value = row && row.delivery_free_min_days != null ? String(row.delivery_free_min_days) : "";
+    document.getElementById("s-cash").value = row && row.cash_payment === true ? "yes" : row && row.cash_payment === false ? "no" : "";
+    var chosen = row && row.delivery_areas ? row.delivery_areas : [];
+    var areaBox = document.getElementById("s-areas");
+    areaBox.textContent = "";
+    PLACES.forEach(function (place) {
+      var lab = document.createElement("label");
+      var input = document.createElement("input");
+      input.type = "checkbox";
+      input.value = place;
+      input.checked = chosen.indexOf(place) >= 0;
+      lab.appendChild(input);
+      lab.appendChild(document.createTextNode(" " + place));
+      areaBox.appendChild(lab);
+    });
+    document.getElementById("s-active").checked = row ? row.active !== false : true;
+    document.getElementById("bikeTools").hidden = !row;
+    setMsg("supplierMsg", "", false);
+    show("supplier");
+    if (!row) return;
+    client.from("rental_items").select("id,item_no,title,active").eq("supplier_id", row.id).eq("category", currentCat).order("item_no").then(function (res) {
+      var grid = document.getElementById("bikeGrid");
+      grid.textContent = "";
+      var list = res.data || [];
+      document.getElementById("bikeEmpty").hidden = list.length > 0;
+      document.getElementById("bikeEmpty").textContent = t().emptyItems;
+      list.forEach(function (item) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "bike";
+        var no = document.createElement("span");
+        no.className = "no";
+        no.textContent = item.item_no || "—";
+        var name = document.createElement("span");
+        name.className = "name";
+        name.textContent = item.title || "—";
+        var state = document.createElement("span");
+        state.className = item.active ? "on" : "off";
+        state.textContent = item.active ? t().active : t().inactive;
+        btn.appendChild(no);
+        btn.appendChild(name);
+        btn.appendChild(state);
+        btn.addEventListener("click", function () { go("cat/" + currentCat + "/supplier/" + row.id + "/bike/" + item.id); });
+        grid.appendChild(btn);
+      });
+    });
+  }
+
+  function openSupplier(id) {
+    if (!id) { showSupplierForm(null); return; }
+    client.from("suppliers").select("id,name,phone,email,address,cash_payment,active,deposit,insurance_price,all_risk_included,child_seat_available,child_seat_price,child_seat_included,delivery_available,delivery_price,delivery_free_min_days,delivery_areas").eq("id", id).maybeSingle().then(function (res) {
+      if (res.error || !res.data) { setMsg("folderMsg", "loadFail", false); show("folders"); return; }
+      showSupplierForm(res.data);
+    });
+  }
+
+  function resizePhoto(file) {
+    return new Promise(function (resolve, reject) {
+      var img = new Image();
+      var url = URL.createObjectURL(file);
+      img.onload = function () {
+        var max = 1600;
+        var scale = Math.min(1, max / Math.max(img.width, img.height));
+        var canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round(img.width * scale));
+        canvas.height = Math.max(1, Math.round(img.height * scale));
+        canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+        canvas.toBlob(function (blob) {
+          URL.revokeObjectURL(url);
+          if (!blob) reject(new Error("blob"));
+          else resolve(blob);
+        }, "image/jpeg", 0.82);
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error("img")); };
+      img.src = url;
+    });
+  }
+
+  function showPreview(url) {
+    var img = document.getElementById("b-preview");
+    if (!url) { img.hidden = true; img.removeAttribute("src"); return; }
+    img.hidden = false;
+    img.src = url;
+  }
+
+  function blankBike() {
+    ["b-no", "b-title", "b-desc", "b-p1", "b-p2", "b-p3", "b-p7", "b-p14", "b-p21", "b-ins", "b-dep", "b-seatprice", "b-delprice", "b-delfrom", "b-tpltitle", "b-tplbody"].forEach(function (id) {
+      document.getElementById(id).value = "";
+    });
+    document.getElementById("b-cat").value = CATS.indexOf(currentCat) >= 0 ? currentCat : "fietsen";
+    document.getElementById("b-aud").value = "volwassene";
+    document.getElementById("b-cash").value = "";
+    document.getElementById("b-tpl").value = "";
+    setTri("b-risk", null);
+    setTri("b-seat", null);
+    setTri("b-seatincl", null);
+    setTri("b-del", null);
+    document.getElementById("b-active").checked = true;
+    document.getElementById("b-file").value = "";
+    document.getElementById("tplNew").hidden = true;
+    showPreview("");
+    document.getElementById("deactivateBike").hidden = true;
+    document.getElementById("deleteBike").hidden = true;
+  }
+
+  function fillBike(row) {
+    document.getElementById("b-no").value = row.item_no || "";
+    document.getElementById("b-title").value = row.title || "";
+    document.getElementById("b-desc").value = row.description || "";
+    document.getElementById("b-cat").value = CATS.indexOf(row.category) >= 0 ? row.category : "fietsen";
+    document.getElementById("b-aud").value = row.bike_audience === "kind" ? "kind" : "volwassene";
+    ["p1", "p2", "p3", "p7", "p14", "p21"].forEach(function (key, i) {
+      var field = ["day_price", "price_2d", "price_3d", "price_7d", "price_14d", "price_21d"][i];
+      document.getElementById("b-" + key).value = row[field] == null ? "" : String(row[field]);
+    });
+    setTri("b-risk", row.all_risk_included);
+    document.getElementById("b-ins").value = row.insurance_price == null ? "" : String(row.insurance_price);
+    document.getElementById("b-dep").value = row.deposit == null ? "" : String(row.deposit);
+    setTri("b-seat", row.child_seat_available);
+    document.getElementById("b-seatprice").value = row.child_seat_price == null ? "" : String(row.child_seat_price);
+    setTri("b-seatincl", row.child_seat_included);
+    setTri("b-del", row.delivery_available);
+    document.getElementById("b-delprice").value = row.delivery_price == null ? "" : String(row.delivery_price);
+    document.getElementById("b-delfrom").value = row.delivery_free_min_days == null ? "" : String(row.delivery_free_min_days);
+    document.getElementById("b-cash").value = row.cash_payment === true ? "yes" : row.cash_payment === false ? "no" : "";
+    document.getElementById("b-active").checked = row.active !== false;
+    document.getElementById("b-tpl").value = row.condition_template_id || "";
+    document.getElementById("tplNew").hidden = true;
+    document.getElementById("b-file").value = "";
+    showPreview(row.photo_url || "");
+    document.getElementById("deactivateBike").hidden = false;
+    document.getElementById("deleteBike").hidden = false;
+  }
+
+  function readBikeNumbers() {
+    var ids = ["b-p1", "b-p2", "b-p3", "b-p7", "b-p14", "b-p21", "b-ins", "b-dep", "b-seatprice", "b-delprice", "b-delfrom"];
+    var out = {};
+    for (var i = 0; i < ids.length; i++) {
+      var n = numOrNull(document.getElementById(ids[i]).value);
+      if (typeof n === "number" && isNaN(n)) return { error: "badNumber" };
+      if (n != null && n < 0) return { error: "badNumber" };
+      out[ids[i]] = n;
+    }
+    if (out["b-delfrom"] != null && Math.round(out["b-delfrom"]) !== out["b-delfrom"]) return { error: "badNumber" };
+    return { data: out };
+  }
+
+  function openBike(supplierId, bikeKey) {
+    currentSupplier = { id: supplierId };
+    fillCats();
+    setMsg("bikeMsg", "", false);
+    client.from("condition_templates").select("id,title,supplier_id").order("title").then(function (res) {
+      templates = (res.data || []).filter(function (row) {
+        return !row.supplier_id || row.supplier_id === supplierId;
+      });
+      fillTemplates();
+      if (bikeKey === "new") {
+        currentBike = null;
+        blankBike();
+        show("bike");
+        return;
+      }
+      client.from("rental_items").select("*").eq("id", bikeKey).eq("supplier_id", supplierId).maybeSingle().then(function (item) {
+        if (item.error || !item.data) { setMsg("bikeMsg", "loadFail", false); show("bike"); return; }
+        currentBike = item.data;
+        fillBike(item.data);
+        show("bike");
+      });
+    });
+  }
+
+  function uploadPhoto(supplierId, itemId, file) {
+    return resizePhoto(file).then(function (blob) {
+      var path = supplierId + "/" + itemId + ".jpg";
+      return client.storage.from("rental-photos").upload(path, blob, {
+        contentType: "image/jpeg",
+        upsert: true
+      }).then(function (up) {
+        if (up.error) throw up.error;
+        var pub = client.storage.from("rental-photos").getPublicUrl(path);
+        return pub.data.publicUrl + "?v=" + Date.now();
+      });
+    });
+  }
+
+  function route() {
+    if (!profile || profile.role !== "owner" || recovery) return;
+    var hash = decodeURIComponent((location.hash || "").replace(/^#/, ""));
+    if (!hash || hash.indexOf("type=") >= 0) { showCats(); return; }
+    var bike = hash.match(/^cat\/([a-z0-9-]+)\/supplier\/([0-9a-f-]{36})\/bike\/(new|[0-9a-f-]{36})$/i);
+    if (bike && CATS.indexOf(bike[1]) >= 0) { currentCat = bike[1]; openBike(bike[2], bike[3]); return; }
+    var created = hash.match(/^cat\/([a-z0-9-]+)\/supplier\/new$/i);
+    if (created && CATS.indexOf(created[1]) >= 0) { currentCat = created[1]; openSupplier(null); return; }
+    var sup = hash.match(/^cat\/([a-z0-9-]+)\/supplier\/([0-9a-f-]{36})$/i);
+    if (sup && CATS.indexOf(sup[1]) >= 0) { currentCat = sup[1]; openSupplier(sup[2]); return; }
+    var cat = hash.match(/^cat\/([a-z0-9-]+)$/i);
+    if (cat && CATS.indexOf(cat[1]) >= 0) { currentCat = cat[1]; showFolders(); return; }
+    showCats();
+  }
+
   function enter() {
     if (recovery) return;
     client.auth.getUser().then(function (res) {
@@ -353,6 +1022,7 @@ window.HK_DICT = {
         return;
       }
       profile = res.data;
+      if (profile.role === "owner") return route();
       return loadLists();
     }).catch(function () {
       show("norights");
@@ -418,14 +1088,136 @@ window.HK_DICT = {
   }
   document.getElementById("logoutNone").addEventListener("click", logout);
   document.getElementById("logoutDash").addEventListener("click", logout);
+  document.getElementById("logoutFolders").addEventListener("click", logout);
+  document.getElementById("logoutCats").addEventListener("click", logout);
+  document.getElementById("backCats").addEventListener("click", function () { go(""); });
+  document.getElementById("backFolders").addEventListener("click", function () { go("cat/" + currentCat); });
+  document.getElementById("backSupplier").addEventListener("click", function () {
+    if (currentSupplier && currentSupplier.id) go("cat/" + currentCat + "/supplier/" + currentSupplier.id);
+    else go("cat/" + currentCat);
+  });
+  document.getElementById("addBike").addEventListener("click", function () {
+    if (currentSupplier && currentSupplier.id) go("cat/" + currentCat + "/supplier/" + currentSupplier.id + "/bike/new");
+  });
+  document.getElementById("existingSupplier").addEventListener("change", function () {
+    var id = document.getElementById("existingSupplier").value;
+    if (id) go("cat/" + currentCat + "/supplier/" + id);
+  });
+  document.getElementById("b-tpl").addEventListener("change", function () {
+    document.getElementById("tplNew").hidden = document.getElementById("b-tpl").value !== "new";
+  });
+  document.getElementById("b-file").addEventListener("change", function () {
+    var file = document.getElementById("b-file").files[0];
+    if (!file) return;
+    showPreview(URL.createObjectURL(file));
+  });
+  document.getElementById("supplierForm").addEventListener("submit", function (event) {
+    event.preventDefault();
+    var read = readSupplierForm();
+    if (read.error) { setMsg("supplierMsg", read.error, false); return; }
+    var query = currentSupplier && currentSupplier.id
+      ? client.from("suppliers").update(read.data).eq("id", currentSupplier.id).select("id").single()
+      : client.from("suppliers").insert(read.data).select("id").single();
+    query.then(function (res) {
+      if (res.error || !res.data) { setMsg("supplierMsg", "saveFail", false); return; }
+      setMsg("supplierMsg", "saved", true);
+      go("cat/" + currentCat + "/supplier/" + res.data.id);
+    }).catch(function () { setMsg("supplierMsg", "saveFail", false); });
+  });
+  document.getElementById("bikeForm").addEventListener("submit", function (event) {
+    event.preventDefault();
+    var pack = t();
+    if (!document.getElementById("b-no").value.trim() || !document.getElementById("b-title").value.trim()) {
+      setMsg("bikeMsg", "needBike", false); return;
+    }
+    var nums = readBikeNumbers();
+    if (nums.error) { setMsg("bikeMsg", nums.error, false); return; }
+    if (document.getElementById("b-tpl").value === "new" && !document.getElementById("b-tpltitle").value.trim()) {
+      setMsg("bikeMsg", "needName", false); return;
+    }
+    var supplierId = currentSupplier.id;
+    var itemId = currentBike ? currentBike.id : (crypto.randomUUID ? crypto.randomUUID() : null);
+    if (!itemId) { setMsg("bikeMsg", "saveFail", false); return; }
+    var file = document.getElementById("b-file").files[0];
+    var photoJob = file ? uploadPhoto(supplierId, itemId, file) : Promise.resolve(currentBike ? currentBike.photo_url : null);
+    var tplValue = document.getElementById("b-tpl").value;
+    var tplJob = tplValue === "new"
+      ? client.from("condition_templates").insert({
+          supplier_id: supplierId,
+          title: document.getElementById("b-tpltitle").value.trim(),
+          body: document.getElementById("b-tplbody").value.trim()
+        }).select("id").single()
+      : Promise.resolve({ data: { id: tplValue || null }, error: null });
+    Promise.all([photoJob, tplJob]).then(function (done) {
+      if (done[1].error) throw done[1].error;
+      var cash = document.getElementById("b-cash").value;
+      var payload = {
+        id: itemId,
+        supplier_id: supplierId,
+        item_no: document.getElementById("b-no").value.trim(),
+        title: document.getElementById("b-title").value.trim(),
+        description: document.getElementById("b-desc").value.trim() || null,
+        category: document.getElementById("b-cat").value || "fietsen",
+        bike_audience: document.getElementById("b-aud").value,
+        day_price: nums.data["b-p1"],
+        price_2d: nums.data["b-p2"],
+        price_3d: nums.data["b-p3"],
+        price_7d: nums.data["b-p7"],
+        price_14d: nums.data["b-p14"],
+        price_21d: nums.data["b-p21"],
+        all_risk_included: tri("b-risk"),
+        insurance_price: nums.data["b-ins"],
+        deposit: nums.data["b-dep"],
+        child_seat_available: tri("b-seat"),
+        child_seat_price: nums.data["b-seatprice"],
+        child_seat_included: tri("b-seatincl"),
+        delivery_available: tri("b-del"),
+        delivery_price: nums.data["b-delprice"],
+        delivery_free_min_days: nums.data["b-delfrom"],
+        cash_payment: cash === "yes" ? true : cash === "no" ? false : null,
+        condition_template_id: done[1].data && done[1].data.id ? done[1].data.id : null,
+        photo_url: done[0] || null,
+        active: document.getElementById("b-active").checked
+      };
+      var query = currentBike
+        ? client.from("rental_items").update(payload).eq("id", itemId)
+        : client.from("rental_items").insert(payload);
+      return query;
+    }).then(function (res) {
+      if (!res || res.error) { setMsg("bikeMsg", "saveFail", false); return; }
+      setMsg("bikeMsg", "saved", true);
+      go("cat/" + currentCat + "/supplier/" + supplierId);
+    }).catch(function (err) {
+      setMsg("bikeMsg", err && String(err.message || "").indexOf("blob") >= 0 ? "uploadFail" : (file ? "uploadFail" : "saveFail"), false);
+    });
+    void pack;
+  });
+  document.getElementById("deactivateBike").addEventListener("click", function () {
+    if (!currentBike || !confirm(t().deactivateAsk)) return;
+    client.from("rental_items").update({ active: false }).eq("id", currentBike.id).then(function (res) {
+      if (res.error) { setMsg("bikeMsg", "saveFail", false); return; }
+      go("cat/" + currentCat + "/supplier/" + currentSupplier.id);
+    });
+  });
+  document.getElementById("deleteBike").addEventListener("click", function () {
+    if (!currentBike || !confirm(t().deleteAsk1) || !confirm(t().deleteAsk2)) return;
+    client.from("rental_items").delete().eq("id", currentBike.id).then(function (res) {
+      if (res.error) { setMsg("bikeMsg", "saveFail", false); return; }
+      go("cat/" + currentCat + "/supplier/" + currentSupplier.id);
+    });
+  });
 
   document.addEventListener("hk-lang", function () {
     document.title = t().title + " – Hello Kos";
-    ["loginMsg", "forgotMsg", "newMsg", "dashMsg"].forEach(function (id) {
+    ["loginMsg", "forgotMsg", "newMsg", "dashMsg", "folderMsg", "supplierMsg", "bikeMsg"].forEach(function (id) {
       var el = document.getElementById(id);
-      if (el.dataset.key) setMsg(id, el.dataset.key, el.dataset.ok === "1");
+      if (el && el.dataset.key) setMsg(id, el.dataset.key, el.dataset.ok === "1");
     });
-    if (!document.getElementById("view-dash").hidden) renderDash();
+    if (profile && profile.role === "owner" && !recovery) route();
+    else if (!document.getElementById("view-dash").hidden) renderDash();
+  });
+  window.addEventListener("hashchange", function () {
+    if (profile && profile.role === "owner" && !recovery) route();
   });
 
   if (!window.supabase || !window.supabase.createClient) {
