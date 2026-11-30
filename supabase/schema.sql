@@ -1,0 +1,428 @@
+-- Hello Kos rental platform
+-- Paste this whole file into the Supabase SQL Editor and run it.
+-- Safe to run again: it does not drop tables or delete real rows.
+-- The block marked EXAMPLE DATA is sample bikes for the swipe page.
+
+create extension if not exists pgcrypto;
+
+-- ---------------------------------------------------------------------------
+-- Tables
+-- ---------------------------------------------------------------------------
+
+create table if not exists public.suppliers (
+  id uuid primary key default gen_random_uuid(),
+  name text not null,
+  active boolean not null default true,
+  is_example boolean not null default false,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.profiles (
+  id uuid primary key references auth.users (id) on delete cascade,
+  role text not null check (role in ('owner', 'supplier')),
+  supplier_id uuid references public.suppliers (id) on delete restrict,
+  created_at timestamptz not null default now(),
+  constraint profiles_role_supplier check (
+    (role = 'owner' and supplier_id is null)
+    or (role = 'supplier' and supplier_id is not null)
+  )
+);
+
+create table if not exists public.condition_templates (
+  id uuid primary key default gen_random_uuid(),
+  supplier_id uuid references public.suppliers (id) on delete cascade,
+  title text not null,
+  body text not null,
+  is_example boolean not null default false,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists public.rental_items (
+  id uuid primary key default gen_random_uuid(),
+  supplier_id uuid not null references public.suppliers (id) on delete cascade,
+  condition_template_id uuid references public.condition_templates (id) on delete set null,
+  category text not null,
+  item_no text not null,
+  title text not null,
+  photo_url text,
+  day_price numeric(10,2),
+  week_price numeric(10,2),
+  currency text not null default 'EUR',
+  insurance_info text,
+  delivery_cost numeric(10,2),
+  deposit numeric(10,2),
+  extra_costs text,
+  active boolean not null default false,
+  is_example boolean not null default false,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  constraint rental_items_supplier_item_no unique (supplier_id, item_no)
+);
+
+create table if not exists public.rental_requests (
+  id uuid primary key default gen_random_uuid(),
+  rental_item_id uuid not null references public.rental_items (id) on delete cascade,
+  visitor_name text not null,
+  visitor_email text not null,
+  date_from date not null,
+  date_to date not null,
+  status text not null default 'new' check (status in ('new', 'sent', 'closed')),
+  created_at timestamptz not null default now(),
+  constraint rental_requests_dates check (date_to >= date_from),
+  constraint rental_requests_email check (visitor_email ~* '^[^@\s]+@[^@\s]+\.[^@\s]+$')
+);
+
+create index if not exists rental_items_category_active_idx
+  on public.rental_items (category, active);
+create index if not exists rental_items_supplier_idx
+  on public.rental_items (supplier_id);
+create index if not exists rental_requests_item_idx
+  on public.rental_requests (rental_item_id);
+
+comment on column public.rental_items.category is
+  'Slug: fietsen, tandems, elektrische-fietsen, scooters, mountainbikes, buggys, quads, autos, motoren, boten, busjes, touringcars, scootmobielen, zorg, baby';
+
+-- ---------------------------------------------------------------------------
+-- Helpers. security definer so policies can read profiles without recursion.
+-- ---------------------------------------------------------------------------
+
+create or replace function public.is_owner()
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select exists (
+    select 1 from public.profiles
+    where id = auth.uid() and role = 'owner'
+  );
+$$;
+
+create or replace function public.current_supplier_id()
+returns uuid
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select supplier_id from public.profiles
+  where id = auth.uid() and role = 'supplier';
+$$;
+
+revoke all on function public.is_owner() from public;
+revoke all on function public.current_supplier_id() from public;
+grant execute on function public.is_owner() to anon, authenticated;
+grant execute on function public.current_supplier_id() to anon, authenticated;
+
+create or replace function public.touch_updated_at()
+returns trigger
+language plpgsql
+as $$
+begin
+  new.updated_at = now();
+  return new;
+end;
+$$;
+
+drop trigger if exists condition_templates_touch on public.condition_templates;
+create trigger condition_templates_touch
+  before update on public.condition_templates
+  for each row execute function public.touch_updated_at();
+
+drop trigger if exists rental_items_touch on public.rental_items;
+create trigger rental_items_touch
+  before update on public.rental_items
+  for each row execute function public.touch_updated_at();
+
+-- ---------------------------------------------------------------------------
+-- Row level security
+-- ---------------------------------------------------------------------------
+
+alter table public.suppliers enable row level security;
+alter table public.profiles enable row level security;
+alter table public.condition_templates enable row level security;
+alter table public.rental_items enable row level security;
+alter table public.rental_requests enable row level security;
+
+-- suppliers: visitors see the display name of suppliers with an active item.
+drop policy if exists suppliers_read on public.suppliers;
+create policy suppliers_read on public.suppliers
+  for select to anon, authenticated
+  using (
+    public.is_owner()
+    or id = public.current_supplier_id()
+    or exists (
+      select 1 from public.rental_items ri
+      where ri.supplier_id = suppliers.id and ri.active
+    )
+  );
+
+drop policy if exists suppliers_owner_write on public.suppliers;
+create policy suppliers_owner_write on public.suppliers
+  for all to authenticated
+  using (public.is_owner())
+  with check (public.is_owner());
+
+-- profiles: a user can read their own row. Only the owner can change roles.
+drop policy if exists profiles_read on public.profiles;
+create policy profiles_read on public.profiles
+  for select to authenticated
+  using (id = auth.uid() or public.is_owner());
+
+drop policy if exists profiles_owner_write on public.profiles;
+create policy profiles_owner_write on public.profiles
+  for all to authenticated
+  using (public.is_owner())
+  with check (public.is_owner());
+
+-- condition templates: public reads a template only when an active item uses it.
+drop policy if exists condition_templates_read on public.condition_templates;
+create policy condition_templates_read on public.condition_templates
+  for select to anon, authenticated
+  using (
+    public.is_owner()
+    or supplier_id = public.current_supplier_id()
+    or exists (
+      select 1 from public.rental_items ri
+      where ri.condition_template_id = condition_templates.id
+        and ri.active
+    )
+  );
+
+drop policy if exists condition_templates_write on public.condition_templates;
+create policy condition_templates_write on public.condition_templates
+  for all to authenticated
+  using (
+    public.is_owner()
+    or supplier_id = public.current_supplier_id()
+  )
+  with check (
+    public.is_owner()
+    or supplier_id = public.current_supplier_id()
+  );
+
+-- items: visitors read active rows. A supplier manages only their own rows.
+drop policy if exists rental_items_read on public.rental_items;
+create policy rental_items_read on public.rental_items
+  for select to anon, authenticated
+  using (
+    active
+    or public.is_owner()
+    or supplier_id = public.current_supplier_id()
+  );
+
+drop policy if exists rental_items_insert on public.rental_items;
+create policy rental_items_insert on public.rental_items
+  for insert to authenticated
+  with check (
+    public.is_owner()
+    or supplier_id = public.current_supplier_id()
+  );
+
+drop policy if exists rental_items_update on public.rental_items;
+create policy rental_items_update on public.rental_items
+  for update to authenticated
+  using (
+    public.is_owner()
+    or supplier_id = public.current_supplier_id()
+  )
+  with check (
+    public.is_owner()
+    or supplier_id = public.current_supplier_id()
+  );
+
+drop policy if exists rental_items_delete on public.rental_items;
+create policy rental_items_delete on public.rental_items
+  for delete to authenticated
+  using (
+    public.is_owner()
+    or supplier_id = public.current_supplier_id()
+  );
+
+-- requests: visitors may only insert a request for an active item.
+drop policy if exists rental_requests_insert on public.rental_requests;
+create policy rental_requests_insert on public.rental_requests
+  for insert to anon, authenticated
+  with check (
+    exists (
+      select 1 from public.rental_items ri
+      where ri.id = rental_item_id and ri.active
+    )
+  );
+
+drop policy if exists rental_requests_read on public.rental_requests;
+create policy rental_requests_read on public.rental_requests
+  for select to authenticated
+  using (
+    public.is_owner()
+    or exists (
+      select 1 from public.rental_items ri
+      where ri.id = rental_requests.rental_item_id
+        and ri.supplier_id = public.current_supplier_id()
+    )
+  );
+
+drop policy if exists rental_requests_owner_update on public.rental_requests;
+create policy rental_requests_owner_update on public.rental_requests
+  for update to authenticated
+  using (public.is_owner())
+  with check (public.is_owner());
+
+drop policy if exists rental_requests_owner_delete on public.rental_requests;
+create policy rental_requests_owner_delete on public.rental_requests
+  for delete to authenticated
+  using (public.is_owner());
+
+-- ---------------------------------------------------------------------------
+-- Grants. Anonymous visitors cannot read request rows or private profile rows.
+-- ---------------------------------------------------------------------------
+
+grant select on public.suppliers to anon;
+grant select, insert, update, delete on public.suppliers to authenticated;
+
+grant select, insert, update, delete on public.profiles to authenticated;
+
+grant select on public.condition_templates to anon;
+grant select, insert, update, delete on public.condition_templates to authenticated;
+
+grant select on public.rental_items to anon;
+grant select, insert, update, delete on public.rental_items to authenticated;
+
+grant insert (rental_item_id, visitor_name, visitor_email, date_from, date_to)
+  on public.rental_requests to anon, authenticated;
+grant select, update, delete on public.rental_requests to authenticated;
+
+-- ---------------------------------------------------------------------------
+-- Photos. Public read. Owner writes any path. A supplier writes only inside
+-- a folder named with their own supplier id, for example
+-- <supplier-uuid>/bike.jpg
+-- ---------------------------------------------------------------------------
+
+insert into storage.buckets (id, name, public)
+values ('rental-photos', 'rental-photos', true)
+on conflict (id) do update set public = true;
+
+update storage.buckets
+set file_size_limit = 5242880,
+    allowed_mime_types = array['image/jpeg', 'image/png', 'image/webp']
+where id = 'rental-photos';
+
+drop policy if exists rental_photos_public_read on storage.objects;
+create policy rental_photos_public_read on storage.objects
+  for select to anon, authenticated
+  using (bucket_id = 'rental-photos');
+
+drop policy if exists rental_photos_insert on storage.objects;
+create policy rental_photos_insert on storage.objects
+  for insert to authenticated
+  with check (
+    bucket_id = 'rental-photos'
+    and (
+      public.is_owner()
+      or (storage.foldername(name))[1] = public.current_supplier_id()::text
+    )
+  );
+
+drop policy if exists rental_photos_update on storage.objects;
+create policy rental_photos_update on storage.objects
+  for update to authenticated
+  using (
+    bucket_id = 'rental-photos'
+    and (
+      public.is_owner()
+      or (storage.foldername(name))[1] = public.current_supplier_id()::text
+    )
+  )
+  with check (
+    bucket_id = 'rental-photos'
+    and (
+      public.is_owner()
+      or (storage.foldername(name))[1] = public.current_supplier_id()::text
+    )
+  );
+
+drop policy if exists rental_photos_delete on storage.objects;
+create policy rental_photos_delete on storage.objects
+  for delete to authenticated
+  using (
+    bucket_id = 'rental-photos'
+    and (
+      public.is_owner()
+      or (storage.foldername(name))[1] = public.current_supplier_id()::text
+    )
+  );
+
+-- ---------------------------------------------------------------------------
+-- EXAMPLE DATA. Supplier "Voorbeeld verhuurder" and 3 bikes (category fietsen).
+-- is_example = true. Delete these rows when real suppliers are added.
+-- ---------------------------------------------------------------------------
+
+insert into public.suppliers (id, name, active, is_example)
+values ('11111111-1111-4111-8111-111111111111', 'Voorbeeld verhuurder', true, true)
+on conflict (id) do update
+set name = excluded.name, active = true, is_example = true;
+
+insert into public.condition_templates (id, supplier_id, title, body, is_example)
+values (
+  '22222222-2222-4222-8222-222222222222',
+  '11111111-1111-4111-8111-111111111111',
+  'Standaard fietsvoorwaarden (voorbeeld)',
+  'VOORBEELDDATA. Dit is geen echte verhuurder. De fiets wordt nagekeken bij ophalen. Schade door normaal gebruik valt onder de voorbeeldverzekering. Bij diefstal doe je aangifte. De borg in dit voorbeeld is nul.',
+  true
+)
+on conflict (id) do update
+set title = excluded.title, body = excluded.body, is_example = true;
+
+insert into public.rental_items (
+  id, supplier_id, condition_template_id, category, item_no, title, photo_url,
+  day_price, week_price, insurance_info, delivery_cost, deposit, extra_costs,
+  active, is_example
+)
+values
+  (
+    '33333333-3333-4333-8333-333333333111',
+    '11111111-1111-4111-8111-111111111111',
+    '22222222-2222-4222-8222-222222222222',
+    'fietsen', 'VB-001', 'Stadsfiets 26 inch (voorbeeld)',
+    'img/hk/huren-fietsen.jpg',
+    5, 30, 'Voorbeeld: basisverzekering inbegrepen', 0, 0,
+    'Voorbeeld: geen extra kosten', true, true
+  ),
+  (
+    '33333333-3333-4333-8333-333333333112',
+    '11111111-1111-4111-8111-111111111111',
+    '22222222-2222-4222-8222-222222222222',
+    'fietsen', 'VB-002', 'Stadsfiets 28 inch (voorbeeld)',
+    'img/hk/huren-fietsen.jpg',
+    5, 30, 'Voorbeeld: basisverzekering inbegrepen', 10, 0,
+    'Voorbeeld: bezorging buiten Kos-stad', true, true
+  ),
+  (
+    '33333333-3333-4333-8333-333333333113',
+    '11111111-1111-4111-8111-111111111111',
+    '22222222-2222-4222-8222-222222222222',
+    'fietsen', 'VB-003', 'Kinderfiets 20 inch (voorbeeld)',
+    'img/hk/huren-fietsen.jpg',
+    5, 27, 'Voorbeeld: basisverzekering inbegrepen', 0, 0,
+    'Voorbeeld: geen borg', true, true
+  )
+on conflict (id) do update
+set title = excluded.title,
+    photo_url = excluded.photo_url,
+    day_price = excluded.day_price,
+    week_price = excluded.week_price,
+    insurance_info = excluded.insurance_info,
+    delivery_cost = excluded.delivery_cost,
+    deposit = excluded.deposit,
+    extra_costs = excluded.extra_costs,
+    active = true,
+    is_example = true,
+    category = 'fietsen';
+
+-- After you create your own login in Authentication → Users, promote it once:
+-- insert into public.profiles (id, role) values ('YOUR-AUTH-USER-UUID', 'owner');
+-- A supplier login points at one supplier:
+-- insert into public.profiles (id, role, supplier_id)
+-- values ('SUPPLIER-AUTH-USER-UUID', 'supplier', 'SUPPLIER-UUID');

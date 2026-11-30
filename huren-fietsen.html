@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0D1A1A">
+<title>Fietsen huren – Hello Kos</title>
+<link rel="stylesheet" href="hello-kos.css">
+<style>
+body.hk-page .hero-wrap { aspect-ratio: auto; height: 176px; }
+body.hk-page .hero-wrap h1 {
+  position: absolute; left: 12px; right: 12px; top: 14px; z-index: 2; margin: 0;
+  text-align: center; color: #fff; font-weight: 800; font-size: clamp(1.7rem, 8vw, 2.2rem); line-height: 1.1;
+  padding: 10px 12px; border-radius: 14px; background: rgba(13,26,26,.55);
+  text-shadow: 0 2px 10px rgba(0,0,0,.85);
+}
+.hint { text-align: center; color: var(--text-soft); font-size: .88rem; margin: -6px 0 14px; }
+.status { text-align: center; color: var(--text-soft); font-size: .92rem; margin: 12px 0; }
+.deck { position: relative; height: 460px; margin: 0 0 8px; }
+.deck[hidden] { display: none; }
+.deck-stage { position: relative; height: 100%; }
+.deck-card {
+  position: absolute; inset: 0; display: block; overflow: hidden;
+  border-radius: 18px; border: 1px solid var(--border); background: #1a2525;
+  box-shadow: 0 12px 28px rgba(0,0,0,.35);
+  touch-action: pan-y; user-select: none; cursor: pointer;
+}
+.deck-card img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+.deck-card .badge {
+  position: absolute; top: 12px; left: 12px; z-index: 2;
+  background: var(--gold); color: #1a1404; font-size: .72rem; font-weight: 800;
+  padding: 4px 8px; border-radius: 999px; pointer-events: none;
+}
+.deck-card .info {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 2;
+  background: #fff; color: #0d1a1a; padding: 8px 12px 10px; pointer-events: none;
+}
+.deck-card .info strong { display: block; font-size: .98rem; line-height: 1.2; margin-bottom: 4px; }
+.deck-card .prices { display: flex; gap: 12px; font-size: .82rem; font-weight: 800; margin-bottom: 4px; }
+.deck-card .info p { margin: 0; font-size: .72rem; line-height: 1.35; color: #3d4a4a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.deck-arrow {
+  position: absolute; top: 42%; transform: translateY(-50%); z-index: 6;
+  width: 40px; height: 40px; border: 0; border-radius: 50%; cursor: pointer;
+  background: rgba(13,26,26,.88); color: var(--gold); font-size: 1.4rem; line-height: 1;
+}
+.deck-prev { left: 8px; }
+.deck-next { right: 8px; }
+.rent-open {
+  display: block; width: 100%; margin: 8px 0 0; border: 0; border-radius: 14px;
+  background: var(--gold); color: #1a1404; font-weight: 800; font-size: 1rem;
+  padding: 12px; cursor: pointer;
+}
+.detail { margin-top: 4px; }
+.detail[hidden] { display: none; }
+.detail-photo { width: 100%; height: 220px; object-fit: cover; border-radius: 16px; display: block; background: #1a2525; }
+.detail h2 { font-size: 1.25rem; margin: 12px 0 4px; }
+.detail .supplier { color: var(--text-soft); font-size: .88rem; margin: 0 0 10px; }
+.detail dl { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 12px; }
+.detail dt { font-size: .72rem; color: var(--text-soft); }
+.detail dd { margin: 0 0 6px; font-weight: 700; }
+.detail .full { grid-column: 1 / -1; }
+.detail h3 { font-size: 1rem; margin: 8px 0; color: var(--gold); }
+.cond { white-space: pre-wrap; color: var(--text-soft); font-size: .9rem; margin: 0 0 14px; }
+.rent-form { display: grid; gap: 8px; }
+.rent-form label { font-size: .82rem; font-weight: 700; }
+.rent-form input {
+  width: 100%; margin-top: 4px; padding: 10px 12px; border-radius: 12px;
+  border: 1px solid var(--border); background: #152222; color: var(--text); font: inherit;
+}
+.form-msg { font-size: .9rem; margin: 8px 0 0; }
+.form-msg.ok { color: #9ccc9c; }
+.form-msg.bad { color: #ef9a9a; }
+.back-detail {
+  background: none; border: 0; color: var(--petrol); font-weight: 700; font-size: .9rem;
+  padding: 0 0 8px; cursor: pointer;
+}
+</style>
+</head>
+<body class="hk-page">
+<header class="app-header">
+  <div class="nav-btns">
+    <a class="nav-btn" href="index.html" title="Home">🏠</a>
+    <a class="nav-btn" href="javascript:history.back()" title="Terug">←</a>
+  </div>
+  <a class="logo" href="index.html"><span class="logo-icon">🔅</span><span class="logo-text">Hello <span>Kos</span></span></a>
+  <div class="lang-wrap">
+    <button class="lang-btn" id="langBtn" type="button" aria-haspopup="true" aria-expanded="false"><span id="flag">🇳🇱</span> <span id="code">NL</span></button>
+    <div class="lang-menu" id="langMenu">
+      <button class="lang-option" data-lang="nl" data-flag="🇳🇱" type="button">🇳🇱 Nederlands</button>
+      <button class="lang-option" data-lang="de" data-flag="🇩🇪" type="button">🇩🇪 Deutsch</button>
+      <button class="lang-option" data-lang="en" data-flag="🇬🇧" type="button">🇬🇧 English</button>
+      <button class="lang-option" data-lang="it" data-flag="🇮🇹" type="button">🇮🇹 Italiano</button>
+      <button class="lang-option" data-lang="tr" data-flag="🇹🇷" type="button">🇹🇷 Türkçe</button>
+      <button class="lang-option" data-lang="es" data-flag="🇪🇸" type="button">🇪🇸 Español</button>
+    </div>
+  </div>
+</header>
+<div class="overlay" id="overlay"></div>
+<main class="main">
+  <div class="hero-wrap">
+    <img src="img/hk/huren-fietsen.jpg" alt="">
+    <h1 data-i18n="title">Fietsen huren</h1>
+  </div>
+  <p class="parent-link"><a href="rentals.html" data-i18n="back">← Huren</a></p>
+  <p class="lead" data-i18n="lead">Fietsen die je als toerist op Kos kunt huren.</p>
+  <p class="hint" id="hint" data-i18n="swipeHint">Swipen: veeg links of rechts, of gebruik de pijlen. Tik op de kaart om te openen.</p>
+  <p class="status" id="status">Laden…</p>
+
+  <div class="deck" id="deck" hidden>
+    <button type="button" class="deck-arrow deck-prev" id="deckPrev" aria-label="Vorige">‹</button>
+    <div class="deck-stage" id="deckStage"></div>
+    <button type="button" class="deck-arrow deck-next" id="deckNext" aria-label="Volgende">›</button>
+  </div>
+  <button type="button" class="rent-open" id="rentOpen" hidden data-i18n="rent">Huren</button>
+
+  <section class="detail" id="detail" hidden>
+    <button type="button" class="back-detail" id="detailBack" data-i18n="backDeck">← Terug naar de kaarten</button>
+    <img class="detail-photo" id="detailPhoto" alt="">
+    <h2 id="detailTitle"></h2>
+    <p class="supplier" id="detailSupplier"></p>
+    <dl>
+      <div><dt data-i18n="itemNo">Nummer</dt><dd id="dNo"></dd></div>
+      <div><dt data-i18n="supplier">Verhuurder</dt><dd id="dSupplier"></dd></div>
+      <div><dt data-i18n="day">Dagprijs</dt><dd id="dDay"></dd></div>
+      <div><dt data-i18n="week">Weekprijs</dt><dd id="dWeek"></dd></div>
+      <div class="full"><dt data-i18n="insurance">Verzekering</dt><dd id="dIns"></dd></div>
+      <div><dt data-i18n="delivery">Bezorging</dt><dd id="dDel"></dd></div>
+      <div><dt data-i18n="deposit">Borg</dt><dd id="dDep"></dd></div>
+      <div class="full"><dt data-i18n="extras">Extra kosten</dt><dd id="dExtra"></dd></div>
+    </dl>
+    <h3 data-i18n="conditions">Voorwaarden</h3>
+    <p class="cond" id="dCond"></p>
+    <form class="rent-form" id="rentForm">
+      <label><span data-i18n="name">Naam</span><input name="name" type="text" autocomplete="name" required></label>
+      <label><span data-i18n="email">E-mail</span><input name="email" type="email" autocomplete="email" required></label>
+      <label><span data-i18n="from">Van</span><input name="from" type="date" required></label>
+      <label><span data-i18n="to">Tot</span><input name="to" type="date" required></label>
+      <button type="submit" class="rent-open" id="sendBtn" data-i18n="send">Verstuur aanvraag</button>
+    </form>
+    <p class="form-msg" id="formMsg" hidden></p>
+  </section>
+</main>
+<footer class="hk-footer"><div>Hello Kos</div><p><a href="mailto:info@hellokos.com">info@hellokos.com</a></p></footer>
+<script>
+window.HK_DICT = {
+  nl: {
+    title: "Fietsen huren", back: "← Huren", backDeck: "← Terug naar de kaarten",
+    lead: "Fietsen die je als toerist op Kos kunt huren.",
+    swipeHint: "Swipen: veeg links of rechts, of gebruik de pijlen. Tik op de kaart om te openen.",
+    prev: "Vorige", next: "Volgende", rent: "Huren",
+    day: "Dagprijs", week: "Weekprijs", insurance: "Verzekering", delivery: "Bezorging",
+    extras: "Extra kosten", deposit: "Borg", supplier: "Verhuurder", itemNo: "Nummer",
+    conditions: "Voorwaarden", noConditions: "Geen voorwaarden gekoppeld.", example: "Voorbeeld",
+    name: "Naam", email: "E-mail", from: "Van", to: "Tot", send: "Verstuur aanvraag",
+    sending: "Versturen…", sent: "Je aanvraag is verstuurd.",
+    formError: "De aanvraag kon niet worden verstuurd. Probeer het opnieuw.",
+    required: "Vul naam, e-mail en data in.", badEmail: "Vul een geldig e-mailadres in.",
+    badDates: "De einddatum ligt voor de begindatum.",
+    empty: "Er staan nog geen fietsen klaar.",
+    unavailable: "De verhuurlijst is nog niet beschikbaar.",
+    loading: "Laden…", none: "—"
+  },
+  de: {
+    title: "Fahrräder mieten", back: "← Mieten", backDeck: "← Zurück zu den Karten",
+    lead: "Fahrräder, die du als Tourist auf Kos mieten kannst.",
+    swipeHint: "Wischen: nach links oder rechts, oder die Pfeile. Tippe auf die Karte, um zu öffnen.",
+    prev: "Zurück", next: "Weiter", rent: "Mieten",
+    day: "Tagespreis", week: "Wochenpreis", insurance: "Versicherung", delivery: "Lieferung",
+    extras: "Extra Kosten", deposit: "Kaution", supplier: "Vermieter", itemNo: "Nummer",
+    conditions: "Bedingungen", noConditions: "Keine Bedingungen verknüpft.", example: "Beispiel",
+    name: "Name", email: "E-Mail", from: "Von", to: "Bis", send: "Anfrage senden",
+    sending: "Senden…", sent: "Deine Anfrage ist gesendet.",
+    formError: "Die Anfrage konnte nicht gesendet werden. Versuch es noch einmal.",
+    required: "Fülle Name, E-Mail und Daten aus.", badEmail: "Gib eine gültige E-Mail ein.",
+    badDates: "Das Enddatum liegt vor dem Startdatum.",
+    empty: "Es stehen noch keine Fahrräder bereit.",
+    unavailable: "Die Verleihliste ist noch nicht verfügbar.",
+    loading: "Laden…", none: "—"
+  },
+  en: {
+    title: "Rent a bike", back: "← Rentals", backDeck: "← Back to the cards",
+    lead: "Bikes you can rent as a tourist on Kos.",
+    swipeHint: "Swipe left or right, or use the arrows. Tap the card to open it.",
+    prev: "Previous", next: "Next", rent: "Rent",
+    day: "Day price", week: "Week price", insurance: "Insurance", delivery: "Delivery",
+    extras: "Extra costs", deposit: "Deposit", supplier: "Supplier", itemNo: "Number",
+    conditions: "Conditions", noConditions: "No conditions linked.", example: "Example",
+    name: "Name", email: "Email", from: "From", to: "To", send: "Send request",
+    sending: "Sending…", sent: "Your request has been sent.",
+    formError: "The request could not be sent. Try again.",
+    required: "Fill in name, email and dates.", badEmail: "Enter a valid email address.",
+    badDates: "The end date is before the start date.",
+    empty: "No bikes are ready yet.",
+    unavailable: "The rental list is not available yet.",
+    loading: "Loading…", none: "—"
+  },
+  it: {
+    title: "Noleggio bici", back: "← Noleggio", backDeck: "← Torna alle schede",
+    lead: "Biciclette che puoi noleggiare come turista a Kos.",
+    swipeHint: "Scorri a sinistra o a destra, oppure usa le frecce. Tocca la scheda per aprirla.",
+    prev: "Indietro", next: "Avanti", rent: "Noleggia",
+    day: "Prezzo al giorno", week: "Prezzo a settimana", insurance: "Assicurazione", delivery: "Consegna",
+    extras: "Costi extra", deposit: "Deposito", supplier: "Noleggiatore", itemNo: "Numero",
+    conditions: "Condizioni", noConditions: "Nessuna condizione collegata.", example: "Esempio",
+    name: "Nome", email: "E-mail", from: "Dal", to: "Al", send: "Invia richiesta",
+    sending: "Invio…", sent: "La richiesta è stata inviata.",
+    formError: "La richiesta non è partita. Riprova.",
+    required: "Compila nome, e-mail e date.", badEmail: "Inserisci un’e-mail valida.",
+    badDates: "La data finale è prima della data iniziale.",
+    empty: "Non ci sono ancora biciclette pronte.",
+    unavailable: "L’elenco noleggi non è ancora disponibile.",
+    loading: "Caricamento…", none: "—"
+  },
+  tr: {
+    title: "Bisiklet kiralama", back: "← Kiralama", backDeck: "← Kartlara dön",
+    lead: "Kos’ta turist olarak kiralayabileceğin bisikletler.",
+    swipeHint: "Sola veya sağa kaydır, ya da okları kullan. Açmak için karta dokun.",
+    prev: "Önceki", next: "Sonraki", rent: "Kirala",
+    day: "Günlük fiyat", week: "Haftalık fiyat", insurance: "Sigorta", delivery: "Teslimat",
+    extras: "Ek ücretler", deposit: "Depozito", supplier: "Kiralayan", itemNo: "Numara",
+    conditions: "Koşullar", noConditions: "Bağlı koşul yok.", example: "Örnek",
+    name: "Ad", email: "E-posta", from: "Başlangıç", to: "Bitiş", send: "Talebi gönder",
+    sending: "Gönderiliyor…", sent: "Talebin gönderildi.",
+    formError: "Talep gönderilemedi. Yeniden dene.",
+    required: "Ad, e-posta ve tarihleri doldur.", badEmail: "Geçerli bir e-posta yaz.",
+    badDates: "Bitiş tarihi başlangıçtan önce.",
+    empty: "Henüz hazır bisiklet yok.",
+    unavailable: "Kiralama listesi henüz hazır değil.",
+    loading: "Yükleniyor…", none: "—"
+  },
+  es: {
+    title: "Alquiler de bicis", back: "← Alquiler", backDeck: "← Volver a las tarjetas",
+    lead: "Bicicletas que puedes alquilar como turista en Kos.",
+    swipeHint: "Desliza a izquierda o derecha, o usa las flechas. Toca la tarjeta para abrirla.",
+    prev: "Anterior", next: "Siguiente", rent: "Alquilar",
+    day: "Precio por día", week: "Precio por semana", insurance: "Seguro", delivery: "Entrega",
+    extras: "Costes extra", deposit: "Fianza", supplier: "Alquilador", itemNo: "Número",
+    conditions: "Condiciones", noConditions: "No hay condiciones vinculadas.", example: "Ejemplo",
+    name: "Nombre", email: "Correo", from: "Desde", to: "Hasta", send: "Enviar solicitud",
+    sending: "Enviando…", sent: "Tu solicitud se ha enviado.",
+    formError: "No se pudo enviar la solicitud. Inténtalo de nuevo.",
+    required: "Rellena nombre, correo y fechas.", badEmail: "Escribe un correo válido.",
+    badDates: "La fecha final es anterior a la inicial.",
+    empty: "Todavía no hay bicicletas listas.",
+    unavailable: "La lista de alquiler aún no está disponible.",
+    loading: "Cargando…", none: "—"
+  }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function () {
+  var URL = "https://wqmmnnuyejzocovrvzdd.supabase.co";
+  var KEY = "sb_publishable_VlQG6RaoLTTdLwSP2mYIZg_rIA3NNfn";
+  var items = [];
+  var index = 0;
+  var busy = false;
+  var drag = null;
+  var suppressClick = false;
+  var audioCtx = null;
+  var hintTimers = [];
+  var hintOn = false;
+  var hinted = false;
+  var statusKey = "loading";
+  var openId = null;
+  var client = null;
+
+  function lang() {
+    var value = "nl";
+    try { value = localStorage.getItem("hk-lang") || "nl"; } catch (e) {}
+    return window.HK_DICT && window.HK_DICT[value] ? value : "nl";
+  }
+  function pack() { return window.HK_DICT[lang()]; }
+
+  function money(value) {
+    if (value == null || value === "") return pack().none;
+    var n = Number(value);
+    if (!isFinite(n)) return pack().none;
+    return "€ " + n.toLocaleString(lang() === "en" ? "en-GB" : lang(), { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+  }
+  function text(value) { return value ? String(value) : pack().none; }
+  function safeSrc(url) {
+    if (!url || typeof url !== "string") return "";
+    if (/^https:\/\//i.test(url)) return url;
+    if (/^img\/[a-z0-9._/-]+$/i.test(url)) return url;
+    return "";
+  }
+  function one(rel) {
+    if (!rel) return null;
+    return Array.isArray(rel) ? rel[0] : rel;
+  }
+
+  function showStatus(key) {
+    statusKey = key || "";
+    var el = document.getElementById("status");
+    if (!statusKey) { el.hidden = true; el.textContent = ""; return; }
+    el.hidden = false;
+    el.textContent = pack()[statusKey] || "";
+  }
+
+  function setLabels() {
+    var t = pack();
+    document.getElementById("deckPrev").setAttribute("aria-label", t.prev);
+    document.getElementById("deckNext").setAttribute("aria-label", t.next);
+    if (statusKey) showStatus(statusKey);
+    var msg = document.getElementById("formMsg");
+    if (msg.dataset.key) {
+      msg.textContent = t[msg.dataset.key] || msg.textContent;
+    }
+  }
+
+  function whoosh() {
+    var Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    if (!audioCtx) audioCtx = new Ctx();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    var t = audioCtx.currentTime;
+    var length = Math.floor(audioCtx.sampleRate * 0.22);
+    var buffer = audioCtx.createBuffer(1, length, audioCtx.sampleRate);
+    var data = buffer.getChannelData(0);
+    for (var i = 0; i < length; i++) {
+      var fade = 1 - i / length;
+      data[i] = (Math.random() * 2 - 1) * fade * fade;
+    }
+    var source = audioCtx.createBufferSource();
+    source.buffer = buffer;
+    var filter = audioCtx.createBiquadFilter();
+    filter.type = "bandpass";
+    filter.Q.value = 0.6;
+    filter.frequency.setValueAtTime(420, t);
+    filter.frequency.exponentialRampToValueAtTime(1600, t + 0.07);
+    filter.frequency.exponentialRampToValueAtTime(280, t + 0.2);
+    var gain = audioCtx.createGain();
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(0.09, t + 0.03);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.2);
+    source.connect(filter);
+    filter.connect(gain);
+    gain.connect(audioCtx.destination);
+    source.start(t);
+    source.stop(t + 0.21);
+  }
+
+  function cards() { return Array.prototype.slice.call(document.querySelectorAll(".deck-card")); }
+
+  function place() {
+    var list = cards();
+    var n = list.length;
+    list.forEach(function (card, i) {
+      var rel = (i - index + n) % n;
+      card.style.transition = "none";
+      card.style.zIndex = String(n - rel);
+      card.style.pointerEvents = rel === 0 ? "auto" : "none";
+      if (rel === 0) card.style.transform = "translate3d(0,0,0) rotate(0deg)";
+      else if (rel === 1) card.style.transform = "translate3d(0,12px,0) scale(0.96) rotate(0deg)";
+      else card.style.transform = "translate3d(0,18px,0) scale(0.92) rotate(0deg)";
+    });
+  }
+
+  function stopHint() {
+    hintTimers.forEach(function (id) { window.clearTimeout(id); });
+    hintTimers = [];
+    hintOn = false;
+  }
+
+  function playHint() {
+    if (hinted) return;
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    hinted = true;
+    hintOn = true;
+    function later(fn, ms) {
+      hintTimers.push(window.setTimeout(function () {
+        if (!hintOn || busy || drag) return;
+        fn();
+      }, ms));
+    }
+    function nudge(x, rot) {
+      var list = cards();
+      var card = list[index];
+      if (!card) return;
+      card.style.transition = "transform .38s ease";
+      card.style.transform = "translate3d(" + x + "px,0,0) rotate(" + rot + "deg)";
+    }
+    later(function () { nudge(-46, -8); }, 700);
+    later(function () { nudge(0, 0); }, 1180);
+    later(function () { nudge(46, 8); }, 1660);
+    later(function () { nudge(0, 0); hintOn = false; }, 2140);
+  }
+
+  function step(dir) {
+    var list = cards();
+    var n = list.length;
+    if (!n || busy) return;
+    stopHint();
+    busy = true;
+    whoosh();
+    var card = list[index];
+    card.style.transition = "transform .28s ease";
+    card.style.transform = "translate3d(" + (dir * 120) + "%,0,0) rotate(" + (dir * 16) + "deg)";
+    window.setTimeout(function () {
+      index = (index + (dir < 0 ? 1 : n - 1)) % n;
+      place();
+      busy = false;
+    }, 280);
+  }
+
+  function line(label, value) {
+    var p = document.createElement("p");
+    p.textContent = label + ": " + text(value);
+    return p;
+  }
+
+  function renderDeck() {
+    var stage = document.getElementById("deckStage");
+    var t = pack();
+    stage.textContent = "";
+    items.forEach(function (item, i) {
+      var card = document.createElement("article");
+      card.className = "deck-card";
+      card.tabIndex = 0;
+      var img = document.createElement("img");
+      img.alt = "";
+      img.src = safeSrc(item.photo_url);
+      card.appendChild(img);
+      if (item.is_example) {
+        var badge = document.createElement("span");
+        badge.className = "badge";
+        badge.textContent = t.example;
+        card.appendChild(badge);
+      }
+      var info = document.createElement("div");
+      info.className = "info";
+      var title = document.createElement("strong");
+      title.textContent = item.title || t.none;
+      info.appendChild(title);
+      var prices = document.createElement("div");
+      prices.className = "prices";
+      var day = document.createElement("span");
+      day.textContent = t.day + " " + money(item.day_price);
+      var week = document.createElement("span");
+      week.textContent = t.week + " " + money(item.week_price);
+      prices.appendChild(day);
+      prices.appendChild(week);
+      info.appendChild(prices);
+      info.appendChild(line(t.insurance, item.insurance_info));
+      info.appendChild(line(t.delivery, item.delivery_cost == null ? "" : money(item.delivery_cost)));
+      var extra = item.extra_costs || "";
+      if (item.deposit != null && item.deposit !== "") extra = (extra ? extra + " · " : "") + t.deposit + " " + money(item.deposit);
+      info.appendChild(line(t.extras, extra));
+      card.appendChild(info);
+      card.addEventListener("pointerdown", function (event) {
+        if (busy || card !== cards()[index]) return;
+        stopHint();
+        drag = { x: event.clientX, dx: 0, id: event.pointerId };
+        card.setPointerCapture(event.pointerId);
+        card.style.transition = "none";
+      });
+      card.addEventListener("pointermove", function (event) {
+        if (!drag || event.pointerId !== drag.id) return;
+        drag.dx = event.clientX - drag.x;
+        var rot = Math.max(-18, Math.min(18, drag.dx / 14));
+        card.style.transform = "translate3d(" + drag.dx + "px,0,0) rotate(" + rot + "deg)";
+      });
+      function end(event) {
+        if (!drag || event.pointerId !== drag.id) return;
+        var dx = drag.dx;
+        drag = null;
+        suppressClick = Math.abs(dx) > 12;
+        if (Math.abs(dx) > 72) step(dx < 0 ? -1 : 1);
+        else {
+          card.style.transition = "transform .22s ease";
+          card.style.transform = "translate3d(0,0,0) rotate(0deg)";
+        }
+      }
+      card.addEventListener("pointerup", end);
+      card.addEventListener("pointercancel", end);
+      card.addEventListener("click", function () {
+        if (suppressClick) { suppressClick = false; return; }
+        openDetail(i);
+      });
+      stage.appendChild(card);
+    });
+    if (index >= items.length) index = 0;
+    place();
+  }
+
+  function fillDetail(item) {
+    var t = pack();
+    var supplier = one(item.suppliers);
+    var cond = one(item.condition_templates);
+    document.getElementById("detailPhoto").src = safeSrc(item.photo_url);
+    document.getElementById("detailTitle").textContent = item.title || t.none;
+    document.getElementById("detailSupplier").textContent = item.is_example ? t.example : "";
+    document.getElementById("dNo").textContent = text(item.item_no);
+    document.getElementById("dSupplier").textContent = text(supplier && supplier.name);
+    document.getElementById("dDay").textContent = money(item.day_price);
+    document.getElementById("dWeek").textContent = money(item.week_price);
+    document.getElementById("dIns").textContent = text(item.insurance_info);
+    document.getElementById("dDel").textContent = item.delivery_cost == null ? t.none : money(item.delivery_cost);
+    document.getElementById("dDep").textContent = item.deposit == null ? t.none : money(item.deposit);
+    document.getElementById("dExtra").textContent = text(item.extra_costs);
+    document.getElementById("dCond").textContent = cond && cond.body ? ((cond.title ? cond.title + "\n\n" : "") + cond.body) : t.noConditions;
+    document.getElementById("formMsg").hidden = true;
+    document.getElementById("rentForm").hidden = false;
+  }
+
+  function openDetail(i) {
+    var item = items[i];
+    if (!item) return;
+    openId = item.id;
+    index = i;
+    fillDetail(item);
+    document.getElementById("hint").hidden = true;
+    document.getElementById("deck").hidden = true;
+    document.getElementById("rentOpen").hidden = true;
+    document.getElementById("detail").hidden = false;
+    document.getElementById("detail").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function closeDetail() {
+    document.getElementById("detail").hidden = true;
+    document.getElementById("hint").hidden = false;
+    if (items.length) {
+      document.getElementById("deck").hidden = false;
+      document.getElementById("rentOpen").hidden = false;
+      place();
+    }
+  }
+
+  function showForm(key, ok) {
+    var msg = document.getElementById("formMsg");
+    msg.dataset.key = key;
+    msg.hidden = false;
+    msg.className = "form-msg " + (ok ? "ok" : "bad");
+    msg.textContent = pack()[key] || "";
+  }
+
+  document.getElementById("deckPrev").addEventListener("click", function () { step(1); });
+  document.getElementById("deckNext").addEventListener("click", function () { step(-1); });
+  document.getElementById("rentOpen").addEventListener("click", function () { openDetail(index); });
+  document.getElementById("detailBack").addEventListener("click", closeDetail);
+  document.getElementById("rentForm").addEventListener("submit", function (event) {
+    event.preventDefault();
+    var t = pack();
+    var form = event.target;
+    var name = form.name.value.trim();
+    var email = form.email.value.trim();
+    var from = form.from.value;
+    var to = form.to.value;
+    if (!name || !email || !from || !to) { showForm("required", false); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showForm("badEmail", false); return; }
+    if (to < from) { showForm("badDates", false); return; }
+    if (!client || !openId) { showForm("formError", false); return; }
+    var btn = document.getElementById("sendBtn");
+    btn.disabled = true;
+    btn.textContent = t.sending;
+    client.from("rental_requests").insert({
+      rental_item_id: openId,
+      visitor_name: name,
+      visitor_email: email,
+      date_from: from,
+      date_to: to
+    }).then(function (res) {
+      btn.disabled = false;
+      btn.textContent = pack().send;
+      if (res.error) { showForm("formError", false); return; }
+      form.reset();
+      form.hidden = true;
+      showForm("sent", true);
+    }).catch(function () {
+      btn.disabled = false;
+      btn.textContent = pack().send;
+      showForm("formError", false);
+    });
+  });
+
+  document.addEventListener("hk-lang", function () {
+    setLabels();
+    if (items.length) renderDeck();
+    if (!document.getElementById("detail").hidden && openId) {
+      var current = items.filter(function (item) { return item.id === openId; })[0];
+      if (current) fillDetail(current);
+    }
+  });
+
+  function fail() {
+    items = [];
+    document.getElementById("deck").hidden = true;
+    document.getElementById("rentOpen").hidden = true;
+    document.getElementById("hint").hidden = true;
+    showStatus("unavailable");
+  }
+
+  if (!window.supabase || !window.supabase.createClient) {
+    fail();
+  } else {
+    client = window.supabase.createClient(URL, KEY);
+    showStatus("loading");
+    client.from("rental_items").select("id,item_no,title,photo_url,day_price,week_price,insurance_info,delivery_cost,deposit,extra_costs,is_example,suppliers(name),condition_templates(title,body)").eq("category", "fietsen").eq("active", true).order("item_no").then(function (res) {
+      if (res.error) { fail(); return; }
+      items = res.data || [];
+      if (!items.length) {
+        document.getElementById("deck").hidden = true;
+        document.getElementById("rentOpen").hidden = true;
+        document.getElementById("hint").hidden = true;
+        showStatus("empty");
+        return;
+      }
+      showStatus("");
+      document.getElementById("deck").hidden = false;
+      document.getElementById("rentOpen").hidden = false;
+      document.getElementById("hint").hidden = false;
+      renderDeck();
+      setLabels();
+      playHint();
+    }).catch(fail);
+  }
+  setLabels();
+})();
+</script>
+<script src="hello-kos-i18n.js?v=20261123r"></script>
+</body>
+</html>
