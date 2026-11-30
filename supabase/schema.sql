@@ -14,6 +14,7 @@ create table if not exists public.suppliers (
   name text not null,
   active boolean not null default true,
   is_example boolean not null default false,
+  cash_payment boolean,
   created_at timestamptz not null default now()
 );
 
@@ -47,11 +48,21 @@ create table if not exists public.rental_items (
   title text not null,
   photo_url text,
   day_price numeric(10,2),
+  price_2d numeric(10,2),
+  price_3d numeric(10,2),
+  price_7d numeric(10,2),
+  price_14d numeric(10,2),
+  price_21d numeric(10,2),
   week_price numeric(10,2),
   currency text not null default 'EUR',
   insurance_info text,
+  all_risk_included boolean,
+  delivery_available boolean,
   delivery_cost numeric(10,2),
   deposit numeric(10,2),
+  child_seat_available boolean,
+  child_seat_price numeric(10,2),
+  cash_payment boolean,
   extra_costs text,
   active boolean not null default false,
   is_example boolean not null default false,
@@ -82,6 +93,23 @@ create index if not exists rental_requests_item_idx
 
 comment on column public.rental_items.category is
   'Slug: fietsen, tandems, elektrische-fietsen, scooters, mountainbikes, buggys, quads, autos, motoren, boten, busjes, touringcars, scootmobielen, zorg, baby';
+
+-- Columns added after the first install. Harmless on a fresh database.
+alter table public.suppliers add column if not exists cash_payment boolean;
+alter table public.rental_items add column if not exists price_2d numeric(10,2);
+alter table public.rental_items add column if not exists price_3d numeric(10,2);
+alter table public.rental_items add column if not exists price_7d numeric(10,2);
+alter table public.rental_items add column if not exists price_14d numeric(10,2);
+alter table public.rental_items add column if not exists price_21d numeric(10,2);
+alter table public.rental_items add column if not exists all_risk_included boolean;
+alter table public.rental_items add column if not exists delivery_available boolean;
+alter table public.rental_items add column if not exists child_seat_available boolean;
+alter table public.rental_items add column if not exists child_seat_price numeric(10,2);
+alter table public.rental_items add column if not exists cash_payment boolean;
+comment on column public.rental_items.cash_payment is
+  'Null follows suppliers.cash_payment. True or false overrides that company setting.';
+comment on column public.suppliers.cash_payment is
+  'Whether this company accepts cash. An item can override it.';
 
 -- ---------------------------------------------------------------------------
 -- Helpers. security definer so policies can read profiles without recursion.
@@ -359,10 +387,10 @@ create policy rental_photos_delete on storage.objects
 -- is_example = true. Delete these rows when real suppliers are added.
 -- ---------------------------------------------------------------------------
 
-insert into public.suppliers (id, name, active, is_example)
-values ('11111111-1111-4111-8111-111111111111', 'Voorbeeld verhuurder', true, true)
+insert into public.suppliers (id, name, active, is_example, cash_payment)
+values ('11111111-1111-4111-8111-111111111111', 'Voorbeeld verhuurder', true, true, true)
 on conflict (id) do update
-set name = excluded.name, active = true, is_example = true;
+set name = excluded.name, active = true, is_example = true, cash_payment = excluded.cash_payment;
 
 insert into public.condition_templates (id, supplier_id, title, body, is_example)
 values (
@@ -377,7 +405,9 @@ set title = excluded.title, body = excluded.body, is_example = true;
 
 insert into public.rental_items (
   id, supplier_id, condition_template_id, category, item_no, title, photo_url,
-  day_price, week_price, insurance_info, delivery_cost, deposit, extra_costs,
+  day_price, price_2d, price_3d, price_7d, price_14d, price_21d, week_price,
+  insurance_info, all_risk_included, delivery_available, delivery_cost,
+  deposit, child_seat_available, child_seat_price, cash_payment, extra_costs,
   active, is_example
 )
 values
@@ -387,7 +417,9 @@ values
     '22222222-2222-4222-8222-222222222222',
     'fietsen', 'VB-001', 'Stadsfiets 26 inch (voorbeeld)',
     'img/hk/huren-fietsen.jpg',
-    5, 30, 'Voorbeeld: basisverzekering inbegrepen', 0, 0,
+    5, 9, 14, 30, 52, 70, 30,
+    'Voorbeeld: all risk inbegrepen', true, false, 0,
+    0, false, null, null,
     'Voorbeeld: geen extra kosten', true, true
   ),
   (
@@ -396,7 +428,9 @@ values
     '22222222-2222-4222-8222-222222222222',
     'fietsen', 'VB-002', 'Stadsfiets 28 inch (voorbeeld)',
     'img/hk/huren-fietsen.jpg',
-    5, 30, 'Voorbeeld: basisverzekering inbegrepen', 10, 0,
+    8, 15, 23, 50, 90, 120, 50,
+    'Voorbeeld: all risk inbegrepen', true, true, 10,
+    50, true, 5, null,
     'Voorbeeld: bezorging buiten Kos-stad', true, true
   ),
   (
@@ -405,17 +439,29 @@ values
     '22222222-2222-4222-8222-222222222222',
     'fietsen', 'VB-003', 'Kinderfiets 20 inch (voorbeeld)',
     'img/hk/huren-fietsen.jpg',
-    5, 27, 'Voorbeeld: basisverzekering inbegrepen', 0, 0,
+    5, 9, 14, 27, 45, null, 27,
+    'Voorbeeld: geen all risk', false, false, 0,
+    0, false, null, false,
     'Voorbeeld: geen borg', true, true
   )
 on conflict (id) do update
 set title = excluded.title,
     photo_url = excluded.photo_url,
     day_price = excluded.day_price,
+    price_2d = excluded.price_2d,
+    price_3d = excluded.price_3d,
+    price_7d = excluded.price_7d,
+    price_14d = excluded.price_14d,
+    price_21d = excluded.price_21d,
     week_price = excluded.week_price,
     insurance_info = excluded.insurance_info,
+    all_risk_included = excluded.all_risk_included,
+    delivery_available = excluded.delivery_available,
     delivery_cost = excluded.delivery_cost,
     deposit = excluded.deposit,
+    child_seat_available = excluded.child_seat_available,
+    child_seat_price = excluded.child_seat_price,
+    cash_payment = excluded.cash_payment,
     extra_costs = excluded.extra_costs,
     active = true,
     is_example = true,
