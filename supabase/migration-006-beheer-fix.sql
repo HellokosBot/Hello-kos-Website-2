@@ -16,9 +16,6 @@ set file_size_limit = 5242880,
     allowed_mime_types = array['image/jpeg', 'image/png', 'image/webp']
 where id = 'rental-photos';
 
-grant select on storage.objects to anon;
-grant select, insert, update, delete on storage.objects to authenticated;
-
 drop policy if exists rental_photos_public_read on storage.objects;
 create policy rental_photos_public_read on storage.objects
   for select to anon, authenticated
@@ -63,3 +60,20 @@ create policy rental_photos_delete on storage.objects
       or (storage.foldername(name))[1] = public.current_supplier_id()::text
     )
   );
+
+-- The renamed supplier Moto Club should no longer count as example data.
+-- Example bikes are left as they are.
+do $$
+begin
+  if exists (
+    select 1
+    from information_schema.columns
+    where table_schema = 'public'
+      and table_name = 'suppliers'
+      and column_name = 'is_example'
+  ) then
+    update public.suppliers
+    set is_example = false
+    where id = '11111111-1111-4111-8111-111111111111';
+  end if;
+end $$;
