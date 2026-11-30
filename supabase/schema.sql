@@ -28,6 +28,10 @@ create table if not exists public.suppliers (
   delivery_price numeric(10,2),
   delivery_free_min_days integer,
   delivery_areas text[],
+  mobile text,
+  contact_person text,
+  lat numeric(9,6),
+  lng numeric(9,6),
   created_at timestamptz not null default now()
 );
 
@@ -84,6 +88,12 @@ create table if not exists public.rental_items (
   child_seat_included boolean,
   cash_payment boolean,
   extra_costs text,
+  day_prices jsonb,
+  all_risk_available boolean,
+  deposit_required boolean,
+  deposit_type text,
+  deposit_value numeric(10,2),
+  delivery_prices jsonb,
   active boolean not null default false,
   is_example boolean not null default false,
   created_at timestamptz not null default now(),
@@ -145,6 +155,29 @@ alter table public.rental_items add column if not exists insurance_price numeric
 alter table public.rental_items add column if not exists delivery_price numeric(10,2);
 alter table public.rental_items add column if not exists delivery_free_min_days integer;
 alter table public.rental_items add column if not exists child_seat_included boolean;
+alter table public.rental_items add column if not exists day_prices jsonb;
+alter table public.rental_items add column if not exists all_risk_available boolean;
+alter table public.rental_items add column if not exists deposit_required boolean;
+alter table public.rental_items add column if not exists deposit_type text;
+alter table public.rental_items add column if not exists deposit_value numeric(10,2);
+alter table public.rental_items add column if not exists delivery_prices jsonb;
+alter table public.suppliers add column if not exists mobile text;
+alter table public.suppliers add column if not exists contact_person text;
+alter table public.suppliers add column if not exists lat numeric(9,6);
+alter table public.suppliers add column if not exists lng numeric(9,6);
+
+create table if not exists public.rental_item_commission (
+  rental_item_id uuid primary key references public.rental_items (id) on delete cascade,
+  commission_type text not null check (commission_type in ('percent', 'daily')),
+  commission_value numeric(10,2) not null,
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists public.supplier_notes (
+  supplier_id uuid primary key references public.suppliers (id) on delete cascade,
+  notes text,
+  updated_at timestamptz not null default now()
+);
 
 do $$
 begin
@@ -154,6 +187,13 @@ begin
     alter table public.rental_items
       add constraint rental_items_bike_audience
       check (bike_audience is null or bike_audience in ('kind', 'volwassene'));
+  end if;
+  if not exists (
+    select 1 from pg_constraint where conname = 'rental_items_deposit_type'
+  ) then
+    alter table public.rental_items
+      add constraint rental_items_deposit_type
+      check (deposit_type is null or deposit_type in ('amount', 'percent'));
   end if;
 end $$;
 comment on column public.rental_items.cash_payment is
@@ -358,6 +398,35 @@ create policy rental_items_delete on public.rental_items
     or supplier_id = public.current_supplier_id()
   );
 
+alter table public.rental_item_commission enable row level security;
+alter table public.supplier_notes enable row level security;
+
+drop policy if exists rental_item_commission_all on public.rental_item_commission;
+create policy rental_item_commission_all on public.rental_item_commission
+  for all to authenticated
+  using (
+    public.is_owner()
+    or exists (
+      select 1 from public.rental_items ri
+      where ri.id = rental_item_commission.rental_item_id
+        and ri.supplier_id = public.current_supplier_id()
+    )
+  )
+  with check (
+    public.is_owner()
+    or exists (
+      select 1 from public.rental_items ri
+      where ri.id = rental_item_commission.rental_item_id
+        and ri.supplier_id = public.current_supplier_id()
+    )
+  );
+
+drop policy if exists supplier_notes_owner on public.supplier_notes;
+create policy supplier_notes_owner on public.supplier_notes
+  for all to authenticated
+  using (public.is_owner())
+  with check (public.is_owner());
+
 -- requests: visitors may only insert a request for an active item.
 drop policy if exists rental_requests_insert on public.rental_requests;
 create policy rental_requests_insert on public.rental_requests
@@ -406,6 +475,9 @@ grant select, insert, update, delete on public.condition_templates to authentica
 
 grant select on public.rental_items to anon;
 grant select, insert, update, delete on public.rental_items to authenticated;
+
+grant select, insert, update, delete on public.rental_item_commission to authenticated;
+grant select, insert, update, delete on public.supplier_notes to authenticated;
 
 grant select on storage.objects to anon;
 grant select, insert, update, delete on storage.objects to authenticated;
