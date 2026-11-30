@@ -47,6 +47,7 @@ create table if not exists public.rental_items (
   item_no text not null,
   title text not null,
   photo_url text,
+  bike_audience text,
   day_price numeric(10,2),
   price_2d numeric(10,2),
   price_3d numeric(10,2),
@@ -57,11 +58,15 @@ create table if not exists public.rental_items (
   currency text not null default 'EUR',
   insurance_info text,
   all_risk_included boolean,
+  insurance_price numeric(10,2),
   delivery_available boolean,
   delivery_cost numeric(10,2),
+  delivery_price numeric(10,2),
+  delivery_free_min_days integer,
   deposit numeric(10,2),
   child_seat_available boolean,
   child_seat_price numeric(10,2),
+  child_seat_included boolean,
   cash_payment boolean,
   extra_costs text,
   active boolean not null default false,
@@ -106,6 +111,22 @@ alter table public.rental_items add column if not exists delivery_available bool
 alter table public.rental_items add column if not exists child_seat_available boolean;
 alter table public.rental_items add column if not exists child_seat_price numeric(10,2);
 alter table public.rental_items add column if not exists cash_payment boolean;
+alter table public.rental_items add column if not exists bike_audience text;
+alter table public.rental_items add column if not exists insurance_price numeric(10,2);
+alter table public.rental_items add column if not exists delivery_price numeric(10,2);
+alter table public.rental_items add column if not exists delivery_free_min_days integer;
+alter table public.rental_items add column if not exists child_seat_included boolean;
+
+do $$
+begin
+  if not exists (
+    select 1 from pg_constraint where conname = 'rental_items_bike_audience'
+  ) then
+    alter table public.rental_items
+      add constraint rental_items_bike_audience
+      check (bike_audience is null or bike_audience in ('kind', 'volwassene'));
+  end if;
+end $$;
 comment on column public.rental_items.cash_payment is
   'Null follows suppliers.cash_payment. True or false overrides that company setting.';
 comment on column public.suppliers.cash_payment is
@@ -404,10 +425,11 @@ on conflict (id) do update
 set title = excluded.title, body = excluded.body, is_example = true;
 
 insert into public.rental_items (
-  id, supplier_id, condition_template_id, category, item_no, title, photo_url,
+  id, supplier_id, condition_template_id, category, item_no, title, photo_url, bike_audience,
   day_price, price_2d, price_3d, price_7d, price_14d, price_21d, week_price,
-  insurance_info, all_risk_included, delivery_available, delivery_cost,
-  deposit, child_seat_available, child_seat_price, cash_payment, extra_costs,
+  insurance_info, all_risk_included, insurance_price, delivery_available, delivery_cost,
+  delivery_price, delivery_free_min_days,
+  deposit, child_seat_available, child_seat_price, child_seat_included, cash_payment, extra_costs,
   active, is_example
 )
 values
@@ -415,38 +437,39 @@ values
     '33333333-3333-4333-8333-333333333111',
     '11111111-1111-4111-8111-111111111111',
     '22222222-2222-4222-8222-222222222222',
-    'fietsen', 'VB-001', 'Stadsfiets 26 inch (voorbeeld)',
-    'img/hk/huren-fietsen.jpg',
+    'fietsen', 'VB-001', 'Stadsfiets 26 inch', 'img/hk/huren-fietsen.jpg', 'volwassene',
     5, 9, 14, 30, 52, 70, 30,
-    'Voorbeeld: all risk inbegrepen', true, false, 0,
-    0, false, null, null,
+    'Voorbeeld: all risk inbegrepen', true, null, false, 0,
+    null, null,
+    0, false, null, false, null,
     'Voorbeeld: geen extra kosten', true, true
   ),
   (
     '33333333-3333-4333-8333-333333333112',
     '11111111-1111-4111-8111-111111111111',
     '22222222-2222-4222-8222-222222222222',
-    'fietsen', 'VB-002', 'Stadsfiets 28 inch (voorbeeld)',
-    'img/hk/huren-fietsen.jpg',
+    'fietsen', 'VB-002', 'Stadsfiets 28 inch', 'img/hk/huren-fietsen.jpg', 'volwassene',
     8, 15, 23, 50, 90, 120, 50,
-    'Voorbeeld: all risk inbegrepen', true, true, 10,
-    50, true, 5, null,
+    'Voorbeeld: verzekering apart', false, 4, true, 10,
+    10, 3,
+    50, true, 5, false, null,
     'Voorbeeld: bezorging buiten Kos-stad', true, true
   ),
   (
     '33333333-3333-4333-8333-333333333113',
     '11111111-1111-4111-8111-111111111111',
     '22222222-2222-4222-8222-222222222222',
-    'fietsen', 'VB-003', 'Kinderfiets 20 inch (voorbeeld)',
-    'img/hk/huren-fietsen.jpg',
+    'fietsen', 'VB-003', 'Kinderfiets 20 inch', 'img/hk/huren-fietsen.jpg', 'kind',
     5, 9, 14, 27, 45, null, 27,
-    'Voorbeeld: geen all risk', false, false, 0,
-    0, false, null, false,
-    'Voorbeeld: geen borg', true, true
+    'Voorbeeld: geen all risk', false, null, true, 12,
+    12, null,
+    null, true, 0, true, false,
+    'Voorbeeld: betaalde bezorging', true, true
   )
 on conflict (id) do update
 set title = excluded.title,
     photo_url = excluded.photo_url,
+    bike_audience = excluded.bike_audience,
     day_price = excluded.day_price,
     price_2d = excluded.price_2d,
     price_3d = excluded.price_3d,
@@ -456,11 +479,15 @@ set title = excluded.title,
     week_price = excluded.week_price,
     insurance_info = excluded.insurance_info,
     all_risk_included = excluded.all_risk_included,
+    insurance_price = excluded.insurance_price,
     delivery_available = excluded.delivery_available,
     delivery_cost = excluded.delivery_cost,
+    delivery_price = excluded.delivery_price,
+    delivery_free_min_days = excluded.delivery_free_min_days,
     deposit = excluded.deposit,
     child_seat_available = excluded.child_seat_available,
     child_seat_price = excluded.child_seat_price,
+    child_seat_included = excluded.child_seat_included,
     cash_payment = excluded.cash_payment,
     extra_costs = excluded.extra_costs,
     active = true,
