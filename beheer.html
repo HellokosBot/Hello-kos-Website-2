@@ -76,6 +76,11 @@ h2 { font-size: 1.05rem; margin: 16px 0 8px; color: var(--gold); }
 .photo-pick { display: grid; gap: 10px; }
 .preview { width: 100%; aspect-ratio: 4 / 3; max-height: 420px; object-fit: cover; border-radius: 16px; background: #1a2525; display: block; }
 .preview[hidden] { display: none; }
+.form input.bad-field, .form select.bad-field, .form textarea.bad-field, .bad-field {
+  border-color: #e53935 !important;
+  box-shadow: 0 0 0 1px #e53935;
+}
+.field-error { display: block; color: #ff8a80; font-size: .75rem; font-weight: 650; margin-top: 3px; }
 .form input.file-input {
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
   overflow: hidden; clip: rect(0, 0, 0, 0); border: 0;
@@ -226,7 +231,7 @@ h2 { font-size: 1.05rem; margin: 16px 0 8px; color: var(--gold); }
         <h2 data-i18n="commH">Commissie</h2>
         <label class="check"><input type="radio" name="b-comm" value="percent"> <span data-i18n="commPercent">Percentage van huurbedrag</span></label>
         <label class="check"><input type="radio" name="b-comm" value="daily"> <span data-i18n="commDaily">Vast bedrag per dag</span></label>
-        <label id="b-comm-wrap" hidden><span id="b-comm-label" data-i18n="commPercent">Percentage van huurbedrag</span><input id="b-comm-val" maxlength="6" inputmode="decimal"></label>
+        <label id="b-comm-wrap" hidden><span id="b-comm-label" data-i18n="commPercent">Percentage van huurbedrag</span><input id="b-comm-val" inputmode="decimal"></label>
       </fieldset>
       <h2 data-i18n="pricesH">Huurprijzen</h2>
       <label class="check copy"><input type="checkbox" id="copy-days"> <span data-i18n="copyPrev">Neem over van vorige fiets</span></label>
@@ -239,7 +244,7 @@ h2 { font-size: 1.05rem; margin: 16px 0 8px; color: var(--gold); }
         <label><span data-i18n="inclAsk">Is deze bij de prijs inbegrepen?</span>
           <select id="b-risk-in"><option value="" data-i18n="choose">Kies een optie</option><option value="yes" data-i18n="yes">Ja</option><option value="no" data-i18n="no">Nee</option></select>
         </label>
-        <label id="b-ins-wrap" hidden><span data-i18n="insPrice">Prijs verzekering per dag</span><input id="b-ins" maxlength="6" inputmode="decimal"></label>
+        <label id="b-ins-wrap" hidden><span data-i18n="insPrice">Prijs verzekering per dag</span><input id="b-ins" inputmode="decimal"></label>
       </div>
       <label class="check copy"><input type="checkbox" id="copy-dep"> <span data-i18n="copyPrev">Neem over van vorige fiets</span></label>
       <label><span data-i18n="depAsk">Is borg verplicht?</span></label>
@@ -248,8 +253,8 @@ h2 { font-size: 1.05rem; margin: 16px 0 8px; color: var(--gold); }
       <div class="sub" id="b-dep-more" hidden>
         <label class="check"><input type="radio" name="b-dep-type" value="amount"> <span data-i18n="depFixed">Vast bedrag</span></label>
         <label class="check"><input type="radio" name="b-dep-type" value="percent"> <span data-i18n="depPercent">Percentage</span></label>
-        <label id="b-dep-amount-wrap" hidden><span data-i18n="deposit">Borg</span><input id="b-dep" maxlength="6" inputmode="decimal"></label>
-        <label id="b-dep-pct-wrap" hidden><span data-i18n="depPct">Percentage (5 tot 100)</span><input id="b-dep-pct" maxlength="3" inputmode="numeric"></label>
+        <label id="b-dep-amount-wrap" hidden><span data-i18n="depAmountName">Borg bedrag</span><input id="b-dep" inputmode="decimal"></label>
+        <label id="b-dep-pct-wrap" hidden><span data-i18n="depPct">Percentage (5 tot 100)</span><input id="b-dep-pct" inputmode="decimal"></label>
       </div>
       <label class="check copy"><input type="checkbox" id="copy-seat"> <span data-i18n="copyPrev">Neem over van vorige fiets</span></label>
       <label><span data-i18n="seatAsk">Kinderzitje beschikbaar?</span>
@@ -259,7 +264,7 @@ h2 { font-size: 1.05rem; margin: 16px 0 8px; color: var(--gold); }
         <label><span data-i18n="inclAsk">Is deze bij de prijs inbegrepen?</span>
           <select id="b-seat-in"><option value="" data-i18n="choose">Kies een optie</option><option value="yes" data-i18n="yes">Ja</option><option value="no" data-i18n="no">Nee</option></select>
         </label>
-        <label id="b-seat-price-wrap" hidden><span data-i18n="seatPrice">Prijs kinderzitje per dag</span><input id="b-seatprice" maxlength="6" inputmode="decimal"></label>
+        <label id="b-seat-price-wrap" hidden><span data-i18n="seatPrice">Prijs kinderzitje per dag</span><input id="b-seatprice" inputmode="decimal"></label>
       </div>
       <label class="check copy"><input type="checkbox" id="copy-del"> <span data-i18n="copyPrev">Neem over van vorige fiets</span></label>
       <label><span data-i18n="delAsk">Is bezorgen mogelijk?</span>
@@ -351,6 +356,9 @@ window.HK_DICT = {
     saving: "Bezig met opslaan…", photoType: "Deze foto kan niet gelezen worden. Kies JPEG, PNG of HEIC.",
     photo: "Foto", pickPhoto: "Foto kiezen", needName: "Vul een naam in.", needBike: "Vul nummer en naam in.",
     badEmail: "Vul een geldig e-mailadres in.", badNumber: "Vul een geldig getal in, of laat het leeg.",
+    checkFields: "Controleer:", priceDay: "Prijs dag {n}", depAmountName: "Borg bedrag",
+    badAmount: "Vul een geldig bedrag in.", badChoice: "Maak een keuze.", badEmpty: "Vul dit veld in.",
+    badPct: "Kies een heel getal van 5 tot 100.", badDays: "Vul een heel aantal dagen in.",
     deactivate: "Deactiveren", deactivateAsk: "Deze fiets op non-actief zetten?",
     deleteBike: "Definitief verwijderen", deleteAsk1: "Deze fiets echt verwijderen? Dit kan niet ongedaan.",
     deleteAsk2: "Tweede bevestiging: definitief verwijderen?",
@@ -408,6 +416,9 @@ window.HK_DICT = {
     saving: "Wird gespeichert…", photoType: "Dieses Foto kann nicht gelesen werden. Wähle JPEG, PNG oder HEIC.",
     photo: "Foto", pickPhoto: "Foto wählen", needName: "Gib einen Namen ein.", needBike: "Gib Nummer und Name ein.",
     badEmail: "Gib eine gültige E-Mail ein.", badNumber: "Gib eine gültige Zahl ein, oder lass es leer.",
+    checkFields: "Prüfe:", priceDay: "Preis Tag {n}", depAmountName: "Kautionsbetrag",
+    badAmount: "Gib einen gültigen Betrag ein.", badChoice: "Triff eine Wahl.", badEmpty: "Fülle dieses Feld aus.",
+    badPct: "Wähle eine ganze Zahl von 5 bis 100.", badDays: "Gib eine ganze Anzahl Tage ein.",
     deactivate: "Deaktivieren", deactivateAsk: "Dieses Fahrrad auf inaktiv setzen?",
     deleteBike: "Endgültig löschen", deleteAsk1: "Dieses Fahrrad wirklich löschen? Das geht nicht zurück.",
     deleteAsk2: "Zweite Bestätigung: endgültig löschen?",
@@ -465,6 +476,9 @@ window.HK_DICT = {
     saving: "Saving…", photoType: "This photo cannot be read. Choose JPEG, PNG or HEIC.",
     photo: "Photo", pickPhoto: "Choose photo", needName: "Enter a name.", needBike: "Enter number and name.",
     badEmail: "Enter a valid email.", badNumber: "Enter a valid number, or leave it empty.",
+    checkFields: "Check:", priceDay: "Day {n} price", depAmountName: "Deposit amount",
+    badAmount: "Enter a valid amount.", badChoice: "Make a choice.", badEmpty: "Fill in this field.",
+    badPct: "Choose a whole number from 5 to 100.", badDays: "Enter a whole number of days.",
     deactivate: "Deactivate", deactivateAsk: "Set this bike to inactive?",
     deleteBike: "Delete permanently", deleteAsk1: "Really delete this bike? This cannot be undone.",
     deleteAsk2: "Second confirmation: delete permanently?",
@@ -522,6 +536,9 @@ window.HK_DICT = {
     saving: "Salvataggio…", photoType: "Questa foto non si legge. Scegli JPEG, PNG o HEIC.",
     photo: "Foto", pickPhoto: "Scegli foto", needName: "Inserisci un nome.", needBike: "Inserisci numero e nome.",
     badEmail: "Inserisci un’e-mail valida.", badNumber: "Inserisci un numero valido, oppure lascia vuoto.",
+    checkFields: "Controlla:", priceDay: "Prezzo giorno {n}", depAmountName: "Importo deposito",
+    badAmount: "Inserisci un importo valido.", badChoice: "Fai una scelta.", badEmpty: "Compila questo campo.",
+    badPct: "Scegli un numero intero da 5 a 100.", badDays: "Inserisci un numero intero di giorni.",
     deactivate: "Disattiva", deactivateAsk: "Mettere questa bici come non attiva?",
     deleteBike: "Elimina per sempre", deleteAsk1: "Eliminare davvero questa bici? Non si può annullare.",
     deleteAsk2: "Seconda conferma: eliminare per sempre?",
@@ -579,6 +596,9 @@ window.HK_DICT = {
     saving: "Kaydediliyor…", photoType: "Bu fotoğraf okunamıyor. JPEG, PNG veya HEIC seç.",
     photo: "Fotoğraf", pickPhoto: "Fotoğraf seç", needName: "Bir ad yaz.", needBike: "Numara ve ad yaz.",
     badEmail: "Geçerli bir e-posta yaz.", badNumber: "Geçerli bir sayı yaz ya da boş bırak.",
+    checkFields: "Kontrol et:", priceDay: "{n}. gün fiyatı", depAmountName: "Depozito tutarı",
+    badAmount: "Geçerli bir tutar yaz.", badChoice: "Bir seçim yap.", badEmpty: "Bu alanı doldur.",
+    badPct: "5 ile 100 arasında tam sayı seç.", badDays: "Tam bir gün sayısı yaz.",
     deactivate: "Pasif yap", deactivateAsk: "Bu bisiklet pasif olsun mu?",
     deleteBike: "Kalıcı sil", deleteAsk1: "Bu bisiklet gerçekten silinsin mi? Geri alınamaz.",
     deleteAsk2: "İkinci onay: kalıcı olarak silinsin mi?",
@@ -636,6 +656,9 @@ window.HK_DICT = {
     saving: "Guardando…", photoType: "No se puede leer esta foto. Elige JPEG, PNG o HEIC.",
     photo: "Foto", pickPhoto: "Elegir foto", needName: "Escribe un nombre.", needBike: "Escribe número y nombre.",
     badEmail: "Escribe un correo válido.", badNumber: "Escribe un número válido, o déjalo vacío.",
+    checkFields: "Revisa:", priceDay: "Precio día {n}", depAmountName: "Importe de la fianza",
+    badAmount: "Escribe un importe válido.", badChoice: "Elige una opción.", badEmpty: "Rellena este campo.",
+    badPct: "Elige un número entero del 5 al 100.", badDays: "Escribe un número entero de días.",
     deactivate: "Desactivar", deactivateAsk: "¿Poner esta bici como no activa?",
     deleteBike: "Borrar del todo", deleteAsk1: "¿Borrar de verdad esta bici? No se puede deshacer.",
     deleteAsk2: "Segunda confirmación: ¿borrar del todo?",
@@ -790,10 +813,53 @@ window.HK_DICT = {
     return 0;
   }
   function numOrNull(value) {
-    var s = String(value || "").trim().replace(",", ".");
+    var s = String(value == null ? "" : value).trim().replace(/\s+/g, "").replace(/€/g, "").replace(/eur/ig, "");
     if (!s) return null;
+    var comma = s.lastIndexOf(",");
+    var dot = s.lastIndexOf(".");
+    if (comma >= 0 && dot >= 0) {
+      if (comma > dot) s = s.replace(/\./g, "").replace(",", ".");
+      else s = s.replace(/,/g, "");
+    } else if (comma >= 0) s = s.replace(",", ".");
+    if (!/^-?\d+(\.\d+)?$/.test(s)) return NaN;
     var n = Number(s);
     return isFinite(n) ? n : NaN;
+  }
+  function isShown(el) {
+    var node = el;
+    while (node && node !== document.body) {
+      if (node.hidden) return false;
+      node = node.parentElement;
+    }
+    return !!el;
+  }
+  function clearMark(el) {
+    if (!el || !el.classList) return;
+    el.classList.remove("bad-field");
+    var parent = el.parentElement;
+    if (!parent) return;
+    var note = parent.querySelector(":scope > .field-error");
+    if (note) note.remove();
+  }
+  function clearAllMarks() {
+    document.querySelectorAll("#bikeForm .bad-field").forEach(function (el) { el.classList.remove("bad-field"); });
+    document.querySelectorAll("#bikeForm .field-error").forEach(function (el) { el.remove(); });
+  }
+  function markField(el, text) {
+    if (!el) return;
+    el.classList.add("bad-field");
+    var parent = el.parentElement || el;
+    var note = parent.querySelector(":scope > .field-error");
+    if (!note) {
+      note = document.createElement("span");
+      note.className = "field-error";
+      parent.appendChild(note);
+    }
+    note.textContent = text;
+  }
+  function addProblem(list, el, label, msg) {
+    if (!el || !isShown(el)) return;
+    list.push({ el: el, label: label, msg: msg });
   }
   function setSelect(id, value) {
     var el = document.getElementById(id);
@@ -1168,7 +1234,6 @@ window.HK_DICT = {
         span.dataset.day = String(n);
         var input = document.createElement("input");
         input.id = "b-d" + n;
-        input.maxLength = 6;
         input.inputMode = "decimal";
         lab.appendChild(span);
         lab.appendChild(input);
@@ -1189,7 +1254,6 @@ window.HK_DICT = {
       boxInput.type = "checkbox";
       boxInput.value = place;
       var price = document.createElement("input");
-      price.maxLength = 6;
       price.inputMode = "decimal";
       price.dataset.place = place;
       lab.appendChild(boxInput);
@@ -1384,34 +1448,51 @@ window.HK_DICT = {
   }
 
   function readItemForm() {
+    var pack = t();
+    var problems = [];
+    function amountProblem(el, label, allowEmpty) {
+      if (!el || !isShown(el)) return null;
+      var raw = String(el.value || "").trim();
+      if (!raw) {
+        if (allowEmpty) return null;
+        addProblem(problems, el, label, "badAmount");
+        return null;
+      }
+      var n = numOrNull(raw);
+      if (typeof n !== "number" || isNaN(n) || n < 0) {
+        addProblem(problems, el, label, "badAmount");
+        return null;
+      }
+      return n;
+    }
+    if (!document.getElementById("b-no").value.trim()) addProblem(problems, document.getElementById("b-no"), pack.itemNo, "badEmpty");
+    if (!document.getElementById("b-title").value.trim()) addProblem(problems, document.getElementById("b-title"), pack.bikeName, "badEmpty");
     var days = {};
     for (var n = 1; n <= 21; n++) {
-      var price = numOrNull(document.getElementById("b-d" + n).value);
-      if (typeof price === "number" && isNaN(price)) return { error: "badNumber" };
-      if (price != null && price < 0) return { error: "badNumber" };
+      var dayEl = document.getElementById("b-d" + n);
+      var price = amountProblem(dayEl, pack.priceDay.replace("{n}", String(n)), true);
       if (price != null) days[String(n)] = price;
     }
     var commType = checkedRadio("b-comm");
     var comm = null;
-    if (commType) {
-      var commVal = numOrNull(document.getElementById("b-comm-val").value);
-      if (typeof commVal === "number" && isNaN(commVal)) return { error: "badNumber" };
-      if (commVal == null || commVal < 0 || (commType === "percent" && commVal > 100)) return { error: "badNumber" };
-      comm = { type: commType, value: commVal };
+    if (commType && isShown(document.getElementById("b-comm-wrap"))) {
+      var commLabel = commType === "daily" ? pack.commDaily : pack.commPercent;
+      var commVal = amountProblem(document.getElementById("b-comm-val"), commLabel, false);
+      if (commVal != null && commType === "percent" && commVal > 100) addProblem(problems, document.getElementById("b-comm-val"), commLabel, "badPct");
+      else if (commVal != null) comm = { type: commType, value: commVal };
     }
     var risk = document.getElementById("b-risk-av").value;
     var riskIncluded = null;
     var insurance = null;
     var riskAvailable = null;
     if (risk === "no") riskAvailable = false;
-    if (risk === "yes") {
+    if (risk === "yes" && isShown(document.getElementById("b-risk-more"))) {
       riskAvailable = true;
       var included = document.getElementById("b-risk-in").value;
-      if (!included) return { error: "needChoice" };
+      if (!included) addProblem(problems, document.getElementById("b-risk-in"), pack.inclAsk, "badChoice");
       riskIncluded = included === "yes";
-      if (!riskIncluded) {
-        insurance = numOrNull(document.getElementById("b-ins").value);
-        if (insurance == null || (typeof insurance === "number" && isNaN(insurance)) || insurance < 0) return { error: "badNumber" };
+      if (included === "no" && isShown(document.getElementById("b-ins-wrap"))) {
+        insurance = amountProblem(document.getElementById("b-ins"), pack.insPrice, false);
       }
     }
     var depReq = checkedRadio("b-dep-req");
@@ -1420,16 +1501,19 @@ window.HK_DICT = {
     var depositValue = null;
     var deposit = depositRequired ? null : 0;
     if (!depReq) depositRequired = false;
-    if (depositRequired) {
+    if (depositRequired && isShown(document.getElementById("b-dep-more"))) {
       depositType = checkedRadio("b-dep-type");
-      if (!depositType) return { error: "needChoice" };
-      if (depositType === "amount") {
-        depositValue = numOrNull(document.getElementById("b-dep").value);
-        if (depositValue == null || (typeof depositValue === "number" && isNaN(depositValue)) || depositValue < 0) return { error: "badNumber" };
+      if (!depositType) addProblem(problems, document.getElementById("b-dep-more"), pack.depAsk, "badChoice");
+      if (depositType === "amount" && isShown(document.getElementById("b-dep-amount-wrap"))) {
+        depositValue = amountProblem(document.getElementById("b-dep"), pack.depAmountName, false);
         deposit = depositValue;
-      } else {
-        depositValue = numOrNull(document.getElementById("b-dep-pct").value);
-        if (depositValue == null || depositValue < 5 || depositValue > 100 || Math.round(depositValue) !== depositValue) return { error: "badNumber" };
+      } else if (depositType === "percent" && isShown(document.getElementById("b-dep-pct-wrap"))) {
+        var pctEl = document.getElementById("b-dep-pct");
+        depositValue = numOrNull(pctEl.value);
+        if (depositValue == null || isNaN(depositValue) || depositValue < 5 || depositValue > 100 || Math.round(depositValue) !== depositValue) {
+          addProblem(problems, pctEl, pack.depPct, "badPct");
+          depositValue = null;
+        }
         deposit = null;
       }
     }
@@ -1437,13 +1521,12 @@ window.HK_DICT = {
     var seatAvailable = seat === "" ? null : seat === "yes";
     var seatIncluded = null;
     var seatPrice = null;
-    if (seat === "yes") {
+    if (seat === "yes" && isShown(document.getElementById("b-seat-more"))) {
       var seatIn = document.getElementById("b-seat-in").value;
-      if (!seatIn) return { error: "needChoice" };
+      if (!seatIn) addProblem(problems, document.getElementById("b-seat-in"), pack.inclAsk, "badChoice");
       seatIncluded = seatIn === "yes";
-      if (!seatIncluded) {
-        seatPrice = numOrNull(document.getElementById("b-seatprice").value);
-        if (seatPrice == null || (typeof seatPrice === "number" && isNaN(seatPrice)) || seatPrice < 0) return { error: "badNumber" };
+      if (seatIn === "no" && isShown(document.getElementById("b-seat-price-wrap"))) {
+        seatPrice = amountProblem(document.getElementById("b-seatprice"), pack.seatPrice, false);
       }
     } else if (seat === "no") {
       seatIncluded = false;
@@ -1453,27 +1536,37 @@ window.HK_DICT = {
     var deliveryMode = null;
     var freeDays = null;
     var placePrices = {};
-    if (del === "yes") {
+    if (del === "yes" && isShown(document.getElementById("b-del-more"))) {
       deliveryMode = document.getElementById("b-del-mode").value;
-      if (!deliveryMode) return { error: "needChoice" };
-      if (deliveryMode === "free_from") {
-        freeDays = numOrNull(document.getElementById("b-delfrom").value);
-        if (freeDays == null || freeDays <= 0 || Math.round(freeDays) !== freeDays) return { error: "badNumber" };
+      if (!deliveryMode) addProblem(problems, document.getElementById("b-del-mode"), pack.delMode, "badChoice");
+      if (deliveryMode === "free_from" && isShown(document.getElementById("b-free-wrap"))) {
+        var daysEl = document.getElementById("b-delfrom");
+        freeDays = numOrNull(daysEl.value);
+        if (freeDays == null || isNaN(freeDays) || freeDays <= 0 || Math.round(freeDays) !== freeDays) {
+          addProblem(problems, daysEl, pack.delDays, "badDays");
+          freeDays = null;
+        }
       }
-      var missing = false;
-      var chosen = 0;
-      Array.prototype.forEach.call(document.querySelectorAll("#b-places .place-row"), function (line) {
-        if (!line.querySelector('input[type="checkbox"]').checked) return;
-        chosen++;
-        var name = line.querySelector('input[type="checkbox"]').value;
-        if (deliveryMode === "always_free") { placePrices[name] = null; return; }
-        var amount = numOrNull(line.querySelector("input[data-place]").value);
-        if (amount == null || (typeof amount === "number" && isNaN(amount)) || amount < 0) missing = true;
-        else placePrices[name] = amount;
-      });
-      if (!chosen) return { error: "needPlace" };
-      if (missing) return { error: "badNumber" };
+      if (deliveryMode && isShown(document.getElementById("b-places"))) {
+        var chosen = 0;
+        Array.prototype.forEach.call(document.querySelectorAll("#b-places .place-row"), function (line) {
+          var box = line.querySelector('input[type="checkbox"]');
+          if (!box.checked) return;
+          chosen++;
+          var name = box.value;
+          if (deliveryMode === "always_free") { placePrices[name] = null; return; }
+          var priceEl = line.querySelector("input[data-place]");
+          if (!isShown(priceEl)) return;
+          var amount = amountProblem(priceEl, name, false);
+          if (amount != null) placePrices[name] = amount;
+        });
+        if (!chosen) addProblem(problems, document.getElementById("b-places"), pack.needPlace.replace(/\.$/, ""), "badChoice");
+      }
     }
+    if (isShown(document.getElementById("tplNew")) && document.getElementById("b-tpl").value === "new" && !document.getElementById("b-tpltitle").value.trim()) {
+      addProblem(problems, document.getElementById("b-tpltitle"), pack.tplTitle, "badEmpty");
+    }
+    if (problems.length) return { problems: problems };
     return {
       days: days,
       comm: comm,
@@ -1803,7 +1896,37 @@ window.HK_DICT = {
     var coords = parseCoords(document.getElementById("s-coords").value);
     if (coords.lat == null) { event.preventDefault(); setMsg("supplierMsg", "badCoords", false); }
   });
-  document.getElementById("bikeForm").addEventListener("change", syncItemForm);
+  document.getElementById("bikeForm").addEventListener("change", function (event) {
+    syncItemForm();
+    var el = event.target;
+    if (!el) return;
+    if (el.name === "b-dep-type" || el.name === "b-dep-req") clearMark(document.getElementById("b-dep-more"));
+    if (el.type === "checkbox" && el.closest && el.closest("#b-places")) clearMark(document.getElementById("b-places"));
+    if (el.tagName === "SELECT" && el.value) clearMark(el);
+  });
+  document.getElementById("bikeForm").addEventListener("input", function (event) {
+    var el = event.target;
+    if (!el || !el.classList || !el.classList.contains("bad-field")) return;
+    var id = el.id || "";
+    if (id === "b-dep-pct") {
+      var pct = numOrNull(el.value);
+      if (pct != null && !isNaN(pct) && pct >= 5 && pct <= 100 && Math.round(pct) === pct) clearMark(el);
+      return;
+    }
+    if (id === "b-delfrom") {
+      var days = numOrNull(el.value);
+      if (days != null && !isNaN(days) && days >= 1 && Math.round(days) === days) clearMark(el);
+      return;
+    }
+    if (id.indexOf("b-d") === 0 || id === "b-ins" || id === "b-dep" || id === "b-comm-val" || id === "b-seatprice" || el.hasAttribute("data-place")) {
+      var raw = String(el.value || "").trim();
+      if (id.indexOf("b-d") === 0 && !raw) { clearMark(el); return; }
+      var amount = numOrNull(raw);
+      if (amount != null && !isNaN(amount) && amount >= 0) clearMark(el);
+      return;
+    }
+    if ((id === "b-no" || id === "b-title" || id === "b-tpltitle") && String(el.value || "").trim()) clearMark(el);
+  });
   ["comm", "days", "risk", "dep", "seat", "del"].forEach(function (key) {
     document.getElementById("copy-" + key).addEventListener("change", function () {
       var box = this;
@@ -1830,17 +1953,22 @@ window.HK_DICT = {
     }
     btn.disabled = true;
     btn.textContent = t().saving;
+    clearAllMarks();
     setMsg("bikeMsg", "saving", true);
     var file = null;
     try {
       if (!currentSupplier || !currentSupplier.id) throw new Error("supplier");
-      if (!document.getElementById("b-no").value.trim() || !document.getElementById("b-title").value.trim()) {
-        fail("needBike"); return;
-      }
       var itemForm = readItemForm();
-      if (itemForm.error) { fail(itemForm.error); return; }
-      if (document.getElementById("b-tpl").value === "new" && !document.getElementById("b-tpltitle").value.trim()) {
-        fail("needName"); return;
+      if (itemForm.problems && itemForm.problems.length) {
+        itemForm.problems.forEach(function (p) { markField(p.el, t()[p.msg]); });
+        var names = [];
+        itemForm.problems.forEach(function (p) { if (names.indexOf(p.label) < 0) names.push(p.label); });
+        fail("checkFields", names.join(", "));
+        var first = itemForm.problems[0].el;
+        var focus = first.querySelector ? (first.querySelector("input, select, textarea") || first) : first;
+        if (focus && focus.focus) focus.focus();
+        first.scrollIntoView({ block: "center" });
+        return;
       }
       var supplierId = currentSupplier.id;
       var itemId = currentBike ? currentBike.id : (window.crypto && crypto.randomUUID ? crypto.randomUUID() : null);
