@@ -357,10 +357,30 @@
     if (!text) return { kind: "yes" };
     return { kind: "words", extra: text };
   }
-  function sideRow(col, label, spec) {
+  function euroPlain(value) {
+    var n = Number(value);
+    if (!isFinite(n)) return "";
+    if (Math.abs(n - Math.round(n)) < 0.001) return "€" + String(Math.round(n));
+    var text = n.toLocaleString(lang() === "en" ? "en-GB" : lang(), { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    return "€" + text;
+  }
+  function carDeliveryText(item) {
+    var t = pack();
+    var mode = deliveryMode(item);
+    if (mode === "always_free") return t.delFree;
+    if (mode === "free_from") {
+      var n = Number(item.delivery_free_min_days) || 0;
+      var day = n === 1 ? t.dayUnitOne : t.dayUnitMany;
+      return (t.delFreeFrom || "").replace("{n}", String(n)).replace("{day}", day);
+    }
+    var nums = deliveryAmounts(item);
+    if (!nums.length) return "";
+    return euroPlain(Math.min.apply(null, nums));
+  }
+  function sideRow(col, label, spec, soft) {
     var t = pack();
     var lab = document.createElement("span");
-    lab.className = "lbl";
+    lab.className = "lbl" + (soft ? " soft" : "");
     lab.textContent = label;
     var val = document.createElement("span");
     val.className = "val";
@@ -407,7 +427,6 @@
       if (map[String(n)] == null || !isFinite(map[String(n)])) return;
       priceRow(prices, dayCaption(n), map[String(n)], n === 1);
     });
-    if (isCar()) sideRow(prices, t.allRisk, insuranceSpec(item));
     var priceBlock = document.createElement("section");
     priceBlock.className = "block prices";
     var priceHead = document.createElement("p");
@@ -420,7 +439,7 @@
     sideRow(side, t.deposit, depositSpec(item));
     sideRow(side, t.childSeat, seatSpec(item));
     if (!isCar()) sideRow(side, t.insurance, insuranceSpec(item));
-    sideRow(side, t.deliver, deliverySpec(item));
+    if (!isCar()) sideRow(side, t.deliver, deliverySpec(item));
     var extraBlock = document.createElement("section");
     extraBlock.className = "block extras";
     var extraHead = document.createElement("p");
@@ -428,11 +447,33 @@
     extraHead.textContent = t.extrasH;
     extraBlock.appendChild(extraHead);
     extraBlock.appendChild(side);
-    if (isCar() && item.license_min_years) {
-      var note = document.createElement("p");
-      note.className = "block-note";
-      note.textContent = t.licenseLine.replace("{n}", String(item.license_min_years));
-      extraBlock.appendChild(note);
+    if (isCar()) {
+      var trip = document.createElement("p");
+      trip.className = "car-line";
+      var tripLabel = document.createElement("span");
+      tripLabel.className = "soft";
+      tripLabel.textContent = t.deliverBoth || "";
+      trip.appendChild(tripLabel);
+      if (item.delivery_available !== true) {
+        trip.appendChild(document.createTextNode(" "));
+        trip.appendChild(glyph(false));
+      } else {
+        var tripText = carDeliveryText(item);
+        if (tripText) trip.appendChild(document.createTextNode(" " + tripText));
+      }
+      extraBlock.appendChild(trip);
+      if (item.license_min_years) {
+        var years = Number(item.license_min_years);
+        var unit = years === 1 ? t.yearOne : t.yearMany;
+        var lic = document.createElement("p");
+        lic.className = "car-line";
+        var licLabel = document.createElement("span");
+        licLabel.className = "soft";
+        licLabel.textContent = t.licenseMin || "";
+        lic.appendChild(licLabel);
+        lic.appendChild(document.createTextNode(" " + String(years) + " " + unit));
+        extraBlock.appendChild(lic);
+      }
     }
     box.appendChild(priceBlock);
     box.appendChild(extraBlock);
