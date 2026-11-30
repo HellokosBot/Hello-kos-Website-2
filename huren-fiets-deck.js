@@ -320,19 +320,36 @@
     if (!plain) return "";
     return varied ? t.delFromAmount.replace("{price}", plain) : plain;
   }
-  function excessSpec(item) {
-    if (item.excess_applies === true && item.excess_amount != null && item.excess_amount !== "") {
-      return { kind: "mark", on: true, extra: moneyFixed(item.excess_amount) };
-    }
-    return { kind: "cross" };
+  function euroRound(value) {
+    var n = Math.round(Number(value));
+    if (!isFinite(n)) return "";
+    return "€" + String(n);
   }
-  function kmSpec(item) {
+  function excessFlag(item) {
     var t = pack();
-    if (item.km_unlimited === true) return { kind: "mark", on: true, extra: t.kmUnlimitedLine };
-    if (item.km_unlimited === false && item.km_included != null && item.km_included !== "") {
-      return { kind: "mark", on: false, extra: t.kmLimitedLine.replace("{n}", String(item.km_included)) };
+    var amount = Number(item.excess_amount);
+    if (item.excess_applies === true && item.excess_amount != null && item.excess_amount !== "" && isFinite(amount) && amount > 0) {
+      return { on: true, text: (t.excessFlag || "").replace("{price}", euroRound(amount)) };
     }
-    return { kind: "cross" };
+    return { on: true, text: t.excessNone || "" };
+  }
+  function kmFlag(item) {
+    var t = pack();
+    if (item.km_unlimited === true) return { on: true, text: t.kmUnlimitedLine || "" };
+    if (item.km_included != null && item.km_included !== "") {
+      return { on: false, text: (t.kmLimitedLine || "").replace("{n}", String(item.km_included)) };
+    }
+    return null;
+  }
+  function addPhotoFlags(photo, item) {
+    var t = pack();
+    photo.appendChild(flag("all", t.allRisk, item.all_risk_included === true));
+    photo.appendChild(flag("del", t.deliver, item.delivery_available === true));
+    if (!isCar()) return;
+    var ex = excessFlag(item);
+    photo.appendChild(flag("all excess", ex.text, ex.on));
+    var km = kmFlag(item);
+    if (km) photo.appendChild(flag("del km", km.text, km.on));
   }
   function deliverySpec(item) {
     if (item.delivery_available !== true) return { kind: "cross" };
@@ -390,10 +407,7 @@
       if (map[String(n)] == null || !isFinite(map[String(n)])) return;
       priceRow(prices, dayCaption(n), map[String(n)], n === 1);
     });
-    if (isCar()) {
-      sideRow(prices, t.allRisk, insuranceSpec(item));
-      sideRow(prices, t.excessLabel, excessSpec(item));
-    }
+    if (isCar()) sideRow(prices, t.allRisk, insuranceSpec(item));
     var priceBlock = document.createElement("section");
     priceBlock.className = "block prices";
     var priceHead = document.createElement("p");
@@ -407,7 +421,6 @@
     sideRow(side, t.childSeat, seatSpec(item));
     if (!isCar()) sideRow(side, t.insurance, insuranceSpec(item));
     sideRow(side, t.deliver, deliverySpec(item));
-    if (isCar()) sideRow(side, t.kmAsk, kmSpec(item));
     var extraBlock = document.createElement("section");
     extraBlock.className = "block extras";
     var extraHead = document.createElement("p");
@@ -480,8 +493,7 @@
       img.alt = "";
       img.src = safeSrc(item.photo_url);
       photo.appendChild(img);
-      photo.appendChild(flag("all", t.allRisk, item.all_risk_included === true));
-      photo.appendChild(flag("del", t.deliver, item.delivery_available === true));
+      addPhotoFlags(photo, item);
       card.appendChild(photo);
       var info = document.createElement("div");
       info.className = "info";
@@ -552,6 +564,11 @@
     var supplier = one(raw.suppliers);
     var cond = one(raw.condition_templates);
     document.getElementById("detailPhoto").src = safeSrc(item.photo_url);
+    var flagBox = document.getElementById("detailFlags");
+    if (flagBox) {
+      flagBox.textContent = "";
+      addPhotoFlags(flagBox, item);
+    }
     document.getElementById("detailTitle").textContent = cleanTitle(item.title) || t.none;
     var who = audience(item);
     if (isCar() && item.min_driver_age && t.minAgeLine) {
