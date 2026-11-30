@@ -58,6 +58,7 @@
 }
 .side-col .val svg { flex: 0 0 auto; }
 .side-col .val-text { min-width: 0; flex: 1 1 auto; }
+.areas-line { margin: 8px 0 0; font-size: .9rem; color: var(--text-soft); }
 .foot { display: flex; flex-direction: column; align-items: stretch; gap: 4px; margin-top: 8px; }
 .cash { margin: 0; font-size: clamp(0.62rem, 2.7vw, 0.75rem); font-weight: 500; line-height: 1.2; white-space: nowrap; display: flex; align-items: center; gap: 4px; }
 .cash svg { flex: 0 0 auto; }
@@ -141,6 +142,7 @@
       <div><dt data-i18n="supplier">Verhuurder</dt><dd id="dSupplier"></dd></div>
     </dl>
     <div class="facts" id="dFacts"></div>
+    <p class="areas-line" id="dAreas" hidden></p>
     <div class="foot" id="dFoot"></div>
     <h3 data-i18n="conditions">Voorwaarden</h3>
     <p class="cond" id="dCond"></p>
@@ -161,7 +163,7 @@ window.HK_DICT = {
     title: "Fiets huren", backDeck: "← Terug naar de kaarten",
     pick: "Zoek je eigen fiets uit",
     prev: "Vorige", next: "Volgende", rent: "Huren",
-    allRisk: "All risk", deliver: "Bezorgen", included: "incl.",
+    allRisk: "All risk", deliver: "Bezorgen", areas: "Bezorggebieden", included: "incl.",
     fromDays: "incl. vanaf {n} dagen",
     day1: "1 dag", day2: "2 dagen", day3: "3 dagen", day7: "7 dagen", day14: "14 dagen", day21: "21 dagen",
     deposit: "Borg", childSeat: "Kinderzitje", insurance: "Verzekering",
@@ -183,7 +185,7 @@ window.HK_DICT = {
     title: "Fahrrad mieten", backDeck: "← Zurück zu den Karten",
     pick: "Such dir dein eigenes Fahrrad aus",
     prev: "Zurück", next: "Weiter", rent: "Mieten",
-    allRisk: "Allrisk", deliver: "Liefern", included: "inkl.",
+    allRisk: "Allrisk", deliver: "Liefern", areas: "Liefergebiete", included: "inkl.",
     fromDays: "inkl. ab {n} Tagen",
     day1: "1 Tag", day2: "2 Tage", day3: "3 Tage", day7: "7 Tage", day14: "14 Tage", day21: "21 Tage",
     deposit: "Kaution", childSeat: "Kindersitz", insurance: "Versicherung",
@@ -205,7 +207,7 @@ window.HK_DICT = {
     title: "Rent a bike", backDeck: "← Back to the cards",
     pick: "Choose your own bike",
     prev: "Previous", next: "Next", rent: "Rent",
-    allRisk: "All risk", deliver: "Delivery", included: "incl.",
+    allRisk: "All risk", deliver: "Delivery", areas: "Delivery areas", included: "incl.",
     fromDays: "incl. from {n} days",
     day1: "1 day", day2: "2 days", day3: "3 days", day7: "7 days", day14: "14 days", day21: "21 days",
     deposit: "Deposit", childSeat: "Child seat", insurance: "Insurance",
@@ -227,7 +229,7 @@ window.HK_DICT = {
     title: "Noleggio bici", backDeck: "← Torna alle schede",
     pick: "Scegli la tua bici",
     prev: "Indietro", next: "Avanti", rent: "Noleggia",
-    allRisk: "All risk", deliver: "Consegna", included: "incl.",
+    allRisk: "All risk", deliver: "Consegna", areas: "Zone di consegna", included: "incl.",
     fromDays: "incl. da {n} giorni",
     day1: "1 giorno", day2: "2 giorni", day3: "3 giorni", day7: "7 giorni", day14: "14 giorni", day21: "21 giorni",
     deposit: "Deposito", childSeat: "Seggiolino", insurance: "Assicurazione",
@@ -249,7 +251,7 @@ window.HK_DICT = {
     title: "Bisiklet kirala", backDeck: "← Kartlara dön",
     pick: "Kendi bisikletini seç",
     prev: "Önceki", next: "Sonraki", rent: "Kirala",
-    allRisk: "All risk", deliver: "Teslimat", included: "dahil",
+    allRisk: "All risk", deliver: "Teslimat", areas: "Teslimat bölgeleri", included: "dahil",
     fromDays: "{n} günden itibaren dahil",
     day1: "1 gün", day2: "2 gün", day3: "3 gün", day7: "7 gün", day14: "14 gün", day21: "21 gün",
     deposit: "Depozito", childSeat: "Çocuk koltuğu", insurance: "Sigorta",
@@ -271,7 +273,7 @@ window.HK_DICT = {
     title: "Alquilar una bici", backDeck: "← Volver a las tarjetas",
     pick: "Elige tu propia bici",
     prev: "Anterior", next: "Siguiente", rent: "Alquilar",
-    allRisk: "Todo riesgo", deliver: "Entrega", included: "incl.",
+    allRisk: "Todo riesgo", deliver: "Entrega", areas: "Zonas de entrega", included: "incl.",
     fromDays: "incl. desde {n} días",
     day1: "1 día", day2: "2 días", day3: "3 días", day7: "7 días", day14: "14 días", day21: "21 días",
     deposit: "Fianza", childSeat: "Silla infantil", insurance: "Seguro",
@@ -627,11 +629,39 @@ window.HK_DICT = {
     box.appendChild(by);
   }
 
+  function withSupplier(item) {
+    var supplier = one(item.suppliers) || {};
+    function pick(own, fallback) { return own == null ? fallback : own; }
+    var copy = {};
+    Object.keys(item).forEach(function (key) { copy[key] = item[key]; });
+    copy.deposit = pick(item.deposit, supplier.deposit);
+    copy.insurance_price = pick(item.insurance_price, supplier.insurance_price);
+    copy.all_risk_included = pick(item.all_risk_included, supplier.all_risk_included);
+    copy.child_seat_available = pick(item.child_seat_available, supplier.child_seat_available);
+    copy.child_seat_price = pick(item.child_seat_price, supplier.child_seat_price);
+    copy.child_seat_included = pick(item.child_seat_included, supplier.child_seat_included);
+    copy.delivery_available = pick(item.delivery_available, supplier.delivery_available);
+    copy.delivery_price = pick(item.delivery_price, supplier.delivery_price);
+    copy.delivery_free_min_days = pick(item.delivery_free_min_days, supplier.delivery_free_min_days);
+    copy.cash_payment = pick(item.cash_payment, supplier.cash_payment);
+    copy._areas = supplier.delivery_areas || [];
+    return copy;
+  }
+  function byDayPrice(a, b) {
+    var ap = a.day_price == null || a.day_price === "" ? null : Number(a.day_price);
+    var bp = b.day_price == null || b.day_price === "" ? null : Number(b.day_price);
+    if (ap == null && bp == null) return 0;
+    if (ap == null) return 1;
+    if (bp == null) return -1;
+    return ap - bp;
+  }
+
   function renderDeck() {
     var stage = document.getElementById("deckStage");
     var t = pack();
     stage.textContent = "";
-    items.forEach(function (item, i) {
+    items.forEach(function (raw, i) {
+      var item = withSupplier(raw);
       var card = document.createElement("article");
       card.className = "deck-card";
       card.tabIndex = 0;
@@ -701,17 +731,26 @@ window.HK_DICT = {
     place();
   }
 
-  function fillDetail(item) {
+  function fillDetail(raw) {
+    var item = withSupplier(raw);
     var t = pack();
-    var supplier = one(item.suppliers);
-    var cond = one(item.condition_templates);
+    var supplier = one(raw.suppliers);
+    var cond = one(raw.condition_templates);
     document.getElementById("detailPhoto").src = safeSrc(item.photo_url);
     document.getElementById("detailTitle").textContent = cleanTitle(item.title) || t.none;
     document.getElementById("detailSupplier").textContent = audience(item);
     document.getElementById("dNo").textContent = text(item.item_no);
     document.getElementById("dSupplier").textContent = text(supplier && supplier.name);
     fillFacts(document.getElementById("dFacts"), item);
-    fillFoot(document.getElementById("dFoot"), item, false);
+    var areas = document.getElementById("dAreas");
+    if (item.delivery_available === true && item._areas && item._areas.length) {
+      areas.hidden = false;
+      areas.textContent = t.areas + ": " + item._areas.join(", ");
+    } else {
+      areas.hidden = true;
+      areas.textContent = "";
+    }
+    fillFoot(document.getElementById("dFoot"), raw, false);
     document.getElementById("dCond").textContent = cond && cond.body ? ((cond.title ? cond.title + "\n\n" : "") + cond.body) : t.noConditions;
     document.getElementById("formMsg").hidden = true;
     document.getElementById("rentForm").hidden = false;
@@ -746,8 +785,8 @@ window.HK_DICT = {
     msg.textContent = pack()[key] || "";
   }
 
-  document.getElementById("deckPrev").addEventListener("click", function () { step(1); });
-  document.getElementById("deckNext").addEventListener("click", function () { step(-1); });
+  document.getElementById("deckPrev").addEventListener("click", function () { step(-1); });
+  document.getElementById("deckNext").addEventListener("click", function () { step(1); });
   document.getElementById("rentOpen").addEventListener("click", function () { openDetail(index); });
   document.getElementById("detailBack").addEventListener("click", closeDetail);
   document.getElementById("rentForm").addEventListener("submit", function (event) {
@@ -806,9 +845,12 @@ window.HK_DICT = {
   } else {
     client = window.supabase.createClient(URL, KEY);
     showStatus("loading");
-    client.from("rental_items").select("id,item_no,title,photo_url,bike_audience,day_price,price_2d,price_3d,price_7d,price_14d,price_21d,all_risk_included,insurance_price,delivery_available,delivery_price,delivery_free_min_days,deposit,child_seat_available,child_seat_price,child_seat_included,cash_payment,is_example,suppliers(name,cash_payment),condition_templates(title,body)").eq("category", "fietsen").eq("active", true).order("item_no").then(function (res) {
+    client.from("rental_items").select("id,item_no,title,photo_url,bike_audience,day_price,price_2d,price_3d,price_7d,price_14d,price_21d,all_risk_included,insurance_price,delivery_available,delivery_price,delivery_free_min_days,deposit,child_seat_available,child_seat_price,child_seat_included,cash_payment,is_example,suppliers(name,cash_payment,deposit,insurance_price,all_risk_included,child_seat_available,child_seat_price,child_seat_included,delivery_available,delivery_price,delivery_free_min_days,delivery_areas),condition_templates(title,body)").eq("category", "fietsen").eq("active", true).then(function (res) {
       if (res.error) { fail(); return; }
-      items = res.data || [];
+      var kids = (res.data || []).filter(function (item) { return item.bike_audience === "kind"; }).sort(byDayPrice);
+      var adults = (res.data || []).filter(function (item) { return item.bike_audience !== "kind"; }).sort(byDayPrice);
+      items = kids.concat(adults);
+      index = adults.length ? kids.length : 0;
       if (!items.length) {
         document.getElementById("deck").hidden = true;
         document.getElementById("rentOpen").hidden = true;

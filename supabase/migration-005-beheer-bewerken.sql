@@ -10,6 +10,16 @@ alter table public.suppliers add column if not exists phone text;
 alter table public.suppliers add column if not exists email text;
 alter table public.suppliers add column if not exists address text;
 alter table public.rental_items add column if not exists description text;
+alter table public.suppliers add column if not exists deposit numeric(10,2);
+alter table public.suppliers add column if not exists insurance_price numeric(10,2);
+alter table public.suppliers add column if not exists all_risk_included boolean;
+alter table public.suppliers add column if not exists child_seat_available boolean;
+alter table public.suppliers add column if not exists child_seat_price numeric(10,2);
+alter table public.suppliers add column if not exists child_seat_included boolean;
+alter table public.suppliers add column if not exists delivery_available boolean;
+alter table public.suppliers add column if not exists delivery_price numeric(10,2);
+alter table public.suppliers add column if not exists delivery_free_min_days integer;
+alter table public.suppliers add column if not exists delivery_areas text[];
 
 comment on column public.suppliers.phone is 'Contact phone, shown only in the admin.';
 comment on column public.suppliers.email is 'Contact email, shown only in the admin.';
