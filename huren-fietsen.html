@@ -48,9 +48,6 @@
   min-width: 0;
 }
 .price-col { grid-template-columns: max-content max-content; width: max-content; font-size: .95rem; line-height: 1.3; }
-.price-wrap { display: flex; flex-wrap: wrap; gap: 2px 8px; }
-.price-wrap span { font-size: .78rem; white-space: nowrap; }
-.price-wrap .d1 { font-weight: 800; font-size: .9rem; }
 .side-col { grid-template-columns: max-content minmax(0, 1fr); font-size: .92rem; line-height: 1.3; }
 .price-col .lbl, .side-col .lbl { text-align: left; white-space: nowrap; }
 .price-col .val { text-align: right; white-space: nowrap; }
@@ -613,7 +610,7 @@ window.HK_DICT = {
     else if (spec.kind === "included") {
       val.appendChild(glyph(true));
       valText(t.included);
-    }     else if (spec.kind === "yes") val.appendChild(glyph(true));
+    } else if (spec.kind === "yes") val.appendChild(glyph(true));
     else if (spec.kind === "from") {
       val.appendChild(glyph(true));
       valText(t.delFromPublic.replace("{n}", String(spec.extra)));
@@ -621,19 +618,27 @@ window.HK_DICT = {
     col.appendChild(lab);
     col.appendChild(val);
   }
+  function priceRow(col, label, value, bold) {
+    if (blank(value)) return;
+    var lab = document.createElement("span");
+    lab.className = "lbl" + (bold ? " d1" : "");
+    lab.textContent = label;
+    var val = document.createElement("span");
+    val.className = "val" + (bold ? " d1" : "");
+    val.textContent = money(value);
+    col.appendChild(lab);
+    col.appendChild(val);
+  }
   function fillFacts(box, item) {
     var t = pack();
     box.textContent = "";
     var prices = document.createElement("div");
-    prices.className = "price-wrap";
+    prices.className = "price-col";
     var map = dayPrices(item);
-    for (var n = 1; n <= 21; n++) {
-      if (map[String(n)] == null || !isFinite(map[String(n)])) continue;
-      var chip = document.createElement("span");
-      if (n === 1) chip.className = "d1";
-      chip.textContent = dayCaption(n) + " " + money(map[String(n)]);
-      prices.appendChild(chip);
-    }
+    [1, 2, 3, 4, 5, 6, 7, 14, 21].forEach(function (n) {
+      if (map[String(n)] == null || !isFinite(map[String(n)])) return;
+      priceRow(prices, dayCaption(n), map[String(n)], n === 1);
+    });
     var priceBlock = document.createElement("section");
     priceBlock.className = "block prices";
     var priceHead = document.createElement("p");
@@ -647,6 +652,13 @@ window.HK_DICT = {
     sideRow(side, t.childSeat, seatSpec(item));
     sideRow(side, t.insurance, insuranceSpec(item));
     sideRow(side, t.deliver, deliverySpec(item));
+    if (item.delivery_available === true) {
+      var mode = deliveryMode(item);
+      (item._places || []).forEach(function (row) {
+        if (mode === "always_free" || row.price == null || row.price === "") sideRow(side, row.place, { kind: "yes" });
+        else sideRow(side, row.place, { kind: "amount", extra: money(row.price) });
+      });
+    }
     var extraBlock = document.createElement("section");
     extraBlock.className = "block extras";
     var extraHead = document.createElement("p");
