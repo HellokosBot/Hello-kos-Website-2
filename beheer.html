@@ -60,8 +60,13 @@ h2 { font-size: 1.05rem; margin: 16px 0 8px; color: var(--gold); }
 .areas { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 8px; margin-bottom: 8px; }
 .areas label { font-size: .82rem; font-weight: 600; display: flex; gap: 6px; align-items: flex-start; }
 .areas input { width: auto; margin-top: 2px; }
-.preview { width: 100%; max-height: 180px; object-fit: cover; border-radius: 12px; background: #1a2525; display: block; }
+.photo-pick { display: grid; gap: 10px; }
+.preview { width: 100%; aspect-ratio: 4 / 3; max-height: 420px; object-fit: cover; border-radius: 16px; background: #1a2525; display: block; }
 .preview[hidden] { display: none; }
+.form input.file-input {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); border: 0;
+}
 </style>
 </head>
 <body class="hk-page">
@@ -205,6 +210,11 @@ h2 { font-size: 1.05rem; margin: 16px 0 8px; color: var(--gold); }
   <section class="panel" id="view-bike" hidden>
     <button class="linkish" type="button" id="backSupplier" data-i18n="backList">← Terug</button>
     <form class="form" id="bikeForm" novalidate>
+      <div class="photo-pick">
+        <img class="preview" id="b-preview" alt="" hidden>
+        <button type="button" class="btn" id="pickPhoto" data-i18n="pickPhoto">Foto kiezen</button>
+        <input class="file-input" id="b-file" type="file" accept="image/*,.heic,.heif">
+      </div>
       <label><span data-i18n="itemNo">Nummer</span><input id="b-no" required></label>
       <label><span data-i18n="bikeName">Naam</span><input id="b-title" required></label>
       <label><span data-i18n="category">Categorie</span><select id="b-cat"></select></label>
@@ -256,8 +266,6 @@ h2 { font-size: 1.05rem; margin: 16px 0 8px; color: var(--gold); }
       </div>
       <p class="note" id="tplNone" hidden data-i18n="termsNone">Er zijn nog geen huurvoorwaarden.</p>
       <label class="check"><input id="b-active" type="checkbox" checked> <span data-i18n="active">Actief</span></label>
-      <label><span data-i18n="photo">Foto</span><input id="b-file" type="file" accept="image/*,.heic,.heif"></label>
-      <img class="preview" id="b-preview" alt="" hidden>
       <button class="btn" type="submit" id="bikeSave" data-i18n="save">Opslaan</button>
       <p class="msg" id="bikeMsg" hidden></p>
     </form>
@@ -301,7 +309,7 @@ window.HK_DICT = {
     template: "Huurvoorwaarden (optioneel)", termsHelp: "Dit is de tekst die de klant ziet voordat hij huurt.", termsNone: "Er zijn nog geen huurvoorwaarden.",
     tplNew: "Nieuwe voorwaarden", tplTitle: "Titel van de voorwaarden", tplBody: "Tekst van de voorwaarden",
     saving: "Bezig met opslaan…", photoType: "Deze foto kan niet gelezen worden. Kies JPEG, PNG of HEIC.",
-    photo: "Foto", needName: "Vul een naam in.", needBike: "Vul nummer en naam in.",
+    photo: "Foto", pickPhoto: "Foto kiezen", needName: "Vul een naam in.", needBike: "Vul nummer en naam in.",
     badEmail: "Vul een geldig e-mailadres in.", badNumber: "Vul een geldig getal in, of laat het leeg.",
     deactivate: "Deactiveren", deactivateAsk: "Deze fiets op non-actief zetten?",
     deleteBike: "Definitief verwijderen", deleteAsk1: "Deze fiets echt verwijderen? Dit kan niet ongedaan.",
@@ -345,7 +353,7 @@ window.HK_DICT = {
     template: "Mietbedingungen (optional)", termsHelp: "Dieser Text steht für den Kunden, bevor er mietet.", termsNone: "Es gibt noch keine Mietbedingungen.",
     tplNew: "Neue Bedingungen", tplTitle: "Titel der Bedingungen", tplBody: "Text der Bedingungen",
     saving: "Wird gespeichert…", photoType: "Dieses Foto kann nicht gelesen werden. Wähle JPEG, PNG oder HEIC.",
-    photo: "Foto", needName: "Gib einen Namen ein.", needBike: "Gib Nummer und Name ein.",
+    photo: "Foto", pickPhoto: "Foto wählen", needName: "Gib einen Namen ein.", needBike: "Gib Nummer und Name ein.",
     badEmail: "Gib eine gültige E-Mail ein.", badNumber: "Gib eine gültige Zahl ein, oder lass es leer.",
     deactivate: "Deaktivieren", deactivateAsk: "Dieses Fahrrad auf inaktiv setzen?",
     deleteBike: "Endgültig löschen", deleteAsk1: "Dieses Fahrrad wirklich löschen? Das geht nicht zurück.",
@@ -389,7 +397,7 @@ window.HK_DICT = {
     template: "Rental terms (optional)", termsHelp: "This is the text the customer sees before renting.", termsNone: "There are no rental terms yet.",
     tplNew: "New conditions", tplTitle: "Condition title", tplBody: "Condition text",
     saving: "Saving…", photoType: "This photo cannot be read. Choose JPEG, PNG or HEIC.",
-    photo: "Photo", needName: "Enter a name.", needBike: "Enter number and name.",
+    photo: "Photo", pickPhoto: "Choose photo", needName: "Enter a name.", needBike: "Enter number and name.",
     badEmail: "Enter a valid email.", badNumber: "Enter a valid number, or leave it empty.",
     deactivate: "Deactivate", deactivateAsk: "Set this bike to inactive?",
     deleteBike: "Delete permanently", deleteAsk1: "Really delete this bike? This cannot be undone.",
@@ -433,7 +441,7 @@ window.HK_DICT = {
     template: "Condizioni di noleggio (facoltative)", termsHelp: "È il testo che il cliente vede prima di noleggiare.", termsNone: "Non ci sono ancora condizioni di noleggio.",
     tplNew: "Nuove condizioni", tplTitle: "Titolo condizioni", tplBody: "Testo condizioni",
     saving: "Salvataggio…", photoType: "Questa foto non si legge. Scegli JPEG, PNG o HEIC.",
-    photo: "Foto", needName: "Inserisci un nome.", needBike: "Inserisci numero e nome.",
+    photo: "Foto", pickPhoto: "Scegli foto", needName: "Inserisci un nome.", needBike: "Inserisci numero e nome.",
     badEmail: "Inserisci un’e-mail valida.", badNumber: "Inserisci un numero valido, oppure lascia vuoto.",
     deactivate: "Disattiva", deactivateAsk: "Mettere questa bici come non attiva?",
     deleteBike: "Elimina per sempre", deleteAsk1: "Eliminare davvero questa bici? Non si può annullare.",
@@ -477,7 +485,7 @@ window.HK_DICT = {
     template: "Kiralama koşulları (isteğe bağlı)", termsHelp: "Müşterinin kiralamadan önce gördüğü metin.", termsNone: "Henüz kiralama koşulu yok.",
     tplNew: "Yeni koşullar", tplTitle: "Koşul başlığı", tplBody: "Koşul metni",
     saving: "Kaydediliyor…", photoType: "Bu fotoğraf okunamıyor. JPEG, PNG veya HEIC seç.",
-    photo: "Fotoğraf", needName: "Bir ad yaz.", needBike: "Numara ve ad yaz.",
+    photo: "Fotoğraf", pickPhoto: "Fotoğraf seç", needName: "Bir ad yaz.", needBike: "Numara ve ad yaz.",
     badEmail: "Geçerli bir e-posta yaz.", badNumber: "Geçerli bir sayı yaz ya da boş bırak.",
     deactivate: "Pasif yap", deactivateAsk: "Bu bisiklet pasif olsun mu?",
     deleteBike: "Kalıcı sil", deleteAsk1: "Bu bisiklet gerçekten silinsin mi? Geri alınamaz.",
@@ -521,7 +529,7 @@ window.HK_DICT = {
     template: "Condiciones de alquiler (opcional)", termsHelp: "Es el texto que el cliente ve antes de alquilar.", termsNone: "Todavía no hay condiciones de alquiler.",
     tplNew: "Condiciones nuevas", tplTitle: "Título de las condiciones", tplBody: "Texto de las condiciones",
     saving: "Guardando…", photoType: "No se puede leer esta foto. Elige JPEG, PNG o HEIC.",
-    photo: "Foto", needName: "Escribe un nombre.", needBike: "Escribe número y nombre.",
+    photo: "Foto", pickPhoto: "Elegir foto", needName: "Escribe un nombre.", needBike: "Escribe número y nombre.",
     badEmail: "Escribe un correo válido.", badNumber: "Escribe un número válido, o déjalo vacío.",
     deactivate: "Desactivar", deactivateAsk: "¿Poner esta bici como no activa?",
     deleteBike: "Borrar del todo", deleteAsk1: "¿Borrar de verdad esta bici? No se puede deshacer.",
@@ -665,6 +673,8 @@ window.HK_DICT = {
   var templates = [];
   var depositTouched = false;
   var flashKey = "";
+  var flashBike = "";
+  var previewUrl = "";
 
   function countOf(row) {
     var c = row.rental_items;
@@ -1023,6 +1033,8 @@ window.HK_DICT = {
 
   function showPreview(url) {
     var img = document.getElementById("b-preview");
+    if (previewUrl.indexOf("blob:") === 0 && previewUrl !== url) window.URL.revokeObjectURL(previewUrl);
+    previewUrl = url && String(url).indexOf("blob:") === 0 ? url : "";
     if (!url) { img.hidden = true; img.removeAttribute("src"); return; }
     img.hidden = false;
     img.src = url;
@@ -1096,7 +1108,7 @@ window.HK_DICT = {
   function openBike(supplierId, bikeKey) {
     currentSupplier = { id: supplierId };
     fillCats();
-    setMsg("bikeMsg", "", false);
+    if (!flashBike) setMsg("bikeMsg", "", false);
     client.from("condition_templates").select("id,title,supplier_id").order("title").then(function (res) {
       templates = (res.data || []).filter(function (row) {
         return !row.supplier_id || row.supplier_id === supplierId;
@@ -1121,6 +1133,7 @@ window.HK_DICT = {
         currentBike = item.data;
         fillBike(item.data);
         show("bike");
+        if (flashBike) { var key = flashBike; flashBike = ""; setMsg("bikeMsg", key, true); }
       });
     });
   }
@@ -1259,10 +1272,18 @@ window.HK_DICT = {
   document.getElementById("b-tpl").addEventListener("change", function () {
     document.getElementById("tplNew").hidden = document.getElementById("b-tpl").value !== "new";
   });
+  document.getElementById("pickPhoto").addEventListener("click", function () {
+    document.getElementById("b-file").click();
+  });
   document.getElementById("b-file").addEventListener("change", function () {
     var file = document.getElementById("b-file").files[0];
     if (!file) return;
     showPreview(window.URL.createObjectURL(file));
+    resizePhoto(file).then(function (blob) {
+      var current = document.getElementById("b-file").files[0];
+      if (!current || current !== file) return;
+      showPreview(window.URL.createObjectURL(blob));
+    }).catch(function () {});
   });
   document.getElementById("supplierForm").addEventListener("submit", function (event) {
     event.preventDefault();
@@ -1369,8 +1390,8 @@ window.HK_DICT = {
           return;
         }
         unlock();
-        flashKey = "saved";
-        go("cat/" + currentCat + "/supplier/" + supplierId);
+        flashBike = "saved";
+        go("cat/" + currentCat + "/supplier/" + supplierId + "/bike/" + res.data.id);
       }).catch(function (err) {
         var text = errText(err);
         var photo = text === "img" || text === "heic" || text === "blob" || (file && /mime|storage|row-level|payload/i.test(text));
