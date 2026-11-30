@@ -36,13 +36,25 @@
 }
 .deck-card .info strong { display: block; text-align: center; font-size: 1.22rem; font-weight: 800; line-height: 1.2; }
 .audience { margin: 2px 0 8px; text-align: center; font-size: .98rem; font-weight: 700; color: #243030; }
-.facts { display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; align-items: start; }
-.price-col { display: flex; flex-direction: column; gap: 2px; font-size: .95rem; line-height: 1.35; }
+.facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 8px 12px; align-items: start; }
+.price-col, .side-col {
+  display: grid;
+  column-gap: 8px;
+  row-gap: 3px;
+  align-items: center;
+  min-width: 0;
+}
+.price-col { grid-template-columns: max-content max-content; width: max-content; font-size: .95rem; line-height: 1.3; }
+.side-col { grid-template-columns: max-content minmax(0, 1fr); font-size: .92rem; line-height: 1.3; }
+.price-col .lbl, .side-col .lbl { text-align: left; white-space: nowrap; }
+.price-col .val { text-align: right; white-space: nowrap; }
 .price-col .d1 { font-weight: 800; font-size: 1.05rem; }
-.side-col { justify-self: end; display: flex; flex-direction: column; gap: 3px; font-size: .92rem; line-height: 1.35; }
-.side-row { display: flex; justify-content: flex-end; align-items: center; gap: 8px; }
-.side-row .val { display: inline-flex; align-items: center; gap: 4px; font-weight: 800; }
-.side-row .pip { width: 16px; height: 16px; }
+.side-col .val {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start;
+  gap: 4px; min-width: 0; text-align: left; font-weight: 800;
+}
+.side-col .val svg { flex: 0 0 auto; }
+.side-col .val-text { min-width: 0; flex: 1 1 auto; }
 .foot { display: flex; justify-content: space-between; align-items: flex-end; gap: 8px; margin-top: 8px; }
 .cash { margin: 0; font-size: .92rem; font-weight: 800; line-height: 1.3; }
 .by { margin: 0; max-width: 52%; text-align: right; font-size: .68rem; font-weight: 600; line-height: 1.3; color: #8a9696; }
@@ -488,10 +500,14 @@ window.HK_DICT = {
   }
   function priceRow(col, label, value, bold) {
     if (blank(value)) return;
-    var row = document.createElement("span");
-    if (bold) row.className = "d1";
-    row.textContent = label + "  " + money(value);
-    col.appendChild(row);
+    var lab = document.createElement("span");
+    lab.className = "lbl" + (bold ? " d1" : "");
+    lab.textContent = label;
+    var val = document.createElement("span");
+    val.className = "val" + (bold ? " d1" : "");
+    val.textContent = money(value);
+    col.appendChild(lab);
+    col.appendChild(val);
   }
   function depositSpec(item) {
     if (blank(item.deposit)) return { kind: "cross" };
@@ -526,25 +542,28 @@ window.HK_DICT = {
   }
   function sideRow(col, label, spec) {
     var t = pack();
-    var row = document.createElement("div");
-    row.className = "side-row";
     var lab = document.createElement("span");
     lab.className = "lbl";
     lab.textContent = label;
     var val = document.createElement("span");
     val.className = "val";
-    if (spec.kind === "amount") val.textContent = spec.extra;
+    function valText(text) {
+      var span = document.createElement("span");
+      span.className = "val-text";
+      span.textContent = text;
+      val.appendChild(span);
+    }
+    if (spec.kind === "amount") valText(spec.extra);
     else if (spec.kind === "cross") val.appendChild(glyph(false));
     else if (spec.kind === "included") {
       val.appendChild(glyph(true));
-      val.appendChild(document.createTextNode(" " + t.included));
+      valText(t.included);
     } else if (spec.kind === "from") {
       val.appendChild(glyph(true));
-      val.appendChild(document.createTextNode(" " + t.fromDays.replace("{n}", String(spec.extra))));
+      valText(t.fromDays.replace("{n}", String(spec.extra)));
     }
-    row.appendChild(lab);
-    row.appendChild(val);
-    col.appendChild(row);
+    col.appendChild(lab);
+    col.appendChild(val);
   }
   function fillFacts(box, item) {
     var t = pack();
