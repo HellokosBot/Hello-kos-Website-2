@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0D1A1A">
+<title>Auto's – Hello Kos</title>
+<link rel="stylesheet" href="hello-kos.css">
+<style>
+.pick { text-align: center; color: var(--text); font-size: 1.05rem; font-weight: 800; margin: 2px 0 12px; }
+.age-line { margin: -4px 0 8px; text-align: center; font-size: .92rem; font-weight: 700; }
+.wa { margin: 2px 0 0; font-size: .78rem; font-weight: 700; line-height: 1.3; }
+.block-note { margin: 8px 0 0; font-size: .82rem; font-weight: 800; }
+.status { text-align: center; color: var(--text-soft); font-size: .92rem; margin: 12px 0; }
+.deck { position: relative; height: 540px; margin: 0 0 8px; }
+.deck[hidden] { display: none; }
+.deck-stage { position: relative; height: 100%; }
+.deck-card {
+  position: absolute; inset: 0; display: flex; flex-direction: column; overflow: hidden;
+  border-radius: 18px; border: 1px solid var(--border); background: #1a2525;
+  box-shadow: 0 12px 28px rgba(0,0,0,.35);
+  touch-action: pan-y; user-select: none; cursor: pointer;
+}
+.deck-card .photo { position: relative; flex: 1 1 auto; min-height: 120px; }
+.deck-card .photo img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+.deck-card .flag {
+  position: absolute; top: 8px; z-index: 2; max-width: 62%;
+  display: inline-flex; align-items: center; gap: 5px;
+  color: #fff; font-size: .78rem; font-weight: 800; line-height: 1;
+  padding: 3px 8px 3px 3px; border-radius: 999px; pointer-events: none;
+}
+.deck-card .flag.all { left: 8px; background: #16A34A; }
+.deck-card .flag.del { right: 8px; background: #2563EB; }
+.pip { width: 18px; height: 18px; border-radius: 50%; background: #fff; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; }
+.pip svg, .flag .van { display: block; }
+.deck-card .info {
+  position: relative; flex: 0 0 auto; z-index: 2;
+  background: #fff; color: #102222; padding: 10px 12px 10px; pointer-events: none;
+}
+.deck-card .info strong { display: block; text-align: center; font-size: 1.22rem; font-weight: 800; line-height: 1.2; }
+.audience { margin: 2px 0 8px; text-align: center; font-size: .98rem; font-weight: 700; color: #243030; }
+.facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 10px 14px; align-items: stretch; }
+.block { min-width: 0; background: #f3f6f6; border-radius: 10px; padding: 6px 8px 8px; }
+.block.extras { border-left: 2px solid #d5e0e0; }
+.block-h { margin: 0 0 5px; font-size: .68rem; font-weight: 800; letter-spacing: .03em; text-transform: uppercase; color: #5d7070; }
+.price-col, .side-col {
+  display: grid;
+  column-gap: 8px;
+  row-gap: 3px;
+  align-items: center;
+  min-width: 0;
+}
+.price-col { grid-template-columns: max-content max-content; width: max-content; font-size: .95rem; line-height: 1.3; }
+.side-col { grid-template-columns: max-content minmax(0, 1fr); font-size: .92rem; line-height: 1.3; }
+.price-col .lbl, .side-col .lbl { text-align: left; white-space: nowrap; }
+.price-col .val { text-align: right; white-space: nowrap; }
+.price-col .d1 { font-weight: 800; font-size: 1.05rem; }
+.side-col .val {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start;
+  gap: 4px; min-width: 0; text-align: left; font-weight: 800;
+}
+.side-col .val svg { flex: 0 0 auto; }
+.side-col .val-text { min-width: 0; flex: 1 1 auto; }
+.side-col .block-h { grid-column: 1 / -1; margin: 6px 0 2px; }
+.areas-line { margin: 8px 0 0; font-size: .9rem; color: var(--text-soft); }
+.foot { display: flex; flex-direction: column; align-items: stretch; gap: 4px; margin-top: 8px; }
+.cash { margin: 0; font-size: clamp(0.62rem, 2.7vw, 0.75rem); font-weight: 500; line-height: 1.2; white-space: nowrap; display: flex; align-items: center; gap: 4px; }
+.cash svg { flex: 0 0 auto; }
+.by { margin: 0; text-align: right; font-size: .68rem; font-weight: 600; line-height: 1.3; color: #8a9696; }
+.deck-arrow {
+  position: absolute; top: 28%; transform: translateY(-50%); z-index: 6;
+  width: 40px; height: 40px; border: 0; border-radius: 50%; cursor: pointer;
+  background: rgba(13,26,26,.88); color: var(--gold); font-size: 1.4rem; line-height: 1;
+}
+.deck-prev { left: 8px; }
+.deck-next { right: 8px; }
+.rent-open {
+  display: block; width: 100%; margin: 8px 0 0; border: 0; border-radius: 14px;
+  background: var(--gold); color: #1a1404; font-weight: 800; font-size: 1rem;
+  padding: 12px; cursor: pointer;
+}
+.detail { margin-top: 4px; }
+.detail[hidden] { display: none; }
+.detail-photo { width: 100%; height: 220px; object-fit: cover; border-radius: 16px; display: block; background: #1a2525; }
+.detail h2 { font-size: 1.25rem; margin: 12px 0 4px; }
+.detail .supplier { color: var(--text-soft); font-size: .88rem; margin: 0 0 10px; }
+.detail dl { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 12px; }
+.detail dt { font-size: .72rem; color: var(--text-soft); }
+.detail dd { margin: 0 0 6px; font-weight: 700; }
+.detail .full { grid-column: 1 / -1; }
+.detail h3 { font-size: 1rem; margin: 8px 0; color: var(--gold); }
+.cond { white-space: pre-wrap; color: var(--text-soft); font-size: .9rem; margin: 0 0 14px; }
+.rent-form { display: grid; gap: 8px; }
+.rent-form label { font-size: .82rem; font-weight: 700; }
+.rent-form input {
+  width: 100%; margin-top: 4px; padding: 10px 12px; border-radius: 12px;
+  border: 1px solid var(--border); background: #152222; color: var(--text); font: inherit;
+}
+.form-msg { font-size: .9rem; margin: 8px 0 0; }
+.form-msg.ok { color: #9ccc9c; }
+.form-msg.bad { color: #ef9a9a; }
+.back-detail {
+  background: none; border: 0; color: var(--petrol); font-weight: 700; font-size: .9rem;
+  padding: 0 0 8px; cursor: pointer;
+}
+</style>
+</head>
+<body class="hk-page" data-rent-category="autos">
+<header class="app-header">
+  <div class="nav-btns">
+    <a class="nav-btn" href="index.html" title="Home">🏠</a>
+    <a class="nav-btn" href="javascript:history.back()" title="Terug">←</a>
+  </div>
+  <a class="logo" href="index.html"><span class="logo-icon">🔅</span><span class="logo-text">Hello <span>Kos</span></span></a>
+  <div class="lang-wrap">
+    <button class="lang-btn" id="langBtn" type="button" aria-haspopup="true" aria-expanded="false"><span id="flag">🇳🇱</span> <span id="code">NL</span></button>
+    <div class="lang-menu" id="langMenu">
+      <button class="lang-option" data-lang="nl" data-flag="🇳🇱" type="button">🇳🇱 Nederlands</button>
+      <button class="lang-option" data-lang="de" data-flag="🇩🇪" type="button">🇩🇪 Deutsch</button>
+      <button class="lang-option" data-lang="en" data-flag="🇬🇧" type="button">🇬🇧 English</button>
+      <button class="lang-option" data-lang="it" data-flag="🇮🇹" type="button">🇮🇹 Italiano</button>
+      <button class="lang-option" data-lang="tr" data-flag="🇹🇷" type="button">🇹🇷 Türkçe</button>
+      <button class="lang-option" data-lang="es" data-flag="🇪🇸" type="button">🇪🇸 Español</button>
+    </div>
+  </div>
+</header>
+<div class="overlay" id="overlay"></div>
+<main class="main">
+  <p class="pick" data-i18n="pick">Zoek je eigen auto uit</p>
+  <p class="status" id="status">Laden…</p>
+
+  <div class="deck" id="deck" hidden>
+    <button type="button" class="deck-arrow deck-prev" id="deckPrev" aria-label="Vorige">‹</button>
+    <div class="deck-stage" id="deckStage"></div>
+    <button type="button" class="deck-arrow deck-next" id="deckNext" aria-label="Volgende">›</button>
+  </div>
+  <button type="button" class="rent-open" id="rentOpen" hidden data-i18n="rent">Huren</button>
+
+  <section class="detail" id="detail" hidden>
+    <button type="button" class="back-detail" id="detailBack" data-i18n="backDeck">← Terug naar de kaarten</button>
+    <img class="detail-photo" id="detailPhoto" alt="">
+    <h2 id="detailTitle"></h2>
+    <p class="supplier" id="detailSupplier"></p>
+    <dl>
+      <div><dt data-i18n="itemNo">Nummer</dt><dd id="dNo"></dd></div>
+      <div><dt data-i18n="supplier">Verhuurder</dt><dd id="dSupplier"></dd></div>
+    </dl>
+    <div class="facts" id="dFacts"></div>
+    <p class="areas-line" id="dAreas" hidden></p>
+    <div class="foot" id="dFoot"></div>
+    <h3 data-i18n="conditions">Voorwaarden</h3>
+    <p class="cond" id="dCond"></p>
+    <form class="rent-form" id="rentForm">
+      <label><span data-i18n="name">Naam</span><input name="name" type="text" autocomplete="name" required></label>
+      <label><span data-i18n="email">E-mail</span><input name="email" type="email" autocomplete="email" required></label>
+      <label><span data-i18n="from">Van</span><input name="from" type="date" required></label>
+      <label><span data-i18n="to">Tot</span><input name="to" type="date" required></label>
+      <button type="submit" class="rent-open" id="sendBtn" data-i18n="send">Verstuur aanvraag</button>
+    </form>
+    <p class="form-msg" id="formMsg" hidden></p>
+  </section>
+</main>
+<footer class="hk-footer"><div>Hello Kos</div><p><a href="mailto:info@hellokos.com">info@hellokos.com</a></p></footer>
+<script>
+window.HK_DICT = {
+  nl: {
+    title: "Auto's", backDeck: "← Terug naar de kaarten",
+    pick: "Zoek je eigen auto uit",
+    prev: "Vorige", next: "Volgende", rent: "Huren",
+    allRisk: "All risk", deliver: "Bezorgen", areas: "Bezorggebieden", included: "incl.", perDay: "p/d", noDeposit: "Geen borg nodig",
+    fromDays: "incl. vanaf {n} dagen", delAlways: "Altijd gratis", delFromPublic: "gratis vanaf {n} dagen",
+    delFree: "gratis", delFromMin: "gratis vanaf min. {n} dagen",
+    delFromAmount: "vanaf {price}", delFromPrice: "{price}, gratis vanaf min. {n} dagen",
+    day1: "1 dag", day2: "2 dagen", day3: "3 dagen", day7: "7 dagen", day14: "14 dagen", day21: "21 dagen",
+    dayOne: "1 dag", dayMany: "{n} dagen", depositPct: "{n}% van huurbedrag",
+    deposit: "Borg", childSeat: "Kinderzitje", insurance: "Verzekering",
+    pricesH: "Prijzen", extrasH: "Extra's",
+    audKind: "Kinderfiets", audAdult: "Volwassenen",
+    cashYes: "Contante betaling mogelijk", cashNo: "Contante betaling niet mogelijk",
+    supplier: "Verhuurder", itemNo: "Nummer",
+    conditions: "Voorwaarden", noConditions: "Geen voorwaarden gekoppeld.", example: "Voorbeeld",
+    name: "Naam", email: "E-mail", from: "Van", to: "Tot", send: "Verstuur aanvraag",
+    sending: "Versturen…", sent: "Je aanvraag is verstuurd.",
+    formError: "De aanvraag kon niet worden verstuurd. Probeer het opnieuw.",
+    required: "Vul naam, e-mail en data in.", badEmail: "Vul een geldig e-mailadres in.",
+    badDates: "De einddatum ligt voor de begindatum.",
+    empty: "Er staan nog geen auto's klaar.",
+    unavailable: "De verhuurlijst is nog niet beschikbaar.",
+    loading: "Laden…", none: "—",
+    minAgeLine: "Minimumleeftijd: {n} jaar", gearAuto: "Automaat", gearManual: "Handgeschakeld",
+    licenseLine: "Rijbewijs min. {n} jaar", excessLabel: "Eigen risico", kmAsk: "Vrije kilometers",
+    kmUnlimitedLine: "Onbeperkt km", kmLimitedLine: "{n} km vrij", waLine: "Auto's zijn altijd WA-verzekerd"
+  },
+  de: {
+    title: "Autos", backDeck: "← Zurück zu den Karten",
+    pick: "Such dir dein eigenes Auto aus",
+    prev: "Zurück", next: "Weiter", rent: "Mieten",
+    allRisk: "Allrisk", deliver: "Liefern", areas: "Liefergebiete", included: "inkl.", perDay: "/Tag", noDeposit: "Keine Kaution nötig",
+    fromDays: "inkl. ab {n} Tagen", delAlways: "Immer gratis", delFromPublic: "gratis ab {n} Tagen",
+    delFree: "gratis", delFromMin: "gratis ab min. {n} Tagen",
+    delFromAmount: "ab {price}", delFromPrice: "{price}, gratis ab min. {n} Tagen",
+    day1: "1 Tag", day2: "2 Tage", day3: "3 Tage", day7: "7 Tage", day14: "14 Tage", day21: "21 Tage",
+    dayOne: "1 Tag", dayMany: "{n} Tage", depositPct: "{n}% des Mietbetrags",
+    deposit: "Kaution", childSeat: "Kindersitz", insurance: "Versicherung",
+    pricesH: "Preise", extrasH: "Extras",
+    audKind: "Kinderfahrrad", audAdult: "Erwachsene",
+    cashYes: "Barzahlung möglich", cashNo: "Barzahlung nicht möglich",
+    supplier: "Vermieter", itemNo: "Nummer",
+    conditions: "Bedingungen", noConditions: "Keine Bedingungen verknüpft.", example: "Beispiel",
+    name: "Name", email: "E-Mail", from: "Von", to: "Bis", send: "Anfrage senden",
+    sending: "Senden…", sent: "Deine Anfrage ist gesendet.",
+    formError: "Die Anfrage konnte nicht gesendet werden. Versuch es noch einmal.",
+    required: "Fülle Name, E-Mail und Daten aus.", badEmail: "Gib eine gültige E-Mail ein.",
+    badDates: "Das Enddatum liegt vor dem Startdatum.",
+    empty: "Es stehen noch keine Autos bereit.",
+    unavailable: "Die Verleihliste ist noch nicht verfügbar.",
+    loading: "Laden…", none: "—",
+    minAgeLine: "Mindestalter: {n} Jahre", gearAuto: "Automatik", gearManual: "Schaltgetriebe",
+    licenseLine: "Führerschein min. {n} Jahre", excessLabel: "Selbstbeteiligung", kmAsk: "Freikilometer",
+    kmUnlimitedLine: "Unbegrenzt km", kmLimitedLine: "{n} km frei", waLine: "Autos sind immer mit Kfz-Haftpflicht versichert"
+  },
+  en: {
+    title: "Cars", backDeck: "← Back to the cards",
+    pick: "Choose your own car",
+    prev: "Previous", next: "Next", rent: "Rent",
+    allRisk: "All risk", deliver: "Delivery", areas: "Delivery areas", included: "incl.", perDay: "/day", noDeposit: "No deposit needed",
+    fromDays: "incl. from {n} days", delAlways: "Always free", delFromPublic: "free from {n} days",
+    delFree: "free", delFromMin: "free from min. {n} days",
+    delFromAmount: "from {price}", delFromPrice: "{price}, free from min. {n} days",
+    day1: "1 day", day2: "2 days", day3: "3 days", day7: "7 days", day14: "14 days", day21: "21 days",
+    dayOne: "1 day", dayMany: "{n} days", depositPct: "{n}% of the rental",
+    deposit: "Deposit", childSeat: "Child seat", insurance: "Insurance",
+    pricesH: "Prices", extrasH: "Extras",
+    audKind: "Kids' bike", audAdult: "Adults",
+    cashYes: "Cash payment possible", cashNo: "Cash payment not possible",
+    supplier: "Supplier", itemNo: "Number",
+    conditions: "Conditions", noConditions: "No conditions linked.", example: "Example",
+    name: "Name", email: "Email", from: "From", to: "To", send: "Send request",
+    sending: "Sending…", sent: "Your request has been sent.",
+    formError: "The request could not be sent. Try again.",
+    required: "Fill in name, email and dates.", badEmail: "Enter a valid email address.",
+    badDates: "The end date is before the start date.",
+    empty: "No cars are ready yet.",
+    unavailable: "The rental list is not available yet.",
+    loading: "Loading…", none: "—",
+    minAgeLine: "Minimum age: {n} years", gearAuto: "Automatic", gearManual: "Manual",
+    licenseLine: "Licence min. {n} years", excessLabel: "Excess", kmAsk: "Included kilometres",
+    kmUnlimitedLine: "Unlimited km", kmLimitedLine: "{n} km included", waLine: "Cars always include third-party liability insurance"
+  },
+  it: {
+    title: "Auto", backDeck: "← Torna alle schede",
+    pick: "Scegli la tua auto",
+    prev: "Indietro", next: "Avanti", rent: "Noleggia",
+    allRisk: "All risk", deliver: "Consegna", areas: "Zone di consegna", included: "incl.", perDay: "/g", noDeposit: "Nessun deposito",
+    fromDays: "incl. da {n} giorni", delAlways: "Sempre gratis", delFromPublic: "gratis da {n} giorni",
+    delFree: "gratis", delFromMin: "gratis da min. {n} giorni",
+    delFromAmount: "da {price}", delFromPrice: "{price}, gratis da min. {n} giorni",
+    day1: "1 giorno", day2: "2 giorni", day3: "3 giorni", day7: "7 giorni", day14: "14 giorni", day21: "21 giorni",
+    dayOne: "1 giorno", dayMany: "{n} giorni", depositPct: "{n}% del noleggio",
+    deposit: "Deposito", childSeat: "Seggiolino", insurance: "Assicurazione",
+    pricesH: "Prezzi", extrasH: "Extra",
+    audKind: "Bici per bambini", audAdult: "Adulti",
+    cashYes: "Pagamento in contanti possibile", cashNo: "Pagamento in contanti non possibile",
+    supplier: "Noleggiatore", itemNo: "Numero",
+    conditions: "Condizioni", noConditions: "Nessuna condizione collegata.", example: "Esempio",
+    name: "Nome", email: "E-mail", from: "Dal", to: "Al", send: "Invia richiesta",
+    sending: "Invio…", sent: "La richiesta è stata inviata.",
+    formError: "La richiesta non è partita. Riprova.",
+    required: "Compila nome, e-mail e date.", badEmail: "Inserisci un’e-mail valida.",
+    badDates: "La data finale è prima della data iniziale.",
+    empty: "Non ci sono ancora auto pronte.",
+    unavailable: "L’elenco noleggi non è ancora disponibile.",
+    loading: "Caricamento…", none: "—",
+    minAgeLine: "Età minima: {n} anni", gearAuto: "Automatico", gearManual: "Manuale",
+    licenseLine: "Patente min. {n} anni", excessLabel: "Franchigia", kmAsk: "Chilometri inclusi",
+    kmUnlimitedLine: "Km illimitati", kmLimitedLine: "{n} km inclusi", waLine: "Le auto sono sempre assicurate RCA"
+  },
+  tr: {
+    title: "Arabalar", backDeck: "← Kartlara dön",
+    pick: "Kendi arabanı seç",
+    prev: "Önceki", next: "Sonraki", rent: "Kirala",
+    allRisk: "All risk", deliver: "Teslimat", areas: "Teslimat bölgeleri", included: "dahil", perDay: "/gün", noDeposit: "Depozito gerekmez",
+    fromDays: "{n} günden itibaren dahil", delAlways: "Her zaman ücretsiz", delFromPublic: "{n} günden itibaren ücretsiz",
+    delFree: "ücretsiz", delFromMin: "min. {n} günden itibaren ücretsiz",
+    delFromAmount: "en az {price}", delFromPrice: "{price}, min. {n} günden itibaren ücretsiz",
+    day1: "1 gün", day2: "2 gün", day3: "3 gün", day7: "7 gün", day14: "14 gün", day21: "21 gün",
+    dayOne: "1 gün", dayMany: "{n} gün", depositPct: "kira bedelinin %{n}",
+    deposit: "Depozito", childSeat: "Çocuk koltuğu", insurance: "Sigorta",
+    pricesH: "Fiyatlar", extrasH: "Ekstralar",
+    audKind: "Çocuk bisikleti", audAdult: "Yetişkin",
+    cashYes: "Nakit ödeme mümkün", cashNo: "Nakit ödeme mümkün değil",
+    supplier: "Kiralayan", itemNo: "Numara",
+    conditions: "Koşullar", noConditions: "Bağlı koşul yok.", example: "Örnek",
+    name: "Ad", email: "E-posta", from: "Başlangıç", to: "Bitiş", send: "Talebi gönder",
+    sending: "Gönderiliyor…", sent: "Talebin gönderildi.",
+    formError: "Talep gönderilemedi. Yeniden dene.",
+    required: "Ad, e-posta ve tarihleri doldur.", badEmail: "Geçerli bir e-posta yaz.",
+    badDates: "Bitiş tarihi başlangıçtan önce.",
+    empty: "Henüz hazır araba yok.",
+    unavailable: "Kiralama listesi henüz hazır değil.",
+    loading: "Yükleniyor…", none: "—",
+    minAgeLine: "Minimum yaş: {n} yıl", gearAuto: "Otomatik", gearManual: "Manuel",
+    licenseLine: "Ehliyet min. {n} yıl", excessLabel: "Muafiyet", kmAsk: "Dahil kilometre",
+    kmUnlimitedLine: "Sınırsız km", kmLimitedLine: "{n} km dahil", waLine: "Arabalar her zaman zorunlu trafik sigortası kapsamındadır"
+  },
+  es: {
+    title: "Coches", backDeck: "← Volver a las tarjetas",
+    pick: "Elige tu propio coche",
+    prev: "Anterior", next: "Siguiente", rent: "Alquilar",
+    allRisk: "Todo riesgo", deliver: "Entrega", areas: "Zonas de entrega", included: "incl.", perDay: "/día", noDeposit: "Sin fianza",
+    fromDays: "incl. desde {n} días", delAlways: "Siempre gratis", delFromPublic: "gratis desde {n} días",
+    delFree: "gratis", delFromMin: "gratis desde mín. {n} días",
+    delFromAmount: "desde {price}", delFromPrice: "{price}, gratis desde mín. {n} días",
+    day1: "1 día", day2: "2 días", day3: "3 días", day7: "7 días", day14: "14 días", day21: "21 días",
+    dayOne: "1 día", dayMany: "{n} días", depositPct: "{n}% del alquiler",
+    deposit: "Fianza", childSeat: "Silla infantil", insurance: "Seguro",
+    pricesH: "Precios", extrasH: "Extras",
+    audKind: "Bici infantil", audAdult: "Adultos",
+    cashYes: "Pago en efectivo posible", cashNo: "Pago en efectivo no posible",
+    supplier: "Alquilador", itemNo: "Número",
+    conditions: "Condiciones", noConditions: "No hay condiciones vinculadas.", example: "Ejemplo",
+    name: "Nombre", email: "Correo", from: "Desde", to: "Hasta", send: "Enviar solicitud",
+    sending: "Enviando…", sent: "Tu solicitud se ha enviado.",
+    formError: "No se pudo enviar la solicitud. Inténtalo de nuevo.",
+    required: "Rellena nombre, correo y fechas.", badEmail: "Escribe un correo válido.",
+    badDates: "La fecha final es anterior a la inicial.",
+    empty: "Todavía no hay coches listos.",
+    unavailable: "La lista de alquiler aún no está disponible.",
+    loading: "Cargando…", none: "—",
+    minAgeLine: "Edad mínima: {n} años", gearAuto: "Automático", gearManual: "Manual",
+    licenseLine: "Carnet mín. {n} años", excessLabel: "Franquicia", kmAsk: "Kilómetros incluidos",
+    kmUnlimitedLine: "Km ilimitados", kmLimitedLine: "{n} km incluidos", waLine: "Los coches siempre tienen seguro de responsabilidad civil obligatorio"
+  }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="huren-fiets-deck.js?v=20261130f"></script>
+<script src="hello-kos-i18n.js?v=20261123r"></script>
+</body>
+</html>

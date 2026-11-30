@@ -213,8 +213,14 @@
   function cleanTitle(value) {
     return String(value || "").replace(/\s*\(voorbeeld\)\s*/ig, " ").replace(/\s+/g, " ").trim();
   }
+  function isCar() { return CATEGORY === "autos"; }
   function audience(item) {
     var t = pack();
+    if (isCar()) {
+      if (item.gearbox === "automatic") return t.gearAuto;
+      if (item.gearbox === "manual") return t.gearManual;
+      return "";
+    }
     if (item.bike_audience === "kind") return t.audKind;
     if (item.bike_audience === "volwassene") return t.audAdult;
     return "";
@@ -314,6 +320,20 @@
     if (!plain) return "";
     return varied ? t.delFromAmount.replace("{price}", plain) : plain;
   }
+  function excessSpec(item) {
+    if (item.excess_applies === true && item.excess_amount != null && item.excess_amount !== "") {
+      return { kind: "mark", on: true, extra: moneyFixed(item.excess_amount) };
+    }
+    return { kind: "cross" };
+  }
+  function kmSpec(item) {
+    var t = pack();
+    if (item.km_unlimited === true) return { kind: "mark", on: true, extra: t.kmUnlimitedLine };
+    if (item.km_unlimited === false && item.km_included != null && item.km_included !== "") {
+      return { kind: "mark", on: false, extra: t.kmLimitedLine.replace("{n}", String(item.km_included)) };
+    }
+    return { kind: "cross" };
+  }
   function deliverySpec(item) {
     if (item.delivery_available !== true) return { kind: "cross" };
     var text = deliveryQuote(item);
@@ -342,6 +362,9 @@
     else if (spec.kind === "from") {
       val.appendChild(glyph(true));
       valText(t.delFromPublic.replace("{n}", String(spec.extra)));
+    } else if (spec.kind === "mark") {
+      val.appendChild(glyph(!!spec.on));
+      valText(spec.extra);
     }
     col.appendChild(lab);
     col.appendChild(val);
@@ -367,6 +390,10 @@
       if (map[String(n)] == null || !isFinite(map[String(n)])) return;
       priceRow(prices, dayCaption(n), map[String(n)], n === 1);
     });
+    if (isCar()) {
+      sideRow(prices, t.allRisk, insuranceSpec(item));
+      sideRow(prices, t.excessLabel, excessSpec(item));
+    }
     var priceBlock = document.createElement("section");
     priceBlock.className = "block prices";
     var priceHead = document.createElement("p");
@@ -378,8 +405,9 @@
     side.className = "side-col";
     sideRow(side, t.deposit, depositSpec(item));
     sideRow(side, t.childSeat, seatSpec(item));
-    sideRow(side, t.insurance, insuranceSpec(item));
+    if (!isCar()) sideRow(side, t.insurance, insuranceSpec(item));
     sideRow(side, t.deliver, deliverySpec(item));
+    if (isCar()) sideRow(side, t.kmAsk, kmSpec(item));
     var extraBlock = document.createElement("section");
     extraBlock.className = "block extras";
     var extraHead = document.createElement("p");
@@ -387,6 +415,12 @@
     extraHead.textContent = t.extrasH;
     extraBlock.appendChild(extraHead);
     extraBlock.appendChild(side);
+    if (isCar() && item.license_min_years) {
+      var note = document.createElement("p");
+      note.className = "block-note";
+      note.textContent = t.licenseLine.replace("{n}", String(item.license_min_years));
+      extraBlock.appendChild(note);
+    }
     box.appendChild(priceBlock);
     box.appendChild(extraBlock);
   }
@@ -400,6 +434,12 @@
     cash.appendChild(glyph(cashOn));
     cash.appendChild(document.createTextNode(" " + (cashOn ? t.cashYes : t.cashNo)));
     box.appendChild(cash);
+    if (isCar() && t.waLine) {
+      var wa = document.createElement("p");
+      wa.className = "wa";
+      wa.textContent = t.waLine;
+      box.appendChild(wa);
+    }
     if (!showSupplier) return;
     var by = document.createElement("p");
     by.className = "by";
@@ -455,6 +495,12 @@
         aud.textContent = who;
         info.appendChild(aud);
       }
+      if (isCar() && item.min_driver_age) {
+        var age = document.createElement("p");
+        age.className = "age-line";
+        age.textContent = t.minAgeLine.replace("{n}", String(item.min_driver_age));
+        info.appendChild(age);
+      }
       var facts = document.createElement("div");
       facts.className = "facts";
       fillFacts(facts, item);
@@ -507,7 +553,12 @@
     var cond = one(raw.condition_templates);
     document.getElementById("detailPhoto").src = safeSrc(item.photo_url);
     document.getElementById("detailTitle").textContent = cleanTitle(item.title) || t.none;
-    document.getElementById("detailSupplier").textContent = audience(item);
+    var who = audience(item);
+    if (isCar() && item.min_driver_age && t.minAgeLine) {
+      var ageLine = t.minAgeLine.replace("{n}", String(item.min_driver_age));
+      who = who ? who + " · " + ageLine : ageLine;
+    }
+    document.getElementById("detailSupplier").textContent = who;
     document.getElementById("dNo").textContent = text(item.item_no);
     document.getElementById("dSupplier").textContent = text(supplier && supplier.name);
     fillFacts(document.getElementById("dFacts"), item);
@@ -609,12 +660,17 @@
   } else {
     client = window.supabase.createClient(URL, KEY);
     showStatus("loading");
-    client.from("rental_items").select("id,item_no,title,photo_url,bike_audience,day_price,price_2d,price_3d,price_7d,price_14d,price_21d,day_prices,all_risk_available,all_risk_included,insurance_price,delivery_available,delivery_price,delivery_free_min_days,delivery_prices,delivery_mode,deposit,deposit_required,deposit_type,deposit_value,child_seat_available,child_seat_price,child_seat_included,cash_payment,is_example,suppliers(name,cash_payment),condition_templates(title,body)").eq("category", CATEGORY).eq("active", true).then(function (res) {
+    client.from("rental_items").select("id,item_no,title,photo_url,bike_audience,gearbox,min_driver_age,license_min_years,excess_applies,excess_amount,km_unlimited,km_included,day_price,price_2d,price_3d,price_7d,price_14d,price_21d,day_prices,all_risk_available,all_risk_included,insurance_price,delivery_available,delivery_price,delivery_free_min_days,delivery_prices,delivery_mode,deposit,deposit_required,deposit_type,deposit_value,child_seat_available,child_seat_price,child_seat_included,cash_payment,is_example,suppliers(name,cash_payment),condition_templates(title,body)").eq("category", CATEGORY).eq("active", true).then(function (res) {
       if (res.error) { fail(); return; }
-      var kids = (res.data || []).filter(function (item) { return item.bike_audience === "kind"; }).sort(byDayPrice);
-      var adults = (res.data || []).filter(function (item) { return item.bike_audience !== "kind"; }).sort(byDayPrice);
-      items = kids.concat(adults);
-      index = adults.length ? kids.length : 0;
+      if (isCar()) {
+        items = (res.data || []).slice().sort(byDayPrice);
+        index = 0;
+      } else {
+        var kids = (res.data || []).filter(function (item) { return item.bike_audience === "kind"; }).sort(byDayPrice);
+        var adults = (res.data || []).filter(function (item) { return item.bike_audience !== "kind"; }).sort(byDayPrice);
+        items = kids.concat(adults);
+        index = adults.length ? kids.length : 0;
+      }
       if (!items.length) {
         document.getElementById("deck").hidden = true;
         document.getElementById("rentOpen").hidden = true;
