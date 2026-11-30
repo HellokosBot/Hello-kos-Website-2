@@ -163,7 +163,7 @@ window.HK_DICT = {
     title: "Fiets huren", backDeck: "← Terug naar de kaarten",
     pick: "Zoek je eigen fiets uit",
     prev: "Vorige", next: "Volgende", rent: "Huren",
-    allRisk: "All risk", deliver: "Bezorgen", areas: "Bezorggebieden", included: "incl.",
+    allRisk: "All risk", deliver: "Bezorgen", areas: "Bezorggebieden", included: "incl.", perDay: "p/d", noDeposit: "Geen borg nodig",
     fromDays: "incl. vanaf {n} dagen",
     day1: "1 dag", day2: "2 dagen", day3: "3 dagen", day7: "7 dagen", day14: "14 dagen", day21: "21 dagen",
     deposit: "Borg", childSeat: "Kinderzitje", insurance: "Verzekering",
@@ -185,7 +185,7 @@ window.HK_DICT = {
     title: "Fahrrad mieten", backDeck: "← Zurück zu den Karten",
     pick: "Such dir dein eigenes Fahrrad aus",
     prev: "Zurück", next: "Weiter", rent: "Mieten",
-    allRisk: "Allrisk", deliver: "Liefern", areas: "Liefergebiete", included: "inkl.",
+    allRisk: "Allrisk", deliver: "Liefern", areas: "Liefergebiete", included: "inkl.", perDay: "/Tag", noDeposit: "Keine Kaution nötig",
     fromDays: "inkl. ab {n} Tagen",
     day1: "1 Tag", day2: "2 Tage", day3: "3 Tage", day7: "7 Tage", day14: "14 Tage", day21: "21 Tage",
     deposit: "Kaution", childSeat: "Kindersitz", insurance: "Versicherung",
@@ -207,7 +207,7 @@ window.HK_DICT = {
     title: "Rent a bike", backDeck: "← Back to the cards",
     pick: "Choose your own bike",
     prev: "Previous", next: "Next", rent: "Rent",
-    allRisk: "All risk", deliver: "Delivery", areas: "Delivery areas", included: "incl.",
+    allRisk: "All risk", deliver: "Delivery", areas: "Delivery areas", included: "incl.", perDay: "/day", noDeposit: "No deposit needed",
     fromDays: "incl. from {n} days",
     day1: "1 day", day2: "2 days", day3: "3 days", day7: "7 days", day14: "14 days", day21: "21 days",
     deposit: "Deposit", childSeat: "Child seat", insurance: "Insurance",
@@ -229,7 +229,7 @@ window.HK_DICT = {
     title: "Noleggio bici", backDeck: "← Torna alle schede",
     pick: "Scegli la tua bici",
     prev: "Indietro", next: "Avanti", rent: "Noleggia",
-    allRisk: "All risk", deliver: "Consegna", areas: "Zone di consegna", included: "incl.",
+    allRisk: "All risk", deliver: "Consegna", areas: "Zone di consegna", included: "incl.", perDay: "/g", noDeposit: "Nessun deposito",
     fromDays: "incl. da {n} giorni",
     day1: "1 giorno", day2: "2 giorni", day3: "3 giorni", day7: "7 giorni", day14: "14 giorni", day21: "21 giorni",
     deposit: "Deposito", childSeat: "Seggiolino", insurance: "Assicurazione",
@@ -251,7 +251,7 @@ window.HK_DICT = {
     title: "Bisiklet kirala", backDeck: "← Kartlara dön",
     pick: "Kendi bisikletini seç",
     prev: "Önceki", next: "Sonraki", rent: "Kirala",
-    allRisk: "All risk", deliver: "Teslimat", areas: "Teslimat bölgeleri", included: "dahil",
+    allRisk: "All risk", deliver: "Teslimat", areas: "Teslimat bölgeleri", included: "dahil", perDay: "/gün", noDeposit: "Depozito gerekmez",
     fromDays: "{n} günden itibaren dahil",
     day1: "1 gün", day2: "2 gün", day3: "3 gün", day7: "7 gün", day14: "14 gün", day21: "21 gün",
     deposit: "Depozito", childSeat: "Çocuk koltuğu", insurance: "Sigorta",
@@ -273,7 +273,7 @@ window.HK_DICT = {
     title: "Alquilar una bici", backDeck: "← Volver a las tarjetas",
     pick: "Elige tu propia bici",
     prev: "Anterior", next: "Siguiente", rent: "Alquilar",
-    allRisk: "Todo riesgo", deliver: "Entrega", areas: "Zonas de entrega", included: "incl.",
+    allRisk: "Todo riesgo", deliver: "Entrega", areas: "Zonas de entrega", included: "incl.", perDay: "/día", noDeposit: "Sin fianza",
     fromDays: "incl. desde {n} días",
     day1: "1 día", day2: "2 días", day3: "3 días", day7: "7 días", day14: "14 días", day21: "21 días",
     deposit: "Fianza", childSeat: "Silla infantil", insurance: "Seguro",
@@ -521,23 +521,24 @@ window.HK_DICT = {
     col.appendChild(lab);
     col.appendChild(val);
   }
+  function perDayMoney(value) { return money(value) + " " + pack().perDay; }
   function depositSpec(item) {
     if (blank(item.deposit)) return { kind: "cross" };
-    if (Number(item.deposit) === 0) return { kind: "included" };
+    if (Number(item.deposit) === 0) return { kind: "words", extra: pack().noDeposit };
     return { kind: "amount", extra: money(item.deposit) };
   }
   function seatSpec(item) {
     var on = item.child_seat_available === true || item.child_seat_included === true;
     if (!on) return { kind: "cross" };
     if (item.child_seat_included === true || Number(item.child_seat_price) === 0) return { kind: "included" };
-    if (!blank(item.child_seat_price)) return { kind: "amount", extra: money(item.child_seat_price) };
+    if (!blank(item.child_seat_price)) return { kind: "amount", extra: perDayMoney(item.child_seat_price) };
     return { kind: "cross" };
   }
   function insuranceSpec(item) {
     if (item.all_risk_included === true) return { kind: "included" };
     if (!blank(item.insurance_price)) {
       if (Number(item.insurance_price) === 0) return { kind: "included" };
-      return { kind: "amount", extra: money(item.insurance_price) };
+      return { kind: "amount", extra: perDayMoney(item.insurance_price) };
     }
     return { kind: "cross" };
   }
@@ -565,7 +566,7 @@ window.HK_DICT = {
       span.textContent = text;
       val.appendChild(span);
     }
-    if (spec.kind === "amount") valText(spec.extra);
+    if (spec.kind === "amount" || spec.kind === "words") valText(spec.extra);
     else if (spec.kind === "cross") val.appendChild(glyph(false));
     else if (spec.kind === "included") {
       val.appendChild(glyph(true));
@@ -625,7 +626,6 @@ window.HK_DICT = {
     var by = document.createElement("p");
     by.className = "by";
     by.appendChild(document.createTextNode(t.supplier + ": " + ((supplier && supplier.name) || t.none)));
-    if (item.is_example) by.appendChild(document.createTextNode(" · " + t.example));
     box.appendChild(by);
   }
 
@@ -642,7 +642,7 @@ window.HK_DICT = {
     copy.child_seat_included = pick(item.child_seat_included, supplier.child_seat_included);
     copy.delivery_available = pick(item.delivery_available, supplier.delivery_available);
     copy.delivery_price = pick(item.delivery_price, supplier.delivery_price);
-    copy.delivery_free_min_days = pick(item.delivery_free_min_days, supplier.delivery_free_min_days);
+    copy.delivery_free_min_days = item.delivery_free_min_days;
     copy.cash_payment = pick(item.cash_payment, supplier.cash_payment);
     copy._areas = supplier.delivery_areas || [];
     return copy;

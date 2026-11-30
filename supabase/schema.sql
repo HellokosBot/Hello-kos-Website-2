@@ -407,6 +407,9 @@ grant select, insert, update, delete on public.condition_templates to authentica
 grant select on public.rental_items to anon;
 grant select, insert, update, delete on public.rental_items to authenticated;
 
+grant select on storage.objects to anon;
+grant select, insert, update, delete on storage.objects to authenticated;
+
 grant insert (rental_item_id, visitor_name, visitor_email, date_from, date_to)
   on public.rental_requests to anon, authenticated;
 grant select, update, delete on public.rental_requests to authenticated;

@@ -23,9 +23,11 @@
 }
 .btn.quiet { margin-top: 8px; background: transparent; color: var(--petrol); border: 1px solid var(--border); }
 .linkish { background: none; border: 0; color: var(--petrol); font-weight: 700; font-size: .9rem; padding: 4px 0; cursor: pointer; }
-.msg { font-size: .9rem; margin: 8px 0 0; }
+.msg { font-size: .95rem; font-weight: 700; margin: 8px 0 0; }
 .msg.ok { color: #9ccc9c; }
-.msg.bad { color: #ef9a9a; }
+.msg.bad { color: #ffb4b4; }
+.hint { display: block; font-weight: 500; color: var(--text-soft); font-size: .78rem; margin-top: 2px; }
+.form label[hidden] { display: none; }
 .note { color: var(--text-soft); font-size: .9rem; text-align: center; }
 .list { list-style: none; margin: 0; padding: 0; }
 .row {
@@ -58,8 +60,13 @@ h2 { font-size: 1.05rem; margin: 16px 0 8px; color: var(--gold); }
 .areas { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 8px; margin-bottom: 8px; }
 .areas label { font-size: .82rem; font-weight: 600; display: flex; gap: 6px; align-items: flex-start; }
 .areas input { width: auto; margin-top: 2px; }
-.preview { width: 100%; max-height: 180px; object-fit: cover; border-radius: 12px; background: #1a2525; display: block; }
+.photo-pick { display: grid; gap: 10px; }
+.preview { width: 100%; aspect-ratio: 4 / 3; max-height: 420px; object-fit: cover; border-radius: 16px; background: #1a2525; display: block; }
 .preview[hidden] { display: none; }
+.form input.file-input {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); border: 0;
+}
 </style>
 </head>
 <body class="hk-page">
@@ -154,34 +161,37 @@ h2 { font-size: 1.05rem; margin: 16px 0 8px; color: var(--gold); }
 
   <section class="panel" id="view-supplier" hidden>
     <button class="linkish" type="button" id="backFolders" data-i18n="backList">← Terug</button>
+    <p class="msg" id="supplierMsg" hidden></p>
     <form class="form" id="supplierForm">
       <label><span data-i18n="name">Naam</span><input id="s-name" name="name" required></label>
       <label><span data-i18n="phone">Telefoon</span><input id="s-phone" name="phone" type="tel"></label>
       <label><span data-i18n="contactEmail">E-mail van de verhuurder</span><input id="s-email" name="email" type="email"></label>
       <label><span data-i18n="address">Adres of gebied</span><input id="s-address" name="address"></label>
       <h2 data-i18n="defaultsH">Standaard voor items</h2>
-      <label><span data-i18n="deposit">Borg</span><input id="s-dep" inputmode="decimal"></label>
-      <label><span data-i18n="insPrice">Prijs verzekering</span><input id="s-ins" inputmode="decimal"></label>
+      <label class="check"><input id="s-dep-on" type="checkbox"> <span data-i18n="depositNeed">Borg nodig</span></label>
+      <label id="s-dep-wrap" hidden><span data-i18n="deposit">Borg</span><input id="s-dep" inputmode="decimal"></label>
+      <label><span data-i18n="insPrice">Prijs verzekering p/d</span><input id="s-ins" inputmode="decimal"></label>
       <label><span data-i18n="allRisk">All risk inbegrepen</span>
-        <select id="s-risk"><option value="" data-i18n="unset">Niet ingesteld</option><option value="yes" data-i18n="yes">Ja</option><option value="no" data-i18n="no">Nee</option></select>
+        <select id="s-risk"><option value="" data-i18n="choose">Kies een optie</option><option value="yes" data-i18n="yes">Ja</option><option value="no" data-i18n="no">Nee</option></select>
       </label>
       <label><span data-i18n="seat">Kinderzitje beschikbaar</span>
-        <select id="s-seat"><option value="" data-i18n="unset">Niet ingesteld</option><option value="yes" data-i18n="yes">Ja</option><option value="no" data-i18n="no">Nee</option></select>
+        <select id="s-seat"><option value="" data-i18n="choose">Kies een optie</option><option value="yes" data-i18n="yes">Ja</option><option value="no" data-i18n="no">Nee</option></select>
       </label>
-      <label><span data-i18n="seatPrice">Prijs kinderzitje</span><input id="s-seatprice" inputmode="decimal"></label>
+      <label><span data-i18n="seatPrice">Prijs kinderzitje p/d</span><input id="s-seatprice" inputmode="decimal"></label>
       <label><span data-i18n="seatIncl">Kinderzitje inbegrepen</span>
-        <select id="s-seatincl"><option value="" data-i18n="unset">Niet ingesteld</option><option value="yes" data-i18n="yes">Ja</option><option value="no" data-i18n="no">Nee</option></select>
+        <select id="s-seatincl"><option value="" data-i18n="choose">Kies een optie</option><option value="yes" data-i18n="yes">Ja</option><option value="no" data-i18n="no">Nee</option></select>
       </label>
       <label><span data-i18n="deliver">Bezorgen mogelijk</span>
-        <select id="s-del"><option value="" data-i18n="unset">Niet ingesteld</option><option value="yes" data-i18n="yes">Ja</option><option value="no" data-i18n="no">Nee</option></select>
+        <select id="s-del"><option value="" data-i18n="choose">Kies een optie</option><option value="yes" data-i18n="yes">Ja</option><option value="no" data-i18n="no">Nee</option></select>
       </label>
-      <label><span data-i18n="delPrice">Prijs bezorging</span><input id="s-delprice" inputmode="decimal"></label>
-      <label><span data-i18n="delFrom">Inbegrepen vanaf (dagen)</span><input id="s-delfrom" inputmode="numeric"></label>
-      <label><span data-i18n="cash">Contante betaling</span>
+      <label><span data-i18n="delPrice">Prijs bezorgen</span><span class="hint" data-i18n="delHelp">afleveren en ophalen</span><input id="s-delprice" inputmode="decimal"></label>
+      <label class="check"><input id="s-free-on" type="checkbox"> <span data-i18n="delFrom">Bezorgen inbegrepen vanaf (dagen)</span></label>
+      <label id="s-free-wrap" hidden><span data-i18n="delFrom">Bezorgen inbegrepen vanaf (dagen)</span><input id="s-delfrom" inputmode="numeric"></label>
+      <label><span data-i18n="cash">Contant betalen</span>
         <select id="s-cash">
-          <option value="" data-i18n="unset">Niet ingesteld</option>
-          <option value="yes" data-i18n="yes">Ja</option>
-          <option value="no" data-i18n="no">Nee</option>
+          <option value="" data-i18n="choose">Kies een optie</option>
+          <option value="yes" data-i18n="cashYes">Ja, is mogelijk</option>
+          <option value="no" data-i18n="cashNo">Nee, is niet mogelijk</option>
         </select>
       </label>
       <h2 data-i18n="areasH">Bezorggebieden</h2>
@@ -189,7 +199,6 @@ h2 { font-size: 1.05rem; margin: 16px 0 8px; color: var(--gold); }
       <label class="check"><input id="s-active" type="checkbox" checked> <span data-i18n="active">Actief</span></label>
       <button class="btn" type="submit" data-i18n="save">Opslaan</button>
     </form>
-    <p class="msg" id="supplierMsg" hidden></p>
     <div id="bikeTools">
       <h2 data-i18n="bikesH">Fietsen</h2>
       <button class="folder add" type="button" id="addBike" data-i18n="addBike">+ Fiets toevoegen</button>
@@ -200,7 +209,12 @@ h2 { font-size: 1.05rem; margin: 16px 0 8px; color: var(--gold); }
 
   <section class="panel" id="view-bike" hidden>
     <button class="linkish" type="button" id="backSupplier" data-i18n="backList">← Terug</button>
-    <form class="form" id="bikeForm">
+    <form class="form" id="bikeForm" novalidate>
+      <div class="photo-pick">
+        <img class="preview" id="b-preview" alt="" hidden>
+        <button type="button" class="btn" id="pickPhoto" data-i18n="pickPhoto">Foto kiezen</button>
+        <input class="file-input" id="b-file" type="file" accept="image/*,.heic,.heif">
+      </div>
       <label><span data-i18n="itemNo">Nummer</span><input id="b-no" required></label>
       <label><span data-i18n="bikeName">Naam</span><input id="b-title" required></label>
       <label><span data-i18n="category">Categorie</span><select id="b-cat"></select></label>
@@ -218,42 +232,45 @@ h2 { font-size: 1.05rem; margin: 16px 0 8px; color: var(--gold); }
       <label><span data-i18n="p14">14 dagen</span><input id="b-p14" inputmode="decimal"></label>
       <label><span data-i18n="p21">21 dagen</span><input id="b-p21" inputmode="decimal"></label>
       <label><span data-i18n="allRisk">All risk inbegrepen</span>
-        <select id="b-risk"><option value="" data-i18n="cashInherit">Zoals de verhuurder</option><option value="yes" data-i18n="yes">Ja</option><option value="no" data-i18n="no">Nee</option></select>
+        <select id="b-risk"><option value="" data-i18n="choose">Kies een optie</option><option value="yes" data-i18n="yes">Ja</option><option value="no" data-i18n="no">Nee</option></select>
       </label>
-      <label><span data-i18n="insPrice">Prijs verzekering</span><input id="b-ins" inputmode="decimal"></label>
-      <label><span data-i18n="deposit">Borg</span><input id="b-dep" inputmode="decimal"></label>
+      <label><span data-i18n="insPrice">Prijs verzekering p/d</span><input id="b-ins" inputmode="decimal"></label>
+      <label class="check"><input id="b-dep-on" type="checkbox"> <span data-i18n="depositNeed">Borg nodig</span></label>
+      <label id="b-dep-wrap" hidden><span data-i18n="deposit">Borg</span><input id="b-dep" inputmode="decimal"></label>
       <label><span data-i18n="seat">Kinderzitje beschikbaar</span>
-        <select id="b-seat"><option value="" data-i18n="cashInherit">Zoals de verhuurder</option><option value="yes" data-i18n="yes">Ja</option><option value="no" data-i18n="no">Nee</option></select>
+        <select id="b-seat"><option value="" data-i18n="choose">Kies een optie</option><option value="yes" data-i18n="yes">Ja</option><option value="no" data-i18n="no">Nee</option></select>
       </label>
-      <label><span data-i18n="seatPrice">Prijs kinderzitje</span><input id="b-seatprice" inputmode="decimal"></label>
+      <label><span data-i18n="seatPrice">Prijs kinderzitje p/d</span><input id="b-seatprice" inputmode="decimal"></label>
       <label><span data-i18n="seatIncl">Kinderzitje inbegrepen</span>
-        <select id="b-seatincl"><option value="" data-i18n="cashInherit">Zoals de verhuurder</option><option value="yes" data-i18n="yes">Ja</option><option value="no" data-i18n="no">Nee</option></select>
+        <select id="b-seatincl"><option value="" data-i18n="choose">Kies een optie</option><option value="yes" data-i18n="yes">Ja</option><option value="no" data-i18n="no">Nee</option></select>
       </label>
       <label><span data-i18n="deliver">Bezorgen mogelijk</span>
-        <select id="b-del"><option value="" data-i18n="cashInherit">Zoals de verhuurder</option><option value="yes" data-i18n="yes">Ja</option><option value="no" data-i18n="no">Nee</option></select>
+        <select id="b-del"><option value="" data-i18n="choose">Kies een optie</option><option value="yes" data-i18n="yes">Ja</option><option value="no" data-i18n="no">Nee</option></select>
       </label>
-      <label><span data-i18n="delPrice">Prijs bezorging</span><input id="b-delprice" inputmode="decimal"></label>
-      <label><span data-i18n="delFrom">Inbegrepen vanaf (dagen)</span><input id="b-delfrom" inputmode="numeric"></label>
-      <label><span data-i18n="cashOverride">Contant (afwijking)</span>
+      <label><span data-i18n="delPrice">Prijs bezorgen</span><span class="hint" data-i18n="delHelp">afleveren en ophalen</span><input id="b-delprice" inputmode="decimal"></label>
+      <label class="check"><input id="b-free-on" type="checkbox"> <span data-i18n="delFrom">Bezorgen inbegrepen vanaf (dagen)</span></label>
+      <label id="b-free-wrap" hidden><span data-i18n="delFrom">Bezorgen inbegrepen vanaf (dagen)</span><input id="b-delfrom" inputmode="numeric"></label>
+      <label><span data-i18n="cash">Contant betalen</span>
         <select id="b-cash">
-          <option value="" data-i18n="cashInherit">Zoals de verhuurder</option>
-          <option value="yes" data-i18n="yes">Ja</option>
-          <option value="no" data-i18n="no">Nee</option>
+          <option value="" data-i18n="choose">Kies een optie</option>
+          <option value="yes" data-i18n="cashYes">Ja, is mogelijk</option>
+          <option value="no" data-i18n="cashNo">Nee, is niet mogelijk</option>
         </select>
       </label>
-      <label><span data-i18n="template">Voorwaarden</span><select id="b-tpl"></select></label>
-      <div id="tplNew" hidden>
-        <label><span data-i18n="tplTitle">Titel van de voorwaarden</span><input id="b-tpltitle"></label>
-        <label><span data-i18n="tplBody">Tekst van de voorwaarden</span><textarea id="b-tplbody"></textarea></label>
+      <div id="tplBlock">
+        <label><span data-i18n="template">Huurvoorwaarden (optioneel)</span><span class="hint" data-i18n="termsHelp">Dit is de tekst die de klant ziet voordat hij huurt.</span><select id="b-tpl"></select></label>
+        <div id="tplNew" hidden>
+          <label><span data-i18n="tplTitle">Titel van de voorwaarden</span><input id="b-tpltitle"></label>
+          <label><span data-i18n="tplBody">Tekst van de voorwaarden</span><textarea id="b-tplbody"></textarea></label>
+        </div>
       </div>
+      <p class="note" id="tplNone" hidden data-i18n="termsNone">Er zijn nog geen huurvoorwaarden.</p>
       <label class="check"><input id="b-active" type="checkbox" checked> <span data-i18n="active">Actief</span></label>
-      <label><span data-i18n="photo">Foto</span><input id="b-file" type="file" accept="image/*"></label>
-      <img class="preview" id="b-preview" alt="" hidden>
-      <button class="btn" type="submit" data-i18n="save">Opslaan</button>
+      <button class="btn" type="submit" id="bikeSave" data-i18n="save">Opslaan</button>
+      <p class="msg" id="bikeMsg" hidden></p>
     </form>
     <button class="btn quiet" type="button" id="deactivateBike" hidden data-i18n="deactivate">Deactiveren</button>
     <button class="btn quiet" type="button" id="deleteBike" hidden data-i18n="deleteBike">Definitief verwijderen</button>
-    <p class="msg" id="bikeMsg" hidden></p>
   </section>
 </main>
 <footer class="hk-footer"><div>Hello Kos</div><p><a href="mailto:info@hellokos.com">info@hellokos.com</a></p></footer>
@@ -280,16 +297,19 @@ window.HK_DICT = {
     cat_scootmobielen: "Scootmobielen", cat_zorg: "Zorghulpmiddelen", cat_baby: "Babyspullen",
     itemCount: "{n} items", backList: "← Terug", save: "Opslaan", saved: "Opgeslagen.",
     name: "Naam", phone: "Telefoon", contactEmail: "E-mail van de verhuurder", address: "Adres of gebied",
-    cash: "Contante betaling", unset: "Niet ingesteld", yes: "Ja", no: "Nee",
+    cash: "Contant betalen", choose: "Kies een optie", unset: "Kies een optie", yes: "Ja", no: "Nee",
+    cashYes: "Ja, is mogelijk", cashNo: "Nee, is niet mogelijk",
     bikesH: "Fietsen", itemNo: "Nummer", bikeName: "Naam", category: "Categorie",
     audience: "Type", audKind: "Kinderfiets", audAdult: "Volwassenen", description: "Beschrijving",
     p1: "1 dag", p2: "2 dagen", p3: "3 dagen", p7: "7 dagen", p14: "14 dagen", p21: "21 dagen",
-    allRisk: "All risk inbegrepen", insPrice: "Prijs verzekering", deposit: "Borg",
-    seat: "Kinderzitje beschikbaar", seatPrice: "Prijs kinderzitje", seatIncl: "Kinderzitje inbegrepen",
-    deliver: "Bezorgen mogelijk", delPrice: "Prijs bezorging", delFrom: "Inbegrepen vanaf (dagen)",
-    cashOverride: "Contant (afwijking)", cashInherit: "Zoals de verhuurder",
-    template: "Voorwaarden", tplNew: "Nieuwe voorwaarden", tplTitle: "Titel van de voorwaarden", tplBody: "Tekst van de voorwaarden",
-    photo: "Foto", needName: "Vul een naam in.", needBike: "Vul nummer en naam in.",
+    allRisk: "All risk inbegrepen", insPrice: "Prijs verzekering p/d", deposit: "Borg", depositNeed: "Borg nodig",
+    seat: "Kinderzitje beschikbaar", seatPrice: "Prijs kinderzitje p/d", seatIncl: "Kinderzitje inbegrepen",
+    deliver: "Bezorgen mogelijk", delPrice: "Prijs bezorgen", delHelp: "afleveren en ophalen", delFrom: "Bezorgen inbegrepen vanaf (dagen)",
+    cashOverride: "Contant betalen", cashInherit: "Kies een optie",
+    template: "Huurvoorwaarden (optioneel)", termsHelp: "Dit is de tekst die de klant ziet voordat hij huurt.", termsNone: "Er zijn nog geen huurvoorwaarden.",
+    tplNew: "Nieuwe voorwaarden", tplTitle: "Titel van de voorwaarden", tplBody: "Tekst van de voorwaarden",
+    saving: "Bezig met opslaan…", photoType: "Deze foto kan niet gelezen worden. Kies JPEG, PNG of HEIC.",
+    photo: "Foto", pickPhoto: "Foto kiezen", needName: "Vul een naam in.", needBike: "Vul nummer en naam in.",
     badEmail: "Vul een geldig e-mailadres in.", badNumber: "Vul een geldig getal in, of laat het leeg.",
     deactivate: "Deactiveren", deactivateAsk: "Deze fiets op non-actief zetten?",
     deleteBike: "Definitief verwijderen", deleteAsk1: "Deze fiets echt verwijderen? Dit kan niet ongedaan.",
@@ -321,16 +341,19 @@ window.HK_DICT = {
     cat_scootmobielen: "Elektromobile", cat_zorg: "Pflegehilfsmittel", cat_baby: "Babyartikel",
     itemCount: "{n} Artikel", backList: "← Zurück", save: "Speichern", saved: "Gespeichert.",
     name: "Name", phone: "Telefon", contactEmail: "E-Mail des Vermieters", address: "Adresse oder Gebiet",
-    cash: "Barzahlung", unset: "Nicht gesetzt", yes: "Ja", no: "Nein",
+    cash: "Bar zahlen", choose: "Option wählen", unset: "Option wählen", yes: "Ja", no: "Nein",
+    cashYes: "Ja, das geht", cashNo: "Nein, das geht nicht",
     bikesH: "Fahrräder", itemNo: "Nummer", bikeName: "Name", category: "Kategorie",
     audience: "Typ", audKind: "Kinderfahrrad", audAdult: "Erwachsene", description: "Beschreibung",
     p1: "1 Tag", p2: "2 Tage", p3: "3 Tage", p7: "7 Tage", p14: "14 Tage", p21: "21 Tage",
-    allRisk: "Allrisk inklusive", insPrice: "Preis Versicherung", deposit: "Kaution",
-    seat: "Kindersitz verfügbar", seatPrice: "Preis Kindersitz", seatIncl: "Kindersitz inklusive",
-    deliver: "Lieferung möglich", delPrice: "Preis Lieferung", delFrom: "Inklusive ab (Tage)",
-    cashOverride: "Bar (Abweichung)", cashInherit: "Wie der Vermieter",
-    template: "Bedingungen", tplNew: "Neue Bedingungen", tplTitle: "Titel der Bedingungen", tplBody: "Text der Bedingungen",
-    photo: "Foto", needName: "Gib einen Namen ein.", needBike: "Gib Nummer und Name ein.",
+    allRisk: "Allrisk inklusive", insPrice: "Versicherungspreis pro Tag", deposit: "Kaution", depositNeed: "Kaution nötig",
+    seat: "Kindersitz verfügbar", seatPrice: "Kindersitzpreis pro Tag", seatIncl: "Kindersitz inklusive",
+    deliver: "Lieferung möglich", delPrice: "Preis fürs Bringen", delHelp: "bringen und abholen", delFrom: "Lieferung inklusive ab (Tage)",
+    cashOverride: "Bar zahlen", cashInherit: "Option wählen",
+    template: "Mietbedingungen (optional)", termsHelp: "Dieser Text steht für den Kunden, bevor er mietet.", termsNone: "Es gibt noch keine Mietbedingungen.",
+    tplNew: "Neue Bedingungen", tplTitle: "Titel der Bedingungen", tplBody: "Text der Bedingungen",
+    saving: "Wird gespeichert…", photoType: "Dieses Foto kann nicht gelesen werden. Wähle JPEG, PNG oder HEIC.",
+    photo: "Foto", pickPhoto: "Foto wählen", needName: "Gib einen Namen ein.", needBike: "Gib Nummer und Name ein.",
     badEmail: "Gib eine gültige E-Mail ein.", badNumber: "Gib eine gültige Zahl ein, oder lass es leer.",
     deactivate: "Deaktivieren", deactivateAsk: "Dieses Fahrrad auf inaktiv setzen?",
     deleteBike: "Endgültig löschen", deleteAsk1: "Dieses Fahrrad wirklich löschen? Das geht nicht zurück.",
@@ -362,16 +385,19 @@ window.HK_DICT = {
     cat_scootmobielen: "Mobility scooters", cat_zorg: "Care aids", cat_baby: "Baby gear",
     itemCount: "{n} items", backList: "← Back", save: "Save", saved: "Saved.",
     name: "Name", phone: "Phone", contactEmail: "Supplier email", address: "Address or area",
-    cash: "Cash payment", unset: "Not set", yes: "Yes", no: "No",
+    cash: "Pay in cash", choose: "Choose an option", unset: "Choose an option", yes: "Yes", no: "No",
+    cashYes: "Yes, it is possible", cashNo: "No, it is not possible",
     bikesH: "Bikes", itemNo: "Number", bikeName: "Name", category: "Category",
     audience: "Type", audKind: "Kids' bike", audAdult: "Adults", description: "Description",
     p1: "1 day", p2: "2 days", p3: "3 days", p7: "7 days", p14: "14 days", p21: "21 days",
-    allRisk: "All risk included", insPrice: "Insurance price", deposit: "Deposit",
-    seat: "Child seat available", seatPrice: "Child seat price", seatIncl: "Child seat included",
-    deliver: "Delivery available", delPrice: "Delivery price", delFrom: "Included from (days)",
-    cashOverride: "Cash (override)", cashInherit: "Same as the supplier",
-    template: "Conditions", tplNew: "New conditions", tplTitle: "Condition title", tplBody: "Condition text",
-    photo: "Photo", needName: "Enter a name.", needBike: "Enter number and name.",
+    allRisk: "All risk included", insPrice: "Insurance price per day", deposit: "Deposit", depositNeed: "Deposit required",
+    seat: "Child seat available", seatPrice: "Child seat price per day", seatIncl: "Child seat included",
+    deliver: "Delivery available", delPrice: "Delivery price", delHelp: "drop-off and pick-up", delFrom: "Delivery included from (days)",
+    cashOverride: "Pay in cash", cashInherit: "Choose an option",
+    template: "Rental terms (optional)", termsHelp: "This is the text the customer sees before renting.", termsNone: "There are no rental terms yet.",
+    tplNew: "New conditions", tplTitle: "Condition title", tplBody: "Condition text",
+    saving: "Saving…", photoType: "This photo cannot be read. Choose JPEG, PNG or HEIC.",
+    photo: "Photo", pickPhoto: "Choose photo", needName: "Enter a name.", needBike: "Enter number and name.",
     badEmail: "Enter a valid email.", badNumber: "Enter a valid number, or leave it empty.",
     deactivate: "Deactivate", deactivateAsk: "Set this bike to inactive?",
     deleteBike: "Delete permanently", deleteAsk1: "Really delete this bike? This cannot be undone.",
@@ -403,16 +429,19 @@ window.HK_DICT = {
     cat_scootmobielen: "Scooter per la mobilità", cat_zorg: "Ausili sanitari", cat_baby: "Articoli per bebè",
     itemCount: "{n} articoli", backList: "← Indietro", save: "Salva", saved: "Salvato.",
     name: "Nome", phone: "Telefono", contactEmail: "E-mail del noleggiatore", address: "Indirizzo o zona",
-    cash: "Pagamento in contanti", unset: "Non impostato", yes: "Sì", no: "No",
+    cash: "Pagare in contanti", choose: "Scegli un'opzione", unset: "Scegli un'opzione", yes: "Sì", no: "No",
+    cashYes: "Sì, è possibile", cashNo: "No, non è possibile",
     bikesH: "Bici", itemNo: "Numero", bikeName: "Nome", category: "Categoria",
     audience: "Tipo", audKind: "Bici per bambini", audAdult: "Adulti", description: "Descrizione",
     p1: "1 giorno", p2: "2 giorni", p3: "3 giorni", p7: "7 giorni", p14: "14 giorni", p21: "21 giorni",
-    allRisk: "All risk incluso", insPrice: "Prezzo assicurazione", deposit: "Deposito",
-    seat: "Seggiolino disponibile", seatPrice: "Prezzo seggiolino", seatIncl: "Seggiolino incluso",
-    deliver: "Consegna possibile", delPrice: "Prezzo consegna", delFrom: "Incluso da (giorni)",
-    cashOverride: "Contanti (eccezione)", cashInherit: "Come il noleggiatore",
-    template: "Condizioni", tplNew: "Nuove condizioni", tplTitle: "Titolo condizioni", tplBody: "Testo condizioni",
-    photo: "Foto", needName: "Inserisci un nome.", needBike: "Inserisci numero e nome.",
+    allRisk: "All risk incluso", insPrice: "Prezzo assicurazione al giorno", deposit: "Deposito", depositNeed: "Deposito necessario",
+    seat: "Seggiolino disponibile", seatPrice: "Prezzo seggiolino al giorno", seatIncl: "Seggiolino incluso",
+    deliver: "Consegna possibile", delPrice: "Prezzo consegna", delHelp: "consegna e ritiro", delFrom: "Consegna inclusa da (giorni)",
+    cashOverride: "Pagare in contanti", cashInherit: "Scegli un'opzione",
+    template: "Condizioni di noleggio (facoltative)", termsHelp: "È il testo che il cliente vede prima di noleggiare.", termsNone: "Non ci sono ancora condizioni di noleggio.",
+    tplNew: "Nuove condizioni", tplTitle: "Titolo condizioni", tplBody: "Testo condizioni",
+    saving: "Salvataggio…", photoType: "Questa foto non si legge. Scegli JPEG, PNG o HEIC.",
+    photo: "Foto", pickPhoto: "Scegli foto", needName: "Inserisci un nome.", needBike: "Inserisci numero e nome.",
     badEmail: "Inserisci un’e-mail valida.", badNumber: "Inserisci un numero valido, oppure lascia vuoto.",
     deactivate: "Disattiva", deactivateAsk: "Mettere questa bici come non attiva?",
     deleteBike: "Elimina per sempre", deleteAsk1: "Eliminare davvero questa bici? Non si può annullare.",
@@ -444,16 +473,19 @@ window.HK_DICT = {
     cat_scootmobielen: "Engelli scooterları", cat_zorg: "Bakım yardımcıları", cat_baby: "Bebek malzemesi",
     itemCount: "{n} kayıt", backList: "← Geri", save: "Kaydet", saved: "Kaydedildi.",
     name: "Ad", phone: "Telefon", contactEmail: "Kiralayan e-postası", address: "Adres veya bölge",
-    cash: "Nakit ödeme", unset: "Ayarlı değil", yes: "Evet", no: "Hayır",
+    cash: "Nakit ödeme", choose: "Bir seçenek seç", unset: "Bir seçenek seç", yes: "Evet", no: "Hayır",
+    cashYes: "Evet, mümkün", cashNo: "Hayır, mümkün değil",
     bikesH: "Bisikletler", itemNo: "Numara", bikeName: "Ad", category: "Kategori",
     audience: "Tür", audKind: "Çocuk bisikleti", audAdult: "Yetişkin", description: "Açıklama",
     p1: "1 gün", p2: "2 gün", p3: "3 gün", p7: "7 gün", p14: "14 gün", p21: "21 gün",
-    allRisk: "All risk dahil", insPrice: "Sigorta fiyatı", deposit: "Depozito",
-    seat: "Çocuk koltuğu var", seatPrice: "Çocuk koltuğu fiyatı", seatIncl: "Çocuk koltuğu dahil",
-    deliver: "Teslimat mümkün", delPrice: "Teslimat fiyatı", delFrom: "Şu günden itibaren dahil",
-    cashOverride: "Nakit (istisna)", cashInherit: "Kiralayan gibi",
-    template: "Koşullar", tplNew: "Yeni koşullar", tplTitle: "Koşul başlığı", tplBody: "Koşul metni",
-    photo: "Fotoğraf", needName: "Bir ad yaz.", needBike: "Numara ve ad yaz.",
+    allRisk: "All risk dahil", insPrice: "Sigorta fiyatı günlük", deposit: "Depozito", depositNeed: "Depozito gerekli",
+    seat: "Çocuk koltuğu var", seatPrice: "Çocuk koltuğu fiyatı günlük", seatIncl: "Çocuk koltuğu dahil",
+    deliver: "Teslimat mümkün", delPrice: "Teslim fiyatı", delHelp: "bırakma ve alma", delFrom: "Teslimat şu günden itibaren dahil",
+    cashOverride: "Nakit ödeme", cashInherit: "Bir seçenek seç",
+    template: "Kiralama koşulları (isteğe bağlı)", termsHelp: "Müşterinin kiralamadan önce gördüğü metin.", termsNone: "Henüz kiralama koşulu yok.",
+    tplNew: "Yeni koşullar", tplTitle: "Koşul başlığı", tplBody: "Koşul metni",
+    saving: "Kaydediliyor…", photoType: "Bu fotoğraf okunamıyor. JPEG, PNG veya HEIC seç.",
+    photo: "Fotoğraf", pickPhoto: "Fotoğraf seç", needName: "Bir ad yaz.", needBike: "Numara ve ad yaz.",
     badEmail: "Geçerli bir e-posta yaz.", badNumber: "Geçerli bir sayı yaz ya da boş bırak.",
     deactivate: "Pasif yap", deactivateAsk: "Bu bisiklet pasif olsun mu?",
     deleteBike: "Kalıcı sil", deleteAsk1: "Bu bisiklet gerçekten silinsin mi? Geri alınamaz.",
@@ -485,16 +517,19 @@ window.HK_DICT = {
     cat_scootmobielen: "Scooters de movilidad", cat_zorg: "Ayudas sanitarias", cat_baby: "Artículos de bebé",
     itemCount: "{n} artículos", backList: "← Volver", save: "Guardar", saved: "Guardado.",
     name: "Nombre", phone: "Teléfono", contactEmail: "Correo del alquilador", address: "Dirección o zona",
-    cash: "Pago en efectivo", unset: "Sin definir", yes: "Sí", no: "No",
+    cash: "Pagar en efectivo", choose: "Elige una opción", unset: "Elige una opción", yes: "Sí", no: "No",
+    cashYes: "Sí, es posible", cashNo: "No, no es posible",
     bikesH: "Bicis", itemNo: "Número", bikeName: "Nombre", category: "Categoría",
     audience: "Tipo", audKind: "Bici infantil", audAdult: "Adultos", description: "Descripción",
     p1: "1 día", p2: "2 días", p3: "3 días", p7: "7 días", p14: "14 días", p21: "21 días",
-    allRisk: "Todo riesgo incluido", insPrice: "Precio del seguro", deposit: "Fianza",
-    seat: "Silla infantil disponible", seatPrice: "Precio de la silla", seatIncl: "Silla incluida",
-    deliver: "Entrega posible", delPrice: "Precio de entrega", delFrom: "Incluido desde (días)",
-    cashOverride: "Efectivo (excepción)", cashInherit: "Como el alquilador",
-    template: "Condiciones", tplNew: "Condiciones nuevas", tplTitle: "Título de las condiciones", tplBody: "Texto de las condiciones",
-    photo: "Foto", needName: "Escribe un nombre.", needBike: "Escribe número y nombre.",
+    allRisk: "Todo riesgo incluido", insPrice: "Precio del seguro al día", deposit: "Fianza", depositNeed: "Fianza necesaria",
+    seat: "Silla infantil disponible", seatPrice: "Precio de la silla al día", seatIncl: "Silla incluida",
+    deliver: "Entrega posible", delPrice: "Precio de entrega", delHelp: "dejar y recoger", delFrom: "Entrega incluida desde (días)",
+    cashOverride: "Pagar en efectivo", cashInherit: "Elige una opción",
+    template: "Condiciones de alquiler (opcional)", termsHelp: "Es el texto que el cliente ve antes de alquilar.", termsNone: "Todavía no hay condiciones de alquiler.",
+    tplNew: "Condiciones nuevas", tplTitle: "Título de las condiciones", tplBody: "Texto de las condiciones",
+    saving: "Guardando…", photoType: "No se puede leer esta foto. Elige JPEG, PNG o HEIC.",
+    photo: "Foto", pickPhoto: "Elegir foto", needName: "Escribe un nombre.", needBike: "Escribe número y nombre.",
     badEmail: "Escribe un correo válido.", badNumber: "Escribe un número válido, o déjalo vacío.",
     deactivate: "Desactivar", deactivateAsk: "¿Poner esta bici como no activa?",
     deleteBike: "Borrar del todo", deleteAsk1: "¿Borrar de verdad esta bici? No se puede deshacer.",
@@ -530,14 +565,28 @@ window.HK_DICT = {
       document.getElementById("view-" + id).hidden = id !== name;
     });
   }
-  function setMsg(id, key, ok) {
+  function setMsg(id, key, ok, detail) {
     var el = document.getElementById(id);
-    if (!key) { el.hidden = true; el.textContent = ""; return; }
+    var extra = detail ? String(detail) : "";
+    if (!key && !extra) { el.hidden = true; el.textContent = ""; el.dataset.key = ""; el.dataset.detail = ""; return; }
+    var base = key ? (t()[key] || "") : "";
     el.hidden = false;
     el.className = "msg " + (ok ? "ok" : "bad");
-    el.textContent = t()[key] || "";
-    el.dataset.key = key;
+    el.textContent = (base + (base && extra ? " " : "") + extra).trim();
+    el.dataset.key = key || "";
+    el.dataset.detail = extra;
     el.dataset.ok = ok ? "1" : "0";
+    el.scrollIntoView({ block: "nearest" });
+  }
+  function errText(err) {
+    if (!err) return "";
+    if (typeof err === "string") return err;
+    var parts = [];
+    if (err.message) parts.push(String(err.message));
+    if (err.details) parts.push(String(err.details));
+    if (err.hint) parts.push(String(err.hint));
+    if (err.error && typeof err.error === "string") parts.push(err.error);
+    return parts.join(" — ");
   }
 
   function one(rel) { return Array.isArray(rel) ? rel[0] : rel; }
@@ -622,6 +671,10 @@ window.HK_DICT = {
   var currentSupplier = null;
   var currentBike = null;
   var templates = [];
+  var depositTouched = false;
+  var flashKey = "";
+  var flashBike = "";
+  var previewUrl = "";
 
   function countOf(row) {
     var c = row.rental_items;
@@ -653,11 +706,22 @@ window.HK_DICT = {
   }
   function fillTemplates() {
     var sel = document.getElementById("b-tpl");
+    var block = document.getElementById("tplBlock");
+    var none = document.getElementById("tplNone");
+    var has = templates.length > 0;
+    block.hidden = !has;
+    none.hidden = has;
+    none.textContent = t().termsNone;
+    if (!has) {
+      sel.value = "";
+      document.getElementById("tplNew").hidden = true;
+      return;
+    }
     var current = sel.value;
     sel.textContent = "";
     var empty = document.createElement("option");
     empty.value = "";
-    empty.textContent = "—";
+    empty.textContent = t().choose;
     sel.appendChild(empty);
     templates.forEach(function (row) {
       var opt = document.createElement("option");
@@ -670,6 +734,35 @@ window.HK_DICT = {
     neu.textContent = t().tplNew;
     sel.appendChild(neu);
     if (current && sel.querySelector('option[value="' + current + '"]')) sel.value = current;
+  }
+  function syncToggle(boxId, wrapId) {
+    document.getElementById(wrapId).hidden = !document.getElementById(boxId).checked;
+  }
+  function setMoneyToggle(boxId, wrapId, inputId, value) {
+    var on = value != null && value !== "" && Number(value) > 0;
+    document.getElementById(boxId).checked = on;
+    document.getElementById(inputId).value = on ? String(value) : "";
+    document.getElementById(wrapId).hidden = !on;
+  }
+  function setDaysToggle(boxId, wrapId, inputId, value) {
+    var on = value != null && value !== "" && Number(value) > 0;
+    document.getElementById(boxId).checked = on;
+    document.getElementById(inputId).value = on ? String(value) : "";
+    document.getElementById(wrapId).hidden = !on;
+  }
+  function readMoneyToggle(boxId, inputId) {
+    if (!document.getElementById(boxId).checked) return { data: 0 };
+    var n = numOrNull(document.getElementById(inputId).value);
+    if (typeof n === "number" && isNaN(n)) return { error: "badNumber" };
+    if (n == null || n < 0) return { error: "badNumber" };
+    return { data: n };
+  }
+  function readDaysToggle(boxId, inputId) {
+    if (!document.getElementById(boxId).checked) return { data: null };
+    var n = numOrNull(document.getElementById(inputId).value);
+    if (typeof n === "number" && isNaN(n)) return { error: "badNumber" };
+    if (n == null || n <= 0 || Math.round(n) !== n) return { error: "badNumber" };
+    return { data: n };
   }
 
   function catName(slug) {
@@ -762,13 +855,17 @@ window.HK_DICT = {
     if (!document.getElementById("s-name").value.trim()) return { error: "needName" };
     if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { error: "badEmail" };
     var nums = {};
-    var fields = ["s-dep", "s-ins", "s-seatprice", "s-delprice", "s-delfrom"];
+    var fields = ["s-ins", "s-seatprice", "s-delprice"];
     for (var i = 0; i < fields.length; i++) {
       var n = numOrNull(document.getElementById(fields[i]).value);
       if (typeof n === "number" && isNaN(n)) return { error: "badNumber" };
       if (n != null && n < 0) return { error: "badNumber" };
       nums[fields[i]] = n;
     }
+    var dep = readMoneyToggle("s-dep-on", "s-dep");
+    if (dep.error) return dep;
+    var days = readDaysToggle("s-free-on", "s-delfrom");
+    if (days.error) return days;
     var areas = [];
     document.querySelectorAll("#s-areas input:checked").forEach(function (box) { areas.push(box.value); });
     var cash = document.getElementById("s-cash").value;
@@ -778,7 +875,7 @@ window.HK_DICT = {
         phone: document.getElementById("s-phone").value.trim() || null,
         email: email || null,
         address: document.getElementById("s-address").value.trim() || null,
-        deposit: nums["s-dep"],
+        deposit: dep.data,
         insurance_price: nums["s-ins"],
         all_risk_included: tri("s-risk"),
         child_seat_available: tri("s-seat"),
@@ -786,7 +883,7 @@ window.HK_DICT = {
         child_seat_included: tri("s-seatincl"),
         delivery_available: tri("s-del"),
         delivery_price: nums["s-delprice"],
-        delivery_free_min_days: nums["s-delfrom"],
+        delivery_free_min_days: days.data,
         delivery_areas: areas,
         cash_payment: cash === "yes" ? true : cash === "no" ? false : null,
         active: document.getElementById("s-active").checked
@@ -800,7 +897,7 @@ window.HK_DICT = {
     document.getElementById("s-phone").value = row ? row.phone || "" : "";
     document.getElementById("s-email").value = row ? row.email || "" : "";
     document.getElementById("s-address").value = row ? row.address || "" : "";
-    document.getElementById("s-dep").value = row && row.deposit != null ? String(row.deposit) : "";
+    setMoneyToggle("s-dep-on", "s-dep-wrap", "s-dep", row ? row.deposit : null);
     document.getElementById("s-ins").value = row && row.insurance_price != null ? String(row.insurance_price) : "";
     setTri("s-risk", row ? row.all_risk_included : null);
     setTri("s-seat", row ? row.child_seat_available : null);
@@ -808,7 +905,7 @@ window.HK_DICT = {
     setTri("s-seatincl", row ? row.child_seat_included : null);
     setTri("s-del", row ? row.delivery_available : null);
     document.getElementById("s-delprice").value = row && row.delivery_price != null ? String(row.delivery_price) : "";
-    document.getElementById("s-delfrom").value = row && row.delivery_free_min_days != null ? String(row.delivery_free_min_days) : "";
+    setDaysToggle("s-free-on", "s-free-wrap", "s-delfrom", row ? row.delivery_free_min_days : null);
     document.getElementById("s-cash").value = row && row.cash_payment === true ? "yes" : row && row.cash_payment === false ? "no" : "";
     var chosen = row && row.delivery_areas ? row.delivery_areas : [];
     var areaBox = document.getElementById("s-areas");
@@ -825,7 +922,8 @@ window.HK_DICT = {
     });
     document.getElementById("s-active").checked = row ? row.active !== false : true;
     document.getElementById("bikeTools").hidden = !row;
-    setMsg("supplierMsg", "", false);
+    if (flashKey) { setMsg("supplierMsg", flashKey, true); flashKey = ""; }
+    else setMsg("supplierMsg", "", false);
     show("supplier");
     if (!row) return;
     client.from("rental_items").select("id,item_no,title,active").eq("supplier_id", row.id).eq("category", currentCat).order("item_no").then(function (res) {
@@ -864,39 +962,91 @@ window.HK_DICT = {
     });
   }
 
-  function resizePhoto(file) {
+  function isHeic(file) {
+    var name = String(file && file.name || "").toLowerCase();
+    var type = String(file && file.type || "").toLowerCase();
+    return type.indexOf("heic") >= 0 || type.indexOf("heif") >= 0 || /\.hei[cf]$/.test(name);
+  }
+  function loadHeic2Any() {
+    if (window.heic2any) return Promise.resolve(window.heic2any);
+    return new Promise(function (resolve, reject) {
+      var script = document.createElement("script");
+      script.src = "https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js";
+      script.onload = function () {
+        if (window.heic2any) resolve(window.heic2any);
+        else reject(new Error("heic"));
+      };
+      script.onerror = function () { reject(new Error("heic")); };
+      document.head.appendChild(script);
+    });
+  }
+  function blobToJpeg(source) {
     return new Promise(function (resolve, reject) {
       var img = new Image();
-      var url = URL.createObjectURL(file);
+      var url = window.URL.createObjectURL(source);
+      var timer = setTimeout(function () {
+        window.URL.revokeObjectURL(url);
+        reject(new Error("img"));
+      }, 15000);
       img.onload = function () {
+        clearTimeout(timer);
         var max = 1600;
-        var scale = Math.min(1, max / Math.max(img.width, img.height));
+        var scale = Math.min(1, max / Math.max(img.naturalWidth || img.width, img.naturalHeight || img.height));
         var canvas = document.createElement("canvas");
-        canvas.width = Math.max(1, Math.round(img.width * scale));
-        canvas.height = Math.max(1, Math.round(img.height * scale));
-        canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+        canvas.width = Math.max(1, Math.round((img.naturalWidth || img.width) * scale));
+        canvas.height = Math.max(1, Math.round((img.naturalHeight || img.height) * scale));
+        var ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        window.URL.revokeObjectURL(url);
         canvas.toBlob(function (blob) {
-          URL.revokeObjectURL(url);
           if (!blob) reject(new Error("blob"));
           else resolve(blob);
         }, "image/jpeg", 0.82);
       };
-      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error("img")); };
+      img.onerror = function () {
+        clearTimeout(timer);
+        window.URL.revokeObjectURL(url);
+        reject(new Error("img"));
+      };
       img.src = url;
     });
+  }
+  function resizePhoto(file) {
+    var decoded = blobToJpeg(file).catch(function (err) {
+      if (!isHeic(file)) throw err;
+      return loadHeic2Any().then(function (heic2any) {
+        return heic2any({ blob: file, toType: "image/jpeg", quality: 0.82 });
+      }).then(function (out) {
+        var jpeg = Array.isArray(out) ? out[0] : out;
+        if (!jpeg) throw new Error("heic");
+        return blobToJpeg(jpeg);
+      });
+    });
+    return decoded;
+  }
+  function jpegFile(blob, name) {
+    try { return new File([blob], name, { type: "image/jpeg" }); }
+    catch (e) { return blob; }
   }
 
   function showPreview(url) {
     var img = document.getElementById("b-preview");
+    if (previewUrl.indexOf("blob:") === 0 && previewUrl !== url) window.URL.revokeObjectURL(previewUrl);
+    previewUrl = url && String(url).indexOf("blob:") === 0 ? url : "";
     if (!url) { img.hidden = true; img.removeAttribute("src"); return; }
     img.hidden = false;
     img.src = url;
   }
 
   function blankBike() {
-    ["b-no", "b-title", "b-desc", "b-p1", "b-p2", "b-p3", "b-p7", "b-p14", "b-p21", "b-ins", "b-dep", "b-seatprice", "b-delprice", "b-delfrom", "b-tpltitle", "b-tplbody"].forEach(function (id) {
+    ["b-no", "b-title", "b-desc", "b-p1", "b-p2", "b-p3", "b-p7", "b-p14", "b-p21", "b-ins", "b-seatprice", "b-delprice", "b-tpltitle", "b-tplbody"].forEach(function (id) {
       document.getElementById(id).value = "";
     });
+    depositTouched = false;
+    setMoneyToggle("b-dep-on", "b-dep-wrap", "b-dep", 0);
+    setDaysToggle("b-free-on", "b-free-wrap", "b-delfrom", null);
     document.getElementById("b-cat").value = CATS.indexOf(currentCat) >= 0 ? currentCat : "fietsen";
     document.getElementById("b-aud").value = "volwassene";
     document.getElementById("b-cash").value = "";
@@ -925,13 +1075,14 @@ window.HK_DICT = {
     });
     setTri("b-risk", row.all_risk_included);
     document.getElementById("b-ins").value = row.insurance_price == null ? "" : String(row.insurance_price);
-    document.getElementById("b-dep").value = row.deposit == null ? "" : String(row.deposit);
+    depositTouched = false;
+    setMoneyToggle("b-dep-on", "b-dep-wrap", "b-dep", row.deposit);
     setTri("b-seat", row.child_seat_available);
     document.getElementById("b-seatprice").value = row.child_seat_price == null ? "" : String(row.child_seat_price);
     setTri("b-seatincl", row.child_seat_included);
     setTri("b-del", row.delivery_available);
     document.getElementById("b-delprice").value = row.delivery_price == null ? "" : String(row.delivery_price);
-    document.getElementById("b-delfrom").value = row.delivery_free_min_days == null ? "" : String(row.delivery_free_min_days);
+    setDaysToggle("b-free-on", "b-free-wrap", "b-delfrom", row.delivery_free_min_days);
     document.getElementById("b-cash").value = row.cash_payment === true ? "yes" : row.cash_payment === false ? "no" : "";
     document.getElementById("b-active").checked = row.active !== false;
     document.getElementById("b-tpl").value = row.condition_template_id || "";
@@ -943,7 +1094,7 @@ window.HK_DICT = {
   }
 
   function readBikeNumbers() {
-    var ids = ["b-p1", "b-p2", "b-p3", "b-p7", "b-p14", "b-p21", "b-ins", "b-dep", "b-seatprice", "b-delprice", "b-delfrom"];
+    var ids = ["b-p1", "b-p2", "b-p3", "b-p7", "b-p14", "b-p21", "b-ins", "b-seatprice", "b-delprice"];
     var out = {};
     for (var i = 0; i < ids.length; i++) {
       var n = numOrNull(document.getElementById(ids[i]).value);
@@ -951,14 +1102,13 @@ window.HK_DICT = {
       if (n != null && n < 0) return { error: "badNumber" };
       out[ids[i]] = n;
     }
-    if (out["b-delfrom"] != null && Math.round(out["b-delfrom"]) !== out["b-delfrom"]) return { error: "badNumber" };
     return { data: out };
   }
 
   function openBike(supplierId, bikeKey) {
     currentSupplier = { id: supplierId };
     fillCats();
-    setMsg("bikeMsg", "", false);
+    if (!flashBike) setMsg("bikeMsg", "", false);
     client.from("condition_templates").select("id,title,supplier_id").order("title").then(function (res) {
       templates = (res.data || []).filter(function (row) {
         return !row.supplier_id || row.supplier_id === supplierId;
@@ -968,6 +1118,14 @@ window.HK_DICT = {
         currentBike = null;
         blankBike();
         show("bike");
+        client.from("suppliers").select("deposit,delivery_free_min_days").eq("id", supplierId).maybeSingle().then(function (sup) {
+          if (!sup.data || currentBike) return;
+          if (sup.data.delivery_free_min_days) setDaysToggle("b-free-on", "b-free-wrap", "b-delfrom", sup.data.delivery_free_min_days);
+          if (sup.data.deposit != null && Number(sup.data.deposit) > 0) {
+            setMoneyToggle("b-dep-on", "b-dep-wrap", "b-dep", sup.data.deposit);
+            depositTouched = true;
+          }
+        });
         return;
       }
       client.from("rental_items").select("*").eq("id", bikeKey).eq("supplier_id", supplierId).maybeSingle().then(function (item) {
@@ -975,6 +1133,7 @@ window.HK_DICT = {
         currentBike = item.data;
         fillBike(item.data);
         show("bike");
+        if (flashBike) { var key = flashBike; flashBike = ""; setMsg("bikeMsg", key, true); }
       });
     });
   }
@@ -982,13 +1141,20 @@ window.HK_DICT = {
   function uploadPhoto(supplierId, itemId, file) {
     return resizePhoto(file).then(function (blob) {
       var path = supplierId + "/" + itemId + ".jpg";
-      return client.storage.from("rental-photos").upload(path, blob, {
-        contentType: "image/jpeg",
-        upsert: true
-      }).then(function (up) {
-        if (up.error) throw up.error;
-        var pub = client.storage.from("rental-photos").getPublicUrl(path);
-        return pub.data.publicUrl + "?v=" + Date.now();
+      var jpeg = jpegFile(blob, itemId + ".jpg");
+      var bucket = client.storage.from("rental-photos");
+      function publicUrl() {
+        return bucket.getPublicUrl(path).data.publicUrl + "?v=" + Date.now();
+      }
+      return bucket.upload(path, jpeg, { contentType: "image/jpeg", upsert: false }).then(function (up) {
+        var message = up.error ? String(up.error.message || up.error.error || "") : "";
+        var exists = up.error && (up.error.statusCode === "409" || up.error.status === 409 || /exists|duplicate/i.test(message));
+        if (!up.error) return publicUrl();
+        if (!exists) throw up.error;
+        return bucket.update(path, jpeg, { contentType: "image/jpeg", upsert: true }).then(function (again) {
+          if (again.error) throw again.error;
+          return publicUrl();
+        });
       });
     });
   }
@@ -1106,10 +1272,18 @@ window.HK_DICT = {
   document.getElementById("b-tpl").addEventListener("change", function () {
     document.getElementById("tplNew").hidden = document.getElementById("b-tpl").value !== "new";
   });
+  document.getElementById("pickPhoto").addEventListener("click", function () {
+    document.getElementById("b-file").click();
+  });
   document.getElementById("b-file").addEventListener("change", function () {
     var file = document.getElementById("b-file").files[0];
     if (!file) return;
-    showPreview(URL.createObjectURL(file));
+    showPreview(window.URL.createObjectURL(file));
+    resizePhoto(file).then(function (blob) {
+      var current = document.getElementById("b-file").files[0];
+      if (!current || current !== file) return;
+      showPreview(window.URL.createObjectURL(blob));
+    }).catch(function () {});
   });
   document.getElementById("supplierForm").addEventListener("submit", function (event) {
     event.preventDefault();
@@ -1119,90 +1293,125 @@ window.HK_DICT = {
       ? client.from("suppliers").update(read.data).eq("id", currentSupplier.id).select("id").single()
       : client.from("suppliers").insert(read.data).select("id").single();
     query.then(function (res) {
-      if (res.error || !res.data) { setMsg("supplierMsg", "saveFail", false); return; }
-      setMsg("supplierMsg", "saved", true);
+      if (res.error || !res.data) { setMsg("supplierMsg", "saveFail", false, res.error ? errText(res.error) : ""); return; }
+      flashKey = "saved";
       go("cat/" + currentCat + "/supplier/" + res.data.id);
-    }).catch(function () { setMsg("supplierMsg", "saveFail", false); });
+    }).catch(function (err) { setMsg("supplierMsg", "saveFail", false, errText(err)); });
+  });
+  ["s-dep-on", "b-dep-on"].forEach(function (id) {
+    document.getElementById(id).addEventListener("change", function () {
+      if (id === "b-dep-on") depositTouched = true;
+      syncToggle(id, id === "s-dep-on" ? "s-dep-wrap" : "b-dep-wrap");
+    });
+  });
+  [["s-free-on", "s-free-wrap"], ["b-free-on", "b-free-wrap"]].forEach(function (pair) {
+    document.getElementById(pair[0]).addEventListener("change", function () { syncToggle(pair[0], pair[1]); });
   });
   document.getElementById("bikeForm").addEventListener("submit", function (event) {
     event.preventDefault();
-    var pack = t();
-    if (!document.getElementById("b-no").value.trim() || !document.getElementById("b-title").value.trim()) {
-      setMsg("bikeMsg", "needBike", false); return;
+    var btn = document.getElementById("bikeSave");
+    function unlock() {
+      btn.disabled = false;
+      btn.textContent = t().save;
     }
-    var nums = readBikeNumbers();
-    if (nums.error) { setMsg("bikeMsg", nums.error, false); return; }
-    if (document.getElementById("b-tpl").value === "new" && !document.getElementById("b-tpltitle").value.trim()) {
-      setMsg("bikeMsg", "needName", false); return;
+    function fail(key, detail) {
+      unlock();
+      setMsg("bikeMsg", key, false, detail || "");
     }
-    var supplierId = currentSupplier.id;
-    var itemId = currentBike ? currentBike.id : (crypto.randomUUID ? crypto.randomUUID() : null);
-    if (!itemId) { setMsg("bikeMsg", "saveFail", false); return; }
-    var file = document.getElementById("b-file").files[0];
-    var photoJob = file ? uploadPhoto(supplierId, itemId, file) : Promise.resolve(currentBike ? currentBike.photo_url : null);
-    var tplValue = document.getElementById("b-tpl").value;
-    var tplJob = tplValue === "new"
-      ? client.from("condition_templates").insert({
+    btn.disabled = true;
+    btn.textContent = t().saving;
+    setMsg("bikeMsg", "saving", true);
+    var file = null;
+    try {
+      if (!currentSupplier || !currentSupplier.id) throw new Error("supplier");
+      if (!document.getElementById("b-no").value.trim() || !document.getElementById("b-title").value.trim()) {
+        fail("needBike"); return;
+      }
+      var nums = readBikeNumbers();
+      if (nums.error) { fail(nums.error); return; }
+      var dep = readMoneyToggle("b-dep-on", "b-dep");
+      if (dep.error) { fail(dep.error); return; }
+      var days = readDaysToggle("b-free-on", "b-delfrom");
+      if (days.error) { fail(days.error); return; }
+      if (document.getElementById("b-tpl").value === "new" && !document.getElementById("b-tpltitle").value.trim()) {
+        fail("needName"); return;
+      }
+      var supplierId = currentSupplier.id;
+      var itemId = currentBike ? currentBike.id : (window.crypto && crypto.randomUUID ? crypto.randomUUID() : null);
+      if (!itemId) { fail("saveFail", "crypto.randomUUID"); return; }
+      var keepInheritedDeposit = !!(currentBike && currentBike.deposit == null && !depositTouched && !document.getElementById("b-dep-on").checked);
+      file = document.getElementById("b-file").files[0] || null;
+      var photoJob = file ? uploadPhoto(supplierId, itemId, file) : Promise.resolve(currentBike ? currentBike.photo_url : null);
+      var tplValue = document.getElementById("tplBlock").hidden ? "" : document.getElementById("b-tpl").value;
+      var tplJob = tplValue === "new"
+        ? client.from("condition_templates").insert({
+            supplier_id: supplierId,
+            title: document.getElementById("b-tpltitle").value.trim(),
+            body: document.getElementById("b-tplbody").value.trim()
+          }).select("id").single()
+        : Promise.resolve({ data: { id: tplValue || null }, error: null });
+      Promise.all([photoJob, tplJob]).then(function (done) {
+        if (done[1].error) throw done[1].error;
+        var cash = document.getElementById("b-cash").value;
+        var payload = {
           supplier_id: supplierId,
-          title: document.getElementById("b-tpltitle").value.trim(),
-          body: document.getElementById("b-tplbody").value.trim()
-        }).select("id").single()
-      : Promise.resolve({ data: { id: tplValue || null }, error: null });
-    Promise.all([photoJob, tplJob]).then(function (done) {
-      if (done[1].error) throw done[1].error;
-      var cash = document.getElementById("b-cash").value;
-      var payload = {
-        id: itemId,
-        supplier_id: supplierId,
-        item_no: document.getElementById("b-no").value.trim(),
-        title: document.getElementById("b-title").value.trim(),
-        description: document.getElementById("b-desc").value.trim() || null,
-        category: document.getElementById("b-cat").value || "fietsen",
-        bike_audience: document.getElementById("b-aud").value,
-        day_price: nums.data["b-p1"],
-        price_2d: nums.data["b-p2"],
-        price_3d: nums.data["b-p3"],
-        price_7d: nums.data["b-p7"],
-        price_14d: nums.data["b-p14"],
-        price_21d: nums.data["b-p21"],
-        all_risk_included: tri("b-risk"),
-        insurance_price: nums.data["b-ins"],
-        deposit: nums.data["b-dep"],
-        child_seat_available: tri("b-seat"),
-        child_seat_price: nums.data["b-seatprice"],
-        child_seat_included: tri("b-seatincl"),
-        delivery_available: tri("b-del"),
-        delivery_price: nums.data["b-delprice"],
-        delivery_free_min_days: nums.data["b-delfrom"],
-        cash_payment: cash === "yes" ? true : cash === "no" ? false : null,
-        condition_template_id: done[1].data && done[1].data.id ? done[1].data.id : null,
-        photo_url: done[0] || null,
-        active: document.getElementById("b-active").checked
-      };
-      var query = currentBike
-        ? client.from("rental_items").update(payload).eq("id", itemId)
-        : client.from("rental_items").insert(payload);
-      return query;
-    }).then(function (res) {
-      if (!res || res.error) { setMsg("bikeMsg", "saveFail", false); return; }
-      setMsg("bikeMsg", "saved", true);
-      go("cat/" + currentCat + "/supplier/" + supplierId);
-    }).catch(function (err) {
-      setMsg("bikeMsg", err && String(err.message || "").indexOf("blob") >= 0 ? "uploadFail" : (file ? "uploadFail" : "saveFail"), false);
-    });
-    void pack;
+          item_no: document.getElementById("b-no").value.trim(),
+          title: document.getElementById("b-title").value.trim(),
+          description: document.getElementById("b-desc").value.trim() || null,
+          category: document.getElementById("b-cat").value || currentCat || "fietsen",
+          bike_audience: document.getElementById("b-aud").value,
+          day_price: nums.data["b-p1"],
+          price_2d: nums.data["b-p2"],
+          price_3d: nums.data["b-p3"],
+          price_7d: nums.data["b-p7"],
+          price_14d: nums.data["b-p14"],
+          price_21d: nums.data["b-p21"],
+          all_risk_included: tri("b-risk"),
+          insurance_price: nums.data["b-ins"],
+          deposit: keepInheritedDeposit ? null : dep.data,
+          child_seat_available: tri("b-seat"),
+          child_seat_price: nums.data["b-seatprice"],
+          child_seat_included: tri("b-seatincl"),
+          delivery_available: tri("b-del"),
+          delivery_price: nums.data["b-delprice"],
+          delivery_free_min_days: days.data,
+          cash_payment: cash === "yes" ? true : cash === "no" ? false : null,
+          condition_template_id: done[1].data && done[1].data.id ? done[1].data.id : null,
+          photo_url: done[0] || null,
+          active: document.getElementById("b-active").checked
+        };
+        var query = currentBike
+          ? client.from("rental_items").update(payload).eq("id", itemId).select("id").maybeSingle()
+          : client.from("rental_items").insert(Object.assign({ id: itemId }, payload)).select("id").single();
+        return query;
+      }).then(function (res) {
+        if (!res || res.error || !res.data) {
+          fail("saveFail", res && res.error ? errText(res.error) : "");
+          return;
+        }
+        unlock();
+        flashBike = "saved";
+        go("cat/" + currentCat + "/supplier/" + supplierId + "/bike/" + res.data.id);
+      }).catch(function (err) {
+        var text = errText(err);
+        var photo = text === "img" || text === "heic" || text === "blob" || (file && /mime|storage|row-level|payload/i.test(text));
+        fail(text === "img" || text === "heic" || text === "blob" ? "photoType" : (photo ? "uploadFail" : "saveFail"), text === "img" || text === "heic" || text === "blob" ? "" : text);
+      });
+    } catch (err) {
+      fail("saveFail", errText(err));
+    }
   });
   document.getElementById("deactivateBike").addEventListener("click", function () {
     if (!currentBike || !confirm(t().deactivateAsk)) return;
     client.from("rental_items").update({ active: false }).eq("id", currentBike.id).then(function (res) {
-      if (res.error) { setMsg("bikeMsg", "saveFail", false); return; }
+      if (res.error) { setMsg("bikeMsg", "saveFail", false, errText(res.error)); return; }
       go("cat/" + currentCat + "/supplier/" + currentSupplier.id);
     });
   });
   document.getElementById("deleteBike").addEventListener("click", function () {
     if (!currentBike || !confirm(t().deleteAsk1) || !confirm(t().deleteAsk2)) return;
     client.from("rental_items").delete().eq("id", currentBike.id).then(function (res) {
-      if (res.error) { setMsg("bikeMsg", "saveFail", false); return; }
+      if (res.error) { setMsg("bikeMsg", "saveFail", false, errText(res.error)); return; }
       go("cat/" + currentCat + "/supplier/" + currentSupplier.id);
     });
   });
@@ -1211,7 +1420,7 @@ window.HK_DICT = {
     document.title = t().title + " – Hello Kos";
     ["loginMsg", "forgotMsg", "newMsg", "dashMsg", "folderMsg", "supplierMsg", "bikeMsg"].forEach(function (id) {
       var el = document.getElementById(id);
-      if (el && el.dataset.key) setMsg(id, el.dataset.key, el.dataset.ok === "1");
+      if (el && (el.dataset.key || el.dataset.detail)) setMsg(id, el.dataset.key, el.dataset.ok === "1", el.dataset.detail);
     });
     if (profile && profile.role === "owner" && !recovery) route();
     else if (!document.getElementById("view-dash").hidden) renderDash();
