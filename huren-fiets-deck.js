@@ -679,7 +679,6 @@
   }
 
   var EXC_DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
-  var EXC_DAY_KEY = { mon: "dayMon", tue: "dayTue", wed: "dayWed", thu: "dayThu", fri: "dayFri", sat: "daySat", sun: "daySun" };
   function ageIcon(kind) {
     var icon = svg("svg", { viewBox: "0 0 16 16", width: "16", height: "16", "aria-hidden": "true" });
     var headY = kind === "adult" ? "3.1" : kind === "child" ? "4.2" : "5.4";
@@ -697,6 +696,67 @@
     if (amount == null || amount === "" || Number(amount) === 0) return pack().freeWord || "";
     return money(amount);
   }
+  function hhmm(value) {
+    var match = /^(\d{1,2}):(\d{2})/.exec(String(value || ""));
+    if (!match) return "";
+    var hour = Number(match[1]);
+    var minute = Number(match[2]);
+    if (hour > 23 || minute > 59) return "";
+    return (hour < 10 ? "0" : "") + hour + ":" + (minute < 10 ? "0" : "") + minute;
+  }
+  function minusMinutes(value, minutes) {
+    var text = hhmm(value);
+    if (!text) return "";
+    var parts = text.split(":");
+    var total = Number(parts[0]) * 60 + Number(parts[1]) - minutes;
+    total = ((total % 1440) + 1440) % 1440;
+    var hour = Math.floor(total / 60);
+    var minute = total % 60;
+    return (hour < 10 ? "0" : "") + hour + ":" + (minute < 10 ? "0" : "") + minute;
+  }
+  function excursionDays(exc) {
+    var days = exc && exc.days && typeof exc.days === "object" ? exc.days : {};
+    var rows = [];
+    EXC_DAYS.forEach(function (key) {
+      var day = days[key];
+      if (!day) return;
+      var dep = hhmm(day.dep);
+      if (!dep) return;
+      rows.push({
+        dep: dep,
+        arr: hhmm(day.arr),
+        meet: hhmm(day.meet) || minusMinutes(dep, 45)
+      });
+    });
+    return rows;
+  }
+  function compactValues(values, rangeOf) {
+    var counts = {};
+    var order = [];
+    values.forEach(function (value) {
+      if (!value) return;
+      if (!counts[value]) {
+        counts[value] = 0;
+        order.push(value);
+      }
+      counts[value] += 1;
+    });
+    if (!order.length) return "";
+    if (order.length === 1) return order[0];
+    var best = 0;
+    order.forEach(function (value) { if (counts[value] > best) best = counts[value]; });
+    var leaders = order.filter(function (value) { return counts[value] === best; });
+    if (leaders.length === 1) return leaders[0];
+    if (order.length === 2) return order.slice().sort().join(" · ");
+    return rangeOf();
+  }
+  function typeLabel(type) {
+    var t = pack();
+    if (type === "2-eilanden") return t.type2 || "";
+    if (type === "special") return t.typeSpecial || "";
+    if (type === "3-eilanden") return t.type3 || "";
+    return "";
+  }
   function renderExcursionDeck() {
     var stage = document.getElementById("deckStage");
     var t = pack();
@@ -710,12 +770,24 @@
       img.alt = "";
       img.src = safeSrc(item.photo_url);
       photo.appendChild(img);
+      var exc = item.excursion || {};
+      var foodOn = exc.food === "restaurant" || exc.food === "bbq";
+      var foodText = exc.food === "bbq" ? (t.foodBbqLine || "") : exc.food === "restaurant" ? (t.foodRestLine || "") : (t.foodOut || "");
+      if (foodText) photo.appendChild(flag("all", foodText, foodOn));
       card.appendChild(photo);
       var info = document.createElement("div");
       info.className = "info";
+      var kind = typeLabel(exc.type);
+      var name = cleanTitle(localTitle(item));
       var title = document.createElement("strong");
-      title.textContent = cleanTitle(localTitle(item)) || t.none || "";
+      title.textContent = name || kind || t.none || "";
       info.appendChild(title);
+      if (name && kind && name.toLowerCase() !== kind.toLowerCase()) {
+        var kindLine = document.createElement("p");
+        kindLine.className = "exc-type";
+        kindLine.textContent = kind;
+        info.appendChild(kindLine);
+      }
       var body = localBody(item);
       if (body) {
         var desc = document.createElement("p");
@@ -723,32 +795,55 @@
         desc.textContent = body;
         info.appendChild(desc);
       }
-      var exc = item.excursion || {};
       var prices = Array.isArray(exc.prices) ? exc.prices : [];
+      var priced = [];
       prices.forEach(function (row) {
         if (!row || !row.on) return;
+        priced.push(row);
+      });
+      priced.sort(function (a, b) {
+        var adultA = ageBand(a.from) === "adult" ? 0 : 1;
+        var adultB = ageBand(b.from) === "adult" ? 0 : 1;
+        return adultA - adultB;
+      });
+      priced.forEach(function (row) {
         var band = ageBand(row.from);
         var line = document.createElement("p");
-        line.className = "exc-line";
+        line.className = "exc-line" + (band === "adult" ? " adult" : "");
         line.appendChild(ageIcon(band));
         var label = band === "baby" ? t.baby : band === "child" ? t.child : t.adult;
         var range = (row.from == null ? "" : String(row.from)) + "–" + (row.to == null ? "" : String(row.to));
-        line.appendChild(document.createTextNode(" " + (label || "") + " " + range + " " + excursionPriceWord(row.amount)));
+        var text = " " + (label || "") + " " + range + " " + excursionPriceWord(row.amount);
+        if (band === "adult" && t.perPerson) text += " " + t.perPerson;
+        line.appendChild(document.createTextNode(text));
         info.appendChild(line);
       });
-      var days = exc.days && typeof exc.days === "object" ? exc.days : {};
-      EXC_DAYS.forEach(function (key) {
-        var day = days[key];
-        if (!day || !day.dep || !day.arr) return;
-        var line = document.createElement("p");
-        line.className = "exc-day";
-        line.textContent = (t[EXC_DAY_KEY[key]] || "") + " " + day.dep + "–" + day.arr;
-        info.appendChild(line);
-      });
-      var food = document.createElement("p");
-      food.className = "exc-food";
-      food.textContent = exc.food === "restaurant" ? (t.foodRestLine || "") : exc.food === "bbq" ? (t.foodBbqLine || "") : (t.foodOut || "");
-      info.appendChild(food);
+      var sailRows = excursionDays(exc);
+      if (sailRows.length) {
+        var times = document.createElement("div");
+        times.className = "exc-times";
+        var head = document.createElement("p");
+        head.className = "exc-times-h";
+        head.textContent = t.sailTimes || "";
+        times.appendChild(head);
+        var schedule = document.createElement("p");
+        schedule.textContent = compactValues(sailRows.map(function (row) {
+          return row.arr ? row.dep + "–" + row.arr : row.dep;
+        }), function () {
+          var deps = sailRows.map(function (row) { return row.dep; }).sort();
+          var arrs = sailRows.map(function (row) { return row.arr; }).filter(Boolean).sort();
+          return deps[0] + "–" + (arrs.length ? arrs[arrs.length - 1] : deps[deps.length - 1]);
+        });
+        times.appendChild(schedule);
+        var meet = document.createElement("p");
+        var meetValue = compactValues(sailRows.map(function (row) { return row.meet; }), function () {
+          var sorted = sailRows.map(function (row) { return row.meet; }).filter(Boolean).sort();
+          return sorted[0] + "–" + sorted[sorted.length - 1];
+        });
+        meet.textContent = (t.meetLine || "").replace("{time}", meetValue);
+        times.appendChild(meet);
+        info.appendChild(times);
+      }
       card.appendChild(info);
       card.addEventListener("pointerdown", function (event) {
         if (busy || card !== cards()[index]) return;
@@ -809,8 +904,7 @@
     function showExc(res) {
       if (res.error) { failExc(); return; }
       items = (res.data || []).filter(function (row) {
-        var exc = row.excursion || {};
-        return exc.type === EXC_TYPE;
+        return row && row.excursion;
       }).sort(function (a, b) {
         return cleanTitle(localTitle(a)).localeCompare(cleanTitle(localTitle(b)), lang());
       });
