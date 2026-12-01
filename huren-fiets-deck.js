@@ -809,13 +809,16 @@
       priced.forEach(function (row) {
         var band = ageBand(row.from);
         var line = document.createElement("p");
-        line.className = "exc-line" + (band === "adult" ? " adult" : "");
+        line.className = "exc-line";
         line.appendChild(ageIcon(band));
         var label = band === "baby" ? t.baby : band === "child" ? t.child : t.adult;
         var range = (row.from == null ? "" : String(row.from)) + "–" + (row.to == null ? "" : String(row.to));
-        var text = " " + (label || "") + " " + range + " " + excursionPriceWord(row.amount);
-        if (band === "adult" && t.perPerson) text += " " + t.perPerson;
-        line.appendChild(document.createTextNode(text));
+        line.appendChild(document.createTextNode(" " + (label || "") + " " + range + " "));
+        var amount = document.createElement("span");
+        amount.textContent = excursionPriceWord(row.amount);
+        if (band === "adult") amount.className = "exc-amount";
+        line.appendChild(amount);
+        if (band === "adult" && t.perPerson) line.appendChild(document.createTextNode(" " + t.perPerson));
         info.appendChild(line);
       });
       var sailRows = excursionDays(exc);
@@ -879,12 +882,14 @@
   function bootExcursion() {
     function setExcLabels() {
       var t = pack();
+      if (t.title) document.title = t.title + " – Hello Kos";
       var prev = document.getElementById("deckPrev");
       var next = document.getElementById("deckNext");
       if (prev) prev.setAttribute("aria-label", t.prev || "");
       if (next) next.setAttribute("aria-label", t.next || "");
       if (statusKey) showStatus(statusKey);
     }
+    setExcLabels();
     document.getElementById("deckPrev").addEventListener("click", function () { step(-1); });
     document.getElementById("deckNext").addEventListener("click", function () { step(1); });
     document.addEventListener("hk-lang", function () {
