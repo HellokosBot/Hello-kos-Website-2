@@ -132,6 +132,7 @@ alter table public.suppliers add column if not exists email text;
 alter table public.suppliers add column if not exists address text;
 alter table public.rental_items add column if not exists description text;
 alter table public.rental_items add column if not exists description_i18n jsonb;
+alter table public.rental_items add column if not exists excursion jsonb;
 alter table public.suppliers add column if not exists deposit numeric(10,2);
 alter table public.suppliers add column if not exists insurance_price numeric(10,2);
 alter table public.suppliers add column if not exists all_risk_included boolean;
@@ -182,6 +183,13 @@ create table if not exists public.rental_item_commission (
   rental_item_id uuid primary key references public.rental_items (id) on delete cascade,
   commission_type text not null check (commission_type in ('percent', 'daily')),
   commission_value numeric(10,2) not null,
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists public.excursion_private (
+  rental_item_id uuid primary key references public.rental_items (id) on delete cascade,
+  commissions jsonb,
+  bbq jsonb,
   updated_at timestamptz not null default now()
 );
 
@@ -454,6 +462,7 @@ create policy rental_items_delete on public.rental_items
 
 alter table public.rental_item_commission enable row level security;
 alter table public.supplier_notes enable row level security;
+alter table public.excursion_private enable row level security;
 
 drop policy if exists rental_item_commission_all on public.rental_item_commission;
 create policy rental_item_commission_all on public.rental_item_commission
@@ -474,6 +483,12 @@ create policy rental_item_commission_all on public.rental_item_commission
         and ri.supplier_id = public.current_supplier_id()
     )
   );
+
+drop policy if exists excursion_private_owner on public.excursion_private;
+create policy excursion_private_owner on public.excursion_private
+  for all to authenticated
+  using (public.is_owner())
+  with check (public.is_owner());
 
 drop policy if exists supplier_notes_owner on public.supplier_notes;
 create policy supplier_notes_owner on public.supplier_notes
@@ -532,6 +547,9 @@ grant select, insert, update, delete on public.rental_items to authenticated;
 
 grant select, insert, update, delete on public.rental_item_commission to authenticated;
 grant select, insert, update, delete on public.supplier_notes to authenticated;
+revoke all on public.excursion_private from public;
+revoke all on public.excursion_private from anon;
+grant select, insert, update, delete on public.excursion_private to authenticated;
 
 grant select on storage.objects to anon;
 grant select, insert, update, delete on storage.objects to authenticated;

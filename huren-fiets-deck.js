@@ -2,6 +2,7 @@
   var URL = "https://wqmmnnuyejzocovrvzdd.supabase.co";
   var KEY = "sb_publishable_VlQG6RaoLTTdLwSP2mYIZg_rIA3NNfn";
   var CATEGORY = (document.body && document.body.getAttribute("data-rent-category")) || "fietsen";
+  var EXC_TYPE = (document.body && document.body.getAttribute("data-excursion-type")) || "";
   var items = [];
   var index = 0;
   var busy = false;
@@ -216,8 +217,21 @@
   function localTitle(item) {
     var map = item && item.description_i18n;
     var code = lang();
-    if (map && typeof map === "object" && code !== "nl" && map[code]) return map[code];
+    if (map && typeof map === "object" && code !== "nl" && typeof map[code] === "string" && map[code]) return map[code];
     return item ? item.title : "";
+  }
+  function localBody(item) {
+    var map = item && item.description_i18n;
+    var code = lang();
+    var body = map && map.body;
+    if (body && typeof body === "object" && code !== "nl" && typeof body[code] === "string" && body[code]) return body[code];
+    return item && item.description ? item.description : "";
+  }
+  function ageBand(fromAge) {
+    var n = Number(fromAge);
+    if (!isFinite(n) || n <= 4) return "baby";
+    if (n <= 15) return "child";
+    return "adult";
   }
   function isCar() { return CATEGORY === "autos"; }
   function audience(item) {
@@ -662,6 +676,260 @@
     msg.hidden = false;
     msg.className = "form-msg " + (ok ? "ok" : "bad");
     msg.textContent = pack()[key] || "";
+  }
+
+  var EXC_DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
+  function ageIcon(kind) {
+    var icon = svg("svg", { viewBox: "0 0 16 16", width: "16", height: "16", "aria-hidden": "true" });
+    var headY = kind === "adult" ? "3.1" : kind === "child" ? "4.2" : "5.4";
+    var headR = kind === "baby" ? "2.2" : "1.6";
+    icon.appendChild(svg("circle", { cx: "8", cy: headY, r: headR, fill: "currentColor" }));
+    var body = kind === "baby"
+      ? "M3.4 12.4c.7-2.1 2.3-3.1 4.6-3.1s3.9 1 4.6 3.1"
+      : kind === "child"
+        ? "M8 6.4v3.1M5.3 8.2h5.4M8 9.5l-1.7 4.1M8 9.5l1.7 4.1"
+        : "M8 5.1v4.4M4.4 7.4h7.2M8 9.5l-2.2 5M8 9.5l2.2 5";
+    icon.appendChild(svg("path", { d: body, fill: "none", stroke: "currentColor", "stroke-width": "1.4", "stroke-linecap": "round", "stroke-linejoin": "round" }));
+    return icon;
+  }
+  function excursionPriceWord(amount) {
+    if (amount == null || amount === "" || Number(amount) === 0) return pack().freeWord || "";
+    return money(amount);
+  }
+  function hhmm(value) {
+    var match = /^(\d{1,2}):(\d{2})/.exec(String(value || ""));
+    if (!match) return "";
+    var hour = Number(match[1]);
+    var minute = Number(match[2]);
+    if (hour > 23 || minute > 59) return "";
+    return (hour < 10 ? "0" : "") + hour + ":" + (minute < 10 ? "0" : "") + minute;
+  }
+  function minusMinutes(value, minutes) {
+    var text = hhmm(value);
+    if (!text) return "";
+    var parts = text.split(":");
+    var total = Number(parts[0]) * 60 + Number(parts[1]) - minutes;
+    total = ((total % 1440) + 1440) % 1440;
+    var hour = Math.floor(total / 60);
+    var minute = total % 60;
+    return (hour < 10 ? "0" : "") + hour + ":" + (minute < 10 ? "0" : "") + minute;
+  }
+  function excursionDays(exc) {
+    var days = exc && exc.days && typeof exc.days === "object" ? exc.days : {};
+    var rows = [];
+    EXC_DAYS.forEach(function (key) {
+      var day = days[key];
+      if (!day) return;
+      var dep = hhmm(day.dep);
+      if (!dep) return;
+      rows.push({
+        dep: dep,
+        arr: hhmm(day.arr),
+        meet: hhmm(day.meet) || minusMinutes(dep, 45)
+      });
+    });
+    return rows;
+  }
+  function compactValues(values, rangeOf) {
+    var counts = {};
+    var order = [];
+    values.forEach(function (value) {
+      if (!value) return;
+      if (!counts[value]) {
+        counts[value] = 0;
+        order.push(value);
+      }
+      counts[value] += 1;
+    });
+    if (!order.length) return "";
+    if (order.length === 1) return order[0];
+    var best = 0;
+    order.forEach(function (value) { if (counts[value] > best) best = counts[value]; });
+    var leaders = order.filter(function (value) { return counts[value] === best; });
+    if (leaders.length === 1) return leaders[0];
+    if (order.length === 2) return order.slice().sort().join(" · ");
+    return rangeOf();
+  }
+  function typeLabel(type) {
+    var t = pack();
+    if (type === "2-eilanden") return t.type2 || "";
+    if (type === "special") return t.typeSpecial || "";
+    if (type === "3-eilanden") return t.type3 || "";
+    return "";
+  }
+  function renderExcursionDeck() {
+    var stage = document.getElementById("deckStage");
+    var t = pack();
+    stage.textContent = "";
+    items.forEach(function (item) {
+      var card = document.createElement("article");
+      card.className = "deck-card";
+      var photo = document.createElement("div");
+      photo.className = "photo";
+      var img = document.createElement("img");
+      img.alt = "";
+      img.src = safeSrc(item.photo_url);
+      photo.appendChild(img);
+      var exc = item.excursion || {};
+      var foodOn = exc.food === "restaurant" || exc.food === "bbq";
+      var foodText = exc.food === "bbq" ? (t.foodBbqLine || "") : exc.food === "restaurant" ? (t.foodRestLine || "") : (t.foodOut || "");
+      if (foodText) photo.appendChild(flag("all", foodText, foodOn));
+      card.appendChild(photo);
+      var info = document.createElement("div");
+      info.className = "info";
+      var kind = typeLabel(exc.type);
+      var name = cleanTitle(localTitle(item));
+      var title = document.createElement("strong");
+      title.textContent = name || kind || t.none || "";
+      info.appendChild(title);
+      if (name && kind && name.toLowerCase() !== kind.toLowerCase()) {
+        var kindLine = document.createElement("p");
+        kindLine.className = "exc-type";
+        kindLine.textContent = kind;
+        info.appendChild(kindLine);
+      }
+      var body = localBody(item);
+      if (body) {
+        var desc = document.createElement("p");
+        desc.className = "exc-desc";
+        desc.textContent = body;
+        info.appendChild(desc);
+      }
+      var prices = Array.isArray(exc.prices) ? exc.prices : [];
+      var priced = [];
+      prices.forEach(function (row) {
+        if (!row || !row.on) return;
+        priced.push(row);
+      });
+      priced.sort(function (a, b) {
+        var adultA = ageBand(a.from) === "adult" ? 0 : 1;
+        var adultB = ageBand(b.from) === "adult" ? 0 : 1;
+        return adultA - adultB;
+      });
+      priced.forEach(function (row) {
+        var band = ageBand(row.from);
+        var line = document.createElement("p");
+        line.className = "exc-line" + (band === "adult" ? " adult" : "");
+        line.appendChild(ageIcon(band));
+        var label = band === "baby" ? t.baby : band === "child" ? t.child : t.adult;
+        var range = (row.from == null ? "" : String(row.from)) + "–" + (row.to == null ? "" : String(row.to));
+        var text = " " + (label || "") + " " + range + " " + excursionPriceWord(row.amount);
+        if (band === "adult" && t.perPerson) text += " " + t.perPerson;
+        line.appendChild(document.createTextNode(text));
+        info.appendChild(line);
+      });
+      var sailRows = excursionDays(exc);
+      if (sailRows.length) {
+        var times = document.createElement("div");
+        times.className = "exc-times";
+        var head = document.createElement("p");
+        head.className = "exc-times-h";
+        head.textContent = t.sailTimes || "";
+        times.appendChild(head);
+        var schedule = document.createElement("p");
+        schedule.textContent = compactValues(sailRows.map(function (row) {
+          return row.arr ? row.dep + "–" + row.arr : row.dep;
+        }), function () {
+          var deps = sailRows.map(function (row) { return row.dep; }).sort();
+          var arrs = sailRows.map(function (row) { return row.arr; }).filter(Boolean).sort();
+          return deps[0] + "–" + (arrs.length ? arrs[arrs.length - 1] : deps[deps.length - 1]);
+        });
+        times.appendChild(schedule);
+        var meet = document.createElement("p");
+        var meetValue = compactValues(sailRows.map(function (row) { return row.meet; }), function () {
+          var sorted = sailRows.map(function (row) { return row.meet; }).filter(Boolean).sort();
+          return sorted[0] + "–" + sorted[sorted.length - 1];
+        });
+        meet.textContent = (t.meetLine || "").replace("{time}", meetValue);
+        times.appendChild(meet);
+        info.appendChild(times);
+      }
+      card.appendChild(info);
+      card.addEventListener("pointerdown", function (event) {
+        if (busy || card !== cards()[index]) return;
+        stopHint();
+        drag = { x: event.clientX, dx: 0, id: event.pointerId };
+        card.setPointerCapture(event.pointerId);
+        card.style.transition = "none";
+      });
+      card.addEventListener("pointermove", function (event) {
+        if (!drag || event.pointerId !== drag.id) return;
+        drag.dx = event.clientX - drag.x;
+        var rot = Math.max(-18, Math.min(18, drag.dx / 14));
+        card.style.transform = "translate3d(" + drag.dx + "px,0,0) rotate(" + rot + "deg)";
+      });
+      function end(event) {
+        if (!drag || event.pointerId !== drag.id) return;
+        var dx = drag.dx;
+        drag = null;
+        suppressClick = Math.abs(dx) > 12;
+        if (Math.abs(dx) > 72) step(dx < 0 ? -1 : 1);
+        else {
+          card.style.transition = "transform .22s ease";
+          card.style.transform = "translate3d(0,0,0) rotate(0deg)";
+        }
+      }
+      card.addEventListener("pointerup", end);
+      card.addEventListener("pointercancel", end);
+      stage.appendChild(card);
+    });
+    if (index >= items.length) index = 0;
+    place();
+  }
+  function bootExcursion() {
+    function setExcLabels() {
+      var t = pack();
+      var prev = document.getElementById("deckPrev");
+      var next = document.getElementById("deckNext");
+      if (prev) prev.setAttribute("aria-label", t.prev || "");
+      if (next) next.setAttribute("aria-label", t.next || "");
+      if (statusKey) showStatus(statusKey);
+    }
+    document.getElementById("deckPrev").addEventListener("click", function () { step(-1); });
+    document.getElementById("deckNext").addEventListener("click", function () { step(1); });
+    document.addEventListener("hk-lang", function () {
+      setExcLabels();
+      if (items.length) renderExcursionDeck();
+    });
+    function failExc() {
+      items = [];
+      var deck = document.getElementById("deck");
+      if (deck) deck.hidden = true;
+      showStatus("unavailable");
+    }
+    if (!window.supabase || !window.supabase.createClient) { failExc(); return; }
+    client = window.supabase.createClient(URL, KEY);
+    showStatus("loading");
+    var fields = "id,title,description,description_i18n,photo_url,excursion";
+    function showExc(res) {
+      if (res.error) { failExc(); return; }
+      items = (res.data || []).filter(function (row) {
+        return row && row.excursion;
+      }).sort(function (a, b) {
+        return cleanTitle(localTitle(a)).localeCompare(cleanTitle(localTitle(b)), lang());
+      });
+      index = 0;
+      if (!items.length) {
+        document.getElementById("deck").hidden = true;
+        showStatus("empty");
+        return;
+      }
+      showStatus("");
+      document.getElementById("deck").hidden = false;
+      renderExcursionDeck();
+      setExcLabels();
+      playHint();
+    }
+    client.from("rental_items").select(fields).eq("category", "excursies").eq("active", true).then(function (res) {
+      if (res.error && /description_i18n/i.test(JSON.stringify(res.error))) {
+        return client.from("rental_items").select(fields.replace(",description_i18n", "")).eq("category", "excursies").eq("active", true).then(showExc);
+      }
+      showExc(res);
+    }).catch(failExc);
+  }
+  if (EXC_TYPE) {
+    bootExcursion();
+    return;
   }
 
   document.getElementById("deckPrev").addEventListener("click", function () { step(-1); });
