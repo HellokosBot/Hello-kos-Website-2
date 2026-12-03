@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="nl" data-hk-own="1">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1">
+  <meta name="theme-color" content="#0D1F1F">
+  <title>Bo – Hello Kos</title>
+  <style>
+    :root {
+      --petrol: #3A9A9A; --petrol-dark: #2A7A7A; --petrol-deep: #1A4A4A;
+      --bg: #0D1A1A; --bg-card: #152525; --bg-header: rgba(13, 26, 26, 0.92);
+      --text: #E8EDE8; --text-soft: #A0B0A0;
+      --border: rgba(58, 154, 154, 0.18); --gold: #E0B040; --gold-dark: #C4920F;
+      --safe-top: env(safe-area-inset-top, 0px); --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.55;
+      padding-top: var(--safe-top); padding-bottom: var(--safe-bottom);
+    }
+    .app-header {
+      position: sticky; top: 0; z-index: 100;
+      display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
+      padding: 14px 16px; background: var(--bg-header);
+      backdrop-filter: blur(18px); border-bottom: 1px solid var(--border);
+    }
+    .logo { grid-column: 2; justify-self: center; display: flex; align-items: center; gap: 8px; text-decoration: none; }
+    .logo-icon { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(145deg, #F0C040, #D4A017); display: flex; align-items: center; justify-content: center; color: #FFFDF5; font-size: 20px; }
+    .logo-text { font-size: 1.2rem; font-weight: 700; color: var(--gold); font-family: Georgia, serif; }
+    .logo-text span { color: var(--gold-dark); font-style: italic; }
+    .lang-wrap { grid-column: 3; justify-self: end; position: relative; }
+    .lang-btn { display: flex; align-items: center; gap: 6px; background: rgba(58,154,154,0.15); border: 1px solid var(--border); color: var(--text); font-weight: 700; font-size: 0.85rem; padding: 6px 10px; border-radius: 20px; cursor: pointer; }
+    .lang-menu { display: none; position: absolute; right: 0; top: 44px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; min-width: 140px; box-shadow: 0 8px 24px rgba(0,0,0,0.4); z-index: 200; }
+    .lang-menu.open { display: block; }
+    .lang-option { display: flex; align-items: center; gap: 8px; width: 100%; padding: 10px 14px; background: none; border: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+    .lang-option:hover, .lang-option.active { background: rgba(58,154,154,0.18); }
+    .main { max-width: 480px; margin: 0 auto; padding: 0 0 40px; }
+    .hero { position: relative; width: 100%; aspect-ratio: 16/11; overflow: hidden; background: #1a2525; }
+    .hero img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .hero-cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 28px 16px 14px; background: linear-gradient(to top, rgba(0,0,0,0.6), transparent); color: #fff; }
+    .hero-cap h1 { font-size: 1.5rem; font-weight: 800; margin-top: 2px; letter-spacing: -0.02em; }
+    .content { padding: 16px 16px 0; }
+    .block { background: var(--bg-card); border-radius: 16px; padding: 15px 16px; margin-bottom: 12px; border: 1px solid var(--border); }
+    .block h2 { font-size: 1rem; color: var(--text); margin-bottom: 8px; }
+    .block p { font-size: 0.92rem; color: var(--text); margin-bottom: 0; }
+    .img-full { margin: 0 0 12px; border-radius: 16px; overflow: hidden; border: 1px solid var(--border); }
+    .img-full img { width: 100%; display: block; max-height: 210px; object-fit: cover; }
+    .h-row { display: flex; justify-content: space-between; gap: 8px; padding: 5px 0; border-bottom: 1px solid var(--border); font-size: 0.86rem; }
+    .btn { display: flex; align-items: center; justify-content: center; width: 100%; padding: 13px 16px; border-radius: 14px; font-weight: 700; font-size: 0.9rem; text-decoration: none; }
+    .btn-map { background: var(--bg-card); color: var(--text); border: 2px solid var(--petrol); }
+    .map-row { display: flex; flex-direction: row; flex-wrap: nowrap; gap: 8px; width: 100%; margin: 8px 0 12px; }
+    .map-row .btn { flex: 1 1 0; width: 0; min-width: 0; gap: 6px; padding: 12px 8px; font-size: 0.82rem; }
+    .map-row .pin { flex: 0 0 16px; width: 16px; height: 16px; }
+    .footer { text-align: center; padding: 16px; font-size: 0.75rem; color: var(--text-soft); }
+    .footer a { color: var(--petrol); text-decoration: none; }
+    .act-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; margin: 4px 0 12px; max-width: 100%; }
+    .act-row .pill { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: auto; max-width: 100%; box-sizing: border-box; padding: 10px 16px; border-radius: 999px; font-weight: 700; font-size: 0.92rem; line-height: 1.15; text-decoration: none; }
+    .act-row .pill svg { width: 18px; height: 18px; flex: 0 0 18px; display: block; }
+    .act-row .pill-call, .act-row .pill-book { background: var(--petrol); color: #fff; }
+    .act-row .pill-wa { background: #25D366; color: #fff; }
+  
+    .photo-gallery { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 12px; }
+    .photo-gallery img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; display: block; border: 1px solid var(--border); }
+    .photo-gallery img.wide { grid-column: 1 / -1; aspect-ratio: 16/10; }
+  </style>
+<link rel="stylesheet" href="hello-kos.css">
+</head>
+<body>
+  <header class="app-header">
+  <div class="nav-btns">
+    <a class="nav-btn" href="index.html" title="Home">🏠</a>
+    <a class="nav-btn" href="javascript:history.back()" title="Terug">←</a>
+  </div>
+  <a class="logo" href="index.html"><span class="logo-icon">🔅</span><span class="logo-text">Hello <span>Kos</span></span></a>
+  <div class="lang-wrap">
+    <button class="lang-btn" id="langBtn" type="button" aria-haspopup="true" aria-expanded="false"><span id="flag">🇳🇱</span> <span id="code">NL</span></button>
+    <div class="lang-menu" id="langMenu">
+      <button class="lang-option" data-lang="nl" data-flag="🇳🇱" type="button">🇳🇱 Nederlands</button>
+      <button class="lang-option" data-lang="de" data-flag="🇩🇪" type="button">🇩🇪 Deutsch</button>
+      <button class="lang-option" data-lang="en" data-flag="🇬🇧" type="button">🇬🇧 English</button>
+      <button class="lang-option" data-lang="it" data-flag="🇮🇹" type="button">🇮🇹 Italiano</button>
+      <button class="lang-option" data-lang="tr" data-flag="🇹🇷" type="button">🇹🇷 Türkçe</button>
+      <button class="lang-option" data-lang="es" data-flag="🇪🇸" type="button">🇪🇸 Español</button>
+    </div>
+  </div>
+</header>
+<div class="overlay" id="overlay"></div>
+  <main class="main">
+    <div class="hero"><img src="img/hk/sushi-bo-hero.jpg" alt="" loading="eager"><div class="hero-cap"><h1>Bo</h1></div></div>
+    <div class="content">
+      <div class="block"><h2 data-i18n="h1"></h2><p data-i18n="p1"></p></div>
+      <div class="img-full"><img src="img/hk/sushi-bo-01.jpg" alt="" loading="lazy"></div>
+      <div class="block"><h2 data-i18n="h2"></h2><p data-i18n="p2"></p></div>
+      <div class="img-full"><img src="img/hk/sushi-bo-02.jpg" alt="" loading="lazy"></div>
+      <div class="block"><h2 data-i18n="h3"></h2><p data-i18n="p3"></p></div>
+      <div class="img-full"><img src="img/hk/sushi-bo-03.jpg" alt="" loading="lazy"></div>
+      <div class="block"><h2 data-i18n="h4"></h2><p data-i18n="p4"></p></div>
+      <div class="img-full"><img src="img/hk/sushi-bo-04.jpg" alt="" loading="lazy"></div>
+      <div class="block"><h2 data-i18n="h5"></h2><p data-i18n="p5"></p></div>
+      <div class="img-full"><img src="img/hk/sushi-bo-05.jpg" alt="" loading="lazy"></div>
+      <div class="block"><h2 data-i18n="hoursH"></h2>
+        <div class="hours">
+        <div class="h-row"><span data-i18n="d0"></span><span>15:30–23:00</span></div>
+        <div class="h-row"><span data-i18n="d1"></span><span>15:30–23:00</span></div>
+        <div class="h-row"><span data-i18n="d2"></span><span>15:30–23:00</span></div>
+        <div class="h-row"><span data-i18n="d3"></span><span>15:30–23:00</span></div>
+        <div class="h-row"><span data-i18n="d4"></span><span>15:30–23:00</span></div>
+        <div class="h-row"><span data-i18n="d5"></span><span>15:30–23:00</span></div>
+        <div class="h-row"><span data-i18n="d6"></span><span>15:30–23:00</span></div>
+        </div>
+      </div>
+      <div class="act-row">
+        <a class="pill pill-call" href="tel:+302242029132"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1 11.4 11.4 0 0 0 .57 3.6 1 1 0 0 1-.25 1L6.6 10.8z"/></svg><span data-i18n="callBtn">Bellen</span></a>
+      </div>
+      <div class="map-row">
+        <a class="btn btn-map" href="https://maps.app.goo.gl/FAoXgHW8bARJnLwR6" target="_blank" rel="noopener"><svg class="pin" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg><span data-i18n="gmaps"></span></a>
+        <a class="btn btn-map" href="https://maps.apple.com/?q=Bo%20Asian%20Sushi%20Bar%20Kos" target="_blank" rel="noopener"><svg class="pin" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg><span data-i18n="iphone"></span></a>
+      </div>
+      <div class="photo-gallery"><img src="img/hk/sushi-bo-06.jpg" alt="" loading="lazy"><img src="img/hk/sushi-bo-07.jpg" alt="" loading="lazy"><img src="img/hk/sushi-bo-08.jpg" alt="" loading="lazy"><img src="img/hk/sushi-bo-09.jpg" alt="" loading="lazy"><img src="img/hk/sushi-bo-10.jpg" alt="" loading="lazy"><img src="img/hk/sushi-bo-11.jpg" alt="" loading="lazy"></div>
+    </div>
+  </main>
+  <footer class="footer"><div>Hello Kos</div><p><a href="mailto:info@hellokos.com">info@hellokos.com</a></p></footer>
+<script>window.HK_DICT = {"nl": {"hoursH": "Openingstijden", "gmaps": "Google Maps", "iphone": "iPhone", "callBtn": "Bellen", "bookBtn": "Reserveren", "title": "Bo", "d0": "Maandag", "d1": "Dinsdag", "d2": "Woensdag", "d3": "Donderdag", "d4": "Vrijdag", "d5": "Zaterdag", "d6": "Zondag", "h1": "Modern", "p1": "Bo Asian Sushi Bar is een moderne, pure Aziatische sushibar met een uitgebreide menukaart.", "h2": "De kaart", "p2": "Ze serveren verse sushi: inside-out rolls, maki, uramaki, nigiri, sashimi en diverse signature rolls zoals California Dream, Spicy Crab, Salmon Teriyaki, Ultimate Tempura en Filet Mignon Teriyaki.", "h3": "Aziatische gerechten", "p3": "Naast sushi hebben ze ook Aziatische gerechten zoals noodles (kip, rund en groenten), spring rolls, won ton, sweet chili chicken, salades en soepen.", "h4": "Modern en schoon", "p4": "Veel mensen bestellen hier vooral de sushi-combo’s en mixed platters. De zaak is schoon en modern, met veel afhalen en bezorgen, en je kunt er ook ter plekke eten.", "h5": "Heerlijk en betaalbaar", "p5": "Het is een geliefde bestemming voor liefhebbers van lekkere, betaalbare Aziatische sushi zonder poespas. Deze plek wordt vaak geprezen om de versheid en de snelle service. Een betrouwbare optie voor wie van sushi houdt in Kos-stad. Vooral locals komen hier, omdat het wat achteraf ligt en niet in het deel van de stad waar de meeste mensen die als toerist komen rondlopen. Daardoor weten veel mensen die als toerist komen vaak niet dat deze plek er is."}, "de": {"hoursH": "Öffnungszeiten", "gmaps": "Google Maps", "iphone": "iPhone", "callBtn": "Anrufen", "bookBtn": "Reservieren", "title": "Bo", "d0": "Montag", "d1": "Dienstag", "d2": "Mittwoch", "d3": "Donnerstag", "d4": "Freitag", "d5": "Samstag", "d6": "Sonntag", "h1": "Modern", "p1": "Bo Asian Sushi Bar ist eine moderne, klare asiatische Sushibar mit einer umfangreichen Karte.", "h2": "Die Karte", "p2": "Sie servieren frisches Sushi: Inside-out Rolls, Maki, Uramaki, Nigiri, Sashimi und verschiedene Signature Rolls wie California Dream, Spicy Crab, Salmon Teriyaki, Ultimate Tempura und Filet Mignon Teriyaki.", "h3": "Asiatische Gerichte", "p3": "Neben Sushi gibt es auch asiatische Gerichte wie Nudeln (Huhn, Rind und Gemüse), Frühlingsrollen, Wan Tan, Sweet Chili Chicken, Salate und Suppen.", "h4": "Modern und sauber", "p4": "Viele bestellen hier vor allem die Sushi-Kombinationen und Mixed Platters. Das Lokal ist sauber und modern, mit viel Abholung und Lieferung, und du kannst auch vor Ort essen.", "h5": "Lecker und erschwinglich", "p5": "Es ist ein beliebtes Ziel für gute, erschwingliche asiatische Sushi ohne Schnickschnack. Der Ort wird oft für die Frische und den schnellen Service gelobt. Eine verlässliche Option für alle, die in Kos-Stadt Sushi mögen. Vor allem Einheimische kommen hierher, weil es etwas abseits liegt und nicht in dem Teil der Stadt, wo die meisten Menschen, die als Tourist kommen, unterwegs sind. Deshalb wissen viele, die als Tourist kommen, oft nicht, dass es diesen Ort gibt."}, "en": {"hoursH": "Opening hours", "gmaps": "Google Maps", "iphone": "iPhone", "callBtn": "Call", "bookBtn": "Book", "title": "Bo", "d0": "Monday", "d1": "Tuesday", "d2": "Wednesday", "d3": "Thursday", "d4": "Friday", "d5": "Saturday", "d6": "Sunday", "h1": "Modern", "p1": "Bo Asian Sushi Bar is a modern, straightforward Asian sushi bar with an extensive menu.", "h2": "The menu", "p2": "They serve fresh sushi: inside-out rolls, maki, uramaki, nigiri, sashimi and various signature rolls such as California Dream, Spicy Crab, Salmon Teriyaki, Ultimate Tempura and Filet Mignon Teriyaki.", "h3": "Asian dishes", "p3": "Besides sushi they also have Asian dishes such as noodles (chicken, beef and vegetables), spring rolls, won ton, sweet chili chicken, salads and soups.", "h4": "Modern and clean", "p4": "Many people order the sushi combos and mixed platters here. The place is clean and modern, with a lot of takeaway and delivery, and you can also eat on the spot.", "h5": "Tasty and affordable", "p5": "It is a well-liked destination for tasty, affordable Asian sushi without fuss. The place is often praised for freshness and fast service. A reliable option if you like sushi in Kos town. Mostly locals come here, because it sits a bit out of the way and not in the part of town where most people who come as a tourist walk around. Because of that, many people who come as a tourist often do not know this place is here."}, "it": {"hoursH": "Orari", "gmaps": "Google Maps", "iphone": "iPhone", "callBtn": "Chiama", "bookBtn": "Prenota", "title": "Bo", "d0": "Lunedì", "d1": "Martedì", "d2": "Mercoledì", "d3": "Giovedì", "d4": "Venerdì", "d5": "Sabato", "d6": "Domenica", "h1": "Moderno", "p1": "Bo Asian Sushi Bar è un sushi bar asiatico moderno e lineare, con una carta ampia.", "h2": "La carta", "p2": "Servono sushi fresco: inside-out rolls, maki, uramaki, nigiri, sashimi e vari signature rolls come California Dream, Spicy Crab, Salmon Teriyaki, Ultimate Tempura e Filet Mignon Teriyaki.", "h3": "Piatti asiatici", "p3": "Oltre al sushi hanno anche piatti asiatici come noodles (pollo, manzo e verdure), spring rolls, won ton, sweet chili chicken, insalate e zuppe.", "h4": "Moderno e pulito", "p4": "Molti ordinano qui soprattutto le combo di sushi e i mixed platter. Il locale è pulito e moderno, con molto asporto e consegna, e puoi anche mangiare sul posto.", "h5": "Buono e accessibile", "p5": "È una meta amata da chi vuole sushi asiatico buono e accessibile, senza fronzoli. Il posto è spesso lodato per la freschezza e il servizio rapido. Un’opzione affidabile per chi ama il sushi a Kos città. Vengono soprattutto gente del posto, perché è un po’ defilato e non nella parte della città dove passa la maggior parte delle persone che arrivano come turisti. Per questo molte persone che arrivano come turisti spesso non sanno che questo posto esiste."}, "tr": {"hoursH": "Çalışma saatleri", "gmaps": "Google Maps", "iphone": "iPhone", "callBtn": "Ara", "bookBtn": "Rezerve et", "title": "Bo", "d0": "Pazartesi", "d1": "Salı", "d2": "Çarşamba", "d3": "Perşembe", "d4": "Cuma", "d5": "Cumartesi", "d6": "Pazar", "h1": "Modern", "p1": "Bo Asian Sushi Bar, geniş bir menüsü olan modern ve sade bir Asya sushi barıdır.", "h2": "Kart", "p2": "Taze sushi sunarlar: inside-out roll, maki, uramaki, nigiri, sashimi ve California Dream, Spicy Crab, Salmon Teriyaki, Ultimate Tempura ve Filet Mignon Teriyaki gibi imza roll’lar.", "h3": "Asya yemekleri", "p3": "Sushinin yanında noodle (tavuk, dana ve sebze), spring roll, won ton, sweet chili chicken, salata ve çorba gibi Asya yemekleri de vardır.", "h4": "Modern ve temiz", "p4": "Birçok kişi burada özellikle sushi komboları ve karışık tabaklar sipariş eder. Yer temiz ve moderndir, paket ve teslimat çoktur, yerinde de yiyebilirsin.", "h5": "Lezzetli ve uygun", "p5": "Süslemesiz, lezzetli ve uygun fiyatlı Asya sushisi sevenler için sevilen bir adrestir. Yer sıkça tazeliği ve hızlı servisiyle övülür. Kos şehrinde sushi sevenler için güvenilir bir seçenektir. Çoğunlukla yerliler gelir, çünkü biraz kenardadır ve turist olarak gelenlerin çoğunun dolaştığı şehir kısmında değildir. Bu yüzden turist olarak gelen birçok kişi bu yerin burada olduğunu çoğu zaman bilmez."}, "es": {"hoursH": "Horarios", "gmaps": "Google Maps", "iphone": "iPhone", "callBtn": "Llamar", "bookBtn": "Reservar", "title": "Bo", "d0": "Lunes", "d1": "Martes", "d2": "Miércoles", "d3": "Jueves", "d4": "Viernes", "d5": "Sábado", "d6": "Domingo", "h1": "Moderno", "p1": "Bo Asian Sushi Bar es un bar de sushi asiático moderno y directo, con una carta amplia.", "h2": "La carta", "p2": "Sirven sushi fresco: inside-out rolls, maki, uramaki, nigiri, sashimi y varios rolls de la casa como California Dream, Spicy Crab, Salmon Teriyaki, Ultimate Tempura y Filet Mignon Teriyaki.", "h3": "Platos asiáticos", "p3": "Además del sushi tienen platos asiáticos como noodles (pollo, ternera y verduras), spring rolls, won ton, sweet chili chicken, ensaladas y sopas.", "h4": "Moderno y limpio", "p4": "Mucha gente pide aquí sobre todo los combos de sushi y los mixed platters. El local es limpio y moderno, con mucho para llevar y a domicilio, y también puedes comer allí.", "h5": "Rico y asequible", "p5": "Es un destino querido por quien quiere sushi asiático rico y asequible, sin adornos. El sitio suele elogiarse por la frescura y el servicio rápido. Una opción fiable para quien le gusta el sushi en la ciudad de Kos. Vienen sobre todo gente del lugar, porque está un poco apartado y no en la parte de la ciudad por donde pasa la mayoría de las personas que llegan como turistas. Por eso muchas personas que llegan como turistas a menudo no saben que este sitio existe."}};</script>
+<script>
+(function(){
+  function setLang(l) {
+    if (!window.HK_DICT[l]) l = 'nl';
+    localStorage.setItem('hk-lang', l);
+    document.documentElement.lang = l;
+    var d = window.HK_DICT[l];
+    document.querySelectorAll('[data-i18n]').forEach(function(el){
+      var k = el.getAttribute('data-i18n');
+      if (d[k]) el.textContent = d[k];
+    });
+    var opt = document.querySelector('.lang-option[data-lang="'+l+'"]');
+    if (opt) {
+      document.getElementById('flag').textContent = opt.getAttribute('data-flag');
+      document.getElementById('code').textContent = l.toUpperCase();
+    }
+    document.querySelectorAll('.lang-option').forEach(function(o){
+      o.classList.toggle('active', o.getAttribute('data-lang') === l);
+    });
+    closeMenu();
+  }
+  var langBtn = document.getElementById('langBtn');
+  var langMenu = document.getElementById('langMenu');
+  function openMenu(){ langMenu.classList.add('open'); }
+  function closeMenu(){ langMenu.classList.remove('open'); }
+  langBtn.addEventListener('click', function(e){
+    e.stopPropagation();
+    langMenu.classList.contains('open') ? closeMenu() : openMenu();
+  });
+  document.addEventListener('click', closeMenu);
+  document.querySelectorAll('.lang-option').forEach(function(btn){
+    btn.addEventListener('click', function(){ setLang(btn.getAttribute('data-lang')); });
+  });
+  setLang(localStorage.getItem('hk-lang') || 'nl');
+})();
+</script>
+<script src="hello-kos-i18n.js?v=20261123r"></script>
+</body>
+</html>
