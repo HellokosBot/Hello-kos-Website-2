@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="nl" data-hk-own="1">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1">
+  <meta name="theme-color" content="#0D1F1F">
+  <title>C Food & Mood – Hello Kos</title>
+  <style>
+    :root {
+      --petrol: #3A9A9A; --petrol-dark: #2A7A7A; --petrol-deep: #1A4A4A;
+      --bg: #0D1A1A; --bg-card: #152525; --bg-header: rgba(13, 26, 26, 0.92);
+      --text: #E8EDE8; --text-soft: #A0B0A0;
+      --border: rgba(58, 154, 154, 0.18); --gold: #E0B040; --gold-dark: #C4920F;
+      --safe-top: env(safe-area-inset-top, 0px); --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.55;
+      padding-top: var(--safe-top); padding-bottom: var(--safe-bottom);
+    }
+    .app-header {
+      position: sticky; top: 0; z-index: 100;
+      display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
+      padding: 14px 16px; background: var(--bg-header);
+      backdrop-filter: blur(18px); border-bottom: 1px solid var(--border);
+    }
+    .logo { grid-column: 2; justify-self: center; display: flex; align-items: center; gap: 8px; text-decoration: none; }
+    .logo-icon { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(145deg, #F0C040, #D4A017); display: flex; align-items: center; justify-content: center; color: #FFFDF5; font-size: 20px; }
+    .logo-text { font-size: 1.2rem; font-weight: 700; color: var(--gold); font-family: Georgia, serif; }
+    .logo-text span { color: var(--gold-dark); font-style: italic; }
+    .lang-wrap { grid-column: 3; justify-self: end; position: relative; }
+    .lang-btn { display: flex; align-items: center; gap: 6px; background: rgba(58,154,154,0.15); border: 1px solid var(--border); color: var(--text); font-weight: 700; font-size: 0.85rem; padding: 6px 10px; border-radius: 20px; cursor: pointer; }
+    .lang-menu { display: none; position: absolute; right: 0; top: 44px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; min-width: 140px; box-shadow: 0 8px 24px rgba(0,0,0,0.4); z-index: 200; }
+    .lang-menu.open { display: block; }
+    .lang-option { display: flex; align-items: center; gap: 8px; width: 100%; padding: 10px 14px; background: none; border: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+    .lang-option:hover, .lang-option.active { background: rgba(58,154,154,0.18); }
+    .main { max-width: 480px; margin: 0 auto; padding: 0 0 40px; }
+    .hero { position: relative; width: 100%; aspect-ratio: 16/11; overflow: hidden; background: #1a2525; }
+    .hero img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .hero-cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 28px 16px 14px; background: linear-gradient(to top, rgba(0,0,0,0.6), transparent); color: #fff; }
+    .hero-cap h1 { font-size: 1.5rem; font-weight: 800; margin-top: 2px; letter-spacing: -0.02em; }
+    .content { padding: 16px 16px 0; }
+    .block { background: var(--bg-card); border-radius: 16px; padding: 15px 16px; margin-bottom: 12px; border: 1px solid var(--border); }
+    .block h2 { font-size: 1rem; color: var(--text); margin-bottom: 8px; }
+    .block p { font-size: 0.92rem; color: var(--text); margin-bottom: 0; }
+    .img-full { margin: 0 0 12px; border-radius: 16px; overflow: hidden; border: 1px solid var(--border); }
+    .img-full img { width: 100%; display: block; max-height: 210px; object-fit: cover; }
+    .h-row { display: flex; justify-content: space-between; gap: 8px; padding: 5px 0; border-bottom: 1px solid var(--border); font-size: 0.86rem; }
+    .btn { display: flex; align-items: center; justify-content: center; width: 100%; padding: 13px 16px; border-radius: 14px; font-weight: 700; font-size: 0.9rem; text-decoration: none; }
+    .btn-map { background: var(--bg-card); color: var(--text); border: 2px solid var(--petrol); }
+    .map-row { display: flex; flex-direction: row; flex-wrap: nowrap; gap: 8px; width: 100%; margin: 8px 0 12px; }
+    .map-row .btn { flex: 1 1 0; width: 0; min-width: 0; gap: 6px; padding: 12px 8px; font-size: 0.82rem; }
+    .map-row .pin { flex: 0 0 16px; width: 16px; height: 16px; }
+    .footer { text-align: center; padding: 16px; font-size: 0.75rem; color: var(--text-soft); }
+    .footer a { color: var(--petrol); text-decoration: none; }
+    .act-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; margin: 4px 0 12px; max-width: 100%; }
+    .act-row .pill { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: auto; max-width: 100%; box-sizing: border-box; padding: 10px 16px; border-radius: 999px; font-weight: 700; font-size: 0.92rem; line-height: 1.15; text-decoration: none; }
+    .act-row .pill svg { width: 18px; height: 18px; flex: 0 0 18px; display: block; }
+    .act-row .pill-call, .act-row .pill-book { background: var(--petrol); color: #fff; }
+    .act-row .pill-wa { background: #25D366; color: #fff; }
+  
+    .photo-gallery { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 12px; }
+    .photo-gallery img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; display: block; border: 1px solid var(--border); }
+    .photo-gallery img.wide { grid-column: 1 / -1; aspect-ratio: 16/10; }
+  </style>
+<link rel="stylesheet" href="hello-kos.css">
+</head>
+<body>
+  <header class="app-header">
+  <div class="nav-btns">
+    <a class="nav-btn" href="index.html" title="Home">🏠</a>
+    <a class="nav-btn" href="javascript:history.back()" title="Terug">←</a>
+  </div>
+  <a class="logo" href="index.html"><span class="logo-icon">🔅</span><span class="logo-text">Hello <span>Kos</span></span></a>
+  <div class="lang-wrap">
+    <button class="lang-btn" id="langBtn" type="button" aria-haspopup="true" aria-expanded="false"><span id="flag">🇳🇱</span> <span id="code">NL</span></button>
+    <div class="lang-menu" id="langMenu">
+      <button class="lang-option" data-lang="nl" data-flag="🇳🇱" type="button">🇳🇱 Nederlands</button>
+      <button class="lang-option" data-lang="de" data-flag="🇩🇪" type="button">🇩🇪 Deutsch</button>
+      <button class="lang-option" data-lang="en" data-flag="🇬🇧" type="button">🇬🇧 English</button>
+      <button class="lang-option" data-lang="it" data-flag="🇮🇹" type="button">🇮🇹 Italiano</button>
+      <button class="lang-option" data-lang="tr" data-flag="🇹🇷" type="button">🇹🇷 Türkçe</button>
+      <button class="lang-option" data-lang="es" data-flag="🇪🇸" type="button">🇪🇸 Español</button>
+    </div>
+  </div>
+</header>
+<div class="overlay" id="overlay"></div>
+    <main class="main">
+    <div class="hero"><img src="img/hk/sushi-cfood-hero.jpg" alt="" loading="eager"><div class="hero-cap"><h1>C Food & Mood</h1></div></div>
+    <div class="content">
+      <div class="block"><h2 data-i18n="h1"></h2><p data-i18n="p1"></p></div>
+      <div class="img-full"><img src="img/hk/sushi-cfood-01.jpg" alt="" loading="lazy"></div>
+      <div class="block"><h2 data-i18n="h2"></h2><p data-i18n="p2"></p></div>
+      <div class="img-full"><img src="img/hk/sushi-cfood-02.jpg" alt="" loading="lazy"></div>
+      <div class="block"><h2 data-i18n="h3"></h2><p data-i18n="p3"></p></div>
+      <div class="img-full"><img src="img/hk/sushi-cfood-03.jpg" alt="" loading="lazy"></div>
+      <div class="block"><h2 data-i18n="h4"></h2><p data-i18n="p4"></p></div>
+      <div class="img-full"><img src="img/hk/sushi-cfood-04.jpg" alt="" loading="lazy"></div>
+      <div class="block"><h2 data-i18n="hoursH"></h2>
+        <div class="hours">
+        <div class="h-row"><span data-i18n="d0"></span><span>09:00–02:00</span></div>
+        <div class="h-row"><span data-i18n="d1"></span><span>09:00–02:00</span></div>
+        <div class="h-row"><span data-i18n="d2"></span><span>09:00–02:00</span></div>
+        <div class="h-row"><span data-i18n="d3"></span><span>09:00–02:00</span></div>
+        <div class="h-row"><span data-i18n="d4"></span><span>09:00–02:30</span></div>
+        <div class="h-row"><span data-i18n="d5"></span><span>09:00–03:00</span></div>
+        <div class="h-row"><span data-i18n="d6"></span><span>10:00–01:00</span></div>
+        </div>
+      </div>
+      <div class="act-row">
+        <a class="pill pill-book" href="https://cfood.gr/reservations/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-1 17.93A8 8 0 0 1 4.06 13H9c.08 1.9.45 3.7 1.05 5.2.3.5.6 1 .95 1.73zM4.06 11A8 8 0 0 1 11 4.07c-.35.73-.65 1.23-.95 1.73C9.45 7.3 9.08 9.1 9 11H4.06zM12 4.2c.4.8.9 2.2 1.1 3.8h-2.2C11.1 6.4 11.6 5 12 4.2zM13.1 16c-.2 1.6-.7 3-1.1 3.8-.4-.8-.9-2.2-1.1-3.8h2.2zM14.95 18.2c.6-1.5.97-3.3 1.05-5.2h4.94A8 8 0 0 1 14.95 18.2zM15 11c-.08-1.9-.45-3.7-1.05-5.2A8 8 0 0 1 19.94 11H15z"/></svg><span data-i18n="bookBtn">Reserveren</span></a>
+      </div>
+      <div class="map-row">
+        <a class="btn btn-map" href="https://maps.app.goo.gl/tWP7z4KKfE7FfJqz6" target="_blank" rel="noopener"><svg class="pin" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg><span data-i18n="gmaps"></span></a>
+        <a class="btn btn-map" href="https://maps.apple.com/?q=C%20Food%20%26%20Mood%20Kos" target="_blank" rel="noopener"><svg class="pin" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg><span data-i18n="iphone"></span></a>
+      </div>
+      <div class="photo-gallery"><img src="img/hk/sushi-cfood-05.jpg" alt="" loading="lazy"><img src="img/hk/sushi-cfood-06.jpg" alt="" loading="lazy"><img src="img/hk/sushi-cfood-07.jpg" alt="" loading="lazy"><img src="img/hk/sushi-cfood-08.jpg" alt="" loading="lazy"><img src="img/hk/sushi-cfood-09.jpg" alt="" loading="lazy"><img src="img/hk/sushi-cfood-10.jpg" alt="" loading="lazy"><img src="img/hk/sushi-cfood-11.jpg" alt="" loading="lazy"><img src="img/hk/sushi-cfood-12.jpg" alt="" loading="lazy"></div>
+    </div>
+  </main>
+  <footer class="footer"><div>Hello Kos</div><p><a href="mailto:info@hellokos.com">info@hellokos.com</a></p></footer>
+<script>window.HK_DICT = {"nl": {"hoursH": "Openingstijden", "gmaps": "Google Maps", "iphone": "iPhone", "bookBtn": "Reserveren", "title": "C Food & Mood", "d0": "Maandag", "d1": "Dinsdag", "d2": "Woensdag", "d3": "Donderdag", "d4": "Vrijdag", "d5": "Zaterdag", "d6": "Zondag", "h1": "Sushi aan het strand", "p1": "C Food & Mood, direct aan het strand, heeft zich de laatste jaren ontwikkeld tot een van de beste sushi-adressen op het eiland. Een aanrader voor wie van sushi houdt.", "h2": "Hoge kwaliteit", "p2": "Ze werken met dagverse vis en maken sushi van hoge kwaliteit: klassieke rolls (California, Spicy Tuna, Philadelphia), nigiri, sashimi en diverse signature rolls met een lichte Mediterranean twist. De vis is vers, de rijst goed gekookt en de presentatie mooi.", "h3": "Aan het strand", "p3": "Naast sushi serveren ze ook andere zeevruchten en visgerechten, maar veel mensen komen hier specifiek voor de sushi. Het terras ligt direct aan zee, dus je eet je sushi met uitzicht op het water. Dat maakt het extra speciaal. De sfeer is ontspannen en chique tegelijk, met comfortabele sunbeds en een fijne sfeer aan het strand.", "h4": "Aanrader", "p4": "Het past bij lunch of diner als je echt goede sushi wilt op Kos. Een aanrader."}, "de": {"hoursH": "Öffnungszeiten", "gmaps": "Google Maps", "iphone": "iPhone", "bookBtn": "Reservieren", "title": "C Food & Mood", "d0": "Montag", "d1": "Dienstag", "d2": "Mittwoch", "d3": "Donnerstag", "d4": "Freitag", "d5": "Samstag", "d6": "Sonntag", "h1": "Sushi am Strand", "p1": "C Food & Mood, direkt am Strand, hat sich in den letzten Jahren zu einer der besten Sushi-Adressen der Insel entwickelt. Ein Tipp für alle, die Sushi mögen.", "h2": "Hohe Qualität", "p2": "Sie arbeiten mit fangfrischem Fisch und machen Sushi von hoher Qualität: klassische Rolls (California, Spicy Tuna, Philadelphia), Nigiri, Sashimi und verschiedene Signature Rolls mit einem leichten Mediterranean Twist. Der Fisch ist frisch, der Reis gut gekocht und die Präsentation schön.", "h3": "Am Strand", "p3": "Neben Sushi servieren sie auch andere Meeresfrüchte und Fischgerichte, aber viele kommen speziell für das Sushi. Die Terrasse liegt direkt am Meer, du isst dein Sushi also mit Blick aufs Wasser. Das macht es besonders. Die Atmosphäre ist entspannt und schick zugleich, mit bequemen Sunbeds und einer angenehmen Strandstimmung.", "h4": "Empfehlung", "p4": "Es passt zum Mittag- oder Abendessen, wenn du wirklich gutes Sushi auf Kos willst. Ein Tipp."}, "en": {"hoursH": "Opening hours", "gmaps": "Google Maps", "iphone": "iPhone", "bookBtn": "Book", "title": "C Food & Mood", "d0": "Monday", "d1": "Tuesday", "d2": "Wednesday", "d3": "Thursday", "d4": "Friday", "d5": "Saturday", "d6": "Sunday", "h1": "Sushi on the beach", "p1": "C Food & Mood, right on the beach, has over recent years become one of the best sushi addresses on the island. A good choice if you like sushi.", "h2": "High quality", "p2": "They work with fish from that day and make high-quality sushi: classic rolls (California, Spicy Tuna, Philadelphia), nigiri, sashimi and various signature rolls with a light Mediterranean twist. The fish is fresh, the rice well cooked and the presentation nice.", "h3": "On the beach", "p3": "Besides sushi they also serve other seafood and fish dishes, but many people come here specifically for the sushi. The terrace is right by the sea, so you eat your sushi with a view of the water. That makes it special. The mood is relaxed and smart at the same time, with comfortable sunbeds and a good beach feeling.", "h4": "Worth a visit", "p4": "It suits lunch or dinner if you want really good sushi on Kos. Worth a visit."}, "it": {"hoursH": "Orari", "gmaps": "Google Maps", "iphone": "iPhone", "bookBtn": "Prenota", "title": "C Food & Mood", "d0": "Lunedì", "d1": "Martedì", "d2": "Mercoledì", "d3": "Giovedì", "d4": "Venerdì", "d5": "Sabato", "d6": "Domenica", "h1": "Sushi in spiaggia", "p1": "C Food & Mood, proprio sulla spiaggia, negli ultimi anni è diventato uno dei migliori indirizzi di sushi dell’isola. Un consiglio per chi ama il sushi.", "h2": "Alta qualità", "p2": "Lavorano con pesce del giorno e fanno sushi di alta qualità: rolls classici (California, Spicy Tuna, Philadelphia), nigiri, sashimi e vari signature rolls con un leggero tocco mediterraneo. Il pesce è fresco, il riso ben cotto e la presentazione bella.", "h3": "In spiaggia", "p3": "Oltre al sushi servono anche altri frutti di mare e piatti di pesce, ma molti vengono qui proprio per il sushi. La terrazza è direttamente sul mare, quindi mangi il sushi con vista sull’acqua. Questo lo rende speciale. L’atmosfera è rilassata e chic insieme, con sunbed comodi e una bella sensazione di spiaggia.", "h4": "Da consigliare", "p4": "Va bene a pranzo o a cena se vuoi sushi davvero buono a Kos. Da consigliare."}, "tr": {"hoursH": "Çalışma saatleri", "gmaps": "Google Maps", "iphone": "iPhone", "bookBtn": "Rezerve et", "title": "C Food & Mood", "d0": "Pazartesi", "d1": "Salı", "d2": "Çarşamba", "d3": "Perşembe", "d4": "Cuma", "d5": "Cumartesi", "d6": "Pazar", "h1": "Sahilde sushi", "p1": "Doğrudan sahildeki C Food & Mood, son yıllarda adanın en iyi sushi adreslerinden biri haline geldi. Sushi sevenler için bir öneridir.", "h2": "Yüksek kalite", "p2": "Günün taze balığıyla çalışır ve yüksek kaliteli sushi yaparlar: klasik roll’lar (California, Spicy Tuna, Philadelphia), nigiri, sashimi ve hafif bir Akdeniz dokunuşu olan imza roll’lar. Balık tazedir, pirinç iyi pişmiştir ve sunum güzeldir.", "h3": "Sahilde", "p3": "Sushinin yanında başka deniz ürünleri ve balık yemekleri de sunarlar, ama birçok kişi özellikle sushi için gelir. Teras doğrudan denizin kenarındadır, sushi yerken suyu görürsün. Bu onu özel kılar. Ortam aynı anda rahat ve şıktır, rahat şezlonglar ve hoş bir sahil havası vardır.", "h4": "Tavsiye", "p4": "Kos’ta gerçekten iyi sushi istiyorsan öğle ya da akşam yemeği için uyar. Bir öneridir."}, "es": {"hoursH": "Horarios", "gmaps": "Google Maps", "iphone": "iPhone", "bookBtn": "Reservar", "title": "C Food & Mood", "d0": "Lunes", "d1": "Martes", "d2": "Miércoles", "d3": "Jueves", "d4": "Viernes", "d5": "Sábado", "d6": "Domingo", "h1": "Sushi en la playa", "p1": "C Food & Mood, justo en la playa, se ha convertido en los últimos años en una de las mejores direcciones de sushi de la isla. Una buena opción para quien le gusta el sushi.", "h2": "Alta calidad", "p2": "Trabajan con pescado del día y hacen sushi de alta calidad: rolls clásicos (California, Spicy Tuna, Philadelphia), nigiri, sashimi y varios rolls de la casa con un ligero toque mediterráneo. El pescado es fresco, el arroz está bien cocido y la presentación es bonita.", "h3": "En la playa", "p3": "Además del sushi sirven otros mariscos y platos de pescado, pero mucha gente viene aquí específicamente por el sushi. La terraza está justo en el mar, así que comes el sushi con vistas al agua. Eso lo hace especial. El ambiente es relajado y elegante a la vez, con tumbonas cómodas y un buen ambiente de playa.", "h4": "Recomendable", "p4": "Encaja con la comida o la cena si quieres sushi realmente bueno en Kos. Recomendable."}};</script>
+<script>
+(function(){
+  function setLang(l) {
+    if (!window.HK_DICT[l]) l = 'nl';
+    localStorage.setItem('hk-lang', l);
+    document.documentElement.lang = l;
+    var d = window.HK_DICT[l];
+    document.querySelectorAll('[data-i18n]').forEach(function(el){
+      var k = el.getAttribute('data-i18n');
+      if (d[k]) el.textContent = d[k];
+    });
+    var opt = document.querySelector('.lang-option[data-lang="'+l+'"]');
+    if (opt) {
+      document.getElementById('flag').textContent = opt.getAttribute('data-flag');
+      document.getElementById('code').textContent = l.toUpperCase();
+    }
+    document.querySelectorAll('.lang-option').forEach(function(o){
+      o.classList.toggle('active', o.getAttribute('data-lang') === l);
+    });
+    closeMenu();
+  }
+  var langBtn = document.getElementById('langBtn');
+  var langMenu = document.getElementById('langMenu');
+  function openMenu(){ langMenu.classList.add('open'); }
+  function closeMenu(){ langMenu.classList.remove('open'); }
+  langBtn.addEventListener('click', function(e){
+    e.stopPropagation();
+    langMenu.classList.contains('open') ? closeMenu() : openMenu();
+  });
+  document.addEventListener('click', closeMenu);
+  document.querySelectorAll('.lang-option').forEach(function(btn){
+    btn.addEventListener('click', function(){ setLang(btn.getAttribute('data-lang')); });
+  });
+  setLang(localStorage.getItem('hk-lang') || 'nl');
+})();
+</script>
+<script src="hello-kos-i18n.js?v=20261123r"></script>
+</body>
+</html>
