@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#1f8f93">
 <title>Hello Kos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Fredoka:wght@700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="preview-home-a.css">
 </head>
 <body>
@@ -13,24 +16,22 @@
     <img src="img/hk/preview-hero-kos.jpg" alt="">
     <div class="banner-shade"></div>
     <div class="brand">
-      
-<div class="logo">
-  <svg class="sun" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="12" fill="#f6d35a"/><g stroke="#f6d35a" stroke-width="4" stroke-linecap="round"><path d="M32 6v8M32 50v8M6 32h8M50 32h8M12 12l6 6M46 46l6 6M52 12l-6 6M18 46l-6 6"/></g></svg>
-  <div>
-    <div class="word">Hello <span>Kos</span></div>
-  </div>
-</div>
-<svg class="swoosh" viewBox="0 0 160 12" aria-hidden="true"><path d="M2 8c28-8 52-8 78-2 22 5 48 4 78-6" fill="none" stroke="#f6d35a" stroke-width="3" stroke-linecap="round"/></svg>
-
+      <div class="logo">
+        <svg class="sun" viewBox="0 0 64 64" aria-hidden="true"><g stroke="#FFE14A" stroke-width="7" stroke-linecap="round"><path d="M32 3v9M32 52v9M3 32h9M52 32h9M10.5 10.5l6.5 6.5M47 47l6.5 6.5M53.5 10.5 47 17M17 47l-6.5 6.5"/></g><circle cx="32" cy="32" r="13" fill="#FFE14A"/></svg>
+        <div class="word">Hello <span>Kos</span></div>
+      </div>
+      <svg class="swoosh" viewBox="0 0 160 18" aria-hidden="true"><path d="M4 13c32-12 58-12 84-3 20 7 44 6 68-8" fill="none" stroke="#FFE14A" stroke-width="6" stroke-linecap="round"/></svg>
       <p class="tagline" data-i18n="tagline">Kos in je broekzak</p>
+    </div>
+    <div class="search-slot" id="searchSlot">
+      <form class="search" action="#" onsubmit="return false">
+        <button type="button" class="search-fab" id="searchFab" aria-expanded="false" aria-label="Zoeken"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.2" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M15.2 15.2 20.2 20.2" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button>
+        <input type="search" id="searchInput" data-i18n="searchPh" placeholder="Zoek op woorden …" autocomplete="off" enterkeyhint="search">
+        <button type="button" class="search-x" id="searchClose" aria-label="Sluiten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+      </form>
     </div>
   </header>
   <div class="sheet">
-    <form class="search" action="#" onsubmit="return false">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-      <input type="search" id="searchInput" data-i18n="searchPh" placeholder="Zoek op woorden …" autocomplete="off" enterkeyhint="search">
-      <button type="button" id="previewSearchGo" aria-label="Zoeken"><span class="sr" data-i18n="searchBtn">Zoeken</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
-    </form>
     <div class="search-empty" id="searchEmpty" data-i18n="noRes">Geen resultaten</div>
     <div class="search-results" id="searchResults" hidden></div>
     <div class="list" id="tileGrid">
@@ -64,6 +65,47 @@
 <script src="hello-kos-search.js"></script>
 <script src="hello-kos-i18n.js"></script>
 <script src="preview-home.js"></script>
+<script>
+(function () {
+  var slot = document.getElementById("searchSlot");
+  var fab = document.getElementById("searchFab");
+  var closeBtn = document.getElementById("searchClose");
+  var input = document.getElementById("searchInput");
+  if (!slot || !fab || !input) return;
+  function openSearch() {
+    slot.classList.add("open");
+    fab.setAttribute("aria-expanded", "true");
+    input.focus();
+  }
+  function closeSearch() {
+    if (!slot.classList.contains("open")) return;
+    slot.classList.remove("open");
+    fab.setAttribute("aria-expanded", "false");
+    if (input.value) {
+      input.value = "";
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+  }
+  fab.addEventListener("click", function (e) {
+    e.stopPropagation();
+    if (slot.classList.contains("open")) input.focus();
+    else openSearch();
+  });
+  if (closeBtn) closeBtn.addEventListener("click", function (e) {
+    e.stopPropagation();
+    closeSearch();
+  });
+  document.addEventListener("click", function (e) {
+    if (!slot.classList.contains("open")) return;
+    if (slot.contains(e.target)) return;
+    if (e.target.closest && e.target.closest("#searchResults, #searchEmpty, .search-hit")) return;
+    closeSearch();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") closeSearch();
+  });
+})();
+</script>
 
 </body>
 </html>
