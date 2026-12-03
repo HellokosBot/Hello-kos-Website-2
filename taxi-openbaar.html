@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="nl" data-hk-own="1">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1">
+  <meta name="theme-color" content="#0D1F1F">
+  <title>Taxi & bussen – Hello Kos</title>
+  <style>
+    :root {
+      --petrol: #3A9A9A; --petrol-dark: #2A7A7A; --petrol-deep: #1A4A4A;
+      --bg: #0D1A1A; --bg-card: #152525; --bg-header: rgba(13, 26, 26, 0.92);
+      --text: #E8EDE8; --text-soft: #A0B0A0;
+      --border: rgba(58, 154, 154, 0.18); --gold: #E0B040; --gold-dark: #C4920F;
+      --safe-top: env(safe-area-inset-top, 0px); --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg); color: var(--text); min-height: 100vh;
+      padding-top: var(--safe-top); padding-bottom: var(--safe-bottom);
+    }
+    .app-header {
+      position: sticky; top: 0; z-index: 100;
+      display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
+      padding: 14px 16px; background: var(--bg-header);
+      backdrop-filter: blur(18px); border-bottom: 1px solid var(--border);
+    }
+    .logo { grid-column: 2; justify-self: center; display: flex; align-items: center; gap: 8px; text-decoration: none; }
+    .logo-icon { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(145deg, #F0C040, #D4A017); display: flex; align-items: center; justify-content: center; color: #FFFDF5; font-size: 22px; }
+    .logo-text { font-size: 1.25rem; font-weight: 700; color: var(--gold); font-family: Georgia, serif; }
+    .logo-text span { color: var(--gold-dark); font-style: italic; }
+    .lang-wrap { grid-column: 3; justify-self: end; position: relative; }
+    .lang-btn { display: flex; align-items: center; gap: 6px; background: rgba(58,154,154,0.15); border: 1px solid var(--border); color: var(--text); font-weight: 700; font-size: 0.85rem; padding: 6px 10px; border-radius: 20px; cursor: pointer; }
+    .lang-menu { display: none; position: absolute; right: 0; top: 44px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; min-width: 140px; box-shadow: 0 8px 24px rgba(0,0,0,0.4); z-index: 200; }
+    .lang-menu.open { display: block; }
+    .lang-option { display: flex; align-items: center; gap: 8px; width: 100%; padding: 10px 14px; background: none; border: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+    .lang-option:hover, .lang-option.active { background: rgba(58,154,154,0.18); }
+    .main { max-width: 480px; margin: 0 auto; padding: 16px 14px 40px; }
+    h1 { font-size: 1.2rem; font-weight: 800; color: var(--text); text-align: center; margin-bottom: 4px; }
+    .sub { text-align: center; font-size: 0.86rem; color: var(--text-soft); margin-bottom: 16px; }
+    .acc { background: var(--bg-card); border-radius: 16px; margin-bottom: 10px; border: 1px solid var(--border); overflow: hidden; }
+    .acc-btn { width: 100%; display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; border: none; background: transparent; cursor: pointer; font-family: inherit; font-size: 1rem; font-weight: 700; color: var(--text); text-align: left; }
+    .acc-btn .count { font-size: 0.75rem; font-weight: 600; color: #99f6e4; background: rgba(58,154,154,0.18); padding: 4px 10px; border-radius: 999px; margin-left: auto; margin-right: 8px; }
+    .acc-btn .chev { transition: transform .2s; color: var(--petrol); }
+    .acc.open .acc-btn .chev { transform: rotate(180deg); }
+    .acc-body { display: none; padding: 0 12px 14px; }
+    .acc.open .acc-body { display: block; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .card { display: block; position: relative; border-radius: 16px; overflow: hidden; aspect-ratio: 1; background: #1a2525 center/cover no-repeat; text-decoration: none; border: 1px solid var(--border); }
+    .card:not(a) { cursor: default; }
+    .card-overlay { position: absolute; inset: 0; display: flex; align-items: flex-end; padding: 12px; background: linear-gradient(to top, rgba(0,0,0,0.75) 0%, transparent 55%); }
+    .card-title { color: #fff; font-size: 0.88rem; font-weight: 700; line-height: 1.25; display: flex; flex-direction: column; gap: 2px; }
+    .card-meta { font-size: 0.7rem; font-weight: 600; color: #99f6e4; }
+    .footer { text-align: center; padding: 24px 16px; font-size: 0.78rem; color: var(--text-soft); }
+    .footer a { color: var(--petrol); text-decoration: none; }
+  </style>
+<link rel="stylesheet" href="hello-kos.css">
+</head>
+<body>
+  <header class="app-header">
+  <div class="nav-btns">
+    <a class="nav-btn" href="index.html" title="Home">🏠</a>
+    <a class="nav-btn" href="javascript:history.back()" title="Terug">←</a>
+  </div>
+  <a class="logo" href="index.html"><span class="logo-icon">🔅</span><span class="logo-text">Hello <span>Kos</span></span></a>
+  <div class="lang-wrap">
+    <button class="lang-btn" id="langBtn" type="button" aria-haspopup="true" aria-expanded="false"><span id="flag">🇳🇱</span> <span id="code">NL</span></button>
+    <div class="lang-menu" id="langMenu">
+      <button class="lang-option" data-lang="nl" data-flag="🇳🇱" type="button">🇳🇱 Nederlands</button>
+      <button class="lang-option" data-lang="de" data-flag="🇩🇪" type="button">🇩🇪 Deutsch</button>
+      <button class="lang-option" data-lang="en" data-flag="🇬🇧" type="button">🇬🇧 English</button>
+      <button class="lang-option" data-lang="it" data-flag="🇮🇹" type="button">🇮🇹 Italiano</button>
+      <button class="lang-option" data-lang="tr" data-flag="🇹🇷" type="button">🇹🇷 Türkçe</button>
+      <button class="lang-option" data-lang="es" data-flag="🇪🇸" type="button">🇪🇸 Español</button>
+    </div>
+  </div>
+</header>
+<div class="overlay" id="overlay"></div>
+  <main class="main">
+    <h1 data-i18n="title">Taxi & bussen</h1>
+    <p class="sub" data-i18n="sub">Klap een regio open – tik op een tegel voor meer info</p>
+    <div class="acc open" id="acc-0">
+      <button type="button" class="acc-btn" onclick="toggleAcc('acc-0')"><span data-i18n="acc0">Kos</span> <span class="count">7</span><span class="chev">▼</span></button>
+      <div class="acc-body"><div class="grid">
+          <div class="card" style="background-image:url('img/hk/taxi-prijzen.jpg')"><div class="card-overlay"><span class="card-title"><span data-i18n="t0">Taxi prijzen</span><span class="card-meta" data-i18n="loc">Kos</span></span></div></div>
+          <a class="card" href="taxi-bussen.html" style="background-image:url('img/hk/taxi-bus.jpg')"><div class="card-overlay"><span class="card-title"><span data-i18n="t1">Bus openbaar vervoer</span><span class="card-meta" data-i18n="loc">Kos</span></span></div></a>
+          <a class="card" href="transfer.html" style="background-image:url('img/hk/taxi-transfer.jpg')"><div class="card-overlay"><span class="card-title"><span data-i18n="t2">Transfer</span><span class="card-meta" data-i18n="loc">Kos</span></span></div></a>
+          <div class="card" style="background-image:url('img/hk/taxi-uber.jpg')"><div class="card-overlay"><span class="card-title"><span data-i18n="t3">Uber</span><span class="card-meta" data-i18n="loc">Kos</span></span></div></div>
+          <div class="card" style="background-image:url('img/hk/taxi-touringcar.jpg')"><div class="card-overlay"><span class="card-title"><span data-i18n="t4">Touringcar</span><span class="card-meta" data-i18n="loc">Kos</span></span></div></div>
+          <div class="card" style="background-image:url('img/hk/taxi-rolstoel.jpg')"><div class="card-overlay"><span class="card-title"><span data-i18n="t5">Rolstoel vervoer</span><span class="card-meta" data-i18n="loc">Kos</span></span></div></div>
+          <div class="card" style="background-image:url('img/hk/taxi-water.jpg')"><div class="card-overlay"><span class="card-title"><span data-i18n="t6">Water taxi</span><span class="card-meta" data-i18n="loc">Kos</span></span></div></div>
+      </div></div>
+    </div>
+  </main>
+
+
+
+  <footer class="footer"><div>Hello Kos</div><p><a href="mailto:info@hellokos.com">info@hellokos.com</a></p></footer>
+<script>
+function toggleAcc(id) {
+  var el = document.getElementById(id);
+  if (el) el.classList.toggle('open');
+}
+window.HK_DICT = {"nl": {"title": "Taxi & bussen", "sub": "Klap een regio open – tik op een tegel voor meer info", "acc0": "Kos", "loc": "Kos", "t0": "Taxi prijzen", "t1": "Bus openbaar vervoer", "t2": "Transfer", "t3": "Uber", "t4": "Touringcar", "t5": "Rolstoel vervoer", "t6": "Water taxi"}, "de": {"title": "Taxi & Bus", "sub": "Öffne eine Region – tippe auf eine Kachel für mehr Infos", "acc0": "Kos", "loc": "Kos", "t0": "Taxipreise", "t1": "Bus öffentlicher Verkehr", "t2": "Transfer", "t3": "Uber", "t4": "Reisebus", "t5": "Rollstuhltransport", "t6": "Wassertaxi"}, "en": {"title": "Taxi & buses", "sub": "Open a region – tap a tile for more info", "acc0": "Kos", "loc": "Kos", "t0": "Taxi prices", "t1": "Public bus", "t2": "Transfer", "t3": "Uber", "t4": "Coach", "t5": "Wheelchair transport", "t6": "Water taxi"}, "it": {"title": "Taxi e bus", "sub": "Apri una zona – tocca una tessera per maggiori info", "acc0": "Kos", "loc": "Kos", "t0": "Prezzi taxi", "t1": "Bus trasporto pubblico", "t2": "Transfer", "t3": "Uber", "t4": "Pullman", "t5": "Trasporto in carrozzina", "t6": "Taxi d'acqua"}, "tr": {"title": "Taksi ve otobüs", "sub": "Bir bölge aç – daha fazla bilgi için bir karoya dokun", "acc0": "Kos", "loc": "Kos", "t0": "Taksi fiyatları", "t1": "Otobüs toplu taşıma", "t2": "Transfer", "t3": "Uber", "t4": "Tur otobüsü", "t5": "Tekerlekli sandalye taşıma", "t6": "Su taksisi"}, "es": {"title": "Taxi y buses", "sub": "Abre una zona – toca una ficha para más info", "acc0": "Kos", "loc": "Kos", "t0": "Precios de taxi", "t1": "Autobús público", "t2": "Transfer", "t3": "Uber", "t4": "Autocar", "t5": "Transporte en silla de ruedas", "t6": "Taxi acuático"}};
+</script>
+<script>
+(function(){
+  function setLang(l) {
+    if (!window.HK_DICT[l]) l = 'nl';
+    localStorage.setItem('hk-lang', l);
+    document.documentElement.lang = l;
+    var d = window.HK_DICT[l];
+    document.querySelectorAll('[data-i18n]').forEach(function(el){
+      var k = el.getAttribute('data-i18n');
+      if (d[k]) el.textContent = d[k];
+    });
+    var opt = document.querySelector('.lang-option[data-lang="'+l+'"]');
+    if (opt) {
+      document.getElementById('flag').textContent = opt.getAttribute('data-flag');
+      document.getElementById('code').textContent = l.toUpperCase();
+    }
+    document.querySelectorAll('.lang-option').forEach(function(o){
+      o.classList.toggle('active', o.getAttribute('data-lang') === l);
+    });
+    closeMenu();
+  }
+  var langBtn = document.getElementById('langBtn');
+  var langMenu = document.getElementById('langMenu');
+  function openMenu(){ langMenu.classList.add('open'); }
+  function closeMenu(){ langMenu.classList.remove('open'); }
+  langBtn.addEventListener('click', function(e){
+    e.stopPropagation();
+    langMenu.classList.contains('open') ? closeMenu() : openMenu();
+  });
+  document.addEventListener('click', closeMenu);
+  document.querySelectorAll('.lang-option').forEach(function(btn){
+    btn.addEventListener('click', function(){ setLang(btn.getAttribute('data-lang')); });
+  });
+  setLang(localStorage.getItem('hk-lang') || 'nl');
+})();
+</script>
+<script src="hello-kos-i18n.js?v=20261123r"></script>
+</body>
+</html>
