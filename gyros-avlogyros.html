@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="nl" data-hk-own="1">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1">
+  <meta name="theme-color" content="#0D1F1F">
+  <title>Avlogyros – Hello Kos</title>
+  <style>
+    :root {
+      --petrol: #3A9A9A; --petrol-dark: #2A7A7A; --petrol-deep: #1A4A4A;
+      --bg: #0D1A1A; --bg-card: #152525; --bg-header: rgba(13, 26, 26, 0.92);
+      --text: #E8EDE8; --text-soft: #A0B0A0;
+      --border: rgba(58, 154, 154, 0.18); --gold: #E0B040; --gold-dark: #C4920F;
+      --safe-top: env(safe-area-inset-top, 0px); --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.55;
+      padding-top: var(--safe-top); padding-bottom: var(--safe-bottom);
+    }
+    .app-header {
+      position: sticky; top: 0; z-index: 100;
+      display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
+      padding: 14px 16px; background: var(--bg-header);
+      backdrop-filter: blur(18px); border-bottom: 1px solid var(--border);
+    }
+    .logo { grid-column: 2; justify-self: center; display: flex; align-items: center; gap: 8px; text-decoration: none; }
+    .logo-icon { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(145deg, #F0C040, #D4A017); display: flex; align-items: center; justify-content: center; color: #FFFDF5; font-size: 20px; }
+    .logo-text { font-size: 1.2rem; font-weight: 700; color: var(--gold); font-family: Georgia, serif; }
+    .logo-text span { color: var(--gold-dark); font-style: italic; }
+    .lang-wrap { grid-column: 3; justify-self: end; position: relative; }
+    .lang-btn { display: flex; align-items: center; gap: 6px; background: rgba(58,154,154,0.15); border: 1px solid var(--border); color: var(--text); font-weight: 700; font-size: 0.85rem; padding: 6px 10px; border-radius: 20px; cursor: pointer; }
+    .lang-menu { display: none; position: absolute; right: 0; top: 44px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; min-width: 140px; box-shadow: 0 8px 24px rgba(0,0,0,0.4); z-index: 200; }
+    .lang-menu.open { display: block; }
+    .lang-option { display: flex; align-items: center; gap: 8px; width: 100%; padding: 10px 14px; background: none; border: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+    .lang-option:hover, .lang-option.active { background: rgba(58,154,154,0.18); }
+    .main { max-width: 480px; margin: 0 auto; padding: 0 0 40px; }
+    .hero { position: relative; width: 100%; aspect-ratio: 16/11; overflow: hidden; background: #1a2525; }
+    .hero img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .hero-cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 28px 16px 14px; background: linear-gradient(to top, rgba(0,0,0,0.6), transparent); color: #fff; }
+    .hero-cap h1 { font-size: 1.5rem; font-weight: 800; margin-top: 2px; letter-spacing: -0.02em; }
+    .content { padding: 16px 16px 0; }
+    .block { background: var(--bg-card); border-radius: 16px; padding: 15px 16px; margin-bottom: 12px; border: 1px solid var(--border); }
+    .block h2 { font-size: 1rem; color: var(--text); margin-bottom: 8px; }
+    .block p { font-size: 0.92rem; color: var(--text); margin-bottom: 0; }
+    .img-full { margin: 0 0 12px; border-radius: 16px; overflow: hidden; border: 1px solid var(--border); }
+    .img-full img { width: 100%; display: block; max-height: 210px; object-fit: cover; }
+    .h-row { display: flex; justify-content: space-between; gap: 8px; padding: 5px 0; border-bottom: 1px solid var(--border); font-size: 0.86rem; }
+    .btn { display: flex; align-items: center; justify-content: center; width: 100%; padding: 13px 16px; border-radius: 14px; font-weight: 700; font-size: 0.9rem; text-decoration: none; }
+    .btn-map { background: var(--bg-card); color: var(--text); border: 2px solid var(--petrol); }
+    .map-row { display: flex; flex-direction: row; flex-wrap: nowrap; gap: 8px; width: 100%; margin: 8px 0 12px; }
+    .map-row .btn { flex: 1 1 0; width: 0; min-width: 0; gap: 6px; padding: 12px 8px; font-size: 0.82rem; }
+    .map-row .pin { flex: 0 0 16px; width: 16px; height: 16px; }
+    .footer { text-align: center; padding: 16px; font-size: 0.75rem; color: var(--text-soft); }
+    .footer a { color: var(--petrol); text-decoration: none; }
+    .act-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; margin: 4px 0 12px; max-width: 100%; }
+    .act-row .pill { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: auto; max-width: 100%; box-sizing: border-box; padding: 10px 16px; border-radius: 999px; font-weight: 700; font-size: 0.92rem; line-height: 1.15; text-decoration: none; }
+    .act-row .pill svg { width: 18px; height: 18px; flex: 0 0 18px; display: block; }
+    .act-row .pill-call { background: var(--petrol); color: #fff; }
+    .act-row .pill-wa { background: #25D366; color: #fff; }
+  </style>
+<link rel="stylesheet" href="hello-kos.css">
+</head>
+<body>
+  <header class="app-header">
+  <div class="nav-btns">
+    <a class="nav-btn" href="index.html" title="Home">🏠</a>
+    <a class="nav-btn" href="javascript:history.back()" title="Terug">←</a>
+  </div>
+  <a class="logo" href="index.html"><span class="logo-icon">🔅</span><span class="logo-text">Hello <span>Kos</span></span></a>
+  <div class="lang-wrap">
+    <button class="lang-btn" id="langBtn" type="button" aria-haspopup="true" aria-expanded="false"><span id="flag">🇳🇱</span> <span id="code">NL</span></button>
+    <div class="lang-menu" id="langMenu">
+      <button class="lang-option" data-lang="nl" data-flag="🇳🇱" type="button">🇳🇱 Nederlands</button>
+      <button class="lang-option" data-lang="de" data-flag="🇩🇪" type="button">🇩🇪 Deutsch</button>
+      <button class="lang-option" data-lang="en" data-flag="🇬🇧" type="button">🇬🇧 English</button>
+      <button class="lang-option" data-lang="it" data-flag="🇮🇹" type="button">🇮🇹 Italiano</button>
+      <button class="lang-option" data-lang="tr" data-flag="🇹🇷" type="button">🇹🇷 Türkçe</button>
+      <button class="lang-option" data-lang="es" data-flag="🇪🇸" type="button">🇪🇸 Español</button>
+    </div>
+  </div>
+</header>
+<div class="overlay" id="overlay"></div>
+  <main class="main">
+    <div class="hero">
+      <img src="img/hk/gyros-avlogyros.jpg" alt="" loading="eager">
+      <div class="hero-cap"><h1>Avlogyros</h1></div>
+    </div>
+    <div class="content">
+      <div class="block"><h2 data-i18n="h1"></h2><p data-i18n="p1"></p></div>
+      <div class="img-full"><img src="img/hk/gyros-avlogyros-2.jpg" alt="" loading="lazy"></div>
+      <div class="block"><h2 data-i18n="h2"></h2><p data-i18n="p2"></p></div>
+      <div class="block"><h2 data-i18n="h3"></h2><p data-i18n="p3"></p></div>
+      <div class="block"><h2 data-i18n="hoursH"></h2>
+        <div class="hours">
+        <div class="h-row"><span data-i18n="d0"></span><span>11:30–23:00</span></div>
+        <div class="h-row"><span data-i18n="d1"></span><span>11:30–23:00</span></div>
+        <div class="h-row"><span data-i18n="d2"></span><span>11:30–23:00</span></div>
+        <div class="h-row"><span data-i18n="d3"></span><span>11:30–23:00</span></div>
+        <div class="h-row"><span data-i18n="d4"></span><span>11:30–23:00</span></div>
+        <div class="h-row"><span data-i18n="d5"></span><span>11:30–23:00</span></div>
+        <div class="h-row"><span data-i18n="d6"></span><span>18:00–23:00</span></div>
+        </div>
+      </div>
+      <div class="act-row">
+        <a class="pill pill-call" href="tel:+302242022600"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1 11.4 11.4 0 0 0 .57 3.6 1 1 0 0 1-.25 1L6.6 10.8z"/></svg><span data-i18n="callBtn">Bellen</span></a>
+      </div>
+      <div class="map-row">
+        <a class="btn btn-map" href="https://maps.app.goo.gl/59foEwyBn5dNT4y9A" target="_blank" rel="noopener"><svg class="pin" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg><span data-i18n="gmaps"></span></a>
+        <a class="btn btn-map" href="https://maps.apple.com/?q=Avlogyros%20Grill%20House%20Kos" target="_blank" rel="noopener"><svg class="pin" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg><span data-i18n="iphone"></span></a>
+      </div>
+    </div>
+  </main>
+  <footer class="footer"><div>Hello Kos</div><p><a href="mailto:info@hellokos.com">info@hellokos.com</a></p></footer>
+<script>window.HK_DICT = {"nl": {"hoursH": "Openingstijden", "closed": "Gesloten", "gmaps": "Google Maps", "iphone": "iPhone", "d0": "Maandag", "d1": "Dinsdag", "d2": "Woensdag", "d3": "Donderdag", "d4": "Vrijdag", "d5": "Zaterdag", "d6": "Zondag", "h1": "Over dit restaurant", "h2": "Sfeer & eten", "h3": "Praktisch", "callBtn": "Bellen", "waBtn": "Reserveren", "p1": "Avlogyros Grill House is een populaire, lokale grillzaak in Kos-stad bij mensen die als toerist komen. Het is een eenvoudige, typisch Griekse zaak zonder poespas, waar veel mensen die als toerist komen soms al jaren terugkomen.", "p2": "Hier serveren ze gyros van varkensvlees en van kip, vers van de grill. Je kunt kiezen voor gyros in pita, als snack, of gyros op een bord, als maaltijd. Het bord is royaal: sappig vlees, frietjes, verse salade, tomaat, ui, tzatziki en warm brood.", "p3": "De zaak staat bekend om grote porties, vriendelijke bediening, een opmerkelijke eigenaar en een eerlijke prijs. Het is geen chique restaurant, maar een authentieke grill waar de gyros lekker en constant is. Een fijne keuze voor een vullende gyros-maaltijd in Kos-stad, zowel overdag als ’s avonds."}, "de": {"hoursH": "Öffnungszeiten", "closed": "Geschlossen", "gmaps": "Google Maps", "iphone": "iPhone", "d0": "Montag", "d1": "Dienstag", "d2": "Mittwoch", "d3": "Donnerstag", "d4": "Freitag", "d5": "Samstag", "d6": "Sonntag", "h1": "Über dieses Restaurant", "h2": "Atmosphäre & Essen", "h3": "Praktisch", "callBtn": "Anrufen", "waBtn": "Reservieren", "p1": "Avlogyros Grill House ist ein beliebtes, lokales Grill-Lokal in der Stadt Kos bei Menschen, die als Tourist kommen. Es ist ein einfaches, typisch griechisches Lokal ohne Schnickschnack, wohin viele, die als Tourist kommen, manchmal schon seit Jahren zurückkehren.", "p2": "Hier servieren sie Gyros vom Schwein und vom Huhn, frisch vom Grill. Du kannst Gyros im Pita als Snack wählen oder Gyros auf dem Teller als Mahlzeit. Der Teller ist großzügig: saftiges Fleisch, Pommes, frischer Salat, Tomate, Zwiebel, Tzatziki und warmes Brot.", "p3": "Das Lokal ist bekannt für große Portionen, freundlichen Service, einen bemerkenswerten Inhaber und einen ehrlichen Preis. Es ist kein schickes Restaurant, sondern ein authentischer Grill, wo der Gyros lecker und beständig ist. Eine gute Wahl für eine sättigende Gyros-Mahlzeit in der Stadt Kos, tagsüber wie abends."}, "en": {"hoursH": "Opening hours", "closed": "Closed", "gmaps": "Google Maps", "iphone": "iPhone", "d0": "Monday", "d1": "Tuesday", "d2": "Wednesday", "d3": "Thursday", "d4": "Friday", "d5": "Saturday", "d6": "Sunday", "h1": "About this restaurant", "h2": "Atmosphere & food", "h3": "Practical", "callBtn": "Call", "waBtn": "Book", "p1": "Avlogyros Grill House is a popular local grill in Kos town with people who come as a tourist. It is a simple, typically Greek place without fuss, where many people who come as a tourist have been returning for years.", "p2": "Here they serve gyros of pork and of chicken, fresh from the grill. You can choose gyros in a pita, as a snack, or gyros on a plate, as a meal. The plate is generous: juicy meat, chips, fresh salad, tomato, onion, tzatziki and warm bread.", "p3": "The place is known for large portions, friendly service, a remarkable owner and an honest price. It is not a smart restaurant, but an authentic grill where the gyros is tasty and consistent. A good choice for a filling gyros meal in Kos town, both during the day and in the evening."}, "it": {"hoursH": "Orari", "closed": "Chiuso", "gmaps": "Google Maps", "iphone": "iPhone", "d0": "Lunedì", "d1": "Martedì", "d2": "Mercoledì", "d3": "Giovedì", "d4": "Venerdì", "d5": "Sabato", "d6": "Domenica", "h1": "Su questo ristorante", "h2": "Atmosfera & cibo", "h3": "Pratico", "callBtn": "Chiama", "waBtn": "Prenota", "p1": "Avlogyros Grill House è una grill locale e popolare a Kos città tra chi viene come turista. È un posto semplice, tipicamente greco, senza fronzoli, dove molte persone che vengono come turista tornano a volte da anni.", "p2": "Qui servono gyros di maiale e di pollo, fresco dalla griglia. Puoi scegliere il gyros in pita, come spuntino, o il gyros nel piatto, come pasto. Il piatto è generoso: carne succosa, patatine, insalata fresca, pomodoro, cipolla, tzatziki e pane caldo.", "p3": "Il locale è noto per le grandi porzioni, il servizio gentile, un proprietario notevole e un prezzo onesto. Non è un ristorante elegante, ma una grill autentica dove il gyros è buono e costante. Una buona scelta per un pasto di gyros sostanzioso a Kos città, sia di giorno sia la sera."}, "tr": {"hoursH": "Çalışma saatleri", "closed": "Kapalı", "gmaps": "Google Maps", "iphone": "iPhone", "d0": "Pazartesi", "d1": "Salı", "d2": "Çarşamba", "d3": "Perşembe", "d4": "Cuma", "d5": "Cumartesi", "d6": "Pazar", "h1": "Bu restoran hakkında", "h2": "Atmosfer & yemek", "h3": "Pratik", "callBtn": "Ara", "waBtn": "Rezerve et", "p1": "Avlogyros Grill House, Kos şehrinde turist olarak gelenlerin sevdiği yerel bir ızgaradır. Sade, tipik bir Yunan yeridir; turist olarak gelen birçok kişi yıllardır ara sıra geri gelir.", "p2": "Burada ızgaradan taze domuz ve tavuk gyros sunarlar. Atıştırmalık olarak pitada gyros ya da öğün olarak tabakta gyros seçersin. Tabak boldur: sulu et, patates, taze salata, domates, soğan, tzatziki ve ılık ekmek.", "p3": "Yer büyük porsiyonları, güler yüzlü servisi, dikkat çeken sahibi ve dürüst fiyatıyla bilinir. Şık bir restoran değildir; gyrosun lezzetli ve istikrarlı olduğu otantik bir ızgaradır. Kos şehrinde hem gündüz hem akşam doyurucu bir gyros yemeği için iyi bir seçim."}, "es": {"hoursH": "Horarios", "closed": "Cerrado", "gmaps": "Google Maps", "iphone": "iPhone", "d0": "Lunes", "d1": "Martes", "d2": "Miércoles", "d3": "Jueves", "d4": "Viernes", "d5": "Sábado", "d6": "Domingo", "h1": "Sobre este restaurante", "h2": "Ambiente & comida", "h3": "Práctico", "callBtn": "Llamar", "waBtn": "Reservar", "p1": "Avlogyros Grill House es una parrilla local y popular en la ciudad de Kos entre quien viene como turista. Es un sitio sencillo, típicamente griego, sin adornos, adonde muchas personas que vienen como turista vuelven a veces desde hace años.", "p2": "Aquí sirven gyros de cerdo y de pollo, fresco de la parrilla. Puedes elegir gyros en pita, como tentempié, o gyros en plato, como comida. El plato es generoso: carne jugosa, patatas, ensalada fresca, tomate, cebolla, tzatziki y pan caliente.", "p3": "El local es conocido por las raciones grandes, el servicio amable, un propietario notable y un precio honesto. No es un restaurante elegante, sino una parrilla auténtica donde el gyros está rico y es constante. Una buena elección para una comida de gyros que llena, en la ciudad de Kos, tanto de día como por la noche."}};</script>
+<script>
+(function(){
+  function setLang(l) {
+    if (!window.HK_DICT[l]) l = 'nl';
+    localStorage.setItem('hk-lang', l);
+    document.documentElement.lang = l;
+    var d = window.HK_DICT[l];
+    document.querySelectorAll('[data-i18n]').forEach(function(el){
+      var k = el.getAttribute('data-i18n');
+      if (d[k]) el.textContent = d[k];
+    });
+    var opt = document.querySelector('.lang-option[data-lang="'+l+'"]');
+    if (opt) {
+      document.getElementById('flag').textContent = opt.getAttribute('data-flag');
+      document.getElementById('code').textContent = l.toUpperCase();
+    }
+    document.querySelectorAll('.lang-option').forEach(function(o){
+      o.classList.toggle('active', o.getAttribute('data-lang') === l);
+    });
+    closeMenu();
+  }
+  var langBtn = document.getElementById('langBtn');
+  var langMenu = document.getElementById('langMenu');
+  function openMenu(){ langMenu.classList.add('open'); }
+  function closeMenu(){ langMenu.classList.remove('open'); }
+  langBtn.addEventListener('click', function(e){
+    e.stopPropagation();
+    langMenu.classList.contains('open') ? closeMenu() : openMenu();
+  });
+  document.addEventListener('click', closeMenu);
+  document.querySelectorAll('.lang-option').forEach(function(btn){
+    btn.addEventListener('click', function(){ setLang(btn.getAttribute('data-lang')); });
+  });
+  setLang(localStorage.getItem('hk-lang') || 'nl');
+})();
+</script>
+<script src="hello-kos-i18n.js?v=20261123r"></script>
+</body>
+</html>
