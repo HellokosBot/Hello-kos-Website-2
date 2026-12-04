@@ -87,17 +87,33 @@
   if (langBtn) langBtn.addEventListener("click", dismissHint);
 
   var intro = document.getElementById("intro");
+  var gate = document.getElementById("desktopGate");
   var introDone = false;
+  function isDesktop() {
+    return window.innerWidth >= 900 && !(window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
+  }
+  function maybeShowGate() {
+    if (!gate || !isDesktop()) return;
+    try { if (sessionStorage.getItem("hk-desktop-ok") === "1") return; } catch (err) {}
+    gate.classList.add("show");
+  }
+  var gateContinue = document.getElementById("gateContinue");
+  if (gateContinue) gateContinue.addEventListener("click", function () {
+    try { sessionStorage.setItem("hk-desktop-ok", "1"); } catch (err) {}
+    if (gate) gate.classList.remove("show");
+  });
   function finishIntro() {
     if (introDone) return;
     introDone = true;
     try { sessionStorage.setItem("hk_intro_seen", "1"); } catch (err) {}
     if (intro) intro.classList.add("done");
     document.body.classList.remove("intro-lock");
+    maybeShowGate();
     showLangHint();
   }
   if (!intro || document.documentElement.classList.contains("hk-skip-intro")) {
     document.body.classList.remove("intro-lock");
+    maybeShowGate();
     showLangHint();
   } else {
     var introTimer = setTimeout(finishIntro, 3200);
