@@ -14,7 +14,7 @@ window.HK_DICT = {
     favT: "Mijn favorieten", favS: "Bewaar je favoriete tips",
     aboutT: "Over Hello Kos", aboutS: "Wat is deze gids en wie zijn wij",
         navAccount: "Mijn account", langHint: "Kies hier je taal", themeDay: "Dag", themeNight: "Nacht", introSkip: "Overslaan",
-    accTitle: "Mijn account", accGoogle: "Inloggen met Google", accEmail: "E-mail", accPass: "Wachtwoord", accIn: "Inloggen", accUp: "Account maken", accForgot: "Wachtwoord vergeten", accOut: "Uitloggen", accWho: "Je bent ingelogd", accSent: "We hebben een e-mail gestuurd.", accErr: "Dat lukte niet. Probeer het opnieuw.", accNeed: "Vul e-mail en wachtwoord in.", beheerAria: "Beheer",
+    accTitle: "Mijn account", accGoogle: "Doorgaan met Google", accApple: "Doorgaan met Apple", accSoon: "Binnenkort beschikbaar", accEmail: "E-mail", accPass: "Wachtwoord", accIn: "Inloggen", accUp: "Account maken", accForgot: "Wachtwoord vergeten", accOut: "Uitloggen", accWho: "Je bent ingelogd", accSent: "We hebben een e-mail gestuurd.", accErr: "Dat lukte niet. Probeer het opnieuw.", accNeed: "Vul e-mail en wachtwoord in.", beheerAria: "Beheer",
     navHome: "Home", navMap: "Kaart", navFav: "Favorieten", navSet: "Instellingen", navLang: "Taal"
   },
   de: {
@@ -32,7 +32,7 @@ window.HK_DICT = {
     favT: "Meine Favoriten", favS: "Speichere deine Lieblingstipps",
     aboutT: "Über Hello Kos", aboutS: "Was ist dieser Guide und wer sind wir",
         navAccount: "Mein Konto", langHint: "Wähle hier deine Sprache", themeDay: "Tag", themeNight: "Nacht", introSkip: "Überspringen",
-    accTitle: "Mein Konto", accGoogle: "Mit Google anmelden", accEmail: "E-Mail", accPass: "Passwort", accIn: "Anmelden", accUp: "Konto erstellen", accForgot: "Passwort vergessen", accOut: "Abmelden", accWho: "Du bist angemeldet", accSent: "Wir haben eine E-Mail geschickt.", accErr: "Das hat nicht geklappt. Versuch es noch einmal.", accNeed: "E-Mail und Passwort ausfüllen.", beheerAria: "Verwaltung",
+    accTitle: "Mein Konto", accGoogle: "Weiter mit Google", accApple: "Weiter mit Apple", accSoon: "Bald verfügbar", accEmail: "E-Mail", accPass: "Passwort", accIn: "Anmelden", accUp: "Konto erstellen", accForgot: "Passwort vergessen", accOut: "Abmelden", accWho: "Du bist angemeldet", accSent: "Wir haben eine E-Mail geschickt.", accErr: "Das hat nicht geklappt. Versuch es noch einmal.", accNeed: "E-Mail und Passwort ausfüllen.", beheerAria: "Verwaltung",
     navHome: "Start", navMap: "Karte", navFav: "Favoriten", navSet: "Einstellungen", navLang: "Sprache"
   },
   en: {
@@ -50,7 +50,7 @@ window.HK_DICT = {
     favT: "My favourites", favS: "Save your favourite tips",
     aboutT: "About Hello Kos", aboutS: "What this guide is and who we are",
         navAccount: "My account", langHint: "Choose your language here", themeDay: "Day", themeNight: "Night", introSkip: "Skip",
-    accTitle: "My account", accGoogle: "Sign in with Google", accEmail: "Email", accPass: "Password", accIn: "Sign in", accUp: "Create account", accForgot: "Forgot password", accOut: "Sign out", accWho: "You are signed in", accSent: "We sent an email.", accErr: "That did not work. Try again.", accNeed: "Fill in email and password.", beheerAria: "Admin",
+    accTitle: "My account", accGoogle: "Continue with Google", accApple: "Continue with Apple", accSoon: "Coming soon", accEmail: "Email", accPass: "Password", accIn: "Sign in", accUp: "Create account", accForgot: "Forgot password", accOut: "Sign out", accWho: "You are signed in", accSent: "We sent an email.", accErr: "That did not work. Try again.", accNeed: "Fill in email and password.", beheerAria: "Admin",
     navHome: "Home", navMap: "Map", navFav: "Favourites", navSet: "Settings", navLang: "Language"
   },
   it: {
@@ -68,7 +68,7 @@ window.HK_DICT = {
     favT: "I miei preferiti", favS: "Salva i tuoi consigli preferiti",
     aboutT: "Su Hello Kos", aboutS: "Cos'è questa guida e chi siamo",
         navAccount: "Il mio account", langHint: "Scegli qui la lingua", themeDay: "Giorno", themeNight: "Notte", introSkip: "Salta",
-    accTitle: "Il mio account", accGoogle: "Accedi con Google", accEmail: "E-mail", accPass: "Password", accIn: "Accedi", accUp: "Crea account", accForgot: "Password dimenticata", accOut: "Esci", accWho: "Hai effettuato l'accesso", accSent: "Abbiamo inviato un'e-mail.", accErr: "Non ha funzionato. Riprova.", accNeed: "Inserisci e-mail e password.", beheerAria: "Gestione",
+    accTitle: "Il mio account", accGoogle: "Continua con Google", accApple: "Continua con Apple", accSoon: "Presto disponibile", accEmail: "E-mail", accPass: "Password", accIn: "Accedi", accUp: "Crea account", accForgot: "Password dimenticata", accOut: "Esci", accWho: "Hai effettuato l'accesso", accSent: "Abbiamo inviato un'e-mail.", accErr: "Non ha funzionato. Riprova.", accNeed: "Inserisci e-mail e password.", beheerAria: "Gestione",
     navHome: "Home", navMap: "Mappa", navFav: "Preferiti", navSet: "Impostazioni", navLang: "Lingua"
   },
   tr: {
@@ -86,7 +86,7 @@ window.HK_DICT = {
     favT: "Favorilerim", favS: "Sevdiğin ipuçlarını sakla",
     aboutT: "Hello Kos hakkında", aboutS: "Bu rehber nedir ve biz kimiz",
         navAccount: "Hesabım", langHint: "Dilini buradan seç", themeDay: "Gündüz", themeNight: "Gece", introSkip: "Geç",
-    accTitle: "Hesabım", accGoogle: "Google ile giriş", accEmail: "E-posta", accPass: "Şifre", accIn: "Giriş yap", accUp: "Hesap oluştur", accForgot: "Şifremi unuttum", accOut: "Çıkış yap", accWho: "Giriş yaptın", accSent: "Bir e-posta gönderdik.", accErr: "Olmadı. Yeniden dene.", accNeed: "E-posta ve şifreyi doldur.", beheerAria: "Yönetim",
+    accTitle: "Hesabım", accGoogle: "Google ile devam et", accApple: "Apple ile devam et", accSoon: "Yakında", accEmail: "E-posta", accPass: "Şifre", accIn: "Giriş yap", accUp: "Hesap oluştur", accForgot: "Şifremi unuttum", accOut: "Çıkış yap", accWho: "Giriş yaptın", accSent: "Bir e-posta gönderdik.", accErr: "Olmadı. Yeniden dene.", accNeed: "E-posta ve şifreyi doldur.", beheerAria: "Yönetim",
     navHome: "Ana sayfa", navMap: "Harita", navFav: "Favoriler", navSet: "Ayarlar", navLang: "Dil"
   },
   es: {
@@ -104,7 +104,7 @@ window.HK_DICT = {
     favT: "Mis favoritos", favS: "Guarda tus consejos favoritos",
     aboutT: "Sobre Hello Kos", aboutS: "Qué es esta guía y quiénes somos",
         navAccount: "Mi cuenta", langHint: "Elige aquí tu idioma", themeDay: "Día", themeNight: "Noche", introSkip: "Saltar",
-    accTitle: "Mi cuenta", accGoogle: "Entrar con Google", accEmail: "Correo", accPass: "Contraseña", accIn: "Entrar", accUp: "Crear cuenta", accForgot: "Olvidé la contraseña", accOut: "Cerrar sesión", accWho: "Has iniciado sesión", accSent: "Enviamos un correo.", accErr: "No funcionó. Inténtalo de nuevo.", accNeed: "Escribe correo y contraseña.", beheerAria: "Gestión",
+    accTitle: "Mi cuenta", accGoogle: "Continuar con Google", accApple: "Continuar con Apple", accSoon: "Pronto disponible", accEmail: "Correo", accPass: "Contraseña", accIn: "Entrar", accUp: "Crear cuenta", accForgot: "Olvidé la contraseña", accOut: "Cerrar sesión", accWho: "Has iniciado sesión", accSent: "Enviamos un correo.", accErr: "No funcionó. Inténtalo de nuevo.", accNeed: "Escribe correo y contraseña.", beheerAria: "Gestión",
     navHome: "Inicio", navMap: "Mapa", navFav: "Favoritos", navSet: "Ajustes", navLang: "Idioma"
   }
 };
