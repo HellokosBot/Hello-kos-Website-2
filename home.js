@@ -106,6 +106,13 @@
       clearTimeout(introTimer);
       finishIntro();
     });
+    var flags = document.getElementById("introFlags");
+    if (flags) flags.addEventListener("click", function (e) {
+      var b = e.target.closest("button[data-lang]");
+      if (!b) return;
+      var pick = document.querySelector('#langMenu .lang-option[data-lang="' + b.getAttribute("data-lang") + '"]');
+      if (pick) pick.click();
+    });
     var url = "https://api.open-meteo.com/v1/forecast?latitude=36.89&longitude=27.29&current=temperature_2m&timezone=Europe%2FAthens";
     fetch(url).then(function (r) { return r.json(); }).then(function (data) {
       var el = document.getElementById("introTemp");
