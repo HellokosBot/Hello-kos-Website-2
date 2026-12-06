@@ -133,6 +133,7 @@ alter table public.suppliers add column if not exists address text;
 alter table public.rental_items add column if not exists description text;
 alter table public.rental_items add column if not exists description_i18n jsonb;
 alter table public.rental_items add column if not exists excursion jsonb;
+alter table public.rental_items add column if not exists booking_description text;
 alter table public.suppliers add column if not exists deposit numeric(10,2);
 alter table public.suppliers add column if not exists insurance_price numeric(10,2);
 alter table public.suppliers add column if not exists all_risk_included boolean;

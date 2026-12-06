@@ -801,13 +801,10 @@
         if (!row || !row.on) return;
         priced.push(row);
       });
-      priced.sort(function (a, b) {
-        var adultA = ageBand(a.from) === "adult" ? 0 : 1;
-        var adultB = ageBand(b.from) === "adult" ? 0 : 1;
-        return adultA - adultB;
-      });
-      priced.forEach(function (row) {
-        var band = ageBand(row.from);
+      // The first age group is always the adult, the last one the baby, the ones between are children.
+      priced.sort(function (a, b) { return (Number(a.slot) || 0) - (Number(b.slot) || 0); });
+      priced.forEach(function (row, rowIndex) {
+        var band = rowIndex === 0 ? "adult" : rowIndex === priced.length - 1 ? "baby" : "child";
         var line = document.createElement("p");
         line.className = "exc-line";
         line.appendChild(ageIcon(band));
