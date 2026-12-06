@@ -199,6 +199,15 @@ create table if not exists public.supplier_notes (
   updated_at timestamptz not null default now()
 );
 
+-- Extra verhuurder fields (migration-011). Owner-only, like the notes.
+alter table public.supplier_notes add column if not exists payment_notes text;
+alter table public.supplier_notes add column if not exists facebook_url text;
+alter table public.supplier_notes add column if not exists instagram_url text;
+alter table public.supplier_notes add column if not exists website_url text;
+alter table public.supplier_notes add column if not exists contact_sales text;
+alter table public.supplier_notes add column if not exists contact_owner_photo text;
+alter table public.supplier_notes add column if not exists contact_sales_photo text;
+
 do $$
 begin
   if not exists (
