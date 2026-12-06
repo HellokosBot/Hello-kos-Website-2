@@ -213,6 +213,19 @@ alter table public.supplier_notes add column if not exists contact_sales text;
 alter table public.supplier_notes add column if not exists contact_owner_photo text;
 alter table public.supplier_notes add column if not exists contact_sales_photo text;
 
+-- Contracts per verhuurder (migration-013): named PDFs an item can point to.
+create table if not exists public.supplier_contracts (
+  id uuid primary key default gen_random_uuid(),
+  supplier_id uuid not null references public.suppliers(id) on delete cascade,
+  name text not null default '',
+  pdf_url text,
+  created_at timestamptz not null default now()
+);
+create index if not exists supplier_contracts_supplier_idx on public.supplier_contracts (supplier_id);
+
+alter table public.rental_items
+  add column if not exists terms_contract_id uuid references public.supplier_contracts(id) on delete set null;
+
 do $$
 begin
   if not exists (
@@ -476,6 +489,7 @@ create policy rental_items_delete on public.rental_items
 
 alter table public.rental_item_commission enable row level security;
 alter table public.supplier_notes enable row level security;
+alter table public.supplier_contracts enable row level security;
 alter table public.excursion_private enable row level security;
 
 drop policy if exists rental_item_commission_all on public.rental_item_commission;
@@ -509,6 +523,25 @@ create policy supplier_notes_owner on public.supplier_notes
   for all to authenticated
   using (public.is_owner())
   with check (public.is_owner());
+
+-- contracts: public reads a contract only when an active item uses it.
+drop policy if exists supplier_contracts_read on public.supplier_contracts;
+create policy supplier_contracts_read on public.supplier_contracts
+  for select to anon, authenticated
+  using (
+    public.is_owner()
+    or supplier_id = public.current_supplier_id()
+    or exists (
+      select 1 from public.rental_items ri
+      where ri.terms_contract_id = supplier_contracts.id and ri.active
+    )
+  );
+
+drop policy if exists supplier_contracts_write on public.supplier_contracts;
+create policy supplier_contracts_write on public.supplier_contracts
+  for all to authenticated
+  using (public.is_owner() or supplier_id = public.current_supplier_id())
+  with check (public.is_owner() or supplier_id = public.current_supplier_id());
 
 -- requests: visitors may only insert a request for an active item.
 drop policy if exists rental_requests_insert on public.rental_requests;
@@ -561,6 +594,8 @@ grant select, insert, update, delete on public.rental_items to authenticated;
 
 grant select, insert, update, delete on public.rental_item_commission to authenticated;
 grant select, insert, update, delete on public.supplier_notes to authenticated;
+grant select on public.supplier_contracts to anon;
+grant select, insert, update, delete on public.supplier_contracts to authenticated;
 revoke all on public.excursion_private from public;
 revoke all on public.excursion_private from anon;
 grant select, insert, update, delete on public.excursion_private to authenticated;

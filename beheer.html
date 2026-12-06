@@ -114,6 +114,11 @@ h2 { font-size: 1.05rem; margin: 16px 0 8px; color: var(--gold); }
 #view-bike > .btn-wide { margin-top: 10px; }
 #bikeJumps .btn-wide { margin-top: 0; }
 #bikeForm .age-slot > .check { flex-wrap: wrap; }
+.contract-list { display: grid; gap: 8px; }
+.contract-row { display: grid; gap: 6px; padding: 10px; border: 1px solid var(--border); border-radius: 12px; background: rgba(0, 0, 0, 0.12); }
+.contract-row[hidden] { display: none; }
+.contract-row label { font-size: .8rem; }
+.contract-row .terms-file { margin: 0; font-size: .82rem; font-weight: 700; word-break: break-all; }
 .no-row { display: flex; gap: 8px; align-items: stretch; margin-top: 4px; }
 .no-row input { flex: 1 1 auto; min-width: 0; margin-top: 0 !important; }
 .btn-make {
@@ -316,6 +321,16 @@ h2 { font-size: 1.05rem; margin: 16px 0 8px; color: var(--gold); }
         <p class="hint" data-i18n="notesHint" style="margin:0">Alleen voor jou. Niet zichtbaar op de site.</p>
         <textarea id="s-notes"></textarea>
         <label><span data-i18n="payNotes">Aantekeningen betalingen of provisie</span><textarea id="s-paynotes"></textarea></label>
+      </div>
+      <div class="card-block blue" id="s-contracts-card">
+        <h2 data-i18n="contractsH" style="margin:0">Contracten</h2>
+        <p class="hint" data-i18n="contractsHint" style="margin:0">Upload hier de contracten van deze verhuurder (PDF, maximaal 5 MB) en geef ze een eigen naam. Bij een artikel kies je daarna welk contract erbij hoort.</p>
+        <p class="notice" id="s-contracts-missing" hidden data-i18n="contractsMissing">Let op: de database mist nog de tabel voor contracten. Voer supabase/migration-013-verhuur-form.sql uit. Tot die tijd worden contracten niet bewaard.</p>
+        <div class="contract-list" id="s-contracts"></div>
+        <p class="note" id="s-contracts-empty" data-i18n="contractsEmpty">Er zijn nog geen contracten.</p>
+        <button class="btn-wide" type="button" id="s-contract-add"><span data-i18n="contractAdd">+ Contract toevoegen</span></button>
+        <p class="local-msg" id="s-contract-msg" hidden></p>
+        <input class="file-input" id="s-contract-file" type="file" accept="application/pdf,.pdf">
       </div>
       <label class="check-lg"><input id="s-active" type="checkbox" checked> <span data-i18n="supActive">Verhuurder actief</span></label>
       <button class="btn" type="submit" data-i18n="saveClient">Klant opslaan</button>
@@ -527,20 +542,13 @@ h2 { font-size: 1.05rem; margin: 16px 0 8px; color: var(--gold); }
           <p id="b-terms-std-text"></p>
           <p class="hint" data-i18n="termsDraftNote">Concepttekst: laat deze tekst nakijken voordat hij echt gebruikt wordt.</p>
         </div>
-        <label class="check"><input type="radio" name="b-terms" value="pdf"> <span data-i18n="termsPdf">Downloadbare voorwaarden (PDF)</span></label>
-        <div class="sub" id="b-terms-pdf-more" hidden>
-          <p class="hint" data-i18n="termsPdfHint">Upload de voorwaarden van de verhuurder als PDF (maximaal 5 MB). Klanten kunnen die later downloaden.</p>
-          <p class="terms-file" id="b-terms-file-name"></p>
-          <div class="cb-actions">
-            <button type="button" class="btn-mini" id="b-terms-pick"><span data-i18n="termsPick">PDF kiezen</span></button>
-            <button type="button" class="btn-mini" id="b-terms-open" hidden><span data-i18n="termsOpen">PDF openen</span></button>
-            <button type="button" class="btn-mini" id="b-terms-clear" hidden><span data-i18n="termsClear">PDF weg</span></button>
-          </div>
-          <p class="local-msg" id="b-terms-msg" hidden></p>
-          <input class="file-input" id="b-terms-file" type="file" accept="application/pdf,.pdf">
-          <input type="hidden" id="b-terms-url">
+        <label class="check"><input type="radio" name="b-terms" value="contract"> <span data-i18n="termsContract">Contract van de verhuurder</span></label>
+        <div class="sub" id="b-terms-contract-more" hidden>
+          <label><span data-i18n="termsContractPick">Kies een contract</span><select id="b-terms-contract"></select></label>
+          <p class="hint" id="b-terms-contract-none" hidden data-i18n="termsContractNone">Deze verhuurder heeft nog geen contracten. Voeg ze toe bij de verhuurder, onder Contracten.</p>
+          <div class="cb-actions"><button type="button" class="btn-mini" id="b-terms-open" hidden><span data-i18n="termsOpen">Contract openen</span></button></div>
         </div>
-        <label class="check" id="b-terms-tpl-opt"><input type="radio" name="b-terms" value="template"> <span data-i18n="termsTpl">Eigen tekst (voorwaarden-sjabloon)</span></label>
+        <label class="check" id="b-terms-tpl-opt" hidden><input type="radio" name="b-terms" value="template"> <span data-i18n="termsTpl">Eigen tekst (voorwaarden-sjabloon)</span></label>
         <div class="sub" id="b-terms-tpl-more" hidden>
         <div id="tplBlock">
           <label><span data-i18n="template">Huurvoorwaarden (optioneel)</span><span class="hint" data-i18n="termsHelp">Dit is de tekst die de klant ziet voordat hij huurt.</span><select id="b-tpl"></select></label>
@@ -1483,6 +1491,154 @@ window.HK_DICT = {
   });
 })();
 </script>
+<script>
+// Texts for contracts (WB-58b).
+(function () {
+  var add = {
+  "nl": {
+    "contractsH": "Contracten",
+    "contractsHint": "Upload hier de contracten van deze verhuurder (PDF, maximaal 5 MB) en geef ze een eigen naam. Bij een artikel kies je daarna welk contract erbij hoort.",
+    "contractsMissing": "Let op: de database mist nog de tabel voor contracten. Voer supabase/migration-013-verhuur-form.sql uit. Tot die tijd worden contracten niet bewaard.",
+    "contractsEmpty": "Er zijn nog geen contracten.",
+    "contractAdd": "+ Contract toevoegen",
+    "contractName": "Naam van het contract",
+    "contractNeedName": "Geef dit contract een naam.",
+    "contractPick": "PDF kiezen",
+    "contractOpen": "Openen",
+    "contractRemove": "Weghalen",
+    "contractNoFile": "Nog geen PDF gekozen",
+    "contractPdfBad": "Kies een PDF-bestand van maximaal 5 MB.",
+    "contractRemoveAsk": "Dit contract weghalen? Artikelen die het gebruiken vallen terug op geen keuze.",
+    "contractsFail": "Niet opgeslagen contract:",
+    "contractFallback": "Contract",
+    "termsContract": "Contract van de verhuurder",
+    "termsContractPick": "Kies een contract",
+    "termsContractNone": "Deze verhuurder heeft nog geen contracten. Voeg ze toe bij de verhuurder, onder Contracten.",
+    "termsNeedContract": "Kies een contract.",
+    "termsOpen": "Contract openen",
+    "rentMissing": "Let op: de database mist nog vakken (bezorgtijden, afhaaltijden, voorwaarden of contracten). Voer supabase/migration-013-verhuur-form.sql uit. Tot die tijd worden die niet bewaard."
+  },
+  "de": {
+    "contractsH": "Verträge",
+    "contractsHint": "Lade hier die Verträge dieses Vermieters hoch (PDF, maximal 5 MB) und gib ihnen einen eigenen Namen. Beim Artikel wählst du dann, welcher Vertrag dazugehört.",
+    "contractsMissing": "Achtung: Der Datenbank fehlt noch die Tabelle für Verträge. Führe supabase/migration-013-verhuur-form.sql aus. Bis dahin werden Verträge nicht gespeichert.",
+    "contractsEmpty": "Es gibt noch keine Verträge.",
+    "contractAdd": "+ Vertrag hinzufügen",
+    "contractName": "Name des Vertrags",
+    "contractNeedName": "Gib diesem Vertrag einen Namen.",
+    "contractPick": "PDF wählen",
+    "contractOpen": "Öffnen",
+    "contractRemove": "Entfernen",
+    "contractNoFile": "Noch kein PDF gewählt",
+    "contractPdfBad": "Wähle eine PDF-Datei von höchstens 5 MB.",
+    "contractRemoveAsk": "Diesen Vertrag entfernen? Artikel, die ihn nutzen, haben dann keine Auswahl mehr.",
+    "contractsFail": "Vertrag nicht gespeichert:",
+    "contractFallback": "Vertrag",
+    "termsContract": "Vertrag des Vermieters",
+    "termsContractPick": "Vertrag wählen",
+    "termsContractNone": "Dieser Vermieter hat noch keine Verträge. Füge sie beim Vermieter unter Verträge hinzu.",
+    "termsNeedContract": "Wähle einen Vertrag.",
+    "termsOpen": "Vertrag öffnen",
+    "rentMissing": "Achtung: Der Datenbank fehlen noch Felder (Lieferzeiten, Abholzeiten, Bedingungen oder Verträge). Führe supabase/migration-013-verhuur-form.sql aus. Bis dahin werden sie nicht gespeichert."
+  },
+  "en": {
+    "contractsH": "Contracts",
+    "contractsHint": "Upload this landlord's contracts here (PDF, up to 5 MB) and give each one your own name. On an item you then choose which contract belongs to it.",
+    "contractsMissing": "Note: the database is still missing the contracts table. Run supabase/migration-013-verhuur-form.sql. Until then contracts are not saved.",
+    "contractsEmpty": "There are no contracts yet.",
+    "contractAdd": "+ Add contract",
+    "contractName": "Name of the contract",
+    "contractNeedName": "Give this contract a name.",
+    "contractPick": "Choose PDF",
+    "contractOpen": "Open",
+    "contractRemove": "Remove",
+    "contractNoFile": "No PDF chosen yet",
+    "contractPdfBad": "Choose a PDF file of at most 5 MB.",
+    "contractRemoveAsk": "Remove this contract? Items that use it will have no choice left.",
+    "contractsFail": "Contract not saved:",
+    "contractFallback": "Contract",
+    "termsContract": "Contract of the landlord",
+    "termsContractPick": "Choose a contract",
+    "termsContractNone": "This landlord has no contracts yet. Add them on the landlord page, under Contracts.",
+    "termsNeedContract": "Choose a contract.",
+    "termsOpen": "Open contract",
+    "rentMissing": "Note: the database is still missing fields (delivery times, pick-up times, terms or contracts). Run supabase/migration-013-verhuur-form.sql. Until then they are not saved."
+  },
+  "it": {
+    "contractsH": "Contratti",
+    "contractsHint": "Carica qui i contratti di questo locatore (PDF, massimo 5 MB) e dai a ciascuno un nome tuo. Nell'articolo sceglierai poi quale contratto è collegato.",
+    "contractsMissing": "Attenzione: al database manca ancora la tabella dei contratti. Esegui supabase/migration-013-verhuur-form.sql. Fino ad allora i contratti non vengono salvati.",
+    "contractsEmpty": "Non ci sono ancora contratti.",
+    "contractAdd": "+ Aggiungi contratto",
+    "contractName": "Nome del contratto",
+    "contractNeedName": "Dai un nome a questo contratto.",
+    "contractPick": "Scegli PDF",
+    "contractOpen": "Apri",
+    "contractRemove": "Rimuovi",
+    "contractNoFile": "Nessun PDF scelto",
+    "contractPdfBad": "Scegli un file PDF di massimo 5 MB.",
+    "contractRemoveAsk": "Rimuovere questo contratto? Gli articoli che lo usano resteranno senza scelta.",
+    "contractsFail": "Contratto non salvato:",
+    "contractFallback": "Contratto",
+    "termsContract": "Contratto del locatore",
+    "termsContractPick": "Scegli un contratto",
+    "termsContractNone": "Questo locatore non ha ancora contratti. Aggiungili nella scheda del locatore, sotto Contratti.",
+    "termsNeedContract": "Scegli un contratto.",
+    "termsOpen": "Apri contratto",
+    "rentMissing": "Attenzione: al database mancano ancora dei campi (orari di consegna, orari di ritiro, condizioni o contratti). Esegui supabase/migration-013-verhuur-form.sql. Fino ad allora non vengono salvati."
+  },
+  "tr": {
+    "contractsH": "Sözleşmeler",
+    "contractsHint": "Bu kiraya verenin sözleşmelerini buraya yükle (PDF, en fazla 5 MB) ve her birine kendi adını ver. Ürün için hangi sözleşmenin geçerli olduğunu sonra seçersin.",
+    "contractsMissing": "Dikkat: veritabanında sözleşme tablosu henüz yok. supabase/migration-013-verhuur-form.sql dosyasını çalıştır. O zamana kadar sözleşmeler kaydedilmez.",
+    "contractsEmpty": "Henüz sözleşme yok.",
+    "contractAdd": "+ Sözleşme ekle",
+    "contractName": "Sözleşmenin adı",
+    "contractNeedName": "Bu sözleşmeye bir ad ver.",
+    "contractPick": "PDF seç",
+    "contractOpen": "Aç",
+    "contractRemove": "Kaldır",
+    "contractNoFile": "Henüz PDF seçilmedi",
+    "contractPdfBad": "En fazla 5 MB'lık bir PDF dosyası seç.",
+    "contractRemoveAsk": "Bu sözleşme kaldırılsın mı? Onu kullanan ürünlerde seçim boş kalır.",
+    "contractsFail": "Sözleşme kaydedilmedi:",
+    "contractFallback": "Sözleşme",
+    "termsContract": "Kiraya verenin sözleşmesi",
+    "termsContractPick": "Sözleşme seç",
+    "termsContractNone": "Bu kiraya verenin henüz sözleşmesi yok. Kiraya veren sayfasında Sözleşmeler bölümüne ekle.",
+    "termsNeedContract": "Bir sözleşme seç.",
+    "termsOpen": "Sözleşmeyi aç",
+    "rentMissing": "Dikkat: veritabanında bazı alanlar henüz yok (teslimat saatleri, teslim alma saatleri, koşullar veya sözleşmeler). supabase/migration-013-verhuur-form.sql dosyasını çalıştır. O zamana kadar kaydedilmezler."
+  },
+  "es": {
+    "contractsH": "Contratos",
+    "contractsHint": "Sube aquí los contratos de este arrendador (PDF, máximo 5 MB) y ponle a cada uno tu propio nombre. En el artículo elegirás después qué contrato le corresponde.",
+    "contractsMissing": "Atención: a la base de datos aún le falta la tabla de contratos. Ejecuta supabase/migration-013-verhuur-form.sql. Hasta entonces los contratos no se guardan.",
+    "contractsEmpty": "Todavía no hay contratos.",
+    "contractAdd": "+ Añadir contrato",
+    "contractName": "Nombre del contrato",
+    "contractNeedName": "Ponle un nombre a este contrato.",
+    "contractPick": "Elegir PDF",
+    "contractOpen": "Abrir",
+    "contractRemove": "Quitar",
+    "contractNoFile": "Aún no hay PDF elegido",
+    "contractPdfBad": "Elige un archivo PDF de máximo 5 MB.",
+    "contractRemoveAsk": "¿Quitar este contrato? Los artículos que lo usan se quedarán sin elección.",
+    "contractsFail": "Contrato no guardado:",
+    "contractFallback": "Contrato",
+    "termsContract": "Contrato del arrendador",
+    "termsContractPick": "Elige un contrato",
+    "termsContractNone": "Este arrendador aún no tiene contratos. Añádelos en la ficha del arrendador, en Contratos.",
+    "termsNeedContract": "Elige un contrato.",
+    "termsOpen": "Abrir contrato",
+    "rentMissing": "Atención: a la base de datos aún le faltan campos (horarios de entrega, horarios de recogida, condiciones o contratos). Ejecuta supabase/migration-013-verhuur-form.sql. Hasta entonces no se guardan."
+  }
+};
+  Object.keys(add).forEach(function (code) {
+    if (window.HK_DICT && window.HK_DICT[code]) Object.assign(window.HK_DICT[code], add[code]);
+  });
+})();
+</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="beheer-shared.js?v=2"></script>
 <script src="hello-kos-terms.js?v=1"></script>
@@ -2401,6 +2557,8 @@ window.HK_DICT = {
     document.getElementById("s-paynotes").value = row ? row.payment_notes || "" : "";
     document.getElementById("s-active").checked = row ? row.active !== false : true;
     supNewFieldsMissing = !!(row && row.newFieldsMissing);
+    setContractRows(row ? row.contracts : [], !!(row && row.contractsMissing));
+    if (!row) probeContractsTable();
     resetAvatars(row ? row.contact_owner_photo : "", row ? row.contact_sales_photo : "");
     supBaseline = collectSupplierDraft();
     var note = document.getElementById("draftNote");
@@ -2450,29 +2608,199 @@ window.HK_DICT = {
   }
 
   var NOTE_COLS = "notes,payment_notes,facebook_url,instagram_url,website_url,contact_sales,contact_owner_photo,contact_sales_photo";
+  // ---- Contracts per verhuurder (WB-58b): a list of named PDFs, saved together with the verhuurder.
+  var contractRows = [];
+  var contractsMissing = false;
+  var contractSeq = 0;
+  var contractPickRow = null;
+  function newUuid() {
+    try { if (window.crypto && window.crypto.randomUUID) return window.crypto.randomUUID(); } catch (e) {}
+    return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function (c) {
+      var r = Math.random() * 16 | 0;
+      return (c === "x" ? r : (r & 3 | 8)).toString(16);
+    });
+  }
+  function setContractRows(list, missing) {
+    contractsMissing = !!missing;
+    contractRows = (list || []).map(function (c) {
+      return { uid: ++contractSeq, id: c.id, name: c.name || "", url: c.pdf_url || "", file: null, removed: false, isNew: false };
+    });
+    localMsg("s-contract-msg", "", false);
+    renderContracts();
+  }
+  function probeContractsTable() {
+    client.from("supplier_contracts").select("id").limit(1).then(function (res) {
+      if (res.error && isMissingTable(res.error)) { contractsMissing = true; renderContracts(); }
+    }).catch(function () {});
+  }
+  function contractFileName(row) {
+    if (row.file) return row.file.name;
+    if (row.url) return decodeURIComponent(String(row.url).split("?")[0].split("/").pop() || "");
+    return "";
+  }
+  function renderContracts() {
+    var box = document.getElementById("s-contracts");
+    var pack = t();
+    box.textContent = "";
+    var shown = 0;
+    contractRows.forEach(function (row) {
+      if (row.removed) return;
+      shown += 1;
+      var wrap = document.createElement("div");
+      wrap.className = "contract-row";
+      wrap.setAttribute("data-uid", String(row.uid));
+      var label = document.createElement("label");
+      var cap = document.createElement("span");
+      cap.setAttribute("data-i18n", "contractName");
+      cap.textContent = pack.contractName || "";
+      var input = document.createElement("input");
+      input.type = "text";
+      input.autocomplete = "off";
+      input.maxLength = 120;
+      input.value = row.name;
+      input.setAttribute("data-contract-name", String(row.uid));
+      input.addEventListener("input", function () { row.name = input.value; clearMark(input); });
+      label.appendChild(cap);
+      label.appendChild(input);
+      var file = document.createElement("p");
+      file.className = "terms-file";
+      var fname = contractFileName(row);
+      if (fname) file.textContent = fname;
+      else { file.setAttribute("data-i18n", "contractNoFile"); file.textContent = pack.contractNoFile || ""; }
+      var acts = document.createElement("div");
+      acts.className = "cb-actions";
+      function mini(key, cls, handler) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "btn-mini" + (cls ? " " + cls : "");
+        var sp = document.createElement("span");
+        sp.setAttribute("data-i18n", key);
+        sp.textContent = pack[key] || "";
+        b.appendChild(sp);
+        b.addEventListener("click", handler);
+        acts.appendChild(b);
+        return b;
+      }
+      mini("contractPick", "", function () {
+        contractPickRow = row;
+        document.getElementById("s-contract-file").click();
+      });
+      if (row.file || row.url) {
+        mini("contractOpen", "", function () {
+          if (row.file) openLink(window.URL.createObjectURL(row.file), false);
+          else if (row.url) openLink(row.url, false);
+        });
+      }
+      mini("contractRemove", "danger", function () {
+        var hasData = row.id && !row.isNew;
+        if (hasData && !window.confirm(t().contractRemoveAsk)) return;
+        if (row.isNew) contractRows = contractRows.filter(function (r) { return r !== row; });
+        else row.removed = true;
+        renderContracts();
+        if (typeof queueSupplierDraft === "function") queueSupplierDraft();
+      });
+      wrap.appendChild(label);
+      wrap.appendChild(file);
+      wrap.appendChild(acts);
+      box.appendChild(wrap);
+    });
+    document.getElementById("s-contracts-empty").hidden = shown > 0;
+    document.getElementById("s-contracts-missing").hidden = !contractsMissing;
+  }
+  document.getElementById("s-contract-add").addEventListener("click", function () {
+    contractRows.push({ uid: ++contractSeq, id: newUuid(), name: "", url: "", file: null, removed: false, isNew: true });
+    renderContracts();
+    var inputs = document.querySelectorAll("#s-contracts input[data-contract-name]");
+    if (inputs.length) inputs[inputs.length - 1].focus();
+  });
+  document.getElementById("s-contract-file").addEventListener("change", function () {
+    var input = document.getElementById("s-contract-file");
+    var file = input.files && input.files[0];
+    var row = contractPickRow;
+    input.value = "";
+    if (!file || !row) return;
+    var isPdf = file.type === "application/pdf" || /\.pdf$/i.test(file.name || "");
+    if (!isPdf || file.size > 5242880) { localMsg("s-contract-msg", "contractPdfBad", false); return; }
+    localMsg("s-contract-msg", "", false);
+    row.file = file;
+    if (!String(row.name || "").trim()) row.name = String(file.name || "").replace(/\.pdf$/i, "");
+    renderContracts();
+  });
+  function uploadContractPdf(supplierId, id, file) {
+    var path = supplierId + "/contracten/" + id + ".pdf";
+    var bucket = client.storage.from("rental-photos");
+    function done() { return bucket.getPublicUrl(path).data.publicUrl + "?v=" + Date.now(); }
+    return bucket.upload(path, file, { contentType: "application/pdf", upsert: false }).then(function (up) {
+      if (!up.error) return done();
+      var message = String(up.error.message || up.error.error || "");
+      var exists = up.error.statusCode === "409" || up.error.status === 409 || /exists|duplicate/i.test(message);
+      if (!exists) throw up.error;
+      return bucket.update(path, file, { contentType: "application/pdf", upsert: true }).then(function (again) {
+        if (again.error) throw again.error;
+        return done();
+      });
+    });
+  }
+  // Never rejects: a contract that fails is reported, the verhuurder stays saved.
+  function saveContractRows(supplierId) {
+    var out = { failed: [], warn: [], missing: false };
+    var todo = contractRows.filter(function (r) {
+      if (r.removed) return !r.isNew;
+      return r.name.trim() || r.file || r.url;
+    });
+    if (!todo.length) return Promise.resolve(out);
+    if (contractsMissing) { out.missing = true; return Promise.resolve(out); }
+    var chain = Promise.resolve();
+    todo.forEach(function (row) {
+      chain = chain.then(function () {
+        if (out.missing) return;
+        var label = row.name.trim() || contractFileName(row) || (t().contractFallback || "Contract");
+        if (row.removed) {
+          return client.from("supplier_contracts").delete().eq("id", row.id).then(function (res) {
+            if (res.error) { if (isMissingTable(res.error)) out.missing = true; else out.failed.push(label); }
+          });
+        }
+        if (!row.name.trim()) out.warn.push(t().contractName);
+        var upload = row.file
+          ? uploadContractPdf(supplierId, row.id, row.file).then(function (url) { return url; }, function () { out.failed.push(label); return row.url || null; })
+          : Promise.resolve(row.url || null);
+        return upload.then(function (url) {
+          return client.from("supplier_contracts").upsert({ id: row.id, supplier_id: supplierId, name: row.name.trim(), pdf_url: url || null }).then(function (res) {
+            if (res.error) { if (isMissingTable(res.error)) out.missing = true; else if (out.failed.indexOf(label) < 0) out.failed.push(label); }
+          });
+        });
+      }).catch(function () { out.failed.push(row.name || "?"); });
+    });
+    return chain.then(function () { return out; });
+  }
+
   function openSupplier(id) {
     if (!id) { showSupplierForm(null); return; }
     client.from("suppliers").select("id,name,phone,mobile,contact_person,email,address,lat,lng,active").eq("id", id).maybeSingle().then(function (res) {
       if (res.error || !res.data) { setMsg("folderMsg", "loadFail", false, res.error ? errText(res.error) : ""); show("folders"); return; }
-      return client.from("supplier_notes").select(NOTE_COLS).eq("supplier_id", id).maybeSingle().then(function (note) {
-        if (note.error) {
-          // The new columns are not in the database yet: fall back to the old notes only.
-          return client.from("supplier_notes").select("notes").eq("supplier_id", id).maybeSingle().then(function (old) {
-            res.data.notes = old.data ? old.data.notes : "";
-            res.data.newFieldsMissing = true;
-            showSupplierForm(res.data);
-          });
-        }
-        var n = note.data || {};
-        res.data.notes = n.notes || "";
-        res.data.payment_notes = n.payment_notes || "";
-        res.data.facebook_url = n.facebook_url || "";
-        res.data.instagram_url = n.instagram_url || "";
-        res.data.website_url = n.website_url || "";
-        res.data.contact_sales = n.contact_sales || "";
-        res.data.contact_owner_photo = n.contact_owner_photo || "";
-        res.data.contact_sales_photo = n.contact_sales_photo || "";
-        showSupplierForm(res.data);
+      return client.from("supplier_contracts").select("id,name,pdf_url").eq("supplier_id", id).order("created_at").then(function (cres) {
+        if (cres.error) { res.data.contracts = []; res.data.contractsMissing = isMissingTable(cres.error); }
+        else res.data.contracts = cres.data || [];
+        return client.from("supplier_notes").select(NOTE_COLS).eq("supplier_id", id).maybeSingle().then(function (note) {
+          if (note.error) {
+            // The new columns are not in the database yet: fall back to the old notes only.
+            return client.from("supplier_notes").select("notes").eq("supplier_id", id).maybeSingle().then(function (old) {
+              res.data.notes = old.data ? old.data.notes : "";
+              res.data.newFieldsMissing = true;
+              showSupplierForm(res.data);
+            });
+          }
+          var n = note.data || {};
+          res.data.notes = n.notes || "";
+          res.data.payment_notes = n.payment_notes || "";
+          res.data.facebook_url = n.facebook_url || "";
+          res.data.instagram_url = n.instagram_url || "";
+          res.data.website_url = n.website_url || "";
+          res.data.contact_sales = n.contact_sales || "";
+          res.data.contact_owner_photo = n.contact_owner_photo || "";
+          res.data.contact_sales_photo = n.contact_sales_photo || "";
+          showSupplierForm(res.data);
+        });
       });
     });
   }
@@ -2739,7 +3067,7 @@ window.HK_DICT = {
     lab.textContent = pack[key] || "";
     document.getElementById("b-book-wrap").hidden = false;
     document.getElementById("b-book-missing").hidden = !bookingMissing;
-    document.getElementById("b-rent-missing").hidden = !rentColsMissing;
+    document.getElementById("b-rent-missing").hidden = !(rentColsMissing || contractsTableMissing);
     document.getElementById("bikeSave2").hidden = false;
     document.getElementById("b-active-lab").className = "check-lg";
     syncRentChrome(exc);
@@ -3015,6 +3343,7 @@ window.HK_DICT = {
     window.HK_ADMIN_UI.clearTimeDays(document.getElementById("b-dtimes"));
     window.HK_ADMIN_UI.clearTimeDays(document.getElementById("b-ptimes"));
     document.getElementById("b-ptimes-card").open = false;
+    termsTplAllowed = false;
     setTerms("standard", "");
     setRadio("b-dep-req", "no");
     setRadio("b-dep-type", "");
@@ -3139,7 +3468,8 @@ window.HK_DICT = {
     window.HK_ADMIN_UI.fillTimeDays(document.getElementById("b-dtimes"), row.delivery_times);
     window.HK_ADMIN_UI.fillTimeDays(document.getElementById("b-ptimes"), row.pickup_times);
     document.getElementById("b-ptimes-card").open = false;
-    setTerms(termsModeOf(row), row.terms_pdf_url || "");
+    termsTplAllowed = !!row.condition_template_id || row.terms_mode === "template";
+    setTerms(termsModeOf(row), row.terms_contract_id || "");
     fillExcursion(row);
     showPreview(row.photo_url || "");
     syncItemForm();
@@ -3288,9 +3618,11 @@ window.HK_DICT = {
       });
     }
     var termsMode = checkedRadio("b-terms") || "standard";
-    if (termsMode === "template" && excForm()) termsMode = "standard";
-    if (termsMode === "pdf" && !document.getElementById("b-terms-url").value && !pendingTermsFile) {
-      addProblem(problems, document.getElementById("b-terms-pick"), pack.termsPdf, "termsNeedPdf");
+    if (termsMode === "template" && (excForm() || !termsTplAllowed)) termsMode = "standard";
+    var termsContractId = null;
+    if (termsMode === "contract") {
+      termsContractId = document.getElementById("b-terms-contract").value || null;
+      if (!termsContractId) addProblem(problems, document.getElementById("b-terms-contract"), pack.termsContract, "termsNeedContract");
     }
     if (isShown(document.getElementById("tplNew")) && document.getElementById("b-tpl").value === "new" && !document.getElementById("b-tpltitle").value.trim()) {
       addProblem(problems, document.getElementById("b-tpltitle"), pack.tplTitle, "badEmpty");
@@ -3474,6 +3806,7 @@ window.HK_DICT = {
     fields.delivery_times = excursion ? null : deliveryTimes;
     fields.pickup_times = excursion ? null : pickupTimes;
     fields.terms_mode = termsMode;
+    fields.terms_contract_id = termsMode === "contract" ? termsContractId : null;
     return { days: days, comm: excursion ? null : comm, fields: fields, excursion: excursion, termsMode: termsMode };
   }
 
@@ -3577,8 +3910,10 @@ window.HK_DICT = {
     if (key === "dtimes") window.HK_ADMIN_UI.fillTimeDays(document.getElementById("b-dtimes"), row.delivery_times);
     if (key === "ptimes") window.HK_ADMIN_UI.fillTimeDays(document.getElementById("b-ptimes"), row.pickup_times);
     if (key === "terms") {
-      setTerms(termsModeOf(row), row.terms_pdf_url || "");
-      if (termsModeOf(row) === "template") document.getElementById("b-tpl").value = row.condition_template_id || "";
+      var copyMode = termsModeOf(row);
+      if (copyMode === "template") termsTplAllowed = true;
+      setTerms(copyMode, row.terms_contract_id || "");
+      if (copyMode === "template") document.getElementById("b-tpl").value = row.condition_template_id || "";
     }
     if (key === "car") {
       document.getElementById("b-age").value = row.min_driver_age != null ? String(row.min_driver_age) : "";
@@ -3603,7 +3938,8 @@ window.HK_DICT = {
     fillCats();
     applyBikeChrome();
     if (!flashBike) setMsg("bikeMsg", "", false);
-    client.from("condition_templates").select("id,title,supplier_id").order("title").then(function (res) {
+    Promise.all([client.from("condition_templates").select("id,title,supplier_id").order("title"), loadItemContracts(supplierId)]).then(function (all) {
+      var res = all[0];
       templates = (res.data || []).filter(function (row) {
         return !row.supplier_id || row.supplier_id === supplierId;
       });
@@ -3816,6 +4152,10 @@ window.HK_DICT = {
       showPreview(window.URL.createObjectURL(blob));
     }).catch(function () {});
   });
+  function isMissingTable(err) {
+    var text = errText(err);
+    return !!err && (err.code === "PGRST205" || err.code === "42P01" || (/(table|relation)/i.test(text) && /(schema cache|does not exist|could not find)/i.test(text)));
+  }
   function isMissingColumn(err) {
     var text = errText(err);
     return !!err && (err.code === "PGRST204" || err.code === "42703" || (/column/i.test(text) && /(schema cache|does not exist|could not find)/i.test(text)));
@@ -3852,12 +4192,26 @@ window.HK_DICT = {
           contact_sales_photo: photoUrls.sales || null
         });
         return client.from("supplier_notes").upsert(full).then(function (note) {
+          var partial = false;
+          function done(keyBase) {
+            return saveContractRows(supplierId).then(function (cres) {
+              var names = (read.problems || []).map(function (p) { return p.label; }).filter(Boolean);
+              (cres.warn || []).forEach(function (n) { names.push(n); });
+              names = names.filter(function (n, i, a) { return a.indexOf(n) === i; });
+              var extra = [];
+              if (cres.missing) extra.push(t().contractsMissing || "");
+              else if (cres.failed && cres.failed.length) extra.push((t().contractsFail || "") + " " + cres.failed.join(", "));
+              var detail = names.join(", ");
+              if (extra.length) detail = (detail ? detail + ". " : "") + extra.join(" ");
+              flashKey = names.length ? "savedIncomplete" : keyBase;
+              flashKeyDetail = detail;
+              go("cat/" + categoryInView() + "/supplier/" + supplierId);
+            });
+          }
           if (note.error && isMissingColumn(note.error)) {
             return client.from("supplier_notes").upsert({ supplier_id: supplierId, notes: read.notes || null }).then(function (old) {
               if (old.error) { setMsg("supplierMsg", "saveFail", false, errText(old.error)); return; }
-              flashKey = read.problems && read.problems.length ? "savedIncomplete" : "savedPartial";
-              flashKeyDetail = (read.problems || []).map(function (p) { return p.label; }).filter(Boolean).filter(function (n, i, a) { return a.indexOf(n) === i; }).join(", ");
-              go("cat/" + categoryInView() + "/supplier/" + supplierId);
+              return done("savedPartial");
             });
           }
           if (note.error) { setMsg("supplierMsg", "saveFail", false, errText(note.error)); return; }
@@ -3867,9 +4221,7 @@ window.HK_DICT = {
           if (!(currentSupplier && currentSupplier.id)) {
             try { localStorage.removeItem("hk-beheer-draft:supplier:new:" + (currentCat || "")); } catch (e) {}
           }
-          flashKey = read.problems && read.problems.length ? "savedIncomplete" : "saved";
-          flashKeyDetail = (read.problems || []).map(function (p) { return p.label; }).filter(Boolean).filter(function (n, i, a) { return a.indexOf(n) === i; }).join(", ");
-          go("cat/" + categoryInView() + "/supplier/" + supplierId);
+          return done("saved");
         });
       });
     }).catch(function (err) { setMsg("supplierMsg", err && err.hkPhoto ? "uploadFail" : "saveFail", false, errText(err)); });
@@ -3974,10 +4326,12 @@ window.HK_DICT = {
     if ((id === "b-no" || id === "b-title" || id === "b-tpltitle") && String(el.value || "").trim()) clearMark(el);
   });
   // ---- Rental item form (WB-58): "neem over van vorige" buttons, bezorg- en afhaaltijden, voorwaarden.
-  var RENT_COLS = ["delivery_times", "pickup_times", "terms_mode", "terms_pdf_url"];
+  var RENT_COLS = ["delivery_times", "pickup_times", "terms_mode", "terms_contract_id"];
   var rentColsMissing = false;
-  var pendingTermsFile = null;
-  var TERMS_MODES = ["standard", "pdf", "template"];
+  var contractsTableMissing = false;
+  var TERMS_MODES = ["standard", "contract", "template"];
+  var itemContracts = [];
+  var termsTplAllowed = false;
   function copyMsg(btn, key) {
     var head = btn.closest(".head-row");
     if (!head) return;
@@ -4023,32 +4377,46 @@ window.HK_DICT = {
     });
   }
   function termsModeOf(row) {
+    if (row && row.terms_mode === "pdf") return row.terms_contract_id ? "contract" : "standard";
     if (row && TERMS_MODES.indexOf(row.terms_mode) >= 0) return row.terms_mode;
     if (row && row.condition_template_id) return "template";
-    if (row && row.terms_pdf_url) return "pdf";
     return "standard";
   }
-  function setTerms(mode, url) {
-    setRadio("b-terms", TERMS_MODES.indexOf(mode) >= 0 ? mode : "standard");
-    document.getElementById("b-terms-url").value = url || "";
-    document.getElementById("b-terms-file").value = "";
-    pendingTermsFile = null;
+  function contractLabel(c, i) {
+    var name = String(c.name || "").trim();
+    if (name) return name;
+    var file = c.pdf_url ? decodeURIComponent(String(c.pdf_url).split("?")[0].split("/").pop() || "") : "";
+    return file || ((t().contractFallback || "Contract") + " " + (i + 1));
   }
-  function uploadTermsPdf(supplierId, itemId, file) {
-    var path = supplierId + "/voorwaarden/" + itemId + ".pdf";
-    var bucket = client.storage.from("rental-photos");
-    function done() { return bucket.getPublicUrl(path).data.publicUrl + "?v=" + Date.now(); }
-    function bad(err) { var e = new Error(errText(err)); e.hkTerms = true; throw e; }
-    return bucket.upload(path, file, { contentType: "application/pdf", upsert: false }).then(function (up) {
-      if (!up.error) return done();
-      var message = String(up.error.message || up.error.error || "");
-      var exists = up.error.statusCode === "409" || up.error.status === 409 || /exists|duplicate/i.test(message);
-      if (!exists) bad(up.error);
-      return bucket.update(path, file, { contentType: "application/pdf", upsert: true }).then(function (again) {
-        if (again.error) bad(again.error);
-        return done();
-      });
+  function fillContractSelect(chosen) {
+    var sel = document.getElementById("b-terms-contract");
+    var keep = chosen != null ? chosen : sel.value;
+    sel.textContent = "";
+    var empty = document.createElement("option");
+    empty.value = "";
+    empty.textContent = t().choose;
+    sel.appendChild(empty);
+    itemContracts.forEach(function (c, i) {
+      var opt = document.createElement("option");
+      opt.value = c.id;
+      opt.textContent = contractLabel(c, i);
+      sel.appendChild(opt);
     });
+    sel.value = keep && sel.querySelector('option[value="' + keep + '"]') ? keep : "";
+  }
+  function setTerms(mode, contractId) {
+    setRadio("b-terms", TERMS_MODES.indexOf(mode) >= 0 ? mode : "standard");
+    fillContractSelect(contractId || "");
+  }
+  function loadItemContracts(supplierId) {
+    return client.from("supplier_contracts").select("id,name,pdf_url").eq("supplier_id", supplierId).order("created_at").then(function (res) {
+      contractsTableMissing = false;
+      if (res.error) {
+        itemContracts = [];
+        if (isMissingTable(res.error)) contractsTableMissing = true;
+      } else itemContracts = res.data || [];
+      fillContractSelect();
+    }).catch(function () { itemContracts = []; fillContractSelect(); });
   }
   function syncRentChrome(exc) {
     var H = window.HK_ADMIN_UI;
@@ -4060,18 +4428,19 @@ window.HK_DICT = {
     count.textContent = n === 1 ? (pack.dayOne || "1") : n ? String(pack.daysCount || "{n}").replace("{n}", String(n)) : "";
     H.setPrefix(document.getElementById("b-comm-val"), checkedRadio("b-comm") === "daily" ? "\u20ac" : "%");
     var mode = checkedRadio("b-terms");
-    if (!mode || (exc && mode === "template")) { setRadio("b-terms", "standard"); mode = "standard"; }
-    document.getElementById("b-terms-tpl-opt").hidden = exc;
+    var tplOk = !exc && termsTplAllowed;
+    if (!mode || (!tplOk && mode === "template")) { setRadio("b-terms", "standard"); mode = "standard"; }
+    document.getElementById("b-terms-tpl-opt").hidden = !tplOk;
     document.getElementById("b-terms-std").hidden = mode !== "standard";
     var terms = window.HK_TERMS && window.HK_TERMS[exc ? "exc" : "rent"];
     document.getElementById("b-terms-std-text").textContent = terms ? (terms[lang()] || terms.nl || "") : "";
-    document.getElementById("b-terms-pdf-more").hidden = mode !== "pdf";
+    document.getElementById("b-terms-contract-more").hidden = mode !== "contract";
     document.getElementById("b-terms-tpl-more").hidden = mode !== "template";
-    var url = document.getElementById("b-terms-url").value;
-    var name = document.getElementById("b-terms-file-name");
-    name.textContent = pendingTermsFile ? pendingTermsFile.name : (url ? decodeURIComponent(url.split("?")[0].split("/").pop() || "") : (pack.termsNoFile || ""));
-    document.getElementById("b-terms-open").hidden = !(pendingTermsFile || url);
-    document.getElementById("b-terms-clear").hidden = !(pendingTermsFile || url);
+    document.getElementById("b-terms-contract-none").hidden = itemContracts.length > 0;
+    var chosenId = document.getElementById("b-terms-contract").value;
+    var chosen = null;
+    itemContracts.forEach(function (c) { if (c.id === chosenId) chosen = c; });
+    document.getElementById("b-terms-open").hidden = !(chosen && chosen.pdf_url);
   }
   function buildRentExtras() {
     var H = window.HK_ADMIN_UI;
@@ -4086,33 +4455,9 @@ window.HK_DICT = {
     H.prefixInput(document.getElementById("b-dep-pct"), "%");
     H.prefixInput(document.getElementById("b-comm-val"), "%");
   }
-  document.getElementById("b-terms-pick").addEventListener("click", function () { document.getElementById("b-terms-file").click(); });
-  document.getElementById("b-terms-file").addEventListener("change", function () {
-    var input = document.getElementById("b-terms-file");
-    var file = input.files && input.files[0];
-    if (!file) return;
-    var isPdf = file.type === "application/pdf" || /\.pdf$/i.test(file.name || "");
-    if (!isPdf || file.size > 5242880) {
-      input.value = "";
-      localMsg("b-terms-msg", "termsPdfBad", false);
-      return;
-    }
-    pendingTermsFile = file;
-    localMsg("b-terms-msg", "", false);
-    clearMark(document.getElementById("b-terms-pick"));
-    syncItemForm();
-  });
   document.getElementById("b-terms-open").addEventListener("click", function () {
-    if (pendingTermsFile) { openLink(window.URL.createObjectURL(pendingTermsFile), false); return; }
-    var url = document.getElementById("b-terms-url").value;
-    if (url) openLink(url, false);
-  });
-  document.getElementById("b-terms-clear").addEventListener("click", function () {
-    pendingTermsFile = null;
-    document.getElementById("b-terms-file").value = "";
-    document.getElementById("b-terms-url").value = "";
-    syncItemForm();
-    queueItemDraft();
+    var id = document.getElementById("b-terms-contract").value;
+    itemContracts.forEach(function (c) { if (c.id === id && c.pdf_url) openLink(c.pdf_url, false); });
   });
   // ---- Excursion form: keep what is typed (draft), automatic article number, database check.
   var itemDraftActive = false;
@@ -4400,12 +4745,7 @@ window.HK_DICT = {
         return i18nState;
       });
       var tplValue = itemForm.excursion || itemForm.termsMode !== "template" || document.getElementById("tplBlock").hidden ? "" : document.getElementById("b-tpl").value;
-      var termsJob = itemForm.termsMode !== "pdf"
-        ? Promise.resolve("")
-        : (pendingTermsFile ? uploadTermsPdf(supplierId, itemId, pendingTermsFile).catch(function () {
-            i18nState.termsFail = true;
-            return document.getElementById("b-terms-url").value || "";
-          }) : Promise.resolve(document.getElementById("b-terms-url").value || ""));
+      var termsJob = Promise.resolve("");
       var newTplTitle = document.getElementById("b-tpltitle").value.trim();
       var tplJob = tplValue === "new"
         ? (newTplTitle
@@ -4434,7 +4774,6 @@ window.HK_DICT = {
           active: document.getElementById("b-active").checked
         }, itemForm.fields);
         payload.booking_description = dutchBook || null;
-        payload.terms_pdf_url = itemForm.termsMode === "pdf" ? (done[3] || null) : null;
         if (itemForm.excursion) payload.excursion = itemForm.excursion.public;
         function writeItem(body) {
           return currentBike
@@ -4501,7 +4840,6 @@ window.HK_DICT = {
             else if (i18nState.failed) extra.push(t().savedNoI18n || "");
             if (i18nState.itemNoClash) extra.push(t().savedNoClash || "");
             if (i18nState.photoFail) extra.push(t().uploadFail || "");
-            if (i18nState.termsFail) extra.push(t().termsUploadFail || "");
             if (problemNames.length) {
               flashBike = "savedIncomplete";
               flashKeyDetail = (problemNames.join(", ") + (extra.length ? " " + extra.join(" ") : "")).trim();
