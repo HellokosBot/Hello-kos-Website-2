@@ -134,6 +134,10 @@ alter table public.rental_items add column if not exists description text;
 alter table public.rental_items add column if not exists description_i18n jsonb;
 alter table public.rental_items add column if not exists excursion jsonb;
 alter table public.rental_items add column if not exists booking_description text;
+alter table public.rental_items add column if not exists delivery_times jsonb;
+alter table public.rental_items add column if not exists pickup_times jsonb;
+alter table public.rental_items add column if not exists terms_mode text;
+alter table public.rental_items add column if not exists terms_pdf_url text;
 alter table public.suppliers add column if not exists deposit numeric(10,2);
 alter table public.suppliers add column if not exists insurance_price numeric(10,2);
 alter table public.suppliers add column if not exists all_risk_included boolean;
@@ -580,7 +584,7 @@ on conflict (id) do update set public = true;
 
 update storage.buckets
 set file_size_limit = 5242880,
-    allowed_mime_types = array['image/jpeg', 'image/png', 'image/webp']
+    allowed_mime_types = array['image/jpeg', 'image/png', 'image/webp', 'application/pdf']
 where id = 'rental-photos';
 
 drop policy if exists rental_photos_public_read on storage.objects;
