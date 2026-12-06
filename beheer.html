@@ -114,6 +114,16 @@ h2 { font-size: 1.05rem; margin: 16px 0 8px; color: var(--gold); }
 #view-bike > .btn-wide { margin-top: 10px; }
 #bikeJumps .btn-wide { margin-top: 0; }
 #bikeForm .age-slot > .check { flex-wrap: wrap; }
+.no-row { display: flex; gap: 8px; align-items: stretch; margin-top: 4px; }
+.no-row input { flex: 1 1 auto; min-width: 0; margin-top: 0 !important; }
+.btn-make {
+  flex: 0 0 auto; box-sizing: border-box; min-height: 48px; padding: 0 14px;
+  border-radius: 12px; border: 2px solid var(--petrol); background: #152525;
+  color: var(--petrol); font: inherit; font-size: .86rem; font-weight: 800;
+  white-space: nowrap; cursor: pointer;
+}
+.btn-make:active, .btn-make.pressed { background: var(--petrol); color: #0d1a1a; }
+.btn-make:disabled { opacity: .55; cursor: default; }
 /* Provisie stands out as its own part: gold-tinted card, yellow labels on the dark form. */
 #bikeForm.exc-mode .exc-prov-block {
   display: grid; gap: 10px; padding: 12px; border-radius: 16px;
@@ -332,7 +342,15 @@ h2 { font-size: 1.05rem; margin: 16px 0 8px; color: var(--gold); }
         <button type="button" class="btn" id="pickPhoto" data-i18n="pickPhoto">Foto kiezen</button>
         <input class="file-input" id="b-file" type="file" accept="image/*,.heic,.heif">
       </div>
-      <label><span data-i18n="itemNo">Artikelnummer</span><span class="hint" id="b-no-hint" hidden data-i18n="excNoHint">Wordt automatisch gemaakt voor een nieuwe excursie. Je mag hem aanpassen.</span><input id="b-no" required></label>
+      <div>
+        <label for="b-no"><span data-i18n="itemNo">Artikelnummer</span></label>
+        <span class="hint" id="b-no-hint" hidden data-i18n="excNoHint">Wordt automatisch gemaakt voor een nieuwe excursie. Je mag hem aanpassen.</span>
+        <div class="no-row">
+          <input id="b-no" required>
+          <button type="button" class="btn-make" id="b-no-make" data-i18n="makeNo">Maak nummer</button>
+        </div>
+        <p class="local-msg" id="b-no-msg" hidden></p>
+      </div>
       <label><span data-i18n="bikeName">Omschrijving artikel</span><input id="b-title" required></label>
       <label><span data-i18n="category">Categorie</span><select id="b-cat"></select></label>
       <label id="b-aud-wrap"><span data-i18n="audience">Type</span>
@@ -1430,6 +1448,21 @@ window.HK_DICT = {
     "daysCount": "{n} días"
   }
 };
+  Object.keys(add).forEach(function (code) {
+    if (window.HK_DICT && window.HK_DICT[code]) Object.assign(window.HK_DICT[code], add[code]);
+  });
+})();
+</script>
+<script>
+(function () {
+  var add = {
+    nl: { makeNo: "Maak nummer", makeNoDone: "Nummer gemaakt.", makeNoNeed: "Kies eerst een type.", makeNoFail: "Het nummer kon niet worden gemaakt." },
+    de: { makeNo: "Nummer erstellen", makeNoDone: "Nummer erstellt.", makeNoNeed: "Wähle zuerst den Typ.", makeNoFail: "Die Nummer konnte nicht erstellt werden." },
+    en: { makeNo: "Make number", makeNoDone: "Number created.", makeNoNeed: "Choose the type first.", makeNoFail: "The number could not be created." },
+    it: { makeNo: "Crea numero", makeNoDone: "Numero creato.", makeNoNeed: "Scegli prima il tipo.", makeNoFail: "Non è stato possibile creare il numero." },
+    tr: { makeNo: "Numara oluştur", makeNoDone: "Numara oluşturuldu.", makeNoNeed: "Önce türü seç.", makeNoFail: "Numara oluşturulamadı." },
+    es: { makeNo: "Crear número", makeNoDone: "Número creado.", makeNoNeed: "Elige primero el tipo.", makeNoFail: "No se pudo crear el número." }
+  };
   Object.keys(add).forEach(function (code) {
     if (window.HK_DICT && window.HK_DICT[code]) Object.assign(window.HK_DICT[code], add[code]);
   });
@@ -4112,33 +4145,72 @@ window.HK_DICT = {
     if (CAT_CODES[cat]) return CAT_CODES[cat];
     return String(cat || "").replace(/[^a-z0-9]/gi, "").toUpperCase().slice(0, 4) || "ITEM";
   }
+  function itemNoSlug() {
+    return excForm() ? document.getElementById("b-etype").value : document.getElementById("b-cat").value;
+  }
+  // Next free number for this verhuurder and category or tour. Looks at numbers already
+  // saved in the database, plus a number just made in this screen, and ignores whatever
+  // now stands in the field (for example an old number such as "test één").
+  function nextItemNo(name, rows) {
+    var prefix = (excForm() ? tourCode(itemNoSlug()) : catCode(itemNoSlug())) + "-" + supplierCode(name) + "-";
+    var max = 0;
+    function consider(value) {
+      var no = String(value || "");
+      var m = /-(\d+)$/.exec(no);
+      if (m && no.indexOf(prefix) === 0) max = Math.max(max, Number(m[1]));
+    }
+    (rows || []).forEach(function (row) { consider(row.item_no); });
+    consider(lastAutoNo);
+    return prefix + String(max + 1).padStart(4, "0");
+  }
+  function fetchNextItemNo() {
+    var supplierId = currentSupplier && currentSupplier.id;
+    var slug = itemNoSlug();
+    if (!supplierId) return Promise.reject({ need: "makeNoFail" });
+    if (!slug) return Promise.reject({ need: "makeNoNeed" });
+    return client.from("suppliers").select("name").eq("id", supplierId).maybeSingle().then(function (sup) {
+      var name = sup && sup.data ? sup.data.name : "";
+      var prefix = (excForm() ? tourCode(slug) : catCode(slug)) + "-" + supplierCode(name) + "-";
+      return client.from("rental_items").select("item_no").eq("supplier_id", supplierId).like("item_no", prefix + "%").then(function (res) {
+        return nextItemNo(name, res.data || []);
+      });
+    });
+  }
   function ensureAutoNo() {
     if (currentBike || noTouched) return;
-    var supplierId = currentSupplier && currentSupplier.id;
-    var exc = excForm();
-    var slug = exc ? document.getElementById("b-etype").value : document.getElementById("b-cat").value;
-    if (!supplierId || !slug) return;
     var token = ++autoNoToken;
-    client.from("suppliers").select("name").eq("id", supplierId).maybeSingle().then(function (sup) {
-      var prefix = (exc ? tourCode(slug) : catCode(slug)) + "-" + supplierCode(sup && sup.data ? sup.data.name : "") + "-";
-      return client.from("rental_items").select("item_no").eq("supplier_id", supplierId).like("item_no", prefix + "%").then(function (res) {
-        if (token !== autoNoToken || currentBike || noTouched) return;
-        var max = 0;
-        (res.data || []).forEach(function (row) {
-          var m = /-(\d+)$/.exec(String(row.item_no || ""));
-          if (m && String(row.item_no).indexOf(prefix) === 0) max = Math.max(max, Number(m[1]));
-        });
-        var next = prefix + String(max + 1).padStart(4, "0");
-        var el = document.getElementById("b-no");
-        if (el.value && el.value !== lastAutoNo) return;
-        var wasClean = itemDraftActive && collectItemDraft() === itemBaseline;
-        el.value = next;
-        lastAutoNo = next;
-        if (wasClean) itemBaseline = collectItemDraft();
-      });
+    fetchNextItemNo().then(function (next) {
+      if (token !== autoNoToken || currentBike || noTouched) return;
+      var el = document.getElementById("b-no");
+      if (el.value && el.value !== lastAutoNo) return;
+      var wasClean = itemDraftActive && collectItemDraft() === itemBaseline;
+      el.value = next;
+      lastAutoNo = next;
+      if (wasClean) itemBaseline = collectItemDraft();
     }).catch(function () {});
   }
+  function makeItemNo() {
+    var btn = document.getElementById("b-no-make");
+    window.HK_ADMIN_UI.clickSound();
+    btn.classList.add("pressed");
+    setTimeout(function () { btn.classList.remove("pressed"); }, 140);
+    btn.disabled = true;
+    localMsg("b-no-msg", "", false);
+    fetchNextItemNo().then(function (next) {
+      var el = document.getElementById("b-no");
+      el.value = next;
+      lastAutoNo = next;
+      noTouched = true;
+      autoNoToken++;
+      queueItemDraft();
+      localMsg("b-no-msg", "makeNoDone", true);
+      clearMark(el);
+    }).catch(function (err) {
+      localMsg("b-no-msg", (err && err.need) || "makeNoFail", false);
+    }).then(function () { btn.disabled = false; });
+  }
   document.getElementById("b-no").addEventListener("input", function () { noTouched = true; });
+  document.getElementById("b-no-make").addEventListener("click", makeItemNo);
   document.getElementById("b-etype").addEventListener("change", ensureAutoNo);
   document.getElementById("b-cat").addEventListener("change", ensureAutoNo);
 
