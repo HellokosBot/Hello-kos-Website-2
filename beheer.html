@@ -250,7 +250,7 @@ h2 { font-size: 1.05rem; margin: 16px 0 8px; color: var(--gold); }
 
   <section class="panel" id="view-supplier" hidden>
     <p class="msg" id="supplierMsg" hidden></p>
-    <form class="form" id="supplierForm">
+    <form class="form" id="supplierForm" novalidate>
       <button class="btn-wide" type="button" id="backBeheerHome"><span data-i18n="backBeheer">Terug naar beheerstartpagina</span></button>
       <div class="draft-note" id="draftNote" hidden>
         <span data-i18n="draftRestored">Concept hersteld: dit had je getypt maar nog niet opgeslagen.</span>
@@ -1468,6 +1468,21 @@ window.HK_DICT = {
   });
 })();
 </script>
+<script>
+(function () {
+  var add = {
+    nl: { savedIncomplete: "Opgeslagen. Let op: nog niet compleet:", emptyTitle: "(nog geen omschrijving)", emptyName: "(nog geen naam)", savedNoClash: "Het artikelnummer was al in gebruik. Er staat nu een nieuw nummer." },
+    de: { savedIncomplete: "Gespeichert. Achtung: noch nicht vollständig:", emptyTitle: "(noch keine Beschreibung)", emptyName: "(noch kein Name)", savedNoClash: "Die Artikelnummer war schon vergeben. Es steht jetzt eine neue Nummer." },
+    en: { savedIncomplete: "Saved. Note: not complete yet:", emptyTitle: "(no description yet)", emptyName: "(no name yet)", savedNoClash: "That article number was already in use. There is a new number now." },
+    it: { savedIncomplete: "Salvato. Attenzione: non è ancora completo:", emptyTitle: "(ancora nessuna descrizione)", emptyName: "(ancora nessun nome)", savedNoClash: "Quel numero articolo era già in uso. Ora c'è un nuovo numero." },
+    tr: { savedIncomplete: "Kaydedildi. Dikkat: henüz tamam değil:", emptyTitle: "(henüz açıklama yok)", emptyName: "(henüz ad yok)", savedNoClash: "Bu stok numarası zaten kullanılıyordu. Şimdi yeni bir numara var." },
+    es: { savedIncomplete: "Guardado. Atención: aún no está completo:", emptyTitle: "(aún sin descripción)", emptyName: "(aún sin nombre)", savedNoClash: "Ese número de artículo ya estaba en uso. Ahora hay un número nuevo." }
+  };
+  Object.keys(add).forEach(function (code) {
+    if (window.HK_DICT && window.HK_DICT[code]) Object.assign(window.HK_DICT[code], add[code]);
+  });
+})();
+</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="beheer-shared.js?v=2"></script>
 <script src="hello-kos-terms.js?v=1"></script>
@@ -1679,6 +1694,8 @@ window.HK_DICT = {
   var templates = [];
   var depositTouched = false;
   var flashKey = "";
+  var flashKeyDetail = "";
+  var flashRestore = null;
   var enteredFor = null;
   var flashBike = "";
   var previousItem = null;
@@ -1722,8 +1739,8 @@ window.HK_DICT = {
     if (note) note.remove();
   }
   function clearAllMarks() {
-    document.querySelectorAll("#bikeForm .bad-field").forEach(function (el) { el.classList.remove("bad-field"); });
-    document.querySelectorAll("#bikeForm .field-error").forEach(function (el) { el.remove(); });
+    document.querySelectorAll("#bikeForm .bad-field, #supplierForm .bad-field").forEach(function (el) { el.classList.remove("bad-field"); });
+    document.querySelectorAll("#bikeForm .field-error, #supplierForm .field-error").forEach(function (el) { el.remove(); });
   }
   function markField(el, text) {
     if (!el) return;
@@ -2292,19 +2309,61 @@ window.HK_DICT = {
     supDraftTimer = setTimeout(saveSupplierDraftNow, 300);
   }
 
+  function snapshotProblems(problems) {
+    return (problems || []).map(function (p) {
+      var el = p.el;
+      var input = el && el.querySelector ? (el.querySelector("input, select, textarea") || el) : el;
+      return {
+        id: input && input.id,
+        value: input ? input.value : "",
+        checked: !!(input && input.checked),
+        isCheck: !!(input && (input.type === "checkbox" || input.type === "radio")),
+        skip: p.skipRestore || false,
+        msg: p.msg,
+        label: p.label
+      };
+    });
+  }
+  function applyFlashRestore() {
+    var list = flashRestore;
+    flashRestore = null;
+    if (!list || !list.length) return;
+    list.forEach(function (p) {
+      var el = p.id ? document.getElementById(p.id) : null;
+      if (!el) return;
+      if (!p.skip) {
+        if (p.isCheck) el.checked = p.checked;
+        else el.value = p.value;
+      }
+      markField(el, t()[p.msg] || p.msg || "");
+    });
+  }
   function readSupplierForm() {
+    var pack = t();
+    var problems = [];
     var email = document.getElementById("s-email").value.trim();
-    if (!document.getElementById("s-name").value.trim()) return { error: "needName" };
-    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { error: "badEmail" };
+    var nameEl = document.getElementById("s-name");
+    var name = nameEl.value.trim();
+    if (!name) {
+      addProblem(problems, nameEl, pack.name, "needName");
+      name = pack.emptyName || "(nog geen naam)";
+    }
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      addProblem(problems, document.getElementById("s-email"), pack.contactEmail, "badEmail");
+    }
     var coords = parseCoords(document.getElementById("s-coords").value);
-    if (coords.error) return coords;
+    if (coords.error) {
+      addProblem(problems, document.getElementById("s-coords"), pack.coords, coords.error);
+      coords = { empty: true };
+    }
     function urlValue(id, kind) {
       var raw = document.getElementById(id).value.trim();
       return raw ? (cleanUrl(raw, kind) || raw) : null;
     }
     return {
+      problems: problems,
       data: {
-        name: document.getElementById("s-name").value.trim(),
+        name: name,
         phone: document.getElementById("s-phone").value.trim() || null,
         mobile: document.getElementById("s-mobile").value.trim() || null,
         contact_person: document.getElementById("s-contact").value.trim() || null,
@@ -2352,8 +2411,14 @@ window.HK_DICT = {
     } else if (draft) supDraftClear();
     document.getElementById("bikeTools").hidden = !row;
     applyBikeChrome();
-    if (flashKey) { setMsg("supplierMsg", flashKey, flashKey !== "savedPartial"); flashKey = ""; }
-    else setMsg("supplierMsg", "", false);
+    if (flashKey) {
+      var sKey = flashKey;
+      var sDetail = flashKeyDetail;
+      flashKey = "";
+      flashKeyDetail = "";
+      applyFlashRestore();
+      setMsg("supplierMsg", sKey, sKey !== "savedPartial", sDetail);
+    } else setMsg("supplierMsg", "", false);
     show("supplier");
     if (!row) return;
     client.from("rental_items").select("id,item_no,title,active,excursion").eq("supplier_id", row.id).eq("category", currentCat).order("item_no").then(function (res) {
@@ -3114,7 +3179,7 @@ window.HK_DICT = {
       var commLabel = commType === "daily" ? pack.commDaily : pack.commPercent;
       var commVal = amountProblem(document.getElementById("b-comm-val"), commLabel, false);
       if (commVal != null && commType === "percent" && commVal > 100) addProblem(problems, document.getElementById("b-comm-val"), commLabel, "badPct");
-      else if (commVal != null) comm = { type: commType, value: commVal };
+      if (commVal != null) comm = { type: commType, value: commVal };
     }
     var risk = document.getElementById("b-risk-av").value;
     var riskIncluded = null;
@@ -3147,7 +3212,7 @@ window.HK_DICT = {
         depositValue = numOrNull(pctEl.value);
         if (depositValue == null || isNaN(depositValue) || depositValue < 5 || depositValue > 100 || Math.round(depositValue) !== depositValue) {
           addProblem(problems, pctEl, pack.depPct, "badPct");
-          depositValue = null;
+          if (depositValue == null || isNaN(depositValue)) depositValue = null;
         }
         deposit = null;
       }
@@ -3314,11 +3379,9 @@ window.HK_DICT = {
         var arr = String(line.querySelector(".exc-arr").value || "");
         var meet = String(line.querySelector(".exc-meet").value || "");
         if (!dep || !arr) addProblem(problems, line, pack[DAY_LABEL[line.dataset.day]] || pack.sailDays, "needTime");
-        else {
-          var depShort = dep.slice(0, 5);
-          var meetShort = meet ? meet.slice(0, 5) : minusMinutes(depShort, 45);
-          sail[line.dataset.day] = { dep: depShort, arr: arr.slice(0, 5), meet: meetShort };
-        }
+        var depShort = dep ? dep.slice(0, 5) : "";
+        var meetShort = meet ? meet.slice(0, 5) : (depShort ? minusMinutes(depShort, 45) : "");
+        sail[line.dataset.day] = { dep: depShort, arr: arr ? arr.slice(0, 5) : "", meet: meetShort };
       });
       var foodChoice = checkedRadio("b-efood");
       var foodValue = "none";
@@ -3342,7 +3405,6 @@ window.HK_DICT = {
         bbq: bbq
       };
     }
-    if (problems.length) return { problems: problems };
     var fields = {
         day_prices: days,
         day_price: days["1"] == null ? null : days["1"],
@@ -3571,8 +3633,13 @@ window.HK_DICT = {
           probeBookingColumn();
           if (flashBike) {
             var key = flashBike;
+            var detail = flashKeyDetail;
             flashBike = "";
-            setMsg("bikeMsg", key, true);
+            flashKeyDetail = "";
+            applyFlashRestore();
+            if (!document.getElementById("b-exc").hidden) syncItemForm();
+            else syncItemForm();
+            setMsg("bikeMsg", key, true, detail);
             var jumps = document.getElementById("bikeJumps");
             jumps.classList.add("just-saved");
             jumps.scrollIntoView({ block: "center" });
@@ -3756,7 +3823,12 @@ window.HK_DICT = {
   document.getElementById("supplierForm").addEventListener("submit", function (event) {
     event.preventDefault();
     var read = readSupplierForm();
-    if (read.error) { setMsg("supplierMsg", read.error, false); return; }
+    clearAllMarks();
+    // The verhuurder is always saved. Red warnings stay as information, they do not block the save.
+    if (read.problems && read.problems.length) {
+      read.problems.forEach(function (p) { markField(p.el, t()[p.msg] || p.msg); });
+      flashRestore = snapshotProblems(read.problems);
+    } else flashRestore = null;
     saveSupplierDraftNow();
     var supplierId = null;
     var query = currentSupplier && currentSupplier.id
@@ -3783,7 +3855,8 @@ window.HK_DICT = {
           if (note.error && isMissingColumn(note.error)) {
             return client.from("supplier_notes").upsert({ supplier_id: supplierId, notes: read.notes || null }).then(function (old) {
               if (old.error) { setMsg("supplierMsg", "saveFail", false, errText(old.error)); return; }
-              flashKey = "savedPartial";
+              flashKey = read.problems && read.problems.length ? "savedIncomplete" : "savedPartial";
+              flashKeyDetail = (read.problems || []).map(function (p) { return p.label; }).filter(Boolean).filter(function (n, i, a) { return a.indexOf(n) === i; }).join(", ");
               go("cat/" + categoryInView() + "/supplier/" + supplierId);
             });
           }
@@ -3794,7 +3867,8 @@ window.HK_DICT = {
           if (!(currentSupplier && currentSupplier.id)) {
             try { localStorage.removeItem("hk-beheer-draft:supplier:new:" + (currentCat || "")); } catch (e) {}
           }
-          flashKey = "saved";
+          flashKey = read.problems && read.problems.length ? "savedIncomplete" : "saved";
+          flashKeyDetail = (read.problems || []).map(function (p) { return p.label; }).filter(Boolean).filter(function (n, i, a) { return a.indexOf(n) === i; }).join(", ");
           go("cat/" + categoryInView() + "/supplier/" + supplierId);
         });
       });
@@ -4282,25 +4356,29 @@ window.HK_DICT = {
     try {
       if (!currentSupplier || !currentSupplier.id) throw new Error("supplier");
       var itemForm = readItemForm();
-      if (itemForm.problems && itemForm.problems.length) {
-        itemForm.problems.forEach(function (p) { markField(p.el, t()[p.msg]); });
-        var names = [];
-        itemForm.problems.forEach(function (p) { if (names.indexOf(p.label) < 0) names.push(p.label); });
-        fail("checkFields", names.join(", "));
-        var first = itemForm.problems[0].el;
-        var focus = first.querySelector ? (first.querySelector("input, select, textarea") || first) : first;
-        if (focus && focus.focus) focus.focus();
-        first.scrollIntoView({ block: "center" });
-        return;
-      }
+      // Always save. Red warnings stay visible as information; they do not stop the save.
+      var problemNames = [];
+      (itemForm.problems || []).forEach(function (p) {
+        markField(p.el, t()[p.msg]);
+        if (p.label && problemNames.indexOf(p.label) < 0) problemNames.push(p.label);
+      });
+      flashRestore = snapshotProblems(itemForm.problems || []);
       var supplierId = currentSupplier.id;
       var itemId = currentBike ? currentBike.id : (window.crypto && crypto.randomUUID ? crypto.randomUUID() : null);
       if (!itemId) { fail("saveFail", "crypto.randomUUID"); return; }
       file = document.getElementById("b-file").files[0] || null;
       var dutchTitle = document.getElementById("b-title").value.trim();
+      var itemNoRaw = document.getElementById("b-no").value.trim();
+      var itemNoJob = itemNoRaw ? Promise.resolve(itemNoRaw) : fetchNextItemNo().catch(function () {
+        return "TMP-" + String(itemId).replace(/-/g, "").slice(0, 8).toUpperCase();
+      });
+      if (!dutchTitle) dutchTitle = t().emptyTitle || "(nog geen omschrijving)";
       var dutchBody = document.getElementById("b-desc").value.trim();
       var i18nState = { map: null, failed: false };
-      var photoJob = file ? uploadPhoto(supplierId, itemId, file) : Promise.resolve(currentBike ? currentBike.photo_url : null);
+      var photoJob = file ? uploadPhoto(supplierId, itemId, file).catch(function (err) {
+        i18nState.photoFail = true;
+        return currentBike ? currentBike.photo_url : null;
+      }) : Promise.resolve(currentBike ? currentBike.photo_url : null);
       var dutchBook = document.getElementById("b-desc-book").value.trim();
       var i18nJob = Promise.all([
         translateTitle(dutchTitle),
@@ -4324,21 +4402,27 @@ window.HK_DICT = {
       var tplValue = itemForm.excursion || itemForm.termsMode !== "template" || document.getElementById("tplBlock").hidden ? "" : document.getElementById("b-tpl").value;
       var termsJob = itemForm.termsMode !== "pdf"
         ? Promise.resolve("")
-        : (pendingTermsFile ? uploadTermsPdf(supplierId, itemId, pendingTermsFile) : Promise.resolve(document.getElementById("b-terms-url").value || ""));
+        : (pendingTermsFile ? uploadTermsPdf(supplierId, itemId, pendingTermsFile).catch(function () {
+            i18nState.termsFail = true;
+            return document.getElementById("b-terms-url").value || "";
+          }) : Promise.resolve(document.getElementById("b-terms-url").value || ""));
+      var newTplTitle = document.getElementById("b-tpltitle").value.trim();
       var tplJob = tplValue === "new"
-        ? client.from("condition_templates").insert({
-            supplier_id: supplierId,
-            title: document.getElementById("b-tpltitle").value.trim(),
-            body: document.getElementById("b-tplbody").value.trim()
-          }).select("id").single()
+        ? (newTplTitle
+            ? client.from("condition_templates").insert({
+                supplier_id: supplierId,
+                title: newTplTitle,
+                body: document.getElementById("b-tplbody").value.trim()
+              }).select("id").single()
+            : Promise.resolve({ data: { id: null }, error: null }))
         : Promise.resolve({ data: { id: tplValue || null }, error: null });
-      Promise.all([photoJob, tplJob, i18nJob, termsJob]).then(function (done) {
-        if (done[1].error) throw done[1].error;
+      Promise.all([photoJob, tplJob, i18nJob, termsJob, itemNoJob]).then(function (done) {
+        if (done[1].error) { i18nState.tplFail = true; done[1] = { data: { id: null }, error: null }; }
         var cash = document.getElementById("b-cash").value;
         var cat = document.getElementById("b-cat").value || currentCat || "fietsen";
         var payload = Object.assign({
           supplier_id: supplierId,
-          item_no: document.getElementById("b-no").value.trim(),
+          item_no: done[4] || itemNoRaw || ("TMP-" + String(itemId).replace(/-/g, "").slice(0, 8).toUpperCase()),
           title: dutchTitle,
           description: dutchBody || null,
           description_i18n: done[2] && done[2].map ? done[2].map : null,
@@ -4357,10 +4441,22 @@ window.HK_DICT = {
             ? client.from("rental_items").update(body).eq("id", itemId).select("id").maybeSingle()
             : client.from("rental_items").insert(Object.assign({ id: itemId }, body)).select("id").single();
         }
+        var itemNoRetried = false;
         function writeSafe(body) {
           return writeItem(body).then(function (res) {
             if (!res.error) return res;
             var text = errText(res.error);
+            if (!itemNoRetried && (res.error.code === "23505" || /item_no|duplicate|unique/i.test(text))) {
+              itemNoRetried = true;
+              i18nState.itemNoClash = true;
+              return fetchNextItemNo().catch(function () {
+                return "TMP-" + String(itemId).replace(/-/g, "").slice(0, 8).toUpperCase();
+              }).then(function (next) {
+                if (!next || next === body.item_no) next = "TMP-" + String(itemId).replace(/-/g, "").slice(0, 8).toUpperCase();
+                body.item_no = next;
+                return writeSafe(body);
+              });
+            }
             var drop = [];
             if (/description_i18n/i.test(text)) { drop.push("description_i18n"); i18nState.failed = true; }
             if (/"excursion"|column excursion|excursion column/i.test(text) || (/\bexcursion\b/i.test(text) && /column|schema/i.test(text))) { drop.push("excursion"); i18nState.privateMissing = true; }
@@ -4390,10 +4486,29 @@ window.HK_DICT = {
             })
           : client.from("rental_item_commission").delete().eq("rental_item_id", savedId);
         return commJob.then(function (commRes) {
-          if (commRes.error) { fail("saveFail", errText(commRes.error)); return; }
+          if (commRes && commRes.error) i18nState.commFail = true;
           function finish(privateFail) {
             unlock();
-            flashBike = i18nState.rentMissing ? "savedNoRental" : i18nState.bookingMissing ? "savedNoBooking" : (privateFail ? "savedPrivate" : (i18nState.failed ? "savedNoI18n" : "saved"));
+            if (i18nState.itemNoClash) {
+              (itemForm.problems || []).push({ el: document.getElementById("b-no"), label: t().itemNo, msg: "savedNoClash", skipRestore: true });
+              if (problemNames.indexOf(t().itemNo) < 0) problemNames.push(t().itemNo);
+              flashRestore = snapshotProblems(itemForm.problems || []);
+            }
+            var extra = [];
+            if (i18nState.rentMissing) extra.push(t().savedNoRental || "");
+            else if (i18nState.bookingMissing) extra.push(t().savedNoBooking || "");
+            else if (privateFail) extra.push(t().savedPrivate || "");
+            else if (i18nState.failed) extra.push(t().savedNoI18n || "");
+            if (i18nState.itemNoClash) extra.push(t().savedNoClash || "");
+            if (i18nState.photoFail) extra.push(t().uploadFail || "");
+            if (i18nState.termsFail) extra.push(t().termsUploadFail || "");
+            if (problemNames.length) {
+              flashBike = "savedIncomplete";
+              flashKeyDetail = (problemNames.join(", ") + (extra.length ? " " + extra.join(" ") : "")).trim();
+            } else {
+              flashBike = i18nState.rentMissing ? "savedNoRental" : i18nState.bookingMissing ? "savedNoBooking" : (privateFail ? "savedPrivate" : (i18nState.failed ? "savedNoI18n" : "saved"));
+              flashKeyDetail = "";
+            }
             clearItemDrafts(savedId);
             go(listHash() + "/supplier/" + supplierId + "/bike/" + savedId, { replace: true });
           }
