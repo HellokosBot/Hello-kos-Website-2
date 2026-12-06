@@ -86,6 +86,11 @@ h2 { font-size: 1.05rem; margin: 16px 0 8px; color: var(--gold); }
   padding: 7px 10px; background: #fff; color: #0d1a1a;
   font-size: .88rem; font-weight: 700; line-height: 1.25;
 }
+#view-cats h2.start-sec { margin: 18px 0 8px; font-size: 1.15rem; }
+#view-cats .folders { margin-bottom: 4px; }
+#view-folders .back-cats { margin: 8px 0 0; }
+#folderHeading { margin-top: 10px; }
+
 .areas { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 8px; margin-bottom: 8px; }
 .areas label { font-size: .82rem; font-weight: 600; display: flex; gap: 6px; align-items: flex-start; }
 .areas input { width: auto; margin-top: 2px; }
@@ -97,11 +102,20 @@ h2 { font-size: 1.05rem; margin: 16px 0 8px; color: var(--gold); }
   box-shadow: 0 0 0 1px #e53935;
 }
 .field-error { display: block; color: #ff8a80; font-size: .75rem; font-weight: 650; margin-top: 3px; }
+.url-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: end; }
+.url-row .btn-logo { flex: none; min-width: 120px; min-height: 48px; }
+.cb-title { display: block; font-size: .86rem; font-weight: 700; margin-bottom: 4px; }
+.cb-row { display: flex; gap: 12px; align-items: center; }
+.cb-fields { flex: 1 1 auto; min-width: 0; display: grid; gap: 6px; }
+.cb-fields input { margin-top: 0 !important; }
+.cb-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+#s-paynotes { min-height: 110px; }
 .form input.file-input {
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
   overflow: hidden; clip: rect(0, 0, 0, 0); border: 0;
 }
 </style>
+<link rel="stylesheet" href="beheer-shared.css?v=2">
 </head>
 <body class="hk-page">
 <header class="app-header">
@@ -181,11 +195,16 @@ h2 { font-size: 1.05rem; margin: 16px 0 8px; color: var(--gold); }
 
   <section class="panel" id="view-cats" hidden>
     <button class="btn quiet" type="button" id="logoutCats" data-i18n="logout">Uitloggen</button>
+    <h2 class="start-sec" data-i18n="hurenH">Huren</h2>
     <div class="folders" id="catGrid"></div>
+    <h2 class="start-sec" data-i18n="excursiesH">Excursies</h2>
+    <div class="folders" id="excGrid"></div>
   </section>
 
   <section class="panel" id="view-folders" hidden>
     <button class="btn quiet" type="button" id="logoutFolders" data-i18n="logout">Uitloggen</button>
+    <button class="linkish back-cats" type="button" id="backCats" data-i18n="backList">← Terug</button>
+    <h2 id="folderHeading"></h2>
     <div class="folders" id="folderGrid"></div>
     <label class="form" style="margin-top:14px"><span data-i18n="openExisting">Bestaande verhuurder</span><select id="existingSupplier"></select></label>
     <p class="msg bad" id="folderMsg" hidden></p>
@@ -194,22 +213,74 @@ h2 { font-size: 1.05rem; margin: 16px 0 8px; color: var(--gold); }
   <section class="panel" id="view-supplier" hidden>
     <p class="msg" id="supplierMsg" hidden></p>
     <form class="form" id="supplierForm">
-      <label><span data-i18n="name">Naam</span><input id="s-name" name="name" required></label>
-      <label><span data-i18n="phone">Telefoon</span><input id="s-phone" name="phone" type="tel"></label>
-      <label><span data-i18n="mobile">Mobiele telefoon</span><input id="s-mobile" name="mobile" type="tel"></label>
-      <label><span data-i18n="contactPerson">Contactpersoon</span><input id="s-contact" name="contact"></label>
-      <label><span data-i18n="contactEmail">E-mail van de verhuurder</span><input id="s-email" name="email" type="email"></label>
-      <label><span data-i18n="address">Adres of gebied</span><input id="s-address" name="address"></label>
-      <label><span data-i18n="coords">Coördinaten (Google)</span><span class="hint" data-i18n="coordsHint">Bijvoorbeeld 36.8932, 27.2877</span><input id="s-coords" inputmode="text" autocomplete="off"></label>
-      <div class="coord-actions">
-        <button class="btn quiet" type="button" id="openMaps" data-i18n="openMaps">Open locatie</button>
-        <a class="linkish" id="openApple" href="#" target="_blank" rel="noopener" data-i18n="openApple">Apple Maps</a>
+      <button class="btn-wide" type="button" id="backBeheerHome"><span data-i18n="backBeheer">Terug naar beheerstartpagina</span></button>
+      <div class="draft-note" id="draftNote" hidden>
+        <span data-i18n="draftRestored">Concept hersteld: dit had je getypt maar nog niet opgeslagen.</span>
+        <button class="btn-mini" type="button" id="draftDiscard"><span data-i18n="draftDiscard">Concept weggooien</span></button>
       </div>
-      <h2 data-i18n="notesH">Aantekeningen</h2>
-      <p class="hint" data-i18n="notesHint">Alleen voor jou. Niet zichtbaar op de site.</p>
-      <textarea id="s-notes"></textarea>
-      <label class="check"><input id="s-active" type="checkbox" checked> <span data-i18n="active">Actief</span></label>
-      <button class="btn" type="submit" data-i18n="save">Opslaan</button>
+      <div class="card-block">
+        <label><span data-i18n="name">Naam</span><input id="s-name" name="name" required></label>
+        <label><span data-i18n="phone">Telefoon</span><input id="s-phone" name="phone" type="text" inputmode="tel" data-i18n="phoneHint" placeholder="Vergeet de +30 niet"></label>
+        <div class="btn-logo-row" data-phone-for="s-phone" data-phone-acts="call"></div>
+        <label><span data-i18n="mobile">Mobiele telefoon</span><input id="s-mobile" name="mobile" type="text" inputmode="tel" data-i18n="phoneHint" placeholder="Vergeet de +30 niet"></label>
+        <div class="btn-logo-row" data-phone-for="s-mobile"></div>
+        <label><span data-i18n="contactEmail">E-mail van de verhuurder</span><input id="s-email" name="email" type="email"></label>
+        <label><span data-i18n="address">Adres of gebied</span><input id="s-address" name="address"></label>
+      </div>
+      <div class="card-block blue">
+        <div class="contact-block">
+          <label class="cb-title" for="s-contact"><span data-i18n="contactOwner">Contactpersoon eigenaar</span></label>
+          <div class="cb-row">
+            <div class="avatar" id="av-owner"><img alt="" hidden><span class="av-ph" data-avatar-ph></span></div>
+            <div class="cb-fields">
+              <input id="s-contact" name="contact">
+              <div class="cb-actions">
+                <button class="btn-mini" type="button" data-av-pick="owner"><span data-i18n="pickPhoto">Foto kiezen</span></button>
+                <button class="btn-mini" type="button" data-av-clear="owner" hidden><span data-i18n="photoRemove">Foto weg</span></button>
+                <input class="file-input" id="av-owner-file" type="file" accept="image/*,.heic,.heif" data-av-file="owner">
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="contact-block">
+          <label class="cb-title" for="s-contact-sales"><span data-i18n="contactSales">Contactpersoon sales</span></label>
+          <div class="cb-row">
+            <div class="avatar" id="av-sales"><img alt="" hidden><span class="av-ph" data-avatar-ph></span></div>
+            <div class="cb-fields">
+              <input id="s-contact-sales" name="contact_sales">
+              <div class="cb-actions">
+                <button class="btn-mini" type="button" data-av-pick="sales"><span data-i18n="pickPhoto">Foto kiezen</span></button>
+                <button class="btn-mini" type="button" data-av-clear="sales" hidden><span data-i18n="photoRemove">Foto weg</span></button>
+                <input class="file-input" id="av-sales-file" type="file" accept="image/*,.heic,.heif" data-av-file="sales">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card-block">
+        <label><span data-i18n="coords">Coördinaten (Google)</span><span class="hint" data-i18n="coordsHint">Bijvoorbeeld 36.8932, 27.2877</span><input id="s-coords" inputmode="text" autocomplete="off"></label>
+        <div class="btn-logo-row" id="mapButtons"></div>
+        <div class="url-row">
+          <label><span data-i18n="facebook">Facebook</span><input id="s-facebook" name="facebook" type="text" inputmode="url" autocapitalize="off" placeholder="https://"></label>
+          <button class="btn-logo open" type="button" data-open-url="s-facebook" data-kind="facebook"><span data-i18n="openPage">Open pagina</span></button>
+        </div>
+        <div class="url-row">
+          <label><span data-i18n="instagram">Instagram</span><input id="s-instagram" name="instagram" type="text" inputmode="url" autocapitalize="off" placeholder="https://"></label>
+          <button class="btn-logo open" type="button" data-open-url="s-instagram" data-kind="instagram"><span data-i18n="openPage">Open pagina</span></button>
+        </div>
+        <div class="url-row">
+          <label><span data-i18n="website">Website</span><input id="s-website" name="website" type="text" inputmode="url" autocapitalize="off" placeholder="https://"></label>
+          <button class="btn-logo open" type="button" data-open-url="s-website" data-kind="website"><span data-i18n="openPage">Open pagina</span></button>
+        </div>
+      </div>
+      <div class="card-block gold">
+        <h2 data-i18n="notesH" style="margin:0">Aantekeningen</h2>
+        <p class="hint" data-i18n="notesHint" style="margin:0">Alleen voor jou. Niet zichtbaar op de site.</p>
+        <textarea id="s-notes"></textarea>
+        <label><span data-i18n="payNotes">Aantekeningen betalingen of provisie</span><textarea id="s-paynotes"></textarea></label>
+      </div>
+      <label class="check-lg"><input id="s-active" type="checkbox" checked> <span data-i18n="supActive">Verhuurder actief</span></label>
+      <button class="btn" type="submit" data-i18n="saveClient">Klant opslaan</button>
     </form>
     <div id="bikeTools">
       <h2 id="bikesHeading" data-i18n="bikesH">Fietsen</h2>
@@ -397,7 +468,7 @@ window.HK_DICT = {
     passShort: "Kies minstens 6 tekens.", passMismatch: "De wachtwoorden zijn niet hetzelfde.",
     loginFail: "Inloggen lukt niet. Controleer e-mail en wachtwoord.",
     logout: "Uitloggen", noRights: "Je account heeft nog geen rechten",
-    ownerLead: "Kies een verhuurder.",
+    ownerLead: "Kies een verhuurder.", hurenH: "Huren", excursiesH: "Excursies",
     supplierLead: "Je ziet alleen je eigen items.",
     addSupplier: "+ Verhuurder toevoegen", addBike: "+ Fiets toevoegen", addEbike: "+ Elektrische fiets toevoegen",
     openExisting: "Bestaande verhuurder", defaultsH: "Standaard voor items", areasH: "Bezorggebieden",
@@ -453,6 +524,7 @@ window.HK_DICT = {
     delPriceOnce: "Bezorgprijs (eenmalig, brengen en ophalen)",
     copyPrev: "Neem over van vorige {one}", copyNone: "Er is nog geen vorige {one}.", needPlace: "Kies minstens één plaats.",
     mobile: "Mobiele telefoon", contactPerson: "Contactpersoon", coords: "Coördinaten (Google)",
+    phoneHint: "Vergeet de +30 niet", backBeheer: "Terug naar beheerstartpagina", contactOwner: "Contactpersoon eigenaar", contactSales: "Contactpersoon sales", photoRemove: "Foto weg", btnWa: "WhatsApp", btnCall: "Bellen", btnViber: "Viber", needPhone: "Vul eerst een telefoonnummer in.", needIntl: "Zet de landcode erbij, bijvoorbeeld +30 of +31, dan werkt dit knopje.", facebook: "Facebook", instagram: "Instagram", website: "Website", openPage: "Open pagina", badUrl: "Vul eerst een geldig adres in, bijvoorbeeld www.voorbeeld.gr.", payNotes: "Aantekeningen betalingen of provisie", saveClient: "Klant opslaan", supActive: "Verhuurder actief", draftRestored: "Concept hersteld: dit had je getypt maar nog niet opgeslagen.", draftDiscard: "Concept weggooien", savedPartial: "Opgeslagen, maar de nieuwe velden (sociale media, sales, foto’s en aantekeningen) nog niet. Draai eerst migration-011 in Supabase.", photoSmall: "De foto lukte niet.",
     coordsHint: "Bijvoorbeeld 36.8932, 27.2877", openMaps: "Open locatie", openApple: "Apple Maps",
     badCoords: "Plak coördinaten als breedte, lengte. Bijvoorbeeld 36.8932, 27.2877.",
     notesH: "Aantekeningen", notesHint: "Alleen voor jou. Niet zichtbaar op de site.", needChoice: "Kies ja of nee.",
@@ -487,7 +559,7 @@ window.HK_DICT = {
     passShort: "Mindestens 6 Zeichen.", passMismatch: "Die Passwörter sind nicht gleich.",
     loginFail: "Anmeldung fehlgeschlagen. Prüfe E-Mail und Passwort.",
     logout: "Abmelden", noRights: "Dein Konto hat noch keine Rechte",
-    ownerLead: "Wähle einen Vermieter.",
+    ownerLead: "Wähle einen Vermieter.", hurenH: "Mieten", excursiesH: "Ausflüge",
     supplierLead: "Du siehst nur deine eigenen Artikel.",
     addSupplier: "+ Vermieter hinzufügen", addBike: "+ Fahrrad hinzufügen", addEbike: "+ E-Bike hinzufügen",
     openExisting: "Bestehender Vermieter", defaultsH: "Standard für Artikel", areasH: "Liefergebiete",
@@ -543,6 +615,7 @@ window.HK_DICT = {
     delPriceOnce: "Lieferpreis (einmalig, bringen und abholen)",
     copyPrev: "Vom vorherigen {one} übernehmen", copyNone: "Es gibt noch kein vorheriges {one}.", needPlace: "Wähle mindestens einen Ort.",
     mobile: "Mobiltelefon", contactPerson: "Ansprechpartner", coords: "Koordinaten (Google)",
+    phoneHint: "Die +30 nicht vergessen", backBeheer: "Zurück zur Verwaltungsstartseite", contactOwner: "Ansprechpartner Eigentümer", contactSales: "Ansprechpartner Vertrieb", photoRemove: "Foto entfernen", btnWa: "WhatsApp", btnCall: "Anrufen", btnViber: "Viber", needPhone: "Gib zuerst eine Telefonnummer ein.", needIntl: "Setze die Landesvorwahl davor, zum Beispiel +30 oder +31, dann funktioniert diese Taste.", facebook: "Facebook", instagram: "Instagram", website: "Website", openPage: "Seite öffnen", badUrl: "Gib zuerst eine gültige Adresse ein, zum Beispiel www.beispiel.gr.", payNotes: "Notizen zu Zahlungen oder Provision", saveClient: "Kunde speichern", supActive: "Vermieter aktiv", draftRestored: "Entwurf wiederhergestellt: Das hattest du getippt, aber noch nicht gespeichert.", draftDiscard: "Entwurf verwerfen", savedPartial: "Gespeichert, aber die neuen Felder (Social Media, Vertrieb, Fotos und Notizen) noch nicht. Führe zuerst migration-011 in Supabase aus.", photoSmall: "Das Foto ist fehlgeschlagen.",
     coordsHint: "Zum Beispiel 36.8932, 27.2877", openMaps: "Ort öffnen", openApple: "Apple Karten",
     badCoords: "Koordinaten als Breite, Länge einfügen. Zum Beispiel 36.8932, 27.2877.",
     notesH: "Notizen", notesHint: "Nur für dich. Nicht auf der Website sichtbar.", needChoice: "Wähle ja oder nein.",
@@ -577,7 +650,7 @@ window.HK_DICT = {
     passShort: "Use at least 6 characters.", passMismatch: "The passwords do not match.",
     loginFail: "Log in failed. Check the email and password.",
     logout: "Log out", noRights: "This account has no access yet",
-    ownerLead: "Choose a supplier.",
+    ownerLead: "Choose a supplier.", hurenH: "Rentals", excursiesH: "Excursions",
     supplierLead: "You only see your own items.",
     addSupplier: "+ Add supplier", addBike: "+ Add bike", addEbike: "+ Add electric bike",
     openExisting: "Existing supplier", defaultsH: "Defaults for items", areasH: "Delivery areas",
@@ -633,6 +706,7 @@ window.HK_DICT = {
     delPriceOnce: "Delivery price (one-time, drop-off and pick-up)",
     copyPrev: "Copy from the previous {one}", copyNone: "There is no previous {one} yet.", needPlace: "Choose at least one place.",
     mobile: "Mobile phone", contactPerson: "Contact person", coords: "Coordinates (Google)",
+    phoneHint: "Don't forget the +30", backBeheer: "Back to the admin start page", contactOwner: "Contact person owner", contactSales: "Contact person sales", photoRemove: "Remove photo", btnWa: "WhatsApp", btnCall: "Call", btnViber: "Viber", needPhone: "Enter a phone number first.", needIntl: "Add the country code, for example +30 or +31, and this button will work.", facebook: "Facebook", instagram: "Instagram", website: "Website", openPage: "Open page", badUrl: "Enter a valid address first, for example www.example.gr.", payNotes: "Notes on payments or commission", saveClient: "Save client", supActive: "Rental company active", draftRestored: "Draft restored: you typed this but had not saved it yet.", draftDiscard: "Discard draft", savedPartial: "Saved, but not the new fields (social media, sales, photos and notes). Run migration-011 in Supabase first.", photoSmall: "The photo failed.",
     coordsHint: "For example 36.8932, 27.2877", openMaps: "Open location", openApple: "Apple Maps",
     badCoords: "Paste coordinates as latitude, longitude. For example 36.8932, 27.2877.",
     notesH: "Notes", notesHint: "Only for you. Not shown on the site.", needChoice: "Choose yes or no.",
@@ -667,7 +741,7 @@ window.HK_DICT = {
     passShort: "Almeno 6 caratteri.", passMismatch: "Le password non coincidono.",
     loginFail: "Accesso non riuscito. Controlla e-mail e password.",
     logout: "Esci", noRights: "Questo account non ha ancora diritti",
-    ownerLead: "Scegli un noleggiatore.",
+    ownerLead: "Scegli un noleggiatore.", hurenH: "Noleggio", excursiesH: "Escursioni",
     supplierLead: "Vedi solo i tuoi articoli.",
     addSupplier: "+ Aggiungi noleggiatore", addBike: "+ Aggiungi bici", addEbike: "+ Aggiungi bici elettrica",
     openExisting: "Noleggiatore esistente", defaultsH: "Standard per gli articoli", areasH: "Zone di consegna",
@@ -723,6 +797,7 @@ window.HK_DICT = {
     delPriceOnce: "Prezzo consegna (una volta, consegna e ritiro)",
     copyPrev: "Prendi i dati dal precedente {one}", copyNone: "Non c'è ancora un precedente {one}.", needPlace: "Scegli almeno una località.",
     mobile: "Cellulare", contactPerson: "Referente", coords: "Coordinate (Google)",
+    phoneHint: "Non dimenticare il +30", backBeheer: "Torna alla pagina iniziale di gestione", contactOwner: "Referente titolare", contactSales: "Referente vendite", photoRemove: "Rimuovi foto", btnWa: "WhatsApp", btnCall: "Chiama", btnViber: "Viber", needPhone: "Inserisci prima un numero di telefono.", needIntl: "Aggiungi il prefisso internazionale, per esempio +30 o +31, e il pulsante funzionerà.", facebook: "Facebook", instagram: "Instagram", website: "Sito web", openPage: "Apri pagina", badUrl: "Inserisci prima un indirizzo valido, per esempio www.esempio.gr.", payNotes: "Note su pagamenti o provvigione", saveClient: "Salva cliente", supActive: "Noleggiatore attivo", draftRestored: "Bozza ripristinata: l’avevi scritta ma non ancora salvata.", draftDiscard: "Scarta bozza", savedPartial: "Salvato, ma non i nuovi campi (social, vendite, foto e note). Esegui prima migration-011 in Supabase.", photoSmall: "La foto non è riuscita.",
     coordsHint: "Per esempio 36.8932, 27.2877", openMaps: "Apri posizione", openApple: "Mappe Apple",
     badCoords: "Incolla le coordinate come latitudine, longitudine. Per esempio 36.8932, 27.2877.",
     notesH: "Note", notesHint: "Solo per te. Non visibili sul sito.", needChoice: "Scegli sì o no.",
@@ -757,7 +832,7 @@ window.HK_DICT = {
     passShort: "En az 6 karakter.", passMismatch: "Şifreler aynı değil.",
     loginFail: "Giriş olmadı. E-posta ve şifreyi kontrol et.",
     logout: "Çıkış", noRights: "Bu hesabın henüz yetkisi yok",
-    ownerLead: "Bir kiralayan seç.",
+    ownerLead: "Bir kiralayan seç.", hurenH: "Kiralama", excursiesH: "Turlar",
     supplierLead: "Yalnızca kendi kayıtlarını görürsün.",
     addSupplier: "+ Kiralayan ekle", addBike: "+ Bisiklet ekle", addEbike: "+ Elektrikli bisiklet ekle",
     openExisting: "Mevcut kiralayan", defaultsH: "Kayıtlar için standart", areasH: "Teslimat bölgeleri",
@@ -813,6 +888,7 @@ window.HK_DICT = {
     delPriceOnce: "Teslimat fiyatı (bir kez, bırakma ve alma)",
     copyPrev: "Önceki {one} kaydından al", copyNone: "Henüz önceki {one} yok.", needPlace: "En az bir yer seç.",
     mobile: "Cep telefonu", contactPerson: "İlgili kişi", coords: "Koordinatlar (Google)",
+    phoneHint: "+30'u unutma", backBeheer: "Yönetim ana sayfasına dön", contactOwner: "Sahip irtibat kişisi", contactSales: "Satış irtibat kişisi", photoRemove: "Fotoğrafı kaldır", btnWa: "WhatsApp", btnCall: "Ara", btnViber: "Viber", needPhone: "Önce bir telefon numarası gir.", needIntl: "Ülke kodunu ekle, örneğin +30 veya +31, o zaman bu düğme çalışır.", facebook: "Facebook", instagram: "Instagram", website: "Web sitesi", openPage: "Sayfayı aç", badUrl: "Önce geçerli bir adres gir, örneğin www.ornek.gr.", payNotes: "Ödemeler veya komisyon notları", saveClient: "Müşteriyi kaydet", supActive: "Kiralayıcı aktif", draftRestored: "Taslak geri yüklendi: bunu yazmıştın ama henüz kaydetmemiştin.", draftDiscard: "Taslağı sil", savedPartial: "Kaydedildi, ama yeni alanlar (sosyal medya, satış, fotoğraflar ve notlar) henüz değil. Önce Supabase’te migration-011 çalıştır.", photoSmall: "Fotoğraf olmadı.",
     coordsHint: "Örnek 36.8932, 27.2877", openMaps: "Konumu aç", openApple: "Apple Haritalar",
     badCoords: "Koordinatları enlem, boylam olarak yapıştır. Örnek 36.8932, 27.2877.",
     notesH: "Notlar", notesHint: "Yalnızca senin için. Sitede görünmez.", needChoice: "Evet veya hayır seç.",
@@ -847,7 +923,7 @@ window.HK_DICT = {
     passShort: "Al menos 6 caracteres.", passMismatch: "Las contraseñas no coinciden.",
     loginFail: "No se pudo entrar. Revisa el correo y la contraseña.",
     logout: "Salir", noRights: "Esta cuenta aún no tiene acceso",
-    ownerLead: "Elige un alquilador.",
+    ownerLead: "Elige un alquilador.", hurenH: "Alquiler", excursiesH: "Excursiones",
     supplierLead: "Solo ves tus propios artículos.",
     addSupplier: "+ Añadir alquilador", addBike: "+ Añadir bici", addEbike: "+ Añadir bici eléctrica",
     openExisting: "Alquilador existente", defaultsH: "Valores para los artículos", areasH: "Zonas de entrega",
@@ -903,6 +979,7 @@ window.HK_DICT = {
     delPriceOnce: "Precio de entrega (una vez, dejar y recoger)",
     copyPrev: "Copiar datos de {one} anterior", copyNone: "Todavía no hay {one} anterior.", needPlace: "Elige al menos un lugar.",
     mobile: "Teléfono móvil", contactPerson: "Persona de contacto", coords: "Coordenadas (Google)",
+    phoneHint: "No olvides el +30", backBeheer: "Volver a la página de inicio de administración", contactOwner: "Persona de contacto propietario", contactSales: "Persona de contacto ventas", photoRemove: "Quitar foto", btnWa: "WhatsApp", btnCall: "Llamar", btnViber: "Viber", needPhone: "Escribe primero un número de teléfono.", needIntl: "Añade el prefijo del país, por ejemplo +30 o +31, y este botón funcionará.", facebook: "Facebook", instagram: "Instagram", website: "Sitio web", openPage: "Abrir página", badUrl: "Escribe primero una dirección válida, por ejemplo www.ejemplo.gr.", payNotes: "Notas sobre pagos o comisión", saveClient: "Guardar cliente", supActive: "Arrendador activo", draftRestored: "Borrador recuperado: lo escribiste pero aún no estaba guardado.", draftDiscard: "Descartar borrador", savedPartial: "Guardado, pero no los campos nuevos (redes sociales, ventas, fotos y notas). Ejecuta primero migration-011 en Supabase.", photoSmall: "La foto falló.",
     coordsHint: "Por ejemplo 36.8932, 27.2877", openMaps: "Abrir ubicación", openApple: "Mapas de Apple",
     badCoords: "Pega las coordenadas como latitud, longitud. Por ejemplo 36.8932, 27.2877.",
     notesH: "Notas", notesHint: "Solo para ti. No se ven en el sitio.", needChoice: "Elige sí o no.",
@@ -1086,6 +1163,42 @@ window.HK_DICT = {
     "baby": "img/hk/huren-baby.jpg",
     "excursies": "img/hk/exc-3eilanden.jpg"
   };
+  var HUREN_CATS = CATS.filter(function (slug) { return slug !== "excursies"; });
+  var HUREN_LABEL = { scooters: "Scooters & motorscooter", baby: "Babybenodigdheden" };
+  var EXC_TOURS = [
+    { slug: "3-eilanden", img: "img/hk/exc-3eilanden.jpg", name: { nl: "3 eilanden", de: "3 Inseln", en: "3 islands", it: "3 isole", tr: "3 ada", es: "3 islas" } },
+    { slug: "bodrum", img: "img/hk/exc-bodrum.jpg", name: { nl: "Dagtrip Turkije", de: "Tagesausflug Türkei", en: "Day trip to Turkey", it: "Gita in Turchia", tr: "Türkiye günübirlik", es: "Excursión a Turquía" } },
+    { slug: "griekse-avond", img: "img/hk/exc-grieks.jpg", name: { nl: "Griekse avond", de: "Griechischer Abend", en: "Greek evening", it: "Serata greca", tr: "Yunan gecesi", es: "Noche griega" } },
+    { slug: "massage", img: "img/hk/exc-massage.jpg", name: { nl: "Massage", de: "Massage", en: "Massage", it: "Massaggio", tr: "Masaj", es: "Masaje" } },
+    { slug: "zia-nacht", img: "img/hk/exc-zia-nacht.jpg", name: { nl: "Zia in de nacht", de: "Zia bei Nacht", en: "Zia at night", it: "Zia di sera", tr: "Gece Zia", es: "Zia de noche" } },
+    { slug: "nisyros", img: "img/hk/exc-nisyros.jpg", name: { nl: "Vulkaneneiland Nisyros", de: "Vulkaninsel Nisyros", en: "Volcano island Nisyros", it: "Isola vulcanica Nisyros", tr: "Yanardağ adası Nisyros", es: "Isla volcánica Nisyros" } },
+    { slug: "zeevissen", img: "img/hk/exc-vissen.jpg", name: { nl: "Zeevissen", de: "Hochseefischen", en: "Sea fishing", it: "Pesca in mare", tr: "Deniz balıkçılığı", es: "Pesca en el mar" } },
+    { slug: "hamam", img: "img/hk/exc-hamam.jpg", name: { nl: "Hamam", de: "Hamam", en: "Hamam", it: "Hamam", tr: "Hamam", es: "Hamam" } },
+    { slug: "duiken", img: "img/hk/exc-duiken.jpg", name: { nl: "Duiken", de: "Tauchen", en: "Diving", it: "Immersioni", tr: "Dalış", es: "Buceo" } },
+    { slug: "glazenboot", img: "img/hk/exc-glazen.jpg", name: { nl: "Glazen boot", de: "Glasbodenboot", en: "Glass-bottom boat", it: "Barca con fondo di vetro", tr: "Cam tabanlı tekne", es: "Barco de fondo de cristal" } },
+    { slug: "sunset", img: "img/hk/exc-sunset.jpg", name: { nl: "Sunset cruise", de: "Sunset-Cruise", en: "Sunset cruise", it: "Crociera al tramonto", tr: "Gün batımı turu", es: "Crucero al atardecer" } },
+    { slug: "mm-games", img: "img/hk/exc-mm.jpg", name: { nl: "M&M Games", de: "M&M Games", en: "M&M Games", it: "M&M Games", tr: "M&M Games", es: "M&M Games" } },
+    { slug: "treintje", img: "img/hk/exc-trein.jpg", name: { nl: "Treintje Kos", de: "Kos-Bahn", en: "Kos train", it: "Trenino di Kos", tr: "Kos treni", es: "Tren de Kos" } },
+    { slug: "hippocrates-garden", img: "img/hk/exc-hippocrates.jpg", name: { nl: "Hippocrates Garden", de: "Hippocrates Garden", en: "Hippocrates Garden", it: "Hippocrates Garden", tr: "Hippocrates Garden", es: "Hippocrates Garden" } },
+    { slug: "asklepion", img: "img/hk/exc-asklepion.jpg", name: { nl: "Asklepion", de: "Asklepion", en: "Asklepion", it: "Asklepion", tr: "Asklepion", es: "Asklepion" } },
+    { slug: "natuurpark-zia", img: "img/hk/exc-zia-park.jpg", name: { nl: "Natuurpark Zia", de: "Naturpark Zia", en: "Zia nature park", it: "Parco naturale di Zia", tr: "Zia doğa parkı", es: "Parque natural de Zia" } },
+    { slug: "waterpark", img: "img/hk/exc-lido.jpg", name: { nl: "Waterpark Lido", de: "Wasserpark Lido", en: "Lido water park", it: "Parco acquatico Lido", tr: "Lido su parkı", es: "Parque acuático Lido" } },
+    { slug: "bowling", img: "img/hk/exc-bowling.jpg", name: { nl: "Bowling", de: "Bowling", en: "Bowling", it: "Bowling", tr: "Bowling", es: "Bolos" } },
+    { slug: "hippocratic-foundation", img: "img/hk/exc-foundation.jpg", name: { nl: "Hippocratic Foundation", de: "Hippocratic Foundation", en: "Hippocratic Foundation", it: "Hippocratic Foundation", tr: "Hippocratic Foundation", es: "Hippocratic Foundation" } },
+    { slug: "neratzia", img: "img/hk/exc-kasteel.jpg", name: { nl: "Kasteel Neratzia", de: "Burg Neratzia", en: "Neratzia castle", it: "Castello Neratzia", tr: "Neratzia kalesi", es: "Castillo Neratzia" } },
+    { slug: "odeon", img: "img/hk/exc-odeon.jpg", name: { nl: "Odeon", de: "Odeon", en: "Odeon", it: "Odeon", tr: "Odeon", es: "Odeón" } },
+    { slug: "archeologisch-museum", img: "img/hk/exc-museum.jpg", name: { nl: "Archeologisch museum", de: "Archäologisches Museum", en: "Archaeological museum", it: "Museo archeologico", tr: "Arkeoloji müzesi", es: "Museo arqueológico" } },
+    { slug: "vroom", img: "img/hk/exc-vroom.jpg", name: { nl: "Vroom Vroom", de: "Vroom Vroom", en: "Vroom Vroom", it: "Vroom Vroom", tr: "Vroom Vroom", es: "Vroom Vroom" } },
+    { slug: "olijfolie", img: "img/hk/exc-olijf.jpg", name: { nl: "Olijfolie", de: "Olivenöl", en: "Olive oil", it: "Olio d'oliva", tr: "Zeytinyağı", es: "Aceite de oliva" } },
+    { slug: "wijnproeven", img: "img/hk/exc-wijn.jpg", name: { nl: "Wijnproeven", de: "Weinprobe", en: "Wine tasting", it: "Degustazione di vino", tr: "Şarap tadımı", es: "Cata de vino" } },
+    { slug: "eilandhoppen", img: "img/hk/exc-hoppen.jpg", name: { nl: "Eilandhoppen", de: "Inselhüpfen", en: "Island hopping", it: "Saltare di isola", tr: "Ada turu", es: "Salto de islas" } },
+    { slug: "honingboerderij", img: "img/hk/exc-honing.jpg", name: { nl: "Honingboerderij", de: "Honigfarm", en: "Honey farm", it: "Fattoria del miele", tr: "Bal çiftliği", es: "Granja de miel" } },
+    { slug: "karten", img: "img/hk/exc-karten.jpg", name: { nl: "Karten", de: "Kartbahn", en: "Go-karting", it: "Kart", tr: "Karting", es: "Karting" } },
+    { slug: "pijl-en-boog", img: "img/hk/exc-boog.jpg", name: { nl: "Pijl en boog", de: "Bogenschießen", en: "Archery", it: "Tiro con l'arco", tr: "Okçuluk", es: "Tiro con arco" } },
+    { slug: "therma", img: "img/hk/exc-therma.jpg", name: { nl: "Therma", de: "Therma", en: "Therma", it: "Therma", tr: "Therma", es: "Therma" } },
+    { slug: "bergtocht", img: "img/hk/exc-berg.jpg", name: { nl: "Bergtocht", de: "Bergtour", en: "Mountain hike", it: "Escursione in montagna", tr: "Dağ yürüyüşü", es: "Ruta de montaña" } },
+    { slug: "paardrijden", img: "img/hk/exc-paard.jpg", name: { nl: "Paardrijden", de: "Reiten", en: "Horse riding", it: "Equitazione", tr: "At binme", es: "Paseo a caballo" } }
+  ];
   var SAIL_DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
   var DAY_LABEL = { mon: "dayMon", tue: "dayTue", wed: "dayWed", thu: "dayThu", fri: "dayFri", sat: "daySat", sun: "daySun" };
   var BBQ_OPTS = [
@@ -1094,11 +1207,13 @@ window.HK_DICT = {
   ];
   var PLACES = ["Kos-stad", "Lambi", "Psalidi", "Agios Fokas", "Platani", "Zipari", "Tigaki", "Marmari", "Pyli", "Zia", "Evangelistria", "Lagoudi", "Amaniou", "Asomatos", "Antimachia", "Mastichari", "Kardamena", "Kefalos", "Agios Stefanos", "Kamari", "Paradise", "Limnionas"];
   var currentCat = "fietsen";
+  var currentTour = "";
   var currentSupplier = null;
   var currentBike = null;
   var templates = [];
   var depositTouched = false;
   var flashKey = "";
+  var enteredFor = null;
   var flashBike = "";
   var previousItem = null;
   var previousLoad = Promise.resolve(null);
@@ -1273,6 +1388,14 @@ window.HK_DICT = {
     return location.pathname + location.search + (hash ? "#" + hash : "");
   }
   function viewChain(hash) {
+    var bikeTour = hash.match(/^cat\/excursies\/tour\/([a-z0-9-]+)\/supplier\/([0-9a-f-]{36})\/bike\/(new|[0-9a-f-]{36})$/i);
+    if (bikeTour) return ["", "cat/excursies/tour/" + bikeTour[1], "cat/excursies/tour/" + bikeTour[1] + "/supplier/" + bikeTour[2], hash];
+    var createdTour = hash.match(/^cat\/excursies\/tour\/([a-z0-9-]+)\/supplier\/new$/i);
+    if (createdTour) return ["", "cat/excursies/tour/" + createdTour[1], hash];
+    var supTour = hash.match(/^cat\/excursies\/tour\/([a-z0-9-]+)\/supplier\/([0-9a-f-]{36})$/i);
+    if (supTour) return ["", "cat/excursies/tour/" + supTour[1], hash];
+    var tourOnly = hash.match(/^cat\/excursies\/tour\/([a-z0-9-]+)$/i);
+    if (tourOnly) return ["", hash];
     var bike = hash.match(/^cat\/([a-z0-9-]+)\/supplier\/([0-9a-f-]{36})\/bike\/(new|[0-9a-f-]{36})$/i);
     if (bike) return ["", "cat/" + bike[1], "cat/" + bike[1] + "/supplier/" + bike[2], hash];
     var created = hash.match(/^cat\/([a-z0-9-]+)\/supplier\/new$/i);
@@ -1288,6 +1411,60 @@ window.HK_DICT = {
     var match = hash.match(/^cat\/([a-z0-9-]+)(?:\/|$)/i);
     if (match) return match[1];
     return "";
+  }
+  function tourInView() {
+    var match = viewHash().match(/^cat\/excursies\/tour\/([a-z0-9-]+)(?:\/|$)/i);
+    return match ? match[1] : "";
+  }
+  function tourBySlug(slug) {
+    var found = null;
+    EXC_TOURS.forEach(function (row) { if (row.slug === slug) found = row; });
+    return found;
+  }
+  function tourName(slug) {
+    var row = tourBySlug(slug);
+    if (!row) {
+      if (slug === "2-eilanden") return t().type2 || slug;
+      if (slug === "special") return t().typeSpecial || slug;
+      return slug || "";
+    }
+    var names = row.name || {};
+    return names[lang()] || names.nl || slug;
+  }
+  function knownTour(slug) {
+    return slug === "2-eilanden" || slug === "special" || !!tourBySlug(slug);
+  }
+  function hurenName(slug) {
+    return HUREN_LABEL[slug] || catName(slug);
+  }
+  function listHash() {
+    var cat = currentCat || categoryInView() || "";
+    var tour = currentTour || tourInView();
+    if (cat === "excursies" && tour) return "cat/excursies/tour/" + tour;
+    return cat ? "cat/" + cat : "";
+  }
+  function itemTourType(item) {
+    var exc = item && item.excursion;
+    if (typeof exc === "string") {
+      try { exc = JSON.parse(exc); } catch (e) { return ""; }
+    }
+    return exc && exc.type ? String(exc.type) : "";
+  }
+  function matchesTour(item) {
+    if (!currentTour) return true;
+    return itemTourType(item) === currentTour;
+  }
+  function ensureTourOption(slug) {
+    if (!slug) return;
+    var sel = document.getElementById("b-etype");
+    if (!sel) return;
+    var found = false;
+    Array.prototype.forEach.call(sel.options, function (opt) { if (opt.value === slug) found = true; });
+    if (found) return;
+    var opt = document.createElement("option");
+    opt.value = slug;
+    opt.textContent = tourName(slug);
+    sel.appendChild(opt);
   }
   function seedHistory() {
     if (historyReady || seeding) return;
@@ -1315,36 +1492,48 @@ window.HK_DICT = {
     if (viewHash() === lastNav && Date.now() - lastNavAt < 400) return;
     if (profile && profile.role === "owner" && !recovery) route();
   }
+  function makeStartTile(label, src, hash) {
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "cat-tile";
+    var pic = document.createElement("span");
+    pic.className = "pic";
+    var img = document.createElement("img");
+    img.alt = "";
+    img.src = src || "";
+    pic.appendChild(img);
+    var name = document.createElement("span");
+    name.className = "name";
+    name.textContent = label;
+    btn.appendChild(pic);
+    btn.appendChild(name);
+    btn.addEventListener("click", function () { go(hash); });
+    return btn;
+  }
   function showCats() {
+    currentTour = "";
     show("cats");
     var grid = document.getElementById("catGrid");
     grid.textContent = "";
-    CATS.forEach(function (slug) {
-      var btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "cat-tile";
-      var pic = document.createElement("span");
-      pic.className = "pic";
-      var img = document.createElement("img");
-      img.alt = "";
-      img.src = CAT_IMG[slug] || "";
-      pic.appendChild(img);
-      var name = document.createElement("span");
-      name.className = "name";
-      name.textContent = catName(slug);
-      btn.appendChild(pic);
-      btn.appendChild(name);
-      btn.addEventListener("click", function () { go("cat/" + slug); });
-      grid.appendChild(btn);
+    HUREN_CATS.forEach(function (slug) {
+      grid.appendChild(makeStartTile(hurenName(slug), CAT_IMG[slug], "cat/" + slug));
+    });
+    var tours = document.getElementById("excGrid");
+    tours.textContent = "";
+    EXC_TOURS.forEach(function (row) {
+      tours.appendChild(makeStartTile(tourName(row.slug), row.img, "cat/excursies/tour/" + row.slug));
     });
   }
   function showFolders() {
     show("folders");
     setMsg("folderMsg", "", false);
-    client.from("rental_items").select("supplier_id, suppliers(id,name)").eq("category", currentCat).then(function (res) {
+    var heading = document.getElementById("folderHeading");
+    heading.textContent = currentTour ? tourName(currentTour) : catName(currentCat);
+    client.from("rental_items").select("supplier_id, excursion, suppliers(id,name)").eq("category", currentCat).then(function (res) {
       if (res.error) { setMsg("folderMsg", "loadFail", false); return; }
       var map = {};
       (res.data || []).forEach(function (item) {
+        if (!matchesTour(item)) return;
         var supplier = one(item.suppliers);
         if (!supplier) return;
         if (!map[supplier.id]) map[supplier.id] = { id: supplier.id, name: supplier.name, n: 0 };
@@ -1358,7 +1547,7 @@ window.HK_DICT = {
       add.type = "button";
       add.className = "folder add";
       add.textContent = t().addSupplier;
-      add.addEventListener("click", function () { go("cat/" + categoryInView() + "/supplier/new"); });
+      add.addEventListener("click", function () { go(listHash() + "/supplier/new"); });
       grid.appendChild(add);
       rows.forEach(function (row) {
         var btn = document.createElement("button");
@@ -1372,7 +1561,7 @@ window.HK_DICT = {
         count.textContent = fillNoun(t().itemCount).replace("{n}", String(row.n));
         btn.appendChild(name);
         btn.appendChild(count);
-        btn.addEventListener("click", function () { go("cat/" + categoryInView() + "/supplier/" + row.id); });
+        btn.addEventListener("click", function () { go(listHash() + "/supplier/" + row.id); });
         grid.appendChild(btn);
       });
       client.from("suppliers").select("id,name").order("name").then(function (all) {
@@ -1422,12 +1611,207 @@ window.HK_DICT = {
     if (lat == null || lng == null || lat === "" || lng === "") return "";
     return String(lat) + ", " + String(lng);
   }
+  var ICONS = {
+    wa: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>',
+    viber: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.4 0C9.473.028 5.333.344 3.02 2.467 1.302 4.187.696 6.7.633 9.817.57 12.933.488 18.776 6.12 20.36h.003l-.004 2.416s-.037.977.61 1.177c.777.242 1.234-.5 1.98-1.302.407-.44.972-1.084 1.397-1.58 3.85.326 6.812-.416 7.15-.525.776-.252 5.176-.816 5.892-6.657.74-6.02-.36-9.83-2.34-11.546-.596-.55-3.006-2.3-8.375-2.323 0 0-.395-.025-1.037-.017zm.058 1.693c.545-.004.88.017.88.017 4.542.02 6.717 1.388 7.222 1.846 1.675 1.435 2.53 4.868 1.906 9.897v.002c-.604 4.878-4.174 5.184-4.832 5.395-.28.09-2.882.737-6.153.524 0 0-2.436 2.94-3.197 3.704-.12.12-.26.167-.352.144-.13-.033-.166-.188-.165-.414l.02-4.018c-4.762-1.32-4.485-6.292-4.43-8.895.054-2.604.543-4.738 1.996-6.173 1.96-1.773 5.474-2.018 7.11-2.03zm.38 2.602c-.167 0-.303.135-.304.302 0 .167.133.303.3.305 1.624.01 2.946.537 4.028 1.592 1.073 1.046 1.62 2.468 1.633 4.334.002.167.14.3.307.3.166-.002.3-.138.3-.304-.014-1.984-.618-3.596-1.816-4.764-1.19-1.16-2.692-1.753-4.447-1.765zm-3.96.695c-.19-.032-.4.005-.616.117l-.01.002c-.43.247-.816.562-1.146.932-.002.004-.006.004-.008.008-.267.323-.42.638-.46.948-.008.046-.01.093-.007.14 0 .136.022.27.065.4l.013.01c.135.48.473 1.276 1.205 2.604.42.768.903 1.5 1.446 2.186.27.344.56.673.87.984l.132.132c.31.308.64.6.984.87.686.543 1.418 1.027 2.186 1.447 1.328.733 2.126 1.07 2.604 1.206l.01.014c.13.042.265.064.402.063.046.002.092 0 .138-.008.31-.036.627-.19.948-.46.004 0 .003-.002.008-.005.37-.33.683-.72.93-1.148l.003-.01c.225-.432.15-.842-.18-1.12-.004 0-.698-.58-1.037-.83-.36-.255-.73-.492-1.113-.71-.51-.285-1.032-.106-1.248.174l-.447.564c-.23.283-.657.246-.657.246-3.12-.796-3.955-3.955-3.955-3.955s-.037-.426.248-.656l.563-.448c.277-.215.456-.737.17-1.248-.217-.383-.454-.756-.71-1.115-.25-.34-.826-1.033-.83-1.035-.137-.165-.31-.265-.502-.297zm4.49.88c-.158.002-.29.124-.3.282-.01.167.115.312.282.324 1.16.085 2.017.466 2.645 1.15.63.688.93 1.524.906 2.57-.002.168.13.306.3.31.166.003.305-.13.31-.297.025-1.175-.334-2.193-1.067-2.994-.74-.81-1.777-1.253-3.05-1.346h-.024zm.463 1.63c-.16.002-.29.127-.3.287-.008.167.12.31.288.32.523.028.875.175 1.113.422.24.245.388.62.416 1.164.01.167.15.295.318.287.167-.008.295-.15.287-.317-.03-.644-.215-1.178-.58-1.557-.367-.378-.893-.574-1.52-.607h-.018z"/></svg>',
+    call: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2a1 1 0 011.02-.24c1.12.37 2.33.57 3.57.57a1 1 0 011 1V20a1 1 0 01-1 1C10.61 21 3 13.39 3 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.57a1 1 0 01-.25 1.02l-2.2 2.2z"/></svg>',
+    apple: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>',
+    gmaps: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#34A853" d="M19.527 4.799c1.212 2.608.937 5.678-.405 8.173-1.101 2.047-2.744 3.74-4.098 5.614-.619.858-1.244 1.75-1.669 2.727-.141.325-.263.658-.383.992-.121.333-.224.673-.34 1.008-.109.314-.236.684-.627.687h-.007c-.466-.001-.579-.53-.695-.887-.284-.874-.581-1.713-1.019-2.525-.51-.944-1.145-1.817-1.79-2.671L19.527 4.799z"/><path fill="#FBBC04" d="M8.545 7.705l-3.959 4.707c.724 1.54 1.821 2.863 2.871 4.18.247.31.494.622.737.936l4.984-5.925-.029.01c-1.741.601-3.691-.291-4.392-1.987a3.377 3.377 0 0 1-.209-.716c-.063-.437-.077-.761-.004-1.198l.001-.007z"/><path fill="#EA4335" d="M5.492 3.149l-.003.004c-1.947 2.466-2.281 5.88-1.117 8.77l4.785-5.689-.058-.05-3.607-3.035z"/><path fill="#4285F4" d="M14.661.436l-3.838 4.563a.295.295 0 0 1 .027-.01c1.6-.551 3.403.15 4.22 1.626.176.319.323.683.377 1.045.068.446.085.773.012 1.22l-.003.016 3.836-4.561A8.382 8.382 0 0 0 14.67.439l-.009-.003z"/><path fill="#1A73E8" d="M9.466 5.868L14.162.285l-.047-.012A8.31 8.31 0 0 0 11.986 0a8.439 8.439 0 0 0-6.169 2.766l-.016.018 3.665 3.084z"/></svg>',
+    person: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a5 5 0 100-10 5 5 0 000 10zm0 2c-4.4 0-8 2.2-8 5v1a1 1 0 001 1h14a1 1 0 001-1v-1c0-2.8-3.6-5-8-5z"/></svg>',
+    open: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3h7v7h-2V6.4l-9.3 9.3-1.4-1.4L17.6 5H14V3zM5 5h6v2H7v10h10v-4h2v6H5V5z"/></svg>',
+    trash: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l1 2h4v2H4V5h4l1-2zm-3 6h12l-1 12H7L6 9zm4 2v8h2v-8h-2zm4 0v8h2v-8h-2z"/></svg>'
+  };
+  window.HK_ADMIN_ICONS = ICONS;
+
+  function phoneParts(raw) {
+    var text = String(raw || "").trim();
+    var plus = /^\+/.test(text);
+    var digits = text.replace(/\D/g, "");
+    if (!plus && digits.indexOf("00") === 0) { digits = digits.slice(2); plus = true; }
+    return { digits: digits, intl: plus && digits.length >= 6 };
+  }
+  function openLink(url, sameTab) {
+    if (sameTab) {
+      var a = document.createElement("a");
+      a.href = url;
+      a.rel = "noopener";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      return;
+    }
+    var win = null;
+    try { win = window.open(url, "_blank", "noopener"); } catch (e) { win = null; }
+    if (!win) window.location.href = url;
+  }
+  function phoneAction(inputId, act) {
+    var parts = phoneParts(document.getElementById(inputId).value);
+    if (!parts.digits) { setMsg("supplierMsg", "needPhone", false); return; }
+    if (act === "call") { openLink("tel:" + (parts.intl ? "+" : "") + parts.digits, true); return; }
+    if (!parts.intl) { setMsg("supplierMsg", "needIntl", false); return; }
+    setMsg("supplierMsg", "", false);
+    if (act === "wa") openLink("https://wa.me/" + parts.digits, false);
+    else openLink("viber://chat?number=%2B" + parts.digits, true);
+  }
+  function logoButton(cls, icon, key) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "btn-logo " + cls;
+    b.innerHTML = ICONS[icon] + '<span data-i18n="' + key + '"></span>';
+    b.querySelector("span").textContent = t()[key] || "";
+    return b;
+  }
+  function buildSupplierButtons() {
+    Array.prototype.forEach.call(document.querySelectorAll("[data-phone-for]"), function (row) {
+      if (row.childElementCount) return;
+      var id = row.getAttribute("data-phone-for");
+      var all = { wa: ["wa", "wa", "btnWa"], call: ["call", "call", "btnCall"], viber: ["viber", "viber", "btnViber"] };
+      var acts = (row.getAttribute("data-phone-acts") || "wa,call,viber").split(",");
+      acts.forEach(function (act) {
+        var def = all[act.trim()];
+        if (!def) return;
+        var b = logoButton(def[0], def[1], def[2]);
+        b.addEventListener("click", function () { phoneAction(id, def[0]); });
+        row.appendChild(b);
+      });
+    });
+    var maps = document.getElementById("mapButtons");
+    if (maps && !maps.childElementCount) {
+      var g = logoButton("gmaps", "gmaps", "openMaps");
+      g.id = "openMaps";
+      var ap = logoButton("apple", "apple", "openApple");
+      ap.id = "openApple";
+      maps.appendChild(g);
+      maps.appendChild(ap);
+    }
+    Array.prototype.forEach.call(document.querySelectorAll("[data-open-url]"), function (btn) {
+      if (btn.querySelector("svg")) return;
+      btn.insertAdjacentHTML("afterbegin", ICONS.open);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-avatar-ph]"), function (ph) {
+      ph.innerHTML = ICONS.person;
+    });
+  }
+  function cleanUrl(raw, kind) {
+    var text = String(raw || "").trim();
+    if (!text) return "";
+    if (kind === "instagram" && /^@[\w.]+$/.test(text)) return "https://www.instagram.com/" + text.slice(1);
+    if (!/^[a-z][a-z0-9+.-]*:/i.test(text)) text = "https://" + text;
+    try {
+      var u = new window.URL(text);
+      if (u.protocol !== "http:" && u.protocol !== "https:") return "";
+      if (u.hostname.indexOf(".") < 0) return "";
+      return u.href;
+    } catch (e) { return ""; }
+  }
+
+  var AVATAR_KINDS = ["owner", "sales"];
+  var avatars = {};
+  function resetAvatars(owner, sales) {
+    avatars = { owner: { url: owner || "", pending: null, removed: false }, sales: { url: sales || "", pending: null, removed: false } };
+    AVATAR_KINDS.forEach(renderAvatar);
+  }
+  function renderAvatar(kind) {
+    var box = document.getElementById("av-" + kind);
+    var img = box.querySelector("img");
+    var st = avatars[kind];
+    var src = st.pending || (st.removed ? "" : st.url);
+    if (src) { img.src = src; img.hidden = false; box.querySelector("[data-avatar-ph]").hidden = true; }
+    else { img.removeAttribute("src"); img.hidden = true; box.querySelector("[data-avatar-ph]").hidden = false; }
+    document.querySelector('[data-av-clear="' + kind + '"]').hidden = !src;
+  }
+  // Square crop, 256 px, JPEG. The same small picture is shown at once and uploaded.
+  function avatarFromFile(file) {
+    return resizePhoto(file).then(function (blob) {
+      return new Promise(function (resolve, reject) {
+        var img = new Image();
+        var url = window.URL.createObjectURL(blob);
+        img.onload = function () {
+          var w = img.naturalWidth || img.width;
+          var h = img.naturalHeight || img.height;
+          var side = Math.min(w, h);
+          var canvas = document.createElement("canvas");
+          canvas.width = 256;
+          canvas.height = 256;
+          var ctx = canvas.getContext("2d");
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, 256, 256);
+          ctx.drawImage(img, (w - side) / 2, (h - side) / 2, side, side, 0, 0, 256, 256);
+          window.URL.revokeObjectURL(url);
+          resolve(canvas.toDataURL("image/jpeg", 0.82));
+        };
+        img.onerror = function () { window.URL.revokeObjectURL(url); reject(new Error("img")); };
+        img.src = url;
+      });
+    });
+  }
+  function dataUrlToBlob(dataUrl) {
+    var parts = String(dataUrl).split(",");
+    var bin = atob(parts[1] || "");
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new Blob([bytes], { type: "image/jpeg" });
+  }
+  function uploadAvatar(supplierId, kind, dataUrl) {
+    var path = supplierId + "/contact-" + kind + ".jpg";
+    var bucket = client.storage.from("rental-photos");
+    return bucket.upload(path, dataUrlToBlob(dataUrl), { contentType: "image/jpeg", upsert: true }).then(function (up) {
+      if (up.error) throw up.error;
+      return bucket.getPublicUrl(path).data.publicUrl + "?v=" + Date.now();
+    });
+  }
+
+  // Drafts: what is typed but not yet saved is kept in this browser, per verhuurder.
+  var SUP_TEXT_IDS = ["s-name", "s-phone", "s-mobile", "s-contact", "s-contact-sales", "s-email", "s-address", "s-coords", "s-facebook", "s-instagram", "s-website", "s-notes", "s-paynotes"];
+  var supBaseline = "";
+  var supDraftTimer = null;
+  var supNewFieldsMissing = false;
+  function supDraftKey() {
+    return "hk-beheer-draft:supplier:" + (currentSupplier && currentSupplier.id ? currentSupplier.id : "new:" + (currentCat || ""));
+  }
+  function collectSupplierDraft() {
+    var out = { f: {}, active: document.getElementById("s-active").checked, av: {} };
+    SUP_TEXT_IDS.forEach(function (id) { out.f[id] = document.getElementById(id).value; });
+    AVATAR_KINDS.forEach(function (k) { out.av[k] = { pending: avatars[k].pending || "", removed: !!avatars[k].removed }; });
+    return JSON.stringify(out);
+  }
+  function applySupplierDraft(raw) {
+    var d = JSON.parse(raw);
+    SUP_TEXT_IDS.forEach(function (id) { if (d.f && typeof d.f[id] === "string") document.getElementById(id).value = d.f[id]; });
+    document.getElementById("s-active").checked = d.active !== false;
+    AVATAR_KINDS.forEach(function (k) {
+      var a = d.av && d.av[k];
+      if (!a) return;
+      avatars[k].pending = a.pending || null;
+      avatars[k].removed = !!a.removed;
+      renderAvatar(k);
+    });
+  }
+  function supDraftSet(raw) { try { localStorage.setItem(supDraftKey(), raw); } catch (e) {} }
+  function supDraftGet() { try { return localStorage.getItem(supDraftKey()); } catch (e) { return null; } }
+  function supDraftClear() { try { localStorage.removeItem(supDraftKey()); } catch (e) {} }
+  function saveSupplierDraftNow() {
+    clearTimeout(supDraftTimer);
+    if (document.getElementById("view-supplier").hidden) return;
+    var now = collectSupplierDraft();
+    if (now === supBaseline) supDraftClear();
+    else supDraftSet(now);
+  }
+  function queueSupplierDraft() {
+    clearTimeout(supDraftTimer);
+    supDraftTimer = setTimeout(saveSupplierDraftNow, 300);
+  }
+
   function readSupplierForm() {
     var email = document.getElementById("s-email").value.trim();
     if (!document.getElementById("s-name").value.trim()) return { error: "needName" };
     if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { error: "badEmail" };
     var coords = parseCoords(document.getElementById("s-coords").value);
     if (coords.error) return coords;
+    function urlValue(id, kind) {
+      var raw = document.getElementById(id).value.trim();
+      return raw ? (cleanUrl(raw, kind) || raw) : null;
+    }
     return {
       data: {
         name: document.getElementById("s-name").value.trim(),
@@ -1440,7 +1824,14 @@ window.HK_DICT = {
         lng: coords.empty ? null : coords.lng,
         active: document.getElementById("s-active").checked
       },
-      notes: document.getElementById("s-notes").value
+      notes: document.getElementById("s-notes").value,
+      extra: {
+        payment_notes: document.getElementById("s-paynotes").value || null,
+        facebook_url: urlValue("s-facebook", "facebook"),
+        instagram_url: urlValue("s-instagram", "instagram"),
+        website_url: urlValue("s-website", "website"),
+        contact_sales: document.getElementById("s-contact-sales").value.trim() || null
+      }
     };
   }
 
@@ -1450,22 +1841,35 @@ window.HK_DICT = {
     document.getElementById("s-phone").value = row ? row.phone || "" : "";
     document.getElementById("s-mobile").value = row ? row.mobile || "" : "";
     document.getElementById("s-contact").value = row ? row.contact_person || "" : "";
+    document.getElementById("s-contact-sales").value = row ? row.contact_sales || "" : "";
     document.getElementById("s-email").value = row ? row.email || "" : "";
     document.getElementById("s-address").value = row ? row.address || "" : "";
     document.getElementById("s-coords").value = row ? formatCoords(row.lat, row.lng) : "";
+    document.getElementById("s-facebook").value = row ? row.facebook_url || "" : "";
+    document.getElementById("s-instagram").value = row ? row.instagram_url || "" : "";
+    document.getElementById("s-website").value = row ? row.website_url || "" : "";
     document.getElementById("s-notes").value = row && row.notes ? row.notes : "";
+    document.getElementById("s-paynotes").value = row ? row.payment_notes || "" : "";
     document.getElementById("s-active").checked = row ? row.active !== false : true;
-    refreshAppleLink();
+    supNewFieldsMissing = !!(row && row.newFieldsMissing);
+    resetAvatars(row ? row.contact_owner_photo : "", row ? row.contact_sales_photo : "");
+    supBaseline = collectSupplierDraft();
+    var note = document.getElementById("draftNote");
+    note.hidden = true;
+    var draft = supDraftGet();
+    if (draft && draft !== supBaseline) {
+      try { applySupplierDraft(draft); note.hidden = false; } catch (e) { supDraftClear(); }
+    } else if (draft) supDraftClear();
     document.getElementById("bikeTools").hidden = !row;
     applyBikeChrome();
-    if (flashKey) { setMsg("supplierMsg", flashKey, true); flashKey = ""; }
+    if (flashKey) { setMsg("supplierMsg", flashKey, flashKey !== "savedPartial"); flashKey = ""; }
     else setMsg("supplierMsg", "", false);
     show("supplier");
     if (!row) return;
-    client.from("rental_items").select("id,item_no,title,active").eq("supplier_id", row.id).eq("category", currentCat).order("item_no").then(function (res) {
+    client.from("rental_items").select("id,item_no,title,active,excursion").eq("supplier_id", row.id).eq("category", currentCat).order("item_no").then(function (res) {
       var grid = document.getElementById("bikeGrid");
       grid.textContent = "";
-      var list = res.data || [];
+      var list = (res.data || []).filter(matchesTour);
       document.getElementById("bikeEmpty").hidden = list.length > 0;
       document.getElementById("bikeEmpty").textContent = fillNoun(t().emptyCat);
       list.forEach(function (item) {
@@ -1484,18 +1888,35 @@ window.HK_DICT = {
         btn.appendChild(no);
         btn.appendChild(name);
         btn.appendChild(state);
-        btn.addEventListener("click", function () { go("cat/" + categoryInView() + "/supplier/" + row.id + "/bike/" + item.id); });
+        btn.addEventListener("click", function () { go(listHash() + "/supplier/" + row.id + "/bike/" + item.id); });
         grid.appendChild(btn);
       });
     });
   }
 
+  var NOTE_COLS = "notes,payment_notes,facebook_url,instagram_url,website_url,contact_sales,contact_owner_photo,contact_sales_photo";
   function openSupplier(id) {
     if (!id) { showSupplierForm(null); return; }
     client.from("suppliers").select("id,name,phone,mobile,contact_person,email,address,lat,lng,active").eq("id", id).maybeSingle().then(function (res) {
       if (res.error || !res.data) { setMsg("folderMsg", "loadFail", false, res.error ? errText(res.error) : ""); show("folders"); return; }
-      return client.from("supplier_notes").select("notes").eq("supplier_id", id).maybeSingle().then(function (note) {
-        res.data.notes = note.data ? note.data.notes : "";
+      return client.from("supplier_notes").select(NOTE_COLS).eq("supplier_id", id).maybeSingle().then(function (note) {
+        if (note.error) {
+          // The new columns are not in the database yet: fall back to the old notes only.
+          return client.from("supplier_notes").select("notes").eq("supplier_id", id).maybeSingle().then(function (old) {
+            res.data.notes = old.data ? old.data.notes : "";
+            res.data.newFieldsMissing = true;
+            showSupplierForm(res.data);
+          });
+        }
+        var n = note.data || {};
+        res.data.notes = n.notes || "";
+        res.data.payment_notes = n.payment_notes || "";
+        res.data.facebook_url = n.facebook_url || "";
+        res.data.instagram_url = n.instagram_url || "";
+        res.data.website_url = n.website_url || "";
+        res.data.contact_sales = n.contact_sales || "";
+        res.data.contact_owner_photo = n.contact_owner_photo || "";
+        res.data.contact_sales_photo = n.contact_sales_photo || "";
         showSupplierForm(res.data);
       });
     });
@@ -1734,12 +2155,6 @@ window.HK_DICT = {
       }
     });
   }
-  function refreshAppleLink() {
-    var link = document.getElementById("openApple");
-    var coords = parseCoords(document.getElementById("s-coords").value);
-    if (coords.lat != null) link.href = "https://maps.apple.com/?ll=" + coords.lat + "," + coords.lng;
-    else link.href = "#";
-  }
   function fieldLabel(key) {
     var lab = document.createElement("label");
     var span = document.createElement("span");
@@ -1887,7 +2302,12 @@ window.HK_DICT = {
     clearExcursion();
     var exc = row && row.excursion && typeof row.excursion === "object" ? row.excursion : {};
     var type = exc.type;
-    document.getElementById("b-etype").value = type === "3-eilanden" || type === "2-eilanden" || type === "special" ? type : "";
+    if (knownTour(type)) {
+      ensureTourOption(type);
+      document.getElementById("b-etype").value = type;
+    } else {
+      document.getElementById("b-etype").value = "";
+    }
     var prices = Array.isArray(exc.prices) ? exc.prices : [];
     var priv = row && row.excursionPrivate ? row.excursionPrivate : {};
     var comms = Array.isArray(priv.commissions) ? priv.commissions : [];
@@ -1960,6 +2380,10 @@ window.HK_DICT = {
     document.getElementById("b-file").value = "";
     document.getElementById("tplNew").hidden = true;
     clearExcursion();
+    if (currentTour) {
+      ensureTourOption(currentTour);
+      document.getElementById("b-etype").value = currentTour;
+    }
     showPreview("");
     syncItemForm();
     document.getElementById("deactivateBike").hidden = true;
@@ -2240,7 +2664,7 @@ window.HK_DICT = {
     if (excForm() && isShown(document.getElementById("b-exc"))) {
       var typeEl = document.getElementById("b-etype");
       var excType = typeEl.value;
-      if (excType !== "3-eilanden" && excType !== "2-eilanden" && excType !== "special") {
+      if (!knownTour(excType)) {
         addProblem(problems, typeEl, pack.excType, "badChoice");
       }
       function wholeAge(el, label) {
@@ -2382,8 +2806,8 @@ window.HK_DICT = {
 
   function loadPreviousItem(supplierId, exceptId) {
     previousItem = null;
-    return client.from("rental_items").select("*").eq("supplier_id", supplierId).eq("category", currentCat).order("updated_at", { ascending: false }).limit(8).then(function (res) {
-      var rows = (res.data || []).filter(function (row) { return row.id !== exceptId; });
+    return client.from("rental_items").select("*").eq("supplier_id", supplierId).eq("category", currentCat).order("updated_at", { ascending: false }).limit(24).then(function (res) {
+      var rows = (res.data || []).filter(function (row) { return row.id !== exceptId && matchesTour(row); });
       if (!rows.length) return null;
       previousItem = rows[0];
       return client.from("rental_item_commission").select("commission_type,commission_value").eq("rental_item_id", previousItem.id).maybeSingle().then(function (comm) {
@@ -2560,15 +2984,24 @@ window.HK_DICT = {
     if (!profile || profile.role !== "owner" || recovery) return;
     seedHistory();
     var hash = viewHash();
-    if (!hash || hash.indexOf("type=") >= 0) { showCats(); return; }
+    if (!hash || hash.indexOf("type=") >= 0) { currentTour = ""; showCats(); return; }
+    var bikeTour = hash.match(/^cat\/excursies\/tour\/([a-z0-9-]+)\/supplier\/([0-9a-f-]{36})\/bike\/(new|[0-9a-f-]{36})$/i);
+    if (bikeTour && knownTour(bikeTour[1])) { currentCat = "excursies"; currentTour = bikeTour[1]; openBike(bikeTour[2], bikeTour[3]); return; }
+    var createdTour = hash.match(/^cat\/excursies\/tour\/([a-z0-9-]+)\/supplier\/new$/i);
+    if (createdTour && knownTour(createdTour[1])) { currentCat = "excursies"; currentTour = createdTour[1]; openSupplier(null); return; }
+    var supTour = hash.match(/^cat\/excursies\/tour\/([a-z0-9-]+)\/supplier\/([0-9a-f-]{36})$/i);
+    if (supTour && knownTour(supTour[1])) { currentCat = "excursies"; currentTour = supTour[1]; openSupplier(supTour[2]); return; }
+    var tourOnly = hash.match(/^cat\/excursies\/tour\/([a-z0-9-]+)$/i);
+    if (tourOnly && knownTour(tourOnly[1])) { currentCat = "excursies"; currentTour = tourOnly[1]; showFolders(); return; }
     var bike = hash.match(/^cat\/([a-z0-9-]+)\/supplier\/([0-9a-f-]{36})\/bike\/(new|[0-9a-f-]{36})$/i);
-    if (bike && CATS.indexOf(bike[1]) >= 0) { currentCat = bike[1]; openBike(bike[2], bike[3]); return; }
+    if (bike && CATS.indexOf(bike[1]) >= 0) { currentCat = bike[1]; currentTour = ""; openBike(bike[2], bike[3]); return; }
     var created = hash.match(/^cat\/([a-z0-9-]+)\/supplier\/new$/i);
-    if (created && CATS.indexOf(created[1]) >= 0) { currentCat = created[1]; openSupplier(null); return; }
+    if (created && CATS.indexOf(created[1]) >= 0) { currentCat = created[1]; currentTour = ""; openSupplier(null); return; }
     var sup = hash.match(/^cat\/([a-z0-9-]+)\/supplier\/([0-9a-f-]{36})$/i);
-    if (sup && CATS.indexOf(sup[1]) >= 0) { currentCat = sup[1]; openSupplier(sup[2]); return; }
+    if (sup && CATS.indexOf(sup[1]) >= 0) { currentCat = sup[1]; currentTour = ""; openSupplier(sup[2]); return; }
     var cat = hash.match(/^cat\/([a-z0-9-]+)$/i);
-    if (cat && CATS.indexOf(cat[1]) >= 0) { currentCat = cat[1]; showFolders(); return; }
+    if (cat && CATS.indexOf(cat[1]) >= 0) { currentCat = cat[1]; currentTour = ""; showFolders(); return; }
+    currentTour = "";
     showCats();
   }
 
@@ -2576,12 +3009,17 @@ window.HK_DICT = {
     if (recovery) return;
     client.auth.getUser().then(function (res) {
       var user = res.data && res.data.user;
-      if (!user) { show("login"); return; }
+      if (!user) { enteredFor = null; show("login"); return; }
+      // Coming back to this tab makes the sign-in event fire again. If this person is
+      // already inside, leave the open screen alone so nothing typed gets wiped.
+      if (enteredFor === user.id && profile) return;
+      enteredFor = user.id;
       return client.from("profiles").select("role, supplier_id").eq("id", user.id).maybeSingle();
     }).then(function (res) {
       if (!res) return;
       if (res.error || !res.data || (res.data.role !== "owner" && res.data.role !== "supplier") || (res.data.role === "supplier" && !res.data.supplier_id)) {
         profile = null;
+        enteredFor = null;
         show("norights");
         return;
       }
@@ -2656,16 +3094,17 @@ window.HK_DICT = {
   document.getElementById("logoutCats").addEventListener("click", logout);
   document.getElementById("toCats").addEventListener("click", function () { go(""); });
   document.getElementById("toSuppliers").addEventListener("click", function () {
-    var cat = categoryInView();
-    if (!cat) { go(""); return; }
-    go("cat/" + cat);
+    var dest = listHash();
+    if (!dest) { go(""); return; }
+    go(dest);
   });
+  document.getElementById("backCats").addEventListener("click", function () { go(""); });
   document.getElementById("addBike").addEventListener("click", function () {
-    if (currentSupplier && currentSupplier.id) go("cat/" + categoryInView() + "/supplier/" + currentSupplier.id + "/bike/new");
+    if (currentSupplier && currentSupplier.id) go(listHash() + "/supplier/" + currentSupplier.id + "/bike/new");
   });
   document.getElementById("existingSupplier").addEventListener("change", function () {
     var id = document.getElementById("existingSupplier").value;
-    if (id) go("cat/" + categoryInView() + "/supplier/" + id);
+    if (id) go(listHash() + "/supplier/" + id);
   });
   document.getElementById("b-tpl").addEventListener("change", function () {
     document.getElementById("tplNew").hidden = document.getElementById("b-tpl").value !== "new";
@@ -2683,31 +3122,123 @@ window.HK_DICT = {
       showPreview(window.URL.createObjectURL(blob));
     }).catch(function () {});
   });
+  function isMissingColumn(err) {
+    var text = errText(err);
+    return !!err && (err.code === "PGRST204" || err.code === "42703" || (/column/i.test(text) && /(schema cache|does not exist|could not find)/i.test(text)));
+  }
   document.getElementById("supplierForm").addEventListener("submit", function (event) {
     event.preventDefault();
     var read = readSupplierForm();
     if (read.error) { setMsg("supplierMsg", read.error, false); return; }
+    saveSupplierDraftNow();
+    var supplierId = null;
     var query = currentSupplier && currentSupplier.id
       ? client.from("suppliers").update(read.data).eq("id", currentSupplier.id).select("id").single()
       : client.from("suppliers").insert(read.data).select("id").single();
     query.then(function (res) {
       if (res.error || !res.data) { setMsg("supplierMsg", "saveFail", false, res.error ? errText(res.error) : ""); return; }
-      return client.from("supplier_notes").upsert({ supplier_id: res.data.id, notes: read.notes || null }).then(function (note) {
-        if (note.error) { setMsg("supplierMsg", "saveFail", false, errText(note.error)); return; }
-        flashKey = "saved";
-        go("cat/" + categoryInView() + "/supplier/" + res.data.id);
+      supplierId = res.data.id;
+      var photoUrls = {};
+      var jobs = AVATAR_KINDS.map(function (k) {
+        var st = avatars[k];
+        if (st.pending) {
+          return uploadAvatar(supplierId, k, st.pending).then(function (url) { photoUrls[k] = url; }, function (err) { var e = new Error(errText(err)); e.hkPhoto = true; throw e; });
+        }
+        photoUrls[k] = st.removed ? null : (st.url || null);
+        return Promise.resolve();
       });
-    }).catch(function (err) { setMsg("supplierMsg", "saveFail", false, errText(err)); });
+      return Promise.all(jobs).then(function () {
+        var full = Object.assign({ supplier_id: supplierId, notes: read.notes || null }, read.extra, {
+          contact_owner_photo: photoUrls.owner || null,
+          contact_sales_photo: photoUrls.sales || null
+        });
+        return client.from("supplier_notes").upsert(full).then(function (note) {
+          if (note.error && isMissingColumn(note.error)) {
+            return client.from("supplier_notes").upsert({ supplier_id: supplierId, notes: read.notes || null }).then(function (old) {
+              if (old.error) { setMsg("supplierMsg", "saveFail", false, errText(old.error)); return; }
+              flashKey = "savedPartial";
+              go("cat/" + categoryInView() + "/supplier/" + supplierId);
+            });
+          }
+          if (note.error) { setMsg("supplierMsg", "saveFail", false, errText(note.error)); return; }
+          // Saved for real: the draft is no longer needed.
+          supBaseline = collectSupplierDraft();
+          supDraftClear();
+          if (!(currentSupplier && currentSupplier.id)) {
+            try { localStorage.removeItem("hk-beheer-draft:supplier:new:" + (currentCat || "")); } catch (e) {}
+          }
+          flashKey = "saved";
+          go("cat/" + categoryInView() + "/supplier/" + supplierId);
+        });
+      });
+    }).catch(function (err) { setMsg("supplierMsg", err && err.hkPhoto ? "uploadFail" : "saveFail", false, errText(err)); });
+  });
+  buildSupplierButtons();
+  document.getElementById("backBeheerHome").addEventListener("click", function () {
+    saveSupplierDraftNow();
+    go("");
   });
   document.getElementById("openMaps").addEventListener("click", function () {
     var coords = parseCoords(document.getElementById("s-coords").value);
     if (!coords.lat && coords.lat !== 0) { setMsg("supplierMsg", coords.error || "badCoords", false); return; }
-    window.open("https://www.google.com/maps?q=" + coords.lat + "," + coords.lng, "_blank", "noopener");
+    openLink("https://www.google.com/maps?q=" + coords.lat + "," + coords.lng, false);
   });
-  document.getElementById("s-coords").addEventListener("input", refreshAppleLink);
-  document.getElementById("openApple").addEventListener("click", function (event) {
+  document.getElementById("openApple").addEventListener("click", function () {
     var coords = parseCoords(document.getElementById("s-coords").value);
-    if (coords.lat == null) { event.preventDefault(); setMsg("supplierMsg", "badCoords", false); }
+    if (!coords.lat && coords.lat !== 0) { setMsg("supplierMsg", coords.error || "badCoords", false); return; }
+    openLink("https://maps.apple.com/?ll=" + coords.lat + "," + coords.lng, false);
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-open-url]"), function (btn) {
+    btn.addEventListener("click", function () {
+      var url = cleanUrl(document.getElementById(btn.getAttribute("data-open-url")).value, btn.getAttribute("data-kind"));
+      if (!url) { setMsg("supplierMsg", "badUrl", false); return; }
+      setMsg("supplierMsg", "", false);
+      openLink(url, false);
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-av-pick]"), function (btn) {
+    btn.addEventListener("click", function () { document.getElementById("av-" + btn.getAttribute("data-av-pick") + "-file").click(); });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-av-clear]"), function (btn) {
+    btn.addEventListener("click", function () {
+      var k = btn.getAttribute("data-av-clear");
+      avatars[k].pending = null;
+      avatars[k].removed = true;
+      renderAvatar(k);
+      saveSupplierDraftNow();
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-av-file]"), function (input) {
+    input.addEventListener("change", function () {
+      var k = input.getAttribute("data-av-file");
+      var file = input.files && input.files[0];
+      if (!file) return;
+      avatarFromFile(file).then(function (dataUrl) {
+        avatars[k].pending = dataUrl;
+        avatars[k].removed = false;
+        renderAvatar(k);
+        saveSupplierDraftNow();
+      }).catch(function () { setMsg("supplierMsg", "photoType", false); });
+      input.value = "";
+    });
+  });
+  // Keep what is typed: save a draft while typing, and again when the page is hidden.
+  var supplierFormEl = document.getElementById("supplierForm");
+  supplierFormEl.addEventListener("input", queueSupplierDraft);
+  supplierFormEl.addEventListener("change", queueSupplierDraft);
+  document.addEventListener("visibilitychange", function () { if (document.hidden) saveSupplierDraftNow(); });
+  window.addEventListener("pagehide", saveSupplierDraftNow);
+  document.getElementById("draftDiscard").addEventListener("click", function () {
+    supDraftClear();
+    showSupplierForm(currentSupplier);
+  });
+  // Plain typing, copy and paste in every admin form field: no autofill-only mode.
+  ["supplierForm", "bikeForm"].forEach(function (formId) {
+    var form = document.getElementById(formId);
+    if (!form) return;
+    Array.prototype.forEach.call(form.querySelectorAll("input:not([type=checkbox]):not([type=radio]):not([type=file]), textarea"), function (el) {
+      if (!el.hasAttribute("autocomplete")) el.setAttribute("autocomplete", "off");
+    });
   });
   document.getElementById("bikeForm").addEventListener("change", function (event) {
     syncItemForm();
@@ -2908,7 +3439,7 @@ window.HK_DICT = {
           function finish(privateFail) {
             unlock();
             flashBike = privateFail ? "savedPrivate" : (i18nState.failed ? "savedNoI18n" : "saved");
-            go("cat/" + categoryInView() + "/supplier/" + supplierId + "/bike/" + savedId, { replace: true });
+            go(listHash() + "/supplier/" + supplierId + "/bike/" + savedId, { replace: true });
           }
           if (!itemForm.excursion || !profile || profile.role !== "owner") { finish(false); return; }
           return client.from("excursion_private").upsert({
@@ -2932,18 +3463,19 @@ window.HK_DICT = {
     if (!currentBike || !confirm(fillNoun(t().deactivateAsk))) return;
     client.from("rental_items").update({ active: false }).eq("id", currentBike.id).then(function (res) {
       if (res.error) { setMsg("bikeMsg", "saveFail", false, errText(res.error)); return; }
-      go("cat/" + categoryInView() + "/supplier/" + currentSupplier.id);
+      go(listHash() + "/supplier/" + currentSupplier.id);
     });
   });
   document.getElementById("deleteBike").addEventListener("click", function () {
     if (!currentBike || !confirm(fillNoun(t().deleteAsk1)) || !confirm(t().deleteAsk2)) return;
     client.from("rental_items").delete().eq("id", currentBike.id).then(function (res) {
       if (res.error) { setMsg("bikeMsg", "saveFail", false, errText(res.error)); return; }
-      go("cat/" + categoryInView() + "/supplier/" + currentSupplier.id);
+      go(listHash() + "/supplier/" + currentSupplier.id);
     });
   });
 
   document.addEventListener("hk-lang", function () {
+    saveSupplierDraftNow();
     labelDays();
     syncItemForm();
     applyBikeChrome();
@@ -2976,7 +3508,7 @@ window.HK_DICT = {
         return;
       }
       if (recovery) return;
-      if (event === "SIGNED_OUT" || !session) show("login");
+      if (event === "SIGNED_OUT" || !session) { enteredFor = null; show("login"); }
       else if (event === "SIGNED_IN" || event === "INITIAL_SESSION") enter();
     });
     if (window.location.hash.indexOf("type=recovery") !== -1) {
