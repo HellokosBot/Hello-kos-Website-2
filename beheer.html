@@ -110,12 +110,18 @@ h2 { font-size: 1.05rem; margin: 16px 0 8px; color: var(--gold); }
 .cb-fields input { margin-top: 0 !important; }
 .cb-actions { display: flex; gap: 6px; flex-wrap: wrap; }
 #s-paynotes { min-height: 110px; }
+#view-bike > .btn-wide { margin-top: 10px; }
+#bikeJumps .btn-wide { margin-top: 0; }
+#bikeForm .age-slot > .check { flex-wrap: wrap; }
+#bikeForm .sail-day { display: grid; gap: 6px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 12px; margin-bottom: 8px; }
+#bikeForm.exc-mode .save-bottom { margin-top: 6px; }
+.save-bottom[hidden] { display: none; }
 .form input.file-input {
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
   overflow: hidden; clip: rect(0, 0, 0, 0); border: 0;
 }
 </style>
-<link rel="stylesheet" href="beheer-shared.css?v=2">
+<link rel="stylesheet" href="beheer-shared.css?v=3">
 </head>
 <body class="hk-page">
 <header class="app-header">
@@ -294,12 +300,16 @@ h2 { font-size: 1.05rem; margin: 16px 0 8px; color: var(--gold); }
     <form class="form" id="bikeForm" novalidate>
       <button class="btn save-top" type="submit" id="bikeSave" data-i18n="saveItem">Artikel opslaan</button>
       <p class="msg" id="bikeMsg" hidden></p>
+      <div class="draft-note" id="itemDraftNote" hidden>
+        <span data-i18n="draftRestored">Concept hersteld: dit had je getypt maar nog niet opgeslagen.</span>
+        <button class="btn-mini" type="button" id="itemDraftDiscard"><span data-i18n="draftDiscard">Concept weggooien</span></button>
+      </div>
       <div class="photo-pick">
         <img class="preview" id="b-preview" alt="" hidden>
         <button type="button" class="btn" id="pickPhoto" data-i18n="pickPhoto">Foto kiezen</button>
         <input class="file-input" id="b-file" type="file" accept="image/*,.heic,.heif">
       </div>
-      <label><span data-i18n="itemNo">Artikelnummer</span><input id="b-no" required></label>
+      <label><span data-i18n="itemNo">Artikelnummer</span><span class="hint" id="b-no-hint" hidden data-i18n="excNoHint">Wordt automatisch gemaakt voor een nieuwe excursie. Je mag hem aanpassen.</span><input id="b-no" required></label>
       <label><span data-i18n="bikeName">Omschrijving artikel</span><input id="b-title" required></label>
       <label><span data-i18n="category">Categorie</span><select id="b-cat"></select></label>
       <label id="b-aud-wrap"><span data-i18n="audience">Type</span>
@@ -352,11 +362,15 @@ h2 { font-size: 1.05rem; margin: 16px 0 8px; color: var(--gold); }
           <option value="special" data-i18n="typeSpecial">Speciale tour</option>
         </select>
       </label>
-      <label><span data-i18n="description">Beschrijving</span><textarea id="b-desc"></textarea></label>
+      <label><span id="b-desc-lab" data-i18n="description">Beschrijving</span><span class="hint" id="b-desc-hint" hidden data-i18n="excDescSwipeHint">Deze tekst staat op de swipe kaart.</span><textarea id="b-desc"></textarea></label>
+      <label id="b-book-wrap" hidden><span data-i18n="excDescBook">Beschrijving boeking</span><span class="hint" data-i18n="excDescBookHint">Deze tekst zie je als je gaat boeken.</span><textarea id="b-desc-book"></textarea></label>
+      <p class="notice" id="b-book-missing" hidden data-i18n="excBookMissing">Let op: de database heeft het vak Beschrijving boeking nog niet. Voer supabase/migration-012-excursie-boeking.sql uit. Tot die tijd wordt dit vak niet bewaard.</p>
       <div class="sub" id="b-exc" hidden>
         <h2 data-i18n="agePrices">Prijzen</h2>
         <div id="b-age-slots"></div>
-        <h2 data-i18n="sailDays">Vaardagen</h2>
+        <div class="head-row"><h2 data-i18n="sailDays">Vaardagen</h2><span id="b-sail-h"></span></div>
+        <p class="hint" data-i18n="repeatH">H = herhaal: zet de tijden van de eerste ingevulde dag bij alle dagen. Daarna kun je dagen aanpassen of uitvinken.</p>
+        <p class="local-msg" id="b-sail-msg" hidden></p>
         <p class="hint" data-i18n="meetHint">Leeg laten = 45 minuten voor vertrek.</p>
         <div id="b-sail-days"></div>
         <h2 data-i18n="foodH">Eten</h2>
@@ -444,13 +458,14 @@ h2 { font-size: 1.05rem; margin: 16px 0 8px; color: var(--gold); }
       </div>
       <p class="note" id="tplNone" hidden data-i18n="termsNone">Er zijn nog geen huurvoorwaarden.</p>
       </div>
-      <label class="check"><input id="b-active" type="checkbox" checked> <span data-i18n="active">Actief</span></label>
+      <label class="check" id="b-active-lab"><input id="b-active" type="checkbox" checked> <span data-i18n="active">Actief</span></label>
+      <button class="btn save-top save-bottom" type="submit" id="bikeSave2" hidden data-i18n="saveItem">Artikel opslaan</button>
     </form>
-    <button class="btn quiet" type="button" id="deactivateBike" hidden data-i18n="deactivate">Deactiveren</button>
-    <button class="btn quiet" type="button" id="deleteBike" hidden data-i18n="deleteBike">Definitief verwijderen</button>
+    <button class="btn quiet" type="button" id="deactivateBike" hidden><span class="ico"></span><span data-i18n="deactivate">Deactiveren</span></button>
+    <button class="btn quiet" type="button" id="deleteBike" hidden><span class="ico"></span><span data-i18n="deleteBike">Definitief verwijderen</span></button>
     <div class="nav-jump" id="bikeJumps">
-      <button class="btn quiet" type="button" id="toCats" data-i18n="toCats">Naar categorieën</button>
-      <button class="btn quiet" type="button" id="toSuppliers" data-i18n="toSuppliers">Naar verhuurders</button>
+      <button class="btn quiet" type="button" id="toCats"><span class="ico"></span><span data-i18n="toCats">Naar categorieën</span></button>
+      <button class="btn quiet" type="button" id="toSuppliers"><span class="ico"></span><span data-i18n="toSuppliers">Naar verhuurders</span></button>
     </div>
   </section>
 </main>
@@ -1005,7 +1020,114 @@ window.HK_DICT = {
   }
 };
 </script>
+<script>
+// Extra texts for the excursion form (WB-57).
+(function () {
+  var add = {
+  "nl": {
+    "excDescSwipe": "Omschrijving swipe kaart",
+    "excDescSwipeHint": "Deze tekst staat op de swipe kaart.",
+    "excDescBook": "Beschrijving boeking",
+    "excDescBookHint": "Deze tekst zie je als je gaat boeken.",
+    "excBookMissing": "Let op: de database heeft het vak Beschrijving boeking nog niet. Voer supabase/migration-012-excursie-boeking.sql uit. Tot die tijd wordt dit vak niet bewaard.",
+    "savedNoBooking": "Opgeslagen, maar Beschrijving boeking is niet bewaard: de database mist nog migration-012.",
+    "excNoHint": "Wordt automatisch gemaakt voor een nieuwe excursie. Je mag hem aanpassen.",
+    "bandAdult": "Volwassene",
+    "bandChild": "Kind",
+    "bandBaby": "Baby",
+    "repeatH": "H = herhaal: zet de tijden van de eerste ingevulde dag bij alle dagen. Daarna kun je dagen aanpassen of uitvinken.",
+    "repeatTitle": "Herhaal de tijden voor alle dagen",
+    "repeatNeed": "Vul eerst vertrek en aankomst van een dag in.",
+    "repeatDone": "De tijden staan nu bij alle dagen."
+  },
+  "de": {
+    "excDescSwipe": "Beschreibung Swipe-Karte",
+    "excDescSwipeHint": "Dieser Text steht auf der Swipe-Karte.",
+    "excDescBook": "Beschreibung Buchung",
+    "excDescBookHint": "Diesen Text sieht man beim Buchen.",
+    "excBookMissing": "Achtung: Die Datenbank hat das Feld Beschreibung Buchung noch nicht. Führe supabase/migration-012-excursie-boeking.sql aus. Bis dahin wird dieses Feld nicht gespeichert.",
+    "savedNoBooking": "Gespeichert, aber die Beschreibung Buchung wurde nicht gespeichert: Der Datenbank fehlt noch migration-012.",
+    "excNoHint": "Wird für einen neuen Ausflug automatisch erstellt. Du kannst sie ändern.",
+    "bandAdult": "Erwachsener",
+    "bandChild": "Kind",
+    "bandBaby": "Baby",
+    "repeatH": "H = wiederholen: übernimmt die Zeiten des ersten ausgefüllten Tages für alle Tage. Danach kannst du Tage ändern oder abwählen.",
+    "repeatTitle": "Zeiten für alle Tage wiederholen",
+    "repeatNeed": "Fülle zuerst Abfahrt und Ankunft eines Tages aus.",
+    "repeatDone": "Die Zeiten stehen jetzt bei allen Tagen."
+  },
+  "en": {
+    "excDescSwipe": "Description swipe card",
+    "excDescSwipeHint": "This text is shown on the swipe card.",
+    "excDescBook": "Description booking",
+    "excDescBookHint": "This text is shown when someone books.",
+    "excBookMissing": "Note: the database does not have the Description booking field yet. Run supabase/migration-012-excursie-boeking.sql. Until then this field is not saved.",
+    "savedNoBooking": "Saved, but the booking description was not saved: the database still needs migration-012.",
+    "excNoHint": "Made automatically for a new excursion. You can change it.",
+    "bandAdult": "Adult",
+    "bandChild": "Child",
+    "bandBaby": "Baby",
+    "repeatH": "H = repeat: copies the times of the first filled-in day to all days. After that you can change or untick days.",
+    "repeatTitle": "Repeat the times for all days",
+    "repeatNeed": "First fill in departure and arrival for one day.",
+    "repeatDone": "The times are now on all days."
+  },
+  "it": {
+    "excDescSwipe": "Descrizione scheda swipe",
+    "excDescSwipeHint": "Questo testo appare sulla scheda swipe.",
+    "excDescBook": "Descrizione prenotazione",
+    "excDescBookHint": "Questo testo si vede quando si prenota.",
+    "excBookMissing": "Attenzione: il database non ha ancora il campo Descrizione prenotazione. Esegui supabase/migration-012-excursie-boeking.sql. Fino ad allora questo campo non viene salvato.",
+    "savedNoBooking": "Salvato, ma la descrizione prenotazione non è stata salvata: al database manca ancora migration-012.",
+    "excNoHint": "Creato automaticamente per una nuova escursione. Puoi modificarlo.",
+    "bandAdult": "Adulto",
+    "bandChild": "Bambino",
+    "bandBaby": "Neonato",
+    "repeatH": "H = ripeti: copia gli orari del primo giorno compilato su tutti i giorni. Poi puoi modificare o togliere giorni.",
+    "repeatTitle": "Ripeti gli orari per tutti i giorni",
+    "repeatNeed": "Compila prima partenza e arrivo di un giorno.",
+    "repeatDone": "Gli orari sono ora su tutti i giorni."
+  },
+  "tr": {
+    "excDescSwipe": "Kaydırma kartı açıklaması",
+    "excDescSwipeHint": "Bu metin kaydırma kartında görünür.",
+    "excDescBook": "Rezervasyon açıklaması",
+    "excDescBookHint": "Bu metin rezervasyon yapılırken görünür.",
+    "excBookMissing": "Dikkat: veritabanında Rezervasyon açıklaması alanı henüz yok. supabase/migration-012-excursie-boeking.sql dosyasını çalıştır. O zamana kadar bu alan kaydedilmez.",
+    "savedNoBooking": "Kaydedildi, ancak rezervasyon açıklaması kaydedilmedi: veritabanında migration-012 eksik.",
+    "excNoHint": "Yeni tur için otomatik oluşturulur. Değiştirebilirsin.",
+    "bandAdult": "Yetişkin",
+    "bandChild": "Çocuk",
+    "bandBaby": "Bebek",
+    "repeatH": "H = tekrarla: ilk doldurulan günün saatlerini tüm günlere kopyalar. Sonra günleri değiştirebilir veya işaretini kaldırabilirsin.",
+    "repeatTitle": "Saatleri tüm günler için tekrarla",
+    "repeatNeed": "Önce bir günün kalkış ve varış saatini doldur.",
+    "repeatDone": "Saatler artık tüm günlerde."
+  },
+  "es": {
+    "excDescSwipe": "Descripción tarjeta swipe",
+    "excDescSwipeHint": "Este texto aparece en la tarjeta swipe.",
+    "excDescBook": "Descripción reserva",
+    "excDescBookHint": "Este texto se ve al reservar.",
+    "excBookMissing": "Atención: la base de datos aún no tiene el campo Descripción reserva. Ejecuta supabase/migration-012-excursie-boeking.sql. Hasta entonces este campo no se guarda.",
+    "savedNoBooking": "Guardado, pero la descripción de la reserva no se guardó: a la base de datos aún le falta migration-012.",
+    "excNoHint": "Se crea automáticamente para una excursión nueva. Puedes cambiarlo.",
+    "bandAdult": "Adulto",
+    "bandChild": "Niño",
+    "bandBaby": "Bebé",
+    "repeatH": "H = repetir: copia las horas del primer día rellenado a todos los días. Después puedes cambiar o desmarcar días.",
+    "repeatTitle": "Repetir las horas para todos los días",
+    "repeatNeed": "Primero rellena salida y llegada de un día.",
+    "repeatDone": "Las horas ya están en todos los días."
+  }
+};
+  Object.keys(add).forEach(function (code) {
+    if (window.HK_DICT && window.HK_DICT[code]) Object.assign(window.HK_DICT[code], add[code]);
+  });
+})();
+</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="beheer-shared.js?v=1"></script>
 <script>
 (function () {
   var URL = "https://wqmmnnuyejzocovrvzdd.supabase.co";
@@ -1040,6 +1162,7 @@ window.HK_DICT = {
   }
 
   function show(name) {
+    if (name !== "bike") saveItemDraftNow();
     ["loading", "login", "forgot", "newpass", "norights", "dash", "cats", "folders", "supplier", "bike"].forEach(function (id) {
       document.getElementById("view-" + id).hidden = id !== name;
     });
@@ -1249,7 +1372,8 @@ window.HK_DICT = {
   function clearMark(el) {
     if (!el || !el.classList) return;
     el.classList.remove("bad-field");
-    var parent = el.parentElement;
+    var anchor = el.closest ? (el.closest(".in-prefix") || el) : el;
+    var parent = anchor.parentElement;
     if (!parent) return;
     var note = parent.querySelector(":scope > .field-error");
     if (note) note.remove();
@@ -1261,7 +1385,8 @@ window.HK_DICT = {
   function markField(el, text) {
     if (!el) return;
     el.classList.add("bad-field");
-    var parent = el.parentElement || el;
+    var anchor = el.closest ? (el.closest(".in-prefix") || el) : el;
+    var parent = anchor.parentElement || el;
     var note = parent.querySelector(":scope > .field-error");
     if (!note) {
       note = document.createElement("span");
@@ -2154,6 +2279,77 @@ window.HK_DICT = {
         row.querySelector(".exc-meet").value = "";
       }
     });
+    syncExcChrome(exc);
+  }
+  var BAND_KEY = { adult: "bandAdult", child: "bandChild", baby: "bandBaby" };
+  // First age group is always the adult, the last one is always the baby, everything between is a child.
+  function bandAt(index, count) {
+    if (index <= 0) return "adult";
+    if (index === count - 1) return "baby";
+    return "child";
+  }
+  var bookingMissing = false;
+  function syncExcChrome(exc) {
+    var pack = t();
+    var form = document.getElementById("bikeForm");
+    form.classList.toggle("exc-mode", exc);
+    document.getElementById("b-no-hint").hidden = !exc;
+    document.getElementById("b-desc-hint").hidden = !exc;
+    var lab = document.getElementById("b-desc-lab");
+    var key = exc ? "excDescSwipe" : "description";
+    if (lab.getAttribute("data-i18n") !== key) lab.setAttribute("data-i18n", key);
+    lab.textContent = pack[key] || "";
+    document.getElementById("b-book-wrap").hidden = !exc;
+    document.getElementById("b-book-missing").hidden = !(exc && bookingMissing);
+    document.getElementById("bikeSave2").hidden = !exc;
+    document.getElementById("b-active-lab").className = exc ? "check-lg" : "check";
+    var slots = Array.prototype.slice.call(document.querySelectorAll(".age-slot"));
+    var onSlots = slots.filter(function (slot) { return slot.querySelector(".exc-on").checked; });
+    slots.forEach(function (slot) {
+      var tag = slot.querySelector(".tag");
+      var idx = onSlots.indexOf(slot);
+      if (idx < 0) { tag.hidden = true; return; }
+      var band = bandAt(idx, onSlots.length);
+      tag.hidden = false;
+      tag.className = "tag" + (band === "adult" ? "" : " " + band);
+      tag.textContent = pack[BAND_KEY[band]] || "";
+      var kind = slot.querySelector(".exc-prov").value;
+      window.HK_ADMIN_UI.setPrefix(slot.querySelector(".exc-prov-val"), kind === "percent" ? "%" : "\u20ac");
+    });
+    [["deactivateBike", ""], ["deleteBike", "danger"], ["toCats", ""], ["toSuppliers", ""]].forEach(function (spec) {
+      var btn = document.getElementById(spec[0]);
+      btn.className = exc ? "btn-wide" + (spec[1] ? " " + spec[1] : "") : "btn quiet";
+      btn.querySelector(".ico").innerHTML = exc && spec[0] === "deleteBike" ? ICONS.trash : "";
+    });
+  }
+  function localMsg(id, key, ok) {
+    var el = document.getElementById(id);
+    if (!key) { el.hidden = true; el.textContent = ""; return; }
+    el.hidden = false;
+    el.className = "local-msg " + (ok ? "ok" : "bad");
+    el.textContent = t()[key] || "";
+  }
+  // The H button: copy the times of the first filled-in day to every day.
+  function repeatSailTimes() {
+    var rows = Array.prototype.slice.call(document.querySelectorAll(".sail-day"));
+    var src = null;
+    rows.forEach(function (row) {
+      if (src) return;
+      if (row.querySelector(".exc-day").checked && row.querySelector(".exc-dep").value && row.querySelector(".exc-arr").value) src = row;
+    });
+    if (!src) { localMsg("b-sail-msg", "repeatNeed", false); return; }
+    var dep = src.querySelector(".exc-dep").value;
+    var arr = src.querySelector(".exc-arr").value;
+    var meet = src.querySelector(".exc-meet").value;
+    rows.forEach(function (row) { row.querySelector(".exc-day").checked = true; });
+    syncItemForm();
+    rows.forEach(function (row) {
+      row.querySelector(".exc-dep").value = dep;
+      row.querySelector(".exc-arr").value = arr;
+      row.querySelector(".exc-meet").value = meet;
+    });
+    localMsg("b-sail-msg", "repeatDone", true);
+    queueItemDraft();
   }
   function fieldLabel(key) {
     var lab = document.createElement("label");
@@ -2182,6 +2378,10 @@ window.HK_DICT = {
         on.appendChild(document.createTextNode(" "));
         on.appendChild(word);
         on.appendChild(document.createTextNode(" " + (i + 1)));
+        var tag = document.createElement("span");
+        tag.className = "tag";
+        tag.hidden = true;
+        on.appendChild(tag);
         slot.appendChild(on);
         [["ageFrom", "exc-from", "numeric"], ["ageTo", "exc-to", "numeric"], ["ageAmount", "exc-amt", "decimal"]].forEach(function (spec) {
           var lab = fieldLabel(spec[0]);
@@ -2189,6 +2389,7 @@ window.HK_DICT = {
           input.className = spec[1];
           input.inputMode = spec[2];
           lab.appendChild(input);
+          if (spec[1] === "exc-amt") window.HK_ADMIN_UI.prefixInput(input, "\u20ac");
           slot.appendChild(lab);
         });
         var provBlock = document.createElement("div");
@@ -2213,10 +2414,15 @@ window.HK_DICT = {
         val.className = "exc-prov-val";
         val.inputMode = "decimal";
         valLab.appendChild(val);
+        window.HK_ADMIN_UI.prefixInput(val, "\u20ac");
         provBlock.appendChild(valLab);
         slot.appendChild(provBlock);
         slots.appendChild(slot);
       }
+    }
+    var hHolder = document.getElementById("b-sail-h");
+    if (hHolder && !hHolder.childElementCount) {
+      hHolder.appendChild(window.HK_ADMIN_UI.roundButton("H", t().repeatTitle || "", repeatSailTimes));
     }
     var days = document.getElementById("b-sail-days");
     if (days && !days.childElementCount) {
@@ -2347,7 +2553,7 @@ window.HK_DICT = {
     });
   }
   function blankBike() {
-    ["b-no", "b-title", "b-desc", "b-ins", "b-dep", "b-dep-pct", "b-seatprice", "b-delfrom", "b-delprice", "b-comm-val", "b-tpltitle", "b-tplbody", "b-age", "b-lic-years", "b-ex-amt", "b-km-n"].forEach(function (id) {
+    ["b-no", "b-title", "b-desc", "b-desc-book", "b-ins", "b-dep", "b-dep-pct", "b-seatprice", "b-delfrom", "b-delprice", "b-comm-val", "b-tpltitle", "b-tplbody", "b-age", "b-lic-years", "b-ex-amt", "b-km-n"].forEach(function (id) {
       document.getElementById(id).value = "";
     });
     for (var n = 1; n <= 21; n++) document.getElementById("b-d" + n).value = "";
@@ -2385,6 +2591,8 @@ window.HK_DICT = {
       document.getElementById("b-etype").value = currentTour;
     }
     showPreview("");
+    noTouched = false;
+    lastAutoNo = "";
     syncItemForm();
     document.getElementById("deactivateBike").hidden = true;
     document.getElementById("deleteBike").hidden = true;
@@ -2403,6 +2611,7 @@ window.HK_DICT = {
     document.getElementById("b-no").value = row.item_no || "";
     document.getElementById("b-title").value = row.title || "";
     document.getElementById("b-desc").value = row.description || "";
+    document.getElementById("b-desc-book").value = row.booking_description || "";
     document.getElementById("b-cat").value = CATS.indexOf(row.category) >= 0 ? row.category : "fietsen";
     document.getElementById("b-aud").value = row.bike_audience === "kind" ? "kind" : "volwassene";
     var map = row.day_prices || {};
@@ -2677,6 +2886,7 @@ window.HK_DICT = {
       }
       var excPrices = [];
       var excComms = [];
+      var onSlots = Array.prototype.filter.call(document.querySelectorAll(".age-slot"), function (slot) { return slot.querySelector(".exc-on").checked; });
       Array.prototype.forEach.call(document.querySelectorAll(".age-slot"), function (slot) {
         if (!slot.querySelector(".exc-on").checked) return;
         var slotNo = Number(slot.dataset.slot);
@@ -2687,7 +2897,7 @@ window.HK_DICT = {
         if (fromAge != null && toAge != null && fromAge > toAge) addProblem(problems, toEl, pack.ageTo, "ageOrder");
         var amountRaw = String(slot.querySelector(".exc-amt").value || "").trim();
         var amount = amountRaw ? amountProblem(slot.querySelector(".exc-amt"), pack.ageAmount, false) : null;
-        excPrices.push({ slot: slotNo, on: true, from: fromAge, to: toAge, amount: amount });
+        excPrices.push({ slot: slotNo, on: true, band: bandAt(onSlots.indexOf(slot), onSlots.length), from: fromAge, to: toAge, amount: amount });
         var prov = slot.querySelector(".exc-prov");
         if (prov && isShown(prov)) {
           var kind = prov.value;
@@ -2916,6 +3126,8 @@ window.HK_DICT = {
     return true;
   }
   function openBike(supplierId, bikeKey) {
+    saveItemDraftNow();
+    itemDraftActive = false;
     currentSupplier = { id: supplierId };
     document.getElementById("bikeJumps").classList.remove("just-saved");
     previousLoad = loadPreviousItem(supplierId, bikeKey === "new" ? null : bikeKey);
@@ -2931,6 +3143,9 @@ window.HK_DICT = {
         currentBike = null;
         blankBike();
         show("bike");
+        startItemDraft();
+        ensureAutoNo();
+        probeBookingColumn();
         return;
       }
       client.from("rental_items").select("*").eq("id", bikeKey).eq("supplier_id", supplierId).maybeSingle().then(function (item) {
@@ -2945,6 +3160,8 @@ window.HK_DICT = {
           currentBike = item.data;
           fillBike(item.data);
           show("bike");
+          startItemDraft();
+          probeBookingColumn();
           if (flashBike) {
             var key = flashBike;
             flashBike = "";
@@ -3233,13 +3450,14 @@ window.HK_DICT = {
     showSupplierForm(currentSupplier);
   });
   // Plain typing, copy and paste in every admin form field: no autofill-only mode.
-  ["supplierForm", "bikeForm"].forEach(function (formId) {
-    var form = document.getElementById(formId);
-    if (!form) return;
-    Array.prototype.forEach.call(form.querySelectorAll("input:not([type=checkbox]):not([type=radio]):not([type=file]), textarea"), function (el) {
-      if (!el.hasAttribute("autocomplete")) el.setAttribute("autocomplete", "off");
+  // Run again after the excursion and day fields are built, because those are made later.
+  function plainAll() {
+    ["supplierForm", "bikeForm"].forEach(function (formId) {
+      var form = document.getElementById(formId);
+      if (form) window.HK_ADMIN_UI.plainInputs(form);
     });
-  });
+  }
+  plainAll();
   document.getElementById("bikeForm").addEventListener("change", function (event) {
     syncItemForm();
     var el = event.target;
@@ -3284,6 +3502,142 @@ window.HK_DICT = {
       });
     });
   });
+  // ---- Excursion form: keep what is typed (draft), automatic article number, database check.
+  var itemDraftActive = false;
+  var itemBaseline = "";
+  var itemDraftTimer = null;
+  var itemDraftKeyNow = "";
+  var itemDraftId = "";
+  function itemDraftKeyFor(id) {
+    if (id) return "hk-beheer-draft:item:" + id;
+    return "hk-beheer-draft:item:new:" + (currentSupplier && currentSupplier.id ? currentSupplier.id : "") + ":" + (currentCat || "") + ":" + (currentTour || "");
+  }
+  function itemFormFields() {
+    return Array.prototype.filter.call(document.querySelectorAll("#bikeForm input, #bikeForm select, #bikeForm textarea"), function (el) { return el.type !== "file"; });
+  }
+  function collectItemDraft() {
+    var fields = itemFormFields();
+    return JSON.stringify({ n: fields.length, v: fields.map(function (el) {
+      return el.type === "checkbox" || el.type === "radio" ? (el.checked ? 1 : 0) : el.value;
+    }) });
+  }
+  function applyItemDraft(raw) {
+    var data = JSON.parse(raw);
+    var fields = itemFormFields();
+    if (!data || data.n !== fields.length || !Array.isArray(data.v)) throw new Error("shape");
+    fields.forEach(function (el, i) {
+      var v = data.v[i];
+      if (el.type === "checkbox" || el.type === "radio") el.checked = !!v;
+      else if (typeof v === "string") el.value = v;
+    });
+    syncItemForm();
+  }
+  function itemDraftStore() { return window.HK_ADMIN_UI.draftStore(itemDraftKeyNow); }
+  function startItemDraft() {
+    clearTimeout(itemDraftTimer);
+    var note = document.getElementById("itemDraftNote");
+    note.hidden = true;
+    itemDraftActive = excForm();
+    if (!itemDraftActive) return;
+    itemDraftId = currentBike && currentBike.id ? currentBike.id : "";
+    itemDraftKeyNow = itemDraftKeyFor(itemDraftId);
+    itemBaseline = collectItemDraft();
+    var store = itemDraftStore();
+    var draft = store.get();
+    if (draft && draft !== itemBaseline) {
+      try { applyItemDraft(draft); note.hidden = false; } catch (e) { store.clear(); }
+    } else if (draft) store.clear();
+  }
+  function saveItemDraftNow() {
+    clearTimeout(itemDraftTimer);
+    if (!itemDraftActive || document.getElementById("view-bike").hidden) return;
+    var now = collectItemDraft();
+    var store = itemDraftStore();
+    if (now === itemBaseline) store.clear();
+    else store.set(now);
+  }
+  function queueItemDraft() {
+    if (!itemDraftActive) return;
+    clearTimeout(itemDraftTimer);
+    itemDraftTimer = setTimeout(saveItemDraftNow, 300);
+  }
+  function clearItemDrafts(savedId) {
+    clearTimeout(itemDraftTimer);
+    var wipe = window.HK_ADMIN_UI.draftStore;
+    if (itemDraftKeyNow) wipe(itemDraftKeyNow).clear();
+    if (savedId) wipe(itemDraftKeyFor(savedId)).clear();
+    itemDraftActive = false;
+  }
+  document.getElementById("bikeForm").addEventListener("input", queueItemDraft);
+  document.getElementById("bikeForm").addEventListener("change", queueItemDraft);
+  document.addEventListener("visibilitychange", function () { if (document.hidden) saveItemDraftNow(); });
+  window.addEventListener("pagehide", saveItemDraftNow);
+  document.getElementById("itemDraftDiscard").addEventListener("click", function () {
+    if (itemDraftKeyNow) itemDraftStore().clear();
+    itemDraftActive = false;
+    route();
+  });
+
+  // Automatic article number for a NEW excursion: type code + verhuurder code + sequence, for example 3ISL-KBT-0001.
+  var noTouched = false;
+  var lastAutoNo = "";
+  var autoNoToken = 0;
+  var TOUR_CODES = {
+    "3-eilanden": "3ISL", "2-eilanden": "2ISL", "special": "SPC", "bodrum": "BOD", "griekse-avond": "GRA",
+    "massage": "MAS", "zia-nacht": "ZIA", "nisyros": "NIS", "zeevissen": "FIS", "hamam": "HAM",
+    "duiken": "DIV", "glazenboot": "GLB", "sunset": "SUN", "eilandhoppen": "HOP", "karten": "KRT",
+    "paardrijden": "HRS", "waterpark": "WPK", "therma": "THM", "bergtocht": "HIK", "wijnproeven": "WIN"
+  };
+  function tourCode(slug) {
+    if (TOUR_CODES[slug]) return TOUR_CODES[slug];
+    var letters = String(slug || "").replace(/[^a-z0-9]/gi, "").toUpperCase();
+    return (letters.slice(0, 4) || "EXC");
+  }
+  function supplierCode(name) {
+    var words = String(name || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().split(/[^A-Z0-9]+/).filter(Boolean);
+    if (!words.length) return "XX";
+    if (words.length === 1) return words[0].slice(0, 3);
+    return words.slice(0, 3).map(function (w) { return w.charAt(0); }).join("");
+  }
+  function ensureAutoNo() {
+    if (!excForm() || currentBike || noTouched) return;
+    var supplierId = currentSupplier && currentSupplier.id;
+    var slug = document.getElementById("b-etype").value;
+    if (!supplierId || !slug) return;
+    var token = ++autoNoToken;
+    client.from("suppliers").select("name").eq("id", supplierId).maybeSingle().then(function (sup) {
+      var prefix = tourCode(slug) + "-" + supplierCode(sup && sup.data ? sup.data.name : "") + "-";
+      return client.from("rental_items").select("item_no").eq("supplier_id", supplierId).like("item_no", prefix + "%").then(function (res) {
+        if (token !== autoNoToken || currentBike || noTouched) return;
+        var max = 0;
+        (res.data || []).forEach(function (row) {
+          var m = /-(\d+)$/.exec(String(row.item_no || ""));
+          if (m && String(row.item_no).indexOf(prefix) === 0) max = Math.max(max, Number(m[1]));
+        });
+        var next = prefix + String(max + 1).padStart(4, "0");
+        var el = document.getElementById("b-no");
+        if (el.value && el.value !== lastAutoNo) return;
+        var wasClean = itemDraftActive && collectItemDraft() === itemBaseline;
+        el.value = next;
+        lastAutoNo = next;
+        if (wasClean) itemBaseline = collectItemDraft();
+      });
+    }).catch(function () {});
+  }
+  document.getElementById("b-no").addEventListener("input", function () { noTouched = true; });
+  document.getElementById("b-etype").addEventListener("change", ensureAutoNo);
+
+  // Check once whether the database has the booking description column (migration 012).
+  var bookingProbed = false;
+  function probeBookingColumn() {
+    if (bookingProbed || !client) return;
+    bookingProbed = true;
+    client.from("rental_items").select("booking_description").limit(1).then(function (res) {
+      bookingMissing = !!res.error && isMissingColumn(res.error);
+      if (bookingMissing) syncItemForm();
+    }).catch(function () { bookingProbed = false; });
+  }
+
   function translateTitle(dutch) {
     var text = String(dutch || "").trim();
     if (!text) return Promise.resolve({ map: null, failed: false });
@@ -3322,17 +3676,15 @@ window.HK_DICT = {
   }
   document.getElementById("bikeForm").addEventListener("submit", function (event) {
     event.preventDefault();
-    var btn = document.getElementById("bikeSave");
+    var btns = [document.getElementById("bikeSave"), document.getElementById("bikeSave2")];
     function unlock() {
-      btn.disabled = false;
-      btn.textContent = t().saveItem;
+      btns.forEach(function (b) { b.disabled = false; b.textContent = t().saveItem; });
     }
     function fail(key, detail) {
       unlock();
       setMsg("bikeMsg", key, false, detail || "");
     }
-    btn.disabled = true;
-    btn.textContent = t().saving;
+    btns.forEach(function (b) { b.disabled = true; b.textContent = t().saving; });
     clearAllMarks();
     setMsg("bikeMsg", "saving", true);
     var file = null;
@@ -3358,21 +3710,29 @@ window.HK_DICT = {
       var dutchBody = document.getElementById("b-desc").value.trim();
       var i18nState = { map: null, failed: false };
       var photoJob = file ? uploadPhoto(supplierId, itemId, file) : Promise.resolve(currentBike ? currentBike.photo_url : null);
-      var i18nJob = translateTitle(dutchTitle).then(function (titleResult) {
-        titleResult = titleResult || { map: null, failed: true };
-        if (!itemForm.excursion || !dutchBody) {
+      var dutchBook = itemForm.excursion ? document.getElementById("b-desc-book").value.trim() : "";
+      var i18nJob = Promise.all([
+        translateTitle(dutchTitle),
+        itemForm.excursion && dutchBody ? translateTitle(dutchBody) : Promise.resolve(null),
+        dutchBook ? translateTitle(dutchBook) : Promise.resolve(null)
+      ]).then(function (parts) {
+        var titleResult = parts[0] || { map: null, failed: true };
+        if (!itemForm.excursion) {
           i18nState = titleResult;
           return i18nState;
         }
-        return translateTitle(dutchBody).then(function (bodyResult) {
-          var map = titleResult.map ? Object.assign({}, titleResult.map) : {};
-          if (bodyResult && bodyResult.map) map.body = bodyResult.map;
-          i18nState = {
-            map: Object.keys(map).length ? map : null,
-            failed: !!titleResult.failed || !bodyResult || !!bodyResult.failed || !titleResult.map
-          };
-          return i18nState;
-        });
+        var map = titleResult.map ? Object.assign({}, titleResult.map) : {};
+        var failed = !!titleResult.failed || !titleResult.map;
+        if (dutchBody) {
+          if (parts[1] && parts[1].map) map.body = parts[1].map;
+          if (!parts[1] || parts[1].failed) failed = true;
+        }
+        if (dutchBook) {
+          if (parts[2] && parts[2].map) map.booking = parts[2].map;
+          if (!parts[2] || parts[2].failed) failed = true;
+        }
+        i18nState = { map: Object.keys(map).length ? map : null, failed: failed };
+        return i18nState;
       });
       var tplValue = itemForm.excursion || document.getElementById("tplBlock").hidden ? "" : document.getElementById("b-tpl").value;
       var tplJob = tplValue === "new"
@@ -3399,28 +3759,31 @@ window.HK_DICT = {
           photo_url: done[0] || null,
           active: document.getElementById("b-active").checked
         }, itemForm.fields);
-        if (itemForm.excursion) payload.excursion = itemForm.excursion.public;
+        if (itemForm.excursion) {
+          payload.excursion = itemForm.excursion.public;
+          payload.booking_description = dutchBook || null;
+        }
         function writeItem(body) {
           return currentBike
             ? client.from("rental_items").update(body).eq("id", itemId).select("id").maybeSingle()
             : client.from("rental_items").insert(Object.assign({ id: itemId }, body)).select("id").single();
         }
-        return writeItem(payload).then(function (res) {
-          if (!res.error) return res;
-          var text = errText(res.error);
-          var dropI18n = /description_i18n/i.test(text);
-          var dropExc = /"excursion"|column excursion|excursion column/i.test(text) || (/\bexcursion\b/i.test(text) && /column|schema/i.test(text));
-          if (!dropI18n && !dropExc) return res;
-          if (dropI18n) i18nState.failed = true;
-          if (dropExc) i18nState.privateMissing = true;
-          var copy = {};
-          Object.keys(payload).forEach(function (key) {
-            if (dropI18n && key === "description_i18n") return;
-            if (dropExc && key === "excursion") return;
-            copy[key] = payload[key];
+        function writeSafe(body) {
+          return writeItem(body).then(function (res) {
+            if (!res.error) return res;
+            var text = errText(res.error);
+            var drop = [];
+            if (/description_i18n/i.test(text)) { drop.push("description_i18n"); i18nState.failed = true; }
+            if (/"excursion"|column excursion|excursion column/i.test(text) || (/\bexcursion\b/i.test(text) && /column|schema/i.test(text))) { drop.push("excursion"); i18nState.privateMissing = true; }
+            if (/booking_description/i.test(text)) { drop.push("booking_description"); i18nState.bookingMissing = true; }
+            drop = drop.filter(function (key) { return Object.prototype.hasOwnProperty.call(body, key); });
+            if (!drop.length) return res;
+            var copy = {};
+            Object.keys(body).forEach(function (key) { if (drop.indexOf(key) < 0) copy[key] = body[key]; });
+            return writeSafe(copy);
           });
-          return writeItem(copy);
-        });
+        }
+        return writeSafe(payload);
       }).then(function (res) {
         if (!res || res.error || !res.data) {
           fail("saveFail", res && res.error ? errText(res.error) : "");
@@ -3438,7 +3801,8 @@ window.HK_DICT = {
           if (commRes.error) { fail("saveFail", errText(commRes.error)); return; }
           function finish(privateFail) {
             unlock();
-            flashBike = privateFail ? "savedPrivate" : (i18nState.failed ? "savedNoI18n" : "saved");
+            flashBike = i18nState.bookingMissing ? "savedNoBooking" : (privateFail ? "savedPrivate" : (i18nState.failed ? "savedNoI18n" : "saved"));
+            clearItemDrafts(savedId);
             go(listHash() + "/supplier/" + supplierId + "/bike/" + savedId, { replace: true });
           }
           if (!itemForm.excursion || !profile || profile.role !== "owner") { finish(false); return; }
@@ -3476,6 +3840,7 @@ window.HK_DICT = {
 
   document.addEventListener("hk-lang", function () {
     saveSupplierDraftNow();
+    saveItemDraftNow();
     labelDays();
     syncItemForm();
     applyBikeChrome();
@@ -3493,6 +3858,7 @@ window.HK_DICT = {
   buildDayGrid();
   buildPlaces();
   buildExcForm();
+  plainAll();
   syncItemForm();
   if (!window.supabase || !window.supabase.createClient) {
     show("login");
