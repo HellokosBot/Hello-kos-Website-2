@@ -4,6 +4,26 @@
    Other pages put translations in window.HK_DICT and mark text with data-i18n.
    Voorlezen uses the visible text, so it follows the chosen language. */
 (function () {
+  // Capture the PWA install prompt early (it can fire as soon as the manifest is known).
+  try {
+    if (!document.querySelector('link[rel="manifest"]')) {
+      var _ml = document.createElement("link");
+      _ml.rel = "manifest";
+      _ml.href = "manifest.webmanifest";
+      (document.head || document.documentElement).appendChild(_ml);
+    }
+  } catch (e) {}
+  window.addEventListener("beforeinstallprompt", function (e) {
+    e.preventDefault();
+    window.__hkDeferredInstall = e;
+    try { document.dispatchEvent(new Event("hk-install-ready")); } catch (err) {}
+  });
+  window.addEventListener("appinstalled", function () {
+    window.__hkDeferredInstall = null;
+    window.__hkJustInstalled = true;
+    try { document.dispatchEvent(new Event("hk-appinstalled")); } catch (err) {}
+  });
+
   var LANGS = ["nl", "de", "en", "it", "tr", "es"];
   var VOICE = {
     nl: "nl-NL",
@@ -308,7 +328,7 @@
     if (window.HK_PUSH || document.querySelector("script[data-hk-push]")) return;
     var me = document.currentScript && document.currentScript.src;
     var s = document.createElement("script");
-    s.src = (me ? me.replace(/[^\/?#]*(?:[?#].*)?$/, "") : "") + "hk-push.js?v=3";
+    s.src = (me ? me.replace(/[^\/?#]*(?:[?#].*)?$/, "") : "") + "hk-push.js?v=4";
     s.async = true;
     s.setAttribute("data-hk-push", "");
     (document.head || document.documentElement).appendChild(s);
