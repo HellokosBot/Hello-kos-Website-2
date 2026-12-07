@@ -26,6 +26,7 @@
     "wa": "WhatsApp",
     "order": "Bestellen",
     "reserve": "Reserveren",
+    "book": "Boeken",
     "gmaps": "Google Maps",
     "apple": "Apple Maps"
   },
@@ -44,6 +45,7 @@
     "wa": "WhatsApp",
     "order": "Bestellen",
     "reserve": "Reservieren",
+    "book": "Buchen",
     "gmaps": "Google Maps",
     "apple": "Apple Maps"
   },
@@ -62,6 +64,7 @@
     "wa": "WhatsApp",
     "order": "Order",
     "reserve": "Reserve",
+    "book": "Book",
     "gmaps": "Google Maps",
     "apple": "Apple Maps"
   },
@@ -80,6 +83,7 @@
     "wa": "WhatsApp",
     "order": "Ordina",
     "reserve": "Prenota",
+    "book": "Prenotazione",
     "gmaps": "Google Maps",
     "apple": "Apple Maps"
   },
@@ -98,6 +102,7 @@
     "wa": "WhatsApp",
     "order": "Sipariş ver",
     "reserve": "Rezervasyon yap",
+    "book": "Ayırt",
     "gmaps": "Google Maps",
     "apple": "Apple Maps"
   },
@@ -116,42 +121,11 @@
     "wa": "WhatsApp",
     "order": "Pedir",
     "reserve": "Reservar",
+    "book": "Reservar ahora",
     "gmaps": "Google Maps",
     "apple": "Apple Maps"
   }
 };
-  window.HK_DICT = window.HK_DICT || {};
-  Object.keys(DICT).forEach(function (code) { window.HK_DICT[code] = Object.assign(window.HK_DICT[code] || {}, DICT[code]); });
-
-  var params = new URLSearchParams(location.search);
-  var preview = params.get("preview") === "1";
-  var root = document.getElementById("pb");
-  var view = { kind: "loading", row: null, when: "" };
-
-  function lang() {
-    var code = "nl";
-    try { code = localStorage.getItem("hk-lang") || "nl"; } catch (e) {}
-    return DICT[code] ? code : "nl";
-  }
-  function tx(key) { return DICT[lang()][key] || DICT.nl[key] || ""; }
-  function el(tag, cls, text) {
-    var node = document.createElement(tag);
-    if (cls) node.className = cls;
-    if (text != null) node.textContent = text;
-    return node;
-  }
-  function svg(path) {
-    var holder = document.createElement("span");
-    holder.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="' + path + '"/></svg>';
-    return holder.firstChild;
-  }
-  var ICON = {
-    call: "M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1 11.4 11.4 0 0 0 .57 3.6 1 1 0 0 1-.25 1L6.6 10.8z",
-    wa: "M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.14.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.06 2.88 1.21 3.08.15.2 2.09 3.2 5.06 4.48.7.3 1.26.49 1.69.62.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2-1.41.25-.7.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35zM12.05 21.8a9.9 9.9 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.38A9.9 9.9 0 1 1 12.05 21.8zM12.05 2a11.9 11.9 0 0 0-10.2 17.98L0 24l4.15-1.09A11.9 11.9 0 1 0 12.05 2z",
-    cart: "M7 18a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm10 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM1 2v2h2l3.6 7.6-1.35 2.45A2 2 0 0 0 7 17h12v-2H7.4a.25.25 0 0 1-.22-.37L8.1 13h7.45a2 2 0 0 0 1.75-1.03l3.58-6.49A1 1 0 0 0 20 4H5.2l-.94-2H1z",
-    pin: "M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z",
-    home: "M12 3 2 12h3v8h5v-5h4v5h5v-8h3L12 3z"
-  };
   window.HK_DICT = window.HK_DICT || {};
   Object.keys(DICT).forEach(function (code) { window.HK_DICT[code] = Object.assign(window.HK_DICT[code] || {}, DICT[code]); });
 
@@ -184,6 +158,7 @@
     call: "M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1 11.4 11.4 0 0 0 .57 3.6 1 1 0 0 1-.25 1L6.6 10.8z",
     wa: "M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.14.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.06 2.88 1.21 3.08.15.2 2.09 3.2 5.06 4.48.7.3 1.26.49 1.69.62.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2-1.41.25-.7.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35zM12.05 21.8a9.9 9.9 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.38A9.9 9.9 0 1 1 12.05 21.8zM12.05 2a11.9 11.9 0 0 0-10.2 17.98L0 24l4.15-1.09A11.9 11.9 0 1 0 12.05 2z",
     cart: "M7 18a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm10 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM1 2v2h2l3.6 7.6-1.35 2.45A2 2 0 0 0 7 17h12v-2H7.4a.25.25 0 0 1-.22-.37L8.1 13h7.45a2 2 0 0 0 1.75-1.03l3.58-6.49A1 1 0 0 0 20 4H5.2l-.94-2H1z",
+    cal: "M16.53 11.06 15.47 10l-4.88 4.88-2.12-2.12-1.06 1.06L10.59 17l5.94-5.94zM19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11z",
     pin: "M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z",
     home: "M12 3 2 12h3v8h5v-5h4v5h5v-8h3L12 3z"
   };
@@ -255,7 +230,26 @@
     return a;
   }
 
+  function setHeader(mode, hero, title) {
+    var head = document.getElementById("pbHead");
+    var img = document.getElementById("pbHero");
+    var cap = document.getElementById("pbHeroTitle");
+    var h = document.getElementById("pbHeroH");
+    if (!head) return;
+    var photo = (mode === "default") || (mode === "own" && hero);
+    head.className = "banner " + (photo ? "banner-photo" : "banner-logo");
+    if (img) {
+      img.src = photo ? (mode === "own" ? hero : HERO_DEFAULT) : HERO_DEFAULT;
+      img.hidden = !photo;
+    }
+    if (cap && h) {
+      h.textContent = title || "";
+      cap.hidden = !(photo && title);
+    }
+  }
+
   function messageView(emoji, titleKey, subKey, when) {
+    setHeader("none", "", "");
     root.textContent = "";
     var box = el("section", "pb-gone");
     box.appendChild(el("div", "pb-emoji", emoji));
@@ -271,17 +265,9 @@
     root.textContent = "";
     var title = textFor(row, "title");
     var mode = row.header_mode || (row.hero_url ? "own" : "default");
-    if (mode === "default" || (mode === "own" && mediaUrl(row.hero_url))) {
-      var wrap = el("div", "hero-wrap");
-      var img = document.createElement("img");
-      img.alt = "";
-      img.src = mode === "own" ? mediaUrl(row.hero_url) : HERO_DEFAULT;
-      wrap.appendChild(img);
-      var cap = el("div", "hero-title");
-      cap.appendChild(el("h1", "", title));
-      wrap.appendChild(cap);
-      root.appendChild(wrap);
-    } else {
+    var hero = mode === "own" ? mediaUrl(row.hero_url) : "";
+    setHeader(mode, hero, title);
+    if (!(mode === "default" || (mode === "own" && hero))) {
       root.appendChild(el("h1", "pb-title", title));
     }
 
@@ -327,11 +313,12 @@
     // Buttons: only the ones that are switched on and filled in. The phone number itself is never shown.
     var actions = el("div", "pb-actions");
     if (row.show_order) {
-      var label = tx(row.order_label === "reserve" ? "reserve" : "order");
+      var kind = row.order_label === "reserve" ? "reserve" : (row.order_label === "book" ? "book" : "order");
+      var label = tx(kind);
       var orderHref = "";
       if (row.order_mode === "link") orderHref = safeUrl(row.order_url);
       else { var op = phoneParts(row.order_whatsapp); if (op.digits) orderHref = "https://wa.me/" + op.digits; }
-      if (orderHref) actions.appendChild(actionButton("pb-order", "cart", label, orderHref, true));
+      if (orderHref) actions.appendChild(actionButton("pb-order" + (kind === "order" ? "" : " pb-book"), kind === "order" ? "cart" : "cal", label, orderHref, true));
     }
     if (row.show_phone) {
       var cp = phoneParts(row.phone);
@@ -375,7 +362,7 @@
   }
 
   function render() {
-    if (view.kind === "loading") { root.textContent = ""; root.appendChild(el("p", "lead", tx("loading"))); return; }
+    if (view.kind === "loading") { setHeader("none", "", ""); root.textContent = ""; root.appendChild(el("p", "lead", tx("loading"))); return; }
     if (view.kind === "error") { messageView("⚠️", "loadFail", "loadFailSub"); return; }
     if (view.kind === "missing") { messageView("🔍", "notFound", "notFoundSub"); return; }
     if (view.kind === "notyet") { messageView("⏳", "notYet", "notYetSub", whenText(view.when)); return; }
