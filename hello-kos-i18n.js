@@ -303,5 +303,16 @@
   if (document.readyState !== "complete") document.addEventListener("DOMContentLoaded", fixMapHrefs);
   fixMapHrefs();
 
+  // Meldingen (web push): hk-push.js holds the site address config and the panel; it loads the OneSignal SDK only on the real site.
+  (function loadPush() {
+    if (window.HK_PUSH || document.querySelector("script[data-hk-push]")) return;
+    var me = document.currentScript && document.currentScript.src;
+    var s = document.createElement("script");
+    s.src = (me ? me.replace(/[^\/?#]*(?:[?#].*)?$/, "") : "") + "hk-push.js?v=1";
+    s.async = true;
+    s.setAttribute("data-hk-push", "");
+    (document.head || document.documentElement).appendChild(s);
+  })();
+
   window.HK_I18N = { setLang: setLang, getLang: getLang, apply: apply, speak: speak, VOICE: VOICE };
 })();
