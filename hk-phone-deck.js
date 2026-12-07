@@ -63,11 +63,83 @@
     later(function () { nudge(0, 0); hintOn = false; }, 2140);
   }
 
+
+  /* Geluid: zelfde Web Audio-aanpak als de Pushberichten-kaart (hk-push.js), geen audiobestanden.
+     AudioContext wordt pas bij de eerste aanraking gemaakt/hervat (browsers blokkeren audio daarvoor). */
+  var audioCtx = null;
+  function ctx() {
+    try {
+      var Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      if (!audioCtx) audioCtx = new Ctx();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      return audioCtx;
+    } catch (e) { return null; }
+  }
+  function unlockAudio() { ctx(); }
+  document.addEventListener("pointerdown", unlockAudio, { passive: true });
+  document.addEventListener("touchstart", unlockAudio, { passive: true });
+  document.addEventListener("keydown", unlockAudio);
+
+  function playClick() {
+    var c = ctx();
+    if (c) {
+      try {
+        var t = c.currentTime;
+        var osc = c.createOscillator();
+        var gain = c.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(980, t);
+        osc.frequency.exponentialRampToValueAtTime(420, t + 0.045);
+        gain.gain.setValueAtTime(0.04, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
+        osc.connect(gain);
+        gain.connect(c.destination);
+        osc.start(t);
+        osc.stop(t + 0.055);
+      } catch (e) {}
+    }
+    try { if (navigator.vibrate) navigator.vibrate(10); } catch (e) {}
+  }
+
+  function whoosh() {
+    var c = ctx();
+    if (!c) return;
+    try {
+      var t = c.currentTime;
+      var length = Math.floor(c.sampleRate * 0.22);
+      var buffer = c.createBuffer(1, length, c.sampleRate);
+      var data = buffer.getChannelData(0);
+      for (var i = 0; i < length; i++) {
+        var fade = 1 - i / length;
+        data[i] = (Math.random() * 2 - 1) * fade * fade;
+      }
+      var source = c.createBufferSource();
+      source.buffer = buffer;
+      var filter = c.createBiquadFilter();
+      filter.type = "bandpass";
+      filter.Q.value = 0.6;
+      filter.frequency.setValueAtTime(420, t);
+      filter.frequency.exponentialRampToValueAtTime(1600, t + 0.07);
+      filter.frequency.exponentialRampToValueAtTime(280, t + 0.2);
+      var gain = c.createGain();
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.exponentialRampToValueAtTime(0.06, t + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.2);
+      source.connect(filter);
+      filter.connect(gain);
+      gain.connect(c.destination);
+      source.start(t);
+      source.stop(t + 0.21);
+    } catch (e) {}
+  }
+
   function step(dir) {
     var list = cards(), n = list.length;
     if (!n || busy) return;
     stopHint();
     busy = true;
+    whoosh();
     var card = list[index];
     card.style.transition = "transform .28s ease";
     card.style.transform = "translate3d(" + (dir * 120) + "%,0,0) rotate(" + (dir * 16) + "deg)";
@@ -130,6 +202,7 @@
       card.addEventListener("pointercancel", end);
       card.addEventListener("click", function () {
         if (suppressClick) { suppressClick = false; return; }
+        playClick();
         openDetail(i);
       });
       card.addEventListener("keydown", function (event) {
@@ -176,7 +249,7 @@
     $("steps").scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
-  $("phBack").addEventListener("click", closeDetail);
+  $("phBack").addEventListener("click", function () { playClick(); closeDetail(); });
   document.addEventListener("hk-lang", function () { render(); });
   render();
   playHint();
