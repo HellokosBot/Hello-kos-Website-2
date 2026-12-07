@@ -308,7 +308,7 @@
     if (window.HK_PUSH || document.querySelector("script[data-hk-push]")) return;
     var me = document.currentScript && document.currentScript.src;
     var s = document.createElement("script");
-    s.src = (me ? me.replace(/[^\/?#]*(?:[?#].*)?$/, "") : "") + "hk-push.js?v=2";
+    s.src = (me ? me.replace(/[^\/?#]*(?:[?#].*)?$/, "") : "") + "hk-push.js?v=3";
     s.async = true;
     s.setAttribute("data-hk-push", "");
     (document.head || document.documentElement).appendChild(s);
