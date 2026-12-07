@@ -71,7 +71,9 @@
   "noCats": "De onderwerpen konden niet worden geladen. Je kunt wel ‘Alles’ kiezen.",
   "slow": "Dat duurt te lang. Controleer je internet en probeer het zo nog eens.",
   "sdkFail": "Pushberichten konden niet worden gestart. Controleer je internet en probeer het opnieuw.",
-  "retry": "Opnieuw proberen"
+  "retry": "Opnieuw proberen",
+  "welcomeT": "Welkom bij Hello Kos! ☀️",
+  "welcomeB": "Gelukt! Je krijgt nu gratis de leukste deals, tips en evenementen tijdens je verblijf op Kos."
  },
  "de": {
   "title": "Push-Nachrichten",
@@ -108,7 +110,9 @@
   "noCats": "Die Themen konnten nicht geladen werden. Du kannst aber „Alles“ wählen.",
   "slow": "Das dauert zu lange. Prüfe dein Internet und versuche es gleich noch einmal.",
   "sdkFail": "Push-Nachrichten konnten nicht gestartet werden. Prüfe dein Internet und versuche es erneut.",
-  "retry": "Erneut versuchen"
+  "retry": "Erneut versuchen",
+  "welcomeT": "Willkommen bei Hello Kos! ☀️",
+  "welcomeB": "Geschafft! Du bekommst jetzt kostenlos die schönsten Angebote, Tipps und Events während deines Aufenthalts auf Kos."
  },
  "en": {
   "title": "Push messages",
@@ -145,7 +149,9 @@
   "noCats": "The topics couldn't be loaded. You can still choose ‘Everything’.",
   "slow": "That is taking too long. Check your internet and try again in a moment.",
   "sdkFail": "Push messages could not be started. Check your internet and try again.",
-  "retry": "Try again"
+  "retry": "Try again",
+  "welcomeT": "Welcome to Hello Kos! ☀️",
+  "welcomeB": "Done! You'll now get the nicest deals, tips and events for free during your stay on Kos."
  },
  "it": {
   "title": "Notifiche push",
@@ -182,7 +188,9 @@
   "noCats": "Non è stato possibile caricare gli argomenti. Puoi comunque scegliere ‘Tutto’.",
   "slow": "Ci sta mettendo troppo. Controlla la connessione e riprova tra poco.",
   "sdkFail": "Non è stato possibile avviare le notifiche push. Controlla la connessione e riprova.",
-  "retry": "Riprova"
+  "retry": "Riprova",
+  "welcomeT": "Benvenuto su Hello Kos! ☀️",
+  "welcomeB": "Fatto! Ora ricevi gratis le offerte più belle, consigli ed eventi durante il tuo soggiorno a Kos."
  },
  "tr": {
   "title": "Anlık bildirimler",
@@ -219,7 +227,9 @@
   "noCats": "Konular yüklenemedi. Yine de ‘Hepsi’ni seçebilirsin.",
   "slow": "Bu çok uzun sürüyor. İnternetini kontrol et ve birazdan tekrar dene.",
   "sdkFail": "Anlık bildirimler başlatılamadı. İnternetini kontrol et ve tekrar dene.",
-  "retry": "Tekrar dene"
+  "retry": "Tekrar dene",
+  "welcomeT": "Hello Kos'a hoş geldin! ☀️",
+  "welcomeB": "Tamam! Artık Kos'taki konaklaman boyunca en güzel fırsatları, ipuçlarını ve etkinlikleri ücretsiz alırsın."
  },
  "es": {
   "title": "Notificaciones push",
@@ -256,7 +266,9 @@
   "noCats": "No se pudieron cargar los temas. Aun así puedes elegir ‘Todo’.",
   "slow": "Esto tarda demasiado. Revisa tu conexión e inténtalo de nuevo en un momento.",
   "sdkFail": "No se pudieron iniciar las notificaciones push. Revisa tu conexión e inténtalo de nuevo.",
-  "retry": "Intentar de nuevo"
+  "retry": "Intentar de nuevo",
+  "welcomeT": "¡Bienvenido a Hello Kos! ☀️",
+  "welcomeB": "¡Listo! Ahora recibes gratis las ofertas más atractivas, consejos y eventos durante tu estancia en Kos."
  }
 };
 
@@ -580,6 +592,54 @@
     return box;
   }
 
+  // Local welcome notification, once, right after the first successful opt-in.
+  // Shown by our already-registered OneSignal worker (no server, no API key). Click opens the homepage.
+  var WELCOME_FLAG = "hk-push-welcome";
+  function welcomeSeen() {
+    try { return localStorage.getItem(WELCOME_FLAG) === "1"; } catch (e) { return true; }
+  }
+  function setWelcomeSeen(on) {
+    try { if (on) localStorage.setItem(WELCOME_FLAG, "1"); else localStorage.removeItem(WELCOME_FLAG); } catch (e) {}
+  }
+  function welcomeReg() {
+    if (!navigator.serviceWorker) return Promise.resolve(null);
+    var scope = CONFIG.basePath + CONFIG.workerDir;
+    function alive(reg) { return reg && (reg.active || reg.waiting || reg.installing) ? reg : null; }
+    return navigator.serviceWorker.getRegistration(scope).then(function (reg) {
+      if (alive(reg)) return reg;
+      return navigator.serviceWorker.getRegistrations().then(function (list) {
+        var i, hit = null;
+        for (i = 0; i < (list || []).length; i++) {
+          if (alive(list[i]) && (list[i].scope || "").indexOf("onesignal") >= 0) return list[i];
+        }
+        for (i = 0; i < (list || []).length; i++) {
+          if (alive(list[i])) { hit = list[i]; break; }
+        }
+        return hit;
+      });
+    }).catch(function () { return null; });
+  }
+  function showWelcome() {
+    if (welcomeSeen()) return;
+    if (!window.Notification || Notification.permission !== "granted") return;
+    setWelcomeSeen(true);
+    var title = tx("welcomeT");
+    var body = tx("welcomeB");
+    var icon = CONFIG.iconUrl;
+    var home = CONFIG.siteUrl;
+    welcomeReg().then(function (reg) {
+      if (!reg || !reg.showNotification) { setWelcomeSeen(false); return; }
+      return reg.showNotification(title, {
+        body: body,
+        icon: icon,
+        badge: icon,
+        tag: "hk-welcome",
+        renotify: false,
+        data: { url: home, hk: "welcome" }
+      });
+    }).catch(function (err) { warn("welcome", err); });
+  }
+
   // Called straight from the tap, so iPhone/Safari accept the permission request.
   // ONE prompt only: the browser's own permission box. Already allowed -> no prompt at all; blocked -> a clear explanation.
   function failKey(err) {
@@ -611,7 +671,7 @@
         writeChoice({ on: true, all: u.all, cats: u.all ? [] : u.cats, id: id, lang: lang() });
       });
     }).then(function () {
-      busy = false; paintState(); say("savedOn", true);
+      busy = false; paintState(); say("savedOn", true); showWelcome();
     }).catch(function (err) {
       busy = false; warn("turn on failed", err); paintState();
       say(failKey(err), false);
