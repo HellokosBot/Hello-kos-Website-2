@@ -3,7 +3,7 @@
    change liveOrigin to "https://www.hellokos.com" and basePath to "/" (and the Site URL in OneSignal).
    - Loaded on every page by hello-kos-i18n.js (and by beheer.html for the config only).
    - The OneSignal SDK is only loaded on the real site (liveOrigin + basePath), never on raw.githack or localhost.
-   - Visitors open the Meldingen panel with any element that has data-hk-push-open. */
+   - Visitors open the Pushberichten panel with any element that has data-hk-push-open. */
 (function () {
   "use strict";
   if (window.HK_PUSH) return;
@@ -26,9 +26,12 @@
   var LANGS = ["nl", "de", "en", "it", "tr", "es"];
   var T = {
  "nl": {
-  "title": "Meldingen",
-  "menu": "Meldingen",
-  "bell": "Meldingen",
+  "title": "Pushberichten",
+  "menu": "Pushberichten",
+  "bell": "Pushberichten",
+  "teaser": "Ontvang als eerste de leukste deals",
+  "turnOnShort": "Zet aan",
+  "isOnShort": "Staat aan",
   "intro": "Krijg een melding op je telefoon of computer bij leuke acties, aanbiedingen en tips op Kos. Jij kiest waarover, en je kunt het altijd weer uitzetten.",
   "chooseH": "Waarover wil je een melding?",
   "all": "Alles",
@@ -52,14 +55,17 @@
   "ios2": "Kies ‘Zet op beginscherm’. Zie je het niet? Scroll dan naar beneden of tik op ‘Meer’.",
   "ios3": "Tik op ‘Voeg toe’.",
   "ios4": "Open Hello Kos via het nieuwe icoon op je beginscherm.",
-  "ios5": "Tik daar op Meldingen en zet ze aan.",
+  "ios5": "Tik daar op Pushberichten en zet ze aan.",
   "close": "Sluiten",
   "noCats": "De onderwerpen konden niet worden geladen. Je kunt wel ‘Alles’ kiezen."
  },
  "de": {
-  "title": "Benachrichtigungen",
-  "menu": "Benachrichtigungen",
-  "bell": "Benachrichtigungen",
+  "title": "Push-Nachrichten",
+  "menu": "Push-Nachrichten",
+  "bell": "Push-Nachrichten",
+  "teaser": "Erhalte als Erster die schönsten Angebote",
+  "turnOnShort": "Einschalten",
+  "isOnShort": "Ist an",
   "intro": "Erhalte eine Benachrichtigung auf deinem Handy oder Computer bei tollen Aktionen, Angeboten und Tipps auf Kos. Du wählst die Themen und kannst es jederzeit wieder ausschalten.",
   "chooseH": "Worüber möchtest du benachrichtigt werden?",
   "all": "Alles",
@@ -83,14 +89,17 @@
   "ios2": "Wähle „Zum Home-Bildschirm“. Nicht zu sehen? Scrolle nach unten oder tippe auf „Mehr“.",
   "ios3": "Tippe auf „Hinzufügen“.",
   "ios4": "Öffne Hello Kos über das neue Symbol auf deinem Home-Bildschirm.",
-  "ios5": "Tippe dort auf Benachrichtigungen und schalte sie ein.",
+  "ios5": "Tippe dort auf Push-Nachrichten und schalte sie ein.",
   "close": "Schließen",
   "noCats": "Die Themen konnten nicht geladen werden. Du kannst aber „Alles“ wählen."
  },
  "en": {
-  "title": "Notifications",
-  "menu": "Notifications",
-  "bell": "Notifications",
+  "title": "Push messages",
+  "menu": "Push messages",
+  "bell": "Push messages",
+  "teaser": "Be the first to get the best deals",
+  "turnOnShort": "Turn on",
+  "isOnShort": "On",
   "intro": "Get a notification on your phone or computer for great deals, offers and tips on Kos. You choose the topics, and you can turn it off any time.",
   "chooseH": "What would you like to hear about?",
   "all": "Everything",
@@ -114,14 +123,17 @@
   "ios2": "Choose ‘Add to Home Screen’. Don't see it? Scroll down or tap ‘More’.",
   "ios3": "Tap ‘Add’.",
   "ios4": "Open Hello Kos from the new icon on your Home Screen.",
-  "ios5": "Tap Notifications there and turn them on.",
+  "ios5": "Tap Push messages there and turn them on.",
   "close": "Close",
   "noCats": "The topics couldn't be loaded. You can still choose ‘Everything’."
  },
  "it": {
-  "title": "Notifiche",
-  "menu": "Notifiche",
-  "bell": "Notifiche",
+  "title": "Notifiche push",
+  "menu": "Notifiche push",
+  "bell": "Notifiche push",
+  "teaser": "Ricevi per primo le offerte più belle",
+  "turnOnShort": "Attiva",
+  "isOnShort": "Attivo",
   "intro": "Ricevi una notifica sul telefono o sul computer per belle promozioni, offerte e consigli su Kos. Scegli tu gli argomenti e puoi disattivarle quando vuoi.",
   "chooseH": "Su cosa vuoi ricevere notifiche?",
   "all": "Tutto",
@@ -145,14 +157,17 @@
   "ios2": "Scegli ‘Aggiungi alla schermata Home’. Non lo vedi? Scorri in basso o tocca ‘Altro’.",
   "ios3": "Tocca ‘Aggiungi’.",
   "ios4": "Apri Hello Kos dalla nuova icona nella schermata Home.",
-  "ios5": "Lì tocca Notifiche e attivale.",
+  "ios5": "Lì tocca Notifiche push e attivale.",
   "close": "Chiudi",
   "noCats": "Non è stato possibile caricare gli argomenti. Puoi comunque scegliere ‘Tutto’."
  },
  "tr": {
-  "title": "Bildirimler",
-  "menu": "Bildirimler",
-  "bell": "Bildirimler",
+  "title": "Anlık bildirimler",
+  "menu": "Anlık bildirimler",
+  "bell": "Anlık bildirimler",
+  "teaser": "En güzel fırsatları ilk sen al",
+  "turnOnShort": "Aç",
+  "isOnShort": "Açık",
   "intro": "Kos'taki güzel kampanyalar, fırsatlar ve ipuçları için telefonuna veya bilgisayarına bildirim al. Konuları sen seçersin ve istediğin zaman kapatabilirsin.",
   "chooseH": "Hangi konularda bildirim almak istersin?",
   "all": "Hepsi",
@@ -176,14 +191,17 @@
   "ios2": "‘Ana Ekrana Ekle’yi seç. Göremiyor musun? Aşağı kaydır veya ‘Daha Fazla’ya dokun.",
   "ios3": "‘Ekle’ye dokun.",
   "ios4": "Hello Kos'u Ana Ekrandaki yeni simgeden aç.",
-  "ios5": "Orada Bildirimler'e dokun ve aç.",
+  "ios5": "Orada Anlık bildirimler'e dokun ve aç.",
   "close": "Kapat",
   "noCats": "Konular yüklenemedi. Yine de ‘Hepsi’ni seçebilirsin."
  },
  "es": {
-  "title": "Notificaciones",
-  "menu": "Notificaciones",
-  "bell": "Notificaciones",
+  "title": "Notificaciones push",
+  "menu": "Notificaciones push",
+  "bell": "Notificaciones push",
+  "teaser": "Recibe primero las ofertas más atractivas",
+  "turnOnShort": "Activar",
+  "isOnShort": "Activado",
   "intro": "Recibe una notificación en tu móvil u ordenador con promociones, ofertas y consejos en Kos. Tú eliges los temas y puedes desactivarlo cuando quieras.",
   "chooseH": "¿Sobre qué quieres recibir avisos?",
   "all": "Todo",
@@ -207,7 +225,7 @@
   "ios2": "Elige ‘Añadir a pantalla de inicio’. ¿No lo ves? Desplázate hacia abajo o toca ‘Más’.",
   "ios3": "Toca ‘Añadir’.",
   "ios4": "Abre Hello Kos desde el nuevo icono de tu pantalla de inicio.",
-  "ios5": "Allí toca Notificaciones y actívalas.",
+  "ios5": "Allí toca Notificaciones push y actívalas.",
   "close": "Cerrar",
   "noCats": "No se pudieron cargar los temas. Aun así puedes elegir ‘Todo’."
  }
@@ -307,9 +325,10 @@
     return sdkPromise;
   }
   function hookSdk(OneSignal) {
-    try { OneSignal.User.PushSubscription.addEventListener("change", function () { syncFromSdk(); renderPanel(); }); } catch (e) {}
-    try { OneSignal.Notifications.addEventListener("permissionChange", function () { renderPanel(); }); } catch (e) {}
+    try { OneSignal.User.PushSubscription.addEventListener("change", function () { syncFromSdk(); renderPanel(); paintState(); }); } catch (e) {}
+    try { OneSignal.Notifications.addEventListener("permissionChange", function () { renderPanel(); paintState(); }); } catch (e) {}
     syncFromSdk();
+    paintState();
   }
   // Keep our list in step with the browser: new subscription id after a resubscribe, or notifications blocked later.
   function syncFromSdk() {
@@ -344,7 +363,7 @@
   function ensureCss() {
     if (document.querySelector('link[data-hkp-css]')) return;
     var l = document.createElement("link");
-    l.rel = "stylesheet"; l.href = "hk-push.css?v=1"; l.setAttribute("data-hkp-css", "");
+    l.rel = "stylesheet"; l.href = "hk-push.css?v=2"; l.setAttribute("data-hkp-css", "");
     document.head.appendChild(l);
   }
   function el(tag, cls, text) {
@@ -503,7 +522,7 @@
         writeChoice({ on: true, all: u.all, cats: u.all ? [] : u.cats, id: id, lang: lang() });
       });
     }).then(function () {
-      busy = false; say("savedOn", true);
+      busy = false; paintState(); say("savedOn", true);
     }).catch(function (err) {
       busy = false;
       if (err && err.message === "denied") say(window.Notification && Notification.permission === "denied" ? "denied" : "notAllowed", false);
@@ -518,7 +537,7 @@
     busy = true; msgKey = ""; renderPanel();
     saveChoice(id, u, true).then(function () {
       writeChoice({ on: true, all: u.all, cats: u.all ? [] : u.cats, id: id, lang: lang() });
-      busy = false; say("saved", true);
+      busy = false; paintState(); say("saved", true);
     }).catch(function () { busy = false; say("fail", false); });
   }
   function turnOff() {
@@ -530,20 +549,52 @@
     var job = id ? saveChoice(id, { all: choice.all !== false, cats: choice.cats || [] }, false) : Promise.resolve();
     job.then(function () {
       choice.on = false; writeChoice(choice);
-      busy = false; say("offDone", true);
+      busy = false; paintState(); say("offDone", true);
     }).catch(function () {
       choice.on = false; writeChoice(choice);
-      busy = false; say("offDone", true);
+      busy = false; paintState(); say("offDone", true);
     });
   }
 
-  // ---- texts on the page (bell button, menu item) and language changes
+  // ---- texts on the page (bell button, menu item, account card) and language changes
+  function paintState() {
+    var on = subscribed();
+    Array.prototype.forEach.call(document.querySelectorAll("[data-hkp-state]"), function (n) {
+      n.textContent = tx(on ? "isOnShort" : "turnOnShort");
+      if (on) n.classList.add("on");
+      else n.classList.remove("on");
+    });
+  }
   function paintTexts() {
     Array.prototype.forEach.call(document.querySelectorAll("[data-hkp-text]"), function (n) {
       var key = n.getAttribute("data-hkp-text");
       if (n.hasAttribute("data-hkp-aria")) n.setAttribute("aria-label", tx(key));
       else n.textContent = tx(key);
     });
+    paintState();
+  }
+  var audioCtx = null;
+  function playClick() {
+    try {
+      var Ctx = window.AudioContext || window.webkitAudioContext;
+      if (Ctx) {
+        if (!audioCtx) audioCtx = new Ctx();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        var t = audioCtx.currentTime;
+        var osc = audioCtx.createOscillator();
+        var gain = audioCtx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(980, t);
+        osc.frequency.exponentialRampToValueAtTime(420, t + 0.045);
+        gain.gain.setValueAtTime(0.05, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(t);
+        osc.stop(t + 0.055);
+      }
+    } catch (e) {}
+    try { if (navigator.vibrate) navigator.vibrate(10); } catch (e) {}
   }
   document.addEventListener("hk-lang", function () {
     paintTexts();
@@ -554,12 +605,20 @@
       syncFromSdk();
     }
   });
+  var tapping = false;
   document.addEventListener("click", function (e) {
     var t = e.target && e.target.closest && e.target.closest("[data-hk-push-open]");
-    if (!t) return;
+    if (!t || tapping) return;
     e.preventDefault();
     e.stopPropagation();
-    open();
+    tapping = true;
+    playClick();
+    t.classList.add("hkp-pressed");
+    setTimeout(function () {
+      t.classList.remove("hkp-pressed");
+      tapping = false;
+      open();
+    }, 140);
   }, true);
 
   window.HK_PUSH = { open: open, close: close, config: CONFIG, isLive: isLive };
