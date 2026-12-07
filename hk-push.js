@@ -84,7 +84,9 @@
   "and1": "Tik in je browser op het menu (de drie puntjes ⋮).",
   "and2": "Kies ‘App installeren’ of ‘Toevoegen aan startscherm’.",
   "and3": "Tik op ‘Installeren’ of ‘Toevoegen’.",
-  "and4": "Open Hello Kos daarna via het nieuwe icoon op je beginscherm."
+  "and4": "Open Hello Kos daarna via het nieuwe icoon op je beginscherm.",
+  "iosNeedUpdate": "Je iPhone of iPad heeft een update nodig voor pushberichten. Ga naar Instellingen > Algemeen > Software-update en installeer de nieuwste versie. Daarna kun je pushberichten hier aanzetten.",
+  "iosTooOld": "Op deze iPhone of iPad werken pushberichten helaas niet, omdat Apple dat pas vanaf iOS 16.4 toestaat. Heb je een update? Ga naar Instellingen > Algemeen > Software-update en installeer die eerst. Lukt dat niet, dan kun je Hello Kos wel gewoon op je beginscherm zetten. Ga naar Mijn account en tik op ‘Zet Hello Kos op je beginscherm’."
  },
  "de": {
   "title": "Push-Nachrichten",
@@ -134,7 +136,9 @@
   "and1": "Tippe in deinem Browser auf das Menü (die drei Punkte ⋮).",
   "and2": "Wähle „App installieren“ oder „Zum Startbildschirm hinzufügen“.",
   "and3": "Tippe auf „Installieren“ oder „Hinzufügen“.",
-  "and4": "Öffne Hello Kos danach über das neue Symbol auf deinem Home-Bildschirm."
+  "and4": "Öffne Hello Kos danach über das neue Symbol auf deinem Home-Bildschirm.",
+  "iosNeedUpdate": "Dein iPhone oder iPad braucht ein Update für Push-Nachrichten. Gehe zu Einstellungen > Allgemein > Softwareupdate und installiere die neueste Version. Danach kannst du Push-Nachrichten hier einschalten.",
+  "iosTooOld": "Auf diesem iPhone oder iPad funktionieren Push-Nachrichten leider nicht, weil Apple das erst ab iOS 16.4 erlaubt. Ist ein Update da? Gehe zu Einstellungen > Allgemein > Softwareupdate und installiere es zuerst. Klappt das nicht, kannst du Hello Kos trotzdem auf den Home-Bildschirm legen. Gehe zu Mein Konto und tippe auf „Hello Kos zum Home-Bildschirm hinzufügen“."
  },
  "en": {
   "title": "Push messages",
@@ -184,7 +188,9 @@
   "and1": "In your browser, tap the menu (the three dots ⋮).",
   "and2": "Choose ‘Install app’ or ‘Add to Home screen’.",
   "and3": "Tap ‘Install’ or ‘Add’.",
-  "and4": "Then open Hello Kos from the new icon on your Home Screen."
+  "and4": "Then open Hello Kos from the new icon on your Home Screen.",
+  "iosNeedUpdate": "Your iPhone or iPad needs an update for push messages. Go to Settings > General > Software Update and install the latest version. After that, you can turn on push messages here.",
+  "iosTooOld": "Push messages unfortunately don’t work on this iPhone or iPad, because Apple only allows them from iOS 16.4. Is an update available? Go to Settings > General > Software Update and install it first. If that isn’t possible, you can still add Hello Kos to your Home Screen. Go to My account and tap ‘Add Hello Kos to your Home Screen’."
  },
  "it": {
   "title": "Notifiche push",
@@ -234,7 +240,9 @@
   "and1": "Nel browser tocca il menu (i tre puntini ⋮).",
   "and2": "Scegli “Installa app” o “Aggiungi a schermata Home”.",
   "and3": "Tocca “Installa” o “Aggiungi”.",
-  "and4": "Poi apri Hello Kos dall'icona nuova sulla schermata Home."
+  "and4": "Poi apri Hello Kos dall'icona nuova sulla schermata Home.",
+  "iosNeedUpdate": "Il tuo iPhone o iPad ha bisogno di un aggiornamento per le notifiche push. Vai su Impostazioni > Generali > Aggiornamento software e installa la versione più recente. Dopo potrai attivare le notifiche push qui.",
+  "iosTooOld": "Su questo iPhone o iPad le notifiche push purtroppo non funzionano, perché Apple le consente solo da iOS 16.4. C’è un aggiornamento? Vai su Impostazioni > Generali > Aggiornamento software e installalo prima. Se non è possibile, puoi comunque aggiungere Hello Kos alla schermata Home. Vai su Il mio account e tocca “Aggiungi Hello Kos alla schermata Home”."
  },
  "tr": {
   "title": "Anlık bildirimler",
@@ -284,7 +292,9 @@
   "and1": "Tarayıcıda menüye dokun (üç nokta ⋮).",
   "and2": "“Uygulamayı yükle” veya “Ana ekrana ekle”yi seç.",
   "and3": "“Yükle” veya “Ekle”ye dokun.",
-  "and4": "Sonra Hello Kos'u Ana Ekrandaki yeni ikondan aç."
+  "and4": "Sonra Hello Kos'u Ana Ekrandaki yeni ikondan aç.",
+  "iosNeedUpdate": "Anlık bildirimler için iPhone veya iPad'inin bir güncellemeye ihtiyacı var. Ayarlar > Genel > Yazılım Güncelleme'ye git ve en yeni sürümü yükle. Ondan sonra anlık bildirimleri burada açabilirsin.",
+  "iosTooOld": "Bu iPhone veya iPad'de anlık bildirimler maalesef çalışmaz, çünkü Apple buna ancak iOS 16.4'ten itibaren izin verir. Bir güncelleme var mı? Önce Ayarlar > Genel > Yazılım Güncelleme'ye gidip yüklemeyi dene. Olmazsa Hello Kos'u yine de Ana Ekrana ekleyebilirsin. Hesabım'a git ve ‘Hello Kos'u Ana Ekrana ekle’ye dokun."
  },
  "es": {
   "title": "Notificaciones push",
@@ -334,7 +344,9 @@
   "and1": "En el navegador, toca el menú (los tres puntos ⋮).",
   "and2": "Elige “Instalar aplicación” o “Añadir a la pantalla de inicio”.",
   "and3": "Toca “Instalar” o “Añadir”.",
-  "and4": "Luego abre Hello Kos desde el icono nuevo en tu pantalla de inicio."
+  "and4": "Luego abre Hello Kos desde el icono nuevo en tu pantalla de inicio.",
+  "iosNeedUpdate": "Tu iPhone o iPad necesita una actualización para las notificaciones push. Ve a Ajustes > General > Actualización de software e instala la última versión. Después podrás activar las notificaciones push aquí.",
+  "iosTooOld": "En este iPhone o iPad las notificaciones push no funcionan, porque Apple solo las permite a partir de iOS 16.4. ¿Hay una actualización? Ve a Ajustes > General > Actualización de software e instálala primero. Si no es posible, puedes poner Hello Kos en la pantalla de inicio igualmente. Ve a Mi cuenta y pulsa “Añade Hello Kos a tu pantalla de inicio”."
  }
 };
 
@@ -354,6 +366,20 @@
   function isIOS() {
     var ua = navigator.userAgent || "";
     return /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  }
+  // Web push exists only from iOS 16.4 (also iPadOS). Parse "iPhone OS 15_7" / "CPU OS 16_2" / "Version/15.6".
+  function iosVersion() {
+    if (!isIOS()) return null;
+    var ua = navigator.userAgent || "";
+    var m = ua.match(/(?:iPhone[ _]OS|iPad[ _]OS|CPU OS|CPU iPhone OS)[ \/]?(\d+)[._](\d+)(?:[._](\d+))?/i);
+    if (!m) m = ua.match(/Version\/(\d+)\.(\d+)(?:\.(\d+))?/);
+    if (!m) return null;
+    return { major: parseInt(m[1], 10), minor: parseInt(m[2], 10), patch: m[3] ? parseInt(m[3], 10) : 0 };
+  }
+  function iosPushOk() {
+    var v = iosVersion();
+    if (v) return v.major > 16 || (v.major === 16 && v.minor >= 4);
+    return pushSupported();
   }
   function isStandalone() {
     return window.navigator.standalone === true ||
@@ -518,6 +544,11 @@
   }
   function state() {
     if (!isLive()) return "demo";
+    if (isIOS() && !iosPushOk()) {
+      var v = iosVersion();
+      if (v && v.major === 16) return "ios16";
+      return "iosOld";
+    }
     if (isIOS() && !isStandalone()) return "ios";
     if (!pushSupported()) return "unsupported";
     if (window.Notification && Notification.permission === "denied") return "denied";
@@ -600,6 +631,10 @@
       var ol = el("ol", "hkp-steps");
       ["ios1", "ios2", "ios3", "ios4", "ios5"].forEach(function (k) { ol.appendChild(el("li", "", tx(k))); });
       sheet.appendChild(ol);
+    } else if (st === "ios16") {
+      sheet.appendChild(el("p", "hkp-msg", tx("iosNeedUpdate")));
+    } else if (st === "iosOld") {
+      sheet.appendChild(el("p", "hkp-msg", tx("iosTooOld")));
     } else if (st === "unsupported") {
       sheet.appendChild(el("p", "hkp-msg bad", tx("unsupported")));
     } else if (st === "denied") {
