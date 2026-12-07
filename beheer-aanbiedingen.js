@@ -79,7 +79,7 @@
     "ofBadPhone": "Dit is geen telefoonnummer.",
     "ofNeedTitle": "Vul een titel in.",
     "tmH": "Wanneer",
-    "tmHint": "Alle tijden zijn Griekse tijd (Europa/Athene), tot op het uur. Het automatisch versturen en de pagina ‘helaas, te laat’ komen in een latere stap; de tijden worden hier alvast bewaard.",
+    "tmHint": "Alle tijden zijn Griekse tijd (Europa/Athene), tot op het uur. Buiten deze tijden ziet een bezoeker een vriendelijk bericht dat de actie nog niet begonnen of al voorbij is. Het automatisch versturen komt in een latere stap; de verzendtijd wordt hier alvast bewaard.",
     "tmFrom": "Zichtbaar vanaf",
     "tmUntil": "Zichtbaar tot",
     "tmSend": "Versturen op",
@@ -104,7 +104,22 @@
     "pcDown": "Omlaag",
     "pcAdd": "+ Categorie toevoegen",
     "pcSave": "Categorieën opslaan",
-    "pcSavedNoI18n": "Opgeslagen. Niet alle vertalingen zijn gelukt; vul die zelf in."
+    "pcSavedNoI18n": "Opgeslagen. Niet alle vertalingen zijn gelukt; vul die zelf in.",
+    "pvBtn": "Voorbeeld bekijken",
+    "pvTitle": "Voorbeeld",
+    "pvClose": "Sluiten",
+    "pvHint": "Zo ziet het eruit met wat er nu in het formulier staat, ook als je nog niet hebt opgeslagen. De tijden tellen in het voorbeeld niet mee.",
+    "pvLangH": "Taal van het voorbeeld",
+    "pvNotifH": "Zo ziet de melding op de telefoon eruit",
+    "pvPageH": "Zo ziet de pagina eruit",
+    "pvNow": "nu",
+    "pvNoTitle": "(nog geen titel)",
+    "pvTrans": "Bezig met vertalen…",
+    "pvTransFail": "De vertaling is niet gelukt; je ziet de Nederlandse tekst.",
+    "pvNoteStatus": "Let op: de status is nu ‘{status}’. Bezoekers zien deze pagina pas als de status Actief is; tot dan zien ze ‘niet gevonden’.",
+    "pvNoteNotYet": "Let op: bezoekers zien deze pagina nu nog niet. Hij is zichtbaar vanaf {when}. Tot dan zien ze ‘nog niet begonnen’.",
+    "pvNoteGone": "Let op: de zichtbaarheid is al voorbij ({when}). Bezoekers zien nu ‘helaas, deze actie is al voorbij’.",
+    "pvNoteMissing": "Deze knoppen staan aan maar zijn nog niet (goed) ingevuld, dus bezoekers zien ze niet: {list}."
   },
   "de": {
     "offersH": "Push-Nachrichten",
@@ -172,7 +187,7 @@
     "ofBadPhone": "Das ist keine Telefonnummer.",
     "ofNeedTitle": "Gib einen Titel ein.",
     "tmH": "Wann",
-    "tmHint": "Alle Zeiten sind griechische Zeit (Europa/Athen), auf die Stunde genau. Das automatische Senden und die Seite „leider zu spät“ kommen in einem späteren Schritt; die Zeiten werden hier schon gespeichert.",
+    "tmHint": "Alle Zeiten sind griechische Zeit (Europa/Athen), auf die Stunde genau. Außerhalb dieser Zeiten sieht ein Besucher eine freundliche Nachricht, dass die Aktion noch nicht begonnen hat oder schon vorbei ist. Das automatische Senden kommt in einem späteren Schritt; die Sendezeit wird hier schon gespeichert.",
     "tmFrom": "Sichtbar ab",
     "tmUntil": "Sichtbar bis",
     "tmSend": "Senden am",
@@ -197,7 +212,22 @@
     "pcDown": "Nach unten",
     "pcAdd": "+ Kategorie hinzufügen",
     "pcSave": "Kategorien speichern",
-    "pcSavedNoI18n": "Gespeichert. Nicht alle Übersetzungen haben geklappt; trage sie selbst ein."
+    "pcSavedNoI18n": "Gespeichert. Nicht alle Übersetzungen haben geklappt; trage sie selbst ein.",
+    "pvBtn": "Vorschau ansehen",
+    "pvTitle": "Vorschau",
+    "pvClose": "Schließen",
+    "pvHint": "So sieht es mit dem aus, was gerade im Formular steht – auch wenn du noch nicht gespeichert hast. Die Zeiten zählen in der Vorschau nicht.",
+    "pvLangH": "Sprache der Vorschau",
+    "pvNotifH": "So sieht die Mitteilung auf dem Handy aus",
+    "pvPageH": "So sieht die Seite aus",
+    "pvNow": "jetzt",
+    "pvNoTitle": "(noch kein Titel)",
+    "pvTrans": "Wird übersetzt…",
+    "pvTransFail": "Die Übersetzung hat nicht geklappt; du siehst den niederländischen Text.",
+    "pvNoteStatus": "Achtung: Der Status ist gerade „{status}“. Besucher sehen diese Seite erst, wenn der Status Aktiv ist; bis dahin sehen sie „nicht gefunden“.",
+    "pvNoteNotYet": "Achtung: Besucher sehen diese Seite jetzt noch nicht. Sie ist ab {when} sichtbar. Bis dahin sehen sie „noch nicht begonnen“.",
+    "pvNoteGone": "Achtung: Die Sichtbarkeit ist schon vorbei ({when}). Besucher sehen jetzt „leider ist diese Aktion schon vorbei“.",
+    "pvNoteMissing": "Diese Buttons sind eingeschaltet, aber noch nicht (richtig) ausgefüllt, darum sehen Besucher sie nicht: {list}."
   },
   "en": {
     "offersH": "Push messages",
@@ -265,7 +295,7 @@
     "ofBadPhone": "This is not a phone number.",
     "ofNeedTitle": "Enter a title.",
     "tmH": "When",
-    "tmHint": "All times are Greek time (Europe/Athens), to the hour. Automatic sending and the “sorry, too late” page come in a later step; the times are already saved here.",
+    "tmHint": "All times are Greek time (Europe/Athens), to the hour. Outside these times a visitor sees a friendly message that the deal hasn’t started or is already over. Automatic sending comes in a later step; the send time is already saved here.",
     "tmFrom": "Visible from",
     "tmUntil": "Visible until",
     "tmSend": "Send on",
@@ -290,7 +320,22 @@
     "pcDown": "Down",
     "pcAdd": "+ Add category",
     "pcSave": "Save categories",
-    "pcSavedNoI18n": "Saved. Not all translations worked; fill those in yourself."
+    "pcSavedNoI18n": "Saved. Not all translations worked; fill those in yourself.",
+    "pvBtn": "View preview",
+    "pvTitle": "Preview",
+    "pvClose": "Close",
+    "pvHint": "This is how it looks with what is in the form right now, even if you haven’t saved yet. The times don’t count in the preview.",
+    "pvLangH": "Preview language",
+    "pvNotifH": "This is how the notification looks on the phone",
+    "pvPageH": "This is how the page looks",
+    "pvNow": "now",
+    "pvNoTitle": "(no title yet)",
+    "pvTrans": "Translating…",
+    "pvTransFail": "The translation didn’t work; you are seeing the Dutch text.",
+    "pvNoteStatus": "Note: the status is currently “{status}”. Visitors only see this page when the status is Active; until then they see “not found”.",
+    "pvNoteNotYet": "Note: visitors can’t see this page yet. It becomes visible from {when}. Until then they see “not started yet”.",
+    "pvNoteGone": "Note: the visibility is already over ({when}). Visitors now see “sorry, this deal is already over”.",
+    "pvNoteMissing": "These buttons are switched on but not (properly) filled in yet, so visitors don’t see them: {list}."
   },
   "it": {
     "offersH": "Messaggi push",
@@ -358,7 +403,7 @@
     "ofBadPhone": "Questo non è un numero di telefono.",
     "ofNeedTitle": "Inserisci un titolo.",
     "tmH": "Quando",
-    "tmHint": "Tutti gli orari sono ora greca (Europa/Atene), all’ora esatta. L’invio automatico e la pagina “purtroppo è troppo tardi” arrivano in un passaggio successivo; gli orari vengono già salvati qui.",
+    "tmHint": "Tutti gli orari sono ora greca (Europa/Atene), all’ora esatta. Fuori da questi orari il visitatore vede un messaggio gentile che l’offerta non è ancora iniziata o è già finita. L’invio automatico arriva in un passaggio successivo; l’orario di invio viene già salvato qui.",
     "tmFrom": "Visibile dal",
     "tmUntil": "Visibile fino al",
     "tmSend": "Invia il",
@@ -383,7 +428,22 @@
     "pcDown": "Giù",
     "pcAdd": "+ Aggiungi categoria",
     "pcSave": "Salva categorie",
-    "pcSavedNoI18n": "Salvato. Non tutte le traduzioni sono riuscite; compilale tu."
+    "pcSavedNoI18n": "Salvato. Non tutte le traduzioni sono riuscite; compilale tu.",
+    "pvBtn": "Vedi anteprima",
+    "pvTitle": "Anteprima",
+    "pvClose": "Chiudi",
+    "pvHint": "Ecco come appare con ciò che c’è ora nel modulo, anche se non hai ancora salvato. Gli orari non contano nell’anteprima.",
+    "pvLangH": "Lingua dell’anteprima",
+    "pvNotifH": "Così appare la notifica sul telefono",
+    "pvPageH": "Così appare la pagina",
+    "pvNow": "ora",
+    "pvNoTitle": "(ancora nessun titolo)",
+    "pvTrans": "Traduzione in corso…",
+    "pvTransFail": "La traduzione non è riuscita; vedi il testo in olandese.",
+    "pvNoteStatus": "Attenzione: lo stato è ora “{status}”. I visitatori vedono questa pagina solo quando lo stato è Attivo; fino ad allora vedono “non trovata”.",
+    "pvNoteNotYet": "Attenzione: i visitatori non vedono ancora questa pagina. Sarà visibile dal {when}. Fino ad allora vedono “non ancora iniziata”.",
+    "pvNoteGone": "Attenzione: la visibilità è già finita ({when}). I visitatori ora vedono “purtroppo questa offerta è già finita”.",
+    "pvNoteMissing": "Questi pulsanti sono attivi ma non ancora compilati (bene), quindi i visitatori non li vedono: {list}."
   },
   "tr": {
     "offersH": "Push bildirimleri",
@@ -451,7 +511,7 @@
     "ofBadPhone": "Bu bir telefon numarası değil.",
     "ofNeedTitle": "Bir başlık yaz.",
     "tmH": "Ne zaman",
-    "tmHint": "Tüm saatler Yunanistan saatidir (Avrupa/Atina), saat başına kadar. Otomatik gönderim ve “maalesef çok geç” sayfası sonraki bir adımda gelecek; saatler burada şimdiden kaydedilir.",
+    "tmHint": "Tüm saatler Yunanistan saatidir (Avrupa/Atina), saat başına kadar. Bu saatlerin dışında ziyaretçi, kampanyanın henüz başlamadığını ya da bittiğini söyleyen dostça bir mesaj görür. Otomatik gönderim sonraki bir adımda gelecek; gönderim saati burada şimdiden kaydedilir.",
     "tmFrom": "Şu tarihten itibaren görünür",
     "tmUntil": "Şu tarihe kadar görünür",
     "tmSend": "Gönderim zamanı",
@@ -476,7 +536,22 @@
     "pcDown": "Aşağı",
     "pcAdd": "+ Kategori ekle",
     "pcSave": "Kategorileri kaydet",
-    "pcSavedNoI18n": "Kaydedildi. Tüm çeviriler olmadı; onları kendin yaz."
+    "pcSavedNoI18n": "Kaydedildi. Tüm çeviriler olmadı; onları kendin yaz.",
+    "pvBtn": "Önizlemeyi gör",
+    "pvTitle": "Önizleme",
+    "pvClose": "Kapat",
+    "pvHint": "Formda şu an yazanlarla böyle görünür; henüz kaydetmemiş olsan bile. Önizlemede saatler dikkate alınmaz.",
+    "pvLangH": "Önizleme dili",
+    "pvNotifH": "Bildirim telefonda böyle görünür",
+    "pvPageH": "Sayfa böyle görünür",
+    "pvNow": "şimdi",
+    "pvNoTitle": "(henüz başlık yok)",
+    "pvTrans": "Çevriliyor…",
+    "pvTransFail": "Çeviri yapılamadı; Felemenkçe metni görüyorsun.",
+    "pvNoteStatus": "Dikkat: durum şu an “{status}”. Ziyaretçiler bu sayfayı ancak durum Aktif olunca görür; o zamana kadar “bulunamadı” görürler.",
+    "pvNoteNotYet": "Dikkat: ziyaretçiler bu sayfayı şu an göremez. {when} tarihinden itibaren görünür. O zamana kadar “henüz başlamadı” görürler.",
+    "pvNoteGone": "Dikkat: görünürlük süresi bitti ({when}). Ziyaretçiler şu an “maalesef bu kampanya sona erdi” görür.",
+    "pvNoteMissing": "Bu düğmeler açık ama henüz (doğru) doldurulmamış, bu yüzden ziyaretçiler görmez: {list}."
   },
   "es": {
     "offersH": "Mensajes push",
@@ -544,7 +619,7 @@
     "ofBadPhone": "Esto no es un número de teléfono.",
     "ofNeedTitle": "Escribe un título.",
     "tmH": "Cuándo",
-    "tmHint": "Todas las horas son hora de Grecia (Europa/Atenas), en punto. El envío automático y la página “lo sentimos, llegas tarde” llegarán en un paso posterior; las horas ya se guardan aquí.",
+    "tmHint": "Todas las horas son hora de Grecia (Europa/Atenas), en punto. Fuera de estas horas el visitante ve un mensaje amable de que la oferta aún no ha empezado o ya ha terminado. El envío automático llegará en un paso posterior; la hora de envío ya se guarda aquí.",
     "tmFrom": "Visible desde",
     "tmUntil": "Visible hasta",
     "tmSend": "Enviar el",
@@ -569,7 +644,22 @@
     "pcDown": "Abajo",
     "pcAdd": "+ Añadir categoría",
     "pcSave": "Guardar categorías",
-    "pcSavedNoI18n": "Guardado. No todas las traducciones han funcionado; rellénalas tú."
+    "pcSavedNoI18n": "Guardado. No todas las traducciones han funcionado; rellénalas tú.",
+    "pvBtn": "Ver vista previa",
+    "pvTitle": "Vista previa",
+    "pvClose": "Cerrar",
+    "pvHint": "Así se ve con lo que hay ahora en el formulario, aunque todavía no hayas guardado. Las horas no cuentan en la vista previa.",
+    "pvLangH": "Idioma de la vista previa",
+    "pvNotifH": "Así se ve la notificación en el teléfono",
+    "pvPageH": "Así se ve la página",
+    "pvNow": "ahora",
+    "pvNoTitle": "(aún sin título)",
+    "pvTrans": "Traduciendo…",
+    "pvTransFail": "La traducción no ha funcionado; ves el texto en neerlandés.",
+    "pvNoteStatus": "Atención: el estado ahora es “{status}”. Los visitantes solo ven esta página cuando el estado es Activo; hasta entonces ven “no encontrada”.",
+    "pvNoteNotYet": "Atención: los visitantes todavía no ven esta página. Será visible desde el {when}. Hasta entonces ven “todavía no ha empezado”.",
+    "pvNoteGone": "Atención: la visibilidad ya ha terminado ({when}). Los visitantes ven ahora “lo sentimos, esta oferta ya ha terminado”.",
+    "pvNoteMissing": "Estos botones están activados pero aún no (bien) rellenados, así que los visitantes no los ven: {list}."
   }
 };
   Object.keys(DICT).forEach(function (code) {
@@ -690,6 +780,7 @@
           '<button class="btn-wide" type="button" id="of-back2"><span data-i18n="ofBackList"></span></button>' +
           '<p class="notice" id="of-form-missing" hidden data-i18n="ofMissing"></p>' +
           '<h2 id="of-heading"></h2>' +
+          '<button class="btn-wide primary of-preview-btn" type="button" data-pv-open><span data-i18n="pvBtn"></span></button>' +
           // 1. what people see on their phone
           '<div class="card-block blue">' +
             '<h3 data-i18n="pfNotifH"></h3>' +
@@ -780,6 +871,7 @@
             '<p class="of-hint-box" data-i18n="ofSendLater"></p>' +
             '<p class="of-hint-box" id="of-sentinfo"></p>' +
           '</div>' +
+          '<button class="btn-wide primary of-preview-btn" type="button" data-pv-open><span data-i18n="pvBtn"></span></button>' +
           '<button class="btn" type="submit" id="of-save" data-i18n="ofSave"></button>' +
           '<div class="of-actions">' +
             '<button class="btn-wide" type="button" id="of-reuse" hidden><span data-i18n="ofReuse"></span></button>' +
@@ -798,6 +890,7 @@
         '<button class="btn" type="button" id="pc-save" data-i18n="pcSave"></button>' +
       '</section>';
     while (host.firstChild) main.appendChild(host.firstChild);
+    buildPreview();
     function logo(id, svg, key) {
       var b = $(id);
       b.innerHTML = icon(svg) + '<span data-i18n="' + key + '"></span>';
@@ -809,7 +902,7 @@
     logo("of-apple", "apple", "openApple");
     logo("of-order-wa-open", "wa", "btnWa");
     logo("of-order-url-open", "open", "ofOpenLink");
-    ["view-offers", "view-offer", "view-pcats"].forEach(function (id) {
+    ["view-offers", "view-offer", "view-pcats", "pv"].forEach(function (id) {
       Array.prototype.forEach.call($(id).querySelectorAll("[data-i18n]"), function (node) {
         var value = tx(node.getAttribute("data-i18n"));
         if (!value) return;
@@ -1248,6 +1341,39 @@
     };
   }
 
+  // The free translation service takes about 450 characters at a time, so a long page text is sent in pieces
+  // (cut at sentence ends) and put back together, with the same line breaks.
+  function translateLong(text) {
+    if (text.length <= 440) return B.translate(text);
+    var pieces = text.match(/[^.!?\n]+[.!?]*\s*|\n+/g) || [text];
+    var chunks = [], now = "";
+    function flush() { if (now.trim()) chunks.push(now); now = ""; }
+    pieces.forEach(function (piece) {
+      while (piece.length > 440) { flush(); chunks.push(piece.slice(0, 440)); piece = piece.slice(440); }
+      if ((now + piece).length > 440) flush();
+      now += piece;
+    });
+    flush();
+    var results = [];
+    return chunks.reduce(function (chain, chunk) {
+      return chain.then(function () {
+        return B.translate(chunk.trim()).then(function (res) { results.push(res || { map: null, failed: true }); });
+      });
+    }, Promise.resolve()).then(function () {
+      var map = {}, failed = false;
+      ["de", "en", "it", "tr", "es"].forEach(function (code) {
+        var all = results.every(function (r) { return r.map && r.map[code]; });
+        if (!all) { failed = true; return; }
+        map[code] = results.map(function (r, i) {
+          var tail = (chunks[i].match(/\s*$/) || [""])[0];
+          return r.map[code] + (tail || (i < chunks.length - 1 ? " " : ""));
+        }).join("").trim();
+      });
+      if (results.some(function (r) { return r.failed; })) failed = true;
+      return Object.keys(map).length ? { map: map, failed: failed } : { map: null, failed: true };
+    });
+  }
+
   // Translate the Dutch title, message and page text. Only texts that changed are translated again.
   function buildI18n(data, old, oldI18n, warn) {
     oldI18n = oldI18n || {};
@@ -1261,9 +1387,9 @@
       return Promise.resolve(keep);
     }
     return Promise.all([
-      titleSame ? Promise.resolve(null) : B.translate(data.title),
-      !data.message || msgSame ? Promise.resolve(null) : B.translate(data.message),
-      !data.body || bodySame ? Promise.resolve(null) : B.translate(data.body)
+      titleSame ? Promise.resolve(null) : translateLong(data.title),
+      !data.message || msgSame ? Promise.resolve(null) : translateLong(data.message),
+      !data.body || bodySame ? Promise.resolve(null) : translateLong(data.body)
     ]).then(function (parts) {
       var map = {};
       if (titleSame) LANGS.forEach(function (code) { if (code !== "nl" && oldI18n[code]) map[code] = oldI18n[code]; });
@@ -1469,6 +1595,191 @@
     say("of-msg", "", false);
     B.openLink("https://wa.me/" + parts.digits, false);
   }
+
+  // ------------------------------------------------------------------ preview (phone-sized, same code as pushbericht.html)
+  var pv = { ready: false, lang: "nl", row: null, cache: null, run: 0, failed: false, translating: false, open: false, state: null };
+  function buildPreview() {
+    var box = document.createElement("div");
+    box.id = "pv";
+    box.className = "pv-overlay";
+    box.hidden = true;
+    box.setAttribute("role", "dialog");
+    box.setAttribute("aria-modal", "true");
+    box.innerHTML =
+      '<div class="pv-panel">' +
+        '<div class="pv-head"><strong data-i18n="pvTitle"></strong><button class="btn-mini" type="button" id="pv-close"><span data-i18n="pvClose"></span></button></div>' +
+        '<div class="pv-scroll">' +
+          '<p class="hint" data-i18n="pvHint"></p>' +
+          '<p class="notice" id="pv-note" hidden></p>' +
+          '<p class="hint" data-i18n="pvLangH"></p>' +
+          '<div class="pv-langs" id="pv-langs"></div>' +
+          '<p class="hint" id="pv-trans" hidden></p>' +
+          '<h3 data-i18n="pvNotifH"></h3>' +
+          '<div class="pv-notif" id="pv-notif"><span class="pv-appicon" aria-hidden="true">🔅</span>' +
+            '<div class="pv-ntext"><div class="pv-nhead"><span class="pv-napp">Hello Kos</span><span class="pv-nnow" id="pv-nnow"></span></div>' +
+            '<div class="pv-ntitle" id="pv-ntitle"></div><div class="pv-nmsg" id="pv-nmsg"></div></div></div>' +
+          '<h3 data-i18n="pvPageH"></h3>' +
+          '<div class="pv-phone"><iframe id="pv-frame" title="Pushbericht"></iframe></div>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(box);
+    var langs = box.querySelector("#pv-langs");
+    LANGS.forEach(function (code) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "pv-lang";
+      b.setAttribute("data-pv-lang", code);
+      b.textContent = code.toUpperCase();
+      b.title = LANG_NAMES[code];
+      b.addEventListener("click", function () { pvSetLang(code); });
+      langs.appendChild(b);
+    });
+    box.querySelector("#pv-close").addEventListener("click", pvClose);
+    box.addEventListener("click", function (event) { if (event.target === box) pvClose(); });
+    document.addEventListener("keydown", function (event) { if (event.key === "Escape" && pv.open) pvClose(); });
+    window.addEventListener("message", function (event) {
+      var frame = $("pv-frame");
+      if (event.origin !== window.location.origin || !frame || event.source !== frame.contentWindow) return;
+      if (event.data && event.data.hkPreview === "ready") { pv.ready = true; pvPost(); }
+    });
+  }
+  function pvText(code, row, field) {
+    var base = row[field] || "";
+    if (code === "nl") return base;
+    var map = row.i18n || {};
+    if (field === "title") return (typeof map[code] === "string" && map[code]) || base;
+    var sub = map[field];
+    return (sub && typeof sub[code] === "string" && sub[code]) || base;
+  }
+  function pvRow() {
+    if (!cur) return null;
+    var coords = B.parseCoords($("of-coords").value);
+    var orderRaw = trim($("of-order-url").value);
+    var hdr = cur.header, ex = cur.extra;
+    var hero = hdr.mode === "own" ? (hdr.preview || hdr.url || "") : "";
+    var extra = ex.type !== "none" ? (ex.preview || ex.url || "") : "";
+    return {
+      id: cur.id, status: $("of-status").value || "draft",
+      title: trim($("of-title").value), message: trim($("of-message").value), body: trim($("of-body").value), i18n: null,
+      header_mode: hdr.mode, hero_url: hero || null,
+      media_type: extra ? ex.type : null, media_url: extra || null,
+      show_phone: $("of-on-phone").checked, phone: trim($("of-phone").value),
+      show_whatsapp: $("of-on-wa").checked, whatsapp: trim($("of-wa").value),
+      show_route: $("of-on-route").checked, place_name: trim($("of-place").value),
+      lat: coords.empty || coords.error ? null : coords.lat, lng: coords.empty || coords.error ? null : coords.lng,
+      show_order: $("of-on-order").checked, order_label: checkedValue("of-order-label") || "order", order_mode: checkedValue("of-order-mode") || "whatsapp",
+      order_whatsapp: trim($("of-order-wa").value), order_url: orderRaw ? (B.cleanUrl(orderRaw) || "") : "",
+      visible_from: dateTimeValue("tm-from"), visible_until: dateTimeValue("tm-until")
+    };
+  }
+  function pvSig(row) { return [row.title, row.message, row.body].join("\u0001"); }
+  function pvMissing(row) {
+    var out = [];
+    if (row.show_phone && !B.phoneParts(row.phone).digits) out.push(tx("btnCall"));
+    if (row.show_whatsapp && !B.phoneParts(row.whatsapp).digits) out.push(tx("btnWa"));
+    if (row.show_route && (row.lat == null || row.lng == null)) out.push(tx("btRoute"));
+    if (row.show_order) {
+      var okOrder = row.order_mode === "link" ? !!row.order_url : !!B.phoneParts(row.order_whatsapp).digits;
+      if (!okOrder) out.push(tx("btOrder"));
+    }
+    return out;
+  }
+  function pvWhen(iso) {
+    try { return new Intl.DateTimeFormat(pv.lang === "nl" ? "nl-NL" : pv.lang, { timeZone: "Europe/Athens", day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(iso)); }
+    catch (e) { return fmtDateTime(iso); }
+  }
+  function pvNotes() {
+    var row = pv.row, box = $("pv-note");
+    if (!row) { box.hidden = true; return; }
+    var lines = [], now = Date.now();
+    if (row.status !== "active") lines.push(tx("pvNoteStatus").replace("{status}", tx(STATUS_KEY[row.status] || "ofDraft").toLowerCase()));
+    else if (row.visible_from && now < Date.parse(row.visible_from)) lines.push(tx("pvNoteNotYet").replace("{when}", pvWhen(row.visible_from)));
+    else if (row.visible_until && now >= Date.parse(row.visible_until)) lines.push(tx("pvNoteGone").replace("{when}", pvWhen(row.visible_until)));
+    var miss = pvMissing(row);
+    if (miss.length) lines.push(tx("pvNoteMissing").replace("{list}", miss.join(", ")));
+    box.textContent = "";
+    lines.forEach(function (line) { var p = document.createElement("p"); p.textContent = line; box.appendChild(p); });
+    box.hidden = !lines.length;
+  }
+  function pvNotif() {
+    var row = pv.row || { title: "", message: "" };
+    var title = pvText(pv.lang, row, "title"), message = pvText(pv.lang, row, "message");
+    $("pv-ntitle").textContent = title || tx("pvNoTitle");
+    $("pv-nmsg").textContent = message;
+    $("pv-nmsg").hidden = !message;
+    $("pv-nnow").textContent = tx("pvNow");
+  }
+  function pvLangButtons() {
+    Array.prototype.forEach.call($("pv-langs").children, function (b) {
+      var on = b.getAttribute("data-pv-lang") === pv.lang;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+  }
+  function pvTrans() {
+    var node = $("pv-trans");
+    node.hidden = !(pv.translating || pv.failed);
+    node.textContent = pv.translating ? tx("pvTrans") : (pv.failed ? tx("pvTransFail") : "");
+  }
+  function pvPost() {
+    if (!pv.open) return;
+    pvNotif(); pvNotes(); pvLangButtons(); pvTrans();
+    var frame = $("pv-frame");
+    if (!pv.ready || !frame.contentWindow) return;
+    frame.contentWindow.postMessage({ hkPreview: "data", row: pv.row, lang: pv.lang }, window.location.origin);
+  }
+  // Translate what is in the form right now (only when the visitor language is not Dutch). Unchanged texts reuse the saved translations.
+  function pvEnsure() {
+    var row = pv.row;
+    if (!row || pv.lang === "nl" || !row.title) { pv.translating = false; pvPost(); return; }
+    var sig = pvSig(row);
+    if (pv.cache && pv.cache.sig === sig) { row.i18n = pv.cache.map; pv.failed = pv.cache.failed; pv.translating = false; pvPost(); return; }
+    var state = cur, run = ++pv.run, warn = { photo: false, i18n: false };
+    pv.translating = true; pv.failed = false;
+    pvPost();
+    buildI18n({ title: row.title, message: row.message, body: row.body }, state.row || {}, state.i18n, warn).then(function (map) {
+      if (run !== pv.run || !pv.open || cur !== state) return;
+      pv.cache = { sig: sig, map: map, failed: !!warn.i18n };
+      row.i18n = map; pv.failed = !!warn.i18n; pv.translating = false;
+      pvPost();
+    }).catch(function () {
+      if (run !== pv.run || !pv.open) return;
+      pv.translating = false; pv.failed = true; pvPost();
+    });
+  }
+  function pvSetLang(code) { pv.lang = code; pvEnsure(); }
+  function pvOpen() {
+    if (!cur) return;
+    pv.row = pvRow();
+    pv.lang = LANGS.indexOf(B.lang()) >= 0 ? B.lang() : "nl";
+    pv.open = true; pv.ready = false; pv.failed = false; pv.translating = false; pv.run++;
+    var sig = pvSig(pv.row);
+    if (pv.cache && pv.cache.sig === sig) pv.row.i18n = pv.cache.map;
+    $("pv").hidden = false;
+    document.body.classList.add("pv-open");
+    var frame = $("pv-frame");
+    frame.src = "pushbericht.html?preview=1&t=" + Date.now();
+    pvNotif(); pvNotes(); pvLangButtons(); pvTrans();
+    pvEnsure();
+    $("pv-close").focus();
+  }
+  function pvClose() {
+    if (!pv.open) return;
+    pv.open = false; pv.ready = false; pv.run++;
+    $("pv").hidden = true;
+    document.body.classList.remove("pv-open");
+    var frame = $("pv-frame");
+    frame.src = "about:blank";
+  }
+  function pvRefresh() {
+    if (!$("pv")) return;
+    Array.prototype.forEach.call($("pv").querySelectorAll("[data-i18n]"), function (node) {
+      var value = tx(node.getAttribute("data-i18n"));
+      if (value) node.textContent = value;
+    });
+    if (pv.open) { pvNotif(); pvNotes(); pvTrans(); }
+  }
+
   function bind() {
     $("of-back").addEventListener("click", function () { B.go(""); });
     $("of-add").addEventListener("click", function () { B.go("pushberichten/new"); });
@@ -1479,6 +1790,7 @@
     $("of-form").addEventListener("submit", saveOffer);
     $("of-reuse").addEventListener("click", function () { if (cur && cur.row) reuse(cur.row); });
     $("of-archive").addEventListener("click", function () { if (cur && !cur.isNew) archive(cur.id, false); });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-pv-open]"), function (b) { b.addEventListener("click", pvOpen); });
     $("of-title").addEventListener("input", renderCounters);
     $("of-message").addEventListener("input", renderCounters);
 
@@ -1569,6 +1881,7 @@
 
   // ------------------------------------------------------------------ hooks for beheer.html
   function route(hash) {
+    pvClose();
     if (hash.indexOf("pushberichten") !== 0) return false;
     if (!$("view-offers")) build();
     if (hash === "pushberichten/categorieen") { openCats(); return true; }
@@ -1580,6 +1893,7 @@
   // Language switch: re-draw in place so nothing typed gets lost. Returns true when one of the screens is open.
   function relang() {
     if (!$("view-offers")) return false;
+    pvRefresh();
     if (!$("view-offers").hidden) { fillFilter(); renderList(); resay("of-listmsg"); return true; }
     if (!$("view-offer").hidden) {
       if (cur) {
