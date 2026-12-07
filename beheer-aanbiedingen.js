@@ -1,6 +1,6 @@
 /* Beheer: Pushberichten (push messages, tables are still called offers) and push categories. Owner only (WB-61).
    Needs window.HK_BEHEER (the bridge that beheer.html sets up). Texts: keys of, pc and offersH in HK_DICT.
-   Hooks used by beheer.html: HK_OFFERS.route(hash), HK_OFFERS.relang(). No public page and no push sending yet. */
+   Hooks used by beheer.html: HK_OFFERS.route(hash), HK_OFFERS.relang(). Sending goes through the Supabase Edge Function send-push (OneSignal). */
 (function () {
   "use strict";
   var B = window.HK_BEHEER;
@@ -90,7 +90,7 @@
     "ofSavedNoI18n": "Opgeslagen. De vertaling is niet gelukt; de Nederlandse tekst blijft staan.",
     "ofPhotoFail": "Opgeslagen, maar een foto of filmpje is niet gelukt. Probeer het nog een keer.",
     "ofSaveFail": "Opslaan lukt niet:",
-    "ofSend": "Pushbericht versturen",
+    "ofSend": "Melding versturen",
     "ofSendLater": "Komt in een volgende stap. Dan kun je van hieruit dit pushbericht versturen.",
     "ofLastSent": "Laatst verstuurd:",
     "ofNeverSent": "Nog niet verstuurd.",
@@ -120,7 +120,26 @@
     "pvNoteNotYet": "Let op: bezoekers zien deze pagina nu nog niet. Hij is zichtbaar vanaf {when}. Tot dan zien ze ‘nog niet begonnen’.",
     "pvNoteGone": "Let op: de zichtbaarheid is al voorbij ({when}). Bezoekers zien nu ‘helaas, deze actie is al voorbij’.",
     "pvNoteMissing": "Deze knoppen staan aan maar zijn nog niet (goed) ingevuld, dus bezoekers zien ze niet: {list}.",
-    "btOrderBook": "Boeken"
+    "btOrderBook": "Boeken",
+    "ofSending": "Bezig met versturen…",
+    "ofSendInfo": "Je ziet eerst naar hoeveel mensen de melding gaat. Pas na jouw ‘OK’ wordt hij verstuurd.",
+    "ofSendInfoLater": "Ingepland: de melding komt op {t} (tijd op Kos) aan. Je ziet eerst naar hoeveel mensen hij gaat.",
+    "ofSendSaveFirst": "Sla eerst op. Daarna kun je de melding versturen.",
+    "ofSendNeedActive": "Zet de status op ‘Actief’ en sla op om te kunnen versturen.",
+    "ofSendNeedText": "Vul een titel en een korte melding in en sla op.",
+    "ofSendExpired": "Dit pushbericht is verlopen (‘Zichtbaar tot’ is voorbij). Pas de datum aan en sla op.",
+    "ofSendTooFar": "Het verzendmoment ligt meer dan 30 dagen vooruit. Kies een eerdere tijd en sla op.",
+    "ofSendCounting": "Even tellen hoeveel mensen meldingen aan hebben…",
+    "ofSendAsk": "Naar ongeveer {n} mensen versturen?",
+    "ofSendAskLater": "De melding komt aan op {t} (tijd op Kos).",
+    "ofSentOk": "Verstuurd! De melding gaat nu naar ongeveer {n} mensen.",
+    "ofSentLater": "Ingepland! De melding gaat op {t} (tijd op Kos) naar ongeveer {n} mensen.",
+    "ofSendNoOne": "Er heeft nog niemand meldingen aangezet voor dit onderwerp. Er is niets verstuurd.",
+    "ofSendNotDeployed": "Versturen is nog niet geïnstalleerd: de functie ‘send-push’ staat nog niet in Supabase. Er is niets verstuurd.",
+    "ofSendNoKey": "De OneSignal-sleutel ontbreekt nog in Supabase (geheim ONESIGNAL_REST_API_KEY). Er is niets verstuurd.",
+    "ofSendNoMigration": "De meldingenlijst bestaat nog niet. Voer eerst migration-016 uit in Supabase.",
+    "ofSendNotOwner": "Alleen de eigenaar mag meldingen versturen. Log opnieuw in en probeer het nog eens.",
+    "ofSendFail": "Versturen is niet gelukt. Probeer het later nog eens."
   },
   "de": {
     "offersH": "Push-Nachrichten",
@@ -199,7 +218,7 @@
     "ofSavedNoI18n": "Gespeichert. Die Übersetzung hat nicht geklappt; der niederländische Text bleibt stehen.",
     "ofPhotoFail": "Gespeichert, aber ein Foto oder Video hat nicht geklappt. Versuche es noch einmal.",
     "ofSaveFail": "Speichern klappt nicht:",
-    "ofSend": "Push-Nachricht senden",
+    "ofSend": "Benachrichtigung senden",
     "ofSendLater": "Kommt in einem späteren Schritt. Dann kannst du von hier aus diese Push-Nachricht senden.",
     "ofLastSent": "Zuletzt gesendet:",
     "ofNeverSent": "Noch nicht gesendet.",
@@ -229,7 +248,26 @@
     "pvNoteNotYet": "Achtung: Besucher sehen diese Seite jetzt noch nicht. Sie ist ab {when} sichtbar. Bis dahin sehen sie „noch nicht begonnen“.",
     "pvNoteGone": "Achtung: Die Sichtbarkeit ist schon vorbei ({when}). Besucher sehen jetzt „leider ist diese Aktion schon vorbei“.",
     "pvNoteMissing": "Diese Buttons sind eingeschaltet, aber noch nicht (richtig) ausgefüllt, darum sehen Besucher sie nicht: {list}.",
-    "btOrderBook": "Buchen"
+    "btOrderBook": "Buchen",
+    "ofSending": "Wird gesendet…",
+    "ofSendInfo": "Du siehst zuerst, an wie viele Personen die Benachrichtigung geht. Erst nach deinem ‚OK‘ wird sie gesendet.",
+    "ofSendInfoLater": "Geplant: Die Benachrichtigung kommt am {t} (Zeit auf Kos) an. Du siehst zuerst, an wie viele Personen sie geht.",
+    "ofSendSaveFirst": "Speichere zuerst. Danach kannst du die Benachrichtigung senden.",
+    "ofSendNeedActive": "Setze den Status auf ‚Aktiv‘ und speichere, um senden zu können.",
+    "ofSendNeedText": "Gib einen Titel und eine kurze Nachricht ein und speichere.",
+    "ofSendExpired": "Diese Push-Nachricht ist abgelaufen (‚Sichtbar bis‘ ist vorbei). Ändere das Datum und speichere.",
+    "ofSendTooFar": "Der Sendezeitpunkt liegt mehr als 30 Tage in der Zukunft. Wähle eine frühere Zeit und speichere.",
+    "ofSendCounting": "Es wird gezählt, wie viele Personen Benachrichtigungen eingeschaltet haben…",
+    "ofSendAsk": "An etwa {n} Personen senden?",
+    "ofSendAskLater": "Die Benachrichtigung kommt am {t} (Zeit auf Kos) an.",
+    "ofSentOk": "Gesendet! Die Benachrichtigung geht jetzt an etwa {n} Personen.",
+    "ofSentLater": "Geplant! Die Benachrichtigung geht am {t} (Zeit auf Kos) an etwa {n} Personen.",
+    "ofSendNoOne": "Noch niemand hat Benachrichtigungen für dieses Thema eingeschaltet. Es wurde nichts gesendet.",
+    "ofSendNotDeployed": "Senden ist noch nicht eingerichtet: Die Funktion ‚send-push‘ fehlt noch in Supabase. Es wurde nichts gesendet.",
+    "ofSendNoKey": "Der OneSignal-Schlüssel fehlt noch in Supabase (Secret ONESIGNAL_REST_API_KEY). Es wurde nichts gesendet.",
+    "ofSendNoMigration": "Die Benachrichtigungsliste gibt es noch nicht. Führe zuerst migration-016 in Supabase aus.",
+    "ofSendNotOwner": "Nur der Inhaber darf Benachrichtigungen senden. Melde dich neu an und versuche es noch einmal.",
+    "ofSendFail": "Senden hat nicht geklappt. Bitte versuche es später noch einmal."
   },
   "en": {
     "offersH": "Push messages",
@@ -308,7 +346,7 @@
     "ofSavedNoI18n": "Saved. The translation did not work; the Dutch text stays.",
     "ofPhotoFail": "Saved, but a photo or video did not work. Try again.",
     "ofSaveFail": "Saving did not work:",
-    "ofSend": "Send push message",
+    "ofSend": "Send notification",
     "ofSendLater": "Coming in a later step. Then you can send this push message from here.",
     "ofLastSent": "Last sent:",
     "ofNeverSent": "Not sent yet.",
@@ -338,7 +376,26 @@
     "pvNoteNotYet": "Note: visitors can’t see this page yet. It becomes visible from {when}. Until then they see “not started yet”.",
     "pvNoteGone": "Note: the visibility is already over ({when}). Visitors now see “sorry, this deal is already over”.",
     "pvNoteMissing": "These buttons are switched on but not (properly) filled in yet, so visitors don’t see them: {list}.",
-    "btOrderBook": "Book"
+    "btOrderBook": "Book",
+    "ofSending": "Sending…",
+    "ofSendInfo": "You'll first see how many people the notification goes to. It's only sent after you press ‘OK’.",
+    "ofSendInfoLater": "Scheduled: the notification arrives on {t} (Kos time). You'll first see how many people it goes to.",
+    "ofSendSaveFirst": "Save first. Then you can send the notification.",
+    "ofSendNeedActive": "Set the status to ‘Active’ and save to be able to send.",
+    "ofSendNeedText": "Fill in a title and a short message and save.",
+    "ofSendExpired": "This push message has expired (‘Visible until’ has passed). Change the date and save.",
+    "ofSendTooFar": "The send time is more than 30 days ahead. Pick an earlier time and save.",
+    "ofSendCounting": "Counting how many people have notifications on…",
+    "ofSendAsk": "Send to about {n} people?",
+    "ofSendAskLater": "The notification arrives on {t} (Kos time).",
+    "ofSentOk": "Sent! The notification is now going to about {n} people.",
+    "ofSentLater": "Scheduled! The notification goes to about {n} people on {t} (Kos time).",
+    "ofSendNoOne": "Nobody has turned on notifications for this topic yet. Nothing was sent.",
+    "ofSendNotDeployed": "Sending isn't set up yet: the ‘send-push’ function isn't in Supabase yet. Nothing was sent.",
+    "ofSendNoKey": "The OneSignal key is still missing in Supabase (secret ONESIGNAL_REST_API_KEY). Nothing was sent.",
+    "ofSendNoMigration": "The notification list doesn't exist yet. Run migration-016 in Supabase first.",
+    "ofSendNotOwner": "Only the owner can send notifications. Sign in again and try once more.",
+    "ofSendFail": "Sending didn't work. Please try again later."
   },
   "it": {
     "offersH": "Messaggi push",
@@ -417,7 +474,7 @@
     "ofSavedNoI18n": "Salvato. La traduzione non è riuscita; resta il testo olandese.",
     "ofPhotoFail": "Salvato, ma una foto o un video non è riuscito. Riprova.",
     "ofSaveFail": "Il salvataggio non è riuscito:",
-    "ofSend": "Invia messaggio push",
+    "ofSend": "Invia notifica",
     "ofSendLater": "Arriva in un passaggio successivo. Allora potrai inviare da qui questo messaggio push.",
     "ofLastSent": "Ultimo invio:",
     "ofNeverSent": "Non ancora inviato.",
@@ -447,7 +504,26 @@
     "pvNoteNotYet": "Attenzione: i visitatori non vedono ancora questa pagina. Sarà visibile dal {when}. Fino ad allora vedono “non ancora iniziata”.",
     "pvNoteGone": "Attenzione: la visibilità è già finita ({when}). I visitatori ora vedono “purtroppo questa offerta è già finita”.",
     "pvNoteMissing": "Questi pulsanti sono attivi ma non ancora compilati (bene), quindi i visitatori non li vedono: {list}.",
-    "btOrderBook": "Prenotazione"
+    "btOrderBook": "Prenotazione",
+    "ofSending": "Invio in corso…",
+    "ofSendInfo": "Prima vedi a quante persone arriva la notifica. Viene inviata solo dopo il tuo ‘OK’.",
+    "ofSendInfoLater": "Programmata: la notifica arriva il {t} (ora di Kos). Prima vedi a quante persone arriva.",
+    "ofSendSaveFirst": "Salva prima. Poi puoi inviare la notifica.",
+    "ofSendNeedActive": "Imposta lo stato su ‘Attivo’ e salva per poter inviare.",
+    "ofSendNeedText": "Inserisci un titolo e un breve messaggio e salva.",
+    "ofSendExpired": "Questo messaggio push è scaduto (‘Visibile fino al’ è passato). Cambia la data e salva.",
+    "ofSendTooFar": "L'invio è a più di 30 giorni da oggi. Scegli un orario prima e salva.",
+    "ofSendCounting": "Sto contando quante persone hanno attivato le notifiche…",
+    "ofSendAsk": "Inviare a circa {n} persone?",
+    "ofSendAskLater": "La notifica arriva il {t} (ora di Kos).",
+    "ofSentOk": "Inviata! La notifica sta arrivando a circa {n} persone.",
+    "ofSentLater": "Programmata! La notifica arriva il {t} (ora di Kos) a circa {n} persone.",
+    "ofSendNoOne": "Nessuno ha ancora attivato le notifiche per questo argomento. Non è stato inviato nulla.",
+    "ofSendNotDeployed": "L'invio non è ancora installato: la funzione ‘send-push’ non è ancora in Supabase. Non è stato inviato nulla.",
+    "ofSendNoKey": "Manca ancora la chiave OneSignal in Supabase (segreto ONESIGNAL_REST_API_KEY). Non è stato inviato nulla.",
+    "ofSendNoMigration": "L'elenco delle notifiche non esiste ancora. Esegui prima migration-016 in Supabase.",
+    "ofSendNotOwner": "Solo il proprietario può inviare notifiche. Accedi di nuovo e riprova.",
+    "ofSendFail": "L'invio non è riuscito. Riprova più tardi."
   },
   "tr": {
     "offersH": "Push bildirimleri",
@@ -526,7 +602,7 @@
     "ofSavedNoI18n": "Kaydedildi. Çeviri olmadı; Felemenkçe metin kalıyor.",
     "ofPhotoFail": "Kaydedildi, ama bir fotoğraf veya video olmadı. Yeniden dene.",
     "ofSaveFail": "Kaydetme olmadı:",
-    "ofSend": "Push bildirimini gönder",
+    "ofSend": "Bildirim gönder",
     "ofSendLater": "Sonraki bir adımda gelecek. O zaman bu push bildirimini buradan gönderebilirsin.",
     "ofLastSent": "Son gönderim:",
     "ofNeverSent": "Henüz gönderilmedi.",
@@ -556,7 +632,26 @@
     "pvNoteNotYet": "Dikkat: ziyaretçiler bu sayfayı şu an göremez. {when} tarihinden itibaren görünür. O zamana kadar “henüz başlamadı” görürler.",
     "pvNoteGone": "Dikkat: görünürlük süresi bitti ({when}). Ziyaretçiler şu an “maalesef bu kampanya sona erdi” görür.",
     "pvNoteMissing": "Bu düğmeler açık ama henüz (doğru) doldurulmamış, bu yüzden ziyaretçiler görmez: {list}.",
-    "btOrderBook": "Ayırt"
+    "btOrderBook": "Ayırt",
+    "ofSending": "Gönderiliyor…",
+    "ofSendInfo": "Önce bildirimin kaç kişiye gideceğini görürsün. Ancak ‘Tamam’a bastıktan sonra gönderilir.",
+    "ofSendInfoLater": "Planlandı: bildirim {t} (Kos saati) tarihinde ulaşır. Önce kaç kişiye gideceğini görürsün.",
+    "ofSendSaveFirst": "Önce kaydet. Sonra bildirimi gönderebilirsin.",
+    "ofSendNeedActive": "Gönderebilmek için durumu ‘Aktif’ yap ve kaydet.",
+    "ofSendNeedText": "Bir başlık ve kısa bir mesaj yaz ve kaydet.",
+    "ofSendExpired": "Bu push mesajının süresi doldu (‘Şu tarihe kadar görünür’ geçti). Tarihi değiştir ve kaydet.",
+    "ofSendTooFar": "Gönderim zamanı 30 günden daha ileride. Daha erken bir zaman seç ve kaydet.",
+    "ofSendCounting": "Bildirimleri açık olan kişiler sayılıyor…",
+    "ofSendAsk": "Yaklaşık {n} kişiye gönderilsin mi?",
+    "ofSendAskLater": "Bildirim {t} (Kos saati) tarihinde ulaşır.",
+    "ofSentOk": "Gönderildi! Bildirim şimdi yaklaşık {n} kişiye gidiyor.",
+    "ofSentLater": "Planlandı! Bildirim {t} (Kos saati) tarihinde yaklaşık {n} kişiye gidecek.",
+    "ofSendNoOne": "Bu konu için henüz kimse bildirimleri açmadı. Hiçbir şey gönderilmedi.",
+    "ofSendNotDeployed": "Gönderme henüz kurulmadı: ‘send-push’ fonksiyonu henüz Supabase'de yok. Hiçbir şey gönderilmedi.",
+    "ofSendNoKey": "OneSignal anahtarı Supabase'de hâlâ eksik (gizli ONESIGNAL_REST_API_KEY). Hiçbir şey gönderilmedi.",
+    "ofSendNoMigration": "Bildirim listesi henüz yok. Önce Supabase'de migration-016'yı çalıştır.",
+    "ofSendNotOwner": "Bildirimleri yalnızca sahip gönderebilir. Tekrar giriş yap ve yeniden dene.",
+    "ofSendFail": "Gönderme başarısız oldu. Lütfen daha sonra tekrar dene."
   },
   "es": {
     "offersH": "Mensajes push",
@@ -635,7 +730,7 @@
     "ofSavedNoI18n": "Guardado. La traducción no ha funcionado; se queda el texto en neerlandés.",
     "ofPhotoFail": "Guardado, pero una foto o un vídeo no ha funcionado. Inténtalo otra vez.",
     "ofSaveFail": "No se ha podido guardar:",
-    "ofSend": "Enviar mensaje push",
+    "ofSend": "Enviar notificación",
     "ofSendLater": "Llegará en un paso posterior. Entonces podrás enviar desde aquí este mensaje push.",
     "ofLastSent": "Último envío:",
     "ofNeverSent": "Aún no enviado.",
@@ -665,7 +760,26 @@
     "pvNoteNotYet": "Atención: los visitantes todavía no ven esta página. Será visible desde el {when}. Hasta entonces ven “todavía no ha empezado”.",
     "pvNoteGone": "Atención: la visibilidad ya ha terminado ({when}). Los visitantes ven ahora “lo sentimos, esta oferta ya ha terminado”.",
     "pvNoteMissing": "Estos botones están activados pero aún no (bien) rellenados, así que los visitantes no los ven: {list}.",
-    "btOrderBook": "Reservar ahora"
+    "btOrderBook": "Reservar ahora",
+    "ofSending": "Enviando…",
+    "ofSendInfo": "Primero verás a cuántas personas llega la notificación. Solo se envía después de tu ‘Aceptar’.",
+    "ofSendInfoLater": "Programada: la notificación llega el {t} (hora de Kos). Primero verás a cuántas personas llega.",
+    "ofSendSaveFirst": "Guarda primero. Después podrás enviar la notificación.",
+    "ofSendNeedActive": "Pon el estado en ‘Activo’ y guarda para poder enviar.",
+    "ofSendNeedText": "Escribe un título y un mensaje corto y guarda.",
+    "ofSendExpired": "Este mensaje push ha caducado (‘Visible hasta’ ya pasó). Cambia la fecha y guarda.",
+    "ofSendTooFar": "El envío está a más de 30 días. Elige una hora anterior y guarda.",
+    "ofSendCounting": "Contando cuántas personas tienen las notificaciones activadas…",
+    "ofSendAsk": "¿Enviar a unas {n} personas?",
+    "ofSendAskLater": "La notificación llega el {t} (hora de Kos).",
+    "ofSentOk": "¡Enviada! La notificación va ahora a unas {n} personas.",
+    "ofSentLater": "¡Programada! La notificación llega el {t} (hora de Kos) a unas {n} personas.",
+    "ofSendNoOne": "Nadie ha activado todavía las notificaciones para este tema. No se ha enviado nada.",
+    "ofSendNotDeployed": "El envío aún no está instalado: la función ‘send-push’ todavía no está en Supabase. No se ha enviado nada.",
+    "ofSendNoKey": "Todavía falta la clave de OneSignal en Supabase (secreto ONESIGNAL_REST_API_KEY). No se ha enviado nada.",
+    "ofSendNoMigration": "La lista de notificaciones aún no existe. Ejecuta primero migration-016 en Supabase.",
+    "ofSendNotOwner": "Solo el propietario puede enviar notificaciones. Inicia sesión de nuevo e inténtalo otra vez.",
+    "ofSendFail": "El envío no ha funcionado. Inténtalo más tarde."
   }
 };
   Object.keys(DICT).forEach(function (code) {
@@ -875,7 +989,8 @@
           '</div>' +
           '<div class="card-block plain">' +
             '<button class="btn-wide of-send" type="button" id="of-send" disabled><span data-i18n="ofSend"></span></button>' +
-            '<p class="of-hint-box" data-i18n="ofSendLater"></p>' +
+            '<p class="of-hint-box" id="of-send-hint"></p>' +
+            '<p class="msg" id="of-send-msg" hidden></p>' +
             '<p class="of-hint-box" id="of-sentinfo"></p>' +
           '</div>' +
           '<button class="btn-wide primary of-preview-btn" type="button" data-pv-open><span data-i18n="pvBtn"></span></button>' +
@@ -929,6 +1044,9 @@
   var filter = "all";
   var cur = null;
   var flash = "";
+  var dirty = false;
+  var sending = false;
+  var sendNote = null;
   var token = 0;
 
   function loadCats() {
@@ -1257,8 +1375,118 @@
     $("of-reuse").hidden = cur.isNew;
     $("of-archive").hidden = cur.isNew || cur.status === "archived";
     renderSentInfo();
+    dirty = false;
+    sendNote = null;
+    renderSend();
     if (catsMissing) $("of-form-missing").hidden = false;
     if (flash) { say("of-msg", flash, true); flash = ""; }
+  }
+
+  // ------------------------------------------------------------------ sending (Supabase Edge Function "send-push" -> OneSignal)
+  function sendBlock() {
+    if (!cur || cur.isNew || !cur.row) return "ofSendSaveFirst";
+    var row = cur.row;
+    if (row.status !== "active") return "ofSendNeedActive";
+    if (!trim(row.title) || !trim(row.message)) return "ofSendNeedText";
+    if (row.visible_until && Date.parse(row.visible_until) <= Date.now()) return "ofSendExpired";
+    return "";
+  }
+  function renderSend() {
+    var btn = $("of-send");
+    if (!btn) return;
+    var block = sendBlock();
+    btn.disabled = sending || !!block;
+    btn.querySelector("span").textContent = sending ? tx("ofSending") : tx("ofSend");
+    var hint = $("of-send-hint");
+    var key = block || (dirty ? "ofSendSaveFirst" : (cur && cur.row && cur.row.send_at && Date.parse(cur.row.send_at) > Date.now() + 60000 ? "ofSendInfoLater" : "ofSendInfo"));
+    hint.textContent = fill(tx(key), { t: cur && cur.row && cur.row.send_at ? fmtDateTime(cur.row.send_at) : "" });
+    var node = $("of-send-msg");
+    if (!sendNote) { node.hidden = true; node.textContent = ""; return; }
+    node.hidden = false;
+    node.className = "msg " + (sendNote.ok ? "ok" : "bad");
+    node.textContent = (fill(tx(sendNote.key), sendNote.vars || {}) + (sendNote.detail ? " (" + sendNote.detail + ")" : "")).trim();
+  }
+  function fill(text, vars) {
+    return String(text || "").replace(/\{(\w+)\}/g, function (m, k) { return vars[k] != null ? String(vars[k]) : m; });
+  }
+  function sendSay(key, ok, vars, detail) {
+    sendNote = key ? { key: key, ok: ok, vars: vars || {}, detail: detail || "" } : null;
+    renderSend();
+    try { $("of-send-msg").scrollIntoView({ block: "nearest" }); } catch (e) {}
+  }
+  function siteUrl() {
+    var c = window.HK_PUSH_CONFIG;
+    return c && c.siteUrl ? c.siteUrl : "https://hellokosbot.github.io/Hello-kos-Website-2/";
+  }
+  function stop(code, detail) { var e = new Error(code); e.hkCode = code; e.hkDetail = detail || ""; return e; }
+  // Turns a functions.invoke error into one of our codes. A function that is not deployed gives 404 or a network error.
+  function fnError(err) {
+    var name = (err && err.name) || "";
+    var ctx = err && err.context;
+    if (name === "FunctionsFetchError" || name === "FunctionsRelayError") return Promise.resolve({ code: "not_deployed" });
+    if (ctx && typeof ctx.status === "number") {
+      var status = ctx.status;
+      var read = typeof ctx.clone === "function" ? ctx.clone().json() : (typeof ctx.json === "function" ? ctx.json() : Promise.reject());
+      return Promise.resolve(read).then(function (body) {
+        if (body && body.error) return { code: String(body.error), detail: body.detail || "" };
+        return { code: status === 404 ? "not_deployed" : "http", detail: "HTTP " + status };
+      }, function () {
+        return { code: status === 404 ? "not_deployed" : "http", detail: "HTTP " + status };
+      });
+    }
+    return Promise.resolve({ code: "unknown", detail: B.errText(err) });
+  }
+  var SEND_ERR = {
+    not_deployed: "ofSendNotDeployed", no_key: "ofSendNoKey", not_owner: "ofSendNotOwner", no_migration: "ofSendNoMigration",
+    no_table: "ofSendNoMigration", no_recipients: "ofSendNoOne", not_active: "ofSendNeedActive", no_text: "ofSendNeedText",
+    expired: "ofSendExpired", too_far: "ofSendTooFar", no_offer: "ofSendFail", send_failed: "ofSendFail"
+  };
+  function sendPush() {
+    if (sending || !cur) return;
+    if (dirty) { sendSay("ofSendSaveFirst", false); return; }
+    var block = sendBlock();
+    if (block) { sendSay(block, false); return; }
+    var state = cur;
+    var row = state.row;
+    var later = row.send_at && Date.parse(row.send_at) > Date.now() + 60000;
+    sending = true;
+    sendSay("ofSendCounting", true);
+    client().rpc("push_audience_count", { p_offer_id: row.id }).then(function (res) {
+      if (res.error) {
+        if (/push_audience_count|push_subscribers|does not exist|schema cache|PGRST202/i.test(B.errText(res.error) + " " + (res.error.code || ""))) throw stop("no_migration");
+        throw stop("unknown", B.errText(res.error));
+      }
+      var n = Number(res.data) || 0;
+      if (!n) throw stop("no_recipients");
+      var ask = fill(tx("ofSendAsk"), { n: n }) + (later ? "\n" + fill(tx("ofSendAskLater"), { t: fmtDateTime(row.send_at) }) : "");
+      if (!window.confirm(ask)) throw stop("cancel");
+      sendSay("ofSending", true);
+      return client().functions.invoke("send-push", { body: { offer_id: row.id, site_url: siteUrl() } }).then(function (out) {
+        if (out.error) return fnError(out.error).then(function (c) { throw stop(c.code, c.detail); });
+        var d = out.data || {};
+        if (typeof d === "string") { try { d = JSON.parse(d); } catch (e) { d = {}; } }
+        if (!d.ok) throw stop(d.error || "unknown", d.detail || "");
+        return d;
+      });
+    }).then(function (d) {
+      sending = false;
+      if (cur !== state) return;
+      row.last_sent_at = d.last_sent_at || new Date().toISOString();
+      offers.forEach(function (o) { if (o.id === row.id) o.last_sent_at = row.last_sent_at; });
+      renderSentInfo();
+      if (d.scheduled_for) sendSay("ofSentLater", true, { n: d.recipients, t: fmtDateTime(d.scheduled_for) });
+      else sendSay("ofSentOk", true, { n: d.recipients });
+      if (d.partial) sendNote.detail = String(d.partial).slice(0, 200), renderSend();
+    }).catch(function (err) {
+      sending = false;
+      if (cur !== state) return;
+      var code = (err && err.hkCode) || "unknown";
+      if (code === "cancel") { sendSay("", true); return; }
+      var key = SEND_ERR[code] || "ofSendFail";
+      var detail = (err && err.hkDetail) || (code === "unknown" ? B.errText(err) : "");
+      if (key !== "ofSendFail" && key !== "ofSendNoKey") detail = "";
+      sendSay(key, false, {}, detail);
+    });
   }
 
   function pickInto(fileInput, handler, msgId) {
@@ -1795,6 +2023,13 @@
     $("of-back2").addEventListener("click", function () { B.go("pushberichten"); });
     $("pc-back").addEventListener("click", function () { B.go("pushberichten"); });
     $("of-form").addEventListener("submit", saveOffer);
+    function markDirty(e) {
+      if (!cur || (e && e.target && e.target.closest && e.target.closest("#of-send"))) return;
+      if (!dirty) { dirty = true; renderSend(); }
+    }
+    $("of-form").addEventListener("input", markDirty);
+    $("of-form").addEventListener("change", markDirty);
+    $("of-send").addEventListener("click", sendPush);
     $("of-reuse").addEventListener("click", function () { if (cur && cur.row) reuse(cur.row); });
     $("of-archive").addEventListener("click", function () { if (cur && !cur.isNew) archive(cur.id, false); });
     Array.prototype.forEach.call(document.querySelectorAll("[data-pv-open]"), function (b) { b.addEventListener("click", pvOpen); });
@@ -1907,6 +2142,7 @@
         fillStatusOptions();
         renderCatChecks();
         renderSentInfo();
+        renderSend();
         renderExtra();
         resay("of-msg");
         var em = $("of-extra-msg"); if (em && !em.hidden && em.dataset.key) localMsg("of-extra-msg", em.dataset.key, false, em.dataset.detail);
