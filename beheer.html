@@ -156,6 +156,7 @@ h2 { font-size: 1.05rem; margin: 16px 0 8px; color: var(--gold); }
 }
 </style>
 <link rel="stylesheet" href="beheer-shared.css?v=4">
+<link rel="stylesheet" href="beheer-aanbiedingen.css?v=1">
 </head>
 <body class="hk-page">
 <header class="app-header">
@@ -1652,6 +1653,17 @@ window.HK_DICT = {
   var items = [];
   var suppliers = [];
 
+  // Small bridge for beheer-aanbiedingen.js (Aanbiedingen en categorieën voor meldingen).
+  window.HK_BEHEER = {
+    client: function () { return client; }, t: function () { return t(); }, lang: function () { return lang(); },
+    go: function (hash, opts) { go(hash, opts); }, show: function (name) { show(name); },
+    errText: function (err) { return errText(err); }, isMissingTable: function (err) { return isMissingTable(err); },
+    phoneParts: function (raw) { return phoneParts(raw); }, cleanUrl: function (raw, kind) { return cleanUrl(raw, kind); },
+    parseCoords: function (raw) { return parseCoords(raw); }, openLink: function (url, same) { openLink(url, same); },
+    resizePhoto: function (file) { return resizePhoto(file); }, jpegFile: function (blob, name) { return jpegFile(blob, name); },
+    translate: function (text) { return translateTitle(text); }
+  };
+
   function lang() {
     var value = "nl";
     try { value = localStorage.getItem("hk-lang") || "nl"; } catch (e) {}
@@ -1677,8 +1689,9 @@ window.HK_DICT = {
 
   function show(name) {
     if (name !== "bike") saveItemDraftNow();
-    ["loading", "login", "forgot", "newpass", "norights", "dash", "cats", "pick", "folders", "supplier", "bike"].forEach(function (id) {
-      document.getElementById("view-" + id).hidden = id !== name;
+    ["loading", "login", "forgot", "newpass", "norights", "dash", "cats", "pick", "folders", "supplier", "bike", "offers", "offer", "pcats"].forEach(function (id) {
+      var view = document.getElementById("view-" + id);
+      if (view) view.hidden = id !== name;
     });
   }
   function setMsg(id, key, ok, detail) {
@@ -2049,6 +2062,8 @@ window.HK_DICT = {
     var cat = hash.match(/^cat\/([a-z0-9-]+)$/i);
     if (cat) return ["", pickForCat(cat[1]), hash];
     if (hash === "verhuur" || hash === "excursies") return ["", hash];
+    if (hash === "aanbiedingen") return ["", hash];
+    if (/^aanbiedingen\/(categorieen|new|[0-9a-f-]{36})$/i.test(hash)) return ["", "aanbiedingen", hash];
     return [""];
   }
   function categoryInView() {
@@ -2168,6 +2183,7 @@ window.HK_DICT = {
     grid.textContent = "";
     grid.appendChild(makeStartTile(t().verhuurH || "Verhuur", "img/hk/home-huren.jpg", "verhuur"));
     grid.appendChild(makeStartTile(t().excursiesH || "Excursies", "img/hk/home-excursies.jpg", "excursies"));
+    grid.appendChild(makeStartTile(t().offersH || "Aanbiedingen", "img/hk/home-hero.jpg", "aanbiedingen"));
   }
   function showPick(kind) {
     currentTour = "";
@@ -4012,6 +4028,7 @@ window.HK_DICT = {
     seedHistory();
     var hash = viewHash();
     if (!hash || hash.indexOf("type=") >= 0) { currentTour = ""; showCats(); return; }
+    if (window.HK_OFFERS && window.HK_OFFERS.route(hash)) { currentTour = ""; return; }
     if (hash === "verhuur") { currentTour = ""; showPick("verhuur"); return; }
     if (hash === "excursies") { currentTour = ""; showPick("excursies"); return; }
     var bikeTour = hash.match(/^cat\/excursies\/tour\/([a-z0-9-]+)\/supplier\/([0-9a-f-]{36})\/bike\/(new|[0-9a-f-]{36})$/i);
@@ -4895,7 +4912,7 @@ window.HK_DICT = {
       var el = document.getElementById(id);
       if (el && (el.dataset.key || el.dataset.detail)) setMsg(id, el.dataset.key, el.dataset.ok === "1", el.dataset.detail);
     });
-    if (profile && profile.role === "owner" && !recovery) route();
+    if (profile && profile.role === "owner" && !recovery) { if (!(window.HK_OFFERS && window.HK_OFFERS.relang())) route(); }
     else if (!document.getElementById("view-dash").hidden) renderDash();
   });
   window.addEventListener("popstate", onHistory);
@@ -4936,6 +4953,7 @@ window.HK_DICT = {
   }
 })();
 </script>
+<script src="beheer-aanbiedingen.js?v=1"></script>
 <script src="hello-kos-i18n.js?v=20261123r"></script>
 </body>
 </html>
