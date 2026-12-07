@@ -129,6 +129,27 @@
       var pick = document.querySelector('#langMenu .lang-option[data-lang="' + b.getAttribute("data-lang") + '"]');
       if (pick) pick.click();
     });
+    /* Beginschermfilmpje: tagline + Skip volgen de vlag die je hier aantikt (en de eerder gekozen taal). */
+    var INTRO_TAGLINE = { nl: "Kos in je broekzak", de: "Kos in der Tasche", en: "Kos in your pocket", it: "Kos in tasca", tr: "Kos cebinde", es: "Kos en tu bolsillo" };
+    var INTRO_SKIP = { nl: "Overslaan", de: "Überspringen", en: "Skip", it: "Salta", tr: "Geç", es: "Saltar" };
+    var INTRO_LANGS = ["nl", "de", "en", "it", "tr", "es"];
+    function introLang() {
+      var l = null;
+      try { l = localStorage.getItem("hk-lang"); } catch (err) {}
+      return INTRO_LANGS.indexOf(l) >= 0 ? l : "en";
+    }
+    function applyIntroLang(l) {
+      if (INTRO_LANGS.indexOf(l) < 0) l = "en";
+      document.documentElement.setAttribute("data-hk-intro-lang", l);
+      var tag = document.getElementById("introTagline");
+      if (tag) tag.textContent = INTRO_TAGLINE[l];
+      if (skip) skip.textContent = INTRO_SKIP[l];
+    }
+    applyIntroLang(introLang());
+    document.addEventListener("hk-lang", function (e) {
+      if (introDone) return;
+      applyIntroLang(e && e.detail);
+    });
     var url = "https://api.open-meteo.com/v1/forecast?latitude=36.89&longitude=27.29&current=temperature_2m&timezone=Europe%2FAthens";
     fetch(url).then(function (r) { return r.json(); }).then(function (data) {
       var el = document.getElementById("introTemp");
