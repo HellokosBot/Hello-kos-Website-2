@@ -1,4 +1,4 @@
-/* Beheer: Aanbiedingen (offers) and push categories. Owner only (WB-61, step 1).
+/* Beheer: Pushberichten (push messages, tables are still called offers) and push categories. Owner only (WB-61).
    Needs window.HK_BEHEER (the bridge that beheer.html sets up). Texts: keys of, pc and offersH in HK_DICT.
    Hooks used by beheer.html: HK_OFFERS.route(hash), HK_OFFERS.relang(). No public page and no push sending yet. */
 (function () {
@@ -9,64 +9,94 @@
   var LANGS = ["nl", "de", "en", "it", "tr", "es"];
   var LANG_NAMES = { nl: "Nederlands", de: "Deutsch", en: "English", it: "Italiano", tr: "Türkçe", es: "Español" };
   var HERO_DEFAULT = "img/hk/home-hero.jpg";
-  var MAX_PHOTOS = 6;
   var STATUSES = ["draft", "active", "archived"];
   var STATUS_KEY = { draft: "ofDraft", active: "ofActive", archived: "ofArchived" };
 
   var DICT = {
   "nl": {
-    "offersH": "Aanbiedingen",
-    "ofIntro": "Maak hier aanbiedingen en bewaar ze. Oude aanbiedingen blijven staan, zodat je ze later opnieuw kunt gebruiken.",
-    "ofAdd": "+ Aanbieding toevoegen",
-    "ofCatsBtn": "Categorieën voor meldingen",
-    "ofBackList": "← Terug naar aanbiedingen",
+    "offersH": "Pushberichten",
+    "ofIntro": "Maak hier pushberichten en bewaar ze. Oude pushberichten blijven staan, zodat je ze later opnieuw kunt gebruiken.",
+    "ofAdd": "+ Pushbericht toevoegen",
+    "ofCatsBtn": "Categorieën voor pushberichten",
+    "ofBackList": "← Terug naar pushberichten",
     "ofShow": "Tonen",
     "ofAll": "Alle",
     "ofDraft": "Concept",
     "ofActive": "Actief",
     "ofArchived": "Gearchiveerd",
-    "ofEmpty": "Er zijn nog geen aanbiedingen.",
-    "ofMissing": "Let op: de database mist nog de tabellen voor aanbiedingen. Voer supabase/migration-014-aanbiedingen.sql uit. Tot die tijd kan niets bewaard worden.",
+    "ofEmpty": "Er zijn nog geen pushberichten.",
+    "ofMissing": "Let op: de database mist nog (een deel van) de tabellen voor pushberichten. Voer supabase/migration-014-aanbiedingen.sql uit. Tot die tijd kan niets bewaard worden.",
     "ofReuse": "Opnieuw gebruiken",
-    "ofCopied": "Kopie gemaakt als concept. Pas hem aan en zet hem daarna op Actief.",
+    "ofCopied": "Kopie gemaakt als concept. De tijden zijn leeggelaten. Pas hem aan en zet hem daarna op Actief.",
     "ofArchive": "Archiveren",
-    "ofArchiveAsk": "Deze aanbieding archiveren? Hij blijft bewaard en je kunt hem later opnieuw gebruiken.",
+    "ofArchiveAsk": "Dit pushbericht archiveren? Het blijft bewaard en je kunt het later opnieuw gebruiken.",
     "ofArchivedMsg": "Gearchiveerd.",
-    "ofNew": "Nieuwe aanbieding",
+    "ofNew": "Nieuw pushbericht",
     "ofNoTitle": "(zonder titel)",
-    "ofTitle": "Titel",
-    "ofText": "Tekst",
     "ofStatus": "Status",
     "ofCatsH": "Categorieën",
-    "ofCatsNone": "Er zijn nog geen categorieën met een naam. Geef ze eerst een naam bij Categorieën voor meldingen.",
-    "ofPhotosH": "Foto’s",
-    "ofPhotoAdd": "+ Foto toevoegen",
-    "ofPhotoMax": "Maximaal 6 foto’s.",
-    "ofHeroH": "Foto bovenaan",
-    "ofHeroDefault": "Standaard: de foto van de homepage",
-    "ofHeroOwn": "Eigen foto",
-    "ofHeroHint": "Het Hello Kos-logo staat altijd bovenaan, ook bij een eigen foto.",
-    "ofButtonsH": "Knoppen",
-    "ofButtonsHint": "Een knop verschijnt alleen als je hem invult.",
-    "ofPhone": "Telefoon (knop Bellen)",
-    "ofReserve": "Link om te reserveren (knop Reserveren)",
+    "ofCatsNone": "Er zijn nog geen categorieën met een naam. Geef ze eerst een naam bij Categorieën voor pushberichten.",
+    "pfNotifH": "Tekst van de melding (wat mensen op hun telefoon zien)",
+    "pfNotifHint": "Kort en duidelijk: dit staat in de melding op de telefoon. Tikt iemand erop, dan opent de pagina met de reclametekst.",
+    "pfTitle": "Titel van de melding (maximaal 40 tekens)",
+    "pfMessage": "Bericht in de melding (maximaal 120 tekens)",
+    "pfPageH": "Tekst op de pagina (de reclametekst onder de foto)",
+    "pfPageHint": "Dit is de tekst die iemand leest nadat hij op de melding heeft getikt.",
+    "pfPageText": "Reclametekst",
+    "phH": "Foto en filmpje",
+    "phLogoBar": "Hello Kos-logo (staat altijd bovenaan)",
+    "phHeaderH": "Foto bovenaan, onder het logo",
+    "phHeaderDefault": "Standaardfoto van de homepage",
+    "phHeaderOwn": "Eigen foto",
+    "phHeaderNone": "Geen foto bovenaan",
+    "phExtraH": "Extra foto of filmpje (niet verplicht)",
+    "phExtraHint": "Komt onder de foto bovenaan. Een filmpje is mp4 of webm, maximaal 50 MB.",
+    "phExtraNone": "Niets extra",
+    "phExtraPhoto": "Foto",
+    "phExtraVideo": "Filmpje",
+    "phPickVideo": "Filmpje kiezen",
+    "phVideoBad": "Kies een filmpje van het type mp4 of webm.",
+    "phVideoBig": "Dit filmpje is te groot ({mb} MB). Het mag maximaal 50 MB zijn. Maak het korter of kleiner en probeer het opnieuw.",
+    "pfUploading": "Bezig met opslaan… een filmpje uploaden kan even duren.",
+    "btH": "Knoppen",
+    "btHint": "Zet een knop aan om hem te tonen. Een knop die uit staat is niet zichtbaar.",
+    "btRoute": "Route",
+    "btOrder": "Bestellen of reserveren",
+    "btOrderLabel": "Tekst op de knop",
+    "btOrderOrder": "Bestellen",
+    "btOrderReserve": "Reserveren",
+    "btOrderHow": "Hoe verloopt het bestellen?",
+    "btOrderWa": "Via WhatsApp",
+    "btOrderLink": "Via een website of bestelpagina",
+    "btOrderWaNum": "WhatsApp-nummer voor het bestellen",
+    "btOrderUrl": "Link naar de website of bestelpagina",
+    "btNeedFill": "Vul dit in of zet de knop uit.",
+    "ofPhone": "Telefoonnummer",
     "ofWa": "WhatsApp-nummer",
     "ofPlace": "Naam van de plek (voor de route)",
     "ofCoords": "Coördinaten voor de route (Google)",
     "ofOpenLink": "Link openen",
     "ofBadPhone": "Dit is geen telefoonnummer.",
     "ofNeedTitle": "Vul een titel in.",
-    "ofSave": "Aanbieding opslaan",
+    "tmH": "Wanneer",
+    "tmHint": "Alle tijden zijn Griekse tijd (Europa/Athene), tot op het uur. Het automatisch versturen en de pagina ‘helaas, te laat’ komen in een latere stap; de tijden worden hier alvast bewaard.",
+    "tmFrom": "Zichtbaar vanaf",
+    "tmUntil": "Zichtbaar tot",
+    "tmSend": "Versturen op",
+    "tmClear": "Wissen",
+    "tmBad": "Zichtbaar tot moet later zijn dan zichtbaar vanaf.",
+    "tmSendLate": "Het versturen moet vóór het einde van de zichtbaarheid liggen.",
+    "ofSave": "Pushbericht opslaan",
     "ofSavedNoI18n": "Opgeslagen. De vertaling is niet gelukt; de Nederlandse tekst blijft staan.",
-    "ofPhotoFail": "Opgeslagen, maar een foto is niet gelukt. Probeer die foto nog een keer.",
+    "ofPhotoFail": "Opgeslagen, maar een foto of filmpje is niet gelukt. Probeer het nog een keer.",
     "ofSaveFail": "Opslaan lukt niet:",
-    "ofSend": "Melding versturen",
-    "ofSendLater": "Komt in een volgende stap. Dan kun je van hieruit deze aanbieding als melding versturen.",
+    "ofSend": "Pushbericht versturen",
+    "ofSendLater": "Komt in een volgende stap. Dan kun je van hieruit dit pushbericht versturen.",
     "ofLastSent": "Laatst verstuurd:",
     "ofNeverSent": "Nog niet verstuurd.",
     "ofCreated": "Gemaakt op",
-    "pcH": "Categorieën voor meldingen",
-    "pcIntro": "Dit zijn de keuzes die de toerist later bij meldingen krijgt. Een categorie zonder Nederlandse naam is verborgen voor bezoekers. Lege talen worden bij opslaan automatisch vertaald.",
+    "pcH": "Categorieën voor pushberichten",
+    "pcIntro": "Dit zijn de keuzes die de toerist later bij pushberichten krijgt. Een categorie zonder Nederlandse naam is verborgen voor bezoekers. Lege talen worden bij opslaan automatisch vertaald.",
     "pcSlot": "Plek {n}",
     "pcVisible": "Zichtbaar",
     "pcHidden": "Verborgen (geen naam)",
@@ -77,58 +107,89 @@
     "pcSavedNoI18n": "Opgeslagen. Niet alle vertalingen zijn gelukt; vul die zelf in."
   },
   "de": {
-    "offersH": "Angebote",
-    "ofIntro": "Erstelle hier Angebote und speichere sie. Alte Angebote bleiben erhalten, damit du sie später erneut verwenden kannst.",
-    "ofAdd": "+ Angebot hinzufügen",
-    "ofCatsBtn": "Kategorien für Mitteilungen",
-    "ofBackList": "← Zurück zu den Angeboten",
+    "offersH": "Push-Nachrichten",
+    "ofIntro": "Erstelle hier Push-Nachrichten und speichere sie. Alte Push-Nachrichten bleiben erhalten, damit du sie später erneut verwenden kannst.",
+    "ofAdd": "+ Push-Nachricht hinzufügen",
+    "ofCatsBtn": "Kategorien für Push-Nachrichten",
+    "ofBackList": "← Zurück zu den Push-Nachrichten",
     "ofShow": "Anzeigen",
     "ofAll": "Alle",
     "ofDraft": "Entwurf",
     "ofActive": "Aktiv",
     "ofArchived": "Archiviert",
-    "ofEmpty": "Es gibt noch keine Angebote.",
-    "ofMissing": "Achtung: In der Datenbank fehlen noch die Tabellen für Angebote. Führe supabase/migration-014-aanbiedingen.sql aus. Bis dahin kann nichts gespeichert werden.",
+    "ofEmpty": "Es gibt noch keine Push-Nachrichten.",
+    "ofMissing": "Achtung: In der Datenbank fehlen noch (einige) Tabellen für Push-Nachrichten. Führe supabase/migration-014-aanbiedingen.sql aus. Bis dahin kann nichts gespeichert werden.",
     "ofReuse": "Erneut verwenden",
-    "ofCopied": "Kopie als Entwurf erstellt. Passe sie an und setze sie dann auf Aktiv.",
+    "ofCopied": "Kopie als Entwurf erstellt. Die Zeiten sind leer. Passe sie an und setze sie dann auf Aktiv.",
     "ofArchive": "Archivieren",
-    "ofArchiveAsk": "Dieses Angebot archivieren? Es bleibt gespeichert und du kannst es später erneut verwenden.",
+    "ofArchiveAsk": "Diese Push-Nachricht archivieren? Sie bleibt gespeichert und du kannst sie später erneut verwenden.",
     "ofArchivedMsg": "Archiviert.",
-    "ofNew": "Neues Angebot",
+    "ofNew": "Neue Push-Nachricht",
     "ofNoTitle": "(ohne Titel)",
-    "ofTitle": "Titel",
-    "ofText": "Text",
     "ofStatus": "Status",
     "ofCatsH": "Kategorien",
-    "ofCatsNone": "Es gibt noch keine Kategorien mit Namen. Gib ihnen zuerst einen Namen unter Kategorien für Mitteilungen.",
-    "ofPhotosH": "Fotos",
-    "ofPhotoAdd": "+ Foto hinzufügen",
-    "ofPhotoMax": "Höchstens 6 Fotos.",
-    "ofHeroH": "Foto oben",
-    "ofHeroDefault": "Standard: das Foto der Startseite",
-    "ofHeroOwn": "Eigenes Foto",
-    "ofHeroHint": "Das Hello-Kos-Logo steht immer oben, auch bei einem eigenen Foto.",
-    "ofButtonsH": "Schaltflächen",
-    "ofButtonsHint": "Eine Schaltfläche erscheint nur, wenn du sie ausfüllst.",
-    "ofPhone": "Telefon (Schaltfläche Anrufen)",
-    "ofReserve": "Link zum Reservieren (Schaltfläche Reservieren)",
+    "ofCatsNone": "Es gibt noch keine Kategorien mit Namen. Gib ihnen zuerst einen Namen unter Kategorien für Push-Nachrichten.",
+    "pfNotifH": "Text der Mitteilung (was die Leute auf ihrem Handy sehen)",
+    "pfNotifHint": "Kurz und klar: Das steht in der Mitteilung auf dem Handy. Wer darauf tippt, öffnet die Seite mit dem Werbetext.",
+    "pfTitle": "Titel der Mitteilung (höchstens 40 Zeichen)",
+    "pfMessage": "Nachricht in der Mitteilung (höchstens 120 Zeichen)",
+    "pfPageH": "Text auf der Seite (der Werbetext unter dem Foto)",
+    "pfPageHint": "Das ist der Text, den man liest, nachdem man auf die Mitteilung getippt hat.",
+    "pfPageText": "Werbetext",
+    "phH": "Foto und Video",
+    "phLogoBar": "Hello-Kos-Logo (steht immer oben)",
+    "phHeaderH": "Foto oben, unter dem Logo",
+    "phHeaderDefault": "Standardfoto der Startseite",
+    "phHeaderOwn": "Eigenes Foto",
+    "phHeaderNone": "Kein Foto oben",
+    "phExtraH": "Zusätzliches Foto oder Video (optional)",
+    "phExtraHint": "Kommt unter das Foto oben. Ein Video ist mp4 oder webm, höchstens 50 MB.",
+    "phExtraNone": "Nichts zusätzlich",
+    "phExtraPhoto": "Foto",
+    "phExtraVideo": "Video",
+    "phPickVideo": "Video wählen",
+    "phVideoBad": "Wähle ein Video vom Typ mp4 oder webm.",
+    "phVideoBig": "Dieses Video ist zu groß ({mb} MB). Es darf höchstens 50 MB groß sein. Kürze oder verkleinere es und versuche es erneut.",
+    "pfUploading": "Wird gespeichert… das Hochladen eines Videos kann etwas dauern.",
+    "btH": "Schaltflächen",
+    "btHint": "Schalte eine Schaltfläche ein, um sie zu zeigen. Eine ausgeschaltete Schaltfläche ist nicht sichtbar.",
+    "btRoute": "Route",
+    "btOrder": "Bestellen oder reservieren",
+    "btOrderLabel": "Text auf der Schaltfläche",
+    "btOrderOrder": "Bestellen",
+    "btOrderReserve": "Reservieren",
+    "btOrderHow": "Wie läuft die Bestellung ab?",
+    "btOrderWa": "Über WhatsApp",
+    "btOrderLink": "Über eine Website oder Bestellseite",
+    "btOrderWaNum": "WhatsApp-Nummer für die Bestellung",
+    "btOrderUrl": "Link zur Website oder Bestellseite",
+    "btNeedFill": "Fülle das aus oder schalte die Schaltfläche aus.",
+    "ofPhone": "Telefonnummer",
     "ofWa": "WhatsApp-Nummer",
     "ofPlace": "Name des Ortes (für die Route)",
     "ofCoords": "Koordinaten für die Route (Google)",
     "ofOpenLink": "Link öffnen",
     "ofBadPhone": "Das ist keine Telefonnummer.",
     "ofNeedTitle": "Gib einen Titel ein.",
-    "ofSave": "Angebot speichern",
+    "tmH": "Wann",
+    "tmHint": "Alle Zeiten sind griechische Zeit (Europa/Athen), auf die Stunde genau. Das automatische Senden und die Seite „leider zu spät“ kommen in einem späteren Schritt; die Zeiten werden hier schon gespeichert.",
+    "tmFrom": "Sichtbar ab",
+    "tmUntil": "Sichtbar bis",
+    "tmSend": "Senden am",
+    "tmClear": "Löschen",
+    "tmBad": "Sichtbar bis muss nach Sichtbar ab liegen.",
+    "tmSendLate": "Das Senden muss vor dem Ende der Sichtbarkeit liegen.",
+    "ofSave": "Push-Nachricht speichern",
     "ofSavedNoI18n": "Gespeichert. Die Übersetzung hat nicht geklappt; der niederländische Text bleibt stehen.",
-    "ofPhotoFail": "Gespeichert, aber ein Foto hat nicht geklappt. Versuche dieses Foto noch einmal.",
+    "ofPhotoFail": "Gespeichert, aber ein Foto oder Video hat nicht geklappt. Versuche es noch einmal.",
     "ofSaveFail": "Speichern klappt nicht:",
-    "ofSend": "Mitteilung senden",
-    "ofSendLater": "Kommt in einem späteren Schritt. Dann kannst du von hier aus dieses Angebot als Mitteilung senden.",
+    "ofSend": "Push-Nachricht senden",
+    "ofSendLater": "Kommt in einem späteren Schritt. Dann kannst du von hier aus diese Push-Nachricht senden.",
     "ofLastSent": "Zuletzt gesendet:",
     "ofNeverSent": "Noch nicht gesendet.",
     "ofCreated": "Erstellt am",
-    "pcH": "Kategorien für Mitteilungen",
-    "pcIntro": "Das sind die Auswahlmöglichkeiten, die Urlauber später bei den Mitteilungen bekommen. Eine Kategorie ohne niederländischen Namen ist für Besucher verborgen. Leere Sprachen werden beim Speichern automatisch übersetzt.",
+    "pcH": "Kategorien für Push-Nachrichten",
+    "pcIntro": "Das sind die Auswahlmöglichkeiten, die Urlauber später bei den Push-Nachrichten bekommen. Eine Kategorie ohne niederländischen Namen ist für Besucher verborgen. Leere Sprachen werden beim Speichern automatisch übersetzt.",
     "pcSlot": "Platz {n}",
     "pcVisible": "Sichtbar",
     "pcHidden": "Verborgen (kein Name)",
@@ -139,58 +200,89 @@
     "pcSavedNoI18n": "Gespeichert. Nicht alle Übersetzungen haben geklappt; trage sie selbst ein."
   },
   "en": {
-    "offersH": "Offers",
-    "ofIntro": "Make offers here and keep them. Old offers stay saved so you can use them again later.",
-    "ofAdd": "+ Add offer",
-    "ofCatsBtn": "Categories for notifications",
-    "ofBackList": "← Back to offers",
+    "offersH": "Push messages",
+    "ofIntro": "Make push messages here and keep them. Old push messages stay saved so you can use them again later.",
+    "ofAdd": "+ Add push message",
+    "ofCatsBtn": "Categories for push messages",
+    "ofBackList": "← Back to push messages",
     "ofShow": "Show",
     "ofAll": "All",
     "ofDraft": "Draft",
     "ofActive": "Active",
     "ofArchived": "Archived",
-    "ofEmpty": "There are no offers yet.",
-    "ofMissing": "Note: the database does not have the tables for offers yet. Run supabase/migration-014-aanbiedingen.sql. Until then nothing can be saved.",
+    "ofEmpty": "There are no push messages yet.",
+    "ofMissing": "Note: the database is still missing (some of) the tables for push messages. Run supabase/migration-014-aanbiedingen.sql. Until then nothing can be saved.",
     "ofReuse": "Use again",
-    "ofCopied": "Copy made as a draft. Change it, then set it to Active.",
+    "ofCopied": "Copy made as a draft. The times are left empty. Change it, then set it to Active.",
     "ofArchive": "Archive",
-    "ofArchiveAsk": "Archive this offer? It stays saved and you can use it again later.",
+    "ofArchiveAsk": "Archive this push message? It stays saved and you can use it again later.",
     "ofArchivedMsg": "Archived.",
-    "ofNew": "New offer",
+    "ofNew": "New push message",
     "ofNoTitle": "(no title)",
-    "ofTitle": "Title",
-    "ofText": "Text",
     "ofStatus": "Status",
     "ofCatsH": "Categories",
-    "ofCatsNone": "There are no categories with a name yet. Give them a name first under Categories for notifications.",
-    "ofPhotosH": "Photos",
-    "ofPhotoAdd": "+ Add photo",
-    "ofPhotoMax": "Maximum 6 photos.",
-    "ofHeroH": "Photo at the top",
-    "ofHeroDefault": "Default: the homepage photo",
-    "ofHeroOwn": "Own photo",
-    "ofHeroHint": "The Hello Kos logo is always at the top, also with your own photo.",
-    "ofButtonsH": "Buttons",
-    "ofButtonsHint": "A button only appears if you fill it in.",
-    "ofPhone": "Phone (Call button)",
-    "ofReserve": "Link to reserve (Reserve button)",
+    "ofCatsNone": "There are no categories with a name yet. Give them a name first under Categories for push messages.",
+    "pfNotifH": "Text of the notification (what people see on their phone)",
+    "pfNotifHint": "Short and clear: this is in the notification on the phone. When someone taps it, the page with the promotional text opens.",
+    "pfTitle": "Title of the notification (maximum 40 characters)",
+    "pfMessage": "Message in the notification (maximum 120 characters)",
+    "pfPageH": "Text on the page (the promotional text under the photo)",
+    "pfPageHint": "This is the text people read after tapping the notification.",
+    "pfPageText": "Promotional text",
+    "phH": "Photo and video",
+    "phLogoBar": "Hello Kos logo (always at the top)",
+    "phHeaderH": "Photo at the top, under the logo",
+    "phHeaderDefault": "Standard homepage photo",
+    "phHeaderOwn": "Own photo",
+    "phHeaderNone": "No photo at the top",
+    "phExtraH": "Extra photo or video (optional)",
+    "phExtraHint": "Comes under the photo at the top. A video is mp4 or webm, maximum 50 MB.",
+    "phExtraNone": "Nothing extra",
+    "phExtraPhoto": "Photo",
+    "phExtraVideo": "Video",
+    "phPickVideo": "Choose video",
+    "phVideoBad": "Choose a video of type mp4 or webm.",
+    "phVideoBig": "This video is too big ({mb} MB). It can be 50 MB at most. Make it shorter or smaller and try again.",
+    "pfUploading": "Saving… uploading a video can take a while.",
+    "btH": "Buttons",
+    "btHint": "Switch a button on to show it. A button that is off is not visible.",
+    "btRoute": "Route",
+    "btOrder": "Order or reserve",
+    "btOrderLabel": "Text on the button",
+    "btOrderOrder": "Order",
+    "btOrderReserve": "Reserve",
+    "btOrderHow": "How does ordering work?",
+    "btOrderWa": "Via WhatsApp",
+    "btOrderLink": "Via a website or order page",
+    "btOrderWaNum": "WhatsApp number for ordering",
+    "btOrderUrl": "Link to the website or order page",
+    "btNeedFill": "Fill this in or switch the button off.",
+    "ofPhone": "Phone number",
     "ofWa": "WhatsApp number",
     "ofPlace": "Name of the place (for the route)",
     "ofCoords": "Coordinates for the route (Google)",
     "ofOpenLink": "Open link",
     "ofBadPhone": "This is not a phone number.",
     "ofNeedTitle": "Enter a title.",
-    "ofSave": "Save offer",
+    "tmH": "When",
+    "tmHint": "All times are Greek time (Europe/Athens), to the hour. Automatic sending and the “sorry, too late” page come in a later step; the times are already saved here.",
+    "tmFrom": "Visible from",
+    "tmUntil": "Visible until",
+    "tmSend": "Send on",
+    "tmClear": "Clear",
+    "tmBad": "Visible until must be later than visible from.",
+    "tmSendLate": "Sending must be before the end of visibility.",
+    "ofSave": "Save push message",
     "ofSavedNoI18n": "Saved. The translation did not work; the Dutch text stays.",
-    "ofPhotoFail": "Saved, but a photo did not work. Try that photo again.",
+    "ofPhotoFail": "Saved, but a photo or video did not work. Try again.",
     "ofSaveFail": "Saving did not work:",
-    "ofSend": "Send notification",
-    "ofSendLater": "Coming in a later step. Then you can send this offer as a notification from here.",
+    "ofSend": "Send push message",
+    "ofSendLater": "Coming in a later step. Then you can send this push message from here.",
     "ofLastSent": "Last sent:",
     "ofNeverSent": "Not sent yet.",
     "ofCreated": "Created on",
-    "pcH": "Categories for notifications",
-    "pcIntro": "These are the choices a tourist will get for notifications later. A category without a Dutch name is hidden from visitors. Empty languages are translated automatically when you save.",
+    "pcH": "Categories for push messages",
+    "pcIntro": "These are the choices a tourist will get for push messages later. A category without a Dutch name is hidden from visitors. Empty languages are translated automatically when you save.",
     "pcSlot": "Slot {n}",
     "pcVisible": "Visible",
     "pcHidden": "Hidden (no name)",
@@ -201,58 +293,89 @@
     "pcSavedNoI18n": "Saved. Not all translations worked; fill those in yourself."
   },
   "it": {
-    "offersH": "Offerte",
-    "ofIntro": "Crea qui le offerte e conservale. Le vecchie offerte restano salvate, così puoi riutilizzarle in seguito.",
-    "ofAdd": "+ Aggiungi offerta",
-    "ofCatsBtn": "Categorie per le notifiche",
-    "ofBackList": "← Torna alle offerte",
+    "offersH": "Messaggi push",
+    "ofIntro": "Crea qui i messaggi push e conservali. I vecchi messaggi push restano salvati, così puoi riutilizzarli in seguito.",
+    "ofAdd": "+ Aggiungi messaggio push",
+    "ofCatsBtn": "Categorie per i messaggi push",
+    "ofBackList": "← Torna ai messaggi push",
     "ofShow": "Mostra",
-    "ofAll": "Tutte",
+    "ofAll": "Tutti",
     "ofDraft": "Bozza",
-    "ofActive": "Attiva",
-    "ofArchived": "Archiviata",
-    "ofEmpty": "Non ci sono ancora offerte.",
-    "ofMissing": "Attenzione: nel database mancano ancora le tabelle per le offerte. Esegui supabase/migration-014-aanbiedingen.sql. Fino ad allora non si può salvare nulla.",
+    "ofActive": "Attivo",
+    "ofArchived": "Archiviato",
+    "ofEmpty": "Non ci sono ancora messaggi push.",
+    "ofMissing": "Attenzione: nel database mancano ancora (alcune) tabelle per i messaggi push. Esegui supabase/migration-014-aanbiedingen.sql. Fino ad allora non si può salvare nulla.",
     "ofReuse": "Riutilizza",
-    "ofCopied": "Copia creata come bozza. Modificala e poi impostala su Attiva.",
+    "ofCopied": "Copia creata come bozza. Gli orari sono vuoti. Modificala e poi impostala su Attivo.",
     "ofArchive": "Archivia",
-    "ofArchiveAsk": "Archiviare questa offerta? Resta salvata e potrai riutilizzarla in seguito.",
-    "ofArchivedMsg": "Archiviata.",
-    "ofNew": "Nuova offerta",
+    "ofArchiveAsk": "Archiviare questo messaggio push? Resta salvato e potrai riutilizzarlo in seguito.",
+    "ofArchivedMsg": "Archiviato.",
+    "ofNew": "Nuovo messaggio push",
     "ofNoTitle": "(senza titolo)",
-    "ofTitle": "Titolo",
-    "ofText": "Testo",
     "ofStatus": "Stato",
     "ofCatsH": "Categorie",
-    "ofCatsNone": "Non ci sono ancora categorie con un nome. Dai prima un nome alle categorie in Categorie per le notifiche.",
-    "ofPhotosH": "Foto",
-    "ofPhotoAdd": "+ Aggiungi foto",
-    "ofPhotoMax": "Massimo 6 foto.",
-    "ofHeroH": "Foto in alto",
-    "ofHeroDefault": "Predefinita: la foto della home",
-    "ofHeroOwn": "Foto propria",
-    "ofHeroHint": "Il logo Hello Kos è sempre in alto, anche con una foto propria.",
-    "ofButtonsH": "Pulsanti",
-    "ofButtonsHint": "Un pulsante compare solo se lo compili.",
-    "ofPhone": "Telefono (pulsante Chiama)",
-    "ofReserve": "Link per prenotare (pulsante Prenota)",
+    "ofCatsNone": "Non ci sono ancora categorie con un nome. Dai prima un nome alle categorie in Categorie per i messaggi push.",
+    "pfNotifH": "Testo della notifica (ciò che le persone vedono sul telefono)",
+    "pfNotifHint": "Breve e chiaro: è il testo della notifica sul telefono. Chi la tocca apre la pagina con il testo promozionale.",
+    "pfTitle": "Titolo della notifica (massimo 40 caratteri)",
+    "pfMessage": "Messaggio nella notifica (massimo 120 caratteri)",
+    "pfPageH": "Testo sulla pagina (il testo promozionale sotto la foto)",
+    "pfPageHint": "È il testo che si legge dopo aver toccato la notifica.",
+    "pfPageText": "Testo promozionale",
+    "phH": "Foto e video",
+    "phLogoBar": "Logo Hello Kos (sempre in alto)",
+    "phHeaderH": "Foto in alto, sotto il logo",
+    "phHeaderDefault": "Foto standard della home",
+    "phHeaderOwn": "Foto propria",
+    "phHeaderNone": "Nessuna foto in alto",
+    "phExtraH": "Foto o video extra (facoltativo)",
+    "phExtraHint": "Va sotto la foto in alto. Un video è mp4 o webm, massimo 50 MB.",
+    "phExtraNone": "Niente di extra",
+    "phExtraPhoto": "Foto",
+    "phExtraVideo": "Video",
+    "phPickVideo": "Scegli video",
+    "phVideoBad": "Scegli un video di tipo mp4 o webm.",
+    "phVideoBig": "Questo video è troppo grande ({mb} MB). Può essere al massimo di 50 MB. Accorcialo o riducilo e riprova.",
+    "pfUploading": "Salvataggio in corso… il caricamento di un video può richiedere un po’.",
+    "btH": "Pulsanti",
+    "btHint": "Attiva un pulsante per mostrarlo. Un pulsante spento non è visibile.",
+    "btRoute": "Percorso",
+    "btOrder": "Ordina o prenota",
+    "btOrderLabel": "Testo sul pulsante",
+    "btOrderOrder": "Ordina",
+    "btOrderReserve": "Prenota",
+    "btOrderHow": "Come funziona l’ordine?",
+    "btOrderWa": "Tramite WhatsApp",
+    "btOrderLink": "Tramite un sito web o una pagina d’ordine",
+    "btOrderWaNum": "Numero WhatsApp per ordinare",
+    "btOrderUrl": "Link al sito web o alla pagina d’ordine",
+    "btNeedFill": "Compila questo campo o spegni il pulsante.",
+    "ofPhone": "Numero di telefono",
     "ofWa": "Numero WhatsApp",
     "ofPlace": "Nome del luogo (per il percorso)",
     "ofCoords": "Coordinate per il percorso (Google)",
     "ofOpenLink": "Apri il link",
     "ofBadPhone": "Questo non è un numero di telefono.",
     "ofNeedTitle": "Inserisci un titolo.",
-    "ofSave": "Salva offerta",
+    "tmH": "Quando",
+    "tmHint": "Tutti gli orari sono ora greca (Europa/Atene), all’ora esatta. L’invio automatico e la pagina “purtroppo è troppo tardi” arrivano in un passaggio successivo; gli orari vengono già salvati qui.",
+    "tmFrom": "Visibile dal",
+    "tmUntil": "Visibile fino al",
+    "tmSend": "Invia il",
+    "tmClear": "Cancella",
+    "tmBad": "“Visibile fino al” deve essere dopo “Visibile dal”.",
+    "tmSendLate": "L’invio deve avvenire prima della fine della visibilità.",
+    "ofSave": "Salva messaggio push",
     "ofSavedNoI18n": "Salvato. La traduzione non è riuscita; resta il testo olandese.",
-    "ofPhotoFail": "Salvato, ma una foto non è riuscita. Riprova con quella foto.",
+    "ofPhotoFail": "Salvato, ma una foto o un video non è riuscito. Riprova.",
     "ofSaveFail": "Il salvataggio non è riuscito:",
-    "ofSend": "Invia notifica",
-    "ofSendLater": "Arriva in un passaggio successivo. Allora potrai inviare da qui questa offerta come notifica.",
+    "ofSend": "Invia messaggio push",
+    "ofSendLater": "Arriva in un passaggio successivo. Allora potrai inviare da qui questo messaggio push.",
     "ofLastSent": "Ultimo invio:",
-    "ofNeverSent": "Non ancora inviata.",
-    "ofCreated": "Creata il",
-    "pcH": "Categorie per le notifiche",
-    "pcIntro": "Queste sono le scelte che il turista avrà in seguito per le notifiche. Una categoria senza nome olandese è nascosta ai visitatori. Le lingue vuote vengono tradotte automaticamente al salvataggio.",
+    "ofNeverSent": "Non ancora inviato.",
+    "ofCreated": "Creato il",
+    "pcH": "Categorie per i messaggi push",
+    "pcIntro": "Queste sono le scelte che il turista avrà in seguito per i messaggi push. Una categoria senza nome olandese è nascosta ai visitatori. Le lingue vuote vengono tradotte automaticamente al salvataggio.",
     "pcSlot": "Posto {n}",
     "pcVisible": "Visibile",
     "pcHidden": "Nascosta (senza nome)",
@@ -263,58 +386,89 @@
     "pcSavedNoI18n": "Salvato. Non tutte le traduzioni sono riuscite; compilale tu."
   },
   "tr": {
-    "offersH": "Teklifler",
-    "ofIntro": "Teklifleri burada hazırla ve sakla. Eski teklifler kayıtlı kalır, böylece sonra yeniden kullanabilirsin.",
-    "ofAdd": "+ Teklif ekle",
-    "ofCatsBtn": "Bildirim kategorileri",
-    "ofBackList": "← Tekliflere dön",
+    "offersH": "Push bildirimleri",
+    "ofIntro": "Push bildirimlerini burada hazırla ve sakla. Eski push bildirimleri kayıtlı kalır, böylece sonra yeniden kullanabilirsin.",
+    "ofAdd": "+ Push bildirimi ekle",
+    "ofCatsBtn": "Push bildirimleri için kategoriler",
+    "ofBackList": "← Push bildirimlerine dön",
     "ofShow": "Göster",
     "ofAll": "Tümü",
     "ofDraft": "Taslak",
     "ofActive": "Etkin",
     "ofArchived": "Arşivlendi",
-    "ofEmpty": "Henüz teklif yok.",
-    "ofMissing": "Dikkat: veritabanında teklif tabloları henüz yok. supabase/migration-014-aanbiedingen.sql dosyasını çalıştır. O zamana kadar hiçbir şey kaydedilemez.",
+    "ofEmpty": "Henüz push bildirimi yok.",
+    "ofMissing": "Dikkat: veritabanında push bildirimleri için tabloların (bir kısmı) henüz yok. supabase/migration-014-aanbiedingen.sql dosyasını çalıştır. O zamana kadar hiçbir şey kaydedilemez.",
     "ofReuse": "Yeniden kullan",
-    "ofCopied": "Kopya taslak olarak oluşturuldu. Düzenle, sonra Etkin yap.",
+    "ofCopied": "Kopya taslak olarak oluşturuldu. Saatler boş bırakıldı. Düzenle, sonra Etkin yap.",
     "ofArchive": "Arşivle",
-    "ofArchiveAsk": "Bu teklif arşivlensin mi? Kayıtlı kalır ve sonra yeniden kullanabilirsin.",
+    "ofArchiveAsk": "Bu push bildirimi arşivlensin mi? Kayıtlı kalır ve sonra yeniden kullanabilirsin.",
     "ofArchivedMsg": "Arşivlendi.",
-    "ofNew": "Yeni teklif",
+    "ofNew": "Yeni push bildirimi",
     "ofNoTitle": "(başlıksız)",
-    "ofTitle": "Başlık",
-    "ofText": "Metin",
     "ofStatus": "Durum",
     "ofCatsH": "Kategoriler",
-    "ofCatsNone": "Henüz adı olan kategori yok. Önce Bildirim kategorileri bölümünde onlara ad ver.",
-    "ofPhotosH": "Fotoğraflar",
-    "ofPhotoAdd": "+ Fotoğraf ekle",
-    "ofPhotoMax": "En fazla 6 fotoğraf.",
-    "ofHeroH": "Üstteki fotoğraf",
-    "ofHeroDefault": "Varsayılan: ana sayfanın fotoğrafı",
-    "ofHeroOwn": "Kendi fotoğrafın",
-    "ofHeroHint": "Hello Kos logosu her zaman en üsttedir, kendi fotoğrafınla da.",
-    "ofButtonsH": "Düğmeler",
-    "ofButtonsHint": "Bir düğme yalnızca doldurursan görünür.",
-    "ofPhone": "Telefon (Ara düğmesi)",
-    "ofReserve": "Rezervasyon bağlantısı (Rezervasyon düğmesi)",
+    "ofCatsNone": "Henüz adı olan kategori yok. Önce Push bildirimleri için kategoriler bölümünde onlara ad ver.",
+    "pfNotifH": "Bildirimin metni (insanların telefonda gördüğü)",
+    "pfNotifHint": "Kısa ve net: telefondaki bildirimde bu yazar. Dokunan kişi için reklam metninin olduğu sayfa açılır.",
+    "pfTitle": "Bildirimin başlığı (en fazla 40 karakter)",
+    "pfMessage": "Bildirimdeki mesaj (en fazla 120 karakter)",
+    "pfPageH": "Sayfadaki metin (fotoğrafın altındaki reklam metni)",
+    "pfPageHint": "Bildirime dokunduktan sonra okunan metin budur.",
+    "pfPageText": "Reklam metni",
+    "phH": "Fotoğraf ve video",
+    "phLogoBar": "Hello Kos logosu (her zaman en üstte)",
+    "phHeaderH": "Üstteki fotoğraf, logonun altında",
+    "phHeaderDefault": "Ana sayfanın standart fotoğrafı",
+    "phHeaderOwn": "Kendi fotoğrafın",
+    "phHeaderNone": "Üstte fotoğraf yok",
+    "phExtraH": "Ek fotoğraf veya video (isteğe bağlı)",
+    "phExtraHint": "Üstteki fotoğrafın altına gelir. Video mp4 veya webm olmalı, en fazla 50 MB.",
+    "phExtraNone": "Ek bir şey yok",
+    "phExtraPhoto": "Fotoğraf",
+    "phExtraVideo": "Video",
+    "phPickVideo": "Video seç",
+    "phVideoBad": "mp4 veya webm türünde bir video seç.",
+    "phVideoBig": "Bu video çok büyük ({mb} MB). En fazla 50 MB olabilir. Kısalt veya küçült ve yeniden dene.",
+    "pfUploading": "Kaydediliyor… video yüklemek biraz sürebilir.",
+    "btH": "Düğmeler",
+    "btHint": "Göstermek için bir düğmeyi aç. Kapalı bir düğme görünmez.",
+    "btRoute": "Yol tarifi",
+    "btOrder": "Sipariş ver veya rezervasyon yap",
+    "btOrderLabel": "Düğmedeki yazı",
+    "btOrderOrder": "Sipariş ver",
+    "btOrderReserve": "Rezervasyon yap",
+    "btOrderHow": "Sipariş nasıl yapılır?",
+    "btOrderWa": "WhatsApp ile",
+    "btOrderLink": "Bir web sitesi veya sipariş sayfası ile",
+    "btOrderWaNum": "Sipariş için WhatsApp numarası",
+    "btOrderUrl": "Web sitesi veya sipariş sayfasının bağlantısı",
+    "btNeedFill": "Bunu doldur veya düğmeyi kapat.",
+    "ofPhone": "Telefon numarası",
     "ofWa": "WhatsApp numarası",
     "ofPlace": "Yerin adı (yol tarifi için)",
     "ofCoords": "Yol tarifi için koordinatlar (Google)",
     "ofOpenLink": "Bağlantıyı aç",
     "ofBadPhone": "Bu bir telefon numarası değil.",
     "ofNeedTitle": "Bir başlık yaz.",
-    "ofSave": "Teklifi kaydet",
+    "tmH": "Ne zaman",
+    "tmHint": "Tüm saatler Yunanistan saatidir (Avrupa/Atina), saat başına kadar. Otomatik gönderim ve “maalesef çok geç” sayfası sonraki bir adımda gelecek; saatler burada şimdiden kaydedilir.",
+    "tmFrom": "Şu tarihten itibaren görünür",
+    "tmUntil": "Şu tarihe kadar görünür",
+    "tmSend": "Gönderim zamanı",
+    "tmClear": "Temizle",
+    "tmBad": "Görünürlük bitişi, başlangıçtan sonra olmalı.",
+    "tmSendLate": "Gönderim, görünürlüğün bitişinden önce olmalı.",
+    "ofSave": "Push bildirimini kaydet",
     "ofSavedNoI18n": "Kaydedildi. Çeviri olmadı; Felemenkçe metin kalıyor.",
-    "ofPhotoFail": "Kaydedildi, ama bir fotoğraf olmadı. O fotoğrafı yeniden dene.",
+    "ofPhotoFail": "Kaydedildi, ama bir fotoğraf veya video olmadı. Yeniden dene.",
     "ofSaveFail": "Kaydetme olmadı:",
-    "ofSend": "Bildirim gönder",
-    "ofSendLater": "Sonraki bir adımda gelecek. O zaman bu teklifi buradan bildirim olarak gönderebilirsin.",
+    "ofSend": "Push bildirimini gönder",
+    "ofSendLater": "Sonraki bir adımda gelecek. O zaman bu push bildirimini buradan gönderebilirsin.",
     "ofLastSent": "Son gönderim:",
     "ofNeverSent": "Henüz gönderilmedi.",
     "ofCreated": "Oluşturulma tarihi",
-    "pcH": "Bildirim kategorileri",
-    "pcIntro": "Bunlar turistin ileride bildirimler için alacağı seçeneklerdir. Felemenkçe adı olmayan bir kategori ziyaretçilerden gizlenir. Boş diller kaydederken otomatik çevrilir.",
+    "pcH": "Push bildirimleri için kategoriler",
+    "pcIntro": "Bunlar turistin ileride push bildirimleri için alacağı seçeneklerdir. Felemenkçe adı olmayan bir kategori ziyaretçilerden gizlenir. Boş diller kaydederken otomatik çevrilir.",
     "pcSlot": "Yer {n}",
     "pcVisible": "Görünür",
     "pcHidden": "Gizli (adı yok)",
@@ -325,58 +479,89 @@
     "pcSavedNoI18n": "Kaydedildi. Tüm çeviriler olmadı; onları kendin yaz."
   },
   "es": {
-    "offersH": "Ofertas",
-    "ofIntro": "Crea aquí ofertas y guárdalas. Las ofertas antiguas se conservan para que puedas usarlas de nuevo más adelante.",
-    "ofAdd": "+ Añadir oferta",
-    "ofCatsBtn": "Categorías para notificaciones",
-    "ofBackList": "← Volver a las ofertas",
+    "offersH": "Mensajes push",
+    "ofIntro": "Crea aquí mensajes push y guárdalos. Los mensajes push antiguos se conservan para que puedas usarlos de nuevo más adelante.",
+    "ofAdd": "+ Añadir mensaje push",
+    "ofCatsBtn": "Categorías para mensajes push",
+    "ofBackList": "← Volver a los mensajes push",
     "ofShow": "Mostrar",
-    "ofAll": "Todas",
+    "ofAll": "Todos",
     "ofDraft": "Borrador",
-    "ofActive": "Activa",
-    "ofArchived": "Archivada",
-    "ofEmpty": "Todavía no hay ofertas.",
-    "ofMissing": "Atención: a la base de datos aún le faltan las tablas de ofertas. Ejecuta supabase/migration-014-aanbiedingen.sql. Hasta entonces no se puede guardar nada.",
+    "ofActive": "Activo",
+    "ofArchived": "Archivado",
+    "ofEmpty": "Todavía no hay mensajes push.",
+    "ofMissing": "Atención: a la base de datos aún le faltan (algunas) tablas de mensajes push. Ejecuta supabase/migration-014-aanbiedingen.sql. Hasta entonces no se puede guardar nada.",
     "ofReuse": "Usar de nuevo",
-    "ofCopied": "Copia creada como borrador. Modifícala y luego ponla en Activa.",
+    "ofCopied": "Copia creada como borrador. Las horas se han dejado vacías. Modifícala y luego ponla en Activo.",
     "ofArchive": "Archivar",
-    "ofArchiveAsk": "¿Archivar esta oferta? Se conserva y podrás usarla de nuevo más adelante.",
-    "ofArchivedMsg": "Archivada.",
-    "ofNew": "Nueva oferta",
+    "ofArchiveAsk": "¿Archivar este mensaje push? Se conserva y podrás usarlo de nuevo más adelante.",
+    "ofArchivedMsg": "Archivado.",
+    "ofNew": "Nuevo mensaje push",
     "ofNoTitle": "(sin título)",
-    "ofTitle": "Título",
-    "ofText": "Texto",
     "ofStatus": "Estado",
     "ofCatsH": "Categorías",
-    "ofCatsNone": "Todavía no hay categorías con nombre. Ponles primero un nombre en Categorías para notificaciones.",
-    "ofPhotosH": "Fotos",
-    "ofPhotoAdd": "+ Añadir foto",
-    "ofPhotoMax": "Máximo 6 fotos.",
-    "ofHeroH": "Foto arriba",
-    "ofHeroDefault": "Predeterminada: la foto de la página de inicio",
-    "ofHeroOwn": "Foto propia",
-    "ofHeroHint": "El logotipo de Hello Kos siempre está arriba, también con una foto propia.",
-    "ofButtonsH": "Botones",
-    "ofButtonsHint": "Un botón solo aparece si lo rellenas.",
-    "ofPhone": "Teléfono (botón Llamar)",
-    "ofReserve": "Enlace para reservar (botón Reservar)",
+    "ofCatsNone": "Todavía no hay categorías con nombre. Ponles primero un nombre en Categorías para mensajes push.",
+    "pfNotifH": "Texto de la notificación (lo que la gente ve en su teléfono)",
+    "pfNotifHint": "Corto y claro: esto aparece en la notificación del teléfono. Quien la toca abre la página con el texto publicitario.",
+    "pfTitle": "Título de la notificación (máximo 40 caracteres)",
+    "pfMessage": "Mensaje en la notificación (máximo 120 caracteres)",
+    "pfPageH": "Texto en la página (el texto publicitario bajo la foto)",
+    "pfPageHint": "Es el texto que se lee después de tocar la notificación.",
+    "pfPageText": "Texto publicitario",
+    "phH": "Foto y vídeo",
+    "phLogoBar": "Logotipo de Hello Kos (siempre arriba)",
+    "phHeaderH": "Foto arriba, bajo el logotipo",
+    "phHeaderDefault": "Foto estándar de la página de inicio",
+    "phHeaderOwn": "Foto propia",
+    "phHeaderNone": "Sin foto arriba",
+    "phExtraH": "Foto o vídeo extra (opcional)",
+    "phExtraHint": "Va debajo de la foto de arriba. Un vídeo es mp4 o webm, máximo 50 MB.",
+    "phExtraNone": "Nada extra",
+    "phExtraPhoto": "Foto",
+    "phExtraVideo": "Vídeo",
+    "phPickVideo": "Elegir vídeo",
+    "phVideoBad": "Elige un vídeo de tipo mp4 o webm.",
+    "phVideoBig": "Este vídeo es demasiado grande ({mb} MB). Puede ocupar como máximo 50 MB. Acórtalo o hazlo más pequeño e inténtalo de nuevo.",
+    "pfUploading": "Guardando… subir un vídeo puede tardar un poco.",
+    "btH": "Botones",
+    "btHint": "Activa un botón para mostrarlo. Un botón desactivado no se ve.",
+    "btRoute": "Ruta",
+    "btOrder": "Pedir o reservar",
+    "btOrderLabel": "Texto del botón",
+    "btOrderOrder": "Pedir",
+    "btOrderReserve": "Reservar",
+    "btOrderHow": "¿Cómo funciona el pedido?",
+    "btOrderWa": "Por WhatsApp",
+    "btOrderLink": "Por un sitio web o página de pedidos",
+    "btOrderWaNum": "Número de WhatsApp para pedir",
+    "btOrderUrl": "Enlace al sitio web o a la página de pedidos",
+    "btNeedFill": "Rellena esto o desactiva el botón.",
+    "ofPhone": "Número de teléfono",
     "ofWa": "Número de WhatsApp",
     "ofPlace": "Nombre del lugar (para la ruta)",
     "ofCoords": "Coordenadas para la ruta (Google)",
     "ofOpenLink": "Abrir enlace",
     "ofBadPhone": "Esto no es un número de teléfono.",
     "ofNeedTitle": "Escribe un título.",
-    "ofSave": "Guardar oferta",
+    "tmH": "Cuándo",
+    "tmHint": "Todas las horas son hora de Grecia (Europa/Atenas), en punto. El envío automático y la página “lo sentimos, llegas tarde” llegarán en un paso posterior; las horas ya se guardan aquí.",
+    "tmFrom": "Visible desde",
+    "tmUntil": "Visible hasta",
+    "tmSend": "Enviar el",
+    "tmClear": "Borrar",
+    "tmBad": "“Visible hasta” debe ser posterior a “Visible desde”.",
+    "tmSendLate": "El envío debe ser antes del fin de la visibilidad.",
+    "ofSave": "Guardar mensaje push",
     "ofSavedNoI18n": "Guardado. La traducción no ha funcionado; se queda el texto en neerlandés.",
-    "ofPhotoFail": "Guardado, pero una foto no ha funcionado. Prueba esa foto otra vez.",
+    "ofPhotoFail": "Guardado, pero una foto o un vídeo no ha funcionado. Inténtalo otra vez.",
     "ofSaveFail": "No se ha podido guardar:",
-    "ofSend": "Enviar notificación",
-    "ofSendLater": "Llegará en un paso posterior. Entonces podrás enviar desde aquí esta oferta como notificación.",
+    "ofSend": "Enviar mensaje push",
+    "ofSendLater": "Llegará en un paso posterior. Entonces podrás enviar desde aquí este mensaje push.",
     "ofLastSent": "Último envío:",
-    "ofNeverSent": "Aún no enviada.",
-    "ofCreated": "Creada el",
-    "pcH": "Categorías para notificaciones",
-    "pcIntro": "Estas son las opciones que el turista tendrá más adelante para las notificaciones. Una categoría sin nombre en neerlandés queda oculta para los visitantes. Los idiomas vacíos se traducen automáticamente al guardar.",
+    "ofNeverSent": "Aún no enviado.",
+    "ofCreated": "Creado el",
+    "pcH": "Categorías para mensajes push",
+    "pcIntro": "Estas son las opciones que el turista tendrá más adelante para los mensajes push. Una categoría sin nombre en neerlandés queda oculta para los visitantes. Los idiomas vacíos se traducen automáticamente al guardar.",
     "pcSlot": "Lugar {n}",
     "pcVisible": "Visible",
     "pcHidden": "Oculta (sin nombre)",
@@ -466,6 +651,20 @@
   function isMissingTable(err) { return !!err && B.isMissingTable(err); }
 
   // ------------------------------------------------------------------ DOM
+  function sw(id, key) {
+    return '<label class="sw-row"><span data-i18n="' + key + '"></span><span class="sw"><input type="checkbox" id="' + id + '" role="switch"><span class="slider"></span></span></label>';
+  }
+  function hourOptions() {
+    var out = "";
+    for (var h = 0; h < 24; h++) { var v = (h < 10 ? "0" : "") + h; out += '<option value="' + v + '">' + v + ':00</option>'; }
+    return out;
+  }
+  function timeRow(prefix, key) {
+    return '<div class="tm-row"><span class="tm-title" data-i18n="' + key + '"></span>' +
+      '<div class="tm-fields"><input type="date" id="' + prefix + '-date" aria-label="Datum">' +
+      '<select id="' + prefix + '-hour" aria-label="Uur">' + hourOptions() + '</select>' +
+      '<button class="btn-mini" type="button" data-tm-clear="' + prefix + '"><span data-i18n="tmClear"></span></button></div></div>';
+  }
   function build() {
     var main = document.querySelector("main.main");
     if (!main || $("view-offers")) return;
@@ -473,12 +672,12 @@
     host.innerHTML =
       '<section class="panel" id="view-offers" hidden>' +
         '<button class="btn-wide" type="button" id="of-back"><span data-i18n="backBeheer">Terug naar beheerstartpagina</span></button>' +
-        '<h2 data-i18n="offersH">Aanbiedingen</h2>' +
+        '<h2 data-i18n="offersH">Pushberichten</h2>' +
         '<p class="note" data-i18n="ofIntro"></p>' +
         '<p class="notice" id="of-missing" hidden data-i18n="ofMissing"></p>' +
         '<div class="of-toolbar">' +
-          '<button class="btn-wide primary" type="button" id="of-add"><span data-i18n="ofAdd">+ Aanbieding toevoegen</span></button>' +
-          '<button class="btn-wide" type="button" id="of-cats"><span data-i18n="ofCatsBtn">Categorieën voor meldingen</span></button>' +
+          '<button class="btn-wide primary" type="button" id="of-add"><span data-i18n="ofAdd"></span></button>' +
+          '<button class="btn-wide" type="button" id="of-cats"><span data-i18n="ofCatsBtn"></span></button>' +
         '</div>' +
         '<div class="form of-filter"><label><span data-i18n="ofShow">Tonen</span><select id="of-filter"></select></label></div>' +
         '<p class="msg" id="of-listmsg" hidden></p>' +
@@ -488,84 +687,128 @@
       '<section class="panel" id="view-offer" hidden>' +
         '<p class="msg" id="of-msg" hidden></p>' +
         '<form class="form" id="of-form" novalidate>' +
-          '<button class="btn-wide" type="button" id="of-back2"><span data-i18n="ofBackList">← Terug naar aanbiedingen</span></button>' +
+          '<button class="btn-wide" type="button" id="of-back2"><span data-i18n="ofBackList"></span></button>' +
           '<p class="notice" id="of-form-missing" hidden data-i18n="ofMissing"></p>' +
           '<h2 id="of-heading"></h2>' +
-          '<div class="card-block">' +
-            '<label><span data-i18n="ofTitle">Titel</span><input id="of-title" maxlength="120" autocomplete="off"></label>' +
-            '<label><span data-i18n="ofText">Tekst</span><textarea id="of-body"></textarea></label>' +
-            '<label><span data-i18n="ofStatus">Status</span><select id="of-status"></select></label>' +
-            '<p class="of-hint-box" id="of-created" hidden></p>' +
-          '</div>' +
+          // 1. what people see on their phone
           '<div class="card-block blue">' +
-            '<h3 data-i18n="ofCatsH">Categorieën</h3>' +
+            '<h3 data-i18n="pfNotifH"></h3>' +
+            '<p class="hint" data-i18n="pfNotifHint"></p>' +
+            '<label><span data-i18n="pfTitle"></span><input id="of-title" maxlength="40" autocomplete="off"><span class="counter" id="of-title-n"></span></label>' +
+            '<label><span data-i18n="pfMessage"></span><textarea id="of-message" maxlength="120" rows="3"></textarea><span class="counter" id="of-message-n"></span></label>' +
+          '</div>' +
+          // 2. the page
+          '<div class="card-block gold">' +
+            '<h3 data-i18n="pfPageH"></h3>' +
+            '<p class="hint" data-i18n="pfPageHint"></p>' +
+            '<label><span data-i18n="pfPageText"></span><textarea id="of-body" rows="7"></textarea></label>' +
+          '</div>' +
+          // 3. photos and video
+          '<div class="card-block">' +
+            '<h3 data-i18n="phH"></h3>' +
+            '<div class="of-logobar"><span class="logo-icon">🔅</span> <span data-i18n="phLogoBar"></span></div>' +
+            '<p class="of-sub" data-i18n="phHeaderH"></p>' +
+            '<label class="check"><input type="radio" name="of-header" value="default"> <span data-i18n="phHeaderDefault"></span></label>' +
+            '<label class="check"><input type="radio" name="of-header" value="own"> <span data-i18n="phHeaderOwn"></span></label>' +
+            '<label class="check"><input type="radio" name="of-header" value="none"> <span data-i18n="phHeaderNone"></span></label>' +
+            '<img class="of-hero-preview" id="of-hero-preview" alt="">' +
+            '<button class="btn-wide" type="button" id="of-hero-pick" hidden><span data-i18n="pickPhoto"></span></button>' +
+            '<input class="file-input" id="of-hero-file" type="file" accept="image/*,.heic,.heif">' +
+            '<hr class="of-hr">' +
+            '<p class="of-sub" data-i18n="phExtraH"></p>' +
+            '<p class="hint" data-i18n="phExtraHint"></p>' +
+            '<label class="check"><input type="radio" name="of-extra" value="none"> <span data-i18n="phExtraNone"></span></label>' +
+            '<label class="check"><input type="radio" name="of-extra" value="photo"> <span data-i18n="phExtraPhoto"></span></label>' +
+            '<label class="check"><input type="radio" name="of-extra" value="video"> <span data-i18n="phExtraVideo"></span></label>' +
+            '<img class="of-hero-preview" id="of-extra-img" alt="" hidden>' +
+            '<video class="of-hero-preview" id="of-extra-video" controls playsinline preload="metadata" hidden></video>' +
+            '<button class="btn-wide" type="button" id="of-extra-pick" hidden><span id="of-extra-pick-t"></span></button>' +
+            '<p class="local-msg" id="of-extra-msg" hidden></p>' +
+            '<input class="file-input" id="of-extra-photo-file" type="file" accept="image/*,.heic,.heif">' +
+            '<input class="file-input" id="of-extra-video-file" type="file" accept="video/mp4,video/webm,.mp4,.webm">' +
+          '</div>' +
+          // 4. buttons with switches
+          '<div class="card-block gold">' +
+            '<h3 data-i18n="btH"></h3>' +
+            '<p class="hint" data-i18n="btHint"></p>' +
+            '<div class="bt-card">' + sw("of-on-phone", "btnCall") +
+              '<div class="bt-body" id="of-body-phone" hidden>' +
+                '<label><span data-i18n="ofPhone"></span><input id="of-phone" type="text" inputmode="tel" data-i18n="phoneHint" placeholder="Vergeet de +30 niet"></label>' +
+                '<div class="btn-logo-row"><button class="btn-logo call" type="button" id="of-call"></button></div>' +
+              '</div></div>' +
+            '<div class="bt-card">' + sw("of-on-wa", "btnWa") +
+              '<div class="bt-body" id="of-body-wa" hidden>' +
+                '<label><span data-i18n="ofWa"></span><input id="of-wa" type="text" inputmode="tel" data-i18n="phoneHint" placeholder="Vergeet de +30 niet"></label>' +
+                '<div class="btn-logo-row"><button class="btn-logo wa" type="button" id="of-wa-open"></button></div>' +
+              '</div></div>' +
+            '<div class="bt-card">' + sw("of-on-route", "btRoute") +
+              '<div class="bt-body" id="of-body-route" hidden>' +
+                '<label><span data-i18n="ofPlace"></span><input id="of-place" maxlength="120" autocomplete="off"></label>' +
+                '<label><span data-i18n="ofCoords"></span><span class="hint" data-i18n="coordsHint">Bijvoorbeeld 36.8932, 27.2877</span><input id="of-coords" inputmode="text" autocomplete="off"></label>' +
+                '<div class="btn-logo-row"><button class="btn-logo gmaps" type="button" id="of-gmaps"></button><button class="btn-logo apple" type="button" id="of-apple"></button></div>' +
+              '</div></div>' +
+            '<div class="bt-card">' + sw("of-on-order", "btOrder") +
+              '<div class="bt-body" id="of-body-order" hidden>' +
+                '<p class="of-sub" data-i18n="btOrderLabel"></p>' +
+                '<label class="check"><input type="radio" name="of-order-label" value="order"> <span data-i18n="btOrderOrder"></span></label>' +
+                '<label class="check"><input type="radio" name="of-order-label" value="reserve"> <span data-i18n="btOrderReserve"></span></label>' +
+                '<p class="of-sub" data-i18n="btOrderHow"></p>' +
+                '<label class="check"><input type="radio" name="of-order-mode" value="whatsapp"> <span data-i18n="btOrderWa"></span></label>' +
+                '<label class="check"><input type="radio" name="of-order-mode" value="link"> <span data-i18n="btOrderLink"></span></label>' +
+                '<div id="of-order-wa-box"><label><span data-i18n="btOrderWaNum"></span><input id="of-order-wa" type="text" inputmode="tel" data-i18n="phoneHint" placeholder="Vergeet de +30 niet"></label>' +
+                  '<div class="btn-logo-row"><button class="btn-logo wa" type="button" id="of-order-wa-open"></button></div></div>' +
+                '<div id="of-order-link-box"><div class="url-row"><label><span data-i18n="btOrderUrl"></span><input id="of-order-url" type="text" inputmode="url" autocapitalize="off" placeholder="https://"></label>' +
+                  '<button class="btn-logo open" type="button" id="of-order-url-open"></button></div></div>' +
+              '</div></div>' +
+          '</div>' +
+          // 5. times
+          '<div class="card-block blue">' +
+            '<h3 data-i18n="tmH"></h3>' +
+            '<p class="hint" data-i18n="tmHint"></p>' +
+            timeRow("tm-from", "tmFrom") + timeRow("tm-until", "tmUntil") + timeRow("tm-send", "tmSend") +
+          '</div>' +
+          // 6. status and categories
+          '<div class="card-block">' +
+            '<label><span data-i18n="ofStatus">Status</span><select id="of-status"></select></label>' +
+            '<h3 data-i18n="ofCatsH"></h3>' +
             '<div class="of-checks" id="of-cats-box"></div>' +
             '<p class="note" id="of-cats-none" hidden data-i18n="ofCatsNone"></p>' +
-          '</div>' +
-          '<div class="card-block">' +
-            '<h3 data-i18n="ofPhotosH">Foto’s</h3>' +
-            '<div class="of-photos" id="of-photos"></div>' +
-            '<button class="btn-wide" type="button" id="of-photo-add"><span data-i18n="ofPhotoAdd">+ Foto toevoegen</span></button>' +
-            '<p class="hint" data-i18n="ofPhotoMax">Maximaal 6 foto’s.</p>' +
-            '<p class="local-msg" id="of-photo-msg" hidden></p>' +
-            '<input class="file-input" id="of-photo-file" type="file" accept="image/*,.heic,.heif">' +
-          '</div>' +
-          '<div class="card-block">' +
-            '<h3 data-i18n="ofHeroH">Foto bovenaan</h3>' +
-            '<img class="of-hero-preview" id="of-hero-preview" alt="">' +
-            '<label class="check"><input type="radio" name="of-hero" value="default"> <span data-i18n="ofHeroDefault">Standaard: de foto van de homepage</span></label>' +
-            '<label class="check"><input type="radio" name="of-hero" value="own"> <span data-i18n="ofHeroOwn">Eigen foto</span></label>' +
-            '<button class="btn-wide" type="button" id="of-hero-pick" hidden><span data-i18n="pickPhoto">Foto kiezen</span></button>' +
-            '<p class="hint" data-i18n="ofHeroHint"></p>' +
-            '<input class="file-input" id="of-hero-file" type="file" accept="image/*,.heic,.heif">' +
-          '</div>' +
-          '<div class="card-block gold">' +
-            '<h3 data-i18n="ofButtonsH">Knoppen</h3>' +
-            '<p class="hint" data-i18n="ofButtonsHint"></p>' +
-            '<label><span data-i18n="ofPhone">Telefoon</span><input id="of-phone" type="text" inputmode="tel" data-i18n="phoneHint" placeholder="Vergeet de +30 niet"></label>' +
-            '<div class="btn-logo-row"><button class="btn-logo call" type="button" id="of-call"></button></div>' +
-            '<div class="url-row"><label><span data-i18n="ofReserve">Link om te reserveren</span><input id="of-reserve" type="text" inputmode="url" autocapitalize="off" placeholder="https://"></label>' +
-              '<button class="btn-logo open" type="button" id="of-reserve-open"></button></div>' +
-            '<label><span data-i18n="ofWa">WhatsApp-nummer</span><input id="of-wa" type="text" inputmode="tel" data-i18n="phoneHint" placeholder="Vergeet de +30 niet"></label>' +
-            '<div class="btn-logo-row"><button class="btn-logo wa" type="button" id="of-wa-open"></button></div>' +
-            '<label><span data-i18n="ofPlace">Naam van de plek</span><input id="of-place" maxlength="120" autocomplete="off"></label>' +
-            '<label><span data-i18n="ofCoords">Coördinaten voor de route (Google)</span><span class="hint" data-i18n="coordsHint">Bijvoorbeeld 36.8932, 27.2877</span><input id="of-coords" inputmode="text" autocomplete="off"></label>' +
-            '<div class="btn-logo-row"><button class="btn-logo gmaps" type="button" id="of-gmaps"></button><button class="btn-logo apple" type="button" id="of-apple"></button></div>' +
+            '<p class="of-hint-box" id="of-created" hidden></p>' +
           '</div>' +
           '<div class="card-block plain">' +
-            '<button class="btn-wide of-send" type="button" id="of-send" disabled><span data-i18n="ofSend">Melding versturen</span></button>' +
+            '<button class="btn-wide of-send" type="button" id="of-send" disabled><span data-i18n="ofSend"></span></button>' +
             '<p class="of-hint-box" data-i18n="ofSendLater"></p>' +
             '<p class="of-hint-box" id="of-sentinfo"></p>' +
           '</div>' +
-          '<button class="btn" type="submit" id="of-save" data-i18n="ofSave">Aanbieding opslaan</button>' +
+          '<button class="btn" type="submit" id="of-save" data-i18n="ofSave"></button>' +
           '<div class="of-actions">' +
-            '<button class="btn-wide" type="button" id="of-reuse" hidden><span data-i18n="ofReuse">Opnieuw gebruiken</span></button>' +
-            '<button class="btn-wide danger" type="button" id="of-archive" hidden><span data-i18n="ofArchive">Archiveren</span></button>' +
+            '<button class="btn-wide" type="button" id="of-reuse" hidden><span data-i18n="ofReuse"></span></button>' +
+            '<button class="btn-wide danger" type="button" id="of-archive" hidden><span data-i18n="ofArchive"></span></button>' +
           '</div>' +
         '</form>' +
       '</section>' +
       '<section class="panel" id="view-pcats" hidden>' +
-        '<button class="btn-wide" type="button" id="pc-back"><span data-i18n="ofBackList">← Terug naar aanbiedingen</span></button>' +
-        '<h2 data-i18n="pcH">Categorieën voor meldingen</h2>' +
+        '<button class="btn-wide" type="button" id="pc-back"><span data-i18n="ofBackList"></span></button>' +
+        '<h2 data-i18n="pcH"></h2>' +
         '<p class="note" data-i18n="pcIntro"></p>' +
         '<p class="notice" id="pc-missing" hidden data-i18n="ofMissing"></p>' +
         '<p class="msg" id="pc-msg" hidden></p>' +
         '<div class="form" id="pc-list"></div>' +
-        '<button class="btn-wide" type="button" id="pc-add"><span data-i18n="pcAdd">+ Categorie toevoegen</span></button>' +
-        '<button class="btn" type="button" id="pc-save" data-i18n="pcSave">Categorieën opslaan</button>' +
+        '<button class="btn-wide" type="button" id="pc-add"><span data-i18n="pcAdd"></span></button>' +
+        '<button class="btn" type="button" id="pc-save" data-i18n="pcSave"></button>' +
       '</section>';
     while (host.firstChild) main.appendChild(host.firstChild);
-    // Logo buttons (label + icon) are filled by script, like on the verhuurder form.
     function logo(id, svg, key) {
       var b = $(id);
       b.innerHTML = icon(svg) + '<span data-i18n="' + key + '"></span>';
       b.querySelector("span").textContent = tx(key);
     }
     logo("of-call", "call", "btnCall");
-    logo("of-reserve-open", "open", "ofOpenLink");
     logo("of-wa-open", "wa", "btnWa");
     logo("of-gmaps", "gmaps", "openMaps");
     logo("of-apple", "apple", "openApple");
+    logo("of-order-wa-open", "wa", "btnWa");
+    logo("of-order-url-open", "open", "ofOpenLink");
     ["view-offers", "view-offer", "view-pcats"].forEach(function (id) {
       Array.prototype.forEach.call($(id).querySelectorAll("[data-i18n]"), function (node) {
         var value = tx(node.getAttribute("data-i18n"));
@@ -600,6 +843,49 @@
       cats = res.data || [];
       return cats;
     });
+  }
+
+  // ------------------------------------------------------------------ times (Europe/Athens, to the hour)
+  var TZ = "Europe/Athens";
+  var tzFmt = null;
+  function tzParts(ts) {
+    if (!tzFmt) tzFmt = new Intl.DateTimeFormat("en-GB", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" });
+    var out = {};
+    tzFmt.formatToParts(new Date(ts)).forEach(function (p) { out[p.type] = p.value; });
+    return out;
+  }
+  function tzOffset(ts) {
+    var p = tzParts(ts);
+    return Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour % 24, +p.minute, +p.second) - Math.floor(ts / 1000) * 1000;
+  }
+  // "2026-07-01" + "12" in Athens time -> ISO string in UTC. Empty date -> null.
+  function athensToIso(dateStr, hour) {
+    var m = String(dateStr || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (!m) return null;
+    var guess = Date.UTC(+m[1], +m[2] - 1, +m[3], +hour, 0, 0);
+    var ts = guess - tzOffset(guess);
+    ts = guess - tzOffset(ts);
+    return new Date(ts).toISOString();
+  }
+  function isoToAthens(iso) {
+    var ms = Date.parse(iso);
+    if (isNaN(ms)) return { date: "", hour: "09" };
+    var p = tzParts(ms);
+    return { date: p.year + "-" + p.month + "-" + p.day, hour: p.hour };
+  }
+  var TM = [["tm-from", "visible_from", "00"], ["tm-until", "visible_until", "23"], ["tm-send", "send_at", "09"]];
+  function fillTimes(row) {
+    TM.forEach(function (c) {
+      var v = row && row[c[1]] ? isoToAthens(row[c[1]]) : { date: "", hour: c[2] };
+      $(c[0] + "-date").value = v.date;
+      $(c[0] + "-hour").value = v.hour;
+    });
+  }
+  function fmtDateTime(iso) {
+    if (!iso) return "";
+    var v = isoToAthens(iso);
+    var d = v.date.split("-");
+    return d[2] + "-" + d[1] + "-" + d[0] + " " + v.hour + ":00";
   }
 
   // ------------------------------------------------------------------ list
@@ -659,6 +945,7 @@
       top.appendChild(el("span", row.status === "active" ? "on" : (row.status === "draft" ? "of-status-draft" : "off"), tx(STATUS_KEY[row.status] || "ofDraft")));
       li.appendChild(top);
       var metaParts = [fmtDate(row.created_at)];
+      if (row.visible_until) metaParts.push(tx("tmUntil") + " " + fmtDateTime(row.visible_until));
       var names = offerCatNames(row.id);
       if (names.length) metaParts.push(names.join(", "));
       li.appendChild(el("span", "meta", metaParts.filter(Boolean).join(" · ")));
@@ -666,7 +953,7 @@
       acts.appendChild(miniButton("ofReuse", "", function () { reuse(row); }));
       if (row.status !== "archived") acts.appendChild(miniButton("ofArchive", "danger", function () { archive(row.id, true); }));
       li.appendChild(acts);
-      function open() { B.go("aanbiedingen/" + row.id); }
+      function open() { B.go("pushberichten/" + row.id); }
       li.addEventListener("click", open);
       li.addEventListener("keydown", function (event) { if (event.key === "Enter") open(); });
       list.appendChild(li);
@@ -679,19 +966,26 @@
       if (res.error) { say(fromList ? "of-listmsg" : "of-msg", "ofSaveFail", false, B.errText(res.error)); return; }
       flash = "ofArchivedMsg";
       if (fromList) { openList(); say("of-listmsg", "ofArchivedMsg", true); }
-      else B.go("aanbiedingen");
+      else B.go("pushberichten");
     });
   }
 
-  // "Opnieuw gebruiken": a copy as a new draft; the old offer stays as it is.
+  // "Opnieuw gebruiken": a copy as a new draft; the old pushbericht stays as it is.
+  // The times (visible from/until, send time) and last_sent_at are left empty in the copy.
   function reuse(row) {
     var newId = uuid();
     var copy = {
       id: newId, supplier_id: row.supplier_id || null, status: "draft",
-      title: row.title || "", body: row.body || null, i18n: row.i18n || null,
-      photos: row.photos || [], hero_url: row.hero_url || null,
-      phone: row.phone || null, reserve_url: row.reserve_url || null, whatsapp: row.whatsapp || null,
-      place_name: row.place_name || null, lat: row.lat == null ? null : row.lat, lng: row.lng == null ? null : row.lng,
+      title: row.title || "", message: row.message || null, body: row.body || null, i18n: row.i18n || null,
+      header_mode: row.header_mode || "default", hero_url: row.hero_url || null,
+      media_type: row.media_type || null, media_url: row.media_url || null,
+      show_phone: !!row.show_phone, phone: row.phone || null,
+      show_whatsapp: !!row.show_whatsapp, whatsapp: row.whatsapp || null,
+      show_route: !!row.show_route, place_name: row.place_name || null,
+      lat: row.lat == null ? null : row.lat, lng: row.lng == null ? null : row.lng,
+      show_order: !!row.show_order, order_label: row.order_label || "order", order_mode: row.order_mode || "whatsapp",
+      order_whatsapp: row.order_whatsapp || null, order_url: row.order_url || null,
+      visible_from: null, visible_until: null, send_at: null,
       copied_from: row.id, last_sent_at: null
     };
     client().from("offers").insert(copy).then(function (res) {
@@ -703,16 +997,22 @@
       return client().from("offer_categories").insert(ids.map(function (r) { return { offer_id: newId, category_id: r.category_id }; }));
     }).then(function () {
       flash = "ofCopied";
-      B.go("aanbiedingen/" + newId);
+      B.go("pushberichten/" + newId);
     }).catch(function (err) {
       var id = $("view-offers").hidden ? "of-msg" : "of-listmsg";
       say(id, "ofSaveFail", false, B.errText(err));
     });
   }
 
-  // ------------------------------------------------------------------ offer form
+
+  // ------------------------------------------------------------------ pushbericht form
+  var MAX_VIDEO = 52428800; // 50 MB, same as the storage bucket limit in migration-014
   function blankOffer() {
-    return { id: uuid(), isNew: true, row: null, photos: [], hero: { mode: "default", url: "", blob: null, preview: "" }, catIds: [], i18n: null, status: "draft" };
+    return {
+      id: uuid(), isNew: true, row: null, status: "draft", catIds: [], i18n: null,
+      header: { mode: "default", url: "", blob: null, preview: "" },
+      extra: { type: "none", url: "", blob: null, file: null, preview: "" }
+    };
   }
   function openOffer(id) {
     B.show("offer");
@@ -731,13 +1031,12 @@
       var o = all[1];
       if (o.error && isMissingTable(o.error)) { cur = blankOffer(); fillForm(); $("of-form-missing").hidden = false; return; }
       if (o.error) throw o.error;
-      if (!o.data) { B.go("aanbiedingen", { replace: true }); return; }
+      if (!o.data) { B.go("pushberichten", { replace: true }); return; }
       var row = o.data;
-      var photos = Array.isArray(row.photos) ? row.photos : [];
       cur = {
         id: row.id, isNew: false, row: row, status: row.status,
-        photos: photos.map(function (url) { return { uid: uuid(), url: url, blob: null, preview: "" }; }),
-        hero: { mode: row.hero_url ? "own" : "default", url: row.hero_url || "", blob: null, preview: "" },
+        header: { mode: row.header_mode || (row.hero_url ? "own" : "default"), url: row.hero_url || "", blob: null, preview: "" },
+        extra: { type: row.media_type || "none", url: row.media_url || "", blob: null, file: null, preview: "" },
         catIds: ((all[2] && !all[2].error && all[2].data) || []).map(function (r) { return r.category_id; }),
         i18n: row.i18n || null
       };
@@ -778,32 +1077,50 @@
     });
     $("of-cats-none").hidden = named.length > 0;
   }
-  function renderPhotos() {
-    var box = $("of-photos");
-    box.textContent = "";
-    cur.photos.forEach(function (p) {
-      var wrap = el("div", "of-photo");
-      var img = document.createElement("img");
-      img.alt = "";
-      img.src = p.preview || p.url;
-      wrap.appendChild(img);
-      wrap.appendChild(miniButton("photoRemove", "danger", function () {
-        cur.photos = cur.photos.filter(function (x) { return x !== p; });
-        renderPhotos();
-      }));
-      box.appendChild(wrap);
-    });
-    $("of-photo-add").hidden = cur.photos.length >= MAX_PHOTOS;
+  function setRadio(name, value) {
+    Array.prototype.forEach.call(document.querySelectorAll('input[name="' + name + '"]'), function (r) { r.checked = r.value === value; });
   }
-  function renderHero() {
-    var own = cur.hero.mode === "own";
-    Array.prototype.forEach.call(document.querySelectorAll('input[name="of-hero"]'), function (r) { r.checked = r.value === cur.hero.mode; });
-    $("of-hero-pick").hidden = !own;
-    $("of-hero-preview").src = own && (cur.hero.preview || cur.hero.url) ? (cur.hero.preview || cur.hero.url) : HERO_DEFAULT;
+  function renderHeader() {
+    var mode = cur.header.mode;
+    setRadio("of-header", mode);
+    $("of-hero-pick").hidden = mode !== "own";
+    var img = $("of-hero-preview");
+    img.hidden = mode === "none";
+    if (mode === "own") img.src = cur.header.preview || cur.header.url || HERO_DEFAULT;
+    else img.src = HERO_DEFAULT;
+  }
+  function renderExtra() {
+    var type = cur.extra.type;
+    setRadio("of-extra", type);
+    var src = cur.extra.preview || cur.extra.url || "";
+    var img = $("of-extra-img"), video = $("of-extra-video");
+    img.hidden = !(type === "photo" && src);
+    video.hidden = !(type === "video" && src);
+    if (type === "photo" && src) img.src = src;
+    if (type === "video" && src) { if (video.getAttribute("src") !== src) video.src = src; }
+    else { video.removeAttribute("src"); try { video.load(); } catch (e) {} }
+    $("of-extra-pick").hidden = type === "none";
+    $("of-extra-pick-t").textContent = tx(type === "video" ? "phPickVideo" : "pickPhoto");
+  }
+  function renderBtnBodies() {
+    [["of-on-phone", "of-body-phone"], ["of-on-wa", "of-body-wa"], ["of-on-route", "of-body-route"], ["of-on-order", "of-body-order"]].forEach(function (p) {
+      $(p[1]).hidden = !$(p[0]).checked;
+    });
+    var mode = checkedValue("of-order-mode");
+    $("of-order-wa-box").hidden = mode !== "whatsapp";
+    $("of-order-link-box").hidden = mode !== "link";
+  }
+  function checkedValue(name) {
+    var r = document.querySelector('input[name="' + name + '"]:checked');
+    return r ? r.value : "";
+  }
+  function renderCounters() {
+    $("of-title-n").textContent = $("of-title").value.length + "/40";
+    $("of-message-n").textContent = $("of-message").value.length + "/120";
   }
   function renderSentInfo() {
     var row = cur && cur.row;
-    $("of-sentinfo").textContent = row && row.last_sent_at ? tx("ofLastSent") + " " + fmtDate(row.last_sent_at) : tx("ofNeverSent");
+    $("of-sentinfo").textContent = row && row.last_sent_at ? tx("ofLastSent") + " " + fmtDateTime(row.last_sent_at) : tx("ofNeverSent");
     var made = $("of-created");
     if (row && row.created_at) { made.hidden = false; made.textContent = tx("ofCreated") + " " + fmtDate(row.created_at); }
     else made.hidden = true;
@@ -812,19 +1129,31 @@
   function fillForm() {
     var row = cur.row || {};
     $("of-title").value = row.title || "";
+    $("of-message").value = row.message || "";
     $("of-body").value = row.body || "";
+    renderCounters();
     $("of-status").textContent = "";
     fillStatusOptions();
     $("of-status").value = cur.status || "draft";
     $("of-cats-box").textContent = "";
     renderCatChecks();
-    renderPhotos();
-    renderHero();
+    renderHeader();
+    renderExtra();
+    localMsg("of-extra-msg", "", false);
+    $("of-on-phone").checked = !!row.show_phone;
+    $("of-on-wa").checked = !!row.show_whatsapp;
+    $("of-on-route").checked = !!row.show_route;
+    $("of-on-order").checked = !!row.show_order;
     $("of-phone").value = row.phone || "";
-    $("of-reserve").value = row.reserve_url || "";
     $("of-wa").value = row.whatsapp || "";
     $("of-place").value = row.place_name || "";
     $("of-coords").value = row.lat != null && row.lng != null ? row.lat + ", " + row.lng : "";
+    setRadio("of-order-label", row.order_label || "order");
+    setRadio("of-order-mode", row.order_mode || "whatsapp");
+    $("of-order-wa").value = row.order_whatsapp || "";
+    $("of-order-url").value = row.order_url || "";
+    renderBtnBodies();
+    fillTimes(row);
     $("of-reuse").hidden = cur.isNew;
     $("of-archive").hidden = cur.isNew || cur.status === "archived";
     renderSentInfo();
@@ -832,27 +1161,35 @@
     if (flash) { say("of-msg", flash, true); flash = ""; }
   }
 
-  function pickInto(fileInput, handler) {
+  function pickInto(fileInput, handler, msgId) {
     var file = fileInput.files && fileInput.files[0];
     fileInput.value = "";
     if (!file) return;
-    B.resizePhoto(file).then(handler, function () { localMsg("of-photo-msg", "photoType", false); });
+    B.resizePhoto(file).then(handler, function () { localMsg(msgId, "photoType", false); });
   }
-  function localMsg(id, key, ok) {
+  function localMsg(id, key, ok, detail) {
     var node = $(id);
     if (!node) return;
-    if (!key) { node.hidden = true; node.textContent = ""; return; }
+    if (!key) { node.hidden = true; node.textContent = ""; node.dataset.key = ""; return; }
     node.hidden = false;
     node.className = "local-msg " + (ok ? "ok" : "bad");
-    node.textContent = tx(key);
+    node.textContent = tx(key).replace("{mb}", detail || "");
+    node.dataset.key = key;
+    node.dataset.detail = detail || "";
   }
-  function uploadBlob(path, blob) {
-    var jpeg = B.jpegFile(blob, "photo.jpg");
+  function uploadFile(path, file, contentType) {
     var bucket = client().storage.from("rental-photos");
-    return bucket.upload(path, jpeg, { contentType: "image/jpeg", upsert: false }).then(function (up) {
+    return bucket.upload(path, file, { contentType: contentType, upsert: false }).then(function (up) {
       if (up.error) throw up.error;
       return bucket.getPublicUrl(path).data.publicUrl;
     });
+  }
+  function uploadBlob(path, blob) { return uploadFile(path, B.jpegFile(blob, "photo.jpg"), "image/jpeg"); }
+
+  function dateTimeValue(prefix, errors) {
+    var date = $(prefix + "-date").value;
+    if (!date) return null;
+    return athensToIso(date, $(prefix + "-hour").value || "00");
   }
 
   function readForm() {
@@ -862,26 +1199,88 @@
     function bad(input, text) { fieldError(input, text); problems += 1; }
     var title = trim($("of-title").value);
     if (!title) bad($("of-title"), tx("ofNeedTitle"));
+    var show = {
+      phone: $("of-on-phone").checked, wa: $("of-on-wa").checked, route: $("of-on-route").checked, order: $("of-on-order").checked
+    };
     var phone = trim($("of-phone").value);
-    if (phone && !B.phoneParts(phone).digits) bad($("of-phone"), tx("ofBadPhone"));
-    var wa = trim($("of-wa").value);
-    if (wa) {
-      var parts = B.phoneParts(wa);
-      if (!parts.digits) bad($("of-wa"), tx("ofBadPhone"));
-      else if (!parts.intl) bad($("of-wa"), tx("needIntl"));
+    if (show.phone) {
+      if (!phone) bad($("of-phone"), tx("btNeedFill"));
+      else if (!B.phoneParts(phone).digits) bad($("of-phone"), tx("ofBadPhone"));
     }
-    var reserveRaw = trim($("of-reserve").value);
-    var reserve = reserveRaw ? B.cleanUrl(reserveRaw) : "";
-    if (reserveRaw && !reserve) bad($("of-reserve"), tx("badUrl"));
+    function waCheck(input, on) {
+      var raw = trim(input.value);
+      if (!on) return;
+      if (!raw) { bad(input, tx("btNeedFill")); return; }
+      var parts = B.phoneParts(raw);
+      if (!parts.digits) bad(input, tx("ofBadPhone"));
+      else if (!parts.intl) bad(input, tx("needIntl"));
+    }
+    var wa = trim($("of-wa").value);
+    waCheck($("of-wa"), show.wa);
     var coords = B.parseCoords($("of-coords").value);
-    if (coords.error) bad($("of-coords"), tx("badCoords"));
+    if (show.route) {
+      if (coords.empty) bad($("of-coords"), tx("btNeedFill"));
+      else if (coords.error) bad($("of-coords"), tx("badCoords"));
+    }
+    var orderMode = checkedValue("of-order-mode") || "whatsapp";
+    var orderWa = trim($("of-order-wa").value);
+    var orderUrlRaw = trim($("of-order-url").value);
+    var orderUrl = orderUrlRaw ? B.cleanUrl(orderUrlRaw) : "";
+    if (show.order) {
+      if (orderMode === "whatsapp") waCheck($("of-order-wa"), true);
+      else if (!orderUrlRaw) bad($("of-order-url"), tx("btNeedFill"));
+      else if (!orderUrl) bad($("of-order-url"), tx("badUrl"));
+    }
+    var from = dateTimeValue("tm-from"), until = dateTimeValue("tm-until"), send = dateTimeValue("tm-send");
+    if (from && until && Date.parse(until) <= Date.parse(from)) bad($("tm-until-date"), tx("tmBad"));
+    if (send && until && Date.parse(send) >= Date.parse(until)) bad($("tm-send-date"), tx("tmSendLate"));
+    // A video or photo is needed when the extra choice is on.
     if (problems) return null;
     return {
-      title: title, body: trim($("of-body").value), status: $("of-status").value || "draft",
-      phone: phone || null, reserve_url: reserve || null, whatsapp: wa || null,
-      place_name: trim($("of-place").value) || null,
-      lat: coords.empty ? null : coords.lat, lng: coords.empty ? null : coords.lng
+      title: title, message: trim($("of-message").value), body: trim($("of-body").value), status: $("of-status").value || "draft",
+      show_phone: show.phone, phone: phone || null,
+      show_whatsapp: show.wa, whatsapp: wa || null,
+      show_route: show.route, place_name: trim($("of-place").value) || null,
+      lat: coords.empty || coords.error ? null : coords.lat, lng: coords.empty || coords.error ? null : coords.lng,
+      show_order: show.order, order_label: checkedValue("of-order-label") || "order", order_mode: orderMode,
+      order_whatsapp: orderWa || null, order_url: orderUrl || (orderUrlRaw || null),
+      visible_from: from, visible_until: until, send_at: send
     };
+  }
+
+  // Translate the Dutch title, message and page text. Only texts that changed are translated again.
+  function buildI18n(data, old, oldI18n, warn) {
+    oldI18n = oldI18n || {};
+    var titleSame = oldI18n.de && trim(old.title) === data.title;
+    var msgSame = !data.message || (oldI18n.message && trim(old.message) === data.message);
+    var bodySame = !data.body || (oldI18n.body && trim(old.body) === data.body);
+    if (titleSame && msgSame && bodySame) {
+      var keep = Object.assign({}, oldI18n);
+      if (!data.message) delete keep.message;
+      if (!data.body) delete keep.body;
+      return Promise.resolve(keep);
+    }
+    return Promise.all([
+      titleSame ? Promise.resolve(null) : B.translate(data.title),
+      !data.message || msgSame ? Promise.resolve(null) : B.translate(data.message),
+      !data.body || bodySame ? Promise.resolve(null) : B.translate(data.body)
+    ]).then(function (parts) {
+      var map = {};
+      if (titleSame) LANGS.forEach(function (code) { if (code !== "nl" && oldI18n[code]) map[code] = oldI18n[code]; });
+      else if (parts[0] && parts[0].map) Object.assign(map, parts[0].map);
+      if (!titleSame && (!parts[0] || parts[0].failed || !parts[0].map)) warn.i18n = true;
+      if (data.message) {
+        if (msgSame) map.message = oldI18n.message;
+        else if (parts[1] && parts[1].map) map.message = parts[1].map;
+        if (!msgSame && (!parts[1] || parts[1].failed)) warn.i18n = true;
+      }
+      if (data.body) {
+        if (bodySame) map.body = oldI18n.body;
+        else if (parts[2] && parts[2].map) map.body = parts[2].map;
+        if (!bodySame && (!parts[2] || parts[2].failed)) warn.i18n = true;
+      }
+      return Object.keys(map).length ? map : null;
+    });
   }
 
   function saveOffer(event) {
@@ -895,46 +1294,37 @@
     var state = cur;
     var warn = { photo: false, i18n: false };
     function unlock() { btn.disabled = false; btn.textContent = tx("ofSave"); }
-    say("of-msg", "saving", true);
+    say("of-msg", state.extra.type === "video" && state.extra.file ? "pfUploading" : "saving", true);
 
-    // Photos: new ones are uploaded to rental-photos under offers/<offer id>/.
-    var photoJob = Promise.all(state.photos.map(function (p) {
-      if (!p.blob) return Promise.resolve(p.url);
-      return uploadBlob("offers/" + state.id + "/" + p.uid + ".jpg", p.blob).catch(function () { warn.photo = true; return ""; });
-    })).then(function (urls) { return urls.filter(Boolean); });
-    var heroJob = state.hero.mode === "own"
-      ? (state.hero.blob ? uploadBlob("offers/" + state.id + "/hero-" + uuid() + ".jpg", state.hero.blob).catch(function () { warn.photo = true; return state.hero.url || ""; }) : Promise.resolve(state.hero.url || ""))
+    var headerJob = state.header.mode === "own"
+      ? (state.header.blob
+          ? uploadBlob("offers/" + state.id + "/header-" + uuid() + ".jpg", state.header.blob).catch(function () { warn.photo = true; return state.header.url || ""; })
+          : Promise.resolve(state.header.url || ""))
       : Promise.resolve("");
+    var extraJob;
+    if (state.extra.type === "photo") {
+      extraJob = state.extra.blob
+        ? uploadBlob("offers/" + state.id + "/extra-" + uuid() + ".jpg", state.extra.blob).catch(function () { warn.photo = true; return state.extra.url || ""; })
+        : Promise.resolve(state.extra.url || "");
+    } else if (state.extra.type === "video") {
+      var file = state.extra.file;
+      extraJob = file
+        ? uploadFile("offers/" + state.id + "/video-" + uuid() + (/webm/i.test(file.type || file.name) ? ".webm" : ".mp4"), file, /webm/i.test(file.type || file.name) ? "video/webm" : "video/mp4").catch(function () { warn.photo = true; return state.extra.url || ""; })
+        : Promise.resolve(state.extra.url || "");
+    } else extraJob = Promise.resolve("");
 
-    // Languages: same approach as rental items. Only translate again when the Dutch text changed.
-    var old = state.row || {};
-    var oldI18n = state.i18n || null;
-    var titleSame = oldI18n && trim(old.title) === data.title && oldI18n.de;
-    var bodySame = !data.body || (oldI18n && oldI18n.body && trim(old.body) === data.body);
-    var i18nJob;
-    if (titleSame && bodySame) {
-      var keep = Object.assign({}, oldI18n);
-      if (!data.body) delete keep.body;
-      i18nJob = Promise.resolve(keep);
-    } else {
-      i18nJob = Promise.all([B.translate(data.title), data.body ? B.translate(data.body) : Promise.resolve(null)]).then(function (parts) {
-        var tr = parts[0] || { map: null, failed: true };
-        var map = tr.map ? Object.assign({}, tr.map) : {};
-        if (tr.failed || !tr.map) warn.i18n = true;
-        if (data.body) {
-          if (parts[1] && parts[1].map) map.body = parts[1].map;
-          if (!parts[1] || parts[1].failed) warn.i18n = true;
-        }
-        return Object.keys(map).length ? map : null;
-      });
-    }
+    var i18nJob = buildI18n(data, state.row || {}, state.i18n, warn);
 
-    Promise.all([photoJob, heroJob, i18nJob]).then(function (done) {
+    Promise.all([headerJob, extraJob, i18nJob]).then(function (done) {
       var body = {
-        status: data.status, title: data.title, body: data.body || null, i18n: done[2],
-        photos: done[0], hero_url: done[1] || null,
-        phone: data.phone, reserve_url: data.reserve_url, whatsapp: data.whatsapp,
-        place_name: data.place_name, lat: data.lat, lng: data.lng,
+        status: data.status, title: data.title, message: data.message || null, body: data.body || null, i18n: done[2],
+        header_mode: state.header.mode, hero_url: state.header.mode === "own" ? (done[0] || null) : null,
+        media_type: state.extra.type !== "none" && done[1] ? state.extra.type : null, media_url: state.extra.type !== "none" && done[1] ? done[1] : null,
+        show_phone: data.show_phone, phone: data.phone,
+        show_whatsapp: data.show_whatsapp, whatsapp: data.whatsapp,
+        show_route: data.show_route, place_name: data.place_name, lat: data.lat, lng: data.lng,
+        show_order: data.show_order, order_label: data.order_label, order_mode: data.order_mode, order_whatsapp: data.order_whatsapp, order_url: data.order_url,
+        visible_from: data.visible_from, visible_until: data.visible_until, send_at: data.send_at,
         updated_at: new Date().toISOString()
       };
       var write = state.isNew
@@ -959,10 +1349,10 @@
     }).then(function () {
       unlock();
       flash = warn.photo ? "ofPhotoFail" : (warn.i18n ? "ofSavedNoI18n" : "saved");
-      B.go("aanbiedingen/" + state.id, { replace: true });
+      B.go("pushberichten/" + state.id, { replace: true });
     }).catch(function (err) {
       unlock();
-      if (isMissingTable(err)) { $("of-form-missing").hidden = false; say("of-msg", "ofMissing", false); return; }
+      if (isMissingTable(err) || /column .* does not exist|schema cache/i.test(B.errText(err))) { $("of-form-missing").hidden = false; say("of-msg", "ofMissing", false); return; }
       say("of-msg", "ofSaveFail", false, B.errText(err));
     });
   }
@@ -1062,6 +1452,7 @@
     });
   }
 
+
   // ------------------------------------------------------------------ events
   function mapUrl(kind) {
     var coords = B.parseCoords($("of-coords").value);
@@ -1071,29 +1462,29 @@
     var name = trim($("of-place").value);
     return "https://maps.apple.com/?ll=" + coords.lat + "," + coords.lng + (name ? "&q=" + encodeURIComponent(name) : "");
   }
+  function openWa(inputId) {
+    var parts = B.phoneParts($(inputId).value);
+    if (!parts.digits) { say("of-msg", "needPhone", false); return; }
+    if (!parts.intl) { say("of-msg", "needIntl", false); return; }
+    say("of-msg", "", false);
+    B.openLink("https://wa.me/" + parts.digits, false);
+  }
   function bind() {
     $("of-back").addEventListener("click", function () { B.go(""); });
-    $("of-add").addEventListener("click", function () { B.go("aanbiedingen/new"); });
-    $("of-cats").addEventListener("click", function () { B.go("aanbiedingen/categorieen"); });
+    $("of-add").addEventListener("click", function () { B.go("pushberichten/new"); });
+    $("of-cats").addEventListener("click", function () { B.go("pushberichten/categorieen"); });
     $("of-filter").addEventListener("change", function () { filter = $("of-filter").value; renderList(); });
-    $("of-back2").addEventListener("click", function () { B.go("aanbiedingen"); });
-    $("pc-back").addEventListener("click", function () { B.go("aanbiedingen"); });
+    $("of-back2").addEventListener("click", function () { B.go("pushberichten"); });
+    $("pc-back").addEventListener("click", function () { B.go("pushberichten"); });
     $("of-form").addEventListener("submit", saveOffer);
     $("of-reuse").addEventListener("click", function () { if (cur && cur.row) reuse(cur.row); });
     $("of-archive").addEventListener("click", function () { if (cur && !cur.isNew) archive(cur.id, false); });
-    $("of-photo-add").addEventListener("click", function () { localMsg("of-photo-msg", "", false); $("of-photo-file").click(); });
-    $("of-photo-file").addEventListener("change", function () {
-      if (!cur) return;
-      if (cur.photos.length >= MAX_PHOTOS) { $("of-photo-file").value = ""; localMsg("of-photo-msg", "ofPhotoMax", false); return; }
-      var state = cur;
-      pickInto($("of-photo-file"), function (blob) {
-        if (cur !== state || state.photos.length >= MAX_PHOTOS) return;
-        state.photos.push({ uid: uuid(), url: "", blob: blob, preview: window.URL.createObjectURL(blob) });
-        renderPhotos();
-      });
-    });
-    Array.prototype.forEach.call(document.querySelectorAll('input[name="of-hero"]'), function (r) {
-      r.addEventListener("change", function () { if (!cur || !r.checked) return; cur.hero.mode = r.value; renderHero(); });
+    $("of-title").addEventListener("input", renderCounters);
+    $("of-message").addEventListener("input", renderCounters);
+
+    // Header photo: default / own / none.
+    Array.prototype.forEach.call(document.querySelectorAll('input[name="of-header"]'), function (r) {
+      r.addEventListener("change", function () { if (!cur || !r.checked) return; cur.header.mode = r.value; renderHeader(); });
     });
     $("of-hero-pick").addEventListener("click", function () { $("of-hero-file").click(); });
     $("of-hero-file").addEventListener("change", function () {
@@ -1101,32 +1492,72 @@
       var state = cur;
       pickInto($("of-hero-file"), function (blob) {
         if (cur !== state) return;
-        state.hero.blob = blob;
-        state.hero.preview = window.URL.createObjectURL(blob);
-        renderHero();
+        state.header.blob = blob;
+        state.header.preview = window.URL.createObjectURL(blob);
+        renderHeader();
+      }, "of-extra-msg");
+    });
+
+    // Extra media: nothing / photo / video (mp4 or webm, max 50 MB).
+    Array.prototype.forEach.call(document.querySelectorAll('input[name="of-extra"]'), function (r) {
+      r.addEventListener("change", function () {
+        if (!cur || !r.checked) return;
+        if (cur.extra.type !== r.value) cur.extra = { type: r.value, url: "", blob: null, file: null, preview: "" };
+        localMsg("of-extra-msg", "", false);
+        renderExtra();
       });
     });
+    $("of-extra-pick").addEventListener("click", function () {
+      localMsg("of-extra-msg", "", false);
+      $(cur && cur.extra.type === "video" ? "of-extra-video-file" : "of-extra-photo-file").click();
+    });
+    $("of-extra-photo-file").addEventListener("change", function () {
+      if (!cur) return;
+      var state = cur;
+      pickInto($("of-extra-photo-file"), function (blob) {
+        if (cur !== state) return;
+        state.extra.blob = blob;
+        state.extra.preview = window.URL.createObjectURL(blob);
+        renderExtra();
+      }, "of-extra-msg");
+    });
+    $("of-extra-video-file").addEventListener("change", function () {
+      var input = $("of-extra-video-file");
+      var file = input.files && input.files[0];
+      input.value = "";
+      if (!cur || !file) return;
+      var okType = /^video\/(mp4|webm)$/i.test(file.type || "") || /\.(mp4|webm)$/i.test(file.name || "");
+      if (!okType) { localMsg("of-extra-msg", "phVideoBad", false); return; }
+      if (file.size > MAX_VIDEO) { localMsg("of-extra-msg", "phVideoBig", false, String(Math.round(file.size / 1048576 * 10) / 10)); return; }
+      localMsg("of-extra-msg", "", false);
+      cur.extra.file = file;
+      cur.extra.preview = window.URL.createObjectURL(file);
+      renderExtra();
+    });
+
+    // Button switches.
+    ["of-on-phone", "of-on-wa", "of-on-route", "of-on-order"].forEach(function (id) { $(id).addEventListener("change", renderBtnBodies); });
+    Array.prototype.forEach.call(document.querySelectorAll('input[name="of-order-mode"]'), function (r) { r.addEventListener("change", renderBtnBodies); });
     $("of-call").addEventListener("click", function () {
       var parts = B.phoneParts($("of-phone").value);
       if (!parts.digits) { say("of-msg", "needPhone", false); return; }
       say("of-msg", "", false);
       B.openLink("tel:" + (parts.intl ? "+" : "") + parts.digits, true);
     });
-    $("of-wa-open").addEventListener("click", function () {
-      var parts = B.phoneParts($("of-wa").value);
-      if (!parts.digits) { say("of-msg", "needPhone", false); return; }
-      if (!parts.intl) { say("of-msg", "needIntl", false); return; }
-      say("of-msg", "", false);
-      B.openLink("https://wa.me/" + parts.digits, false);
-    });
-    $("of-reserve-open").addEventListener("click", function () {
-      var url = B.cleanUrl($("of-reserve").value);
+    $("of-wa-open").addEventListener("click", function () { openWa("of-wa"); });
+    $("of-order-wa-open").addEventListener("click", function () { openWa("of-order-wa"); });
+    $("of-order-url-open").addEventListener("click", function () {
+      var url = B.cleanUrl($("of-order-url").value);
       if (!url) { say("of-msg", "badUrl", false); return; }
       say("of-msg", "", false);
       B.openLink(url, false);
     });
     $("of-gmaps").addEventListener("click", function () { var u = mapUrl("google"); if (u) B.openLink(u, false); });
     $("of-apple").addEventListener("click", function () { var u = mapUrl("apple"); if (u) B.openLink(u, false); });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-tm-clear]"), function (b) {
+      b.addEventListener("click", function () { $(b.getAttribute("data-tm-clear") + "-date").value = ""; });
+    });
+
     $("pc-add").addEventListener("click", function () {
       pc.push({ id: uuid(), isNew: true, names: {}, orig: {} });
       renderCats();
@@ -1138,10 +1569,10 @@
 
   // ------------------------------------------------------------------ hooks for beheer.html
   function route(hash) {
-    if (hash.indexOf("aanbiedingen") !== 0) return false;
+    if (hash.indexOf("pushberichten") !== 0) return false;
     if (!$("view-offers")) build();
-    if (hash === "aanbiedingen/categorieen") { openCats(); return true; }
-    var m = hash.match(/^aanbiedingen\/(new|[0-9a-f-]{36})$/i);
+    if (hash === "pushberichten/categorieen") { openCats(); return true; }
+    var m = hash.match(/^pushberichten\/(new|[0-9a-f-]{36})$/i);
     if (m) { openOffer(m[1]); return true; }
     openList();
     return true;
@@ -1155,7 +1586,9 @@
         fillStatusOptions();
         renderCatChecks();
         renderSentInfo();
+        renderExtra();
         resay("of-msg");
+        var em = $("of-extra-msg"); if (em && !em.hidden && em.dataset.key) localMsg("of-extra-msg", em.dataset.key, false, em.dataset.detail);
       }
       return true;
     }

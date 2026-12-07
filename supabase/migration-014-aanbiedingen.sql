@@ -1,10 +1,10 @@
--- Hello Kos: aanbiedingen (offers) and categories for push messages. Safe to run again.
+-- Hello Kos: pushberichten (table offers) and categories for push messages. Safe to run again.
 -- Nothing is dropped, deleted or truncated.
 -- It does not change rental items, contracts or storage policies.
--- Offers reuse the existing rental-photos bucket for their photos (folder offers/<offer id>/).
+-- Pushberichten reuse the existing rental-photos bucket for photos and videos (folder offers/<id>/).
 --
--- Step 1 only: the owner makes and keeps offers in Beheer. Visitors can only read
--- named categories and offers that are active (needed later for the public offer page).
+-- Step 1 only: the owner makes and keeps pushberichten in Beheer. Visitors can only read
+-- named categories and pushberichten that are active (needed later for the public offer page).
 
 -- ---------------------------------------------------------------------------
 -- Categories that a tourist will be able to pick for push messages.
@@ -35,9 +35,13 @@ insert into public.push_categories (slug, sort_order, names) values
 on conflict (slug) do nothing;
 
 -- ---------------------------------------------------------------------------
--- Offers. title/body are Dutch; i18n has the same shape as
--- rental_items.description_i18n: {"de": title, "en": title, ..., "body": {"de": text, ...}}.
--- supplier_id is empty for offers of the owner. It is for later landlord use.
+-- Pushberichten (the table is called offers). Texts are Dutch; i18n has the same shape as
+-- rental_items.description_i18n: {"de": title, "en": title, ..., "message": {"de": ...}, "body": {"de": ...}}.
+--   title   = title of the notification on the phone (max 40 characters in Beheer)
+--   message = short message of the notification (max 120 characters in Beheer)
+--   body    = the promotional text on the page under the photo
+-- supplier_id is empty for pushberichten of the owner. It is for later landlord use.
+-- All times are stored as timestamptz. Beheer reads and writes them in Greek time (Europe/Athens), to the hour.
 -- ---------------------------------------------------------------------------
 
 create table if not exists public.offers (
@@ -45,16 +49,29 @@ create table if not exists public.offers (
   supplier_id uuid references public.suppliers(id) on delete cascade,
   status text not null default 'draft' check (status in ('draft', 'active', 'archived')),
   title text not null default '',
+  message text,
   body text,
   i18n jsonb,
-  photos jsonb not null default '[]'::jsonb,
+  header_mode text not null default 'default' check (header_mode in ('default', 'own', 'none')),
   hero_url text,
+  media_type text check (media_type is null or media_type in ('photo', 'video')),
+  media_url text,
+  show_phone boolean not null default false,
   phone text,
-  reserve_url text,
+  show_whatsapp boolean not null default false,
   whatsapp text,
+  show_route boolean not null default false,
   place_name text,
   lat numeric(9,6),
   lng numeric(9,6),
+  show_order boolean not null default false,
+  order_label text not null default 'order' check (order_label in ('order', 'reserve')),
+  order_mode text not null default 'whatsapp' check (order_mode in ('whatsapp', 'link')),
+  order_whatsapp text,
+  order_url text,
+  visible_from timestamptz,
+  visible_until timestamptz,
+  send_at timestamptz,
   copied_from uuid references public.offers(id) on delete set null,
   last_sent_at timestamptz,
   created_at timestamptz not null default now(),
@@ -63,8 +80,14 @@ create table if not exists public.offers (
 create index if not exists offers_status_idx on public.offers (status, created_at desc);
 create index if not exists offers_supplier_idx on public.offers (supplier_id);
 
-comment on column public.offers.photos is 'JSON list of public photo URLs (rental-photos bucket).';
-comment on column public.offers.hero_url is 'Own photo above the offer. Empty = the homepage hero photo.';
+comment on column public.offers.header_mode is 'Photo under the Hello Kos logo: default = homepage hero, own = hero_url, none = no photo.';
+comment on column public.offers.hero_url is 'Own header photo (only used when header_mode = own).';
+comment on column public.offers.media_type is 'Optional extra media under the header: photo or video (empty = none).';
+comment on column public.offers.media_url is 'Public URL of the extra photo or video (rental-photos bucket, folder offers/<id>/).';
+comment on column public.offers.show_phone is 'Buttons are optional: when false the button is not shown on the page.';
+comment on column public.offers.visible_from is 'Page visible from this moment (empty = from the start).';
+comment on column public.offers.visible_until is 'Page visible until this moment. After that the page shows the "too late" message (later step).';
+comment on column public.offers.send_at is 'Planned time to send the push message (the sending itself comes in a later step).';
 comment on column public.offers.last_sent_at is 'Filled by the push step (later). Empty = never sent.';
 
 create table if not exists public.offer_categories (
@@ -74,7 +97,7 @@ create table if not exists public.offer_categories (
 );
 create index if not exists offer_categories_category_idx on public.offer_categories (category_id);
 
--- Later landlord use: how many offers a landlord may send per week (no screen for it yet).
+-- Later landlord use: how many pushberichten a landlord may send per week (no screen for it yet).
 alter table public.suppliers
   add column if not exists max_offers_per_week integer default 1
   check (max_offers_per_week is null or max_offers_per_week >= 0);
@@ -139,3 +162,15 @@ grant select on public.offers to anon;
 grant select, insert, update, delete on public.offers to authenticated;
 grant select on public.offer_categories to anon;
 grant select, insert, update, delete on public.offer_categories to authenticated;
+
+-- ---------------------------------------------------------------------------
+-- Storage: the rental-photos bucket also takes mp4 and webm videos for pushberichten.
+-- The bucket limit goes from 5 MB to 50 MB (the Beheer screens still check 5 MB for photos and PDFs;
+-- videos are checked at 50 MB). 50 MB is also the upload limit of the free Supabase plan.
+-- Storage policies are not changed.
+-- ---------------------------------------------------------------------------
+
+update storage.buckets
+set file_size_limit = 52428800,
+    allowed_mime_types = array['image/jpeg', 'image/png', 'image/webp', 'application/pdf', 'video/mp4', 'video/webm']
+where id = 'rental-photos';
