@@ -22,6 +22,17 @@
   window.HK_PUSH_CONFIG = CONFIG;
 
   var SDK_URL = "https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js";
+  // Nothing may wait forever: every step has its own limit (milliseconds).
+  var LIMITS = { sdk: 15000, step: 20000, perm: 120000, net: 12000 };
+  function withTimeout(promise, ms, code) {
+    return new Promise(function (resolve, reject) {
+      var done = false;
+      var timer = setTimeout(function () { if (!done) { done = true; reject(new Error(code || "timeout")); } }, ms);
+      Promise.resolve(promise).then(function (v) { if (!done) { done = true; clearTimeout(timer); resolve(v); } },
+        function (e) { if (!done) { done = true; clearTimeout(timer); reject(e); } });
+    });
+  }
+  function warn(what, err) { try { console.warn("[hk-push] " + what, err && err.message ? err.message : err || ""); } catch (e) {} }
   var STORE = "hk-push";
   var LANGS = ["nl", "de", "en", "it", "tr", "es"];
   var T = {
@@ -44,7 +55,7 @@
   "savedOn": "Gelukt! Je krijgt nu meldingen van Hello Kos.",
   "saved": "Je keuze is opgeslagen.",
   "offDone": "Meldingen staan uit. Je kunt ze hier altijd weer aanzetten.",
-  "denied": "Meldingen zijn geblokkeerd voor deze website. Sta ze toe in de instellingen van je browser (bij het slotje naast het webadres) en probeer het daarna opnieuw.",
+  "denied": "Pushberichten zijn geblokkeerd voor deze website. Zo zet je ze weer aan in Chrome: tik op het slotje naast het webadres, kies ‘Machtigingen’ (of ‘Site-instellingen’), zet ‘Meldingen’ op ‘Toestaan’ en kom daarna hier terug.",
   "notAllowed": "Je hebt geen toestemming gegeven. Tik nog een keer op ‘Meldingen aanzetten’ en kies ‘Toestaan’.",
   "unsupported": "Deze browser kan geen meldingen ontvangen. Probeer Chrome, Firefox, Edge of Safari.",
   "fail": "Dat lukte niet. Probeer het later nog eens.",
@@ -57,7 +68,10 @@
   "ios4": "Open Hello Kos via het nieuwe icoon op je beginscherm.",
   "ios5": "Tik daar op Pushberichten en zet ze aan.",
   "close": "Sluiten",
-  "noCats": "De onderwerpen konden niet worden geladen. Je kunt wel ‘Alles’ kiezen."
+  "noCats": "De onderwerpen konden niet worden geladen. Je kunt wel ‘Alles’ kiezen.",
+  "slow": "Dat duurt te lang. Controleer je internet en probeer het zo nog eens.",
+  "sdkFail": "Pushberichten konden niet worden gestart. Controleer je internet en probeer het opnieuw.",
+  "retry": "Opnieuw proberen"
  },
  "de": {
   "title": "Push-Nachrichten",
@@ -78,7 +92,7 @@
   "savedOn": "Geschafft! Du bekommst jetzt Benachrichtigungen von Hello Kos.",
   "saved": "Deine Auswahl wurde gespeichert.",
   "offDone": "Benachrichtigungen sind ausgeschaltet. Du kannst sie hier jederzeit wieder einschalten.",
-  "denied": "Benachrichtigungen sind für diese Website blockiert. Erlaube sie in den Browser-Einstellungen (beim Schloss neben der Webadresse) und versuche es dann erneut.",
+  "denied": "Push-Nachrichten sind für diese Website blockiert. So schaltest du sie in Chrome wieder frei: Tippe auf das Schloss neben der Webadresse, wähle „Berechtigungen“ (oder „Website-Einstellungen“), stelle „Benachrichtigungen“ auf „Zulassen“ und komm danach hierher zurück.",
   "notAllowed": "Du hast keine Erlaubnis gegeben. Tippe noch einmal auf „Benachrichtigungen einschalten“ und wähle „Erlauben“.",
   "unsupported": "Dieser Browser kann keine Benachrichtigungen empfangen. Versuche Chrome, Firefox, Edge oder Safari.",
   "fail": "Das hat nicht geklappt. Bitte versuche es später noch einmal.",
@@ -91,7 +105,10 @@
   "ios4": "Öffne Hello Kos über das neue Symbol auf deinem Home-Bildschirm.",
   "ios5": "Tippe dort auf Push-Nachrichten und schalte sie ein.",
   "close": "Schließen",
-  "noCats": "Die Themen konnten nicht geladen werden. Du kannst aber „Alles“ wählen."
+  "noCats": "Die Themen konnten nicht geladen werden. Du kannst aber „Alles“ wählen.",
+  "slow": "Das dauert zu lange. Prüfe dein Internet und versuche es gleich noch einmal.",
+  "sdkFail": "Push-Nachrichten konnten nicht gestartet werden. Prüfe dein Internet und versuche es erneut.",
+  "retry": "Erneut versuchen"
  },
  "en": {
   "title": "Push messages",
@@ -112,7 +129,7 @@
   "savedOn": "Done! You'll now get notifications from Hello Kos.",
   "saved": "Your choice has been saved.",
   "offDone": "Notifications are off. You can turn them back on here any time.",
-  "denied": "Notifications are blocked for this website. Allow them in your browser settings (at the padlock next to the web address), then try again.",
+  "denied": "Push messages are blocked for this website. To allow them again in Chrome: tap the padlock next to the web address, choose ‘Permissions’ (or ‘Site settings’), set ‘Notifications’ to ‘Allow’, then come back here.",
   "notAllowed": "You didn't give permission. Tap ‘Turn on notifications’ again and choose ‘Allow’.",
   "unsupported": "This browser can't receive notifications. Try Chrome, Firefox, Edge or Safari.",
   "fail": "That didn't work. Please try again later.",
@@ -125,7 +142,10 @@
   "ios4": "Open Hello Kos from the new icon on your Home Screen.",
   "ios5": "Tap Push messages there and turn them on.",
   "close": "Close",
-  "noCats": "The topics couldn't be loaded. You can still choose ‘Everything’."
+  "noCats": "The topics couldn't be loaded. You can still choose ‘Everything’.",
+  "slow": "That is taking too long. Check your internet and try again in a moment.",
+  "sdkFail": "Push messages could not be started. Check your internet and try again.",
+  "retry": "Try again"
  },
  "it": {
   "title": "Notifiche push",
@@ -146,7 +166,7 @@
   "savedOn": "Fatto! Ora riceverai le notifiche di Hello Kos.",
   "saved": "La tua scelta è stata salvata.",
   "offDone": "Le notifiche sono disattivate. Puoi riattivarle qui quando vuoi.",
-  "denied": "Le notifiche sono bloccate per questo sito. Consentile nelle impostazioni del browser (al lucchetto accanto all'indirizzo web) e poi riprova.",
+  "denied": "Le notifiche push sono bloccate per questo sito. Per riattivarle in Chrome: tocca il lucchetto accanto all'indirizzo web, scegli ‘Autorizzazioni’ (o ‘Impostazioni sito’), imposta ‘Notifiche’ su ‘Consenti’ e poi torna qui.",
   "notAllowed": "Non hai dato il permesso. Tocca di nuovo ‘Attiva le notifiche’ e scegli ‘Consenti’.",
   "unsupported": "Questo browser non può ricevere notifiche. Prova Chrome, Firefox, Edge o Safari.",
   "fail": "Non è andata a buon fine. Riprova più tardi.",
@@ -159,7 +179,10 @@
   "ios4": "Apri Hello Kos dalla nuova icona nella schermata Home.",
   "ios5": "Lì tocca Notifiche push e attivale.",
   "close": "Chiudi",
-  "noCats": "Non è stato possibile caricare gli argomenti. Puoi comunque scegliere ‘Tutto’."
+  "noCats": "Non è stato possibile caricare gli argomenti. Puoi comunque scegliere ‘Tutto’.",
+  "slow": "Ci sta mettendo troppo. Controlla la connessione e riprova tra poco.",
+  "sdkFail": "Non è stato possibile avviare le notifiche push. Controlla la connessione e riprova.",
+  "retry": "Riprova"
  },
  "tr": {
   "title": "Anlık bildirimler",
@@ -180,7 +203,7 @@
   "savedOn": "Tamam! Artık Hello Kos'tan bildirim alacaksın.",
   "saved": "Seçimin kaydedildi.",
   "offDone": "Bildirimler kapalı. Buradan istediğin zaman tekrar açabilirsin.",
-  "denied": "Bu web sitesi için bildirimler engellenmiş. Tarayıcı ayarlarından (web adresinin yanındaki kilit simgesinden) izin ver ve tekrar dene.",
+  "denied": "Bu web sitesi için anlık bildirimler engellenmiş. Chrome'da tekrar açmak için: web adresinin yanındaki kilit simgesine dokun, ‘İzinler’i (veya ‘Site ayarları’nı) seç, ‘Bildirimler’i ‘İzin ver’ yap ve sonra buraya dön.",
   "notAllowed": "İzin vermedin. ‘Bildirimleri aç’a tekrar dokun ve ‘İzin ver’i seç.",
   "unsupported": "Bu tarayıcı bildirim alamıyor. Chrome, Firefox, Edge veya Safari'yi dene.",
   "fail": "Olmadı. Lütfen daha sonra tekrar dene.",
@@ -193,7 +216,10 @@
   "ios4": "Hello Kos'u Ana Ekrandaki yeni simgeden aç.",
   "ios5": "Orada Anlık bildirimler'e dokun ve aç.",
   "close": "Kapat",
-  "noCats": "Konular yüklenemedi. Yine de ‘Hepsi’ni seçebilirsin."
+  "noCats": "Konular yüklenemedi. Yine de ‘Hepsi’ni seçebilirsin.",
+  "slow": "Bu çok uzun sürüyor. İnternetini kontrol et ve birazdan tekrar dene.",
+  "sdkFail": "Anlık bildirimler başlatılamadı. İnternetini kontrol et ve tekrar dene.",
+  "retry": "Tekrar dene"
  },
  "es": {
   "title": "Notificaciones push",
@@ -214,7 +240,7 @@
   "savedOn": "¡Listo! Ahora recibirás notificaciones de Hello Kos.",
   "saved": "Tu elección se ha guardado.",
   "offDone": "Las notificaciones están desactivadas. Puedes volver a activarlas aquí cuando quieras.",
-  "denied": "Las notificaciones están bloqueadas para este sitio. Permítelas en los ajustes del navegador (en el candado junto a la dirección web) y vuelve a intentarlo.",
+  "denied": "Las notificaciones push están bloqueadas para este sitio. Para permitirlas de nuevo en Chrome: toca el candado junto a la dirección web, elige ‘Permisos’ (o ‘Configuración del sitio’), pon ‘Notificaciones’ en ‘Permitir’ y vuelve aquí.",
   "notAllowed": "No diste permiso. Toca de nuevo ‘Activar notificaciones’ y elige ‘Permitir’.",
   "unsupported": "Este navegador no puede recibir notificaciones. Prueba Chrome, Firefox, Edge o Safari.",
   "fail": "No ha funcionado. Inténtalo más tarde.",
@@ -227,7 +253,10 @@
   "ios4": "Abre Hello Kos desde el nuevo icono de tu pantalla de inicio.",
   "ios5": "Allí toca Notificaciones push y actívalas.",
   "close": "Cerrar",
-  "noCats": "No se pudieron cargar los temas. Aun así puedes elegir ‘Todo’."
+  "noCats": "No se pudieron cargar los temas. Aun así puedes elegir ‘Todo’.",
+  "slow": "Esto tarda demasiado. Revisa tu conexión e inténtalo de nuevo en un momento.",
+  "sdkFail": "No se pudieron iniciar las notificaciones push. Revisa tu conexión e inténtalo de nuevo.",
+  "retry": "Intentar de nuevo"
  }
 };
 
@@ -273,11 +302,11 @@
   function rest(path, opts) {
     opts = opts || {};
     var headers = { apikey: CONFIG.supabaseKey, "Content-Type": "application/json" };
-    return fetch(CONFIG.supabaseUrl + "/rest/v1/" + path, { method: opts.method || "GET", headers: headers, body: opts.body ? JSON.stringify(opts.body) : undefined })
+    return withTimeout(fetch(CONFIG.supabaseUrl + "/rest/v1/" + path, { method: opts.method || "GET", headers: headers, body: opts.body ? JSON.stringify(opts.body) : undefined })
       .then(function (res) {
         if (!res.ok) return res.text().then(function (t) { var e = new Error("http " + res.status); e.status = res.status; e.body = t; throw e; });
         return res.status === 204 ? null : res.json().catch(function () { return null; });
-      });
+      }), LIMITS.net, "net_timeout");
   }
   var catsPromise = null;
   function loadCats() {
@@ -296,31 +325,68 @@
   }
 
   // ---- OneSignal SDK (real site only)
-  var sdk = null, sdkPromise = null;
-  function loadSdk() {
-    if (!isLive() || !pushSupported()) return Promise.reject(new Error("not_available"));
-    if (sdkPromise) return sdkPromise;
-    sdkPromise = new Promise(function (resolve, reject) {
+  // The dashboard integration is "Typical Site": it ignores most init options (prompts, welcome notification) and looks for the
+  // service worker at the site ROOT. serviceWorkerOverrideForTypical makes it use OUR worker folder instead. The dashboard's own
+  // slidedown ("Subscribe / Later") is hidden below so the only prompt a visitor ever sees is the browser's, after our own button.
+  var sdk = null, sdkPromise = null, rawInit = null, sdkState = "idle"; // idle | loading | ready | failed
+  function hideOneSignalPrompts() {
+    if (document.getElementById("hkp-hide-os")) return;
+    var st = document.createElement("style");
+    st.id = "hkp-hide-os";
+    st.textContent = "#onesignal-slidedown-container,#onesignal-slidedown-dialog,#onesignal-popover-container,#onesignal-popover-dialog,#onesignal-bell-container{display:none!important;visibility:hidden!important}";
+    (document.head || document.documentElement).appendChild(st);
+  }
+  function startInit() {
+    if (rawInit) return rawInit;
+    hideOneSignalPrompts();
+    rawInit = new Promise(function (resolve, reject) {
       window.OneSignalDeferred = window.OneSignalDeferred || [];
       window.OneSignalDeferred.push(function (OneSignal) {
-        OneSignal.init({
-          appId: CONFIG.appId,
-          serviceWorkerPath: CONFIG.basePath.slice(1) + CONFIG.workerDir + CONFIG.workerFile,
-          serviceWorkerParam: { scope: CONFIG.basePath + CONFIG.workerDir },
-          autoResubscribe: true,
-          notifyButton: { enable: false },
-          welcomeNotification: { disable: true }
-        }).then(function () {
+        var started;
+        try {
+          started = OneSignal.init({
+            appId: CONFIG.appId,
+            serviceWorkerOverrideForTypical: true,
+            serviceWorkerPath: CONFIG.basePath.slice(1) + CONFIG.workerDir + CONFIG.workerFile,
+            serviceWorkerParam: { scope: CONFIG.basePath + CONFIG.workerDir },
+            autoResubscribe: true,
+            notifyButton: { enable: false },
+            welcomeNotification: { disable: true },
+            promptOptions: { slidedown: { prompts: [{ type: "push", autoPrompt: false, text: { actionMessage: "", acceptButton: "OK", cancelButton: "x" } }] } }
+          });
+        } catch (e) { rawInit = null; reject(e); return; }
+        Promise.resolve(started).then(function () {
           sdk = OneSignal;
-          hookSdk(OneSignal);
+          sdkState = "ready";
+          try { hookSdk(OneSignal); } catch (e) { warn("hook", e); }
           resolve(OneSignal);
-        }, reject);
+          renderPanel(); paintState();
+        }, function (e) { rawInit = null; reject(e); });
       });
-      var s = document.createElement("script");
-      s.src = SDK_URL;
-      s.defer = true;
-      s.onerror = function () { sdkPromise = null; reject(new Error("sdk_load")); };
-      document.head.appendChild(s);
+      if (!document.querySelector("script[data-hkp-sdk]") && !window.OneSignal) {
+        var s = document.createElement("script");
+        s.src = SDK_URL;
+        s.defer = true;
+        s.setAttribute("data-hkp-sdk", "");
+        s.onerror = function () {
+          if (s.parentNode) s.parentNode.removeChild(s);
+          rawInit = null;
+          reject(new Error("sdk_load"));
+        };
+        document.head.appendChild(s);
+      }
+    });
+    return rawInit;
+  }
+  function loadSdk() {
+    if (sdk) return Promise.resolve(sdk);
+    if (!isLive() || !pushSupported()) return Promise.reject(new Error("not_available"));
+    if (sdkPromise) return sdkPromise;
+    sdkState = "loading";
+    sdkPromise = withTimeout(startInit(), LIMITS.sdk, "sdk_timeout").then(function (o) {
+      sdkState = "ready"; return o;
+    }, function (e) {
+      sdkState = "failed"; sdkPromise = null; warn("start failed", e); throw e;
     });
     return sdkPromise;
   }
@@ -412,9 +478,16 @@
     document.documentElement.classList.add("hkp-lock");
     renderPanel();
     loadCats().then(function (rows) { cats = rows || []; catsFailed = !rows; renderPanel(); });
-    if (state() === "ok") loadSdk().then(renderPanel, function () { renderPanel(); });
+    if (state() === "ok" && !sdk) retrySdk();
     var x = panel.querySelector(".hkp-x");
     if (x) x.focus();
+  }
+  function retrySdk() {
+    if (sdk) { renderPanel(); return; }
+    msgKey = "";
+    var p = loadSdk();
+    renderPanel();
+    p.then(function () { renderPanel(); paintState(); }, function () { renderPanel(); });
   }
   function close() {
     if (!panel) return;
@@ -461,10 +534,13 @@
       sheet.appendChild(choices());
       var main = el("button", "hkp-main", busy ? tx("busy") : (on ? tx("save") : tx("on")));
       main.type = "button";
-      var ready = st === "ok" && !!sdk && !busy;
-      if (st === "ok" && !sdk && !busy) main.textContent = tx("wait");
-      main.disabled = !ready;
-      main.addEventListener("click", on ? saveOnly : turnOn);
+      var failed = st === "ok" && !sdk && !busy && sdkState === "failed";
+      var loading = st === "ok" && !sdk && !busy && !failed;
+      if (loading) main.textContent = tx("wait");
+      if (failed) main.textContent = tx("retry");
+      main.disabled = loading || (st !== "ok" && !failed) || busy;
+      main.addEventListener("click", failed ? retrySdk : (on ? saveOnly : turnOn));
+      if (failed) sheet.appendChild(el("p", "hkp-msg bad", tx("sdkFail")));
       sheet.appendChild(main);
       if (on) {
         var off = el("button", "hkp-off", tx("off"));
@@ -505,17 +581,30 @@
   }
 
   // Called straight from the tap, so iPhone/Safari accept the permission request.
+  // ONE prompt only: the browser's own permission box. Already allowed -> no prompt at all; blocked -> a clear explanation.
+  function failKey(err) {
+    var m = err && err.message;
+    if (m === "denied") return window.Notification && Notification.permission === "denied" ? "denied" : "notAllowed";
+    if (m === "perm_timeout") return "notAllowed";
+    if (m === "optin_timeout" || m === "no_id" || m === "net_timeout") return "slow";
+    return "fail";
+  }
   function turnOn() {
     if (!sdk || busy) return;
+    if (window.Notification && Notification.permission === "denied") { say("denied", false); return; }
     var u = currentUi();
     busy = true; msgKey = "";
-    var asked = sdk.Notifications.permission ? Promise.resolve() : sdk.Notifications.requestPermission();
+    var asked;
+    try {
+      asked = sdk.Notifications.permission ? Promise.resolve() : withTimeout(sdk.Notifications.requestPermission(), LIMITS.perm, "perm_timeout");
+    } catch (e) { asked = Promise.reject(e); }
     renderPanel();
     Promise.resolve(asked).then(function () {
+      if (window.Notification && Notification.permission === "denied") throw new Error("denied");
       if (!sdk.Notifications.permission) throw new Error("denied");
-      if (!sdk.User.PushSubscription.optedIn) return sdk.User.PushSubscription.optIn();
+      if (!sdk.User.PushSubscription.optedIn) return withTimeout(sdk.User.PushSubscription.optIn(), LIMITS.step, "optin_timeout");
     }).then(function () {
-      return waitForId(20000);
+      return waitForId(LIMITS.step);
     }).then(function (id) {
       try { sdk.User.setLanguage(lang()); } catch (e) {}
       return saveChoice(id, u, true).then(function () {
@@ -524,9 +613,8 @@
     }).then(function () {
       busy = false; paintState(); say("savedOn", true);
     }).catch(function (err) {
-      busy = false;
-      if (err && err.message === "denied") say(window.Notification && Notification.permission === "denied" ? "denied" : "notAllowed", false);
-      else say("fail", false);
+      busy = false; warn("turn on failed", err); paintState();
+      say(failKey(err), false);
     });
   }
   function saveOnly() {
@@ -538,7 +626,7 @@
     saveChoice(id, u, true).then(function () {
       writeChoice({ on: true, all: u.all, cats: u.all ? [] : u.cats, id: id, lang: lang() });
       busy = false; paintState(); say("saved", true);
-    }).catch(function () { busy = false; say("fail", false); });
+    }).catch(function (err) { busy = false; warn("save failed", err); say(failKey(err) === "slow" ? "slow" : "fail", false); });
   }
   function turnOff() {
     if (busy) return;
