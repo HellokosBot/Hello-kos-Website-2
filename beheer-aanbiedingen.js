@@ -61,7 +61,7 @@
     "btH": "Knoppen",
     "btHint": "Zet een knop aan om hem te tonen. Een knop die uit staat is niet zichtbaar.",
     "btRoute": "Route",
-    "btOrder": "Bestellen of reserveren",
+    "btOrder": "Bestellen, reserveren of boeken",
     "btOrderLabel": "Tekst op de knop",
     "btOrderOrder": "Bestellen",
     "btOrderReserve": "Reserveren",
@@ -119,7 +119,8 @@
     "pvNoteStatus": "Let op: de status is nu ‘{status}’. Bezoekers zien deze pagina pas als de status Actief is; tot dan zien ze ‘niet gevonden’.",
     "pvNoteNotYet": "Let op: bezoekers zien deze pagina nu nog niet. Hij is zichtbaar vanaf {when}. Tot dan zien ze ‘nog niet begonnen’.",
     "pvNoteGone": "Let op: de zichtbaarheid is al voorbij ({when}). Bezoekers zien nu ‘helaas, deze actie is al voorbij’.",
-    "pvNoteMissing": "Deze knoppen staan aan maar zijn nog niet (goed) ingevuld, dus bezoekers zien ze niet: {list}."
+    "pvNoteMissing": "Deze knoppen staan aan maar zijn nog niet (goed) ingevuld, dus bezoekers zien ze niet: {list}.",
+    "btOrderBook": "Boeken"
   },
   "de": {
     "offersH": "Push-Nachrichten",
@@ -169,7 +170,7 @@
     "btH": "Schaltflächen",
     "btHint": "Schalte eine Schaltfläche ein, um sie zu zeigen. Eine ausgeschaltete Schaltfläche ist nicht sichtbar.",
     "btRoute": "Route",
-    "btOrder": "Bestellen oder reservieren",
+    "btOrder": "Bestellen, reservieren oder buchen",
     "btOrderLabel": "Text auf der Schaltfläche",
     "btOrderOrder": "Bestellen",
     "btOrderReserve": "Reservieren",
@@ -227,7 +228,8 @@
     "pvNoteStatus": "Achtung: Der Status ist gerade „{status}“. Besucher sehen diese Seite erst, wenn der Status Aktiv ist; bis dahin sehen sie „nicht gefunden“.",
     "pvNoteNotYet": "Achtung: Besucher sehen diese Seite jetzt noch nicht. Sie ist ab {when} sichtbar. Bis dahin sehen sie „noch nicht begonnen“.",
     "pvNoteGone": "Achtung: Die Sichtbarkeit ist schon vorbei ({when}). Besucher sehen jetzt „leider ist diese Aktion schon vorbei“.",
-    "pvNoteMissing": "Diese Buttons sind eingeschaltet, aber noch nicht (richtig) ausgefüllt, darum sehen Besucher sie nicht: {list}."
+    "pvNoteMissing": "Diese Buttons sind eingeschaltet, aber noch nicht (richtig) ausgefüllt, darum sehen Besucher sie nicht: {list}.",
+    "btOrderBook": "Buchen"
   },
   "en": {
     "offersH": "Push messages",
@@ -277,7 +279,7 @@
     "btH": "Buttons",
     "btHint": "Switch a button on to show it. A button that is off is not visible.",
     "btRoute": "Route",
-    "btOrder": "Order or reserve",
+    "btOrder": "Order, reserve or book",
     "btOrderLabel": "Text on the button",
     "btOrderOrder": "Order",
     "btOrderReserve": "Reserve",
@@ -335,7 +337,8 @@
     "pvNoteStatus": "Note: the status is currently “{status}”. Visitors only see this page when the status is Active; until then they see “not found”.",
     "pvNoteNotYet": "Note: visitors can’t see this page yet. It becomes visible from {when}. Until then they see “not started yet”.",
     "pvNoteGone": "Note: the visibility is already over ({when}). Visitors now see “sorry, this deal is already over”.",
-    "pvNoteMissing": "These buttons are switched on but not (properly) filled in yet, so visitors don’t see them: {list}."
+    "pvNoteMissing": "These buttons are switched on but not (properly) filled in yet, so visitors don’t see them: {list}.",
+    "btOrderBook": "Book"
   },
   "it": {
     "offersH": "Messaggi push",
@@ -385,7 +388,7 @@
     "btH": "Pulsanti",
     "btHint": "Attiva un pulsante per mostrarlo. Un pulsante spento non è visibile.",
     "btRoute": "Percorso",
-    "btOrder": "Ordina o prenota",
+    "btOrder": "Ordina, prenota o fai una prenotazione",
     "btOrderLabel": "Testo sul pulsante",
     "btOrderOrder": "Ordina",
     "btOrderReserve": "Prenota",
@@ -443,7 +446,8 @@
     "pvNoteStatus": "Attenzione: lo stato è ora “{status}”. I visitatori vedono questa pagina solo quando lo stato è Attivo; fino ad allora vedono “non trovata”.",
     "pvNoteNotYet": "Attenzione: i visitatori non vedono ancora questa pagina. Sarà visibile dal {when}. Fino ad allora vedono “non ancora iniziata”.",
     "pvNoteGone": "Attenzione: la visibilità è già finita ({when}). I visitatori ora vedono “purtroppo questa offerta è già finita”.",
-    "pvNoteMissing": "Questi pulsanti sono attivi ma non ancora compilati (bene), quindi i visitatori non li vedono: {list}."
+    "pvNoteMissing": "Questi pulsanti sono attivi ma non ancora compilati (bene), quindi i visitatori non li vedono: {list}.",
+    "btOrderBook": "Prenotazione"
   },
   "tr": {
     "offersH": "Push bildirimleri",
@@ -493,7 +497,7 @@
     "btH": "Düğmeler",
     "btHint": "Göstermek için bir düğmeyi aç. Kapalı bir düğme görünmez.",
     "btRoute": "Yol tarifi",
-    "btOrder": "Sipariş ver veya rezervasyon yap",
+    "btOrder": "Sipariş ver, rezervasyon yap veya ayırt",
     "btOrderLabel": "Düğmedeki yazı",
     "btOrderOrder": "Sipariş ver",
     "btOrderReserve": "Rezervasyon yap",
@@ -551,7 +555,8 @@
     "pvNoteStatus": "Dikkat: durum şu an “{status}”. Ziyaretçiler bu sayfayı ancak durum Aktif olunca görür; o zamana kadar “bulunamadı” görürler.",
     "pvNoteNotYet": "Dikkat: ziyaretçiler bu sayfayı şu an göremez. {when} tarihinden itibaren görünür. O zamana kadar “henüz başlamadı” görürler.",
     "pvNoteGone": "Dikkat: görünürlük süresi bitti ({when}). Ziyaretçiler şu an “maalesef bu kampanya sona erdi” görür.",
-    "pvNoteMissing": "Bu düğmeler açık ama henüz (doğru) doldurulmamış, bu yüzden ziyaretçiler görmez: {list}."
+    "pvNoteMissing": "Bu düğmeler açık ama henüz (doğru) doldurulmamış, bu yüzden ziyaretçiler görmez: {list}.",
+    "btOrderBook": "Ayırt"
   },
   "es": {
     "offersH": "Mensajes push",
@@ -601,7 +606,7 @@
     "btH": "Botones",
     "btHint": "Activa un botón para mostrarlo. Un botón desactivado no se ve.",
     "btRoute": "Ruta",
-    "btOrder": "Pedir o reservar",
+    "btOrder": "Pedir, reservar o reservar ahora",
     "btOrderLabel": "Texto del botón",
     "btOrderOrder": "Pedir",
     "btOrderReserve": "Reservar",
@@ -659,7 +664,8 @@
     "pvNoteStatus": "Atención: el estado ahora es “{status}”. Los visitantes solo ven esta página cuando el estado es Activo; hasta entonces ven “no encontrada”.",
     "pvNoteNotYet": "Atención: los visitantes todavía no ven esta página. Será visible desde el {when}. Hasta entonces ven “todavía no ha empezado”.",
     "pvNoteGone": "Atención: la visibilidad ya ha terminado ({when}). Los visitantes ven ahora “lo sentimos, esta oferta ya ha terminado”.",
-    "pvNoteMissing": "Estos botones están activados pero aún no (bien) rellenados, así que los visitantes no los ven: {list}."
+    "pvNoteMissing": "Estos botones están activados pero aún no (bien) rellenados, así que los visitantes no los ven: {list}.",
+    "btOrderBook": "Reservar ahora"
   }
 };
   Object.keys(DICT).forEach(function (code) {
@@ -797,7 +803,7 @@
           // 3. photos and video
           '<div class="card-block">' +
             '<h3 data-i18n="phH"></h3>' +
-            '<div class="of-logobar"><span class="logo-icon">🔅</span> <span data-i18n="phLogoBar"></span></div>' +
+            '<div class="of-logobar"><img class="of-logo-real" src="img/hk/logo-header.svg" width="977" height="418" alt="Hello Kos"><span data-i18n="phLogoBar"></span></div>' +
             '<p class="of-sub" data-i18n="phHeaderH"></p>' +
             '<label class="check"><input type="radio" name="of-header" value="default"> <span data-i18n="phHeaderDefault"></span></label>' +
             '<label class="check"><input type="radio" name="of-header" value="own"> <span data-i18n="phHeaderOwn"></span></label>' +
@@ -843,6 +849,7 @@
                 '<p class="of-sub" data-i18n="btOrderLabel"></p>' +
                 '<label class="check"><input type="radio" name="of-order-label" value="order"> <span data-i18n="btOrderOrder"></span></label>' +
                 '<label class="check"><input type="radio" name="of-order-label" value="reserve"> <span data-i18n="btOrderReserve"></span></label>' +
+                '<label class="check"><input type="radio" name="of-order-label" value="book"> <span data-i18n="btOrderBook"></span></label>' +
                 '<p class="of-sub" data-i18n="btOrderHow"></p>' +
                 '<label class="check"><input type="radio" name="of-order-mode" value="whatsapp"> <span data-i18n="btOrderWa"></span></label>' +
                 '<label class="check"><input type="radio" name="of-order-mode" value="link"> <span data-i18n="btOrderLink"></span></label>' +
@@ -1615,7 +1622,7 @@
           '<div class="pv-langs" id="pv-langs"></div>' +
           '<p class="hint" id="pv-trans" hidden></p>' +
           '<h3 data-i18n="pvNotifH"></h3>' +
-          '<div class="pv-notif" id="pv-notif"><span class="pv-appicon" aria-hidden="true">🔅</span>' +
+          '<div class="pv-notif" id="pv-notif"><span class="pv-appicon" aria-hidden="true"><span class="pv-sun"></span></span>' +
             '<div class="pv-ntext"><div class="pv-nhead"><span class="pv-napp">Hello Kos</span><span class="pv-nnow" id="pv-nnow"></span></div>' +
             '<div class="pv-ntitle" id="pv-ntitle"></div><div class="pv-nmsg" id="pv-nmsg"></div></div></div>' +
           '<h3 data-i18n="pvPageH"></h3>' +
