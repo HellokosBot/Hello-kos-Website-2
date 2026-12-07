@@ -73,7 +73,18 @@
   "sdkFail": "Pushberichten konden niet worden gestart. Controleer je internet en probeer het opnieuw.",
   "retry": "Opnieuw proberen",
   "welcomeT": "Welkom bij Hello Kos! ☀️",
-  "welcomeB": "Gelukt! Je krijgt nu gratis de leukste deals, tips en evenementen tijdens je verblijf op Kos."
+  "welcomeB": "Gelukt! Je krijgt nu gratis de leukste deals, tips en evenementen tijdens je verblijf op Kos.",
+  "installMenu": "Zet Hello Kos op je beginscherm",
+  "installTeaser": "Zo heb je Hello Kos altijd met één tik bij de hand",
+  "installOn": "Staat op je beginscherm",
+  "installOnTeaser": "Je opent Hello Kos met één tik",
+  "installH": "Zet Hello Kos op je beginscherm",
+  "installIosIntro": "Zo zet je Hello Kos als app op je beginscherm. Daarna open je de site met één tik, als een gewone app.",
+  "installAndIntro": "Zo zet je Hello Kos als app op je telefoon of computer. Daarna open je de site met één tik.",
+  "and1": "Tik in je browser op het menu (de drie puntjes ⋮).",
+  "and2": "Kies ‘App installeren’ of ‘Toevoegen aan startscherm’.",
+  "and3": "Tik op ‘Installeren’ of ‘Toevoegen’.",
+  "and4": "Open Hello Kos daarna via het nieuwe icoon op je beginscherm."
  },
  "de": {
   "title": "Push-Nachrichten",
@@ -112,7 +123,18 @@
   "sdkFail": "Push-Nachrichten konnten nicht gestartet werden. Prüfe dein Internet und versuche es erneut.",
   "retry": "Erneut versuchen",
   "welcomeT": "Willkommen bei Hello Kos! ☀️",
-  "welcomeB": "Geschafft! Du bekommst jetzt kostenlos die schönsten Angebote, Tipps und Events während deines Aufenthalts auf Kos."
+  "welcomeB": "Geschafft! Du bekommst jetzt kostenlos die schönsten Angebote, Tipps und Events während deines Aufenthalts auf Kos.",
+  "installMenu": "Hello Kos zum Home-Bildschirm hinzufügen",
+  "installTeaser": "So hast du Hello Kos immer mit einem Tipp parat",
+  "installOn": "Ist auf dem Home-Bildschirm",
+  "installOnTeaser": "Du öffnest Hello Kos mit einem Tipp",
+  "installH": "Hello Kos zum Home-Bildschirm hinzufügen",
+  "installIosIntro": "So legst du Hello Kos als App auf deinen Home-Bildschirm. Danach öffnest du die Seite mit einem Tipp, wie eine normale App.",
+  "installAndIntro": "So legst du Hello Kos als App auf dein Handy oder deinen Computer. Danach öffnest du die Seite mit einem Tipp.",
+  "and1": "Tippe in deinem Browser auf das Menü (die drei Punkte ⋮).",
+  "and2": "Wähle „App installieren“ oder „Zum Startbildschirm hinzufügen“.",
+  "and3": "Tippe auf „Installieren“ oder „Hinzufügen“.",
+  "and4": "Öffne Hello Kos danach über das neue Symbol auf deinem Home-Bildschirm."
  },
  "en": {
   "title": "Push messages",
@@ -151,7 +173,18 @@
   "sdkFail": "Push messages could not be started. Check your internet and try again.",
   "retry": "Try again",
   "welcomeT": "Welcome to Hello Kos! ☀️",
-  "welcomeB": "Done! You'll now get the nicest deals, tips and events for free during your stay on Kos."
+  "welcomeB": "Done! You'll now get the nicest deals, tips and events for free during your stay on Kos.",
+  "installMenu": "Add Hello Kos to your Home Screen",
+  "installTeaser": "So Hello Kos is always one tap away",
+  "installOn": "It's on your Home Screen",
+  "installOnTeaser": "Open Hello Kos with one tap",
+  "installH": "Add Hello Kos to your Home Screen",
+  "installIosIntro": "Here's how to add Hello Kos to your Home Screen as an app. After that, you open the site with one tap, just like a regular app.",
+  "installAndIntro": "Here's how to add Hello Kos as an app on your phone or computer. After that, you open the site with one tap.",
+  "and1": "In your browser, tap the menu (the three dots ⋮).",
+  "and2": "Choose ‘Install app’ or ‘Add to Home screen’.",
+  "and3": "Tap ‘Install’ or ‘Add’.",
+  "and4": "Then open Hello Kos from the new icon on your Home Screen."
  },
  "it": {
   "title": "Notifiche push",
@@ -190,7 +223,18 @@
   "sdkFail": "Non è stato possibile avviare le notifiche push. Controlla la connessione e riprova.",
   "retry": "Riprova",
   "welcomeT": "Benvenuto su Hello Kos! ☀️",
-  "welcomeB": "Fatto! Ora ricevi gratis le offerte più belle, consigli ed eventi durante il tuo soggiorno a Kos."
+  "welcomeB": "Fatto! Ora ricevi gratis le offerte più belle, consigli ed eventi durante il tuo soggiorno a Kos.",
+  "installMenu": "Aggiungi Hello Kos alla schermata Home",
+  "installTeaser": "Così hai Hello Kos sempre a portata di un tocco",
+  "installOn": "È sulla schermata Home",
+  "installOnTeaser": "Apri Hello Kos con un tocco",
+  "installH": "Aggiungi Hello Kos alla schermata Home",
+  "installIosIntro": "Ecco come aggiungere Hello Kos alla schermata Home come app. Poi apri il sito con un tocco, come un'app normale.",
+  "installAndIntro": "Ecco come aggiungere Hello Kos come app sul telefono o sul computer. Poi apri il sito con un tocco.",
+  "and1": "Nel browser tocca il menu (i tre puntini ⋮).",
+  "and2": "Scegli “Installa app” o “Aggiungi a schermata Home”.",
+  "and3": "Tocca “Installa” o “Aggiungi”.",
+  "and4": "Poi apri Hello Kos dall'icona nuova sulla schermata Home."
  },
  "tr": {
   "title": "Anlık bildirimler",
@@ -229,7 +273,18 @@
   "sdkFail": "Anlık bildirimler başlatılamadı. İnternetini kontrol et ve tekrar dene.",
   "retry": "Tekrar dene",
   "welcomeT": "Hello Kos'a hoş geldin! ☀️",
-  "welcomeB": "Tamam! Artık Kos'taki konaklaman boyunca en güzel fırsatları, ipuçlarını ve etkinlikleri ücretsiz alırsın."
+  "welcomeB": "Tamam! Artık Kos'taki konaklaman boyunca en güzel fırsatları, ipuçlarını ve etkinlikleri ücretsiz alırsın.",
+  "installMenu": "Hello Kos'u Ana Ekrana ekle",
+  "installTeaser": "Böylece Hello Kos her zaman bir dokunuş uzağında",
+  "installOn": "Ana Ekranında duruyor",
+  "installOnTeaser": "Hello Kos'u bir dokunuşla açarsın",
+  "installH": "Hello Kos'u Ana Ekrana ekle",
+  "installIosIntro": "Hello Kos'u Ana Ekrana uygulama olarak şöyle eklersin. Sonra siteyi normal bir uygulama gibi tek dokunuşla açarsın.",
+  "installAndIntro": "Hello Kos'u telefonuna veya bilgisayarına uygulama olarak şöyle eklersin. Sonra siteyi bir dokunuşla açarsın.",
+  "and1": "Tarayıcıda menüye dokun (üç nokta ⋮).",
+  "and2": "“Uygulamayı yükle” veya “Ana ekrana ekle”yi seç.",
+  "and3": "“Yükle” veya “Ekle”ye dokun.",
+  "and4": "Sonra Hello Kos'u Ana Ekrandaki yeni ikondan aç."
  },
  "es": {
   "title": "Notificaciones push",
@@ -268,7 +323,18 @@
   "sdkFail": "No se pudieron iniciar las notificaciones push. Revisa tu conexión e inténtalo de nuevo.",
   "retry": "Intentar de nuevo",
   "welcomeT": "¡Bienvenido a Hello Kos! ☀️",
-  "welcomeB": "¡Listo! Ahora recibes gratis las ofertas más atractivas, consejos y eventos durante tu estancia en Kos."
+  "welcomeB": "¡Listo! Ahora recibes gratis las ofertas más atractivas, consejos y eventos durante tu estancia en Kos.",
+  "installMenu": "Añade Hello Kos a tu pantalla de inicio",
+  "installTeaser": "Así tienes Hello Kos siempre a un toque",
+  "installOn": "Está en tu pantalla de inicio",
+  "installOnTeaser": "Abre Hello Kos con un toque",
+  "installH": "Añade Hello Kos a tu pantalla de inicio",
+  "installIosIntro": "Así añades Hello Kos a tu pantalla de inicio como una app. Después abres el sitio con un toque, como una app normal.",
+  "installAndIntro": "Así añades Hello Kos como una app en tu teléfono u ordenador. Después abres el sitio con un toque.",
+  "and1": "En el navegador, toca el menú (los tres puntos ⋮).",
+  "and2": "Elige “Instalar aplicación” o “Añadir a la pantalla de inicio”.",
+  "and3": "Toca “Instalar” o “Añadir”.",
+  "and4": "Luego abre Hello Kos desde el icono nuevo en tu pantalla de inicio."
  }
 };
 
@@ -441,7 +507,7 @@
   function ensureCss() {
     if (document.querySelector('link[data-hkp-css]')) return;
     var l = document.createElement("link");
-    l.rel = "stylesheet"; l.href = "hk-push.css?v=2"; l.setAttribute("data-hkp-css", "");
+    l.rel = "stylesheet"; l.href = "hk-push.css?v=3"; l.setAttribute("data-hkp-css", "");
     document.head.appendChild(l);
   }
   function el(tag, cls, text) {
@@ -720,6 +786,7 @@
       else n.textContent = tx(key);
     });
     paintState();
+    paintInstall();
   }
   var audioCtx = null;
   function playClick() {
@@ -766,6 +833,149 @@
       t.classList.remove("hkp-pressed");
       tapping = false;
       open();
+    }, 140);
+  }, true);
+
+
+  // ---- Add to Home Screen (independent of push) ----
+  var deferredPrompt = window.__hkDeferredInstall || null;
+  var justInstalled = !!window.__hkJustInstalled;
+  var installPanel = null;
+  function isInstalled() {
+    return isStandalone() || justInstalled || !!window.__hkJustInstalled;
+  }
+  function captureInstallEvent(e) {
+    if (!e) return;
+    try { e.preventDefault(); } catch (err) {}
+    deferredPrompt = e;
+    window.__hkDeferredInstall = e;
+    paintInstall();
+  }
+  function markInstalled() {
+    deferredPrompt = null;
+    window.__hkDeferredInstall = null;
+    justInstalled = true;
+    window.__hkJustInstalled = true;
+    paintInstall();
+    closeInstall();
+  }
+  window.addEventListener("beforeinstallprompt", captureInstallEvent);
+  window.addEventListener("appinstalled", markInstalled);
+  document.addEventListener("hk-install-ready", function () {
+    if (window.__hkDeferredInstall) deferredPrompt = window.__hkDeferredInstall;
+    paintInstall();
+  });
+  document.addEventListener("hk-appinstalled", markInstalled);
+
+  function paintInstall() {
+    Array.prototype.forEach.call(document.querySelectorAll("[data-hk-install-open]"), function (btn) {
+      var on = isInstalled();
+      var title = btn.querySelector("strong");
+      var teaser = btn.querySelector("em");
+      if (title) title.textContent = tx(on ? "installOn" : "installMenu");
+      if (teaser) teaser.textContent = tx(on ? "installOnTeaser" : "installTeaser");
+      if (on) btn.classList.add("is-on");
+      else btn.classList.remove("is-on");
+      btn.setAttribute("aria-disabled", on ? "true" : "false");
+      var add = btn.querySelector(".hkp-install-add");
+      var check = btn.querySelector(".hkp-install-check");
+      if (add) add.hidden = !!on;
+      if (check) check.hidden = !on;
+    });
+  }
+
+  function closeInstall() {
+    if (!installPanel) return;
+    installPanel.hidden = true;
+    document.documentElement.classList.remove("hkp-lock");
+  }
+  function openInstallSheet(kind) {
+    ensureCss();
+    var menu = document.getElementById("themeMenu");
+    if (menu) menu.hidden = true;
+    if (panel && !panel.hidden) close();
+    if (!installPanel) {
+      installPanel = el("div", "hkp-overlay");
+      installPanel.setAttribute("role", "dialog");
+      installPanel.setAttribute("aria-modal", "true");
+      installPanel.setAttribute("aria-labelledby", "hkInstallTitle");
+      installPanel.addEventListener("click", function (e) { if (e.target === installPanel) closeInstall(); });
+      document.addEventListener("keydown", function (e) { if (e.key === "Escape" && installPanel && !installPanel.hidden) closeInstall(); });
+      document.body.appendChild(installPanel);
+    }
+    installPanel.hidden = false;
+    document.documentElement.classList.add("hkp-lock");
+    installPanel.textContent = "";
+    var sheet = el("div", "hkp-sheet");
+    var x = el("button", "hkp-x", "×");
+    x.type = "button";
+    x.setAttribute("aria-label", tx("close"));
+    x.addEventListener("click", closeInstall);
+    sheet.appendChild(x);
+    var head = el("div", "hkp-head");
+    var icon = document.createElement("img");
+    icon.className = "hkp-icon"; icon.alt = ""; icon.src = "img/hk/push-icon-192.png";
+    icon.onerror = function () { icon.hidden = true; };
+    head.appendChild(icon);
+    var h = el("h2", "", tx("installH"));
+    h.id = "hkInstallTitle";
+    head.appendChild(h);
+    sheet.appendChild(head);
+    var ol = el("ol", "hkp-steps");
+    if (kind === "ios") {
+      sheet.appendChild(el("p", "hkp-note", tx("installIosIntro")));
+      ["ios1", "ios2", "ios3", "ios4"].forEach(function (k) { ol.appendChild(el("li", "", tx(k))); });
+    } else {
+      sheet.appendChild(el("p", "hkp-note", tx("installAndIntro")));
+      ["and1", "and2", "and3", "and4"].forEach(function (k) { ol.appendChild(el("li", "", tx(k))); });
+    }
+    sheet.appendChild(ol);
+    installPanel.appendChild(sheet);
+    var closeBtn = installPanel.querySelector(".hkp-x");
+    if (closeBtn) closeBtn.focus();
+  }
+
+  function runNativeInstall(ev) {
+    deferredPrompt = null;
+    window.__hkDeferredInstall = null;
+    try {
+      ev.prompt();
+    } catch (err) {
+      warn("install prompt", err);
+      openInstallSheet(isIOS() ? "ios" : "and");
+      return;
+    }
+    if (ev.userChoice && ev.userChoice.then) {
+      ev.userChoice.then(function (choice) {
+        if (choice && choice.outcome === "accepted") markInstalled();
+      }).catch(function () {});
+    }
+  }
+
+  var installTapping = false;
+  document.addEventListener("click", function (e) {
+    var t = e.target && e.target.closest && e.target.closest("[data-hk-install-open]");
+    if (!t || installTapping) return;
+    e.preventDefault();
+    e.stopPropagation();
+    playClick();
+    t.classList.add("hkp-pressed");
+    if (isInstalled()) {
+      setTimeout(function () { t.classList.remove("hkp-pressed"); }, 140);
+      return;
+    }
+    installTapping = true;
+    var ev = deferredPrompt || window.__hkDeferredInstall;
+    // prompt() must stay in the same user-gesture turn, so do not delay it.
+    if (ev && ev.prompt) {
+      setTimeout(function () { t.classList.remove("hkp-pressed"); installTapping = false; }, 140);
+      runNativeInstall(ev);
+      return;
+    }
+    setTimeout(function () {
+      t.classList.remove("hkp-pressed");
+      installTapping = false;
+      openInstallSheet(isIOS() && !isStandalone() ? "ios" : "and");
     }, 140);
   }, true);
 
