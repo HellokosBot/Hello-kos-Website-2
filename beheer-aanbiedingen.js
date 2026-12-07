@@ -1622,7 +1622,7 @@
           '<div class="pv-langs" id="pv-langs"></div>' +
           '<p class="hint" id="pv-trans" hidden></p>' +
           '<h3 data-i18n="pvNotifH"></h3>' +
-          '<div class="pv-notif" id="pv-notif"><span class="pv-appicon" aria-hidden="true"><span class="pv-sun"></span></span>' +
+          '<div class="pv-notif" id="pv-notif"><span class="pv-appicon" aria-hidden="true"><img class="pv-sun" src="img/hk/push-icon-192.png" width="192" height="192" alt=""></span>' +
             '<div class="pv-ntext"><div class="pv-nhead"><span class="pv-napp">Hello Kos</span><span class="pv-nnow" id="pv-nnow"></span></div>' +
             '<div class="pv-ntitle" id="pv-ntitle"></div><div class="pv-nmsg" id="pv-nmsg"></div></div></div>' +
           '<h3 data-i18n="pvPageH"></h3>' +
