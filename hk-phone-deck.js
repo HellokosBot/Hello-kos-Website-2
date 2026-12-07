@@ -11,6 +11,7 @@
     { id: "motorola", os: "android", img: "wjd-phone-motorola.jpg" },
     { id: "other", os: "android", img: "wjd-phone-other.jpg" }
   ];
+  var LIGHT_BG = { samsung: 1, pixel: 1, xiaomi: 1, motorola: 1, other: 1 };
   var index = 0, busy = false, drag = null, suppressClick = false, hintTimers = [], hintOn = false, hinted = false;
   var openId = null;
 
@@ -164,6 +165,7 @@
       photo.className = "ph-photo";
       var img = document.createElement("img");
       img.alt = ""; img.src = p.img; img.draggable = false;
+      if (LIGHT_BG[p.id]) img.setAttribute("data-blend", "1");
       photo.appendChild(img);
       card.appendChild(photo);
       var info = document.createElement("div");
@@ -223,6 +225,7 @@
     if (!p) return;
     $("phDetailTitle").textContent = name(p);
     var img = $("phDetailImg"); img.src = p.img;
+    if (LIGHT_BG[p.id]) img.setAttribute("data-blend", "1"); else img.removeAttribute("data-blend");
     var ol = $("phSteps");
     ol.textContent = "";
     (t["st_" + id] || []).concat([t.pickNet]).forEach(function (html) {
