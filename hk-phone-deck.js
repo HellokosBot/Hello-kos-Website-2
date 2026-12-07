@@ -1,4 +1,4 @@
-/* Turks netwerk: kaartenstapel met telefoons + keuzelijst voor de herkomst van de simkaart.
+/* Turks netwerk: kaartenstapel met telefoons, alleen swipen (geen pijlknoppen).
    Zelfde swipe-gedrag als huren-fiets-deck.js: horizontaal vegen = volgende kaart,
    verticaal vegen = gewoon de pagina scrollen (touch-action: pan-y). */
 (function () {
@@ -139,8 +139,6 @@
       });
       stage.appendChild(card);
     });
-    $("phPrev").setAttribute("aria-label", t.prev);
-    $("phNext").setAttribute("aria-label", t.next);
     $("phBack").textContent = t.backDeck;
     if (index >= PHONES.length) index = 0;
     place();
@@ -178,17 +176,8 @@
     $("steps").scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
-  function simShow() {
-    var v = $("simSel").value;
-    ["eu", "uk", "us", "sa", "other"].forEach(function (k) { $("sim_" + k).hidden = k !== v; });
-  }
-
-  $("phPrev").addEventListener("click", function () { step(1); });
-  $("phNext").addEventListener("click", function () { step(-1); });
   $("phBack").addEventListener("click", closeDetail);
-  $("simSel").addEventListener("change", simShow);
-  document.addEventListener("hk-lang", function () { render(); simShow(); });
+  document.addEventListener("hk-lang", function () { render(); });
   render();
-  simShow();
   playHint();
 })();
