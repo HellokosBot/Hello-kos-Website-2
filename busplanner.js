@@ -16,26 +16,48 @@
   function place(id) {
     var i, list = data.places;
     for (i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+    list = data.hotels || [];
+    for (i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
     return null;
   }
   function pname(p) {
+    if (!p) return "";
+    if (typeof p.name === "string") return p.name;
     var code = "nl";
     try { code = localStorage.getItem("hk-lang") || "nl"; } catch (e) {}
     return (p.name && (p.name[code] || p.name.nl)) || p.id;
   }
-  function fold(s) {
-    return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  var GR = { "α": "a", "ά": "a", "β": "v", "γ": "g", "δ": "d", "ε": "e", "έ": "e", "ζ": "z", "η": "i", "ή": "i", "θ": "th", "ι": "i", "ί": "i", "ϊ": "i", "ΐ": "i", "κ": "k", "λ": "l", "μ": "m", "ν": "n", "ξ": "x", "ο": "o", "ό": "o", "π": "p", "ρ": "r", "σ": "s", "ς": "s", "τ": "t", "υ": "i", "ύ": "i", "ϋ": "i", "ΰ": "i", "φ": "f", "χ": "ch", "ψ": "ps", "ω": "o", "ώ": "o" };
+  function fold(s, beta) {
+    s = String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    var out = "", i, ch;
+    for (i = 0; i < s.length; i++) {
+      ch = s.charAt(i);
+      if (ch === "β") out += beta === "b" ? "b" : "v";
+      else out += GR[ch] || ch;
+    }
+    return out;
+  }
+  function nameBag(p) {
+    var bag = [];
+    if (!p) return bag;
+    if (typeof p.name === "string") bag.push(p.name);
+    else if (p.name) Object.keys(p.name).forEach(function (k) { bag.push(p.name[k]); });
+    return bag.concat(p.aliases || []);
   }
   function matches(p, q) {
-    if (!q) return false;
-    var bag = [pname(p)].concat(p.aliases || []);
-    var i, f;
-    q = fold(q);
-    for (i = 0; i < bag.length; i++) {
-      f = fold(bag[i]);
-      if (f.indexOf(q) >= 0 || (q.length >= 4 && q.indexOf(f) >= 0)) return true;
-    }
-    return false;
+    if (!q || String(q).trim().length < 2) return false;
+    var tokens = fold(q).split(/\s+/).filter(Boolean);
+    if (!tokens.length) return false;
+    var raw = nameBag(p);
+    var bag = [];
+    raw.forEach(function (s) { bag.push(fold(s, "v")); bag.push(fold(s, "b")); });
+    return tokens.every(function (tok) {
+      var alt = fold(tok, "b");
+      return bag.some(function (f) {
+        return f.indexOf(tok) >= 0 || f.indexOf(alt) >= 0 || (tok.length >= 4 && f.length >= 3 && (tok.indexOf(f) >= 0 || alt.indexOf(f) >= 0));
+      });
+    });
   }
   function athens() {
     var parts = new Intl.DateTimeFormat("en-GB", {
@@ -121,14 +143,51 @@
     var s = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(a.lat * p) * Math.cos(b.lat * p) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
     return 2 * R * Math.asin(Math.min(1, Math.sqrt(s)));
   }
-  function nearest(lat, lng) {
-    var best = null, bestD = 2000;
-    data.places.forEach(function (p) {
+  function catalog() {
+    return (data.places || []).concat(data.hotels || []);
+  }
+  function nearestPlace(lat, lng, max) {
+    var best = null, bestD = max;
+    catalog().forEach(function (p) {
       if (p.lat == null || p.lng == null) return;
       var d = hav({ lat: lat, lng: lng }, { lat: p.lat, lng: p.lng });
       if (d <= bestD) { best = p; bestD = d; }
     });
     return best;
+  }
+  function nearestStop(lat, lng) {
+    var best = null, seen = {};
+    data.lines.forEach(function (line) {
+      line.directions.forEach(function (d) {
+        d.stops.forEach(function (id) {
+          if (seen[id]) return;
+          seen[id] = 1;
+          var p = place(id);
+          if (!p || p.lat == null) return;
+          var dist = hav({ lat: lat, lng: lng }, { lat: p.lat, lng: p.lng });
+          if (!best || dist < best.meters) best = { stop: p, meters: dist };
+        });
+      });
+    });
+    return best;
+  }
+  function walkMin(meters) {
+    var n = Math.round(meters * 1.3 / 80);
+    return n < 1 ? 1 : n;
+  }
+  function anchor(id) {
+    var p = place(id);
+    if (!p) return { id: id, raw: id, far: true };
+    if (p.thermaOnly || id === "therma") return { id: "michelangelo", raw: id, thermaOnly: true, far: false };
+    if (linesThrough(id).length) return { id: id, raw: id, far: false };
+    if (p.lat == null) return { raw: id, far: true };
+    var near = nearestStop(p.lat, p.lng);
+    if (!near || near.meters > 1500) return { raw: id, far: true, ktel: true };
+    if (p.ktelLines && p.ktelLines.length) return { id: near.stop.id, raw: id, far: false, ktelLines: p.ktelLines, walk: { stop: near.stop, min: walkMin(near.meters) } };
+    return { id: near.stop.id, raw: id, far: false, walk: { stop: near.stop, min: walkMin(near.meters) } };
+  }
+  function fillWalk(w) {
+    return tx("walk").replace("{stop}", pname(w.stop)).replace("{min}", String(w.min));
   }
   function el(tag, cls, text) {
     var n = document.createElement(tag);
@@ -162,6 +221,10 @@
     var times = legTimes(dir.id, onlyTherma);
     var split = splitToday(times);
     var box = el("div", "bus-times");
+    if (onlyTherma && !times.length) {
+      box.appendChild(el("p", "bus-none", tx("thermaNone")));
+      return box;
+    }
     if (!split.next.length) {
       box.appendChild(el("p", "bus-none", tx("nomore")));
       if (times[0]) {
@@ -211,24 +274,36 @@
     card.appendChild(el("p", "bus-price", tx("price")));
     return card;
   }
+  function beachIcon() {
+    var s = document.createElement("span");
+    s.className = "bus-beach";
+    s.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 17c1.4-1 2.6-1 4 0s2.6 1 4 0 2.6-1 4 0 2.6 1 4 0V20H3z"/><path fill="currentColor" d="M12 3.2 13.1 8h5.2l-4.2 3 1.6 5-4.7-3.2L6.3 16l1.6-5-4.2-3h5.2z"/></svg>';
+    return s;
+  }
   function renderResult(root) {
-    var a = fromId, b = toId;
-    if (a === "town") a = "akteon";
-    if (b === "town") b = townStop(a);
-    if (a === b) {
-      root.appendChild(el("p", "bus-none", tx("same")));
+    var rawA = fromId === "town" ? "akteon" : fromId;
+    var pre = anchor(rawA);
+    var rawB = toId === "town" ? townStop(pre.far ? rawA : pre.id) : toId;
+    var A = pre.raw === rawA ? pre : anchor(rawA);
+    var B = anchor(rawB);
+    if (A.far || B.far) {
+      root.appendChild(el("p", "bus-none", tx("ktel")));
       return;
     }
-    var thermaTrip = a === "therma" || b === "therma";
-    var fromUse = a === "therma" ? "michelangelo" : a;
-    var toUse = b === "therma" ? "michelangelo" : b;
+    if (A.walk) root.appendChild(el("p", "bus-walk", fillWalk(A.walk)));
+    if (B.walk) root.appendChild(el("p", "bus-walk", fillWalk(B.walk)));
+    if (A.thermaOnly || B.thermaOnly) root.appendChild(el("p", "bus-therma-note", tx("thermaOnly")));
+    if (A.id === B.id) {
+      root.appendChild(el("p", "bus-none", rawA === rawB ? tx("same") : tx("sameStop")));
+      return;
+    }
+    var thermaTrip = !!(A.thermaOnly || B.thermaOnly);
+    var fromUse = A.id, toUse = B.id;
+    var board = A.thermaOnly ? rawA : fromUse;
     var direct = sameLine(fromUse, toUse);
-    if (direct && !thermaTrip) {
-      root.appendChild(renderLeg(pname(place(fromUse)) + " " + tx("to") + " " + pname(place(toUse)), direct.line, direct.dir, fromUse, false));
-      return;
-    }
-    if (direct && thermaTrip) {
-      root.appendChild(renderLeg(pname(place(a)) + " " + tx("to") + " " + pname(place(b)), direct.line, direct.dir, fromUse, true));
+    var title = pname(place(rawA)) + " " + tx("to") + " " + pname(place(rawB));
+    if (direct) {
+      root.appendChild(renderLeg(title, direct.line, direct.dir, board, thermaTrip));
       return;
     }
     var townA = townStop(fromUse);
@@ -262,18 +337,30 @@
     input.placeholder = tx("ph");
     input.setAttribute("aria-label", tx(step === 1 ? "where" : "whereto"));
     var hits = el("div", "bus-hits");
+    input.addEventListener("focus", function () { loadHotels(); });
     input.addEventListener("input", function () {
       hits.textContent = "";
       var q = input.value.trim();
       if (q.length < 2) return;
-      var found = data.places.filter(function (p) { return matches(p, q); }).slice(0, 8);
-      if (!found.length) { hits.appendChild(el("p", "bus-none", tx("none"))); return; }
-      found.forEach(function (p) {
-        var b = el("button", "bus-btn ghost", pname(p));
-        b.type = "button";
-        b.addEventListener("click", function () { choose(step, p.id); });
-        hits.appendChild(b);
-      });
+      function paint() {
+        hits.textContent = "";
+        var q2 = input.value.trim();
+        if (q2.length < 2) return;
+        var found = data.places.filter(function (p) { return matches(p, q2); });
+        (data.hotels || []).forEach(function (p) { if (matches(p, q2)) found.push(p); });
+        found = found.slice(0, 8);
+        if (!found.length) { hits.appendChild(el("p", "bus-none", tx("none"))); return; }
+        found.forEach(function (p) {
+          var b = el("button", "bus-btn ghost");
+          if (p.type === "beach") b.appendChild(beachIcon());
+          b.appendChild(document.createTextNode(pname(p)));
+          b.type = "button";
+          b.addEventListener("click", function () { choose(step, p.id); });
+          hits.appendChild(b);
+        });
+      }
+      if (!data.hotels) { loadHotels().then(paint); return; }
+      paint();
     });
     box.appendChild(input);
     box.appendChild(hits);
@@ -285,9 +372,18 @@
     b.addEventListener("click", function () {
       if (!navigator.geolocation) { say(tx("locno")); return; }
       navigator.geolocation.getCurrentPosition(function (pos) {
-        var near = nearest(pos.coords.latitude, pos.coords.longitude);
-        if (!near) { say(tx("nobus")); return; }
-        choose(1, near.id);
+        loadHotels().then(function () {
+          var lat = pos.coords.latitude, lng = pos.coords.longitude;
+          var stop = nearestStop(lat, lng);
+          var near = nearestPlace(lat, lng, 2000);
+          if (!stop || stop.meters > 1500) {
+            if (near) { choose(1, near.id); return; }
+            say(tx("ktel"));
+            return;
+          }
+          if (near && hav({ lat: lat, lng: lng }, near) <= 400 && !anchor(near.id).far) { choose(1, near.id); return; }
+          choose(1, stop.stop.id);
+        });
       }, function () { say(tx("locno")); }, { enableHighAccuracy: true, timeout: 10000 });
     });
     return b;
@@ -325,10 +421,24 @@
     renderResult(root);
     root.appendChild(el("p", "bus-tip", tx("tip")));
   }
+  var hotelsPromise = null;
+  function loadHotels() {
+    if (data && data.hotels) return Promise.resolve(data.hotels);
+    if (hotelsPromise) return hotelsPromise;
+    hotelsPromise = fetch("data/bus/hotels.json").then(function (r) { return r.json(); }).then(function (list) {
+      data.hotels = list || [];
+      return data.hotels;
+    }).catch(function () {
+      data.hotels = [];
+      return data.hotels;
+    });
+    return hotelsPromise;
+  }
   function boot() {
     fetch("data/bus/stadsbus.json").then(function (r) { return r.json(); }).then(function (json) {
       data = json;
       render();
+      setTimeout(loadHotels, 800);
     }).catch(function () {
       var root = document.getElementById("busApp");
       if (root) root.textContent = tx("loadFail");
