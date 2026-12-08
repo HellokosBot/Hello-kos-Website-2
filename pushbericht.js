@@ -22,6 +22,8 @@
     "notYet": "Deze actie is nog niet begonnen.",
     "notYetSub": "Kom terug vanaf {when} (Griekse tijd).",
     "home": "Naar de homepage",
+    "save": "Bewaren",
+    "saved": "Bewaard",
     "call": "Bellen",
     "wa": "WhatsApp",
     "order": "Bestellen",
@@ -41,6 +43,8 @@
     "notYet": "Diese Aktion hat noch nicht begonnen.",
     "notYetSub": "Komm ab {when} wieder (griechische Zeit).",
     "home": "Zur Startseite",
+    "save": "Speichern",
+    "saved": "Gespeichert",
     "call": "Anrufen",
     "wa": "WhatsApp",
     "order": "Bestellen",
@@ -60,6 +64,8 @@
     "notYet": "This deal hasn’t started yet.",
     "notYetSub": "Come back from {when} (Greek time).",
     "home": "To the homepage",
+    "save": "Save",
+    "saved": "Saved",
     "call": "Call",
     "wa": "WhatsApp",
     "order": "Order",
@@ -79,6 +85,8 @@
     "notYet": "Questa offerta non è ancora iniziata.",
     "notYetSub": "Torna dal {when} (ora greca).",
     "home": "Alla home",
+    "save": "Salva",
+    "saved": "Salvato",
     "call": "Chiama",
     "wa": "WhatsApp",
     "order": "Ordina",
@@ -98,6 +106,8 @@
     "notYet": "Bu kampanya henüz başlamadı.",
     "notYetSub": "{when} tarihinden itibaren tekrar gel (Yunanistan saati).",
     "home": "Ana sayfaya",
+    "save": "Kaydet",
+    "saved": "Kaydedildi",
     "call": "Ara",
     "wa": "WhatsApp",
     "order": "Sipariş ver",
@@ -117,6 +127,8 @@
     "notYet": "Esta oferta todavía no ha empezado.",
     "notYetSub": "Vuelve a partir del {when} (hora de Grecia).",
     "home": "A la página de inicio",
+    "save": "Guardar",
+    "saved": "Guardado",
     "call": "Llamar",
     "wa": "WhatsApp",
     "order": "Pedir",
@@ -361,8 +373,43 @@
     document.title = (title || "Hello Kos") + " – Hello Kos";
   }
 
+  var SAVE_KEY = "hk-saved";
+  function pageKey() {
+    var id = params.get("id");
+    if (id) return id;
+    return location.pathname + location.search;
+  }
+  function readSaved() {
+    try {
+      var list = JSON.parse(localStorage.getItem(SAVE_KEY) || "[]");
+      return Array.isArray(list) ? list : [];
+    } catch (e) { return []; }
+  }
+  function isSaved() { return readSaved().indexOf(pageKey()) >= 0; }
+  function toggleSaved() {
+    var key = pageKey();
+    var list = readSaved().filter(function (item) { return item !== key; });
+    if (!isSaved()) list.push(key);
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(list)); } catch (e) {}
+    paintChrome();
+  }
+  function paintChrome() {
+    var home = document.getElementById("pbHome");
+    if (home) home.textContent = tx("home");
+    var save = document.getElementById("pbSave");
+    var label = document.getElementById("pbSaveText");
+    var on = isSaved();
+    if (label) label.textContent = tx(on ? "saved" : "save");
+    if (save) {
+      save.classList.toggle("on", on);
+      save.setAttribute("aria-pressed", on ? "true" : "false");
+      save.setAttribute("aria-label", tx(on ? "saved" : "save"));
+    }
+  }
+
   function render() {
     document.documentElement.lang = lang();
+    paintChrome();
     if (view.kind === "loading") { setHeader("none", "", ""); root.textContent = ""; root.appendChild(el("p", "lead", tx("loading"))); return; }
     if (view.kind === "error") { messageView("⚠️", "loadFail", "loadFailSub"); return; }
     if (view.kind === "missing") { messageView("🔍", "notFound", "notFoundSub"); return; }
@@ -400,6 +447,8 @@
     try { window.parent.postMessage({ hkPreview: "ready" }, location.origin); } catch (e) {}
   }
 
+  var saveBtn = document.getElementById("pbSave");
+  if (saveBtn) saveBtn.addEventListener("click", toggleSaved);
   document.addEventListener("hk-lang", function () { render(); });
   render();
   if (preview) startPreview(); else loadPublic();
