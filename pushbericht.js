@@ -362,6 +362,7 @@
   }
 
   function render() {
+    document.documentElement.lang = lang();
     if (view.kind === "loading") { setHeader("none", "", ""); root.textContent = ""; root.appendChild(el("p", "lead", tx("loading"))); return; }
     if (view.kind === "error") { messageView("⚠️", "loadFail", "loadFailSub"); return; }
     if (view.kind === "missing") { messageView("🔍", "notFound", "notFoundSub"); return; }
