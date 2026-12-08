@@ -4,6 +4,7 @@
   var SUPA_URL = "https://wqmmnnuyejzocovrvzdd.supabase.co";
   var SUPA_KEY = "sb_publishable_VlQG6RaoLTTdLwSP2mYIZg_rIA3NNfn";
   var FIELDS = "id,status,title,message,i18n,header_mode,hero_url,media_type,media_url,visible_from,visible_until,created_at";
+  var HERO_DEFAULT = "img/hk/home-hero.jpg";
   var FALLBACK = "img/hk/push-icon-192.png";
   var LANGS = ["nl", "de", "en", "it", "tr", "es"];
   var rows = [];
@@ -35,13 +36,29 @@
     if (row.visible_until && now >= Date.parse(row.visible_until)) return false;
     return true;
   }
+  function safeUrl(raw) {
+    var text = String(raw || "").trim();
+    if (!text || /^blob:/i.test(text)) return "";
+    if (!/^[a-z][a-z0-9+.-]*:/i.test(text)) text = "https://" + text;
+    try {
+      var u = new window.URL(text, location.href);
+      if (u.protocol !== "http:" && u.protocol !== "https:") return "";
+      return u.href;
+    } catch (e) { return ""; }
+  }
+  /* Same hero as pushbericht.html: own header uses hero_url, default uses the site hero, none shows no photo. */
+  function heroPhoto(row) {
+    var mode = row.header_mode || (row.hero_url ? "own" : "default");
+    if (mode === "own") return safeUrl(row.hero_url);
+    if (mode === "default") return HERO_DEFAULT;
+    return "";
+  }
   function picture(row) {
-    var url = "";
-    if (row.header_mode === "own") url = row.hero_url || "";
-    if (!url && row.media_type === "photo") url = row.media_url || "";
-    url = String(url || "").trim();
-    if (/^https?:\/\//i.test(url)) return url;
-    return FALLBACK;
+    if (row.media_type === "photo") {
+      var uploaded = safeUrl(row.media_url);
+      if (uploaded) return uploaded;
+    }
+    return heroPhoto(row) || FALLBACK;
   }
   function chev() {
     var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
