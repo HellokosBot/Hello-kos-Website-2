@@ -6,9 +6,9 @@
   var showAll = false;
   var fromGeo = false;
   var scrollKey = "";
-  var whenMode = "now";
   var whenDate = "";
   var whenTime = "";
+  var whenAim = "arrive";
   var routeData = null;
   var routePromise = null;
   var ktelData = null;
@@ -80,11 +80,8 @@
   }
   function chosenClock() {
     var live = athens();
-    if (whenMode !== "pick" || !whenDate || !whenTime) return live;
-    var minutes = toMin(whenTime);
-    if (whenDate > live.date) minutes = 0;
-    if (whenDate < live.date) minutes = 24 * 60;
-    return { date: whenDate, minutes: minutes };
+    if (!whenDate || !whenTime) return live;
+    return { date: whenDate, minutes: toMin(whenTime) };
   }
   function schedule() {
     var today = chosenClock().date;
@@ -438,7 +435,13 @@
       var approx = false;
       function add(lat, lng) { if (lat != null) bounds.push([lat, lng]); }
       (legs || []).forEach(function (leg) {
+        if (leg.straight && leg.straight.length >= 2) {
+          L.polyline(leg.straight, { color: "#c62828", weight: 5 }).addTo(map);
+          leg.straight.forEach(function (p) { add(p[0], p[1]); });
+          return;
+        }
         var a = place(leg.board), b = place(leg.exit);
+        if (!leg.line) return;
         var geom = routeData && routeData[leg.line.id];
         var sliced = geom && geom.real && geom.points ? sliceGeom(geom.points, a, b) : null;
         var pts = sliced;
@@ -447,7 +450,7 @@
           pts = stopPoints(leg.dir, leg.board, leg.exit);
         }
         if (pts.length >= 2) {
-          L.polyline(pts, { color: leg.line.color || "#1f8f93", weight: 5 }).addTo(map);
+          L.polyline(pts, { color: "#c62828", weight: 5 }).addTo(map);
           pts.forEach(function (p) { add(p[0], p[1]); });
         }
         [a, b].forEach(function (p) {
@@ -468,7 +471,7 @@
         if (!a || !b || a.lat == null || b.lat == null || a.id === b.id) return;
         var straight = [[a.lat, a.lng], [b.lat, b.lng]];
         function draw(latlngs, isApprox) {
-          L.polyline(latlngs, { color: "#1f8f93", weight: 3, dashArray: "7 9" }).addTo(map);
+          L.polyline(latlngs, { color: "#2e7d32", weight: 3, dashArray: "7 9" }).addTo(map);
           if (isApprox && note.textContent.indexOf(tx("walkApprox")) < 0) {
             note.textContent = (note.textContent ? note.textContent + " " : "") + tx("walkApprox");
           }
@@ -498,7 +501,7 @@
   function loadKtel() {
     if (ktelData) return Promise.resolve(ktelData);
     if (ktelPromise) return ktelPromise;
-    ktelPromise = fetch("data/bus/ktel.json?v=2").then(function (r) { return r.json(); }).then(function (j) {
+    ktelPromise = fetch("data/bus/ktel.json?v=3").then(function (r) { return r.json(); }).then(function (j) {
       ktelData = j || {};
       return ktelData;
     }).catch(function () { ktelData = {}; return ktelData; });
@@ -763,7 +766,7 @@
   }
   function choose(step, id, geo) {
     if (step === 1) { fromId = id; toId = ""; showAll = false; fromGeo = !!geo; scrollKey = "busTo"; }
-    else { toId = id; showAll = false; scrollKey = "busOut"; }
+    else { toId = id; showAll = false; scrollKey = (whenDate && whenTime) ? "busOut" : "busWhen"; }
     render();
   }
   function reveal(el) {
@@ -868,18 +871,15 @@
     again.addEventListener("click", function () { fromId = ""; toId = ""; showAll = false; fromGeo = false; render(); });
     s2.appendChild(again);
     root.appendChild(s2);
-    root.appendChild(whenBox());
     if (!toId) { afterRender(); return; }
-    if (!schedule()) {
-      var miss = el("p", "bus-none", tx("noSchedule"));
-      miss.id = "busOut";
-      root.appendChild(miss);
-      afterRender();
-      return;
-    }
+    var when = whenBox();
+    when.id = "busWhen";
+    root.appendChild(when);
+    if (!whenDate || !whenTime) { afterRender(); return; }
     var out = el("div", "bus-out");
     out.id = "busOut";
-    renderResult(out);
+    if (!schedule()) out.appendChild(el("p", "bus-none", tx("noSchedule")));
+    else renderAnswer(out);
     out.appendChild(el("p", "bus-tip", tx("tip")));
     root.appendChild(out);
     afterRender();
@@ -891,53 +891,265 @@
     var node = document.getElementById(key);
     if (node) setTimeout(function () { reveal(node); }, 30);
   }
+  function addDays(dateStr, n) {
+    var d = new Date(dateStr + "T12:00:00Z");
+    d.setUTCDate(d.getUTCDate() + n);
+    return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Athens", year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
+  }
   function whenBox() {
     var box = el("section", "bus-when");
     box.appendChild(el("h2", "", tx("when")));
+    var today = athens().date;
     var row = el("div", "bus-chips");
-    var nowBtn = el("button", "bus-btn small" + (whenMode === "now" ? " on" : ""), tx("now"));
-    nowBtn.type = "button";
-    nowBtn.addEventListener("click", function () { whenMode = "now"; render(); });
-    row.appendChild(nowBtn);
-    [["morning", "08:00"], ["afternoon", "13:00"], ["evening", "18:00"]].forEach(function (pair) {
-      var on = whenMode === "pick" && whenTime === pair[1];
-      var b = el("button", "bus-btn small" + (on ? " on" : ""), tx(pair[0]));
-      b.type = "button";
-      b.addEventListener("click", function () {
-        whenMode = "pick";
-        if (!whenDate) whenDate = athens().date;
-        whenTime = pair[1];
-        render();
-      });
-      row.appendChild(b);
-    });
+    var i;
+    for (i = 0; i < 7; i++) {
+      (function (date, index) {
+        var label = tx(athensWeekday(date));
+        if (index === 0) label = tx("today").replace("{day}", label);
+        var b = el("button", "bus-btn small" + (whenDate === date ? " on" : ""), label);
+        b.type = "button";
+        b.addEventListener("click", function () {
+          whenDate = date;
+          if (whenTime) scrollKey = "busOut";
+          render();
+        });
+        row.appendChild(b);
+      })(addDays(today, i), i);
+    }
     box.appendChild(row);
     var fields = el("div", "bus-when-fields");
     var date = document.createElement("input");
     date.type = "date";
-    date.value = whenDate || athens().date;
-    date.setAttribute("aria-label", tx("date"));
+    date.value = whenDate || "";
+    date.setAttribute("aria-label", tx("otherDate"));
     date.addEventListener("change", function () {
-      whenMode = "pick";
+      if (!date.value) return;
       whenDate = date.value;
-      if (!whenTime) whenTime = "08:00";
+      if (whenTime) scrollKey = "busOut";
       render();
     });
+    var other = el("span", "bus-other", tx("otherDate"));
+    fields.appendChild(other);
+    fields.appendChild(date);
+    box.appendChild(fields);
+    var aim = el("div", "bus-chips");
+    [["arrive", "arriveAt"], ["depart", "departAt"]].forEach(function (pair) {
+      var b = el("button", "bus-btn small" + (whenAim === pair[0] ? " on" : ""), tx(pair[1]));
+      b.type = "button";
+      b.addEventListener("click", function () {
+        whenAim = pair[0];
+        if (whenDate && whenTime) scrollKey = "busOut";
+        render();
+      });
+      aim.appendChild(b);
+    });
+    box.appendChild(aim);
     var time = document.createElement("input");
     time.type = "time";
-    time.value = whenMode === "pick" ? (whenTime || "08:00") : "";
-    time.setAttribute("aria-label", tx("when"));
+    time.value = whenTime || "";
+    time.setAttribute("aria-label", whenAim === "arrive" ? tx("arriveAt") : tx("departAt"));
     time.addEventListener("change", function () {
       if (!time.value) return;
-      whenMode = "pick";
       whenTime = time.value;
-      if (!whenDate) whenDate = athens().date;
+      if (whenDate) scrollKey = "busOut";
       render();
     });
-    fields.appendChild(date);
-    fields.appendChild(time);
-    box.appendChild(fields);
+    box.appendChild(time);
     return box;
+  }
+  function fmtMin(mins) {
+    var m = ((mins % 1440) + 1440) % 1440;
+    var h = Math.floor(m / 60), mm = m % 60;
+    return (h < 10 ? "0" : "") + h + ":" + (mm < 10 ? "0" : "") + mm;
+  }
+  function walkMinBetween(a, b) {
+    if (!a || !b || a.lat == null || b.lat == null || a.id === b.id) return 0;
+    return walkMin(hav(a, b));
+  }
+  function rideInfo(line, a, b) {
+    if (line && line.travelMax) return { min: line.travelMax, label: (line.travelMin || line.travelMax) + "–" + line.travelMax };
+    if (a && b && a.lat != null && b.lat != null) {
+      var mins = Math.max(8, Math.round(hav(a, b) / 1000 / 30 * 60));
+      return { min: mins, label: String(mins) };
+    }
+    return { min: 0, label: "" };
+  }
+  function mapButtons(p) {
+    var row = el("div", "bus-maps");
+    if (!p || p.lat == null) return row;
+    row.appendChild(ext(gmapsPoint(p), tx("gmaps"), false));
+    row.appendChild(ext(applePoint(p), tx("apple"), true));
+    return row;
+  }
+  function walkButtonsSimple(fromP, toP) {
+    var row = el("div", "bus-maps");
+    if (!fromP || !toP || fromP.lat == null || toP.lat == null) return row;
+    var g = "https://www.google.com/maps/dir/?api=1&origin=" + fromP.lat + "," + fromP.lng + "&destination=" + toP.lat + "," + toP.lng + "&travelmode=walking";
+    var a = "https://maps.apple.com/?saddr=" + fromP.lat + "," + fromP.lng + "&daddr=" + toP.lat + "," + toP.lng + "&dirflg=w";
+    row.appendChild(ext(g, "🚶 " + tx("gmaps"), false));
+    row.appendChild(ext(a, "🚶 " + tx("apple"), true));
+    return row;
+  }
+  function chipRow(times, chosen) {
+    var row = el("div", "bus-chips");
+    times.forEach(function (t, i) {
+      var chip = el("span", "bus-chip" + (t === chosen ? " yours" : ""), t);
+      if (i === 0) chip.appendChild(el("small", "", " " + tx("firstBus")));
+      if (times.length > 1 && i === times.length - 1) chip.appendChild(el("small", "", " " + tx("lastOfDay")));
+      row.appendChild(chip);
+    });
+    return row;
+  }
+  function renderAnswer(root) {
+    var rawA = fromId === "town" ? "akteon" : fromId;
+    var pre = anchor(rawA);
+    var rawB = toId === "town" ? townStop(pre.far ? rawA : pre.id) : toId;
+    var A = anchor(rawA), B = anchor(rawB);
+    var origin = place(rawA), dest = place(rawB);
+    var ride = ktelRide(rawA, rawB);
+    if (!ride && (A.far || B.far)) {
+      root.appendChild(el("p", "bus-none", tx("ktel")));
+      root.appendChild(buildMap([], origin, dest));
+      return;
+    }
+    if (!ride && A.id === B.id) {
+      root.appendChild(el("p", "bus-none", rawA === rawB ? tx("same") : tx("sameStop")));
+      return;
+    }
+    var hops = [];
+    if (ride) {
+      var access = cityAccess(ride.originId);
+      if (access && access.line) {
+        var cTimes = legTimes(access.dir.id, false).map(function (item) { return item.t; });
+        var cBackId = access.dir.id.indexOf("-out") >= 0 ? access.dir.id.replace("-out", "-back") : access.dir.id.replace("-back", "-out");
+        hops.push({ kind: "city", line: access.line, dir: access.dir, board: place(access.board), exit: place(access.exit), times: cTimes, back: legTimes(cBackId, false).map(function (item) { return item.t; }), price: tx("price"), therma: false, suspended: !cTimes.length });
+      }
+      ride.legs.forEach(function (leg) {
+        var fromGroup = leg.dir === "out" ? leg.line.from : leg.line.to;
+        var toGroup = leg.dir === "out" ? leg.line.to : leg.line.from;
+        var board = ktelAsPlace(resolveKtelStop(fromGroup, leg.line, origin));
+        var exit = ktelAsPlace(resolveKtelStop(toGroup, leg.line, dest));
+        var times = ktelTimes(leg.line, chosenClock().date, leg.dir);
+        var backDir = leg.dir === "out" ? "back" : "out";
+        hops.push({ kind: "ktel", line: null, board: board, exit: exit, times: times, back: ktelTimes(leg.line, chosenClock().date, backDir), price: tx("ktelPrice").replace("{eur}", money(leg.line.priceEUR)), suspended: !times.length, valid: !(leg.line.validFrom && chosenClock().date < leg.line.validFrom), fromDate: leg.line.validFrom });
+      });
+    } else {
+      var fromUse = A.id, toUse = B.id, board = A.thermaOnly ? rawA : fromUse;
+      var thermaTrip = !!(A.thermaOnly || B.thermaOnly);
+      var direct = sameLine(fromUse, toUse);
+      var cityLegs = [];
+      if (direct) cityLegs.push({ line: direct.line, dir: direct.dir, board: place(board), exit: place(toUse), therma: thermaTrip });
+      else {
+        var townA = townStop(fromUse);
+        var townB = (linesThrough(toUse).some(function (l) { return l.id === "1"; }) && linesThrough(toUse).length === 1) ? "akteon" : "dolphin";
+        var leg1 = sameLine(fromUse, townA);
+        var leg2 = sameLine(townB, toUse);
+        if (leg1) cityLegs.push({ line: leg1.line, dir: leg1.dir, board: place(fromUse), exit: place(townA), therma: false });
+        if (leg2) cityLegs.push({ line: leg2.line, dir: leg2.dir, board: place(townB), exit: place(toUse), therma: thermaTrip });
+      }
+      cityLegs.forEach(function (leg) {
+        var times = legTimes(leg.dir.id, leg.therma).map(function (item) { return item.t; });
+        var backId = leg.dir.id.indexOf("-out") >= 0 ? leg.dir.id.replace("-out", "-back") : leg.dir.id.replace("-back", "-out");
+        var back = legTimes(backId, false).map(function (item) { return item.t; });
+        hops.push({ kind: "city", line: leg.line, dir: leg.dir, board: leg.board, exit: leg.exit, times: times, back: back, price: tx("price"), therma: leg.therma, suspended: leg.therma && !times.length });
+      });
+    }
+    var i;
+    for (i = 0; i < hops.length; i++) {
+      var nxt = hops[i + 1];
+      hops[i].walkAfter = nxt ? walkMinBetween(hops[i].exit, nxt.board) : walkMinBetween(hops[i].exit, dest);
+      hops[i].ride = rideInfo(hops[i].line, hops[i].board, hops[i].exit);
+    }
+    var deadline = chosenClock().minutes;
+    if (whenAim === "depart") {
+      var cursor = deadline;
+      hops.forEach(function (hop, idx) {
+        var earliest = idx === 0 ? cursor : cursor;
+        var next = (hop.times || []).filter(function (t) { return toMin(t) >= earliest; });
+        hop.chosen = next[0] || "";
+        cursor = hop.chosen ? toMin(hop.chosen) + hop.ride.min + hop.walkAfter : earliest;
+      });
+    } else {
+      var endBy = deadline - (hops.length ? hops[hops.length - 1].walkAfter : 0);
+      (function chooseArrive(index, end) {
+        if (index < 0) return true;
+        var hop = hops[index];
+        if (!(hop.times || []).length) { hop.chosen = ""; return false; }
+        var ok = hop.times.filter(function (t) { return toMin(t) + (hop.ride.min || 0) <= end; });
+        var k;
+        for (k = ok.length - 1; k >= 0; k--) {
+          hop.chosen = ok[k];
+          var prevEnd = toMin(ok[k]) - (index > 0 ? (hops[index - 1].walkAfter || 0) : 0);
+          if (chooseArrive(index - 1, prevEnd)) return true;
+        }
+        hop.chosen = "";
+        return false;
+      })(hops.length - 1, endBy);
+    }
+    var card = el("section", "bus-card");
+    var n = 0;
+    var walks = [];
+    function block(node) {
+      n += 1;
+      var row = el("div", "bus-block");
+      row.appendChild(el("span", "bus-num", String(n)));
+      var body = el("div", "");
+      body.appendChild(node);
+      row.appendChild(body);
+      card.appendChild(row);
+    }
+    hops.forEach(function (hop, idx) {
+      var start = idx === 0 ? origin : hops[idx - 1].exit;
+      if (walkMinBetween(start, hop.board)) {
+        var w1 = el("div", "");
+        w1.appendChild(el("p", "bus-walk", tx("walkToStop").replace("{stop}", pname(hop.board)).replace("{min}", String(walkMinBetween(start, hop.board)))));
+        w1.appendChild(walkButtonsSimple(start, hop.board));
+        block(w1);
+        walks.push({ from: start, to: hop.board });
+      }
+      var board = el("div", "");
+      board.appendChild(el("p", "bus-kind", hop.kind === "ktel" ? tx("streek") : tx("line") + " " + (hop.line ? hop.line.number : "")));
+      board.appendChild(el("p", "bus-label", tx("board")));
+      board.appendChild(el("p", "bus-board", pname(hop.board)));
+      board.appendChild(mapButtons(hop.board));
+      if (hop.valid === false) board.appendChild(el("p", "bus-none", tx("notYet").replace("{date}", (hop.fromDate || "").split("-").reverse().join("/"))));
+      else if (hop.suspended || !(hop.times || []).length) board.appendChild(el("p", "bus-none", tx("suspended")));
+      else if (!hop.chosen) board.appendChild(el("p", "bus-none", whenAim === "arrive" ? tx("tooLate") : tx("nomore")));
+      else board.appendChild(el("div", "bus-next", hop.chosen));
+      if (hop.price) board.appendChild(el("p", "bus-price", hop.price));
+      if ((hop.times || []).length) board.appendChild(chipRow(hop.times, hop.chosen));
+      block(board);
+      var alight = el("div", "");
+      alight.appendChild(el("p", "bus-label", tx("exit")));
+      alight.appendChild(el("p", "bus-board", pname(hop.exit)));
+      alight.appendChild(mapButtons(hop.exit));
+      if (hop.chosen && hop.ride && hop.ride.min) {
+        alight.appendChild(el("p", "bus-note", tx("arriveAbout").replace("{time}", fmtMin(toMin(hop.chosen) + hop.ride.min)).replace("{mins}", hop.ride.label)));
+      }
+      block(alight);
+    });
+    var lastExit = hops.length ? hops[hops.length - 1].exit : null;
+    if (walkMinBetween(lastExit, dest)) {
+      var w2 = el("div", "");
+      w2.appendChild(el("p", "bus-walk", tx("walkToDest").replace("{dest}", pname(dest)).replace("{min}", String(walkMinBetween(lastExit, dest)))));
+      w2.appendChild(walkButtonsSimple(lastExit, dest));
+      block(w2);
+      walks.push({ from: lastExit, to: dest });
+    }
+    var lastHop = hops[hops.length - 1];
+    if (lastHop && (lastHop.back || []).length) card.appendChild(el("p", "bus-last", tx("last") + ": " + lastHop.back[lastHop.back.length - 1]));
+    else if (lastHop) card.appendChild(el("p", "bus-last", tx("last") + ": " + tx("suspended")));
+    root.appendChild(card);
+    var legend = el("div", "bus-legend");
+    legend.innerHTML = '<span class="swatch walk"></span> ' + tx("legendWalk") + ' <span class="swatch bus"></span> ' + tx("legendBus");
+    var mapLegs = hops.map(function (h) {
+      if (h.kind === "city" && h.line && h.dir) return { line: h.line, dir: h.dir, board: h.board && h.board.id, exit: h.exit && h.exit.id };
+      if (h.board && h.exit && h.board.lat != null && h.exit.lat != null) return { straight: [[h.board.lat, h.board.lng], [h.exit.lat, h.exit.lng]] };
+      return null;
+    }).filter(Boolean);
+    var map = buildMap(mapLegs, origin, dest, walks);
+    root.appendChild(map);
+    root.appendChild(legend);
   }
   var hotelsPromise = null;
   function loadHotels() {
@@ -953,7 +1165,7 @@
     return hotelsPromise;
   }
   function boot() {
-    fetch("data/bus/stadsbus.json?v=4").then(function (r) { return r.json(); }).then(function (json) {
+    fetch("data/bus/stadsbus.json?v=5").then(function (r) { return r.json(); }).then(function (json) {
       data = json;
       return loadKtel();
     }).then(function () {
