@@ -231,10 +231,30 @@
     a.rel = "noopener";
     return a;
   }
+  var iconN = 0;
   function iconSvg(kind) {
-    if (kind === "google") return '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#EA4335" d="M12 2C8.1 2 5 5.1 5 9c0 5.2 7 13 7 13s7-7.8 7-13c0-3.9-3.1-7-7-7z"/><circle cx="12" cy="9" r="2.4" fill="#fff"/></svg>';
-    if (kind === "apple") return '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#64D2FF" d="M2 6.2 8.2 4v14.2L2 20.2V6.2z"/><path fill="#30D158" d="M8.2 4 15 6.3V21l-6.8-2.2V4z"/><path fill="#FF9F0A" d="M15 6.3 22 4v14.2L15 20.4V6.3z"/></svg>';
-    return '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="13.2" cy="4.2" r="1.7" fill="currentColor"/><path fill="currentColor" d="M12.6 7.1 10.2 9.7 7.8 10.9l-.9 3.4h1.9l.5-1.8 1.7-.9.8 2-2.1 4 1.7.9 2.4-4.3 1.4 1.3V20h1.8v-4.8l-1.9-1.9 1-3c.2-.6-.1-1.2-.6-1.4l-2.9-1.1z"/></svg>';
+    iconN += 1;
+    var id = "hkM" + iconN;
+    if (kind === "google") {
+      return '<svg class="brand" viewBox="0 0 48 48" aria-hidden="true"><defs><clipPath id="' + id + '"><path d="M24 2.2C13.2 2.2 4.4 11 4.4 21.8c0 7.4 4 13.2 8.6 17.8C17.2 43.8 24 52.2 24 52.2s6.8-8.4 11-12.6c4.6-4.6 8.6-10.4 8.6-17.8C43.6 11 34.8 2.2 24 2.2z"/></clipPath></defs><g clip-path="url(#' + id + ')">'
+        + '<path fill="#EA4335" d="M24 21.6L-4.19 11.34A30 30 0 0 1 19.82 -8.11Z"/>'
+        + '<path fill="#1A73E8" d="M24 21.6L19.82 -8.11A30 30 0 0 1 41.21 -2.97Z"/>'
+        + '<path fill="#4285F4" d="M24 21.6L41.21 -2.97A30 30 0 0 1 50.49 35.68Z"/>'
+        + '<path fill="#34A853" d="M24 21.6L50.49 35.68A30 30 0 0 1 -3.82 32.84Z"/>'
+        + '<path fill="#FBBC04" d="M24 21.6L-3.82 32.84A30 30 0 0 1 -4.19 11.34Z"/>'
+        + '</g><circle cx="24" cy="21.6" r="7.4" fill="#fff"/></svg>';
+    }
+    if (kind === "apple") {
+      return '<svg class="brand" viewBox="0 0 48 48" aria-hidden="true"><defs><clipPath id="' + id + '"><rect x="1" y="1" width="46" height="46" rx="11"/></clipPath></defs><g clip-path="url(#' + id + ')">'
+        + '<rect width="48" height="48" fill="#C5E8C0"/>'
+        + '<path fill="#F6C9D4" d="M0 0h20L8 48H0z"/>'
+        + '<path fill="#F3E2A8" d="M0 31 48 10v9L0 40z"/>'
+        + '<path fill="none" stroke="#F4F4F2" stroke-width="2.6" d="M0 16h48M0 36h48M15 0v48M31 0v48"/>'
+        + '<circle cx="24" cy="24" r="9.2" fill="#1485F0"/>'
+        + '<path fill="#fff" d="M24 15.4 29.4 31.4 24 27.4 18.6 31.4Z"/>'
+        + '</g></svg>';
+    }
+    return '<svg class="walk" viewBox="0 0 24 24" aria-hidden="true"><circle cx="13.2" cy="4.2" r="1.7" fill="currentColor"/><path fill="currentColor" d="M12.6 7.1 10.2 9.7 7.8 10.9l-.9 3.4h1.9l.5-1.8 1.7-.9.8 2-2.1 4 1.7.9 2.4-4.3 1.4 1.3V20h1.8v-4.8l-1.9-1.9 1-3c.2-.6-.1-1.2-.6-1.4l-2.9-1.1z"/></svg>';
   }
   function mapBtn(href, kind, label, walking) {
     var a = document.createElement("a");
