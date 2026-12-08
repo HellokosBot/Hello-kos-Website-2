@@ -419,7 +419,7 @@
     }
     return out;
   }
-  function buildMap(legs, origin, dest) {
+  function buildMap(legs, origin, dest, walks) {
     var box = el("div", "bus-mapwrap");
     var holder = el("div", "bus-map");
     holder.setAttribute("role", "img");
@@ -484,6 +484,11 @@
         if (leg.walkFrom && boardP && leg.walkFrom.id !== boardP.id) dash(leg.walkFrom, boardP);
         if (leg.walkTo && exitP && leg.walkTo.id !== exitP.id) dash(exitP, leg.walkTo);
       });
+      (walks || []).forEach(function (w) {
+        mark(w.from, "#1f8f93");
+        mark(w.to, "#c47b2b");
+        dash(w.from, w.to);
+      });
       if (bounds.length) map.fitBounds(bounds, { padding: [16, 16] });
       else map.setView([36.89, 27.28], 11);
       setTimeout(function () { map.invalidateSize(); }, 250);
@@ -493,7 +498,7 @@
   function loadKtel() {
     if (ktelData) return Promise.resolve(ktelData);
     if (ktelPromise) return ktelPromise;
-    ktelPromise = fetch("data/bus/ktel.json?v=1").then(function (r) { return r.json(); }).then(function (j) {
+    ktelPromise = fetch("data/bus/ktel.json?v=2").then(function (r) { return r.json(); }).then(function (j) {
       ktelData = j || {};
       return ktelData;
     }).catch(function () { ktelData = {}; return ktelData; });
@@ -519,6 +524,26 @@
     if (!block && key !== "sat" && key !== "sun") block = line.times.weekdays;
     if (!block) return [];
     return (block[dir] || []).slice();
+  }
+  function stopInGroup(id, group) {
+    if (id === group) return true;
+    var s = ktelStop(id);
+    return !!(s && s.group === group);
+  }
+  function resolveKtelStop(group, line, placeObj) {
+    var ids = [];
+    if (line && line.stops) line.stops.forEach(function (id) { if (stopInGroup(id, group)) ids.push(id); });
+    if (!ids.length && ktelStop(group)) ids = [group];
+    if (!ids.length) return null;
+    if (ids.length === 1 || !placeObj || placeObj.lat == null) return ktelStop(ids[ids.length - 1]);
+    var best = ids[0], bestD = 1e12, i, s, dist;
+    for (i = 0; i < ids.length; i++) {
+      s = ktelStop(ids[i]);
+      if (!s || s.lat == null) continue;
+      dist = hav(placeObj, s);
+      if (dist < bestD) { bestD = dist; best = ids[i]; }
+    }
+    return ktelStop(best);
   }
   function findKtelLine(a, b) {
     var i, line, list = (ktelData && ktelData.lines) || [];
@@ -557,8 +582,10 @@
       var card = el("section", "bus-card");
       card.style.borderTopColor = "#1f8f93";
       card.appendChild(el("p", "bus-line", "KTEL"));
-      var fromStop = ktelStop(leg.dir === "out" ? line.from : line.to);
-      var toStop = ktelStop(leg.dir === "out" ? line.to : line.from);
+      var fromGroup = leg.dir === "out" ? line.from : line.to;
+      var toGroup = leg.dir === "out" ? line.to : line.from;
+      var fromStop = resolveKtelStop(fromGroup, line, origin);
+      var toStop = resolveKtelStop(toGroup, line, dest);
       card.appendChild(el("h2", "", (fromStop ? (fromStop.name.nl && pnameKtel(fromStop)) : "") + " " + tx("to") + " " + pnameKtel(toStop)));
       card.appendChild(el("p", "bus-price", tx("ktelPrice").replace("{eur}", money(line.priceEUR))));
       if (line.validFrom && clock.date < line.validFrom) {
@@ -603,7 +630,16 @@
       card.appendChild(ktelStopBlock(tx("exit"), toStop, null, dest));
       root.appendChild(card);
     });
-    root.appendChild(buildMap([], origin, dest));
+    var walks = [];
+    ride.legs.forEach(function (leg) {
+      var fromGroup = leg.dir === "out" ? leg.line.from : leg.line.to;
+      var toGroup = leg.dir === "out" ? leg.line.to : leg.line.from;
+      var board = ktelAsPlace(resolveKtelStop(fromGroup, leg.line, origin));
+      var exit = ktelAsPlace(resolveKtelStop(toGroup, leg.line, dest));
+      if (origin && board && origin.lat != null && board.lat != null && origin.id !== board.id) walks.push({ from: origin, to: board });
+      if (dest && exit && dest.lat != null && exit.lat != null && dest.id !== exit.id) walks.push({ from: exit, to: dest });
+    });
+    root.appendChild(buildMap([], origin, dest, walks));
   }
   function pnameKtel(stop) {
     if (!stop) return "";
