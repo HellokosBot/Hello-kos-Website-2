@@ -533,7 +533,7 @@
   function ensureCss() {
     if (document.querySelector('link[data-hkp-css]')) return;
     var l = document.createElement("link");
-    l.rel = "stylesheet"; l.href = "hk-push.css?v=3"; l.setAttribute("data-hkp-css", "");
+    l.rel = "stylesheet"; l.href = "hk-push.css?v=4"; l.setAttribute("data-hkp-css", "");
     document.head.appendChild(l);
   }
   function el(tag, cls, text) {
