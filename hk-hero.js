@@ -65,8 +65,12 @@
       var c = document.createElement("canvas");
       c.width = 60; c.height = 6;
       var ctx = c.getContext("2d");
-      /* strook van 80% tot 90% van de zichtbare hoogte: vlak boven de onderrand, waar de foto al uitfadet */
-      ctx.drawImage(img, r.x, r.y + r.h * 0.80, r.w, r.h * 0.10, 0, 0, 60, 6);
+      /* Standaard: vlak boven de onderrand, waar de foto al uitfadet.
+         data-hk-sample="bottom": de laatste strook van de foto zelf. */
+      var fromBottom = bleed.getAttribute("data-hk-sample") === "bottom";
+      var y0 = fromBottom ? 0.92 : 0.80;
+      var yh = fromBottom ? 0.07 : 0.10;
+      ctx.drawImage(img, r.x, r.y + r.h * y0, r.w, r.h * yh, 0, 0, 60, 6);
       var d = ctx.getImageData(0, 0, 60, 6).data;
       var cols = [];
       [[0, 20], [20, 40], [40, 60]].forEach(function (seg) {
