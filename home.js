@@ -37,16 +37,6 @@
     if (e.key === "Escape") closeSearch();
   });
 
-  var THEME_KEY = "hk-theme";
-  function applyTheme(mode) {
-    var dark = mode === "dark";
-    document.documentElement.classList.toggle("hk-dark", dark);
-    try { localStorage.setItem(THEME_KEY, dark ? "dark" : "light"); } catch (err) {}
-    document.querySelectorAll("#themeMenu button").forEach(function (btn) {
-      btn.classList.toggle("on", btn.getAttribute("data-theme") === (dark ? "dark" : "light"));
-    });
-  }
-  try { applyTheme(localStorage.getItem(THEME_KEY) === "dark" ? "dark" : "light"); } catch (err) {}
   var themeMenu = document.getElementById("themeMenu");
   var settings = document.getElementById("homeSettings");
   if (settings && themeMenu) {
@@ -54,12 +44,6 @@
       e.preventDefault();
       e.stopPropagation();
       themeMenu.hidden = !themeMenu.hidden;
-    });
-    themeMenu.addEventListener("click", function (e) {
-      var btn = e.target.closest("button[data-theme]");
-      if (!btn) return;
-      applyTheme(btn.getAttribute("data-theme"));
-      themeMenu.hidden = true;
     });
     document.addEventListener("click", function (e) {
       if (themeMenu.hidden) return;
