@@ -83,4 +83,51 @@
   document.addEventListener("click", function (e) {
     if (pressable(e.target)) tick();
   }, true);
+
+  /* Inline SVG map logos stay blank on Android until the press filter paints them.
+     Real image files stay visible. */
+  function dressMaps() {
+    var links = document.querySelectorAll('a[href*="google.com/maps"], a[href*="maps.google.com"], a[href*="maps.app.goo.gl"], a[href*="maps.apple.com"]');
+    var i, a, apple, img, svg, span, raw, next;
+    for (i = 0; i < links.length; i++) {
+      a = links[i];
+      if (!a.getAttribute("target")) a.target = "_blank";
+      if ((a.getAttribute("rel") || "").indexOf("noopener") < 0) a.rel = "noopener";
+      apple = a.href.indexOf("apple.com") >= 0;
+      if (!a.querySelector("img.map-logo")) {
+        img = document.createElement("img");
+        img.className = "map-logo";
+        img.src = "img/icons/" + (apple ? "apple-maps.png" : "google-maps.png");
+        img.alt = apple ? "Apple" : "Google";
+        img.width = 24;
+        img.height = 24;
+        svg = a.querySelector("svg");
+        if (svg) a.removeChild(svg);
+        a.insertBefore(img, a.firstChild);
+      }
+      span = a.querySelector("span");
+      raw = (span ? span.textContent : a.textContent).replace(/\s+/g, " ").trim();
+      next = apple ? "Apple" : "Google";
+      if (raw && raw.length < 28 && /maps|iphone|google|apple/i.test(raw) && raw !== next) {
+        if (span) span.textContent = next;
+        else {
+          var node = a.firstChild, nxt;
+          while (node) {
+            nxt = node.nextSibling;
+            if (node.nodeType === 3) a.removeChild(node);
+            node = nxt;
+          }
+          a.appendChild(document.createTextNode(next));
+        }
+      }
+    }
+  }
+  function watchMaps() {
+    dressMaps();
+    if (!document.body || !window.MutationObserver) return;
+    var obs = new MutationObserver(function () { dressMaps(); });
+    obs.observe(document.body, { childList: true, subtree: true });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", watchMaps);
+  else watchMaps();
 })();
