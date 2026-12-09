@@ -231,30 +231,28 @@
     a.rel = "noopener";
     return a;
   }
-  var iconN = 0;
   function iconSvg(kind) {
-    iconN += 1;
-    var id = "hkM" + iconN;
+    /* No clip-path url(#id): Android Chrome does not resolve that fragment
+       inside an inline SVG, so the colored logo is not painted. */
     if (kind === "google") {
-      return '<svg class="brand" viewBox="0 0 48 48" aria-hidden="true"><defs><clipPath id="' + id + '"><path d="M24 2.2C13.2 2.2 4.4 11 4.4 21.8c0 7.4 4 13.2 8.6 17.8C17.2 43.8 24 52.2 24 52.2s6.8-8.4 11-12.6c4.6-4.6 8.6-10.4 8.6-17.8C43.6 11 34.8 2.2 24 2.2z"/></clipPath></defs><g clip-path="url(#' + id + ')">'
-        + '<path fill="#EA4335" d="M24 21.6L-4.19 11.34A30 30 0 0 1 19.82 -8.11Z"/>'
-        + '<path fill="#1A73E8" d="M24 21.6L19.82 -8.11A30 30 0 0 1 41.21 -2.97Z"/>'
-        + '<path fill="#4285F4" d="M24 21.6L41.21 -2.97A30 30 0 0 1 50.49 35.68Z"/>'
-        + '<path fill="#34A853" d="M24 21.6L50.49 35.68A30 30 0 0 1 -3.82 32.84Z"/>'
-        + '<path fill="#FBBC04" d="M24 21.6L-3.82 32.84A30 30 0 0 1 -4.19 11.34Z"/>'
-        + '</g><circle cx="24" cy="21.6" r="7.4" fill="#fff"/></svg>';
+      return '<svg class="brand" viewBox="0 0 48 48" width="28" height="28" aria-hidden="true">'
+        + '<path fill="#34A853" d="M24 2.4C13.5 2.4 5 11 5 21.6 5 29 9.2 34.6 14 39.2 18 43.2 24 51.6 24 51.6s6-8.4 10-12.4C38.8 34.6 43 29 43 21.6 43 11 34.5 2.4 24 2.4z"/>'
+        + '<path fill="#EA4335" d="M24 21.6 8.40 15.92A16.6 16.6 0 0 1 21.69 5.16Z"/>'
+        + '<path fill="#1A73E8" d="M24 21.6 21.69 5.16A16.6 16.6 0 0 1 33.52 8.00Z"/>'
+        + '<path fill="#4285F4" d="M24 21.6 33.52 8.00A16.6 16.6 0 0 1 38.66 29.39Z"/>'
+        + '<path fill="#FBBC04" d="M24 21.6 8.61 27.82A16.6 16.6 0 0 1 8.40 15.92Z"/>'
+        + '<circle cx="24" cy="21.6" r="6.4" fill="#fff"/></svg>';
     }
     if (kind === "apple") {
-      return '<svg class="brand" viewBox="0 0 48 48" aria-hidden="true"><defs><clipPath id="' + id + '"><rect x="1" y="1" width="46" height="46" rx="11"/></clipPath></defs><g clip-path="url(#' + id + ')">'
-        + '<rect width="48" height="48" fill="#C5E8C0"/>'
-        + '<path fill="#F6C9D4" d="M0 0h20L8 48H0z"/>'
-        + '<path fill="#F3E2A8" d="M0 31 48 10v9L0 40z"/>'
-        + '<path fill="none" stroke="#F4F4F2" stroke-width="2.6" d="M0 16h48M0 36h48M15 0v48M31 0v48"/>'
-        + '<circle cx="24" cy="24" r="9.2" fill="#1485F0"/>'
-        + '<path fill="#fff" d="M24 15.4 29.4 31.4 24 27.4 18.6 31.4Z"/>'
-        + '</g></svg>';
+      return '<svg class="brand" viewBox="0 0 48 48" width="28" height="28" aria-hidden="true">'
+        + '<rect x="2" y="2" width="44" height="44" rx="11" fill="#C5E8C0"/>'
+        + '<path fill="#F6C9D4" d="M6 4h14l-4 40H8a6 6 0 0 1-2-4z"/>'
+        + '<path fill="#F3E2A8" d="M6 30 42 14v8L8 38z"/>'
+        + '<path fill="none" stroke="#fff" stroke-width="2.2" d="M8 18h32M8 34h32M16 6v36M30 6v36"/>'
+        + '<circle cx="24" cy="24" r="9" fill="#1485F0"/>'
+        + '<path fill="#fff" d="M24 15.6 29.2 31 24 27.2 18.8 31Z"/></svg>';
     }
-    return '<svg class="walk" viewBox="0 0 24 24" aria-hidden="true"><circle cx="13.2" cy="4.2" r="1.7" fill="currentColor"/><path fill="currentColor" d="M12.6 7.1 10.2 9.7 7.8 10.9l-.9 3.4h1.9l.5-1.8 1.7-.9.8 2-2.1 4 1.7.9 2.4-4.3 1.4 1.3V20h1.8v-4.8l-1.9-1.9 1-3c.2-.6-.1-1.2-.6-1.4l-2.9-1.1z"/></svg>';
+    return '<svg class="walk" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="13.2" cy="4.2" r="1.7" fill="#12393b"/><path fill="#12393b" d="M12.6 7.1 10.2 9.7 7.8 10.9l-.9 3.4h1.9l.5-1.8 1.7-.9.8 2-2.1 4 1.7.9 2.4-4.3 1.4 1.3V20h1.8v-4.8l-1.9-1.9 1-3c.2-.6-.1-1.2-.6-1.4l-2.9-1.1z"/></svg>';
   }
   function mapBtn(href, kind, label, walking) {
     var a = document.createElement("a");
@@ -262,10 +260,15 @@
     a.href = href;
     a.target = "_blank";
     a.rel = "noopener";
-    a.title = label;
-    a.setAttribute("aria-label", label);
+    var shown = walking ? tx("walkLbl") : label;
+    a.title = walking ? (shown + ", " + label) : label;
+    a.setAttribute("aria-label", a.title);
     if (walking) a.insertAdjacentHTML("beforeend", iconSvg("walk"));
     a.insertAdjacentHTML("beforeend", iconSvg(kind));
+    var text = document.createElement("span");
+    text.className = "map-label";
+    text.textContent = shown;
+    a.appendChild(text);
     return a;
   }
   function mapPair(gHref, aHref, walking) {
@@ -876,7 +879,7 @@
   function locButton() {
     var b = el("button", "bus-btn loc-btn");
     b.type = "button";
-    b.insertAdjacentHTML("beforeend", '<svg class="loc-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm8.94 3A9 9 0 0 0 13 3.06V1h-2v2.06A9 9 0 0 0 3.06 11H1v2h2.06A9 9 0 0 0 11 20.94V23h2v-2.06A9 9 0 0 0 20.94 13H23v-2h-2.06zM12 19a7 7 0 1 1 0-14 7 7 0 0 1 0 14z"/></svg>');
+    b.insertAdjacentHTML("beforeend", '<svg class="loc-icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="#12393b" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm8.94 3A9 9 0 0 0 13 3.06V1h-2v2.06A9 9 0 0 0 3.06 11H1v2h2.06A9 9 0 0 0 11 20.94V23h2v-2.06A9 9 0 0 0 20.94 13H23v-2h-2.06zM12 19a7 7 0 1 1 0-14 7 7 0 0 1 0 14z"/></svg>');
     b.appendChild(document.createTextNode(" " + tx("myloc")));
     b.addEventListener("click", function () {
       if (!navigator.geolocation) { say(tx("locno")); return; }
