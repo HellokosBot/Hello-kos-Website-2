@@ -231,28 +231,14 @@
     a.rel = "noopener";
     return a;
   }
-  function iconSvg(kind) {
-    /* No clip-path url(#id): Android Chrome does not resolve that fragment
-       inside an inline SVG, so the colored logo is not painted. */
-    if (kind === "google") {
-      return '<svg class="brand" viewBox="0 0 48 48" width="28" height="28" aria-hidden="true">'
-        + '<path fill="#34A853" d="M24 2.4C13.5 2.4 5 11 5 21.6 5 29 9.2 34.6 14 39.2 18 43.2 24 51.6 24 51.6s6-8.4 10-12.4C38.8 34.6 43 29 43 21.6 43 11 34.5 2.4 24 2.4z"/>'
-        + '<path fill="#EA4335" d="M24 21.6 8.40 15.92A16.6 16.6 0 0 1 21.69 5.16Z"/>'
-        + '<path fill="#1A73E8" d="M24 21.6 21.69 5.16A16.6 16.6 0 0 1 33.52 8.00Z"/>'
-        + '<path fill="#4285F4" d="M24 21.6 33.52 8.00A16.6 16.6 0 0 1 38.66 29.39Z"/>'
-        + '<path fill="#FBBC04" d="M24 21.6 8.61 27.82A16.6 16.6 0 0 1 8.40 15.92Z"/>'
-        + '<circle cx="24" cy="21.6" r="6.4" fill="#fff"/></svg>';
-    }
-    if (kind === "apple") {
-      return '<svg class="brand" viewBox="0 0 48 48" width="28" height="28" aria-hidden="true">'
-        + '<rect x="2" y="2" width="44" height="44" rx="11" fill="#C5E8C0"/>'
-        + '<path fill="#F6C9D4" d="M6 4h14l-4 40H8a6 6 0 0 1-2-4z"/>'
-        + '<path fill="#F3E2A8" d="M6 30 42 14v8L8 38z"/>'
-        + '<path fill="none" stroke="#fff" stroke-width="2.2" d="M8 18h32M8 34h32M16 6v36M30 6v36"/>'
-        + '<circle cx="24" cy="24" r="9" fill="#1485F0"/>'
-        + '<path fill="#fff" d="M24 15.6 29.2 31 24 27.2 18.8 31Z"/></svg>';
-    }
-    return '<svg class="walk" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="13.2" cy="4.2" r="1.7" fill="#12393b"/><path fill="#12393b" d="M12.6 7.1 10.2 9.7 7.8 10.9l-.9 3.4h1.9l.5-1.8 1.7-.9.8 2-2.1 4 1.7.9 2.4-4.3 1.4 1.3V20h1.8v-4.8l-1.9-1.9 1-3c.2-.6-.1-1.2-.6-1.4l-2.9-1.1z"/></svg>';
+  function mapLogo(kind) {
+    var img = document.createElement("img");
+    img.className = "map-logo";
+    img.src = kind === "apple" ? "img/icons/apple-maps.png" : "img/icons/google-maps.png";
+    img.alt = kind === "apple" ? "Apple" : "Google";
+    img.width = 24;
+    img.height = 24;
+    return img;
   }
   function mapBtn(href, kind, label, walking) {
     var a = document.createElement("a");
@@ -263,8 +249,8 @@
     var shown = walking ? tx("walkLbl") : label;
     a.title = walking ? (shown + ", " + label) : label;
     a.setAttribute("aria-label", a.title);
-    if (walking) a.insertAdjacentHTML("beforeend", iconSvg("walk"));
-    a.insertAdjacentHTML("beforeend", iconSvg(kind));
+    if (walking) a.insertAdjacentHTML("beforeend", '<svg class="walk" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="13.2" cy="4.2" r="1.7" fill="#12393b"/><path fill="#12393b" d="M12.6 7.1 10.2 9.7 7.8 10.9l-.9 3.4h1.9l.5-1.8 1.7-.9.8 2-2.1 4 1.7.9 2.4-4.3 1.4 1.3V20h1.8v-4.8l-1.9-1.9 1-3c.2-.6-.1-1.2-.6-1.4l-2.9-1.1z"/></svg>');
+    a.appendChild(mapLogo(kind));
     var text = document.createElement("span");
     text.className = "map-label";
     text.textContent = shown;
@@ -273,8 +259,8 @@
   }
   function mapPair(gHref, aHref, walking) {
     var row = el("div", "bus-maps");
-    row.appendChild(mapBtn(gHref, "google", tx("gmaps"), walking));
-    row.appendChild(mapBtn(aHref, "apple", tx("apple"), walking));
+    row.appendChild(mapBtn(gHref, "google", tx("brandGoogle"), walking));
+    row.appendChild(mapBtn(aHref, "apple", tx("brandApple"), walking));
     return row;
   }
   function maps(p) {
@@ -929,8 +915,10 @@
     pick2.appendChild(searchBox(2));
     pick2.appendChild(areaButtons(2));
     s2.appendChild(pick2);
-    var again = el("button", "bus-btn ghost", tx("again"));
+    var again = el("button", "bus-btn ghost again-btn");
     again.type = "button";
+    again.insertAdjacentHTML("beforeend", '<svg class="again-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="#12393b" d="M12 5.2V2.4L6.6 7.2 12 12V9.1a5 5 0 1 1-4.3 2.5l-1.9.7A7 7 0 1 0 12 5.2z"/></svg>');
+    again.appendChild(document.createTextNode(" " + tx("again")));
     again.addEventListener("click", function () { fromId = ""; toId = ""; showAll = false; fromGeo = false; render(); });
     s2.appendChild(again);
     root.appendChild(s2);
