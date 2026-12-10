@@ -11,6 +11,7 @@
   var whenAim = "depart";
   var shownStep = 0;
   var stepMotion = "forward";
+  var wantScroll = false;
   var dateOpen = false;
   var forced = null;
   var routeData = null;
@@ -828,7 +829,10 @@
     }
     var hits = el("div", "bus-hits");
     hits.setAttribute("role", "listbox");
-    input.addEventListener("focus", function () { loadHotels(); });
+    input.addEventListener("focus", function () {
+      loadHotels();
+      pinNode(input);
+    });
     input.addEventListener("input", function () {
       hits.textContent = "";
       var q = input.value.trim();
@@ -889,8 +893,9 @@
   function currentStep() {
     if (!fromId) return 1;
     if (!toId) return 2;
-    if (!whenDate || !whenTime) return 3;
-    return 4;
+    if (!whenDate) return 3;
+    if (!whenTime) return 4;
+    return 5;
   }
   function resetAll() {
     fromId = "";
@@ -909,8 +914,10 @@
   function stepBack() {
     forced = null;
     stepMotion = "back";
-    scrollKey = "top";
+    scrollKey = "step";
     if (fromId && toId && whenDate && whenTime) {
+      whenTime = "";
+    } else if (fromId && toId && whenDate) {
       whenDate = "";
       whenTime = "";
       dateOpen = false;
@@ -940,7 +947,10 @@
   }
   function markIn(node) {
     var step = currentStep();
-    if (step !== shownStep) node.classList.add(stepMotion === "back" ? "bus-in-back" : "bus-in");
+    if (step !== shownStep) {
+      node.classList.add(stepMotion === "back" ? "bus-in-back" : "bus-in");
+      wantScroll = true;
+    }
     shownStep = step;
     stepMotion = "forward";
     return node;
@@ -981,11 +991,12 @@
       return;
     }
     if (step === 3) {
-      var when = whenBox();
-      when.id = "busWhen";
-      when.classList.add("bus-step");
-      when.appendChild(stepNav());
-      root.appendChild(markIn(when));
+      root.appendChild(markIn(dayBox()));
+      afterRender();
+      return;
+    }
+    if (step === 4) {
+      root.appendChild(markIn(timeBox()));
       afterRender();
       return;
     }
@@ -998,35 +1009,61 @@
     root.appendChild(markIn(out));
     afterRender();
   }
-  function afterRender() {
-    if (!scrollKey) return;
-    scrollKey = "";
+  function motion() {
     var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+    return reduce ? "auto" : "smooth";
+  }
+  function fitPad() {
+    var root = document.getElementById("busApp");
+    if (!root) return;
+    var h = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+    root.style.paddingBottom = Math.round(Math.max(h * 0.92, 480)) + "px";
+  }
+  function pinNode(node) {
+    if (!node || !node.scrollIntoView) return;
+    node.scrollIntoView({ block: "start", behavior: motion() });
+  }
+  function pinStep(toStart) {
+    if (toStart) {
+      window.scrollTo({ top: 0, behavior: motion() });
+      return;
+    }
+    var node = document.querySelector("#busApp .bus-step, #busApp .bus-out");
+    pinNode(node);
+  }
+  function afterRender() {
+    fitPad();
+    if (!scrollKey && !wantScroll) return;
+    var toStart = currentStep() === 1;
+    scrollKey = "";
+    wantScroll = false;
+    setTimeout(function () { pinStep(toStart); }, 40);
   }
   function addDays(dateStr, n) {
     var d = new Date(dateStr + "T12:00:00Z");
     d.setUTCDate(d.getUTCDate() + n);
     return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Athens", year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
   }
-  function whenBox() {
-    var box = el("section", "bus-when");
+  function dayBox() {
+    var box = el("section", "bus-when bus-step");
+    box.id = "busWhen";
     box.appendChild(el("h2", "", tx("when")));
     var today = athens().date;
     var days = [];
     var i;
     for (i = 0; i < 7; i++) days.push(addDays(today, i));
     var custom = !!(whenDate && days.indexOf(whenDate) < 0);
-    if (!whenDate) box.appendChild(el("p", "bus-hint", tx("needDay")));
-    var row = el("div", "bus-days" + (whenDate ? "" : " bus-need"));
+    box.appendChild(el("p", "bus-hint", tx("needDay")));
+    var row = el("div", "bus-days bus-need");
     days.forEach(function (date, index) {
       var label = index === 0 ? tx("todayBtn") : tx(athensWeekday(date));
-      var b = el("button", "bus-btn" + (whenDate === date ? " on" : ""), label);
+      var b = el("button", "bus-btn", label);
       b.type = "button";
       b.addEventListener("click", function () {
         forced = null;
         whenDate = date;
-        if (whenTime) scrollKey = "busOut";
+        dateOpen = false;
+        scrollKey = "step";
         render();
       });
       row.appendChild(b);
@@ -1035,13 +1072,14 @@
     pick.type = "button";
     pick.addEventListener("click", function () {
       dateOpen = true;
+      scrollKey = "step";
       render();
       setTimeout(function () {
         var input = document.getElementById("busDate");
         if (!input) return;
         input.focus();
         if (input.showPicker) { try { input.showPicker(); } catch (e) {} }
-      }, 40);
+      }, 60);
     });
     row.appendChild(pick);
     box.appendChild(row);
@@ -1052,48 +1090,56 @@
       date.type = "date";
       date.value = whenDate || "";
       date.setAttribute("aria-label", tx("pickDate"));
+      date.addEventListener("focus", function () { pinNode(date); });
       date.addEventListener("change", function () {
         if (!date.value) return;
         forced = null;
         whenDate = date.value;
-        if (whenTime) scrollKey = "busOut";
+        dateOpen = false;
+        scrollKey = "step";
         render();
       });
       slot.appendChild(date);
       box.appendChild(slot);
     }
+    box.appendChild(stepNav());
+    return box;
+  }
+  function timeBox() {
+    var box = el("section", "bus-when bus-step");
+    box.id = "busTime";
     var clock = el("section", "bus-clock");
     clock.appendChild(el("h2", "", tx("timeHead")));
-    var aim = el("div", "bus-aim" + (whenAim ? "" : " bus-need"));
-    if (!whenAim) clock.appendChild(el("p", "bus-hint", tx("needAim")));
+    var aim = el("div", "bus-aim");
     [["depart", "departAt"], ["arrive", "arriveAt"]].forEach(function (pair) {
       var b = el("button", "bus-btn clock-btn" + (whenAim === pair[0] ? " on" : ""), tx(pair[1]));
       b.type = "button";
       b.addEventListener("click", function () {
         forced = null;
         whenAim = pair[0];
-        if (whenDate && whenTime) scrollKey = "busOut";
         render();
       });
       aim.appendChild(b);
     });
     clock.appendChild(aim);
-    if (!whenTime) clock.appendChild(el("p", "bus-hint", tx("needTime")));
-    var timeSlot = el("div", "bus-time-slot" + (whenTime ? "" : " bus-need"));
+    clock.appendChild(el("p", "bus-hint", tx("needTime")));
+    var timeSlot = el("div", "bus-time-slot bus-need");
     var time = document.createElement("input");
     time.type = "time";
     time.value = whenTime || "";
     time.setAttribute("aria-label", whenAim === "depart" ? tx("departAt") : tx("arriveAt"));
+    time.addEventListener("focus", function () { pinNode(time); });
     time.addEventListener("change", function () {
       if (!time.value) return;
       forced = null;
       whenTime = time.value;
-      if (whenDate) scrollKey = "busOut";
+      scrollKey = "step";
       render();
     });
     timeSlot.appendChild(time);
     clock.appendChild(timeSlot);
     box.appendChild(clock);
+    box.appendChild(stepNav());
     return box;
   }
   function fmtMin(mins) {
@@ -1414,5 +1460,19 @@
     });
   }
   document.addEventListener("hk-lang", function () { if (data) render(); });
+  var viewTimer = 0;
+  function onViewport() {
+    fitPad();
+    clearTimeout(viewTimer);
+    viewTimer = setTimeout(function () {
+      var focus = document.activeElement;
+      if (focus && focus.tagName === "INPUT") { pinNode(focus); return; }
+      if (currentStep() > 1) pinStep(false);
+    }, 60);
+  }
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener("resize", onViewport);
+  }
+  window.addEventListener("resize", onViewport);
   boot();
 })();
