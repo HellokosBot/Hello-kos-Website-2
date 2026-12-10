@@ -152,7 +152,7 @@ function pageRecord(file, html) {
 }
 
 const files = fs.readdirSync(ROOT).filter(function (name) {
-  return name.endsWith(".html") && name !== "index.html" && name !== "beheer.html" && name !== "pushbericht.html";
+  return name.endsWith(".html") && name !== "index.html" && name !== "beheer.html" && name !== "pushbericht.html" && name !== "transfer-voorbeeld.html";
 }).sort();
 
 const pages = [];
