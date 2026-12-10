@@ -8,7 +8,9 @@
   var scrollKey = "";
   var whenDate = "";
   var whenTime = "";
-  var whenAim = "arrive";
+  var whenAim = "depart";
+  var shownStep = 0;
+  var stepMotion = "forward";
   var dateOpen = false;
   var forced = null;
   var routeData = null;
@@ -810,14 +812,6 @@
     else { toId = id; showAll = false; scrollKey = (whenDate && whenTime) ? "busOut" : "busWhen"; }
     render();
   }
-  function reveal(el) {
-    if (!el) return;
-    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    el.classList.add("bus-flash");
-    var top = el.getBoundingClientRect().top + window.scrollY - 8;
-    window.scrollTo({ top: Math.max(0, top), behavior: reduce ? "auto" : "smooth" });
-    setTimeout(function () { el.classList.remove("bus-flash"); }, 1400);
-  }
   function searchBox(step) {
     var box = el("div", "bus-search");
     var input = document.createElement("input");
@@ -833,6 +827,7 @@
       input.value = pname(destShown);
     }
     var hits = el("div", "bus-hits");
+    hits.setAttribute("role", "listbox");
     input.addEventListener("focus", function () { loadHotels(); });
     input.addEventListener("input", function () {
       hits.textContent = "";
@@ -845,12 +840,13 @@
         var found = data.places.filter(function (p) { return matches(p, q2); });
         (data.hotels || []).forEach(function (p) { if (matches(p, q2)) found.push(p); });
         found = found.slice(0, 8);
-        if (!found.length) { hits.appendChild(el("p", "bus-none", tx("none"))); return; }
+        if (!found.length) { hits.appendChild(el("p", "bus-suggest-empty", tx("none"))); return; }
         found.forEach(function (p) {
-          var b = el("button", "bus-btn ghost");
-          if (p.type === "beach") b.appendChild(beachIcon());
-          b.appendChild(document.createTextNode(pname(p)));
+          var b = el("button", "bus-suggest");
           b.type = "button";
+          b.setAttribute("role", "option");
+          b.insertAdjacentHTML("beforeend", '<svg class="suggest-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="#12393b" d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg>');
+          b.appendChild(document.createTextNode(pname(p)));
           b.addEventListener("click", function () { choose(step, p.id, false); });
           hits.appendChild(b);
         });
@@ -890,57 +886,123 @@
     var n = document.getElementById("busMsg");
     if (n) n.textContent = text;
   }
+  function currentStep() {
+    if (!fromId) return 1;
+    if (!toId) return 2;
+    if (!whenDate || !whenTime) return 3;
+    return 4;
+  }
+  function resetAll() {
+    fromId = "";
+    toId = "";
+    showAll = false;
+    fromGeo = false;
+    whenDate = "";
+    whenTime = "";
+    dateOpen = false;
+    forced = null;
+    whenAim = "depart";
+    stepMotion = "back";
+    scrollKey = "top";
+    render();
+  }
+  function stepBack() {
+    forced = null;
+    stepMotion = "back";
+    scrollKey = "top";
+    if (fromId && toId && whenDate && whenTime) {
+      whenDate = "";
+      whenTime = "";
+      dateOpen = false;
+    } else if (fromId && toId) {
+      toId = "";
+    } else if (fromId) {
+      fromId = "";
+      fromGeo = false;
+    }
+    render();
+  }
+  function stepNav() {
+    var row = el("div", "bus-nav");
+    var back = el("button", "bus-btn back-btn");
+    back.type = "button";
+    back.insertAdjacentHTML("beforeend", '<svg class="back-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="#12393b" d="M15.2 5.2 8.4 12l6.8 6.8-1.6 1.6L5.2 12l8.4-8.4z"/></svg>');
+    back.appendChild(document.createTextNode(tx("back")));
+    back.addEventListener("click", stepBack);
+    var again = el("button", "bus-btn ghost again-btn");
+    again.type = "button";
+    again.insertAdjacentHTML("beforeend", '<svg class="again-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="#12393b" d="M12 5.2V2.4L6.6 7.2 12 12V9.1a5 5 0 1 1-4.3 2.5l-1.9.7A7 7 0 1 0 12 5.2z"/></svg>');
+    again.appendChild(document.createTextNode(tx("again")));
+    again.addEventListener("click", resetAll);
+    row.appendChild(back);
+    row.appendChild(again);
+    return row;
+  }
+  function markIn(node) {
+    var step = currentStep();
+    if (step !== shownStep) node.classList.add(stepMotion === "back" ? "bus-in-back" : "bus-in");
+    shownStep = step;
+    stepMotion = "forward";
+    return node;
+  }
   function render() {
     var root = document.getElementById("busApp");
     if (!root || !data) return;
     root.textContent = "";
-    var s1 = el("section", "bus-step");
-    s1.appendChild(el("h2", "", tx("where")));
-    if (!fromId) s1.appendChild(el("p", "bus-hint", tx("needFrom")));
-    var pick1 = el("div", fromId ? "" : "bus-need");
-    pick1.appendChild(searchBox(1));
-    pick1.appendChild(locButton());
-    var msg = el("p", "bus-msg", "");
-    msg.id = "busMsg";
-    pick1.appendChild(msg);
-    pick1.appendChild(areaButtons(1));
-    s1.appendChild(pick1);
-    root.appendChild(s1);
-    if (!fromId) return;
-    var s2 = el("section", "bus-step");
-    s2.id = "busTo";
-    s2.appendChild(el("h2", "", tx("whereto")));
-    if (!toId) s2.appendChild(el("p", "bus-hint", tx("needTo")));
-    var pick2 = el("div", toId ? "" : "bus-need");
-    pick2.appendChild(searchBox(2));
-    pick2.appendChild(areaButtons(2));
-    s2.appendChild(pick2);
-    var again = el("button", "bus-btn ghost again-btn");
-    again.type = "button";
-    again.insertAdjacentHTML("beforeend", '<svg class="again-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="#12393b" d="M12 5.2V2.4L6.6 7.2 12 12V9.1a5 5 0 1 1-4.3 2.5l-1.9.7A7 7 0 1 0 12 5.2z"/></svg>');
-    again.appendChild(document.createTextNode(" " + tx("again")));
-    again.addEventListener("click", function () { fromId = ""; toId = ""; showAll = false; fromGeo = false; render(); });
-    s2.appendChild(again);
-    root.appendChild(s2);
-    if (!toId) { afterRender(); return; }
-    var when = whenBox();
-    when.id = "busWhen";
-    root.appendChild(when);
-    if (!whenDate || !whenTime) { afterRender(); return; }
+    var step = currentStep();
+    if (step === 1) {
+      var s1 = el("section", "bus-step");
+      s1.appendChild(el("h2", "", tx("where")));
+      s1.appendChild(el("p", "bus-hint", tx("needFrom")));
+      var pick1 = el("div", "bus-need");
+      pick1.appendChild(searchBox(1));
+      pick1.appendChild(locButton());
+      var msg = el("p", "bus-msg", "");
+      msg.id = "busMsg";
+      pick1.appendChild(msg);
+      pick1.appendChild(areaButtons(1));
+      s1.appendChild(pick1);
+      root.appendChild(markIn(s1));
+      afterRender();
+      return;
+    }
+    if (step === 2) {
+      var s2 = el("section", "bus-step");
+      s2.id = "busTo";
+      s2.appendChild(el("h2", "", tx("whereto")));
+      s2.appendChild(el("p", "bus-hint", tx("needTo")));
+      var pick2 = el("div", "bus-need");
+      pick2.appendChild(searchBox(2));
+      pick2.appendChild(areaButtons(2));
+      s2.appendChild(pick2);
+      s2.appendChild(stepNav());
+      root.appendChild(markIn(s2));
+      afterRender();
+      return;
+    }
+    if (step === 3) {
+      var when = whenBox();
+      when.id = "busWhen";
+      when.classList.add("bus-step");
+      when.appendChild(stepNav());
+      root.appendChild(markIn(when));
+      afterRender();
+      return;
+    }
     var out = el("div", "bus-out");
     out.id = "busOut";
+    out.appendChild(stepNav());
     if (!schedule()) out.appendChild(el("p", "bus-none", tx("noSchedule")));
     else renderAnswer(out);
     out.appendChild(el("p", "bus-tip", tx("tip")));
-    root.appendChild(out);
+    root.appendChild(markIn(out));
     afterRender();
   }
   function afterRender() {
     if (!scrollKey) return;
-    var key = scrollKey;
     scrollKey = "";
-    var node = document.getElementById(key);
-    if (node) setTimeout(function () { reveal(node); }, 30);
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
   }
   function addDays(dateStr, n) {
     var d = new Date(dateStr + "T12:00:00Z");
