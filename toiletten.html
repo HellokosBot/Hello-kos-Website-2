@@ -16,7 +16,7 @@ body { background: #fff; }
 .phone.wc-page .radar { margin: 12px 14px 6px; }
 .radar{
   position:relative;background:#fff6e0;border:1px solid #e6d3a4;border-radius:22px;
-  padding:16px 16px 16px;text-align:center;color:#111;
+  padding:16px 18px 16px;text-align:center;color:#111;
   box-shadow:0 8px 22px rgba(20,70,74,.08);
 }
 .radar-badge{
@@ -39,9 +39,16 @@ body { background: #fff; }
   animation:radar-spin 4.8s linear infinite;
 }
 .radar-blip{
-  position:absolute;left:58%;top:40%;width:9px;height:9px;border-radius:50%;
+  position:absolute;left:50%;top:50%;width:9px;height:9px;margin:0;border-radius:50%;
   background:#1f8f93;opacity:.4;pointer-events:none;
+  transform:translate(-50%,-50%);
+  transition:left .35s ease,top .35s ease;
   animation:radar-blip 2.4s ease-out infinite;
+}
+.radar-orient{position:absolute;inset:0;transition:transform .2s linear}
+.radar-n{
+  position:absolute;top:6px;left:50%;transform:translateX(-50%);
+  font-size:11px;font-weight:700;line-height:1;color:#14686e;pointer-events:none;
 }
 .radar.found .radar-blip{opacity:1;animation:radar-found 1.7s ease-out infinite}
 @keyframes radar-spin{to{transform:rotate(360deg)}}
@@ -73,6 +80,14 @@ body { background: #fff; }
 .phone.wc-page .tn h2{font-size:1.05rem;font-weight:700;color:#111;line-height:1.3;margin:0 0 8px}
 .phone.wc-page .tn p{font-size:.98rem;font-weight:500;line-height:1.55;color:#111;margin:0}
 .phone.wc-page .tn p + p{margin-top:10px}
+.phone.wc-page .tn .tn-card{padding:0 0 16px}
+.phone.wc-page .tn .tn-card > h2,
+.phone.wc-page .tn .tn-card > p,
+.phone.wc-page .tn .tn-card > .wc-btns{margin-left:16px;margin-right:16px}
+.phone.wc-page .tn .tn-card > .wc-badge{margin:0 16px 8px}
+.phone.wc-page .tn .tn-card > .wc-btns{margin-top:14px;margin-bottom:0}
+.phone.wc-page .tn .tn-warn{padding:14px 16px 16px}
+.radar{padding:16px 18px 16px}
 .wc-intro{margin:0 0 14px}
 .tn-warn{
   background:#fff6e0;border:1px solid #f0c040;border-left:6px solid #f0c040;
@@ -110,7 +125,10 @@ body { background: #fff; }
       <div class="radar-rings"></div>
       <div class="radar-cross"></div>
       <div class="radar-sweep"></div>
-      <div class="radar-blip"></div>
+      <div class="radar-orient" id="radarOrient">
+        <span class="radar-n">N</span>
+        <div class="radar-blip" id="radarBlip"></div>
+      </div>
     </div>
     <div class="radar-name" id="radarName">—</div>
     <div class="radar-readout"><span class="radar-dist" id="radarDist">—</span><span class="radar-unit" id="radarUnit"></span></div>
@@ -212,9 +230,18 @@ window.HK_DICT = {
   var lang=currentLang();
   function t(k){var page=window.HK_DICT&&window.HK_DICT[lang];if(page&&page[k])return page[k];var en=window.HK_DICT&&window.HK_DICT.en;return (en&&en[k])||''}
   function haversine(a,b,c,d){var R=6371000,r=Math.PI/180,x=(c-a)*r,y=(d-b)*r,s=Math.sin(x/2)*Math.sin(x/2)+Math.cos(a*r)*Math.cos(c*r)*Math.sin(y/2)*Math.sin(y/2);return R*2*Math.atan2(Math.sqrt(s),Math.sqrt(1-s))}
-  function showCurrent(){if(!sorted.length)return;var item=sorted[idx];document.getElementById('radar').classList.add('found');document.getElementById('radarName').textContent=item.names[lang]||item.names.en;var d=Math.round(item.dist);if(d<1000){document.getElementById('radarDist').textContent=d;document.getElementById('radarUnit').textContent=t('m')}else{document.getElementById('radarDist').textContent=(d/1000).toFixed(1);document.getElementById('radarUnit').textContent=t('km')}document.getElementById('radarStatus').textContent='';var m=document.getElementById('btnMaps');m.href='https://www.google.com/maps/dir/?api=1&destination='+item.lat+','+item.lng;m.style.display='inline-block';document.getElementById('btnSkip').style.display=sorted.length>1?'inline-block':'none'}
+  var heading=null,orientEl=document.getElementById('radarOrient'),blipEl=document.getElementById('radarBlip');
+  function bearing(lat1,lon1,lat2,lon2){var r=Math.PI/180,p1=lat1*r,p2=lat2*r,dl=(lon2-lon1)*r;var y=Math.sin(dl)*Math.cos(p2);var x=Math.cos(p1)*Math.sin(p2)-Math.sin(p1)*Math.cos(p2)*Math.cos(dl);return (Math.atan2(y,x)*180/Math.PI+360)%360}
+  function placeBlip(item){if(!blipEl||userLat==null)return;var b=bearing(userLat,userLng,item.lat,item.lng)*Math.PI/180;var frac=0.25+Math.max(0,Math.min(1,item.dist/12000))*0.6;blipEl.style.left=(50+Math.sin(b)*frac*50)+'%';blipEl.style.top=(50-Math.cos(b)*frac*50)+'%'}
+  function applyHeading(){if(!orientEl)return;orientEl.style.transform='rotate('+(heading==null?0:-heading)+'deg)'}
+  function noteHeading(h){if(h==null||isNaN(h))return;heading=(h%360+360)%360;applyHeading()}
+  function onOrient(e){if(typeof e.webkitCompassHeading==='number'&&!isNaN(e.webkitCompassHeading)){noteHeading(e.webkitCompassHeading);return}if((e.absolute===true||e.type==='deviceorientationabsolute')&&typeof e.alpha==='number')noteHeading(360-e.alpha)}
+  function requestCompass(){var DOE=window.DeviceOrientationEvent;if(DOE&&typeof DOE.requestPermission==='function'){DOE.requestPermission().then(function(state){if(state==='granted')window.addEventListener('deviceorientation',onOrient,true)}).catch(function(){})}}
+  window.addEventListener('deviceorientationabsolute',onOrient,true);
+  window.addEventListener('deviceorientation',function(e){if(typeof e.webkitCompassHeading==='number'||e.absolute===true)onOrient(e)},true);
+  function showCurrent(){if(!sorted.length)return;var item=sorted[idx];document.getElementById('radar').classList.add('found');placeBlip(item);document.getElementById('radarName').textContent=item.names[lang]||item.names.en;var d=Math.round(item.dist);if(d<1000){document.getElementById('radarDist').textContent=d;document.getElementById('radarUnit').textContent=t('m')}else{document.getElementById('radarDist').textContent=(d/1000).toFixed(1);document.getElementById('radarUnit').textContent=t('km')}document.getElementById('radarStatus').textContent='';var m=document.getElementById('btnMaps');m.href='https://www.google.com/maps/dir/?api=1&destination='+item.lat+','+item.lng;m.style.display='inline-block';document.getElementById('btnSkip').style.display=sorted.length>1?'inline-block':'none'}
   function rank(){sorted=toilets.filter(function(x){return skip.indexOf(x.id)<0}).map(function(x){return Object.assign({},x,{dist:haversine(userLat,userLng,x.lat,x.lng)})}).sort(function(a,b){return a.dist-b.dist});idx=0;showCurrent()}
-  function locate(){document.getElementById('radar').classList.remove('found');document.getElementById('radarStatus').textContent=t('locating');if(!navigator.geolocation){document.getElementById('radarStatus').textContent=t('error');return}navigator.geolocation.getCurrentPosition(function(pos){userLat=pos.coords.latitude;userLng=pos.coords.longitude;skip=[];rank()},function(){document.getElementById('radar').classList.remove('found');document.getElementById('radarStatus').textContent=t('denied')},{enableHighAccuracy:true,timeout:15000,maximumAge:30000})}
+  function locate(){requestCompass();document.getElementById('radar').classList.remove('found');document.getElementById('radarStatus').textContent=t('locating');if(!navigator.geolocation){document.getElementById('radarStatus').textContent=t('error');return}navigator.geolocation.getCurrentPosition(function(pos){userLat=pos.coords.latitude;userLng=pos.coords.longitude;skip=[];rank()},function(){document.getElementById('radar').classList.remove('found');document.getElementById('radarStatus').textContent=t('denied')},{enableHighAccuracy:true,timeout:15000,maximumAge:30000})}
   function focusPyli(){document.getElementById('radar').scrollIntoView({behavior:'smooth',block:'start'});if(userLat!=null){sorted=toilets.map(function(x){return Object.assign({},x,{dist:haversine(userLat,userLng,x.lat,x.lng)})}).sort(function(a,b){if(a.id==='pyli')return-1;if(b.id==='pyli')return 1;return a.dist-b.dist});idx=0;showCurrent()}else{locate();setTimeout(function(){if(userLat!=null){sorted=toilets.map(function(x){return Object.assign({},x,{dist:haversine(userLat,userLng,x.lat,x.lng)})}).sort(function(a,b){if(a.id==='pyli')return-1;if(b.id==='pyli')return 1;return a.dist-b.dist});idx=0;showCurrent()}},2000)}}
   document.getElementById('btnLocate').addEventListener('click',locate);
   document.getElementById('btnSkip').addEventListener('click',function(){if(!sorted.length)return;skip.push(sorted[idx].id);rank()});
