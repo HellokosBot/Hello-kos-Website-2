@@ -977,8 +977,12 @@
       return;
     }
     if (step === 2) {
-      var s2 = el("section", "bus-step");
+      var s2 = el("section", "bus-step bus-to");
       s2.id = "busTo";
+      var badge = el("div", "bus-to-badge");
+      badge.insertAdjacentHTML("beforeend", '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="#fff" d="M5 2.8h1.6V21H5V2.8zm2.3.6h11.4L15.4 8l3.3 4.6H7.3V3.4z"/></svg>');
+      badge.appendChild(document.createTextNode(tx("toBadge")));
+      s2.appendChild(badge);
       s2.appendChild(el("h2", "", tx("whereto")));
       s2.appendChild(el("p", "bus-hint", tx("needTo")));
       var pick2 = el("div", "bus-need");
