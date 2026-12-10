@@ -14,29 +14,80 @@
 <style>
 body { background: #fff; }
 .phone.wc-page .radar { margin: 12px 14px 6px; }
-.radar{position:relative;background:radial-gradient(ellipse at center,#1a2e2e 0%,#121a1a 55%,#0e1414 100%);border:1px solid rgba(61,154,154,.35);border-radius:22px;padding:22px 18px 20px;text-align:center;overflow:hidden;box-shadow:0 8px 32px rgba(0,0,0,.4),inset 0 0 60px rgba(61,154,154,.06);color:#e8e8e8}
-.radar::before{content:'';position:absolute;inset:0;background:repeating-radial-gradient(circle at 50% 42%,transparent 0,transparent 28px,rgba(61,154,154,.07) 28px,rgba(61,154,154,.07) 29px);pointer-events:none}
-.radar-inner{position:relative;z-index:1}
-.radar-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(61,154,154,.18);border:1px solid rgba(61,154,154,.35);color:#3d9a9a;font-size:.72rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:5px 12px;border-radius:999px;margin-bottom:14px}
-.radar-icon{font-size:2.4rem;line-height:1;margin-bottom:6px;filter:drop-shadow(0 0 12px rgba(61,154,154,.5))}
-.radar-name{font-size:1.2rem;font-weight:800;color:#e0b84a;margin-bottom:2px;min-height:1.4em}
-.radar-dist{font-size:2.2rem;font-weight:900;color:#5ecfcf;text-shadow:0 0 24px rgba(61,154,154,.45);margin:4px 0 0}
-.radar-unit{font-size:.85rem;color:#a0a8a8;margin-bottom:8px}
-.radar-status{font-size:.88rem;color:#a0a8a8;min-height:1.3em;margin:6px 0 4px}
-.radar-btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}
-.radar-btn{border:none;border-radius:14px;padding:13px 18px;font-family:inherit;font-size:.9rem;font-weight:700;cursor:pointer}
-.radar-btn.primary{background:linear-gradient(135deg,#4ab0b0,#2d8a8a);color:#061010;box-shadow:0 4px 16px rgba(61,154,154,.35)}
-.radar-btn.secondary{background:rgba(255,255,255,.06);color:#e8e8e8;border:1px solid rgba(255,255,255,.08)}
-.radar-btn a{color:inherit;text-decoration:none}
-#btnLocate{
-  background:#f3ead8;color:#111;border:1px solid #e0d3b8;box-shadow:none;
+.radar{
+  position:relative;background:#fff6e0;border:1px solid #e6d3a4;border-radius:22px;
+  padding:16px 18px 16px;text-align:center;color:#111;
+  box-shadow:0 8px 22px rgba(20,70,74,.08);
 }
+.radar-badge{
+  display:inline-flex;align-items:center;background:#e6f4f4;border:1px solid #b7dfdf;
+  color:#14686e;font-size:.75rem;font-weight:700;padding:5px 12px;border-radius:999px;margin-bottom:12px;
+}
+.radar-screen{
+  width:min(220px,72%);aspect-ratio:1;margin:0 auto 12px;border-radius:50%;position:relative;
+  background:radial-gradient(circle,#f7fcfc 0%,#d9f0f0 68%,#c5e6e6 100%);
+  border:2px solid #7ec4c4;box-shadow:inset 0 0 0 1px rgba(255,255,255,.8),0 6px 16px rgba(31,143,147,.12);
+  overflow:hidden;
+}
+.radar-rings,.radar-cross,.radar-sweep{position:absolute;inset:0;border-radius:50%;pointer-events:none}
+.radar-rings{background:repeating-radial-gradient(circle at center,transparent 0 22%,rgba(61,154,154,.38) 22.6%,transparent 23.4%)}
+.radar-cross::before,.radar-cross::after{content:"";position:absolute;background:rgba(61,154,154,.4)}
+.radar-cross::before{left:50%;top:7%;bottom:7%;width:1px}
+.radar-cross::after{top:50%;left:7%;right:7%;height:1px}
+.radar-sweep{
+  background:conic-gradient(from 0deg,rgba(61,154,154,0) 0deg,rgba(61,154,154,.08) 36deg,rgba(61,154,154,.5) 68deg,rgba(61,154,154,0) 72deg);
+  animation:radar-spin 4.8s linear infinite;
+}
+.radar-blip{
+  position:absolute;left:50%;top:50%;width:9px;height:9px;margin:0;border-radius:50%;
+  background:#1f8f93;opacity:.4;pointer-events:none;
+  transform:translate(-50%,-50%);
+  transition:left .35s ease,top .35s ease;
+  animation:radar-blip 2.4s ease-out infinite;
+}
+.radar-orient{position:absolute;inset:0;transition:transform .2s linear}
+.radar-n{
+  position:absolute;top:6px;left:50%;transform:translateX(-50%);
+  font-size:11px;font-weight:700;line-height:1;color:#14686e;pointer-events:none;
+}
+.radar.found .radar-blip{opacity:1;animation:radar-found 1.7s ease-out infinite}
+@keyframes radar-spin{to{transform:rotate(360deg)}}
+@keyframes radar-blip{
+  0%{box-shadow:0 0 0 0 rgba(31,143,147,.28)}
+  70%{box-shadow:0 0 0 8px rgba(31,143,147,0)}
+  100%{box-shadow:0 0 0 0 rgba(31,143,147,0)}
+}
+@keyframes radar-found{
+  0%{box-shadow:0 0 0 0 rgba(31,143,147,.5)}
+  70%{box-shadow:0 0 0 16px rgba(31,143,147,0)}
+  100%{box-shadow:0 0 0 0 rgba(31,143,147,0)}
+}
+@media (prefers-reduced-motion:reduce){
+  .radar-sweep,.radar-blip{animation:none}
+}
+.radar-name{font-size:1.05rem;font-weight:700;color:#111;margin:0 0 2px;min-height:1.3em}
+.radar-readout{display:flex;align-items:baseline;justify-content:center;gap:6px;min-height:2.2rem}
+.radar-dist{font-size:2rem;font-weight:800;color:#1f8f93;line-height:1}
+.radar-unit{font-size:.85rem;font-weight:600;color:#3d6e72}
+.radar-status{font-size:.9rem;font-weight:500;color:#3d5558;min-height:1.3em;margin:6px 0 2px}
+.radar-btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
+.radar-btn{border-radius:14px;padding:12px 16px;font-family:inherit;font-size:.9rem;font-weight:700;cursor:pointer;text-decoration:none}
+.radar-btn.secondary{background:#fff;color:#14686e;border:1px solid #9fd0d0}
+#btnLocate{background:#f3ead8;color:#111;border:1px solid #e0d3b8}
 #btnLocate:active,#btnLocate.hk-pressed{background:#e4d3b0}
 .phone.wc-page .tn{padding:8px 14px 16px}
 .phone.wc-page .tn h1{font-size:1.4rem;font-weight:700;color:#111;line-height:1.25;margin:10px 0 8px;text-shadow:none}
 .phone.wc-page .tn h2{font-size:1.05rem;font-weight:700;color:#111;line-height:1.3;margin:0 0 8px}
 .phone.wc-page .tn p{font-size:.98rem;font-weight:500;line-height:1.55;color:#111;margin:0}
 .phone.wc-page .tn p + p{margin-top:10px}
+.phone.wc-page .tn .tn-card{padding:0 0 16px}
+.phone.wc-page .tn .tn-card > h2,
+.phone.wc-page .tn .tn-card > p,
+.phone.wc-page .tn .tn-card > .wc-btns{margin-left:16px;margin-right:16px}
+.phone.wc-page .tn .tn-card > .wc-badge{margin:0 16px 8px}
+.phone.wc-page .tn .tn-card > .wc-btns{margin-top:14px;margin-bottom:0}
+.phone.wc-page .tn .tn-warn{padding:14px 16px 16px}
+.radar{padding:16px 18px 16px}
 .wc-intro{margin:0 0 14px}
 .tn-warn{
   background:#fff6e0;border:1px solid #f0c040;border-left:6px solid #f0c040;
@@ -45,10 +96,21 @@ body { background: #fff; }
 .tn-card{
   background:#fff;border:1px solid #c2bba9;border-radius:18px;
   padding:0 0 14px;margin:22px 0;overflow:hidden;box-sizing:border-box;
+  box-shadow:0 8px 22px rgba(20,70,74,.08);
 }
+.phone.wc-page .tip-band{
+  margin:10px -14px calc(-16px - 84px - var(--safe-bottom));
+  padding:18px 14px calc(18px + 16px + 84px + var(--safe-bottom));
+  background:linear-gradient(180deg,#fbf4e4 0%,#f3e6c8 100%);
+}
+.phone.wc-page .tip-band .tn-card{margin:0 0 18px}
+.phone.wc-page .tip-band .tn-card:last-child{margin-bottom:0}
+.tn-card.tip{border-top:3px solid #3d9a9a}
+.tn-card.tip > h2{color:#14686e}
+.tn-card.pyli{background:#fff6e0;border-color:#e6d3a4;box-shadow:0 8px 22px rgba(160,120,40,.1)}
 .tn-card > .between{display:block;width:100%;height:180px;object-fit:cover;margin:0 0 12px;border-radius:17px 17px 0 0}
 .tn-card > h2,.tn-card > p,.tn-card > .wc-btns{margin-left:16px;margin-right:16px}
-.wc-badge{font-size:.78rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#8a6a12;margin:0 16px 6px}
+.wc-badge{display:inline-block;font-size:.75rem;font-weight:700;color:#14686e;background:#e6f4f4;border:1px solid #b7dfdf;border-radius:999px;padding:4px 10px;margin:0 16px 8px}
 .wc-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .wc-btn{
   display:inline-flex;align-items:center;gap:8px;
@@ -65,11 +127,18 @@ body { background: #fff; }
 <div class="phone wc-page">
 <section class="radar" id="radar">
   <div class="radar-inner">
-    <div class="radar-badge">🚻 <span data-i18n="radarTitle">Dichtstbijzijnde openbare wc</span></div>
-    <div class="radar-icon">🚽</div>
+    <div class="radar-badge"><span data-i18n="radarTitle">Dichtstbijzijnde openbare wc</span></div>
+    <div class="radar-screen" aria-hidden="true">
+      <div class="radar-rings"></div>
+      <div class="radar-cross"></div>
+      <div class="radar-sweep"></div>
+      <div class="radar-orient" id="radarOrient">
+        <span class="radar-n">N</span>
+        <div class="radar-blip" id="radarBlip"></div>
+      </div>
+    </div>
     <div class="radar-name" id="radarName">—</div>
-    <div class="radar-dist" id="radarDist">—</div>
-    <div class="radar-unit" id="radarUnit"></div>
+    <div class="radar-readout"><span class="radar-dist" id="radarDist">—</span><span class="radar-unit" id="radarUnit"></span></div>
     <div class="radar-status" id="radarStatus" data-i18n="radarWait">Tik op de knop en sta locatie toe</div>
     <div class="radar-btns">
       <button type="button" class="radar-btn primary" id="btnLocate" data-i18n="btnLocate">Zoek dichtstbijzijnde wc</button>
@@ -84,7 +153,7 @@ body { background: #fff; }
   <section class="tn-warn">
     <p data-i18n="alert"><strong>Belangrijk:</strong> Toiletpapier <strong>niet</strong> door de wc spoelen — in de prullenbak ernaast.</p>
   </section>
-  <section class="tn-card">
+  <section class="tn-card pyli">
     <img class="between" src="wjd-toilet-pyli.jpg" alt="">
     <p class="wc-badge" data-i18n="badge">Meest bekende wc van Kos</p>
     <h2 data-i18n="hPyli">De wc van Oud Pyli</h2>
@@ -93,31 +162,33 @@ body { background: #fff; }
     <p data-i18n="p3">Wat je wél hebt, is een <strong>prachtig uitzicht</strong> over de omgeving. Uniek op Kos.</p>
     <div class="wc-btns">
       <a class="wc-btn" data-i18n-href="route" href="https://www.google.com/maps/dir/?api=1&destination=36.8420,27.1570" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5z"/></svg><span data-i18n="btnRoute">Route naar Oud Pyli</span></a>
-      <button type="button" class="wc-btn btn-pyli"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 4h4v16H6zm8 3h4v13h-4zM4 20h16v2H4z"/></svg><span data-i18n="btnRadar">Zet in de radar</span></button>
+      <button type="button" class="wc-btn btn-pyli"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M12 12 L17.4 6.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="12" cy="12" r="1.25" fill="currentColor"/></svg><span data-i18n="btnRadar">Zet wc in radar</span></button>
     </div>
   </section>
-  <section class="tn-card">
+  <div class="tip-band">
+  <section class="tn-card tip">
     <img class="between" src="wjd-toilet-papier.jpg" alt="">
     <h2 data-i18n="hPaper">Doorspoelen wc-papier</h2>
     <p data-i18n="paper">In Griekenland mag je <strong>geen toiletpapier door de wc spoelen</strong>. Gebruik de prullenbak ernaast. De leidingen zijn oud en smal en verstoppen snel.</p>
   </section>
-  <section class="tn-card">
+  <section class="tn-card tip">
     <img class="between" src="wjd-toilet-deur.jpg" alt="">
     <h2 data-i18n="hDoor">Open of dicht = vrij of bezet</h2>
     <p data-i18n="door1">Op veel toiletten op Kos (zeker in de horeca) geldt een eenvoudige regel:</p>
     <p data-i18n="door2"><strong>Deur open</strong> → de wc is vrij.<br><strong>Deur dicht</strong> → er zit iemand.</p>
     <p data-i18n="door3">Twijfel je bij een dichte deur? Even aankloppen of kort iets roepen (bijvoorbeeld „Allous?”) is heel gebruikelijk. Zo weet je of de ruimte nog bezet is.</p>
   </section>
-  <section class="tn-card">
+  <section class="tn-card tip">
     <img class="between" src="wjd-toilet-slot.jpg" alt="">
     <h2 data-i18n="hLock">Geen slot / geen wc-bril</h2>
     <p data-i18n="lock">In veel horeca geen slot of geen bril — vroeger feesteiland, deuren werden opengebroken. Verbetert langzaam, vooral waar Grieken komen.</p>
   </section>
-  <section class="tn-card">
+  <section class="tn-card tip">
     <img class="between" src="wjd-toilet-openbaar.jpg" alt="">
     <h2 data-i18n="hPub">Openbare toiletten</h2>
     <p data-i18n="pub">Slechts enkele openbare wc’s. In een restaurant of bar: bestel een consumptie of geef een kleine vergoeding. Soms 100 personen per dag op één wc.</p>
   </section>
+  </div>
 </main>
 </div>
 <nav class="dock">
@@ -138,12 +209,12 @@ body { background: #fff; }
 </div>
 <script>
 window.HK_DICT = {
-  "nl": {"radarTitle": "Dichtstbijzijnde openbare wc", "radarWait": "Tik op de knop en sta locatie toe", "btnLocate": "Zoek dichtstbijzijnde wc", "btnSkip": "Overslaan → volgende", "btnMaps": "Open in Google Maps", "locating": "Locatie ophalen…", "denied": "Locatie niet toegestaan. Zet GPS aan.", "error": "Kon locatie niet bepalen.", "m": "meter", "km": "km", "title": "Toiletten", "intro": "Praktische tips en openbare wc’s op Kos.", "alert": "<strong>Belangrijk:</strong> Toiletpapier <strong>niet</strong> door de wc spoelen — in de prullenbak ernaast.", "badge": "Meest bekende wc van Kos", "hPyli": "De wc van Oud Pyli", "p1": "Midden in de bergen bij het oude dorp <strong>Oud Pyli</strong> staat de bekendste openbare wc van het eiland.", "p2": "Er is <strong>geen dak en geen ramen</strong> — je zit letterlijk in de natuur. Toch hoef je niet bang te zijn dat iemand je ziet: de plek is zo gekozen dat je privacy hebt.", "p3": "Wat je wél hebt, is een <strong>prachtig uitzicht</strong> over de omgeving. Uniek op Kos.", "btnRoute": "Route naar Oud Pyli", "btnRadar": "Zet in de radar", "hPaper": "Doorspoelen wc-papier", "paper": "In Griekenland mag je <strong>geen toiletpapier door de wc spoelen</strong>. Gebruik de prullenbak ernaast. De leidingen zijn oud en smal en verstoppen snel.", "hDoor": "Open of dicht = vrij of bezet", "door1": "Op veel toiletten op Kos (zeker in de horeca) geldt een eenvoudige regel:", "door2": "<strong>Deur open</strong> → de wc is vrij.<br><strong>Deur dicht</strong> → er zit iemand.", "door3": "Twijfel je bij een dichte deur? Even aankloppen of kort iets roepen (bijvoorbeeld „Allous?”) is heel gebruikelijk. Zo weet je of de ruimte nog bezet is.", "hLock": "Geen slot / geen wc-bril", "lock": "In veel horeca geen slot of geen bril — vroeger feesteiland, deuren werden opengebroken. Verbetert langzaam, vooral waar Grieken komen.", "hPub": "Openbare toiletten", "pub": "Slechts enkele openbare wc’s. In een restaurant of bar: bestel een consumptie of geef een kleine vergoeding. Soms 100 personen per dag op één wc."},
-  "de": {"radarTitle": "Nächste öffentliche Toilette", "radarWait": "Tippen und Standort erlauben", "btnLocate": "Nächste WC finden", "btnSkip": "Überspringen → nächste", "btnMaps": "In Google Maps öffnen", "locating": "Standort wird ermittelt…", "denied": "Standort verweigert.", "error": "Standort nicht verfügbar.", "m": "Meter", "km": "km", "title": "Toiletten", "intro": "Praktische Tipps und öffentliche WCs auf Kos.", "alert": "<strong>Wichtig:</strong> Toilettenpapier <strong>nicht</strong> die Toilette hinunterspülen — in den Papierkorb daneben.", "badge": "Bekannteste Toilette von Kos", "hPyli": "Die Toilette von Alt-Pyli", "p1": "Mitten in den Bergen beim alten Dorf <strong>Alt-Pyli</strong> steht die bekannteste öffentliche Toilette der Insel.", "p2": "Es gibt <strong>kein Dach und keine Fenster</strong> — du sitzt buchstäblich in der Natur. Trotzdem musst du nicht fürchten, dass dich jemand sieht: der Platz ist so gewählt, dass du Privatsphäre hast.", "p3": "Was du aber hast, ist eine <strong>wunderbare Aussicht</strong> über die Umgebung. Einzigartig auf Kos.", "btnRoute": "Route nach Alt-Pyli", "btnRadar": "In den Radar setzen", "hPaper": "Toilettenpapier hinunterspülen", "paper": "In Griechenland darfst du <strong>kein Toilettenpapier die Toilette hinunterspülen</strong>. Benutze den Papierkorb daneben. Die Leitungen sind alt und schmal und verstopfen schnell.", "hDoor": "Offen oder zu = frei oder besetzt", "door1": "Auf vielen Toiletten auf Kos (vor allem in der Gastronomie) gilt eine einfache Regel:", "door2": "<strong>Tür offen</strong> → die Toilette ist frei.<br><strong>Tür zu</strong> → jemand sitzt darin.", "door3": "Zweifelst du bei einer geschlossenen Tür? Kurz anklopfen oder kurz etwas rufen (zum Beispiel „Allous?”) ist ganz üblich. So weißt du, ob der Raum noch besetzt ist.", "hLock": "Kein Schloss / kein Toilettensitz", "lock": "In vielen Lokalen kein Schloss oder kein Sitz — früher eine Partyinsel, Türen wurden aufgebrochen. Es wird langsam besser, vor allem dort, wo Griechen hinkommen.", "hPub": "Öffentliche Toiletten", "pub": "Nur wenige öffentliche Toiletten. In einem Restaurant oder einer Bar: bestelle eine Konsumation oder gib eine kleine Vergütung. Manchmal 100 Personen pro Tag auf einer Toilette."},
-  "en": {"radarTitle": "Nearest public toilet", "radarWait": "Tap the button and allow location", "btnLocate": "Find nearest WC", "btnSkip": "Skip → next", "btnMaps": "Open in Google Maps", "locating": "Getting location…", "denied": "Location denied. Enable GPS.", "error": "Could not get location.", "m": "metres", "km": "km", "title": "Toilets", "intro": "Practical tips and public toilets on Kos.", "alert": "<strong>Important:</strong> Do <strong>not</strong> flush toilet paper down the toilet — put it in the bin next to it.", "badge": "Most famous toilet on Kos", "hPyli": "The toilet of Old Pyli", "p1": "In the middle of the mountains by the old village of <strong>Old Pyli</strong> stands the best-known public toilet on the island.", "p2": "There is <strong>no roof and no windows</strong> — you sit literally in nature. You still do not have to worry that someone will see you: the spot is chosen so that you have privacy.", "p3": "What you do have is a <strong>beautiful view</strong> over the surroundings. Unique on Kos.", "btnRoute": "Route to Old Pyli", "btnRadar": "Put in the radar", "hPaper": "Flushing toilet paper", "paper": "In Greece you must <strong>not flush toilet paper down the toilet</strong>. Use the bin next to it. The pipes are old and narrow and block quickly.", "hDoor": "Open or closed = free or occupied", "door1": "In many toilets on Kos (especially in bars and restaurants) a simple rule applies:", "door2": "<strong>Door open</strong> → the toilet is free.<br><strong>Door closed</strong> → someone is inside.", "door3": "Not sure about a closed door? A quick knock or a short call (for example “Allous?”) is very common. That way you know whether the room is still occupied.", "hLock": "No lock / no toilet seat", "lock": "In many bars and restaurants there is no lock or no seat — it used to be a party island, and doors were forced open. It is slowly improving, especially where Greeks go.", "hPub": "Public toilets", "pub": "There are only a few public toilets. In a restaurant or bar: order a drink or leave a small payment. Sometimes 100 people a day use one toilet."},
-  "it": {"radarTitle": "Bagno pubblico più vicino", "radarWait": "Tocca e consenti la posizione", "btnLocate": "Trova bagno più vicino", "btnSkip": "Salta → successivo", "btnMaps": "Apri in Google Maps", "locating": "Posizione…", "denied": "Posizione negata.", "error": "Posizione non disponibile.", "m": "metri", "km": "km", "title": "Toilette", "intro": "Consigli pratici e bagni pubblici a Kos.", "alert": "<strong>Importante:</strong> <strong>Non</strong> gettare la carta igienica nel water — nel cestino accanto.", "badge": "Il bagno più noto di Kos", "hPyli": "Il bagno di Vecchia Pyli", "p1": "In mezzo alle montagne, presso il vecchio villaggio di <strong>Vecchia Pyli</strong>, c’è il bagno pubblico più noto dell’isola.", "p2": "Non c’è <strong>né tetto né finestre</strong> — sei letteralmente nella natura. Non devi comunque temere che qualcuno ti veda: il posto è scelto in modo che tu abbia privacy.", "p3": "Quello che hai è una <strong>vista splendida</strong> sui dintorni. Unica a Kos.", "btnRoute": "Percorso verso Vecchia Pyli", "btnRadar": "Metti nel radar", "hPaper": "Gettare la carta nel water", "paper": "In Grecia <strong>non si può gettare la carta igienica nel water</strong>. Usa il cestino accanto. I tubi sono vecchi e stretti e si otturano in fretta.", "hDoor": "Aperta o chiusa = libera o occupata", "door1": "In molti bagni a Kos (soprattutto nella ristorazione) vale una regola semplice:", "door2": "<strong>Porta aperta</strong> → il bagno è libero.<br><strong>Porta chiusa</strong> → c’è qualcuno.", "door3": "Hai un dubbio con una porta chiusa? Bussare un attimo o dire qualcosa in breve (per esempio „Allous?”) è del tutto normale. Così sai se il locale è ancora occupato.", "hLock": "Senza serratura / senza sedile", "lock": "In molti locali non c’è serratura o non c’è il sedile — un tempo era un’isola da festa e le porte venivano forzate. Migliora piano piano, soprattutto dove vanno i greci.", "hPub": "Bagni pubblici", "pub": "Ci sono solo pochi bagni pubblici. In un ristorante o in un bar: ordina una consumazione o lascia un piccolo compenso. A volte 100 persone al giorno per un solo bagno."},
-  "tr": {"radarTitle": "En yakın umumi tuvalet", "radarWait": "Düğmeye bas ve konuma izin ver", "btnLocate": "En yakın tuvaleti bul", "btnSkip": "Atla → sonraki", "btnMaps": "Google Maps’te aç", "locating": "Konum alınıyor…", "denied": "Konum reddedildi.", "error": "Konum alınamadı.", "m": "metre", "km": "km", "title": "Tuvaletler", "intro": "Kos’ta pratik ipuçları ve umumi tuvaletler.", "alert": "<strong>Önemli:</strong> Tuvalet kâğıdını tuvalete <strong>atmayın</strong> — yanındaki çöp kutusuna.", "badge": "Kos’un en bilinen tuvaleti", "hPyli": "Eski Pyli tuvaleti", "p1": "Eski <strong>Pyli</strong> köyünün yanındaki dağların ortasında adanın en bilinen umumi tuvaleti durur.", "p2": "<strong>Ne çatı ne de pencere</strong> vardır — kelimenin tam anlamıyla doğanın içindesiniz. Yine de birinin sizi göreceğinden korkmanız gerekmez: yer, mahremiyetiniz olacak şekilde seçilmiştir.", "p3": "Elinizde olan şey, çevrenin <strong>harika manzarasıdır</strong>. Kos’ta benzersizdir.", "btnRoute": "Eski Pyli’ye yol", "btnRadar": "Radara koy", "hPaper": "Tuvalet kâğıdını sifona atmak", "paper": "Yunanistan’da <strong>tuvalet kâğıdını tuvalete atamazsınız</strong>. Yanındaki çöp kutusunu kullanın. Borular eski ve dardır, çabuk tıkanır.", "hDoor": "Açık veya kapalı = boş veya dolu", "door1": "Kos’taki birçok tuvalette (özellikle yeme-içme yerlerinde) basit bir kural geçerlidir:", "door2": "<strong>Kapı açık</strong> → tuvalet boştur.<br><strong>Kapı kapalı</strong> → içinde biri vardır.", "door3": "Kapalı bir kapıda emin değil misiniz? Hafifçe vurmak veya kısaca seslenmek (örneğin „Allous?”) çok yaygındır. Böylece yerin hâlâ dolu olup olmadığını anlarsınız.", "hLock": "Kilit yok / klozet kapağı yok", "lock": "Birçok yeme-içme yerinde kilit ya da kapak yoktur — eskiden parti adasıydı, kapılar kırılıp açılırdı. Yavaş yavaş düzeliyor, özellikle Yunanların geldiği yerlerde.", "hPub": "Umumi tuvaletler", "pub": "Yalnızca birkaç umumi tuvalet vardır. Bir restoranda veya barda: bir şey sipariş edin ya da küçük bir ücret bırakın. Bazen günde 100 kişi tek bir tuvaleti kullanır."},
-  "es": {"radarTitle": "Aseo público más cercano", "radarWait": "Pulsa y permite la ubicación", "btnLocate": "Buscar aseo más cercano", "btnSkip": "Saltar → siguiente", "btnMaps": "Abrir en Google Maps", "locating": "Obteniendo ubicación…", "denied": "Ubicación denegada.", "error": "No se pudo obtener la ubicación.", "m": "metros", "km": "km", "title": "Aseos", "intro": "Consejos prácticos y aseos públicos en Kos.", "alert": "<strong>Importante:</strong> <strong>No</strong> tires el papel higiénico por el inodoro — al cubo de al lado.", "badge": "El aseo más conocido de Kos", "hPyli": "El aseo de Antigua Pyli", "p1": "En medio de las montañas, junto al pueblo viejo de <strong>Antigua Pyli</strong>, está el aseo público más conocido de la isla.", "p2": "No hay <strong>ni techo ni ventanas</strong> — estás literalmente en la naturaleza. Aun así no tienes que temer que alguien te vea: el sitio está elegido para que tengas privacidad.", "p3": "Lo que sí tienes es una <strong>vista preciosa</strong> del entorno. Única en Kos.", "btnRoute": "Ruta a Antigua Pyli", "btnRadar": "Poner en el radar", "hPaper": "Tirar el papel por el inodoro", "paper": "En Grecia <strong>no se puede tirar el papel higiénico por el inodoro</strong>. Usa el cubo de al lado. Las tuberías son viejas y estrechas y se atascan enseguida.", "hDoor": "Abierta o cerrada = libre u ocupada", "door1": "En muchos aseos de Kos (sobre todo en la hostelería) vale una regla sencilla:", "door2": "<strong>Puerta abierta</strong> → el aseo está libre.<br><strong>Puerta cerrada</strong> → hay alguien.", "door3": "¿Dudas ante una puerta cerrada? Llamar un momento o decir algo breve (por ejemplo „Allous?”) es muy habitual. Así sabes si el espacio sigue ocupado.", "hLock": "Sin pestillo / sin tapa", "lock": "En mucha hostelería no hay pestillo o no hay tapa — antes era una isla de fiesta y las puertas se forzaban. Mejora poco a poco, sobre todo donde van los griegos.", "hPub": "Aseos públicos", "pub": "Solo hay unos pocos aseos públicos. En un restaurante o un bar: pide una consumición o deja una pequeña compensación. A veces 100 personas al día para un solo aseo."}
+  "nl": {"radarTitle": "Dichtstbijzijnde openbare wc", "radarWait": "Tik op de knop en sta locatie toe", "btnLocate": "Zoek dichtstbijzijnde wc", "btnSkip": "Overslaan → volgende", "btnMaps": "Open in Google Maps", "locating": "Locatie ophalen…", "denied": "Locatie niet toegestaan. Zet GPS aan.", "error": "Kon locatie niet bepalen.", "m": "meter", "km": "km", "title": "Toiletten", "intro": "Praktische tips en openbare wc’s op Kos.", "alert": "<strong>Belangrijk:</strong> Toiletpapier <strong>niet</strong> door de wc spoelen — in de prullenbak ernaast.", "badge": "Meest bekende wc van Kos", "hPyli": "De wc van Oud Pyli", "p1": "Midden in de bergen bij het oude dorp <strong>Oud Pyli</strong> staat de bekendste openbare wc van het eiland.", "p2": "Er is <strong>geen dak en geen ramen</strong> — je zit letterlijk in de natuur. Toch hoef je niet bang te zijn dat iemand je ziet: de plek is zo gekozen dat je privacy hebt.", "p3": "Wat je wél hebt, is een <strong>prachtig uitzicht</strong> over de omgeving. Uniek op Kos.", "btnRoute": "Route naar Oud Pyli", "btnRadar": "Zet wc in radar", "hPaper": "Doorspoelen wc-papier", "paper": "In Griekenland mag je <strong>geen toiletpapier door de wc spoelen</strong>. Gebruik de prullenbak ernaast. De leidingen zijn oud en smal en verstoppen snel.", "hDoor": "Open of dicht = vrij of bezet", "door1": "Op veel toiletten op Kos (zeker in de horeca) geldt een eenvoudige regel:", "door2": "<strong>Deur open</strong> → de wc is vrij.<br><strong>Deur dicht</strong> → er zit iemand.", "door3": "Twijfel je bij een dichte deur? Even aankloppen of kort iets roepen (bijvoorbeeld „Allous?”) is heel gebruikelijk. Zo weet je of de ruimte nog bezet is.", "hLock": "Geen slot / geen wc-bril", "lock": "In veel horeca geen slot of geen bril — vroeger feesteiland, deuren werden opengebroken. Verbetert langzaam, vooral waar Grieken komen.", "hPub": "Openbare toiletten", "pub": "Slechts enkele openbare wc’s. In een restaurant of bar: bestel een consumptie of geef een kleine vergoeding. Soms 100 personen per dag op één wc."},
+  "de": {"radarTitle": "Nächste öffentliche Toilette", "radarWait": "Tippen und Standort erlauben", "btnLocate": "Nächste WC finden", "btnSkip": "Überspringen → nächste", "btnMaps": "In Google Maps öffnen", "locating": "Standort wird ermittelt…", "denied": "Standort verweigert.", "error": "Standort nicht verfügbar.", "m": "Meter", "km": "km", "title": "Toiletten", "intro": "Praktische Tipps und öffentliche WCs auf Kos.", "alert": "<strong>Wichtig:</strong> Toilettenpapier <strong>nicht</strong> die Toilette hinunterspülen — in den Papierkorb daneben.", "badge": "Bekannteste Toilette von Kos", "hPyli": "Die Toilette von Alt-Pyli", "p1": "Mitten in den Bergen beim alten Dorf <strong>Alt-Pyli</strong> steht die bekannteste öffentliche Toilette der Insel.", "p2": "Es gibt <strong>kein Dach und keine Fenster</strong> — du sitzt buchstäblich in der Natur. Trotzdem musst du nicht fürchten, dass dich jemand sieht: der Platz ist so gewählt, dass du Privatsphäre hast.", "p3": "Was du aber hast, ist eine <strong>wunderbare Aussicht</strong> über die Umgebung. Einzigartig auf Kos.", "btnRoute": "Route nach Alt-Pyli", "btnRadar": "WC in den Radar setzen", "hPaper": "Toilettenpapier hinunterspülen", "paper": "In Griechenland darfst du <strong>kein Toilettenpapier die Toilette hinunterspülen</strong>. Benutze den Papierkorb daneben. Die Leitungen sind alt und schmal und verstopfen schnell.", "hDoor": "Offen oder zu = frei oder besetzt", "door1": "Auf vielen Toiletten auf Kos (vor allem in der Gastronomie) gilt eine einfache Regel:", "door2": "<strong>Tür offen</strong> → die Toilette ist frei.<br><strong>Tür zu</strong> → jemand sitzt darin.", "door3": "Zweifelst du bei einer geschlossenen Tür? Kurz anklopfen oder kurz etwas rufen (zum Beispiel „Allous?”) ist ganz üblich. So weißt du, ob der Raum noch besetzt ist.", "hLock": "Kein Schloss / kein Toilettensitz", "lock": "In vielen Lokalen kein Schloss oder kein Sitz — früher eine Partyinsel, Türen wurden aufgebrochen. Es wird langsam besser, vor allem dort, wo Griechen hinkommen.", "hPub": "Öffentliche Toiletten", "pub": "Nur wenige öffentliche Toiletten. In einem Restaurant oder einer Bar: bestelle eine Konsumation oder gib eine kleine Vergütung. Manchmal 100 Personen pro Tag auf einer Toilette."},
+  "en": {"radarTitle": "Nearest public toilet", "radarWait": "Tap the button and allow location", "btnLocate": "Find nearest WC", "btnSkip": "Skip → next", "btnMaps": "Open in Google Maps", "locating": "Getting location…", "denied": "Location denied. Enable GPS.", "error": "Could not get location.", "m": "metres", "km": "km", "title": "Toilets", "intro": "Practical tips and public toilets on Kos.", "alert": "<strong>Important:</strong> Do <strong>not</strong> flush toilet paper down the toilet — put it in the bin next to it.", "badge": "Most famous toilet on Kos", "hPyli": "The toilet of Old Pyli", "p1": "In the middle of the mountains by the old village of <strong>Old Pyli</strong> stands the best-known public toilet on the island.", "p2": "There is <strong>no roof and no windows</strong> — you sit literally in nature. You still do not have to worry that someone will see you: the spot is chosen so that you have privacy.", "p3": "What you do have is a <strong>beautiful view</strong> over the surroundings. Unique on Kos.", "btnRoute": "Route to Old Pyli", "btnRadar": "Put toilet in radar", "hPaper": "Flushing toilet paper", "paper": "In Greece you must <strong>not flush toilet paper down the toilet</strong>. Use the bin next to it. The pipes are old and narrow and block quickly.", "hDoor": "Open or closed = free or occupied", "door1": "In many toilets on Kos (especially in bars and restaurants) a simple rule applies:", "door2": "<strong>Door open</strong> → the toilet is free.<br><strong>Door closed</strong> → someone is inside.", "door3": "Not sure about a closed door? A quick knock or a short call (for example “Allous?”) is very common. That way you know whether the room is still occupied.", "hLock": "No lock / no toilet seat", "lock": "In many bars and restaurants there is no lock or no seat — it used to be a party island, and doors were forced open. It is slowly improving, especially where Greeks go.", "hPub": "Public toilets", "pub": "There are only a few public toilets. In a restaurant or bar: order a drink or leave a small payment. Sometimes 100 people a day use one toilet."},
+  "it": {"radarTitle": "Bagno pubblico più vicino", "radarWait": "Tocca e consenti la posizione", "btnLocate": "Trova bagno più vicino", "btnSkip": "Salta → successivo", "btnMaps": "Apri in Google Maps", "locating": "Posizione…", "denied": "Posizione negata.", "error": "Posizione non disponibile.", "m": "metri", "km": "km", "title": "Toilette", "intro": "Consigli pratici e bagni pubblici a Kos.", "alert": "<strong>Importante:</strong> <strong>Non</strong> gettare la carta igienica nel water — nel cestino accanto.", "badge": "Il bagno più noto di Kos", "hPyli": "Il bagno di Vecchia Pyli", "p1": "In mezzo alle montagne, presso il vecchio villaggio di <strong>Vecchia Pyli</strong>, c’è il bagno pubblico più noto dell’isola.", "p2": "Non c’è <strong>né tetto né finestre</strong> — sei letteralmente nella natura. Non devi comunque temere che qualcuno ti veda: il posto è scelto in modo che tu abbia privacy.", "p3": "Quello che hai è una <strong>vista splendida</strong> sui dintorni. Unica a Kos.", "btnRoute": "Percorso verso Vecchia Pyli", "btnRadar": "Metti il bagno nel radar", "hPaper": "Gettare la carta nel water", "paper": "In Grecia <strong>non si può gettare la carta igienica nel water</strong>. Usa il cestino accanto. I tubi sono vecchi e stretti e si otturano in fretta.", "hDoor": "Aperta o chiusa = libera o occupata", "door1": "In molti bagni a Kos (soprattutto nella ristorazione) vale una regola semplice:", "door2": "<strong>Porta aperta</strong> → il bagno è libero.<br><strong>Porta chiusa</strong> → c’è qualcuno.", "door3": "Hai un dubbio con una porta chiusa? Bussare un attimo o dire qualcosa in breve (per esempio „Allous?”) è del tutto normale. Così sai se il locale è ancora occupato.", "hLock": "Senza serratura / senza sedile", "lock": "In molti locali non c’è serratura o non c’è il sedile — un tempo era un’isola da festa e le porte venivano forzate. Migliora piano piano, soprattutto dove vanno i greci.", "hPub": "Bagni pubblici", "pub": "Ci sono solo pochi bagni pubblici. In un ristorante o in un bar: ordina una consumazione o lascia un piccolo compenso. A volte 100 persone al giorno per un solo bagno."},
+  "tr": {"radarTitle": "En yakın umumi tuvalet", "radarWait": "Düğmeye bas ve konuma izin ver", "btnLocate": "En yakın tuvaleti bul", "btnSkip": "Atla → sonraki", "btnMaps": "Google Maps’te aç", "locating": "Konum alınıyor…", "denied": "Konum reddedildi.", "error": "Konum alınamadı.", "m": "metre", "km": "km", "title": "Tuvaletler", "intro": "Kos’ta pratik ipuçları ve umumi tuvaletler.", "alert": "<strong>Önemli:</strong> Tuvalet kâğıdını tuvalete <strong>atmayın</strong> — yanındaki çöp kutusuna.", "badge": "Kos’un en bilinen tuvaleti", "hPyli": "Eski Pyli tuvaleti", "p1": "Eski <strong>Pyli</strong> köyünün yanındaki dağların ortasında adanın en bilinen umumi tuvaleti durur.", "p2": "<strong>Ne çatı ne de pencere</strong> vardır — kelimenin tam anlamıyla doğanın içindesiniz. Yine de birinin sizi göreceğinden korkmanız gerekmez: yer, mahremiyetiniz olacak şekilde seçilmiştir.", "p3": "Elinizde olan şey, çevrenin <strong>harika manzarasıdır</strong>. Kos’ta benzersizdir.", "btnRoute": "Eski Pyli’ye yol", "btnRadar": "Tuvaleti radara koy", "hPaper": "Tuvalet kâğıdını sifona atmak", "paper": "Yunanistan’da <strong>tuvalet kâğıdını tuvalete atamazsınız</strong>. Yanındaki çöp kutusunu kullanın. Borular eski ve dardır, çabuk tıkanır.", "hDoor": "Açık veya kapalı = boş veya dolu", "door1": "Kos’taki birçok tuvalette (özellikle yeme-içme yerlerinde) basit bir kural geçerlidir:", "door2": "<strong>Kapı açık</strong> → tuvalet boştur.<br><strong>Kapı kapalı</strong> → içinde biri vardır.", "door3": "Kapalı bir kapıda emin değil misiniz? Hafifçe vurmak veya kısaca seslenmek (örneğin „Allous?”) çok yaygındır. Böylece yerin hâlâ dolu olup olmadığını anlarsınız.", "hLock": "Kilit yok / klozet kapağı yok", "lock": "Birçok yeme-içme yerinde kilit ya da kapak yoktur — eskiden parti adasıydı, kapılar kırılıp açılırdı. Yavaş yavaş düzeliyor, özellikle Yunanların geldiği yerlerde.", "hPub": "Umumi tuvaletler", "pub": "Yalnızca birkaç umumi tuvalet vardır. Bir restoranda veya barda: bir şey sipariş edin ya da küçük bir ücret bırakın. Bazen günde 100 kişi tek bir tuvaleti kullanır."},
+  "es": {"radarTitle": "Aseo público más cercano", "radarWait": "Pulsa y permite la ubicación", "btnLocate": "Buscar aseo más cercano", "btnSkip": "Saltar → siguiente", "btnMaps": "Abrir en Google Maps", "locating": "Obteniendo ubicación…", "denied": "Ubicación denegada.", "error": "No se pudo obtener la ubicación.", "m": "metros", "km": "km", "title": "Aseos", "intro": "Consejos prácticos y aseos públicos en Kos.", "alert": "<strong>Importante:</strong> <strong>No</strong> tires el papel higiénico por el inodoro — al cubo de al lado.", "badge": "El aseo más conocido de Kos", "hPyli": "El aseo de Antigua Pyli", "p1": "En medio de las montañas, junto al pueblo viejo de <strong>Antigua Pyli</strong>, está el aseo público más conocido de la isla.", "p2": "No hay <strong>ni techo ni ventanas</strong> — estás literalmente en la naturaleza. Aun así no tienes que temer que alguien te vea: el sitio está elegido para que tengas privacidad.", "p3": "Lo que sí tienes es una <strong>vista preciosa</strong> del entorno. Única en Kos.", "btnRoute": "Ruta a Antigua Pyli", "btnRadar": "Poner el aseo en el radar", "hPaper": "Tirar el papel por el inodoro", "paper": "En Grecia <strong>no se puede tirar el papel higiénico por el inodoro</strong>. Usa el cubo de al lado. Las tuberías son viejas y estrechas y se atascan enseguida.", "hDoor": "Abierta o cerrada = libre u ocupada", "door1": "En muchos aseos de Kos (sobre todo en la hostelería) vale una regla sencilla:", "door2": "<strong>Puerta abierta</strong> → el aseo está libre.<br><strong>Puerta cerrada</strong> → hay alguien.", "door3": "¿Dudas ante una puerta cerrada? Llamar un momento o decir algo breve (por ejemplo „Allous?”) es muy habitual. Así sabes si el espacio sigue ocupado.", "hLock": "Sin pestillo / sin tapa", "lock": "En mucha hostelería no hay pestillo o no hay tapa — antes era una isla de fiesta y las puertas se forzaban. Mejora poco a poco, sobre todo donde van los griegos.", "hPub": "Aseos públicos", "pub": "Solo hay unos pocos aseos públicos. En un restaurante o un bar: pide una consumición o deja una pequeña compensación. A veces 100 personas al día para un solo aseo."}
 };
 </script>
 <script>window.HK_PAGE = window.HK_DICT;</script>
@@ -168,14 +239,31 @@ window.HK_DICT = {
   var lang=currentLang();
   function t(k){var page=window.HK_DICT&&window.HK_DICT[lang];if(page&&page[k])return page[k];var en=window.HK_DICT&&window.HK_DICT.en;return (en&&en[k])||''}
   function haversine(a,b,c,d){var R=6371000,r=Math.PI/180,x=(c-a)*r,y=(d-b)*r,s=Math.sin(x/2)*Math.sin(x/2)+Math.cos(a*r)*Math.cos(c*r)*Math.sin(y/2)*Math.sin(y/2);return R*2*Math.atan2(Math.sqrt(s),Math.sqrt(1-s))}
-  function showCurrent(){if(!sorted.length)return;var item=sorted[idx];document.getElementById('radarName').textContent=item.names[lang]||item.names.en;var d=Math.round(item.dist);if(d<1000){document.getElementById('radarDist').textContent=d;document.getElementById('radarUnit').textContent=t('m')}else{document.getElementById('radarDist').textContent=(d/1000).toFixed(1);document.getElementById('radarUnit').textContent=t('km')}document.getElementById('radarStatus').textContent='';var m=document.getElementById('btnMaps');m.href='https://www.google.com/maps/dir/?api=1&destination='+item.lat+','+item.lng;m.style.display='inline-block';document.getElementById('btnSkip').style.display=sorted.length>1?'inline-block':'none'}
-  function rank(){sorted=toilets.filter(function(x){return skip.indexOf(x.id)<0}).map(function(x){return Object.assign({},x,{dist:haversine(userLat,userLng,x.lat,x.lng)})}).sort(function(a,b){return a.dist-b.dist});idx=0;showCurrent()}
-  function locate(){document.getElementById('radarStatus').textContent=t('locating');if(!navigator.geolocation){document.getElementById('radarStatus').textContent=t('error');return}navigator.geolocation.getCurrentPosition(function(pos){userLat=pos.coords.latitude;userLng=pos.coords.longitude;skip=[];rank()},function(){document.getElementById('radarStatus').textContent=t('denied')},{enableHighAccuracy:true,timeout:15000,maximumAge:30000})}
-  function focusPyli(){document.getElementById('radar').scrollIntoView({behavior:'smooth',block:'start'});if(userLat!=null){sorted=toilets.map(function(x){return Object.assign({},x,{dist:haversine(userLat,userLng,x.lat,x.lng)})}).sort(function(a,b){if(a.id==='pyli')return-1;if(b.id==='pyli')return 1;return a.dist-b.dist});idx=0;showCurrent()}else{locate();setTimeout(function(){if(userLat!=null){sorted=toilets.map(function(x){return Object.assign({},x,{dist:haversine(userLat,userLng,x.lat,x.lng)})}).sort(function(a,b){if(a.id==='pyli')return-1;if(b.id==='pyli')return 1;return a.dist-b.dist});idx=0;showCurrent()}},2000)}}
+  var heading=null,orientEl=document.getElementById('radarOrient'),blipEl=document.getElementById('radarBlip');
+  function bearing(lat1,lon1,lat2,lon2){var r=Math.PI/180,p1=lat1*r,p2=lat2*r,dl=(lon2-lon1)*r;var y=Math.sin(dl)*Math.cos(p2);var x=Math.cos(p1)*Math.sin(p2)-Math.sin(p1)*Math.cos(p2)*Math.cos(dl);return (Math.atan2(y,x)*180/Math.PI+360)%360}
+  function placeBlip(item){if(!blipEl||userLat==null)return;currentBearing=bearing(userLat,userLng,item.lat,item.lng);var b=currentBearing*Math.PI/180;var frac=0.25+Math.max(0,Math.min(1,item.dist/12000))*0.6;blipEl.style.left=(50+Math.sin(b)*frac*50)+'%';blipEl.style.top=(50-Math.cos(b)*frac*50)+'%'}
+  function applyHeading(){if(!orientEl)return;orientEl.style.transform='rotate('+(heading==null?0:-heading)+'deg)'}
+  function noteHeading(h){if(h==null||isNaN(h))return;heading=(h%360+360)%360;applyHeading()}
+  function onOrient(e){if(typeof e.webkitCompassHeading==='number'&&!isNaN(e.webkitCompassHeading)){noteHeading(e.webkitCompassHeading);return}if((e.absolute===true||e.type==='deviceorientationabsolute')&&typeof e.alpha==='number')noteHeading(360-e.alpha)}
+  function requestCompass(){var DOE=window.DeviceOrientationEvent;if(DOE&&typeof DOE.requestPermission==='function'){DOE.requestPermission().then(function(state){if(state==='granted')window.addEventListener('deviceorientation',onOrient,true)}).catch(function(){})}}
+  window.addEventListener('deviceorientationabsolute',onOrient,true);
+  window.addEventListener('deviceorientation',function(e){if(typeof e.webkitCompassHeading==='number'||e.absolute===true)onOrient(e)},true);
+  var audioArmed=false,sonarCtx=null,heading=null,currentBearing=null,prevSweep=null,lastPass=0;
+  var orientEl=document.getElementById('radarOrient'),blipEl=document.getElementById('radarBlip');
+  function soundOff(){try{return localStorage.getItem('hk-radar-sound')==='off'}catch(e){return false}}
+  function sonarGain(){var v=70;try{var s=localStorage.getItem('hk-radar-volume');if(s!=null)v=parseInt(s,10)}catch(e){}if(isNaN(v))v=70;return Math.max(0,Math.min(100,v))/100}
+  function sonarAudio(){var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;if(!sonarCtx)sonarCtx=new AC();if(sonarCtx.state==='suspended')sonarCtx.resume();return sonarCtx}
+  function playPing(soft){if(!audioArmed||soundOff())return;var ac=sonarAudio();if(!ac)return;var t0=ac.currentTime;var peak=(soft?0.04:0.1)*(0.4+0.6*sonarGain());function one(when,mul){var osc=ac.createOscillator();osc.type='sine';osc.frequency.setValueAtTime(1120,when);osc.frequency.exponentialRampToValueAtTime(760,when+0.16);var g=ac.createGain();g.gain.setValueAtTime(0.0001,when);g.gain.exponentialRampToValueAtTime(Math.max(0.0002,peak*mul),when+0.012);g.gain.exponentialRampToValueAtTime(0.0001,when+1.2);osc.connect(g);g.connect(ac.destination);osc.start(when);osc.stop(when+1.25)}one(t0,1);one(t0+0.28,0.32);lastPass=performance.now()}
+  function tickSweep(now){requestAnimationFrame(tickSweep);var radar=document.getElementById('radar');if(!audioArmed||!radar||!radar.classList.contains('found')||currentBearing==null){prevSweep=null;return}if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;var p=(now%4800)/4800;var sweep=(72+p*360)%360;var h=heading==null?0:heading;var target=(currentBearing-h+360)%360;var prev=prevSweep;prevSweep=sweep;if(prev==null)return;var crossed=prev<=sweep?(prev<target&&sweep>=target):(target>prev||target<=sweep);if(crossed&&now-lastPass>3000)playPing(true)}
+  requestAnimationFrame(tickSweep);
+  function showCurrent(ping){if(!sorted.length)return;var item=sorted[idx];document.getElementById('radar').classList.add('found');placeBlip(item);document.getElementById('radarName').textContent=item.names[lang]||item.names.en;var d=Math.round(item.dist);if(d<1000){document.getElementById('radarDist').textContent=d;document.getElementById('radarUnit').textContent=t('m')}else{document.getElementById('radarDist').textContent=(d/1000).toFixed(1);document.getElementById('radarUnit').textContent=t('km')}document.getElementById('radarStatus').textContent='';var m=document.getElementById('btnMaps');m.href='https://www.google.com/maps/dir/?api=1&destination='+item.lat+','+item.lng;m.style.display='inline-block';document.getElementById('btnSkip').style.display=sorted.length>1?'inline-block':'none';if(ping)playPing(false)}
+  function rank(){sorted=toilets.filter(function(x){return skip.indexOf(x.id)<0}).map(function(x){return Object.assign({},x,{dist:haversine(userLat,userLng,x.lat,x.lng)})}).sort(function(a,b){return a.dist-b.dist});idx=0;showCurrent(true)}
+  function locate(){audioArmed=true;requestCompass();document.getElementById('radar').classList.remove('found');document.getElementById('radarStatus').textContent=t('locating');if(!navigator.geolocation){document.getElementById('radarStatus').textContent=t('error');return}navigator.geolocation.getCurrentPosition(function(pos){userLat=pos.coords.latitude;userLng=pos.coords.longitude;skip=[];rank()},function(){document.getElementById('radar').classList.remove('found');document.getElementById('radarStatus').textContent=t('denied')},{enableHighAccuracy:true,timeout:15000,maximumAge:30000})}
+  function focusPyli(){audioArmed=true;document.getElementById('radar').scrollIntoView({behavior:'smooth',block:'start'});if(userLat!=null){sorted=toilets.map(function(x){return Object.assign({},x,{dist:haversine(userLat,userLng,x.lat,x.lng)})}).sort(function(a,b){if(a.id==='pyli')return-1;if(b.id==='pyli')return 1;return a.dist-b.dist});idx=0;showCurrent(true)}else{locate();setTimeout(function(){if(userLat!=null){sorted=toilets.map(function(x){return Object.assign({},x,{dist:haversine(userLat,userLng,x.lat,x.lng)})}).sort(function(a,b){if(a.id==='pyli')return-1;if(b.id==='pyli')return 1;return a.dist-b.dist});idx=0;showCurrent(true)}},2000)}}
   document.getElementById('btnLocate').addEventListener('click',locate);
   document.getElementById('btnSkip').addEventListener('click',function(){if(!sorted.length)return;skip.push(sorted[idx].id);rank()});
   document.querySelectorAll('.btn-pyli').forEach(function(btn){btn.addEventListener('click',focusPyli)});
-  document.addEventListener('hk-lang',function(e){lang=(e&&supported.indexOf(e.detail)>=0)?e.detail:currentLang();if(userLat!=null)showCurrent()});
+  document.addEventListener('hk-lang',function(e){lang=(e&&supported.indexOf(e.detail)>=0)?e.detail:currentLang();if(userLat!=null)showCurrent(false)});
 })();
 </script>
 <script src="hk-click.js?v=2" defer></script>
