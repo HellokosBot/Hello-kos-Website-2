@@ -537,7 +537,7 @@
   function loadKtel() {
     if (ktelData) return Promise.resolve(ktelData);
     if (ktelPromise) return ktelPromise;
-    ktelPromise = fetch("data/bus/ktel.json?v=4").then(function (r) { return r.json(); }).then(function (j) {
+    ktelPromise = fetch("data/bus/ktel.json?v=5").then(function (r) { return r.json(); }).then(function (j) {
       ktelData = j || {};
       return ktelData;
     }).catch(function () { ktelData = {}; return ktelData; });
@@ -569,9 +569,50 @@
     var s = ktelStop(id);
     return !!(s && s.group === group);
   }
-  function resolveKtelStop(group, line, placeObj) {
+  function outStopId(id) {
+    var s = ktelStop(id);
+    return s && s.side === "out" ? id : null;
+  }
+  function westLineIds() {
+    return { "kos-kefalos": 1, "kos-kardamena": 1, "kos-marmari": 1, "kos-zia": 1, "kos-antimachia": 1, "kos-tigaki": 1, "kos-pyli": 1, "kos-mastichari": 1, "kos-airport": 1 };
+  }
+  function linesPast(stopId) {
+    var ids = westLineIds();
+    return ((ktelData && ktelData.lines) || []).filter(function (l) {
+      return ids[l.id] && l.stops && l.stops.indexOf(stopId) >= 0;
+    });
+  }
+  function cheapestLine(lines) {
+    var best = lines[0], i;
+    for (i = 1; i < lines.length; i++) if (Number(lines[i].priceEUR) < Number(best.priceEUR)) best = lines[i];
+    return best;
+  }
+  function mergedOutTimes(lines, dateStr) {
+    var seen = {}, out = [];
+    (lines || []).forEach(function (l) {
+      if (l.validFrom && dateStr < l.validFrom) return;
+      ktelTimes(l, dateStr, "out").forEach(function (t) {
+        if (!seen[t]) { seen[t] = 1; out.push(t); }
+      });
+    });
+    out.sort(function (a, b) { return toMin(a) - toMin(b); });
+    return out;
+  }
+  function resolveKtelStop(group, line, placeObj, dir) {
     var ids = [];
     if (line && line.stops) line.stops.forEach(function (id) { if (stopInGroup(id, group)) ids.push(id); });
+    if (group === "kos" && dir === "out" && line && line.stops) {
+      line.stops.forEach(function (id) {
+        var s = ktelStop(id);
+        if (s && s.side === "out" && ids.indexOf(id) < 0) ids.push(id);
+      });
+    }
+    if (group === "kos" && dir !== "out") {
+      ids = ids.filter(function (id) {
+        var s = ktelStop(id);
+        return !(s && s.side === "out");
+      });
+    }
     if (!ids.length && ktelStop(group)) ids = [group];
     if (!ids.length) return null;
     if (ids.length === 1 || !placeObj || placeObj.lat == null) return ktelStop(ids[ids.length - 1]);
@@ -584,6 +625,15 @@
     }
     return ktelStop(best);
   }
+  function legStop(leg, which, placeObj) {
+    var explicit = which === "board" ? leg.boardId : leg.exitId;
+    if (explicit) return ktelStop(explicit);
+    var line = leg.line;
+    var group = which === "board"
+      ? (leg.dir === "out" ? line.from : line.to)
+      : (leg.dir === "out" ? line.to : line.from);
+    return resolveKtelStop(group, line, placeObj, leg.dir);
+  }
   function findKtelLine(a, b) {
     var i, line, list = (ktelData && ktelData.lines) || [];
     for (i = 0; i < list.length; i++) {
@@ -594,7 +644,22 @@
     return null;
   }
   function ktelRide(originId, destId) {
-    var a = ktelEnd(originId), b = ktelEnd(destId);
+    var oOut = outStopId(originId);
+    var dOut = outStopId(destId);
+    if (dOut) {
+      var oStop = oOut ? ktelStop(oOut) : null;
+      var dStop = ktelStop(dOut);
+      if (oStop && dStop && oStop.lng <= dStop.lng) return null;
+      var originEnd = oOut ? "kos" : ktelEnd(originId);
+      if (originEnd && originEnd !== "kos") return null;
+      var originPlace = place(originId);
+      if (!oStop && originPlace && dStop && originPlace.lng != null && originPlace.lng < dStop.lng - 0.008) return null;
+      if (!oStop && originPlace && dStop && originPlace.lat != null && hav(originPlace, dStop) < 350) return null;
+      var passing = linesPast(dOut);
+      if (!passing.length) return null;
+      return { legs: [{ line: cheapestLine(passing), dir: "out", merged: true, mergedLines: passing, boardId: oOut || null, exitId: dOut }], originId: originId, destId: destId };
+    }
+    var a = oOut ? "kos" : ktelEnd(originId), b = ktelEnd(destId);
     if (!a && !b) return null;
     if (!a) a = "kos";
     if (!b) b = "kos";
@@ -604,7 +669,6 @@
     var first = findKtelLine(a, "kos");
     var second = findKtelLine("kos", b);
     if (a !== "kos" && b !== "kos" && first && second) return { legs: [first, second], originId: originId, destId: destId };
-    if (direct) return { legs: [direct], originId: originId, destId: destId };
     return null;
   }
   function money(n) {
@@ -623,14 +687,14 @@
       card.appendChild(el("p", "bus-line", "KTEL"));
       var fromGroup = leg.dir === "out" ? line.from : line.to;
       var toGroup = leg.dir === "out" ? line.to : line.from;
-      var fromStop = resolveKtelStop(fromGroup, line, origin);
-      var toStop = resolveKtelStop(toGroup, line, dest);
+      var fromStop = legStop(leg, "board", origin);
+      var toStop = legStop(leg, "exit", dest);
       card.appendChild(el("h2", "", (fromStop ? (fromStop.name.nl && pnameKtel(fromStop)) : "") + " " + tx("to") + " " + pnameKtel(toStop)));
       card.appendChild(el("p", "bus-price", tx("ktelPrice").replace("{eur}", money(line.priceEUR))));
       if (line.validFrom && clock.date < line.validFrom) {
         card.appendChild(el("p", "bus-none", tx("notYet").replace("{date}", line.validFrom.split("-").reverse().join("/"))));
       } else {
-        var allGo = ktelTimes(line, clock.date, leg.dir);
+        var allGo = leg.merged ? mergedOutTimes(leg.mergedLines, clock.date) : ktelTimes(line, clock.date, leg.dir);
         var go = allGo.filter(function (t) { return toMin(t) >= clock.minutes; });
         var backDir = leg.dir === "out" ? "back" : "out";
         var allBack = ktelTimes(line, clock.date, backDir);
@@ -649,9 +713,10 @@
             go.slice(1, 4).forEach(function (t) { card.appendChild(el("div", "bus-time", t)); });
           }
         }
-        if (back.length) card.appendChild(el("p", "bus-last", tx("last") + ": " + back[back.length - 1]));
-        else if (allBack.length) card.appendChild(el("p", "bus-last", tx("last") + ": " + tx("nomore")));
-        else card.appendChild(el("p", "bus-last", tx("last") + ": " + tx("noDay")));
+        if (back.length && !leg.merged) card.appendChild(el("p", "bus-last", tx("last") + ": " + back[back.length - 1]));
+        else if (!leg.merged && allBack.length) card.appendChild(el("p", "bus-last", tx("last") + ": " + tx("nomore")));
+        else if (!leg.merged) card.appendChild(el("p", "bus-last", tx("last") + ": " + tx("noDay")));
+        if ((fromStop && fromStop.side === "out") || (toStop && toStop.side === "out")) card.appendChild(el("p", "bus-note", tx("ktelOut")));
       }
       var src = el("a", "bus-note", tx("timetable"));
       src.href = line.source;
@@ -673,8 +738,8 @@
     ride.legs.forEach(function (leg) {
       var fromGroup = leg.dir === "out" ? leg.line.from : leg.line.to;
       var toGroup = leg.dir === "out" ? leg.line.to : leg.line.from;
-      var board = ktelAsPlace(resolveKtelStop(fromGroup, leg.line, origin));
-      var exit = ktelAsPlace(resolveKtelStop(toGroup, leg.line, dest));
+      var board = ktelAsPlace(legStop(leg, "board", origin));
+      var exit = ktelAsPlace(legStop(leg, "exit", dest));
       if (origin && board && origin.lat != null && board.lat != null && origin.id !== board.id) walks.push({ from: origin, to: board });
       if (dest && exit && dest.lat != null && exit.lat != null && dest.id !== exit.id) walks.push({ from: exit, to: dest });
     });
@@ -688,7 +753,9 @@
   }
   function ktelAsPlace(stop) {
     if (!stop) return null;
-    return { id: "ktel-" + (stop.osmName || pnameKtel(stop)), lat: stop.lat, lng: stop.lng, name: stop.name };
+    var p = { id: "ktel-" + (stop.plus || stop.osmName || pnameKtel(stop)), lat: stop.lat, lng: stop.lng, name: stop.name };
+    if (stop.side) p.side = stop.side;
+    return p;
   }
   function ktelStopBlock(label, stop, walkFrom, walkTo) {
     var box = el("div", "bus-stop");
@@ -1248,12 +1315,12 @@
         meta.hops.push({ kind: "city", line: access.line, dir: access.dir, board: place(access.board), exit: place(access.exit), times: cTimes, back: cityTimes(dateStr, cBackId, false), price: tx("price"), therma: false, suspended: !cTimes.length });
       }
       ride.legs.forEach(function (leg) {
-        var fromGroup = leg.dir === "out" ? leg.line.from : leg.line.to;
-        var toGroup = leg.dir === "out" ? leg.line.to : leg.line.from;
         var open = !(leg.line.validFrom && dateStr < leg.line.validFrom);
-        var times = open ? ktelTimes(leg.line, dateStr, leg.dir) : [];
+        var times = open ? (leg.merged ? mergedOutTimes(leg.mergedLines, dateStr) : ktelTimes(leg.line, dateStr, leg.dir)) : [];
         var backDir = leg.dir === "out" ? "back" : "out";
-        meta.hops.push({ kind: "ktel", line: leg.line, board: ktelAsPlace(resolveKtelStop(fromGroup, leg.line, origin)), exit: ktelAsPlace(resolveKtelStop(toGroup, leg.line, dest)), times: times, back: open ? ktelTimes(leg.line, dateStr, backDir) : [], price: tx("ktelPrice").replace("{eur}", money(leg.line.priceEUR)), suspended: open && !times.length, valid: open, fromDate: leg.line.validFrom });
+        var boardStop = legStop(leg, "board", origin);
+        var exitStop = legStop(leg, "exit", dest);
+        meta.hops.push({ kind: "ktel", line: leg.line, board: ktelAsPlace(boardStop), exit: ktelAsPlace(exitStop), times: times, back: open && !leg.merged ? ktelTimes(leg.line, dateStr, backDir) : [], price: tx("ktelPrice").replace("{eur}", money(leg.line.priceEUR)), suspended: open && !times.length, valid: open, fromDate: leg.line.validFrom, outNote: !!((boardStop && boardStop.side === "out") || (exitStop && exitStop.side === "out")) });
       });
     } else {
       var fromUse = A.id, toUse = B.id, boardId = A.thermaOnly ? rawA : fromUse;
@@ -1400,6 +1467,7 @@
       else if (!hop.chosen) board.appendChild(el("p", "bus-none", whenAim === "arrive" ? tx("tooLate") : tx("nomore")));
       else board.appendChild(el("div", "bus-next", hop.chosen));
       if (hop.price) board.appendChild(el("p", "bus-price", hop.price));
+      if (hop.outNote) board.appendChild(el("p", "bus-note", tx("ktelOut")));
       if ((hop.times || []).length) board.appendChild(chipRow(hop.times, hop.chosen, idx));
       block(board);
       var alight = el("div", "");
@@ -1452,7 +1520,7 @@
     return hotelsPromise;
   }
   function boot() {
-    fetch("data/bus/stadsbus.json?v=6").then(function (r) { return r.json(); }).then(function (json) {
+    fetch("data/bus/stadsbus.json?v=7").then(function (r) { return r.json(); }).then(function (json) {
       data = json;
       return loadKtel();
     }).then(function () {
