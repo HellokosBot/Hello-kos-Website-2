@@ -223,7 +223,18 @@
 }
 .phone.bus-page .bus-street, .phone.bus-page .bus-unknown { margin: 0 0 6px; color: #444; font-size: .85rem; font-weight: 700; }
 .phone.bus-page .bus-unknown { color: #12393b; }
-.phone.bus-page .bus-map { height: 220px; border-radius: 14px; border: 2px solid #c2bba9; margin-top: 8px; background: #f7f4ee; }
+.phone.bus-page .bus-map { height: 220px; border-radius: 14px; border: 2px solid #c2bba9; margin-top: 8px; background: #f7f4ee; touch-action: pan-y pinch-zoom !important; }
+.phone.bus-page .bus-mapwrap { position: relative; }
+.phone.bus-page .bus-map.leaflet-container,
+.phone.bus-page .leaflet-container { touch-action: pan-y pinch-zoom !important; }
+.phone.bus-page .map-hint {
+  position: absolute; left: 50%; top: 168px; transform: translateX(-50%);
+  z-index: 800; max-width: 88%; padding: 8px 12px; border-radius: 999px;
+  background: rgba(255,255,255,.95); color: #1a2b34; font-weight: 800; font-size: .78rem;
+  text-align: center; line-height: 1.3; pointer-events: none; opacity: 0;
+  box-shadow: 0 4px 14px rgba(20, 70, 74, .12);
+}
+.phone.bus-page .map-hint.on { opacity: 1; }
 .phone.bus-page .bus-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .phone.bus-page .bus-chips .bus-btn { width: auto; margin: 0; }
 .phone.bus-page .bus-days { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 8px; }
@@ -467,31 +478,73 @@ body.bus-sheet-open { overflow: hidden; }
 .phone.bus-page .bus-sheet-when .bus-aim { margin-top: 8px; }
 .phone.bus-page .bus-sheet-when .bus-aim .bus-btn { min-height: 40px; padding: 8px 6px; }
 .phone.bus-page .bus-sheet-when .bus-date-slot { margin: 6px 0 0; }
-.phone.bus-page .time-stage { position: relative; margin-top: 8px; }
-.phone.bus-page .time-wheel {
-  height: 180px; overflow-y: auto; overscroll-behavior: contain;
-  scroll-snap-type: y mandatory;
-  background: #fff; border: 1px solid #e7e1d4; border-radius: 16px;
-  box-shadow: 0 6px 16px rgba(20, 70, 74, .06);
+.phone.bus-page .time-stage {
+  position: relative; margin-top: 8px; height: 200px;
+  background: #fff; border: 1px solid #e7e1d4; border-radius: 16px; overflow: hidden;
 }
-.phone.bus-page .time-pad { height: 72px; }
+.phone.bus-page .time-band {
+  position: absolute; left: 12px; right: 12px; top: 50%; height: 40px; margin-top: -20px;
+  border-radius: 999px; background: #e8dfc9; z-index: 0; pointer-events: none;
+}
+.phone.bus-page .time-wheel {
+  position: relative; z-index: 1;
+  height: 200px; overflow-y: auto; overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scroll-snap-type: y proximity;
+  background: transparent; border: 0; box-shadow: none;
+}
+.phone.bus-page .time-pad { height: 80px; }
 .phone.bus-page .time-slot {
   display: flex; align-items: center; justify-content: center;
-  width: 100%; height: 36px; margin: 0; padding: 0;
-  scroll-snap-align: center; scroll-snap-stop: normal;
+  width: 100%; height: 40px; margin: 0; padding: 0; box-sizing: border-box;
+  scroll-snap-align: center;
   border: 0; background: transparent; color: #6d6456;
   font: inherit; font-weight: 700; font-size: 1rem; cursor: pointer;
 }
 .phone.bus-page .time-slot.is-selected {
-  width: calc(100% - 56px);
-  margin-left: 12px;
-  margin-right: 44px;
-  background: #c2bba9;
-  color: #1a2b34;
-  font-weight: 800;
-  font-size: 1.15rem;
-  border-radius: 999px;
+  width: 100%; height: 40px; margin: 0; background: transparent;
+  color: #1a2b34; font-weight: 800;
 }
+.phone.bus-page .time-fmt { display: flex; justify-content: center; margin: 8px 0 0; }
+.phone.bus-page .time-fmt-btn {
+  margin: 0; padding: 6px 14px; border: 1px solid #e7e1d4; background: #fff; color: #1a2b34;
+  font: inherit; font-weight: 800; font-size: .82rem; cursor: pointer;
+}
+.phone.bus-page .time-fmt-btn:first-child { border-radius: 999px 0 0 999px; }
+.phone.bus-page .time-fmt-btn:last-child { border-radius: 0 999px 999px 0; margin-left: -1px; }
+.phone.bus-page .time-fmt-btn.on { background: #e8dfc9; }
+.phone.bus-page .ans-top {
+  display: flex; gap: 10px; align-items: center;
+  background: #fff; border: 1px solid #e7e1d4; border-radius: 16px;
+  padding: 16px; margin: 0 0 12px; box-shadow: 0 6px 16px rgba(20, 70, 74, .08);
+}
+.phone.bus-page .ans-main { flex: 1; min-width: 0; }
+.phone.bus-page .ans-times { margin: 0; font-weight: 800; font-size: 1.2rem; color: #1a2b34; line-height: 1.2; }
+.phone.bus-page .ans-meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
+.phone.bus-page .ans-line { display: inline-flex; align-items: center; gap: 6px; font-weight: 800; font-size: .85rem; color: #1a2b34; }
+.phone.bus-page .ans-swatch { width: 12px; height: 12px; border-radius: 4px; flex: 0 0 12px; }
+.phone.bus-page .ans-price { font-weight: 700; font-size: .85rem; color: #3e5557; }
+.phone.bus-page .ans-route { margin: 6px 0 0; font-weight: 700; font-size: .85rem; color: #5c6b62; }
+.phone.bus-page .ans-edit {
+  flex: 0 0 auto; margin: 0; padding: 8px 10px; border: 1px solid #e7e1d4; border-radius: 12px;
+  background: #f7f4ee; color: #1a2b34; font: inherit; font-weight: 800; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 4px;
+}
+.phone.bus-page .ans-card {
+  background: #fff; border: 1px solid #e7e1d4; border-radius: 16px; padding: 16px; margin: 0 0 12px;
+}
+.phone.bus-page .ans-step { display: flex; gap: 12px; }
+.phone.bus-page .ans-step + .ans-step { margin-top: 16px; }
+.phone.bus-page .ans-num {
+  flex: 0 0 28px; width: 28px; height: 28px; border-radius: 50%;
+  background: #e8dfc9; color: #1a2b34; font-weight: 800;
+  display: flex; align-items: center; justify-content: center;
+}
+.phone.bus-page .ans-body { flex: 1; min-width: 0; }
+.phone.bus-page .ans-dep { margin: 0 0 6px; font-weight: 800; font-size: 1.15rem; color: #1a2b34; }
+.phone.bus-page .ans-hop + .ans-hop { margin-top: 14px; padding-top: 12px; border-top: 1px solid #e7e1d4; }
+.phone.bus-page .ans-again { margin-top: 8px; }
+.phone.bus-page .ans-again .bus-btn { margin: 0; }
 .phone.bus-page .time-edit {
   position: absolute; z-index: 2; right: 16px; top: 50%; margin-top: -16px;
   width: 32px; height: 32px; margin-left: 0; margin-bottom: 0; padding: 0;
@@ -625,6 +678,8 @@ window.HK_DICT = {
     "savedTitle": "Bewaarde reizen",
     "removeTrip": "Verwijder",
     "timeExact": "Typ een exacte tijd",
+    "fmt24": "24u",
+    "mapFingers": "Gebruik twee vingers om de kaart te verplaatsen",
     "shareWa": "WhatsApp",
     "toBadge": "Waar naartoe?",
     "ph": "Typ je hotel, strand, plaats…",
@@ -764,6 +819,8 @@ window.HK_DICT = {
     "savedTitle": "Gespeicherte Reisen",
     "removeTrip": "Entfernen",
     "timeExact": "Genaue Uhrzeit tippen",
+    "fmt24": "24h",
+    "mapFingers": "Verschiebe die Karte mit zwei Fingern",
     "shareWa": "WhatsApp",
     "toBadge": "Wohin?",
     "ph": "Tippe Hotel, Strand, Ort…",
@@ -903,6 +960,8 @@ window.HK_DICT = {
     "savedTitle": "Saved trips",
     "removeTrip": "Remove",
     "timeExact": "Type an exact time",
+    "fmt24": "24h",
+    "mapFingers": "Use two fingers to move the map",
     "shareWa": "WhatsApp",
     "toBadge": "Where to?",
     "ph": "Type your hotel, beach, place…",
@@ -1042,6 +1101,8 @@ window.HK_DICT = {
     "savedTitle": "Viaggi salvati",
     "removeTrip": "Rimuovi",
     "timeExact": "Scrivi un orario preciso",
+    "fmt24": "24h",
+    "mapFingers": "Usa due dita per spostare la mappa",
     "shareWa": "WhatsApp",
     "toBadge": "Dove vai?",
     "ph": "Scrivi hotel, spiaggia, luogo…",
@@ -1181,6 +1242,8 @@ window.HK_DICT = {
     "savedTitle": "Kayıtlı yolculuklar",
     "removeTrip": "Kaldır",
     "timeExact": "Tam saati yaz",
+    "fmt24": "24s",
+    "mapFingers": "Haritayı iki parmakla kaydır",
     "shareWa": "WhatsApp",
     "toBadge": "Nereye?",
     "ph": "Yaz: otel, plaj, yer…",
@@ -1320,6 +1383,8 @@ window.HK_DICT = {
     "savedTitle": "Viajes guardados",
     "removeTrip": "Quitar",
     "timeExact": "Escribe una hora exacta",
+    "fmt24": "24h",
+    "mapFingers": "Usa dos dedos para mover el mapa",
     "shareWa": "WhatsApp",
     "toBadge": "¿Adónde?",
     "ph": "Escribe hotel, playa, lugar…",
