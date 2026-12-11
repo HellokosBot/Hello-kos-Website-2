@@ -1349,15 +1349,20 @@
       aim.appendChild(b);
     });
     box.appendChild(aim);
-    box.appendChild(timeFormatToggle());
     var shown = whenTime ? fmtMin(Math.round(toMin(whenTime) / 10) * 10 % 1440) : fmtMin(Math.round(athens().minutes / 10) * 10 % 1440);
-    var stage = el("div", "time-stage");
-    var band = el("div", "time-band");
-    band.setAttribute("aria-hidden", "true");
+    var tools = el("div", "time-tools");
+    var field = document.createElement("input");
+    field.className = "time-field";
+    field.type = "time";
+    field.step = "60";
+    field.value = whenTime || shown;
+    field.setAttribute("aria-label", tx("timeExact"));
+    tools.appendChild(field);
+    tools.appendChild(timeFormatToggle());
+    box.appendChild(tools);
     var list = el("div", "time-wheel");
     list.setAttribute("role", "listbox");
     list.setAttribute("aria-label", tx("timeHead"));
-    list.appendChild(el("div", "time-pad"));
     var m;
     for (m = 0; m < 1440; m += 10) {
       var label = fmtMin(m);
@@ -1367,24 +1372,7 @@
       slot.setAttribute("role", "option");
       list.appendChild(slot);
     }
-    list.appendChild(el("div", "time-pad"));
-    var edit = el("button", "time-edit", "\u270e");
-    edit.type = "button";
-    edit.setAttribute("aria-label", tx("timeExact"));
-    var exact = document.createElement("input");
-    exact.className = "time-exact";
-    exact.type = "time";
-    exact.step = "60";
-    exact.hidden = true;
-    exact.value = whenTime || shown;
-    exact.setAttribute("aria-label", tx("timeExact"));
-    var chosen = el("p", "time-chosen", showTime(whenTime || shown));
-    stage.appendChild(band);
-    stage.appendChild(list);
-    stage.appendChild(edit);
-    stage.appendChild(exact);
-    box.appendChild(stage);
-    box.appendChild(chosen);
+    box.appendChild(list);
     return box;
   }
   function timeFormatToggle() {
@@ -1407,9 +1395,9 @@
     ok.type = "button";
     ok.addEventListener("click", function () {
       var dateEl = document.getElementById("busDate");
-      var timeEl = document.querySelector(".time-exact");
+      var timeEl = document.querySelector(".time-field");
       if (dateEl && dateEl.value) whenDate = dateEl.value;
-      if (timeEl && !timeEl.hidden && timeEl.value) whenTime = timeEl.value;
+      if (timeEl && timeEl.dataset.dirty === "1" && timeEl.value) whenTime = timeEl.value;
       sheet = "";
       render();
     });
@@ -1775,7 +1763,6 @@
     return hotelsPromise;
   }
   var tickCtx = null;
-  var holdExact = false;
   function armTickAudio() {
     var AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return null;
@@ -1805,28 +1792,56 @@
     var list = document.querySelector(".time-wheel");
     if (!list || list.dataset.armed) return;
     list.dataset.armed = "1";
-    var exact = document.querySelector(".time-exact");
-    var caption = document.querySelector(".time-chosen");
-    var edit = document.querySelector(".time-edit");
-    function centerSlot(slot) {
-      if (!slot) return;
-      list.scrollTop = slot.offsetTop - (list.clientHeight - slot.offsetHeight) / 2;
-    }
-    var current = list.querySelector(".time-slot.on");
-    var opened = current ? current.dataset.t : "";
-    var silent = true;
-    var last = opened;
-    var snapTimer = 0;
-    var settling = false;
+    var field = document.querySelector(".time-field");
+    var current = list.querySelector(".time-slot.is-selected");
+    var quiet = true;
+    var lastPass = current ? current.dataset.t : "";
     function mark(slot) {
       var slots = list.querySelectorAll(".time-slot");
       var i;
       for (i = 0; i < slots.length; i++) {
-        slots[i].classList.toggle("on", slots[i] === slot);
-        slots[i].classList.toggle("is-selected", slots[i] === slot);
+        var on = slots[i] === slot;
+        slots[i].classList.toggle("on", on);
+        slots[i].classList.toggle("is-selected", on);
       }
     }
-    function centered() {
+    function showInMiddle(slot, smooth) {
+      if (!slot) return;
+      var top = slot.getBoundingClientRect().top - list.getBoundingClientRect().top + list.scrollTop;
+      top = top - (list.clientHeight - slot.offsetHeight) / 2;
+      if (top < 0) top = 0;
+      if (smooth && list.scrollTo) list.scrollTo({ top: top, behavior: "smooth" });
+      else list.scrollTop = top;
+    }
+    if (current) showInMiddle(current, false);
+    setTimeout(function () { quiet = false; }, 80);
+    list.addEventListener("pointerdown", function () { armTickAudio(); });
+    list.addEventListener("click", function (ev) {
+      var slot = ev.target.closest ? ev.target.closest(".time-slot") : null;
+      if (!slot) return;
+      forced = null;
+      whenTime = slot.dataset.t;
+      if (!whenDate) whenDate = athens().date;
+      mark(slot);
+      if (field) {
+        field.value = whenTime;
+        field.dataset.dirty = "1";
+      }
+      ratchetTick();
+    });
+    if (field) field.addEventListener("change", function () {
+      if (!field.value) return;
+      forced = null;
+      whenTime = field.value;
+      if (!whenDate) whenDate = athens().date;
+      field.dataset.dirty = "1";
+      var near = fmtMin(Math.round(toMin(whenTime) / 10) * 10 % 1440);
+      var slot = list.querySelector('[data-t="' + near + '"]');
+      mark(slot);
+      showInMiddle(slot, true);
+      ratchetTick();
+    });
+    list.addEventListener("scroll", function () {
       var mid = list.scrollTop + list.clientHeight / 2;
       var slots = list.querySelectorAll(".time-slot");
       var best = null, bestD = 1e9, i, center;
@@ -1834,77 +1849,10 @@
         center = slots[i].offsetTop + slots[i].offsetHeight / 2;
         if (Math.abs(center - mid) < bestD) { bestD = Math.abs(center - mid); best = slots[i]; }
       }
-      return best;
-    }
-    function applySlot(slot, tick) {
-      if (!slot) return;
-      last = slot.dataset.t;
-      mark(slot);
-      if (holdExact) return;
-      forced = null;
-      whenTime = slot.dataset.t;
-      if (!whenDate) whenDate = athens().date;
-      if (caption) caption.textContent = showTime(whenTime);
-      if (exact) exact.value = whenTime;
-      if (tick) ratchetTick();
-    }
-    centerSlot(current);
-    setTimeout(function () {
-      silent = false;
-      var slot = centered();
-      if (slot && slot.dataset.t !== opened) applySlot(slot, false);
-    }, 90);
-    function openExact() {
-      if (!exact) return;
-      exact.hidden = false;
-      exact.value = whenTime || last || "";
-      exact.focus();
-      if (exact.showPicker) { try { exact.showPicker(); } catch (e) {} }
-    }
-    if (edit) edit.addEventListener("click", openExact);
-    list.addEventListener("pointerdown", function () { armTickAudio(); });
-    list.addEventListener("click", function (ev) {
-      var slot = ev.target.closest ? ev.target.closest(".time-slot") : null;
-      if (!slot) return;
-      if (slot.classList.contains("on")) { openExact(); return; }
-      holdExact = false;
-      centerSlot(slot);
-    });
-    if (exact) exact.addEventListener("change", function () {
-      if (!exact.value) return;
-      forced = null;
-      whenTime = exact.value;
-      if (!whenDate) whenDate = athens().date;
-      holdExact = true;
-      exact.hidden = true;
-      if (caption) caption.textContent = showTime(whenTime);
-      var near = fmtMin(Math.round(toMin(whenTime) / 10) * 10 % 1440);
-      var slot = list.querySelector('[data-t="' + near + '"]');
-      silent = true;
-      last = near;
-      mark(slot);
-      centerSlot(slot);
-      setTimeout(function () { silent = false; }, 180);
-    });
-    list.addEventListener("scroll", function () {
-      if (settling) return;
-      var best = centered();
-      if (best && best.dataset.t !== last) {
-        if (silent) { last = best.dataset.t; mark(best); }
-        else { holdExact = false; applySlot(best, true); }
-      }
-      clearTimeout(snapTimer);
-      snapTimer = setTimeout(function () {
-        if (silent) return;
-        var slot = centered();
-        if (!slot) return;
-        var target = slot.offsetTop - (list.clientHeight - slot.offsetHeight) / 2;
-        if (Math.abs(list.scrollTop - target) < 2) return;
-        settling = true;
-        if (list.scrollTo) list.scrollTo({ top: target, behavior: "smooth" });
-        else list.scrollTop = target;
-        setTimeout(function () { settling = false; }, 220);
-      }, 140);
+      if (!best || best.dataset.t === lastPass) return;
+      lastPass = best.dataset.t;
+      if (quiet) return;
+      ratchetTick();
     }, { passive: true });
   }
   var TRIP_KEY = "hk-bus-trips";
