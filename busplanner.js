@@ -1139,7 +1139,7 @@
   }
   function renderSheet() {
     var step = sheet === "to" ? 2 : 1;
-    var overlay = el("div", "bus-sheet");
+    var overlay = el("div", "bus-sheet" + (sheet === "when" ? " bus-sheet-when" : ""));
     overlay.setAttribute("role", "dialog");
     overlay.setAttribute("aria-modal", "true");
     var bar = el("div", "bus-sheet-bar");
@@ -1165,6 +1165,7 @@
       body.appendChild(msg);
     }
     overlay.appendChild(body);
+    if (sheet === "when") overlay.appendChild(whenFooter());
     return overlay;
   }
   function render() {
@@ -1307,8 +1308,6 @@
     box.appendChild(aim);
     var shown = whenTime ? fmtMin(Math.round(toMin(whenTime) / 10) * 10 % 1440) : fmtMin(Math.round(athens().minutes / 10) * 10 % 1440);
     var stage = el("div", "time-stage");
-    var mark = el("div", "time-mark");
-    mark.setAttribute("aria-hidden", "true");
     var list = el("div", "time-wheel");
     list.setAttribute("role", "listbox");
     list.setAttribute("aria-label", tx("timeHead"));
@@ -1316,7 +1315,7 @@
     var m;
     for (m = 0; m < 1440; m += 10) {
       var label = fmtMin(m);
-      var slot = el("button", "time-slot" + (label === shown ? " on" : ""), label);
+      var slot = el("button", "time-slot" + (label === shown ? " on is-selected" : ""), label);
       slot.type = "button";
       slot.dataset.t = label;
       slot.setAttribute("role", "option");
@@ -1334,12 +1333,15 @@
     exact.value = whenTime || shown;
     exact.setAttribute("aria-label", tx("timeExact"));
     var chosen = el("p", "time-chosen", whenTime || shown);
-    stage.appendChild(mark);
     stage.appendChild(list);
     stage.appendChild(edit);
     stage.appendChild(exact);
     box.appendChild(stage);
     box.appendChild(chosen);
+    return box;
+  }
+  function whenFooter() {
+    var foot = el("div", "bus-sheet-foot");
     var ok = el("button", "bus-btn plan-go", tx("done"));
     ok.type = "button";
     ok.addEventListener("click", function () {
@@ -1350,8 +1352,8 @@
       sheet = "";
       render();
     });
-    box.appendChild(ok);
-    return box;
+    foot.appendChild(ok);
+    return foot;
   }
   function fmtMin(mins) {
     var m = ((mins % 1440) + 1440) % 1440;
@@ -1707,7 +1709,10 @@
     function mark(slot) {
       var slots = list.querySelectorAll(".time-slot");
       var i;
-      for (i = 0; i < slots.length; i++) slots[i].classList.toggle("on", slots[i] === slot);
+      for (i = 0; i < slots.length; i++) {
+        slots[i].classList.toggle("on", slots[i] === slot);
+        slots[i].classList.toggle("is-selected", slots[i] === slot);
+      }
     }
     function centered() {
       var mid = list.scrollTop + list.clientHeight / 2;
@@ -1968,6 +1973,14 @@
       var node = document.querySelector(".bus-sheet");
       if (!node || !window.visualViewport) return;
       var vv = window.visualViewport;
+      var nodeWhen = node.classList.contains("bus-sheet-when");
+      if (nodeWhen) {
+        var kb = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
+        node.style.bottom = "0px";
+        node.style.height = "100dvh";
+        node.style.paddingBottom = (68 + kb) + "px";
+        return;
+      }
       var cover = Math.max(72, Math.round(window.innerHeight - vv.height - vv.offsetTop));
       node.style.bottom = cover + "px";
     }, 40);
