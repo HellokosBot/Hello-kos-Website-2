@@ -1353,8 +1353,11 @@
     var tools = el("div", "time-tools");
     var field = document.createElement("input");
     field.className = "time-field";
-    field.type = "time";
-    field.step = "60";
+    field.type = "text";
+    field.setAttribute("inputmode", "numeric");
+    field.setAttribute("autocomplete", "off");
+    field.maxLength = 5;
+    field.placeholder = "14:30";
     field.value = whenTime || shown;
     field.setAttribute("aria-label", tx("timeExact"));
     tools.appendChild(field);
@@ -1397,7 +1400,12 @@
       var dateEl = document.getElementById("busDate");
       var timeEl = document.querySelector(".time-field");
       if (dateEl && dateEl.value) whenDate = dateEl.value;
-      if (timeEl && timeEl.dataset.dirty === "1" && timeEl.value) whenTime = timeEl.value;
+      if (timeEl && timeEl.value) {
+        var typed = parseClock(timeEl.value);
+        if (typed && (timeEl.dataset.dirty === "1" || typed !== (whenTime || ""))) {
+          if (timeEl.dataset.dirty === "1") whenTime = typed;
+        }
+      }
       sheet = "";
       render();
     });
@@ -1412,9 +1420,17 @@
   function use12() {
     var pref = "";
     try { pref = localStorage.getItem("hk-time-fmt") || ""; } catch (e) {}
-    if (pref === "12") return true;
-    if (pref === "24") return false;
-    return langCode() === "en";
+    return pref === "12";
+  }
+  function parseClock(raw) {
+    var d = String(raw || "").replace(/\D/g, "").slice(0, 4);
+    if (!d) return "";
+    var h, mi;
+    if (d.length <= 2) { h = Number(d); mi = 0; }
+    else if (d.length === 3) { h = Number(d.charAt(0)); mi = Number(d.slice(1)); }
+    else { h = Number(d.slice(0, 2)); mi = Number(d.slice(2)); }
+    if (h > 23 || mi > 59) return "";
+    return fmtMin(h * 60 + mi);
   }
   function showTime(hhmm) {
     if (hhmm == null || hhmm === "") return "";
@@ -1829,18 +1845,39 @@
       }
       ratchetTick();
     });
-    if (field) field.addEventListener("change", function () {
-      if (!field.value) return;
-      forced = null;
-      whenTime = field.value;
-      if (!whenDate) whenDate = athens().date;
-      field.dataset.dirty = "1";
-      var near = fmtMin(Math.round(toMin(whenTime) / 10) * 10 % 1440);
-      var slot = list.querySelector('[data-t="' + near + '"]');
-      mark(slot);
-      showInMiddle(slot, true);
-      ratchetTick();
-    });
+    if (field) {
+      field.addEventListener("focus", function () {
+        setTimeout(function () { try { field.select(); } catch (e) {} }, 0);
+      });
+      function applyTyped(raw) {
+        var parsed = parseClock(raw);
+        if (!parsed) {
+          if (whenTime) field.value = whenTime;
+          return;
+        }
+        var changed = parsed !== whenTime;
+        field.value = parsed;
+        field.dataset.dirty = "1";
+        if (!changed) return;
+        forced = null;
+        whenTime = parsed;
+        if (!whenDate) whenDate = athens().date;
+        var near = fmtMin(Math.round(toMin(parsed) / 10) * 10 % 1440);
+        var slot = list.querySelector('[data-t="' + near + '"]');
+        mark(slot);
+        showInMiddle(slot, true);
+        ratchetTick();
+      }
+      field.addEventListener("input", function () {
+        field.dataset.dirty = "1";
+        var digits = field.value.replace(/\D/g, "");
+        if (digits.length >= 4) applyTyped(digits.slice(0, 4));
+      });
+      field.addEventListener("blur", function () { if (field.dataset.dirty === "1") applyTyped(field.value); });
+      field.addEventListener("keydown", function (ev) {
+        if (ev.key === "Enter") { applyTyped(field.value); field.blur(); }
+      });
+    }
     list.addEventListener("scroll", function () {
       var mid = list.scrollTop + list.clientHeight / 2;
       var slots = list.querySelectorAll(".time-slot");
