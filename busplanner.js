@@ -19,6 +19,7 @@
   var sheet = "";
   var planned = false;
   var needPulse = "";
+  var skipLeg = "";
   var routeData = null;
   var routePromise = null;
   var ktelData = null;
@@ -723,6 +724,13 @@
     if (code === "en" || code === "tr") return s;
     return s.replace(".", ",");
   }
+  function ktelSum(n) {
+    var eur = money(n);
+    var code = langCode();
+    if (code === "de" || code === "es") return eur + " €";
+    if (code === "en" || code === "tr") return "€" + eur;
+    return "€ " + eur;
+  }
   function renderKtel(root, ride, origin, dest) {
     var clock = chosenClock();
     ride.legs.forEach(function (leg, idx) {
@@ -977,6 +985,7 @@
     showAll = false;
     sheet = "";
     planned = false;
+    skipLeg = "";
     syncNeed();
     scrollKey = "top";
     render();
@@ -1067,6 +1076,7 @@
     whenAim = "depart";
     sheet = "";
     planned = false;
+    skipLeg = "";
     needPulse = "";
     stepMotion = "back";
     scrollKey = "top";
@@ -1156,6 +1166,7 @@
       fromLat = null;
       fromLng = null;
       forced = null;
+      skipLeg = "";
       render();
     });
     side.appendChild(swap);
@@ -1182,6 +1193,7 @@
       sheet = "";
       planned = true;
       forced = null;
+      skipLeg = "";
       scrollKey = "top";
       render();
     });
@@ -1523,6 +1535,54 @@
       end = hops[j].chosen ? toMin(hops[j].chosen) - (j > 0 ? (hops[j - 1].walkAfter || 0) : 0) : end;
     }
   }
+  function hopLineName(hop) {
+    if (!hop) return "";
+    if (hop.kind === "ktel") return "KTEL";
+    return tx("line") + " " + (hop.line ? hop.line.number : "");
+  }
+  function hopMeters(hop) {
+    if (!hop || !hop.board || !hop.exit || hop.board.lat == null || hop.exit.lat == null) return 0;
+    return hav(hop.board, hop.exit);
+  }
+  function nearestExitToward(hop, dest) {
+    if (!hop || !dest || dest.lat == null) return hop && hop.exit;
+    var list = [];
+    if (hop.kind === "city" && hop.dir && hop.dir.stops && hop.board) {
+      var at = hop.dir.stops.indexOf(hop.board.id);
+      var ids = at >= 0 ? hop.dir.stops.slice(at) : hop.dir.stops.slice();
+      ids.forEach(function (id) {
+        var p = place(id);
+        if (p && p.lat != null) list.push(p);
+      });
+    }
+    if (!list.length && hop.exit && hop.exit.lat != null) list.push(hop.exit);
+    var best = hop.exit;
+    var bestD = best && best.lat != null ? hav(best, dest) : 1e15;
+    list.forEach(function (p) {
+      if (!hop.board || p.id === hop.board.id) return;
+      var d = hav(p, dest);
+      if (d < bestD - 1) { best = p; bestD = d; }
+    });
+    return best || hop.exit;
+  }
+  function withSkip(meta) {
+    if (!skipLeg || !meta || !meta.hops || meta.hops.length < 2) return meta;
+    if (skipLeg === "first") {
+      meta.skipName = hopLineName(meta.hops[0]);
+      meta.hops = meta.hops.slice(1);
+    } else if (skipLeg === "second") {
+      var keep = meta.hops[0];
+      var better = nearestExitToward(keep, meta.dest);
+      if (better && (!keep.exit || better.id !== keep.exit.id)) {
+        keep.exit = better;
+        keep.exitAdjusted = true;
+      }
+      meta.skipName = hopLineName(meta.hops[1]);
+      meta.hops = [keep];
+    } else return meta;
+    meta.skipped = skipLeg;
+    return meta;
+  }
   function buildHops(dateStr) {
     var rawA = isHub(fromId) ? "akteon" : fromId;
     var pre = anchor(rawA);
@@ -1538,7 +1598,7 @@
       if (access && access.line) {
         var cTimes = cityTimes(dateStr, access.dir.id, false);
         var cBackId = access.dir.id.indexOf("-out") >= 0 ? access.dir.id.replace("-out", "-back") : access.dir.id.replace("-back", "-out");
-        meta.hops.push({ kind: "city", line: access.line, dir: access.dir, board: place(access.board), exit: place(access.exit), times: cTimes, back: cityTimes(dateStr, cBackId, false), price: tx("price"), therma: false, suspended: !cTimes.length });
+        meta.hops.push({ kind: "city", line: access.line, dir: access.dir, board: place(access.board), exit: place(access.exit), times: cTimes, back: cityTimes(dateStr, cBackId, false), price: tx("price"), priceSum: tx("priceSum"), therma: false, suspended: !cTimes.length });
       }
       ride.legs.forEach(function (leg) {
         var open = !(leg.line.validFrom && dateStr < leg.line.validFrom);
@@ -1546,7 +1606,7 @@
         var backDir = leg.dir === "out" ? "back" : "out";
         var boardStop = legStop(leg, "board", origin);
         var exitStop = legStop(leg, "exit", dest);
-        meta.hops.push({ kind: "ktel", line: leg.line, board: ktelAsPlace(boardStop), exit: ktelAsPlace(exitStop), times: times, back: open && !leg.merged ? ktelTimes(leg.line, dateStr, backDir) : [], price: tx("ktelPrice").replace("{eur}", money(leg.line.priceEUR)), suspended: open && !times.length, valid: open, fromDate: leg.line.validFrom, outNote: !!((boardStop && boardStop.side === "out") || (exitStop && exitStop.side === "out")) });
+        meta.hops.push({ kind: "ktel", line: leg.line, board: ktelAsPlace(boardStop), exit: ktelAsPlace(exitStop), times: times, back: open && !leg.merged ? ktelTimes(leg.line, dateStr, backDir) : [], price: tx("ktelPrice").replace("{eur}", money(leg.line.priceEUR)), priceSum: ktelSum(leg.line.priceEUR), suspended: open && !times.length, valid: open, fromDate: leg.line.validFrom, outNote: !!((boardStop && boardStop.side === "out") || (exitStop && exitStop.side === "out")) });
       });
     } else {
       var fromUse = A.id, toUse = B.id, boardId = A.thermaOnly ? rawA : fromUse;
@@ -1565,7 +1625,7 @@
       cityLegs.forEach(function (leg) {
         var times = cityTimes(dateStr, leg.dir.id, leg.therma);
         var backId = leg.dir.id.indexOf("-out") >= 0 ? leg.dir.id.replace("-out", "-back") : leg.dir.id.replace("-back", "-out");
-        meta.hops.push({ kind: "city", line: leg.line, dir: leg.dir, board: leg.board, exit: leg.exit, times: times, back: cityTimes(dateStr, backId, false), price: tx("price"), therma: leg.therma, suspended: leg.therma && !times.length });
+        meta.hops.push({ kind: "city", line: leg.line, dir: leg.dir, board: leg.board, exit: leg.exit, times: times, back: cityTimes(dateStr, backId, false), price: tx("price"), priceSum: tx("priceSum"), therma: leg.therma, suspended: leg.therma && !times.length });
       });
     }
     return meta;
@@ -1579,7 +1639,7 @@
     var i, date, meta, last, times;
     for (i = 1; i <= 21; i++) {
       date = addDays(startDate, i);
-      meta = buildHops(date);
+      meta = withSkip(buildHops(date));
       if (!meta.hops.length) continue;
       last = meta.hops[meta.hops.length - 1];
       times = sortedTimes(last.times);
@@ -1611,7 +1671,9 @@
     return wrap;
   }
   function renderAnswer(root) {
-    var meta = buildHops(chosenClock().date);
+    var full = buildHops(chosenClock().date);
+    var twoBus = full.hops.length === 2 && !skipLeg;
+    var meta = withSkip(full);
     var origin = meta.origin, dest = meta.dest, ride = meta.ride, A = meta.A, B = meta.B;
     if (!ride && (A.far || B.far)) {
       root.appendChild(buildMap([], origin, dest));
@@ -1630,7 +1692,7 @@
     for (i = 0; i < hops.length; i++) {
       var nxt = hops[i + 1];
       hops[i].walkAfter = nxt ? walkMinBetween(hops[i].exit, nxt.board) : walkMinBetween(hops[i].exit, dest);
-      hops[i].ride = rideInfo(hops[i].line, hops[i].board, hops[i].exit);
+      hops[i].ride = hops[i].exitAdjusted ? rideInfo(null, hops[i].board, hops[i].exit) : rideInfo(hops[i].line, hops[i].board, hops[i].exit);
     }
     if (!runsThatDay(hops)) {
       root.appendChild(laterNote(chosenClock().date, true));
@@ -1685,13 +1747,23 @@
       badge.appendChild(document.createTextNode(hop.kind === "ktel" ? "KTEL" : (tx("line") + " " + (hop.line ? hop.line.number : ""))));
       metaRow.appendChild(badge);
     });
-    hops.forEach(function (hop) {
-      if (hop.price && /\d/.test(hop.price) && !metaRow.querySelector(".ans-price")) metaRow.appendChild(el("span", "ans-price", hop.price));
-    });
+    var amounts = [];
+    hops.forEach(function (hop) { if (hop.priceSum) amounts.push(hop.priceSum); });
+    if (amounts.length) metaRow.appendChild(el("span", "ans-price", amounts.join(" + ")));
     main.appendChild(metaRow);
     main.appendChild(el("p", "ans-route", fieldName(1) + " \u2192 " + fieldName(2)));
     top.appendChild(main);
     top.appendChild(editAnswer());
+    if (meta.skipped && meta.skipName) {
+      var back = el("button", "skip-bar", tx("skipGone").replace("{line}", meta.skipName));
+      back.type = "button";
+      back.addEventListener("click", function () {
+        skipLeg = "";
+        forced = null;
+        render();
+      });
+      root.appendChild(back);
+    }
     root.appendChild(top);
     var card = el("section", "ans-card");
     if (hops.length && !lastHop.chosen) card.appendChild(laterNote(chosenClock().date, false));
@@ -1719,12 +1791,25 @@
       hopBox.appendChild(el("p", "bus-kind", hop.kind === "ktel" ? tx("streek") : tx("line") + " " + (hop.line ? hop.line.number : "")));
       hopBox.appendChild(el("p", "bus-label", tx("board")));
       hopBox.appendChild(el("p", "bus-board", pname(hop.board)));
+      if (hop.price) hopBox.appendChild(el("p", "bus-price", hop.price));
       if (hop.valid === false) hopBox.appendChild(el("p", "bus-none", tx("notYet").replace("{date}", (hop.fromDate || "").split("-").reverse().join("/"))));
       else if (hop.suspended || !(hop.times || []).length) hopBox.appendChild(el("p", "bus-none", tx("suspended")));
       else if (!hop.chosen) hopBox.appendChild(el("p", "bus-none", whenAim === "arrive" ? tx("tooLate") : tx("nomore")));
       else hopBox.appendChild(el("p", "ans-dep", showTime(hop.chosen)));
       if (hop.outNote) hopBox.appendChild(el("p", "bus-note", tx("ktelOut")));
       if ((hop.times || []).length) hopBox.appendChild(chipRow(hop.times, hop.chosen, idx));
+      if (twoBus) {
+        var meters = Math.round(hopMeters(hop));
+        if (meters > 0 && meters < 600) hopBox.appendChild(el("p", "skip-hint", tx("shortHop").replace("{m}", String(meters))));
+        var drop = el("button", "skip-bus", tx("skipBus"));
+        drop.type = "button";
+        drop.addEventListener("click", function () {
+          skipLeg = idx === 0 ? "first" : "second";
+          forced = null;
+          render();
+        });
+        hopBox.appendChild(drop);
+      }
       if (idx === hops.length - 1 && (hop.back || []).length) hopBox.appendChild(el("p", "bus-last", tx("last") + ": " + showTime(hop.back[hop.back.length - 1])));
       ride.appendChild(hopBox);
       if (idx < hops.length - 1 && walkMinBetween(hop.exit, hops[idx + 1].board)) {
@@ -1911,7 +1996,8 @@
       mode: whenAim || "depart",
       geo: fromGeo ? 1 : 0,
       lat: fromLat,
-      lng: fromLng
+      lng: fromLng,
+      skip: skipLeg || ""
     };
   }
   function sameTrip(a, b) {
@@ -1919,6 +2005,7 @@
     if (a.from !== b.from || a.to !== b.to) return false;
     if ((a.day || "") !== (b.day || "") || (a.time || "") !== (b.time || "")) return false;
     if ((a.mode || "depart") !== (b.mode || "depart")) return false;
+    if ((a.skip || "") !== (b.skip || "")) return false;
     if ((a.geo ? 1 : 0) !== (b.geo ? 1 : 0)) return false;
     if (a.geo && b.geo) {
       return Math.round(Number(a.lat) * 1e4) === Math.round(Number(b.lat) * 1e4) && Math.round(Number(a.lng) * 1e4) === Math.round(Number(b.lng) * 1e4);
@@ -1946,6 +2033,7 @@
     if (whenDate) q.set("day", whenDate);
     if (whenTime) q.set("time", whenTime);
     q.set("mode", whenAim || "depart");
+    if (skipLeg === "first" || skipLeg === "second") q.set("skip", skipLeg);
     if (fromGeo && fromLat != null && fromLng != null) {
       q.set("geo", "1");
       q.set("lat", String(Math.round(fromLat * 1e5) / 1e5));
@@ -1976,6 +2064,8 @@
     whenDate = q.get("day") || "";
     whenTime = q.get("time") || "";
     if (q.get("mode") === "arrive" || q.get("mode") === "depart") whenAim = q.get("mode");
+    if (q.get("skip") === "first" || q.get("skip") === "second") skipLeg = q.get("skip");
+    else skipLeg = "";
     if (q.get("geo") === "1") {
       var lat = Number(q.get("lat")), lng = Number(q.get("lng"));
       if (isFinite(lat) && isFinite(lng)) { fromGeo = true; fromLat = lat; fromLng = lng; }
@@ -1991,6 +2081,7 @@
     fromGeo = !!t.geo;
     fromLat = t.geo && t.lat != null ? Number(t.lat) : null;
     fromLng = t.geo && t.lng != null ? Number(t.lng) : null;
+    skipLeg = t.skip === "first" || t.skip === "second" ? t.skip : "";
     planned = true;
     sheet = "";
     forced = null;
@@ -2024,7 +2115,7 @@
     return box;
   }
   function shareBlurb() {
-    var meta = buildHops(chosenClock().date);
+    var meta = withSkip(buildHops(chosenClock().date));
     var hop = null, i;
     for (i = 0; i < (meta.hops || []).length; i++) {
       if (meta.hops[i].line) { hop = meta.hops[i]; break; }
