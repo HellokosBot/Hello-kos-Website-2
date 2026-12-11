@@ -724,6 +724,13 @@
     if (code === "en" || code === "tr") return s;
     return s.replace(".", ",");
   }
+  function ktelSum(n) {
+    var eur = money(n);
+    var code = langCode();
+    if (code === "de" || code === "es") return eur + " €";
+    if (code === "en" || code === "tr") return "€" + eur;
+    return "€ " + eur;
+  }
   function renderKtel(root, ride, origin, dest) {
     var clock = chosenClock();
     ride.legs.forEach(function (leg, idx) {
@@ -1591,7 +1598,7 @@
       if (access && access.line) {
         var cTimes = cityTimes(dateStr, access.dir.id, false);
         var cBackId = access.dir.id.indexOf("-out") >= 0 ? access.dir.id.replace("-out", "-back") : access.dir.id.replace("-back", "-out");
-        meta.hops.push({ kind: "city", line: access.line, dir: access.dir, board: place(access.board), exit: place(access.exit), times: cTimes, back: cityTimes(dateStr, cBackId, false), price: tx("price"), therma: false, suspended: !cTimes.length });
+        meta.hops.push({ kind: "city", line: access.line, dir: access.dir, board: place(access.board), exit: place(access.exit), times: cTimes, back: cityTimes(dateStr, cBackId, false), price: tx("price"), priceSum: tx("priceSum"), therma: false, suspended: !cTimes.length });
       }
       ride.legs.forEach(function (leg) {
         var open = !(leg.line.validFrom && dateStr < leg.line.validFrom);
@@ -1599,7 +1606,7 @@
         var backDir = leg.dir === "out" ? "back" : "out";
         var boardStop = legStop(leg, "board", origin);
         var exitStop = legStop(leg, "exit", dest);
-        meta.hops.push({ kind: "ktel", line: leg.line, board: ktelAsPlace(boardStop), exit: ktelAsPlace(exitStop), times: times, back: open && !leg.merged ? ktelTimes(leg.line, dateStr, backDir) : [], price: tx("ktelPrice").replace("{eur}", money(leg.line.priceEUR)), suspended: open && !times.length, valid: open, fromDate: leg.line.validFrom, outNote: !!((boardStop && boardStop.side === "out") || (exitStop && exitStop.side === "out")) });
+        meta.hops.push({ kind: "ktel", line: leg.line, board: ktelAsPlace(boardStop), exit: ktelAsPlace(exitStop), times: times, back: open && !leg.merged ? ktelTimes(leg.line, dateStr, backDir) : [], price: tx("ktelPrice").replace("{eur}", money(leg.line.priceEUR)), priceSum: ktelSum(leg.line.priceEUR), suspended: open && !times.length, valid: open, fromDate: leg.line.validFrom, outNote: !!((boardStop && boardStop.side === "out") || (exitStop && exitStop.side === "out")) });
       });
     } else {
       var fromUse = A.id, toUse = B.id, boardId = A.thermaOnly ? rawA : fromUse;
@@ -1618,7 +1625,7 @@
       cityLegs.forEach(function (leg) {
         var times = cityTimes(dateStr, leg.dir.id, leg.therma);
         var backId = leg.dir.id.indexOf("-out") >= 0 ? leg.dir.id.replace("-out", "-back") : leg.dir.id.replace("-back", "-out");
-        meta.hops.push({ kind: "city", line: leg.line, dir: leg.dir, board: leg.board, exit: leg.exit, times: times, back: cityTimes(dateStr, backId, false), price: tx("price"), therma: leg.therma, suspended: leg.therma && !times.length });
+        meta.hops.push({ kind: "city", line: leg.line, dir: leg.dir, board: leg.board, exit: leg.exit, times: times, back: cityTimes(dateStr, backId, false), price: tx("price"), priceSum: tx("priceSum"), therma: leg.therma, suspended: leg.therma && !times.length });
       });
     }
     return meta;
@@ -1740,9 +1747,9 @@
       badge.appendChild(document.createTextNode(hop.kind === "ktel" ? "KTEL" : (tx("line") + " " + (hop.line ? hop.line.number : ""))));
       metaRow.appendChild(badge);
     });
-    hops.forEach(function (hop) {
-      if (hop.price && /\d/.test(hop.price) && !metaRow.querySelector(".ans-price")) metaRow.appendChild(el("span", "ans-price", hop.price));
-    });
+    var amounts = [];
+    hops.forEach(function (hop) { if (hop.priceSum) amounts.push(hop.priceSum); });
+    if (amounts.length) metaRow.appendChild(el("span", "ans-price", amounts.join(" + ")));
     main.appendChild(metaRow);
     main.appendChild(el("p", "ans-route", fieldName(1) + " \u2192 " + fieldName(2)));
     top.appendChild(main);
@@ -1784,6 +1791,7 @@
       hopBox.appendChild(el("p", "bus-kind", hop.kind === "ktel" ? tx("streek") : tx("line") + " " + (hop.line ? hop.line.number : "")));
       hopBox.appendChild(el("p", "bus-label", tx("board")));
       hopBox.appendChild(el("p", "bus-board", pname(hop.board)));
+      if (hop.price) hopBox.appendChild(el("p", "bus-price", hop.price));
       if (hop.valid === false) hopBox.appendChild(el("p", "bus-none", tx("notYet").replace("{date}", (hop.fromDate || "").split("-").reverse().join("/"))));
       else if (hop.suspended || !(hop.times || []).length) hopBox.appendChild(el("p", "bus-none", tx("suspended")));
       else if (!hop.chosen) hopBox.appendChild(el("p", "bus-none", whenAim === "arrive" ? tx("tooLate") : tx("nomore")));
