@@ -14,6 +14,9 @@
   var wantScroll = false;
   var dateOpen = false;
   var forced = null;
+  var sheet = "";
+  var planned = false;
+  var needPulse = "";
   var routeData = null;
   var routePromise = null;
   var ktelData = null;
@@ -850,56 +853,92 @@
       root.appendChild(renderLeg(leg.title, leg.line, leg.dir, leg.board, leg.exit, leg.therma, leg.walkFrom, leg.walkTo));
     });
   }
+  function fieldName(step) {
+    var id = step === 1 ? fromId : toId;
+    if (!id) return "";
+    if (step === 1 && fromGeo) {
+      var shown = place(id === "town" ? "akteon" : id);
+      return tx("locField").replace("{place}", pname(shown));
+    }
+    if (id === "town") return tx("kos");
+    if (id === "airport") return tx("airportShort");
+    var p = place(id);
+    return pname(p) || id;
+  }
+  function capWord(s) {
+    if (!s) return "";
+    return s.charAt(0).toLocaleUpperCase(langCode()) + s.slice(1);
+  }
+  function whenLabel() {
+    if (!whenDate && !whenTime) return tx("departNow");
+    var today = athens().date;
+    var date = whenDate || today;
+    var time = whenTime || fmtMin(athens().minutes);
+    var mode = whenAim === "arrive" ? tx("arriveWord") : tx("departWord");
+    var day = "";
+    if (date === addDays(today, 1)) day = tx("tomorrowWord");
+    else if (date !== today) day = capWord(tx(athensWeekday(date)));
+    if (whenAim === "arrive" && !day) return mode + " " + time;
+    if (day) return day + " · " + mode + " " + time;
+    return mode + " " + time;
+  }
+  function syncNeed() {
+    if (!needPulse) return;
+    if (!fromId && !toId) needPulse = "both";
+    else if (!fromId) needPulse = "from";
+    else if (!toId) needPulse = "to";
+    else needPulse = "";
+  }
+  function quickPicks() {
+    return [
+      { id: "town", key: "kos" },
+      { id: "airport", key: "airportShort" },
+      { id: "sight-kardamena", key: "kardamena" },
+      { id: "sight-tigaki", key: "tigaki" },
+      { id: "sight-zia", key: "zia" },
+      { id: "paradise-beach", key: "" },
+      { id: "stranden-mastichari", key: "mastichari" },
+      { id: "lambi", key: "lambi" },
+      { id: "psalidi", key: "psalidi" },
+      { id: "kefalos", key: "" }
+    ];
+  }
   function areaButtons(step) {
     var box = el("div", "");
     var wrap = el("div", "bus-areas");
     var selected = step === 1 ? fromId : toId;
-    [
-      { key: "kos", id: "town" },
-      { key: "psalidi", id: "psalidi" },
-      { key: "lambi", id: "lambi" },
-      { key: "kardamena", id: "sight-kardamena" },
-      { key: "tigaki", id: "sight-tigaki" },
-      { key: "zia", id: "sight-zia" }
-    ].forEach(function (item) {
-      var btn = el("button", "bus-btn" + (selected === item.id ? " on" : ""), tx(item.key));
+    quickPicks().forEach(function (item) {
+      var label = item.key ? tx(item.key) : pname(place(item.id));
+      var btn = el("button", "bus-btn" + (selected === item.id ? " on" : ""), label);
       btn.type = "button";
       btn.addEventListener("click", function () { choose(step, item.id, false); });
       wrap.appendChild(btn);
     });
     box.appendChild(wrap);
-    var air = el("button", "bus-btn" + (selected === "airport" ? " on" : ""), tx("airport"));
-    air.type = "button";
-    air.addEventListener("click", function () { choose(step, "airport", false); });
-    box.appendChild(air);
     return box;
   }
   function choose(step, id, geo) {
     forced = null;
-    if (step === 1) { fromId = id; toId = ""; showAll = false; fromGeo = !!geo; scrollKey = "busTo"; }
-    else { toId = id; showAll = false; scrollKey = (whenDate && whenTime) ? "busOut" : "busWhen"; }
+    if (step === 1) { fromId = id; fromGeo = !!geo; }
+    else { toId = id; }
+    showAll = false;
+    sheet = "";
+    planned = false;
+    syncNeed();
+    scrollKey = "top";
     render();
   }
   function searchBox(step) {
     var box = el("div", "bus-search");
     var input = document.createElement("input");
     input.type = "search";
-    input.placeholder = tx("ph");
+    input.placeholder = tx("searchPh");
+    input.autocomplete = "off";
+    input.enterKeyHint = "search";
     input.setAttribute("aria-label", tx(step === 1 ? "where" : "whereto"));
-    if (step === 1 && fromId) {
-      var shown = place(fromId === "town" ? "akteon" : fromId);
-      input.value = fromGeo ? tx("locField").replace("{place}", pname(shown)) : pname(shown);
-    }
-    if (step === 2 && toId) {
-      var destShown = place(toId === "town" ? townStop(fromId === "town" ? "akteon" : fromId) : toId);
-      input.value = pname(destShown);
-    }
     var hits = el("div", "bus-hits");
     hits.setAttribute("role", "listbox");
-    input.addEventListener("focus", function () {
-      loadHotels();
-      pinNode(input);
-    });
+    input.addEventListener("focus", function () { loadHotels(); });
     input.addEventListener("input", function () {
       hits.textContent = "";
       var q = input.value.trim();
@@ -929,28 +968,29 @@
     box.appendChild(hits);
     return box;
   }
+  function useMyLocation() {
+    if (!navigator.geolocation) { say(tx("locno")); return; }
+    navigator.geolocation.getCurrentPosition(function (pos) {
+      loadHotels().then(function () {
+        var lat = pos.coords.latitude, lng = pos.coords.longitude;
+        var stop = nearestStop(lat, lng);
+        var near = nearestPlace(lat, lng, 2000);
+        if (!stop || stop.meters > 1500) {
+          if (near) { choose(1, near.id, true); return; }
+          say(tx("ktel"));
+          return;
+        }
+        if (near && hav({ lat: lat, lng: lng }, near) <= 400 && !anchor(near.id).far) { choose(1, near.id, true); return; }
+        choose(1, stop.stop.id, true);
+      });
+    }, function () { say(tx("locno")); }, { enableHighAccuracy: true, timeout: 10000 });
+  }
   function locButton() {
     var b = el("button", "bus-btn loc-btn");
     b.type = "button";
     b.insertAdjacentHTML("beforeend", '<svg class="loc-icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="#12393b" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm8.94 3A9 9 0 0 0 13 3.06V1h-2v2.06A9 9 0 0 0 3.06 11H1v2h2.06A9 9 0 0 0 11 20.94V23h2v-2.06A9 9 0 0 0 20.94 13H23v-2h-2.06zM12 19a7 7 0 1 1 0-14 7 7 0 0 1 0 14z"/></svg>');
     b.appendChild(document.createTextNode(" " + tx("myloc")));
-    b.addEventListener("click", function () {
-      if (!navigator.geolocation) { say(tx("locno")); return; }
-      navigator.geolocation.getCurrentPosition(function (pos) {
-        loadHotels().then(function () {
-          var lat = pos.coords.latitude, lng = pos.coords.longitude;
-          var stop = nearestStop(lat, lng);
-          var near = nearestPlace(lat, lng, 2000);
-          if (!stop || stop.meters > 1500) {
-            if (near) { choose(1, near.id, true); return; }
-            say(tx("ktel"));
-            return;
-          }
-          if (near && hav({ lat: lat, lng: lng }, near) <= 400 && !anchor(near.id).far) { choose(1, near.id, true); return; }
-          choose(1, stop.stop.id, true);
-        });
-      }, function () { say(tx("locno")); }, { enableHighAccuracy: true, timeout: 10000 });
-    });
+    b.addEventListener("click", useMyLocation);
     return b;
   }
   function say(text) {
@@ -958,11 +998,7 @@
     if (n) n.textContent = text;
   }
   function currentStep() {
-    if (!fromId) return 1;
-    if (!toId) return 2;
-    if (!whenDate) return 3;
-    if (!whenTime) return 4;
-    return 5;
+    return planned ? 5 : 1;
   }
   function resetAll() {
     fromId = "";
@@ -974,176 +1010,231 @@
     dateOpen = false;
     forced = null;
     whenAim = "depart";
+    sheet = "";
+    planned = false;
+    needPulse = "";
     stepMotion = "back";
     scrollKey = "top";
     render();
   }
-  function stepBack() {
-    forced = null;
-    stepMotion = "back";
-    scrollKey = "step";
-    if (fromId && toId && whenDate && whenTime) {
-      whenTime = "";
-    } else if (fromId && toId && whenDate) {
-      whenDate = "";
-      whenTime = "";
-      dateOpen = false;
-    } else if (fromId && toId) {
-      toId = "";
-    } else if (fromId) {
-      fromId = "";
-      fromGeo = false;
-    }
-    render();
-  }
-  function stepNav() {
-    var row = el("div", "bus-nav");
-    var back = el("button", "bus-btn back-btn");
-    back.type = "button";
-    back.insertAdjacentHTML("beforeend", '<svg class="back-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="#12393b" d="M15.2 5.2 8.4 12l6.8 6.8-1.6 1.6L5.2 12l8.4-8.4z"/></svg>');
-    back.appendChild(document.createTextNode(tx("back")));
-    back.addEventListener("click", stepBack);
+  function againButton() {
     var again = el("button", "bus-btn ghost again-btn");
     again.type = "button";
     again.insertAdjacentHTML("beforeend", '<svg class="again-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="#12393b" d="M12 5.2V2.4L6.6 7.2 12 12V9.1a5 5 0 1 1-4.3 2.5l-1.9.7A7 7 0 1 0 12 5.2z"/></svg>');
     again.appendChild(document.createTextNode(tx("again")));
     again.addEventListener("click", resetAll);
-    row.appendChild(back);
-    row.appendChild(again);
-    return row;
+    return again;
   }
   function markIn(node) {
     var step = currentStep();
     if (step !== shownStep) {
       node.classList.add(stepMotion === "back" ? "bus-in-back" : "bus-in");
-      wantScroll = true;
     }
     shownStep = step;
     stepMotion = "forward";
     return node;
   }
+  function fieldButton(step) {
+    var btn = el("button", "plan-row");
+    btn.type = "button";
+    if ((needPulse === "both") || (step === 1 && needPulse === "from") || (step === 2 && needPulse === "to")) btn.classList.add("bus-need");
+    var k = el("span", "plan-k", step === 1 ? tx("fromLbl") : tx("toLbl"));
+    var value = fieldName(step);
+    var v = el("span", "plan-v" + (value ? "" : " ph"), value || (step === 1 ? tx("fromPh") : tx("toPh")));
+    btn.appendChild(k);
+    btn.appendChild(v);
+    btn.addEventListener("click", function () {
+      sheet = step === 1 ? "from" : "to";
+      render();
+    });
+    return btn;
+  }
+  function renderForm() {
+    var card = el("section", "plan-card");
+    card.appendChild(el("h2", "", tx("cardTitle")));
+    var ods = el("div", "plan-ods");
+    var rail = el("div", "plan-rail");
+    rail.setAttribute("aria-hidden", "true");
+    rail.appendChild(el("span", "rail-dot"));
+    rail.appendChild(el("span", "rail-line"));
+    rail.appendChild(el("span", "rail-sq"));
+    var fields = el("div", "plan-fields");
+    var fromLine = el("div", "plan-fromline");
+    fromLine.appendChild(fieldButton(1));
+    var gps = el("button", "plan-gps");
+    gps.type = "button";
+    gps.setAttribute("aria-label", tx("myloc"));
+    gps.insertAdjacentHTML("beforeend", '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#12393b" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm8.94 3A9 9 0 0 0 13 3.06V1h-2v2.06A9 9 0 0 0 3.06 11H1v2h2.06A9 9 0 0 0 11 20.94V23h2v-2.06A9 9 0 0 0 20.94 13H23v-2h-2.06zM12 19a7 7 0 1 1 0-14 7 7 0 0 1 0 14z"/></svg>');
+    gps.addEventListener("click", useMyLocation);
+    fromLine.appendChild(gps);
+    fields.appendChild(fromLine);
+    fields.appendChild(fieldButton(2));
+    var side = el("div", "plan-side");
+    var swap = el("button", "plan-swap", "\u21c5");
+    swap.type = "button";
+    swap.setAttribute("aria-label", tx("swapLbl"));
+    swap.addEventListener("click", function () {
+      var a = fromId;
+      fromId = toId;
+      toId = a;
+      fromGeo = false;
+      forced = null;
+      render();
+    });
+    side.appendChild(swap);
+    ods.appendChild(rail);
+    ods.appendChild(fields);
+    ods.appendChild(side);
+    card.appendChild(ods);
+    var when = el("button", "plan-when");
+    when.type = "button";
+    when.insertAdjacentHTML("beforeend", '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#12393b" d="M12 2a10 10 0 1 0 .01 20.01A10 10 0 0 0 12 2zm1 11H7v-2h4V6h2v7z"/></svg>');
+    when.appendChild(document.createTextNode(whenLabel()));
+    when.addEventListener("click", function () { sheet = "when"; render(); });
+    card.appendChild(when);
+    var go = el("button", "bus-btn plan-go", tx("planGo"));
+    go.type = "button";
+    go.addEventListener("click", function () {
+      if (!fromId || !toId) {
+        if (!fromId && !toId) needPulse = "both";
+        else needPulse = fromId ? "to" : "from";
+        render();
+        return;
+      }
+      needPulse = "";
+      sheet = "";
+      planned = true;
+      forced = null;
+      scrollKey = "top";
+      render();
+    });
+    card.appendChild(go);
+    if (!sheet) {
+      var msg = el("p", "bus-msg plan-msg", "");
+      msg.id = "busMsg";
+      card.appendChild(msg);
+    }
+    return card;
+  }
+  function closeSheet() {
+    sheet = "";
+    render();
+  }
+  function renderSheet() {
+    var step = sheet === "to" ? 2 : 1;
+    var overlay = el("div", "bus-sheet");
+    overlay.setAttribute("role", "dialog");
+    overlay.setAttribute("aria-modal", "true");
+    var bar = el("div", "bus-sheet-bar");
+    var back = el("button", "bus-sheet-back");
+    back.type = "button";
+    back.insertAdjacentHTML("beforeend", '<svg class="back-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="#12393b" d="M15.2 5.2 8.4 12l6.8 6.8-1.6 1.6L5.2 12l8.4-8.4z"/></svg>');
+    back.appendChild(document.createTextNode(tx("back")));
+    back.addEventListener("click", closeSheet);
+    var title = sheet === "from" ? tx("where") : (sheet === "to" ? tx("whereto") : tx("whenTitle"));
+    bar.appendChild(back);
+    bar.appendChild(el("h2", "", title));
+    overlay.appendChild(bar);
+    var body = el("div", "bus-sheet-body");
+    if (sheet === "when") body.appendChild(whenPicker());
+    else {
+      if (sheet === "from") body.appendChild(locButton());
+      body.appendChild(areaButtons(step));
+      body.appendChild(searchBox(step));
+      var msg = el("p", "bus-msg plan-msg", "");
+      msg.id = "busMsg";
+      body.appendChild(msg);
+    }
+    overlay.appendChild(body);
+    return overlay;
+  }
   function render() {
     var root = document.getElementById("busApp");
     if (!root || !data) return;
     root.textContent = "";
-    var step = currentStep();
-    if (step === 1) {
-      var s1 = el("section", "bus-step");
-      s1.appendChild(el("h2", "", tx("where")));
-      s1.appendChild(el("p", "bus-hint", tx("needFrom")));
-      var pick1 = el("div", "bus-need");
-      pick1.appendChild(searchBox(1));
-      pick1.appendChild(locButton());
-      var msg = el("p", "bus-msg", "");
-      msg.id = "busMsg";
-      pick1.appendChild(msg);
-      pick1.appendChild(areaButtons(1));
-      s1.appendChild(pick1);
-      root.appendChild(markIn(s1));
-      afterRender();
-      return;
-    }
-    if (step === 2) {
-      var s2 = el("section", "bus-step bus-to");
-      s2.id = "busTo";
-      var badge = el("div", "bus-to-badge");
-      badge.insertAdjacentHTML("beforeend", '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="#fff" d="M5 2.8h1.6V21H5V2.8zm2.3.6h11.4L15.4 8l3.3 4.6H7.3V3.4z"/></svg>');
-      badge.appendChild(document.createTextNode(tx("toBadge")));
-      s2.appendChild(badge);
-      s2.appendChild(el("h2", "", tx("whereto")));
-      s2.appendChild(el("p", "bus-hint", tx("needTo")));
-      var pick2 = el("div", "bus-need");
-      pick2.appendChild(searchBox(2));
-      pick2.appendChild(areaButtons(2));
-      s2.appendChild(pick2);
-      s2.appendChild(stepNav());
-      root.appendChild(markIn(s2));
-      afterRender();
-      return;
-    }
-    if (step === 3) {
-      root.appendChild(markIn(dayBox()));
-      afterRender();
-      return;
-    }
-    if (step === 4) {
-      root.appendChild(markIn(timeBox()));
+    document.body.classList.toggle("bus-sheet-open", !!sheet);
+    if (!planned) {
+      root.appendChild(markIn(renderForm()));
+      if (sheet) root.appendChild(renderSheet());
       afterRender();
       return;
     }
     var out = el("div", "bus-out");
     out.id = "busOut";
-    out.appendChild(stepNav());
+    var bar = el("div", "plan-result-bar");
+    var edit = el("button", "plan-edit");
+    edit.type = "button";
+    var fromTxt = document.createElement("span");
+    fromTxt.textContent = fieldName(1) + " \u2192 " + fieldName(2);
+    edit.appendChild(fromTxt);
+    edit.appendChild(el("small", "", whenLabel()));
+    edit.addEventListener("click", function () {
+      planned = false;
+      sheet = "";
+      forced = null;
+      scrollKey = "top";
+      stepMotion = "back";
+      render();
+    });
+    bar.appendChild(edit);
+    bar.appendChild(againButton());
+    out.appendChild(bar);
     if (!schedule()) out.appendChild(el("p", "bus-none", tx("noSchedule")));
     else renderAnswer(out);
     out.appendChild(el("p", "bus-tip", tx("tip")));
     root.appendChild(markIn(out));
     afterRender();
   }
+  function fitPad() {
+    var root = document.getElementById("busApp");
+    if (!root) return;
+    root.style.paddingBottom = "8px";
+  }
   function motion() {
     var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     return reduce ? "auto" : "smooth";
   }
-  function fitPad() {
-    var root = document.getElementById("busApp");
-    if (!root) return;
-    var h = window.visualViewport ? window.visualViewport.height : window.innerHeight;
-    root.style.paddingBottom = Math.round(Math.max(h * 0.92, 480)) + "px";
-  }
   function pinNode(node) {
     if (!node || !node.scrollIntoView) return;
-    node.scrollIntoView({ block: "start", behavior: motion() });
-  }
-  function pinStep(toStart) {
-    if (toStart) {
-      window.scrollTo({ top: 0, behavior: motion() });
-      return;
-    }
-    var node = document.querySelector("#busApp .bus-step, #busApp .bus-out");
-    pinNode(node);
+    node.scrollIntoView({ block: "nearest", behavior: motion() });
   }
   function afterRender() {
     fitPad();
-    if (!scrollKey && !wantScroll) return;
-    var toStart = currentStep() === 1;
-    scrollKey = "";
-    wantScroll = false;
-    setTimeout(function () { pinStep(toStart); }, 40);
+    if (scrollKey === "top") {
+      scrollKey = "";
+      window.scrollTo({ top: 0, behavior: "auto" });
+    }
   }
   function addDays(dateStr, n) {
     var d = new Date(dateStr + "T12:00:00Z");
     d.setUTCDate(d.getUTCDate() + n);
     return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Athens", year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
   }
-  function dayBox() {
-    var box = el("section", "bus-when bus-step");
-    box.id = "busWhen";
-    box.appendChild(el("h2", "", tx("when")));
+  function whenPicker() {
+    var box = el("div", "bus-when");
     var today = athens().date;
     var days = [];
     var i;
     for (i = 0; i < 7; i++) days.push(addDays(today, i));
     var custom = !!(whenDate && days.indexOf(whenDate) < 0);
-    box.appendChild(el("p", "bus-hint", tx("needDay")));
-    var row = el("div", "bus-days bus-need");
+    var row = el("div", "bus-days");
     days.forEach(function (date, index) {
-      var label = index === 0 ? tx("todayBtn") : tx(athensWeekday(date));
-      var b = el("button", "bus-btn", label);
+      var label = index === 0 ? tx("todayBtn") : capWord(tx(athensWeekday(date)));
+      var b = el("button", "bus-btn" + (whenDate === date ? " on" : ""), label);
       b.type = "button";
       b.addEventListener("click", function () {
         forced = null;
         whenDate = date;
         dateOpen = false;
-        scrollKey = "step";
+        if (!whenTime) whenTime = fmtMin(athens().minutes);
         render();
       });
       row.appendChild(b);
     });
-    var pick = el("button", "bus-btn" + (custom ? " on" : ""), tx("pickDate"));
+    var pick = el("button", "bus-btn" + (custom || dateOpen ? " on" : ""), tx("pickDate"));
     pick.type = "button";
     pick.addEventListener("click", function () {
       dateOpen = true;
-      scrollKey = "step";
       render();
       setTimeout(function () {
         var input = document.getElementById("busDate");
@@ -1161,56 +1252,57 @@
       date.type = "date";
       date.value = whenDate || "";
       date.setAttribute("aria-label", tx("pickDate"));
-      date.addEventListener("focus", function () { pinNode(date); });
       date.addEventListener("change", function () {
         if (!date.value) return;
         forced = null;
         whenDate = date.value;
         dateOpen = false;
-        scrollKey = "step";
+        if (!whenTime) whenTime = fmtMin(athens().minutes);
         render();
       });
       slot.appendChild(date);
       box.appendChild(slot);
     }
-    box.appendChild(stepNav());
-    return box;
-  }
-  function timeBox() {
-    var box = el("section", "bus-when bus-step");
-    box.id = "busTime";
-    var clock = el("section", "bus-clock");
-    clock.appendChild(el("h2", "", tx("timeHead")));
     var aim = el("div", "bus-aim");
-    [["depart", "departAt"], ["arrive", "arriveAt"]].forEach(function (pair) {
+    [["depart", "departSide"], ["arrive", "arriveSide"]].forEach(function (pair) {
       var b = el("button", "bus-btn clock-btn" + (whenAim === pair[0] ? " on" : ""), tx(pair[1]));
       b.type = "button";
       b.addEventListener("click", function () {
         forced = null;
         whenAim = pair[0];
+        if (!whenDate) whenDate = athens().date;
+        if (!whenTime) whenTime = fmtMin(athens().minutes);
         render();
       });
       aim.appendChild(b);
     });
-    clock.appendChild(aim);
-    clock.appendChild(el("p", "bus-hint", tx("needTime")));
-    var timeSlot = el("div", "bus-time-slot bus-need");
+    box.appendChild(aim);
+    var timeSlot = el("div", "bus-time-slot");
     var time = document.createElement("input");
+    time.id = "busTimeInput";
     time.type = "time";
     time.value = whenTime || "";
-    time.setAttribute("aria-label", whenAim === "depart" ? tx("departAt") : tx("arriveAt"));
-    time.addEventListener("focus", function () { pinNode(time); });
+    time.setAttribute("aria-label", whenAim === "depart" ? tx("departSide") : tx("arriveSide"));
     time.addEventListener("change", function () {
       if (!time.value) return;
       forced = null;
       whenTime = time.value;
-      scrollKey = "step";
+      if (!whenDate) whenDate = athens().date;
       render();
     });
     timeSlot.appendChild(time);
-    clock.appendChild(timeSlot);
-    box.appendChild(clock);
-    box.appendChild(stepNav());
+    box.appendChild(timeSlot);
+    var ok = el("button", "bus-btn plan-go", tx("done"));
+    ok.type = "button";
+    ok.addEventListener("click", function () {
+      var dateEl = document.getElementById("busDate");
+      var timeEl = document.getElementById("busTimeInput");
+      if (dateEl && dateEl.value) whenDate = dateEl.value;
+      if (timeEl && timeEl.value) whenTime = timeEl.value;
+      sheet = "";
+      render();
+    });
+    box.appendChild(ok);
     return box;
   }
   function fmtMin(mins) {
@@ -1495,7 +1587,9 @@
       if (h.board && h.exit && h.board.lat != null && h.exit.lat != null) return { straight: [[h.board.lat, h.board.lng], [h.exit.lat, h.exit.lng]] };
       return null;
     }).filter(Boolean);
-    var summary = el("p", "bus-summary", formatDate(chosenClock().date, true, true) + " \u00b7 " + (whenAim === "depart" ? tx("departAt") : tx("arriveAt")).toLowerCase() + " " + whenTime);
+    var liveClock = chosenClock();
+    var summaryBit = (!whenDate && !whenTime) ? tx("departNow") : ((whenAim === "depart" ? tx("departAt") : tx("arriveAt")) + " " + (whenTime || fmtMin(liveClock.minutes)));
+    var summary = el("p", "bus-summary", formatDate(liveClock.date, true, true) + " \u00b7 " + summaryBit);
     root.appendChild(buildMap(mapLegs, origin, dest, walks));
     root.appendChild(legendBox());
     root.appendChild(summary);
@@ -1537,10 +1631,12 @@
     fitPad();
     clearTimeout(viewTimer);
     viewTimer = setTimeout(function () {
-      var focus = document.activeElement;
-      if (focus && focus.tagName === "INPUT") { pinNode(focus); return; }
-      if (currentStep() > 1) pinStep(false);
-    }, 60);
+      var node = document.querySelector(".bus-sheet");
+      if (!node || !window.visualViewport) return;
+      var vv = window.visualViewport;
+      var cover = Math.max(72, Math.round(window.innerHeight - vv.height - vv.offsetTop));
+      node.style.bottom = cover + "px";
+    }, 40);
   }
   if (window.visualViewport) {
     window.visualViewport.addEventListener("resize", onViewport);
