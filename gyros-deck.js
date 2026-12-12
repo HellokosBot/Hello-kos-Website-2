@@ -5,6 +5,10 @@
   var drag = null;
   var suppressClick = false;
   var audioCtx = null;
+  var hintTimers = [];
+  var hintOn = false;
+  var userMoved = false;
+  var repeatTimer = null;
 
   function lang() {
     var value = "nl";
@@ -54,6 +58,64 @@
 
   function cards() { return Array.prototype.slice.call(document.querySelectorAll("#deckStage .deck-card")); }
 
+  function stopHint() {
+    hintTimers.forEach(function (id) { window.clearTimeout(id); });
+    hintTimers = [];
+    if (repeatTimer) { window.clearTimeout(repeatTimer); repeatTimer = null; }
+    hintOn = false;
+    userMoved = true;
+    var list = cards();
+    var card = list[index];
+    if (card && !busy && !drag) {
+      card.style.transition = "transform .2s ease";
+      card.style.transform = "translate3d(0,0,0) rotate(0deg)";
+    }
+  }
+
+  function playHint() {
+    if (userMoved || hintOn || busy || drag) return;
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    hintOn = true;
+    function later(fn, ms) {
+      hintTimers.push(window.setTimeout(function () {
+        if (!hintOn || userMoved || busy || drag) return;
+        fn();
+      }, ms));
+    }
+    function nudge(x, rot) {
+      var list = cards();
+      var card = list[index];
+      if (!card) return;
+      card.style.transition = "transform .28s ease";
+      card.style.transform = "translate3d(" + x + "px,0,0) rotate(" + rot + "deg)";
+    }
+    later(function () { nudge(-46, -8); }, 180);
+    later(function () { nudge(0, 0); }, 520);
+    later(function () { nudge(46, 8); }, 860);
+    later(function () { nudge(0, 0); }, 1200);
+    later(function () {
+      hintOn = false;
+      if (userMoved) return;
+      repeatTimer = window.setTimeout(playHint, 3200);
+    }, 1280);
+  }
+
+  function armHint() {
+    if (userMoved) return;
+    var deck = document.getElementById("deck");
+    if (!deck) return;
+    if (!window.IntersectionObserver) { playHint(); return; }
+    var seen = false;
+    var io = new IntersectionObserver(function (entries) {
+      if (seen || userMoved) return;
+      if (!entries.some(function (entry) { return entry.isIntersecting; })) return;
+      seen = true;
+      io.disconnect();
+      playHint();
+    }, { threshold: 0.45 });
+    io.observe(deck);
+  }
+
   function count() {
     var el = document.getElementById("deckCount");
     if (el) el.textContent = (index + 1) + " / " + IDS.length;
@@ -78,6 +140,7 @@
     var list = cards();
     var n = list.length;
     if (!n || busy) return;
+    stopHint();
     busy = true;
     whoosh();
     var card = list[index];
@@ -139,6 +202,7 @@
       card.appendChild(photo);
       card.addEventListener("pointerdown", function (event) {
         if (busy || card !== cards()[index]) return;
+        stopHint();
         drag = { x: event.clientX, dx: 0, id: event.pointerId };
         try { card.setPointerCapture(event.pointerId); } catch (err) {}
         card.style.transition = "none";
@@ -178,8 +242,18 @@
     event.preventDefault();
     event.stopPropagation();
   }, true);
-  document.getElementById("deckPrev").addEventListener("click", function () { step(1); });
-  document.getElementById("deckNext").addEventListener("click", function () { step(-1); });
-  document.addEventListener("hk-lang", render);
+  document.getElementById("deckPrev").addEventListener("click", function () { stopHint(); step(1); });
+  document.getElementById("deckNext").addEventListener("click", function () { stopHint(); step(-1); });
+  document.addEventListener("hk-lang", function () {
+    if (!userMoved) {
+      hintTimers.forEach(function (id) { window.clearTimeout(id); });
+      hintTimers = [];
+      if (repeatTimer) { window.clearTimeout(repeatTimer); repeatTimer = null; }
+      hintOn = false;
+    }
+    render();
+    if (!userMoved) playHint();
+  });
   render();
+  armHint();
 })();
