@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#1f8f93">
+<title>Taxi op Kos – Hello Kos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="home.css?v=68">
+<link rel="stylesheet" href="hk-hero.css?v=1">
+<link rel="stylesheet" href="hk-phone-deck.css?v=7">
+<style>
+html, body { background: #f6efe0; color-scheme: light; }
+.phone.tx-page { background: #f6efe0; }
+.phone.tx-page .banner.banner-tn > img {
+  object-position: center 62%;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 88%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 88%, transparent 100%);
+}
+.phone.tx-page .banner.banner-tn .brand { left: auto; right: 3%; transform: none; top: 3%; width: 32%; }
+.phone.tx-page .banner.banner-tn .hero-title {
+  position: absolute;
+  left: 16px;
+  right: auto;
+  bottom: 14%;
+  top: auto;
+  z-index: 4;
+  margin: 0;
+  max-width: 70%;
+  text-align: left;
+  color: #fff;
+  font-family: "Manrope", "Segoe UI", sans-serif;
+  font-size: clamp(1.15rem, 5cqw, 1.45rem);
+  font-weight: 700;
+  line-height: 1.2;
+  text-shadow: 0 2px 12px rgba(0,0,0,.8), 0 1px 4px rgba(0,0,0,.75);
+}
+.phone.tx-page .tn h2 { font-size: 1.05rem; font-weight: 700; line-height: 1.3; color: #111; }
+.phone.tx-page .tn p,
+.phone.tx-page .pts { font-size: 0.98rem; font-weight: 500; line-height: 1.55; color: #111; }
+.phone.tx-page .tn strong { font-weight: 800; color: #111; }
+.phone.tx-page .sheet { margin-top: 0; padding-top: 0; background: transparent; }
+.phone.tx-page .tn { padding-top: 0; }
+.phone.tx-page .tn-bleed,
+.phone.tx-page .tn-bleed.hk-hero-bleed {
+  top: 34cqw;
+  background: none !important;
+  overflow: hidden;
+  height: calc(28.5cqw + 188px);
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 42%, rgba(0,0,0,.55) 68%, rgba(0,0,0,.18) 84%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 42%, rgba(0,0,0,.55) 68%, rgba(0,0,0,.18) 84%, transparent 100%);
+}
+.phone.tx-page .tn-bleed.hk-hero-bleed::before { content: none; background: none; }
+.phone.tx-page .ext {
+  position: absolute; left: -14%; width: 128%; top: 14.75cqw; height: 55cqw;
+  object-fit: cover; object-position: center 62%;
+  transform: scaleY(-1); filter: blur(24px) saturate(1.15); pointer-events: none;
+}
+.tn-card {
+  background: #fff;
+  border: 1px solid #c2bba9;
+  border-radius: 18px;
+  padding: 0 0 14px;
+  margin: 18px 0;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+.tn-card.hl {
+  background: #fbf3dc;
+  border-left: 5px solid #e6a825;
+}
+.phone.tx-page .tn > .tn-card:first-of-type { margin-top: 4px; }
+.phone.tx-page .tn > .tn-card:not(:has(> .between)) { padding: 16px 0 18px; }
+.between { display: block; width: 100%; height: 180px; object-fit: cover; }
+.phone.tx-page .tn .tn-card > .between { margin: 0 0 12px; border-radius: 15px 15px 0 0; }
+.phone.tx-page .tn .tn-card > h2,
+.phone.tx-page .tn .tn-card > p { margin-left: 16px; margin-right: 16px; }
+.phone.tx-page .tn .tn-card > h2 { margin-top: 0; margin-bottom: 8px; }
+.phone.tx-page .tn .tn-card > p + p { margin-top: 10px; }
+.phone.tx-page .pts {
+  margin: 8px 16px 0;
+  padding-left: 20px;
+  list-style: disc;
+}
+.phone.tx-page .pts li { margin-bottom: 8px; }
+.phone.tx-page .pts li:last-child { margin-bottom: 0; }
+.zoomable { cursor: zoom-in; }
+.lb[hidden] { display: none !important; }
+.lb {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: rgba(8, 12, 18, .92);
+  display: flex;
+  flex-direction: column;
+}
+.lb-stage {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+  touch-action: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.lb-stage img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  touch-action: none;
+  transform-origin: center center;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.lb-x, .lb-nav, .lb-tool {
+  position: absolute;
+  z-index: 2;
+  border: 0;
+  background: rgba(255,255,255,.92);
+  color: #111;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+.lb-x { top: 12px; right: 12px; width: 40px; height: 40px; border-radius: 50%; font-size: 1.4rem; line-height: 1; }
+.lb-nav { top: 50%; width: 42px; height: 42px; margin-top: -21px; border-radius: 50%; font-size: 1.3rem; }
+.lb-prev { left: 10px; }
+.lb-next { right: 10px; }
+.lb-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 12px calc(12px + env(safe-area-inset-bottom, 0px));
+}
+.lb-tool { position: static; min-width: 44px; height: 40px; padding: 0 12px; border-radius: 12px; font-size: 1.05rem; }
+.lb-count { color: #fff; font-weight: 700; min-width: 64px; text-align: center; }
+
+.tn-card.hl > h2::before { content: "⚠️ "; }
+.phone.tx-page .tn h3 { margin: 16px 16px 6px; font-size: 0.98rem; font-weight: 800; color: #14686e; }
+.tx-table { margin: 0 16px; border: 1px solid #ead9b2; border-radius: 12px; overflow: hidden; }
+.tx-table table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+.tx-table th, .tx-table td { padding: 9px 12px; text-align: left; border-bottom: 1px solid #ead9b2; color: #111; }
+.tx-table tr:last-child td { border-bottom: 0; }
+.tx-table th { background: #fbf5e6; color: #14686e; font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: .03em; }
+.tx-table td.amt { text-align: right; font-weight: 800; color: #12393b; white-space: nowrap; }
+.tx-table th.amt { text-align: right; }
+.tx-note { margin: 16px 16px 0; padding: 12px 14px; background: #fbf5e6; border: 1px solid #ead9b2; border-radius: 14px; }
+.tx-note h3 { margin: 0 0 6px !important; color: #111 !important; }
+.phone.tx-page .tx-note p { margin: 0; }
+a.tx-btn {
+  display: flex; align-items: center; justify-content: center; box-sizing: border-box;
+  width: auto; min-height: 48px; margin: 12px 16px 0; padding: 12px 16px;
+  background: #fff; color: #12393b; border: 1px solid #e6c97a; border-radius: 14px;
+  font-weight: 800; text-decoration: none; text-align: center; line-height: 1.25;
+}
+.tx-nav a.tx-btn { margin: 10px 0 0; }
+.tx-nav { margin: 0 0 24px; }
+.tx-calc { margin: 16px 16px 0; padding: 14px; background: #fbf5e6; border: 1px solid #ead9b2; border-radius: 14px; }
+.tx-calc h3 { margin: 0 0 10px !important; color: #111 !important; }
+.tx-calc label, .tx-calc .lbl { display: block; font-size: 0.95rem; font-weight: 600; color: #111; line-height: 1.4; }
+.tx-calc .lbl { font-weight: 800; margin: 12px 0 6px; }
+.tx-calc input[type="number"] { width: 100%; box-sizing: border-box; height: 44px; margin-top: 6px; padding: 0 12px; font: inherit; font-size: 1rem; color: #111; background: #fff; border: 1px solid #d9c79c; border-radius: 10px; }
+.tx-calc .opt { display: flex; align-items: flex-start; gap: 10px; margin: 8px 0; font-weight: 600; }
+.tx-calc .opt input { margin: 3px 0 0; width: 18px; height: 18px; flex: 0 0 18px; accent-color: #1f8f93; }
+.tx-calc .field { margin-top: 12px; }
+.tx-res { margin-top: 14px; padding: 12px 14px; background: #fff; border: 1px solid #e6c97a; border-radius: 12px; }
+.tx-res .rl { display: block; font-size: 0.85rem; font-weight: 800; color: #14686e; text-transform: uppercase; letter-spacing: .03em; }
+.tx-res .amt { display: block; font-size: 1.6rem; font-weight: 800; color: #12393b; margin: 2px 0 4px; }
+.tx-res small { display: block; font-size: 0.88rem; font-weight: 500; color: #3a3428; line-height: 1.4; }
+.tx-res small[hidden] { display: none; }
+.tx-dis { margin: 10px 0 0 !important; font-size: 0.9rem !important; color: #3a3428 !important; }
+</style>
+<link rel="stylesheet" href="hk-click.css?v=2">
+</head>
+<body>
+<div class="phone tn-page tx-page hk-hero-host">
+  <header class="banner banner-tn">
+    <img src="taxi-bussen.jpg" alt="">
+    <div class="banner-shade"></div>
+    <div class="brand brand--tl">
+      <img src="img/hk/logo-header.svg" data-hk-logo="1" width="977" height="418" alt="Hello Kos">
+      <svg class="brand-tagline hk-brand-tagline" viewBox="0 0 977 418" aria-hidden="true" focusable="false"><text data-i18n="tagline" x="524" y="374" text-anchor="middle" dominant-baseline="central">Kos in je broekzak</text></svg>
+    </div>
+    <h1 class="hero-title" data-i18n="title">Taxi op Kos</h1>
+  </header>
+  <div class="tn-bleed hk-hero-bleed" aria-hidden="true"><img class="ext" src="taxi-bussen.jpg" alt=""></div>
+  <div class="sheet">
+    <main class="tn">
+      <section class="tn-card hl">
+        <h2 data-i18n="wh">Spreek de prijs altijd vooraf af</h2>
+        <p data-i18n="wp1">Op Kos wordt de taximeter in de praktijk <strong>niet</strong> gebruikt. Taxi's rijden vrijwel altijd met vaste ritprijzen.</p>
+        <p data-i18n="wp2">Spreek daarom altijd vóór het instappen de totaalprijs af, en vraag of die prijs per auto is en inclusief bagage en nachttoeslag.</p>
+      </section>
+      <section class="tn-card">
+        <img class="between zoomable" data-group="topics" src="img/hk/taxi-prijzen.jpg" alt="Taxi met TAXI-bord op het dak in een straatje op Kos" style="object-position:center 60%">
+        <h2 data-i18n="ih">Zo werken taxi's op Kos</h2>
+        <ul class="pts">
+          <li data-i18n="ib1"><strong>Standplaatsen:</strong> onder andere bij de haven en in het centrum van Kos-stad, bij de luchthaven en in de grotere badplaatsen.</li>
+          <li data-i18n="ib2"><strong>Herkenbaar:</strong> officiële taxi's hebben een ΤΑΞΙ-bord op het dak.</li>
+          <li data-i18n="ib3"><strong>Luchthaven in het hoogseizoen:</strong> reken op drukte en soms lange wachtrijen bij de taxistandplaats.</li>
+          <li data-i18n="ib4"><strong>Telefonisch bestellen (Radio Taxi Kos):</strong> kan handig zijn, maar er worden vaak €3–€5 aanrijdkosten gerekend.</li>
+          <li data-i18n="ib5"><strong>Vooraf reserveren:</strong> voor aankomst op de luchthaven kan dat bij de taxi's meestal niet.</li>
+        </ul>
+      </section>
+      <section class="tn-card" id="vaste-prijzen">
+        <h2 data-i18n="fh">Vaste richtprijzen op Kos (2026)</h2>
+        <p data-i18n="fp">Op Kos bestaat geen wettelijke vaste prijslijst voor taxi's. De prijzen hieronder zijn richtprijzen voor 2026, gebaseerd op Kos Radio Taxi en de lokale praktijk. Ze kunnen per chauffeur, tijdstip en seizoen iets schommelen.</p>
+        <h3 data-i18n="t1cap">Vanaf Luchthaven Kos (KGS)</h3>
+        <div class="tx-table"><table>
+          <thead><tr><th data-i18n="thTo">Bestemming</th><th class="amt" data-i18n="thPrice">Richtprijs</th></tr></thead>
+          <tbody><tr><td data-i18n="dKos">Kos-stad</td><td class="amt">€40–€49</td></tr><tr><td>Tigaki</td><td class="amt">€29–€35</td></tr><tr><td>Marmari</td><td class="amt">€25–€30</td></tr><tr><td>Mastichari</td><td class="amt">€17–€27</td></tr><tr><td>Kardamena</td><td class="amt">€17–€27</td></tr><tr><td>Kefalos</td><td class="amt">€27–€33</td></tr></tbody>
+        </table></div>
+        <h3 data-i18n="t2cap">Vanaf Kos-stad</h3>
+        <div class="tx-table"><table>
+          <thead><tr><th data-i18n="thTo">Bestemming</th><th class="amt" data-i18n="thPrice">Richtprijs</th></tr></thead>
+          <tbody><tr><td>Tigaki</td><td class="amt">€19–€22</td></tr><tr><td>Marmari</td><td class="amt">€22–€27</td></tr><tr><td>Mastichari</td><td class="amt">€30–€36</td></tr><tr><td>Kardamena</td><td class="amt">€44–€49</td></tr><tr><td>Kefalos</td><td class="amt">€59–€67</td></tr><tr><td>Zia</td><td class="amt">€37–€45</td></tr></tbody>
+        </table></div>
+        <div class="tx-note">
+          <h3 data-i18n="trh">Liever vooraf geregeld?</h3>
+          <p data-i18n="trp">Kom je in het hoogseizoen aan op de luchthaven, of reis je met een gezin of veel bagage? Dan kiezen veel reizigers voor een vooraf geboekte transfer: de prijs staat vooraf vast en je hoeft niet in de wachtrij.</p>
+        </div>
+        <a class="tx-btn" href="transfer.html" data-i18n="btnTransfer">Bekijk luchthaventransfers op Kos</a>
+      </section>
+      <section class="tn-card" id="metertarief">
+        <h2 data-i18n="mh">Officieel Grieks metertarief (2026)</h2>
+        <p data-i18n="mp1">Dit zijn de landelijke wettelijke metertarieven van Griekenland, geldig sinds september 2026 (inclusief 13% btw). Ze gelden officieel ook op de Griekse eilanden, <strong>maar op Kos wordt de meter in de praktijk niet gebruikt</strong>.</p>
+        <p data-i18n="mp2">Handig om te weten als referentie, niet als garantie voor wat een rit op Kos kost.</p>
+        <ul class="pts">
+          <li data-i18n="m1"><strong>Starttarief:</strong> €1,80</li>
+          <li data-i18n="m2"><strong>Tarief 1 (overdag binnen de stadsgrens):</strong> €0,90 per km</li>
+          <li data-i18n="m3"><strong>Tarief 2 ('s nachts 00:00–05:00 en buiten de stadsgrens):</strong> €1,25 per km</li>
+          <li data-i18n="m4"><strong>Minimumrit:</strong> €4</li>
+          <li data-i18n="m5"><strong>Luchthaventoeslag:</strong> €4</li>
+          <li data-i18n="m6"><strong>Haventoeslag:</strong> €1,07</li>
+          <li data-i18n="m7"><strong>Bagage boven 10 kg:</strong> €0,39 per stuk</li>
+          <li data-i18n="m8"><strong>Wachttijd (na 20 minuten stilstaan):</strong> €20 per uur</li>
+        </ul>
+        <div class="tx-calc" id="txCalc">
+          <h3 data-i18n="ch">Rekenhulp: officieel metertarief</h3>
+          <label for="txKm"><span data-i18n="cKm">Aantal kilometers</span>
+            <input type="number" id="txKm" min="0" max="200" step="0.5" value="10" inputmode="decimal">
+          </label>
+          <span class="lbl" data-i18n="cRate">Tarief</span>
+          <label class="opt"><input type="radio" name="txRate" value="0.90" checked><span data-i18n="cR1">Tarief 1 – overdag binnen de stadsgrens (€0,90/km)</span></label>
+          <label class="opt"><input type="radio" name="txRate" value="1.25"><span data-i18n="cR2">Tarief 2 – 's nachts (00:00–05:00) en buiten de stadsgrens (€1,25/km)</span></label>
+          <label class="opt"><input type="checkbox" id="txAir"><span data-i18n="cAir">Luchthaventoeslag (€4)</span></label>
+          <label class="opt"><input type="checkbox" id="txPort"><span data-i18n="cPort">Haventoeslag (€1,07)</span></label>
+          <div class="field"><label for="txBags"><span data-i18n="cBags">Aantal zware koffers boven 10 kg (€0,39 per stuk)</span>
+            <input type="number" id="txBags" min="0" max="20" step="1" value="0" inputmode="numeric">
+          </label></div>
+          <div class="tx-res" aria-live="polite">
+            <span class="rl" data-i18n="rLabel">Officieel meterbedrag</span>
+            <span class="amt" id="txOut">€10,80</span>
+            <small data-i18n="rIncl">Inclusief starttarief van €1,80.</small>
+            <small id="txMin" data-i18n="rMin" hidden>Het minimumtarief van €4 is toegepast.</small>
+          </div>
+          <p class="tx-dis" data-i18n="cDis">Let op: dit is uitsluitend het wettelijke metertarief. Op Kos gelden in de praktijk vaste prijzen, dus spreek de prijs altijd vooraf af.</p>
+        </div>
+      </section>
+      <section class="tn-card">
+        <img class="between zoomable" data-group="topics" src="wjd-betalen-cash.jpg" alt="Contant betalen">
+        <h2 data-i18n="ph">Praktische tips</h2>
+        <ul class="pts">
+          <li data-i18n="tp1"><strong>Spreek de prijs vooraf af:</strong> bevestig vóór het instappen het totaalbedrag voor de hele auto.</li>
+          <li data-i18n="tp2"><strong>Neem contant geld mee:</strong> niet elke taxi heeft altijd een werkend pinapparaat, zeker bij korte ritten.</li>
+          <li data-i18n="tp3"><strong>Vraag zo nodig een bon:</strong> elke officiële taxi is verplicht een bon (απόδειξη) te kunnen geven.</li>
+        </ul>
+      </section>
+      <div class="tx-nav">
+        <a class="tx-btn" href="taxi-openbaar.html" data-i18n="btnBack">Terug naar Taxi & openbaar vervoer</a>
+        <a class="tx-btn" href="transfer.html" data-i18n="btnTransfer">Bekijk luchthaventransfers op Kos</a>
+      </div>
+    </main>
+  </div>
+</div>
+<nav class="dock">
+  <a href="index.html"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1v-9.5z"/></svg></span><span data-i18n="navHome">Home</span></a>
+  <a href="account.html"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4zm0 2c-4.2 0-7 2.1-7 4.2V20h14v-1.8C19 16.1 16.2 14 12 14z"/></svg></span><span data-i18n="navAccount">Mijn account</span></a>
+  <a href="verlanglijst.html"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 4.6-7 9-7 9z"/></svg></span><span data-i18n="navFav">Favorieten</span></a>
+  <button type="button" id="homeSettings"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm9 4-2.1.6a7.7 7.7 0 0 1-.8 1.9l1.2 1.8-1.8 1.8-1.8-1.2a7.7 7.7 0 0 1-1.9.8L12 21l-.6-2.1a7.7 7.7 0 0 1-1.9-.8l-1.8 1.2-1.8-1.8 1.2-1.8a7.7 7.7 0 0 1-.8-1.9L3 12l2.1-.6a7.7 7.7 0 0 1 .8-1.9L4.7 7.7 6.5 5.9l1.8 1.2a7.7 7.7 0 0 1 1.9-.8L12 3l.6 2.1c.7.1 1.3.4 1.9.8l1.8-1.2 1.8 1.8-1.2 1.8c.4.6.7 1.2.8 1.9L21 12z"/></svg></span><span data-i18n="navSet">Instellingen</span></button>
+  <button type="button" id="langBtn" aria-haspopup="true" aria-expanded="false"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 12h16M12 4c2.5 2.4 2.5 13.6 0 16M12 4c-2.5 2.4-2.5 13.6 0 16" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span><span><span id="flag">🇳🇱</span> <span data-i18n="navLang">Taal</span></span></button>
+</nav>
+<div class="overlay" id="overlay"></div>
+<div class="lang-menu" id="langMenu">
+  <button class="lang-option" data-lang="nl" data-flag="🇳🇱" type="button">🇳🇱 Nederlands</button>
+  <button class="lang-option" data-lang="de" data-flag="🇩🇪" type="button">🇩🇪 Deutsch</button>
+  <button class="lang-option" data-lang="en" data-flag="🇬🇧" type="button">🇬🇧 English</button>
+  <button class="lang-option" data-lang="it" data-flag="🇮🇹" type="button">🇮🇹 Italiano</button>
+  <button class="lang-option" data-lang="tr" data-flag="🇹🇷" type="button">🇹🇷 Türkçe</button>
+  <button class="lang-option" data-lang="es" data-flag="🇪🇸" type="button">🇪🇸 Español</button>
+</div>
+<script>
+window.HK_DICT = {
+  "nl": {
+    "title": "Taxi op Kos",
+    "wh": "Spreek de prijs altijd vooraf af",
+    "wp1": "Op Kos wordt de taximeter in de praktijk <strong>niet</strong> gebruikt. Taxi's rijden vrijwel altijd met vaste ritprijzen.",
+    "wp2": "Spreek daarom altijd vóór het instappen de totaalprijs af, en vraag of die prijs per auto is en inclusief bagage en nachttoeslag.",
+    "ih": "Zo werken taxi's op Kos",
+    "ib1": "<strong>Standplaatsen:</strong> onder andere bij de haven en in het centrum van Kos-stad, bij de luchthaven en in de grotere badplaatsen.",
+    "ib2": "<strong>Herkenbaar:</strong> officiële taxi's hebben een ΤΑΞΙ-bord op het dak.",
+    "ib3": "<strong>Luchthaven in het hoogseizoen:</strong> reken op drukte en soms lange wachtrijen bij de taxistandplaats.",
+    "ib4": "<strong>Telefonisch bestellen (Radio Taxi Kos):</strong> kan handig zijn, maar er worden vaak €3–€5 aanrijdkosten gerekend.",
+    "ib5": "<strong>Vooraf reserveren:</strong> voor aankomst op de luchthaven kan dat bij de taxi's meestal niet.",
+    "fh": "Vaste richtprijzen op Kos (2026)",
+    "fp": "Op Kos bestaat geen wettelijke vaste prijslijst voor taxi's. De prijzen hieronder zijn richtprijzen voor 2026, gebaseerd op Kos Radio Taxi en de lokale praktijk. Ze kunnen per chauffeur, tijdstip en seizoen iets schommelen.",
+    "t1cap": "Vanaf Luchthaven Kos (KGS)",
+    "t2cap": "Vanaf Kos-stad",
+    "thTo": "Bestemming",
+    "thPrice": "Richtprijs",
+    "dKos": "Kos-stad",
+    "trh": "Liever vooraf geregeld?",
+    "trp": "Kom je in het hoogseizoen aan op de luchthaven, of reis je met een gezin of veel bagage? Dan kiezen veel reizigers voor een vooraf geboekte transfer: de prijs staat vooraf vast en je hoeft niet in de wachtrij.",
+    "btnTransfer": "Bekijk luchthaventransfers op Kos",
+    "mh": "Officieel Grieks metertarief (2026)",
+    "mp1": "Dit zijn de landelijke wettelijke metertarieven van Griekenland, geldig sinds september 2026 (inclusief 13% btw). Ze gelden officieel ook op de Griekse eilanden, <strong>maar op Kos wordt de meter in de praktijk niet gebruikt</strong>.",
+    "mp2": "Handig om te weten als referentie, niet als garantie voor wat een rit op Kos kost.",
+    "m1": "<strong>Starttarief:</strong> €1,80",
+    "m2": "<strong>Tarief 1 (overdag binnen de stadsgrens):</strong> €0,90 per km",
+    "m3": "<strong>Tarief 2 ('s nachts 00:00–05:00 en buiten de stadsgrens):</strong> €1,25 per km",
+    "m4": "<strong>Minimumrit:</strong> €4",
+    "m5": "<strong>Luchthaventoeslag:</strong> €4",
+    "m6": "<strong>Haventoeslag:</strong> €1,07",
+    "m7": "<strong>Bagage boven 10 kg:</strong> €0,39 per stuk",
+    "m8": "<strong>Wachttijd (na 20 minuten stilstaan):</strong> €20 per uur",
+    "ch": "Rekenhulp: officieel metertarief",
+    "cKm": "Aantal kilometers",
+    "cRate": "Tarief",
+    "cR1": "Tarief 1 – overdag binnen de stadsgrens (€0,90/km)",
+    "cR2": "Tarief 2 – 's nachts (00:00–05:00) en buiten de stadsgrens (€1,25/km)",
+    "cAir": "Luchthaventoeslag (€4)",
+    "cPort": "Haventoeslag (€1,07)",
+    "cBags": "Aantal zware koffers boven 10 kg (€0,39 per stuk)",
+    "rLabel": "Officieel meterbedrag",
+    "rIncl": "Inclusief starttarief van €1,80.",
+    "rMin": "Het minimumtarief van €4 is toegepast.",
+    "cDis": "Let op: dit is uitsluitend het wettelijke metertarief. Op Kos gelden in de praktijk vaste prijzen, dus spreek de prijs altijd vooraf af.",
+    "ph": "Praktische tips",
+    "tp1": "<strong>Spreek de prijs vooraf af:</strong> bevestig vóór het instappen het totaalbedrag voor de hele auto.",
+    "tp2": "<strong>Neem contant geld mee:</strong> niet elke taxi heeft altijd een werkend pinapparaat, zeker bij korte ritten.",
+    "tp3": "<strong>Vraag zo nodig een bon:</strong> elke officiële taxi is verplicht een bon (απόδειξη) te kunnen geven.",
+    "btnBack": "Terug naar Taxi & openbaar vervoer"
+  },
+  "de": {
+    "title": "Taxi auf Kos",
+    "wh": "Den Preis immer vorher vereinbaren",
+    "wp1": "Auf Kos wird das Taxameter in der Praxis <strong>nicht</strong> benutzt. Taxis fahren fast immer zu festen Fahrpreisen.",
+    "wp2": "Vereinbare deshalb immer vor dem Einsteigen den Gesamtpreis und frage, ob dieser Preis pro Auto gilt und Gepäck und Nachtzuschlag enthält.",
+    "ih": "So funktionieren Taxis auf Kos",
+    "ib1": "<strong>Taxistände:</strong> unter anderem am Hafen und im Zentrum von Kos-Stadt, am Flughafen und in den größeren Badeorten.",
+    "ib2": "<strong>Erkennbar:</strong> offizielle Taxis haben ein ΤΑΞΙ-Schild auf dem Dach.",
+    "ib3": "<strong>Flughafen in der Hochsaison:</strong> rechne mit Andrang und manchmal langen Warteschlangen am Taxistand.",
+    "ib4": "<strong>Telefonisch bestellen (Radio Taxi Kos):</strong> kann praktisch sein, aber oft werden €3–€5 Anfahrtskosten berechnet.",
+    "ib5": "<strong>Im Voraus reservieren:</strong> für die Ankunft am Flughafen ist das bei den Taxis meistens nicht möglich.",
+    "fh": "Feste Richtpreise auf Kos (2026)",
+    "fp": "Auf Kos gibt es keine gesetzlich festgelegte Preisliste für Taxis. Die Preise unten sind Richtpreise für 2026, basierend auf Kos Radio Taxi und der lokalen Praxis. Sie können je nach Fahrer, Uhrzeit und Saison etwas schwanken.",
+    "t1cap": "Ab Flughafen Kos (KGS)",
+    "t2cap": "Ab Kos-Stadt",
+    "thTo": "Ziel",
+    "thPrice": "Richtpreis",
+    "dKos": "Kos-Stadt",
+    "trh": "Lieber vorher geregelt?",
+    "trp": "Kommst du in der Hochsaison am Flughafen an oder reist du mit Familie oder viel Gepäck? Dann entscheiden sich viele Reisende für einen vorab gebuchten Transfer: Der Preis steht vorher fest und du musst nicht in der Warteschlange stehen.",
+    "btnTransfer": "Flughafentransfers auf Kos ansehen",
+    "mh": "Offizieller griechischer Taxametertarif (2026)",
+    "mp1": "Das sind die landesweiten gesetzlichen Taxametertarife Griechenlands, gültig seit September 2026 (inklusive 13% MwSt.). Sie gelten offiziell auch auf den griechischen Inseln, <strong>aber auf Kos wird das Taxameter in der Praxis nicht benutzt</strong>.",
+    "mp2": "Gut zu wissen als Referenz, nicht als Garantie dafür, was eine Fahrt auf Kos kostet.",
+    "m1": "<strong>Grundgebühr:</strong> €1,80",
+    "m2": "<strong>Tarif 1 (tagsüber innerhalb der Stadtgrenze):</strong> €0,90 pro km",
+    "m3": "<strong>Tarif 2 (nachts 00:00–05:00 und außerhalb der Stadtgrenze):</strong> €1,25 pro km",
+    "m4": "<strong>Mindestfahrpreis:</strong> €4",
+    "m5": "<strong>Flughafenzuschlag:</strong> €4",
+    "m6": "<strong>Hafenzuschlag:</strong> €1,07",
+    "m7": "<strong>Gepäck über 10 kg:</strong> €0,39 pro Stück",
+    "m8": "<strong>Wartezeit (nach 20 Minuten Stillstand):</strong> €20 pro Stunde",
+    "ch": "Rechenhilfe: offizieller Taxametertarif",
+    "cKm": "Anzahl Kilometer",
+    "cRate": "Tarif",
+    "cR1": "Tarif 1 – tagsüber innerhalb der Stadtgrenze (€0,90/km)",
+    "cR2": "Tarif 2 – nachts (00:00–05:00) und außerhalb der Stadtgrenze (€1,25/km)",
+    "cAir": "Flughafenzuschlag (€4)",
+    "cPort": "Hafenzuschlag (€1,07)",
+    "cBags": "Anzahl schwerer Koffer über 10 kg (€0,39 pro Stück)",
+    "rLabel": "Offizieller Taxameterbetrag",
+    "rIncl": "Inklusive Grundgebühr von €1,80.",
+    "rMin": "Der Mindestfahrpreis von €4 wurde angewendet.",
+    "cDis": "Achtung: Dies ist ausschließlich der gesetzliche Taxametertarif. Auf Kos gelten in der Praxis Festpreise, vereinbare den Preis also immer vorher.",
+    "ph": "Praktische Tipps",
+    "tp1": "<strong>Den Preis vorher vereinbaren:</strong> bestätige vor dem Einsteigen den Gesamtbetrag für das ganze Auto.",
+    "tp2": "<strong>Bargeld mitnehmen:</strong> nicht jedes Taxi hat immer ein funktionierendes Kartenlesegerät, besonders bei kurzen Fahrten.",
+    "tp3": "<strong>Bei Bedarf eine Quittung verlangen:</strong> jedes offizielle Taxi ist verpflichtet, eine Quittung (απόδειξη) ausstellen zu können.",
+    "btnBack": "Zurück zu Taxi & öffentlicher Verkehr"
+  },
+  "en": {
+    "title": "Taxi on Kos",
+    "wh": "Always agree on the price in advance",
+    "wp1": "On Kos the taxi meter is <strong>not</strong> used in practice. Taxis almost always drive at fixed fares.",
+    "wp2": "So always agree on the total price before getting in, and ask whether that price is per car and includes luggage and the night surcharge.",
+    "ih": "How taxis work on Kos",
+    "ib1": "<strong>Taxi ranks:</strong> among others at the harbour and in the centre of Kos Town, at the airport and in the larger resorts.",
+    "ib2": "<strong>Recognisable:</strong> official taxis have a ΤΑΞΙ sign on the roof.",
+    "ib3": "<strong>Airport in high season:</strong> expect crowds and sometimes long queues at the taxi rank.",
+    "ib4": "<strong>Ordering by phone (Radio Taxi Kos):</strong> can be handy, but a pick-up fee of €3–€5 is often charged.",
+    "ib5": "<strong>Booking in advance:</strong> for arrival at the airport this is usually not possible with the taxis.",
+    "fh": "Fixed guide prices on Kos (2026)",
+    "fp": "On Kos there is no legally fixed price list for taxis. The prices below are guide prices for 2026, based on Kos Radio Taxi and local practice. They can vary slightly by driver, time of day and season.",
+    "t1cap": "From Kos Airport (KGS)",
+    "t2cap": "From Kos Town",
+    "thTo": "Destination",
+    "thPrice": "Guide price",
+    "dKos": "Kos Town",
+    "trh": "Prefer it arranged in advance?",
+    "trp": "Are you arriving at the airport in high season, or travelling with a family or lots of luggage? Then many travellers choose a pre-booked transfer: the price is fixed in advance and you don't have to queue.",
+    "btnTransfer": "View airport transfers on Kos",
+    "mh": "Official Greek meter fare (2026)",
+    "mp1": "These are the national statutory meter fares of Greece, valid since September 2026 (including 13% VAT). Officially they also apply on the Greek islands, <strong>but on Kos the meter is not used in practice</strong>.",
+    "mp2": "Useful to know as a reference, not as a guarantee of what a ride on Kos costs.",
+    "m1": "<strong>Starting fare:</strong> €1.80",
+    "m2": "<strong>Tariff 1 (daytime within the city limits):</strong> €0.90 per km",
+    "m3": "<strong>Tariff 2 (at night 00:00–05:00 and outside the city limits):</strong> €1.25 per km",
+    "m4": "<strong>Minimum fare:</strong> €4",
+    "m5": "<strong>Airport surcharge:</strong> €4",
+    "m6": "<strong>Port surcharge:</strong> €1.07",
+    "m7": "<strong>Luggage over 10 kg:</strong> €0.39 per item",
+    "m8": "<strong>Waiting time (after 20 minutes standing still):</strong> €20 per hour",
+    "ch": "Calculator: official meter fare",
+    "cKm": "Number of kilometres",
+    "cRate": "Tariff",
+    "cR1": "Tariff 1 – daytime within the city limits (€0.90/km)",
+    "cR2": "Tariff 2 – at night (00:00–05:00) and outside the city limits (€1.25/km)",
+    "cAir": "Airport surcharge (€4)",
+    "cPort": "Port surcharge (€1.07)",
+    "cBags": "Number of heavy suitcases over 10 kg (€0.39 per item)",
+    "rLabel": "Official meter amount",
+    "rIncl": "Including the starting fare of €1.80.",
+    "rMin": "The minimum fare of €4 has been applied.",
+    "cDis": "Please note: this is only the statutory meter fare. On Kos fixed prices apply in practice, so always agree on the price in advance.",
+    "ph": "Practical tips",
+    "tp1": "<strong>Agree on the price in advance:</strong> confirm the total amount for the whole car before getting in.",
+    "tp2": "<strong>Bring cash:</strong> not every taxi always has a working card machine, especially for short rides.",
+    "tp3": "<strong>Ask for a receipt if needed:</strong> every official taxi is required to be able to give a receipt (απόδειξη).",
+    "btnBack": "Back to Taxi & public transport"
+  },
+  "it": {
+    "title": "Taxi a Kos",
+    "wh": "Concorda sempre il prezzo in anticipo",
+    "wp1": "A Kos il tassametro in pratica <strong>non</strong> viene usato. I taxi viaggiano quasi sempre a tariffe fisse.",
+    "wp2": "Concorda quindi sempre il prezzo totale prima di salire e chiedi se quel prezzo è per auto e comprende bagagli e supplemento notturno.",
+    "ih": "Come funzionano i taxi a Kos",
+    "ib1": "<strong>Posteggi taxi:</strong> tra l'altro al porto e nel centro di Kos città, all'aeroporto e nelle località balneari più grandi.",
+    "ib2": "<strong>Riconoscibili:</strong> i taxi ufficiali hanno un'insegna ΤΑΞΙ sul tetto.",
+    "ib3": "<strong>Aeroporto in alta stagione:</strong> aspettati affollamento e a volte lunghe code al posteggio taxi.",
+    "ib4": "<strong>Prenotare per telefono (Radio Taxi Kos):</strong> può essere comodo, ma spesso si pagano €3–€5 di costo di chiamata.",
+    "ib5": "<strong>Prenotare in anticipo:</strong> per l'arrivo all'aeroporto di solito con i taxi non è possibile.",
+    "fh": "Prezzi indicativi fissi a Kos (2026)",
+    "fp": "A Kos non esiste un listino prezzi fisso stabilito per legge per i taxi. I prezzi qui sotto sono prezzi indicativi per il 2026, basati su Kos Radio Taxi e sulla prassi locale. Possono variare leggermente a seconda dell'autista, dell'orario e della stagione.",
+    "t1cap": "Dall'aeroporto di Kos (KGS)",
+    "t2cap": "Da Kos città",
+    "thTo": "Destinazione",
+    "thPrice": "Prezzo indicativo",
+    "dKos": "Kos città",
+    "trh": "Preferisci organizzare tutto in anticipo?",
+    "trp": "Arrivi all'aeroporto in alta stagione o viaggi con la famiglia o con molti bagagli? Allora molti viaggiatori scelgono un transfer prenotato in anticipo: il prezzo è fisso in anticipo e non devi fare la coda.",
+    "btnTransfer": "Vedi i transfer aeroportuali a Kos",
+    "mh": "Tariffa ufficiale greca del tassametro (2026)",
+    "mp1": "Queste sono le tariffe legali nazionali del tassametro in Grecia, valide da settembre 2026 (IVA 13% inclusa). Ufficialmente valgono anche sulle isole greche, <strong>ma a Kos il tassametro in pratica non viene usato</strong>.",
+    "mp2": "Utile da sapere come riferimento, non come garanzia di quanto costa una corsa a Kos.",
+    "m1": "<strong>Tariffa di partenza:</strong> €1,80",
+    "m2": "<strong>Tariffa 1 (di giorno entro i confini urbani):</strong> €0,90 al km",
+    "m3": "<strong>Tariffa 2 (di notte 00:00–05:00 e fuori dai confini urbani):</strong> €1,25 al km",
+    "m4": "<strong>Corsa minima:</strong> €4",
+    "m5": "<strong>Supplemento aeroporto:</strong> €4",
+    "m6": "<strong>Supplemento porto:</strong> €1,07",
+    "m7": "<strong>Bagagli oltre 10 kg:</strong> €0,39 a collo",
+    "m8": "<strong>Tempo di attesa (dopo 20 minuti da fermo):</strong> €20 all'ora",
+    "ch": "Calcolatore: tariffa ufficiale del tassametro",
+    "cKm": "Numero di chilometri",
+    "cRate": "Tariffa",
+    "cR1": "Tariffa 1 – di giorno entro i confini urbani (€0,90/km)",
+    "cR2": "Tariffa 2 – di notte (00:00–05:00) e fuori dai confini urbani (€1,25/km)",
+    "cAir": "Supplemento aeroporto (€4)",
+    "cPort": "Supplemento porto (€1,07)",
+    "cBags": "Numero di valigie pesanti oltre 10 kg (€0,39 a collo)",
+    "rLabel": "Importo ufficiale del tassametro",
+    "rIncl": "Tariffa di partenza di €1,80 inclusa.",
+    "rMin": "È stata applicata la corsa minima di €4.",
+    "cDis": "Attenzione: questa è esclusivamente la tariffa legale del tassametro. A Kos in pratica valgono prezzi fissi, quindi concorda sempre il prezzo in anticipo.",
+    "ph": "Consigli pratici",
+    "tp1": "<strong>Concorda il prezzo in anticipo:</strong> conferma prima di salire l'importo totale per tutta l'auto.",
+    "tp2": "<strong>Porta contanti:</strong> non tutti i taxi hanno sempre un POS funzionante, soprattutto per le corse brevi.",
+    "tp3": "<strong>Chiedi una ricevuta se serve:</strong> ogni taxi ufficiale è obbligato a poter rilasciare una ricevuta (απόδειξη).",
+    "btnBack": "Torna a Taxi e trasporto pubblico"
+  },
+  "tr": {
+    "title": "Kos'ta taksi",
+    "wh": "Fiyatı her zaman önceden kararlaştır",
+    "wp1": "Kos'ta taksimetre pratikte <strong>kullanılmaz</strong>. Taksiler neredeyse her zaman sabit ücretlerle çalışır.",
+    "wp2": "Bu yüzden binmeden önce her zaman toplam fiyatı kararlaştır ve bu fiyatın araç başına olup olmadığını, bagaj ve gece zammını içerip içermediğini sor.",
+    "ih": "Kos'ta taksiler nasıl çalışır",
+    "ib1": "<strong>Taksi durakları:</strong> diğerlerinin yanı sıra limanda ve Kos şehri merkezinde, havalimanında ve büyük tatil beldelerinde.",
+    "ib2": "<strong>Tanınır:</strong> resmi taksilerin çatısında ΤΑΞΙ tabelası bulunur.",
+    "ib3": "<strong>Yüksek sezonda havalimanı:</strong> taksi durağında kalabalık ve bazen uzun kuyruklar bekle.",
+    "ib4": "<strong>Telefonla çağırmak (Radio Taxi Kos):</strong> pratik olabilir, ama çoğu zaman €3–€5 çağrı ücreti alınır.",
+    "ib5": "<strong>Önceden rezervasyon:</strong> havalimanına varış için taksilerde bu genellikle mümkün değildir.",
+    "fh": "Kos'ta sabit tavsiye fiyatlar (2026)",
+    "fp": "Kos'ta taksiler için yasal olarak belirlenmiş sabit bir fiyat listesi yoktur. Aşağıdaki fiyatlar Kos Radio Taxi'ye ve yerel uygulamaya dayanan 2026 tavsiye fiyatlarıdır. Şoföre, saate ve sezona göre biraz değişebilir.",
+    "t1cap": "Kos Havalimanı'ndan (KGS)",
+    "t2cap": "Kos şehrinden",
+    "thTo": "Varış yeri",
+    "thPrice": "Tavsiye fiyat",
+    "dKos": "Kos şehri",
+    "trh": "Önceden ayarlanmış olmasını mı tercih edersin?",
+    "trp": "Yüksek sezonda havalimanına mı geliyorsun, ya da aileyle veya çok bagajla mı seyahat ediyorsun? O zaman birçok yolcu önceden rezerve edilmiş bir transfer seçer: fiyat önceden bellidir ve kuyrukta beklemen gerekmez.",
+    "btnTransfer": "Kos'taki havalimanı transferlerine bak",
+    "mh": "Resmi Yunan taksimetre tarifesi (2026)",
+    "mp1": "Bunlar Yunanistan'ın ülke çapındaki yasal taksimetre tarifeleridir, Eylül 2026'dan beri geçerlidir (%13 KDV dahil). Resmi olarak Yunan adalarında da geçerlidir, <strong>ama Kos'ta taksimetre pratikte kullanılmaz</strong>.",
+    "mp2": "Referans olarak bilmekte fayda var, Kos'ta bir yolculuğun ne kadar tutacağının garantisi olarak değil.",
+    "m1": "<strong>Açılış ücreti:</strong> €1,80",
+    "m2": "<strong>Tarife 1 (gündüz şehir sınırları içinde):</strong> km başına €0,90",
+    "m3": "<strong>Tarife 2 (gece 00:00–05:00 ve şehir sınırları dışında):</strong> km başına €1,25",
+    "m4": "<strong>Minimum ücret:</strong> €4",
+    "m5": "<strong>Havalimanı ek ücreti:</strong> €4",
+    "m6": "<strong>Liman ek ücreti:</strong> €1,07",
+    "m7": "<strong>10 kg üzeri bagaj:</strong> parça başına €0,39",
+    "m8": "<strong>Bekleme süresi (20 dakika durduktan sonra):</strong> saat başına €20",
+    "ch": "Hesaplayıcı: resmi taksimetre tarifesi",
+    "cKm": "Kilometre sayısı",
+    "cRate": "Tarife",
+    "cR1": "Tarife 1 – gündüz şehir sınırları içinde (€0,90/km)",
+    "cR2": "Tarife 2 – gece (00:00–05:00) ve şehir sınırları dışında (€1,25/km)",
+    "cAir": "Havalimanı ek ücreti (€4)",
+    "cPort": "Liman ek ücreti (€1,07)",
+    "cBags": "10 kg üzeri ağır bavul sayısı (parça başına €0,39)",
+    "rLabel": "Resmi taksimetre tutarı",
+    "rIncl": "€1,80 açılış ücreti dahil.",
+    "rMin": "€4 minimum ücret uygulandı.",
+    "cDis": "Dikkat: bu yalnızca yasal taksimetre tarifesidir. Kos'ta pratikte sabit fiyatlar geçerlidir, bu yüzden fiyatı her zaman önceden kararlaştır.",
+    "ph": "Pratik ipuçları",
+    "tp1": "<strong>Fiyatı önceden kararlaştır:</strong> binmeden önce tüm araç için toplam tutarı teyit et.",
+    "tp2": "<strong>Yanında nakit bulundur:</strong> her taksinin her zaman çalışan bir kart makinesi yoktur, özellikle kısa yolculuklarda.",
+    "tp3": "<strong>Gerekirse fiş iste:</strong> her resmi taksi fiş (απόδειξη) verebilmek zorundadır.",
+    "btnBack": "Taksi ve toplu taşımaya geri dön"
+  },
+  "es": {
+    "title": "Taxi en Kos",
+    "wh": "Acuerda siempre el precio por adelantado",
+    "wp1": "En Kos, en la práctica, el taxímetro <strong>no</strong> se usa. Los taxis circulan casi siempre con tarifas fijas.",
+    "wp2": "Por eso acuerda siempre el precio total antes de subir y pregunta si ese precio es por coche e incluye equipaje y recargo nocturno.",
+    "ih": "Así funcionan los taxis en Kos",
+    "ib1": "<strong>Paradas de taxi:</strong> entre otras en el puerto y en el centro de Kos ciudad, en el aeropuerto y en las localidades turísticas más grandes.",
+    "ib2": "<strong>Reconocibles:</strong> los taxis oficiales llevan un letrero ΤΑΞΙ en el techo.",
+    "ib3": "<strong>Aeropuerto en temporada alta:</strong> cuenta con aglomeraciones y a veces largas colas en la parada de taxis.",
+    "ib4": "<strong>Pedir por teléfono (Radio Taxi Kos):</strong> puede ser práctico, pero a menudo se cobran €3–€5 por el desplazamiento.",
+    "ib5": "<strong>Reservar por adelantado:</strong> para la llegada al aeropuerto normalmente no es posible con los taxis.",
+    "fh": "Precios orientativos fijos en Kos (2026)",
+    "fp": "En Kos no existe una lista de precios fija establecida por ley para los taxis. Los precios de abajo son precios orientativos para 2026, basados en Kos Radio Taxi y en la práctica local. Pueden variar un poco según el conductor, la hora y la temporada.",
+    "t1cap": "Desde el aeropuerto de Kos (KGS)",
+    "t2cap": "Desde Kos ciudad",
+    "thTo": "Destino",
+    "thPrice": "Precio orientativo",
+    "dKos": "Kos ciudad",
+    "trh": "¿Prefieres tenerlo organizado de antemano?",
+    "trp": "¿Llegas al aeropuerto en temporada alta o viajas en familia o con mucho equipaje? Entonces muchos viajeros eligen un transfer reservado con antelación: el precio está fijado de antemano y no tienes que hacer cola.",
+    "btnTransfer": "Ver los transfers al aeropuerto en Kos",
+    "mh": "Tarifa oficial griega del taxímetro (2026)",
+    "mp1": "Estas son las tarifas legales nacionales del taxímetro de Grecia, vigentes desde septiembre de 2026 (IVA del 13% incluido). Oficialmente también se aplican en las islas griegas, <strong>pero en Kos, en la práctica, el taxímetro no se usa</strong>.",
+    "mp2": "Útil saberlo como referencia, no como garantía de lo que cuesta un trayecto en Kos.",
+    "m1": "<strong>Bajada de bandera:</strong> €1,80",
+    "m2": "<strong>Tarifa 1 (de día dentro del límite urbano):</strong> €0,90 por km",
+    "m3": "<strong>Tarifa 2 (de noche 00:00–05:00 y fuera del límite urbano):</strong> €1,25 por km",
+    "m4": "<strong>Carrera mínima:</strong> €4",
+    "m5": "<strong>Suplemento de aeropuerto:</strong> €4",
+    "m6": "<strong>Suplemento de puerto:</strong> €1,07",
+    "m7": "<strong>Equipaje de más de 10 kg:</strong> €0,39 por bulto",
+    "m8": "<strong>Tiempo de espera (tras 20 minutos parado):</strong> €20 por hora",
+    "ch": "Calculadora: tarifa oficial del taxímetro",
+    "cKm": "Número de kilómetros",
+    "cRate": "Tarifa",
+    "cR1": "Tarifa 1 – de día dentro del límite urbano (€0,90/km)",
+    "cR2": "Tarifa 2 – de noche (00:00–05:00) y fuera del límite urbano (€1,25/km)",
+    "cAir": "Suplemento de aeropuerto (€4)",
+    "cPort": "Suplemento de puerto (€1,07)",
+    "cBags": "Número de maletas pesadas de más de 10 kg (€0,39 por bulto)",
+    "rLabel": "Importe oficial del taxímetro",
+    "rIncl": "Incluida la bajada de bandera de €1,80.",
+    "rMin": "Se ha aplicado la carrera mínima de €4.",
+    "cDis": "Atención: esta es únicamente la tarifa legal del taxímetro. En Kos, en la práctica, se aplican precios fijos, así que acuerda siempre el precio por adelantado.",
+    "ph": "Consejos prácticos",
+    "tp1": "<strong>Acuerda el precio por adelantado:</strong> confirma antes de subir el importe total por todo el coche.",
+    "tp2": "<strong>Lleva efectivo:</strong> no todos los taxis tienen siempre un datáfono que funcione, sobre todo en trayectos cortos.",
+    "tp3": "<strong>Pide un recibo si hace falta:</strong> todo taxi oficial está obligado a poder emitir un recibo (απόδειξη).",
+    "btnBack": "Volver a Taxi y transporte público"
+  }
+};
+</script>
+<script>window.HK_PAGE = window.HK_DICT;</script>
+<script src="home-dict.js?v=67"></script>
+<script>Object.keys(window.HK_PAGE).forEach(function (l) { window.HK_DICT[l] = Object.assign(window.HK_DICT[l] || {}, window.HK_PAGE[l]); });</script>
+<script src="hello-kos-i18n.js?v=20261208a"></script>
+<script src="hk-hero.js?v=1"></script>
+<script src="home.js?v=67"></script>
+<div class="lb" id="lb" hidden>
+  <button type="button" class="lb-x" id="lbClose" aria-label="Close">×</button>
+  <button type="button" class="lb-nav lb-prev" id="lbPrev" aria-label="Previous">←</button>
+  <button type="button" class="lb-nav lb-next" id="lbNext" aria-label="Next">→</button>
+  <div class="lb-stage" id="lbStage"><img id="lbImg" alt="" draggable="false"></div>
+  <div class="lb-bar">
+    <button type="button" class="lb-tool" id="lbMinus" aria-label="Zoom out">−</button>
+    <button type="button" class="lb-tool" id="lbReset">1×</button>
+    <button type="button" class="lb-tool" id="lbPlus" aria-label="Zoom in">+</button>
+    <span class="lb-count" id="lbCount"></span>
+  </div>
+</div>
+<script>
+(function () {
+  var lb = document.getElementById("lb");
+  var stage = document.getElementById("lbStage");
+  var img = document.getElementById("lbImg");
+  var countEl = document.getElementById("lbCount");
+  var group = [];
+  var index = 0;
+  var scale = 1, tx = 0, ty = 0;
+  var pointers = {};
+  var drag = null;
+  var pinch = null;
+  var lastTap = 0;
+  function paint() { img.style.transform = "translate(" + tx + "px," + ty + "px) scale(" + scale + ")"; }
+  function clamp(s) { return Math.max(1, Math.min(4, s)); }
+  function reset() { scale = 1; tx = 0; ty = 0; paint(); }
+  function pts() { return Object.keys(pointers).map(function (k) { return pointers[k]; }); }
+  function gap(a, b) { var dx = a.x - b.x, dy = a.y - b.y; return Math.sqrt(dx * dx + dy * dy); }
+  function show(i) {
+    if (!group.length) return;
+    index = (i + group.length) % group.length;
+    img.src = group[index];
+    countEl.textContent = (index + 1) + " / " + group.length;
+    reset();
+  }
+  function openAt(src, list) {
+    group = list;
+    var at = list.indexOf(src);
+    show(at < 0 ? 0 : at);
+    lb.hidden = false;
+    document.body.style.overflow = "hidden";
+  }
+  function close() {
+    lb.hidden = true;
+    document.body.style.overflow = "";
+    pointers = {};
+    drag = null;
+    pinch = null;
+  }
+  document.querySelectorAll("img.zoomable").forEach(function (el) {
+    el.addEventListener("click", function () {
+      var name = el.getAttribute("data-group");
+      var list = [].map.call(document.querySelectorAll('img.zoomable[data-group="' + name + '"]'), function (n) { return n.getAttribute("src"); });
+      openAt(el.getAttribute("src"), list);
+    });
+  });
+  document.getElementById("lbClose").addEventListener("click", close);
+  document.getElementById("lbPrev").addEventListener("click", function () { show(index - 1); });
+  document.getElementById("lbNext").addEventListener("click", function () { show(index + 1); });
+  document.getElementById("lbPlus").addEventListener("click", function () { scale = clamp(scale + 0.5); paint(); });
+  document.getElementById("lbMinus").addEventListener("click", function () { scale = clamp(scale - 0.5); if (scale === 1) { tx = 0; ty = 0; } paint(); });
+  document.getElementById("lbReset").addEventListener("click", reset);
+  lb.addEventListener("click", function (e) { if (e.target === lb || e.target === stage) close(); });
+  document.addEventListener("keydown", function (e) {
+    if (lb.hidden) return;
+    if (e.key === "Escape") close();
+    else if (e.key === "ArrowLeft") show(index - 1);
+    else if (e.key === "ArrowRight") show(index + 1);
+  });
+  stage.addEventListener("pointerdown", function (e) {
+    if (e.target !== img && e.target !== stage) return;
+    try { stage.setPointerCapture(e.pointerId); } catch (err) {}
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    var list = pts();
+    if (list.length >= 2) { pinch = { d: Math.max(12, gap(list[0], list[1])), s: scale }; drag = null; }
+    else drag = { x: e.clientX, y: e.clientY, tx: tx, ty: ty, t: Date.now() };
+  });
+  stage.addEventListener("pointermove", function (e) {
+    if (!pointers[e.pointerId]) return;
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    var list = pts();
+    if (list.length >= 2 && pinch) { scale = clamp(pinch.s * (gap(list[0], list[1]) / pinch.d)); paint(); }
+    else if (drag && scale > 1 && list.length === 1) { tx = drag.tx + (e.clientX - drag.x); ty = drag.ty + (e.clientY - drag.y); paint(); }
+  });
+  stage.addEventListener("pointerup", function (e) {
+    var was = drag;
+    delete pointers[e.pointerId];
+    if (pts().length < 2) pinch = null;
+    if (pts().length === 1) { var p = pts()[0]; drag = { x: p.x, y: p.y, tx: tx, ty: ty, t: 0 }; return; }
+    drag = null;
+    if (was && was.t && Date.now() - was.t < 280 && Math.abs(e.clientX - was.x) < 10 && Math.abs(e.clientY - was.y) < 10) {
+      var now = Date.now();
+      if (now - lastTap < 300) { if (scale > 1.05) reset(); else { scale = 2.5; paint(); } lastTap = 0; }
+      else lastTap = now;
+    }
+  });
+  stage.addEventListener("pointercancel", function (e) { delete pointers[e.pointerId]; drag = null; pinch = null; });
+})();
+</script>
+<script>
+(function () {
+  var km = document.getElementById("txKm"), bags = document.getElementById("txBags");
+  var air = document.getElementById("txAir"), port = document.getElementById("txPort");
+  var out = document.getElementById("txOut"), minNote = document.getElementById("txMin");
+  if (!km || !out) return;
+  function lang() { var l = document.documentElement.lang || "nl"; try { l = localStorage.getItem("hk-lang") || l; } catch (e) {} return l; }
+  function money(v) {
+    var c = Math.round(v * 100);
+    var s = (c % 100 === 0) ? String(c / 100) : (c / 100).toFixed(2);
+    if (lang() !== "en") s = s.replace(".", ",");
+    return "€" + s;
+  }
+  function num(el, max) { var v = parseFloat(String(el.value).replace(",", ".")); if (!isFinite(v) || v < 0) v = 0; return Math.min(v, max); }
+  function calc() {
+    var r = document.querySelector('input[name="txRate"]:checked');
+    var rate = r ? parseFloat(r.value) : 0.90;
+    var meter = 1.80 + num(km, 200) * rate;
+    var usedMin = meter < 4;
+    if (usedMin) meter = 4;
+    var total = meter + (air.checked ? 4 : 0) + (port.checked ? 1.07 : 0) + Math.floor(num(bags, 20)) * 0.39;
+    out.textContent = money(total);
+    minNote.hidden = !usedMin;
+  }
+  ["input", "change"].forEach(function (ev) { document.getElementById("txCalc").addEventListener(ev, calc); });
+  document.addEventListener("hk-lang", function () { setTimeout(calc, 0); });
+  calc();
+})();
+</script>
+<script src="hk-click.js?v=2" defer></script>
+</body>
+</html>
