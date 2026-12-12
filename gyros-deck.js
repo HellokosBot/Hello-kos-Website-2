@@ -1,5 +1,5 @@
 (function () {
-  var IDS = ["kos", "kalymnos", "leros", "nisyros", "symi", "patmos", "rhodos", "thessaloniki", "serres", "kavala", "alexandroupoli", "larissa"];
+  var IDS = ["kos", "kalymnos", "leros", "nisyros", "symi", "patmos", "rhodos", "kreta", "cyprus", "athene", "thessaloniki", "serres", "kavala", "alexandroupoli", "larissa"];
   var index = 0;
   var busy = false;
   var drag = null;
@@ -194,7 +194,7 @@
       img.className = "zoomable";
       img.setAttribute("data-group", "pitas");
       img.alt = item.name || id;
-      img.src = "img/hk/pita-" + id + ".jpg";
+      img.src = "img/hk/pita-" + id + ".jpg" + (id === "kos" ? "" : "?v=3");
       photo.appendChild(img);
       card.appendChild(photo);
       card.addEventListener("pointerdown", function (event) {
