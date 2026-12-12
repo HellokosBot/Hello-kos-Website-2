@@ -583,7 +583,7 @@
   function loadKtel() {
     if (ktelData) return Promise.resolve(ktelData);
     if (ktelPromise) return ktelPromise;
-    ktelPromise = fetch("data/bus/ktel.json?v=5").then(function (r) { return r.json(); }).then(function (j) {
+    ktelPromise = fetch("data/bus/ktel.json?v=6").then(function (r) { return r.json(); }).then(function (j) {
       ktelData = j || {};
       return ktelData;
     }).catch(function () { ktelData = {}; return ktelData; });
@@ -619,6 +619,28 @@
     var s = ktelStop(id);
     return s && s.side === "out" ? id : null;
   }
+  function inStopId(id) {
+    var s = ktelStop(id);
+    return s && s.side === "in" ? id : null;
+  }
+  function townEnd(id) {
+    if (id === "town" || id === "harbour" || id === "akteon" || id === "dolphin" || id === "kos-centrum") return true;
+    var end = ktelEnd(id);
+    if (end) return end === "kos";
+    var p = place(id), kos = ktelStop("kos");
+    if (!p || p.lat == null || !kos) return false;
+    return hav(p, kos) < 2000;
+  }
+  function inboundFor(id) {
+    if (id === "lidl") return "in-64";
+    var m = /^(?:out|in)-(\d+)$/.exec(String(id || ""));
+    return m && ktelStop("in-" + m[1]) ? "in-" + m[1] : null;
+  }
+  function remainMin(stop) {
+    var kos = ktelStop("kos");
+    if (!stop || !kos) return 5;
+    return Math.max(3, Math.round(hav(stop, kos) * 1.25 / 1000 / 40 * 60));
+  }
   function westLineIds() {
     return { "kos-kefalos": 1, "kos-kardamena": 1, "kos-marmari": 1, "kos-zia": 1, "kos-antimachia": 1, "kos-tigaki": 1, "kos-pyli": 1, "kos-mastichari": 1, "kos-airport": 1 };
   }
@@ -639,6 +661,19 @@
       if (l.validFrom && dateStr < l.validFrom) return;
       ktelTimes(l, dateStr, "out").forEach(function (t) {
         if (!seen[t]) { seen[t] = 1; out.push(t); }
+      });
+    });
+    out.sort(function (a, b) { return toMin(a) - toMin(b); });
+    return out;
+  }
+  function mergedBackTimes(lines, dateStr, stopId) {
+    var seen = {}, out = [], remain = remainMin(ktelStop(stopId));
+    (lines || []).forEach(function (l) {
+      if (l.validFrom && dateStr < l.validFrom) return;
+      var drive = Math.max(2, (l.toKosMin || 30) - remain);
+      ktelTimes(l, dateStr, "back").forEach(function (t) {
+        var at = fmtMin(toMin(t) + drive);
+        if (!seen[at]) { seen[at] = 1; out.push(at); }
       });
     });
     out.sort(function (a, b) { return toMin(a) - toMin(b); });
@@ -690,6 +725,13 @@
     return null;
   }
   function ktelRide(originId, destId) {
+    var inId = townEnd(destId) && !outStopId(destId) && !inStopId(destId) ? inboundFor(originId) : null;
+    if (inId) {
+      var backPassing = linesPast("out-" + inId.split("-")[1]);
+      if (backPassing.length) return { legs: [{ line: cheapestLine(backPassing), dir: "back", merged: true, mergedLines: backPassing, boardId: inId, exitId: "kos" }], originId: originId, destId: destId };
+    }
+    if (originId === "lidl") originId = "out-64";
+    if (destId === "lidl" && townEnd(originId)) destId = "out-64";
     var oOut = outStopId(originId);
     var dOut = outStopId(destId);
     if (dOut) {
@@ -1490,7 +1532,7 @@
     if (!cap) return s;
     return s.charAt(0).toLocaleUpperCase(loc) + s.slice(1);
   }
-  function chipRow(times, chosen, hopIndex) {
+  function chipRow(times, chosen, hopIndex, est) {
     var list = (times || []).slice().sort(function (a, b) { return toMin(a) - toMin(b); });
     var row = el("div", "bus-times");
     var chosenMin = chosen ? toMin(chosen) : -1;
@@ -1500,7 +1542,7 @@
       chip.type = "button";
       if (i === 0) chip.appendChild(el("span", "mark", tx("firstBus")));
       if (list.length > 1 && i === list.length - 1) chip.appendChild(el("span", "mark", tx("lastOfDay")));
-      chip.appendChild(document.createTextNode(showTime(t)));
+      chip.appendChild(document.createTextNode((est ? tx("approx") + " " : "") + showTime(t)));
       chip.addEventListener("click", function () {
         forced = { index: hopIndex, time: t };
         scrollKey = "busOut";
@@ -1602,11 +1644,13 @@
       }
       ride.legs.forEach(function (leg) {
         var open = !(leg.line.validFrom && dateStr < leg.line.validFrom);
-        var times = open ? (leg.merged ? mergedOutTimes(leg.mergedLines, dateStr) : ktelTimes(leg.line, dateStr, leg.dir)) : [];
+        var inbound = !!(leg.merged && leg.dir === "back");
+        var times = open ? (leg.merged ? (inbound ? mergedBackTimes(leg.mergedLines, dateStr, leg.boardId) : mergedOutTimes(leg.mergedLines, dateStr)) : ktelTimes(leg.line, dateStr, leg.dir)) : [];
         var backDir = leg.dir === "out" ? "back" : "out";
         var boardStop = legStop(leg, "board", origin);
         var exitStop = legStop(leg, "exit", dest);
-        meta.hops.push({ kind: "ktel", line: leg.line, board: ktelAsPlace(boardStop), exit: ktelAsPlace(exitStop), times: times, back: open && !leg.merged ? ktelTimes(leg.line, dateStr, backDir) : [], price: tx("ktelPrice").replace("{eur}", money(leg.line.priceEUR)), priceSum: ktelSum(leg.line.priceEUR), suspended: open && !times.length, valid: open, fromDate: leg.line.validFrom, outNote: !!((boardStop && boardStop.side === "out") || (exitStop && exitStop.side === "out")) });
+        if (inbound && boardStop && /^(?:out|in)-\d+$/.test(rawA)) meta.origin = ktelAsPlace(boardStop);
+        meta.hops.push({ kind: "ktel", est: inbound, rideMin: inbound ? remainMin(boardStop) : 0, inTip: inbound ? (leg.boardId === "in-64" ? "ktelTipLidl" : "ktelTipRoad") : "", line: leg.line, board: ktelAsPlace(boardStop), exit: ktelAsPlace(exitStop), times: times, back: open && !leg.merged ? ktelTimes(leg.line, dateStr, backDir) : [], price: tx("ktelPrice").replace("{eur}", money(leg.line.priceEUR)), priceSum: ktelSum(leg.line.priceEUR), suspended: open && !times.length, valid: open, fromDate: leg.line.validFrom, outNote: !!((boardStop && boardStop.side === "out") || (exitStop && exitStop.side === "out")) });
       });
     } else {
       var fromUse = A.id, toUse = B.id, boardId = A.thermaOnly ? rawA : fromUse;
@@ -1692,7 +1736,7 @@
     for (i = 0; i < hops.length; i++) {
       var nxt = hops[i + 1];
       hops[i].walkAfter = nxt ? walkMinBetween(hops[i].exit, nxt.board) : walkMinBetween(hops[i].exit, dest);
-      hops[i].ride = hops[i].exitAdjusted ? rideInfo(null, hops[i].board, hops[i].exit) : rideInfo(hops[i].line, hops[i].board, hops[i].exit);
+      hops[i].ride = hops[i].rideMin ? { min: hops[i].rideMin, label: String(hops[i].rideMin) } : (hops[i].exitAdjusted ? rideInfo(null, hops[i].board, hops[i].exit) : rideInfo(hops[i].line, hops[i].board, hops[i].exit));
     }
     if (!runsThatDay(hops)) {
       root.appendChild(laterNote(chosenClock().date, true));
@@ -1732,7 +1776,7 @@
     var arr = lastHop && lastHop.chosen ? fmtMin(toMin(lastHop.chosen) + ((lastHop.ride && lastHop.ride.min) || 0)) : "";
     var top = el("section", "ans-top");
     var main = el("div", "ans-main");
-    var clock = dep ? showTime(dep) + (arr ? " \u2192 " + showTime(arr) : "") : tx("departNow");
+    var clock = dep ? (first.est ? tx("approx") + " " : "") + showTime(dep) + (arr ? " \u2192 " + showTime(arr) : "") : tx("departNow");
     main.appendChild(el("p", "ans-times", clock));
     var metaRow = el("div", "ans-meta");
     var seenLine = {};
@@ -1795,9 +1839,13 @@
       if (hop.valid === false) hopBox.appendChild(el("p", "bus-none", tx("notYet").replace("{date}", (hop.fromDate || "").split("-").reverse().join("/"))));
       else if (hop.suspended || !(hop.times || []).length) hopBox.appendChild(el("p", "bus-none", tx("suspended")));
       else if (!hop.chosen) hopBox.appendChild(el("p", "bus-none", whenAim === "arrive" ? tx("tooLate") : tx("nomore")));
-      else hopBox.appendChild(el("p", "ans-dep", showTime(hop.chosen)));
+      else hopBox.appendChild(el("p", "ans-dep", (hop.est ? tx("approx") + " " : "") + showTime(hop.chosen)));
       if (hop.outNote) hopBox.appendChild(el("p", "bus-note", tx("ktelOut")));
-      if ((hop.times || []).length) hopBox.appendChild(chipRow(hop.times, hop.chosen, idx));
+      if (hop.inTip && (hop.times || []).length) {
+        hopBox.appendChild(el("p", "bus-hand", tx(hop.inTip)));
+        hopBox.appendChild(el("p", "bus-note", tx("ktelEst")));
+      }
+      if ((hop.times || []).length) hopBox.appendChild(chipRow(hop.times, hop.chosen, idx, hop.est));
       if (twoBus) {
         var meters = Math.round(hopMeters(hop));
         if (meters > 0 && meters < 600) hopBox.appendChild(el("p", "skip-hint", tx("shortHop").replace("{m}", String(meters))));
