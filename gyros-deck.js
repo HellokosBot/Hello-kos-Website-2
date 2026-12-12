@@ -8,7 +8,7 @@
   var hintTimers = [];
   var hintOn = false;
   var userMoved = false;
-  var repeatTimer = null;
+  var introScrolling = false;
 
   function lang() {
     var value = "nl";
@@ -61,9 +61,12 @@
   function stopHint() {
     hintTimers.forEach(function (id) { window.clearTimeout(id); });
     hintTimers = [];
-    if (repeatTimer) { window.clearTimeout(repeatTimer); repeatTimer = null; }
     hintOn = false;
     userMoved = true;
+    if (introScrolling) {
+      introScrolling = false;
+      window.scrollTo({ top: window.scrollY, behavior: "auto" });
+    }
     var list = cards();
     var card = list[index];
     if (card && !busy && !drag) {
@@ -72,48 +75,42 @@
     }
   }
 
-  function playHint() {
-    if (userMoved || hintOn || busy || drag) return;
+  function nudgeTop(x, rot) {
+    var list = cards();
+    var card = list[index];
+    if (!card) return;
+    card.style.transition = "transform .3s ease";
+    card.style.transform = "translate3d(" + x + "px,0,0) rotate(" + rot + "deg)";
+  }
+
+  function revealInfo() {
+    if (userMoved) return;
+    var info = document.getElementById("gyros-info");
+    if (!info) return;
+    var dock = document.querySelector(".dock");
+    var dockH = dock ? dock.getBoundingClientRect().height : 0;
+    var reveal = 96;
+    var infoTop = info.getBoundingClientRect().top + window.scrollY;
+    var targetY = Math.max(0, infoTop - (window.innerHeight - dockH - reveal));
+    introScrolling = true;
+    window.scrollTo({ top: targetY, behavior: "smooth" });
+    hintTimers.push(window.setTimeout(function () { introScrolling = false; }, 700));
+  }
+
+  function playIntro() {
+    if (userMoved || hintOn) return;
     if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     hintOn = true;
     function later(fn, ms) {
       hintTimers.push(window.setTimeout(function () {
-        if (!hintOn || userMoved || busy || drag) return;
+        if (!hintOn || userMoved) return;
         fn();
       }, ms));
     }
-    function nudge(x, rot) {
-      var list = cards();
-      var card = list[index];
-      if (!card) return;
-      card.style.transition = "transform .28s ease";
-      card.style.transform = "translate3d(" + x + "px,0,0) rotate(" + rot + "deg)";
-    }
-    later(function () { nudge(-46, -8); }, 180);
-    later(function () { nudge(0, 0); }, 520);
-    later(function () { nudge(46, 8); }, 860);
-    later(function () { nudge(0, 0); }, 1200);
-    later(function () {
-      hintOn = false;
-      if (userMoved) return;
-      repeatTimer = window.setTimeout(playHint, 3200);
-    }, 1280);
-  }
-
-  function armHint() {
-    if (userMoved) return;
-    var deck = document.getElementById("deck");
-    if (!deck) return;
-    if (!window.IntersectionObserver) { playHint(); return; }
-    var seen = false;
-    var io = new IntersectionObserver(function (entries) {
-      if (seen || userMoved) return;
-      if (!entries.some(function (entry) { return entry.isIntersecting; })) return;
-      seen = true;
-      io.disconnect();
-      playHint();
-    }, { threshold: 0.45 });
-    io.observe(deck);
+    later(function () { nudgeTop(-36, -3.5); }, 350);
+    later(function () { nudgeTop(36, 3.5); }, 650);
+    later(function () { nudgeTop(0, 0); }, 950);
+    later(function () { hintOn = false; revealInfo(); }, 1400);
   }
 
   function count() {
@@ -244,16 +241,13 @@
   }, true);
   document.getElementById("deckPrev").addEventListener("click", function () { stopHint(); step(1); });
   document.getElementById("deckNext").addEventListener("click", function () { stopHint(); step(-1); });
-  document.addEventListener("hk-lang", function () {
-    if (!userMoved) {
-      hintTimers.forEach(function (id) { window.clearTimeout(id); });
-      hintTimers = [];
-      if (repeatTimer) { window.clearTimeout(repeatTimer); repeatTimer = null; }
-      hintOn = false;
-    }
-    render();
-    if (!userMoved) playHint();
+  document.addEventListener("hk-lang", render);
+  ["pointerdown", "touchstart", "wheel"].forEach(function (type) {
+    window.addEventListener(type, function () {
+      if (!hintOn && !introScrolling && !hintTimers.length) return;
+      stopHint();
+    }, { passive: true });
   });
   render();
-  armHint();
+  playIntro();
 })();
