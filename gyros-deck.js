@@ -194,7 +194,7 @@
       img.className = "zoomable";
       img.setAttribute("data-group", "pitas");
       img.alt = item.name || id;
-      img.src = "img/hk/pita-" + id + ".jpg" + (id === "kos" ? "" : "?v=2");
+      img.src = "img/hk/pita-" + id + ".jpg" + (id === "kos" ? "" : "?v=3");
       photo.appendChild(img);
       card.appendChild(photo);
       card.addEventListener("pointerdown", function (event) {
