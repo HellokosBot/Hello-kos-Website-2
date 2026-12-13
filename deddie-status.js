@@ -8,6 +8,10 @@
       nl: "Werken aan het net", de: "Arbeiten am Netz", en: "Work on the network",
       it: "Lavori sulla rete", tr: "Şebekede çalışma", es: "Trabajos en la red"
     },
+    "Συντήρηση": {
+      nl: "Onderhoud", de: "Wartung", en: "Maintenance",
+      it: "Manutenzione", tr: "Bakım", es: "Mantenimiento"
+    },
     "Λειτουργία": {
       nl: "Werking van het net", de: "Netzbetrieb", en: "Network operation",
       it: "Esercizio della rete", tr: "Şebeke işletmesi", es: "Funcionamiento de la red"
@@ -26,7 +30,9 @@
       otherTitle: "Andere eilanden in de Dodekanesos",
       when: "Van {from} tot {to}",
       places: "Gemeente / dorp",
-      official: "Tekst van ΔΕΔΔΗΕ (Grieks)",
+      official: "Wat de lijst zegt (uit het Grieks vertaald naar het Engels)",
+      orig: "Grieks origineel",
+      xlate: "De tekst van ΔΕΔΔΗΕ is automatisch uit het Grieks vertaald naar het Engels. Plaatsnamen staan in Latijnse letters.",
       reason: "Reden",
       checked: "Lijst opgehaald: {time}. Ongeveer elk uur ververst.",
       hint: "Dit is de openbare lijst van geplande werken, niet een meting of je lamp het nu doet. Een plotselinge storing staat hier niet altijd in."
@@ -43,7 +49,9 @@
       otherTitle: "Andere Inseln im Dodekanes",
       when: "Von {from} bis {to}",
       places: "Gemeinde / Ort",
-      official: "Text von ΔΕΔΔΗΕ (Griechisch)",
+      official: "Was die Liste sagt (aus dem Griechischen ins Englische übersetzt)",
+      orig: "Griechisches Original",
+      xlate: "Der Text von ΔΕΔΔΗΕ wird automatisch aus dem Griechischen ins Englische übersetzt. Ortsnamen stehen in lateinischen Buchstaben.",
       reason: "Grund",
       checked: "Liste geholt: {time}. Wird etwa stündlich erneuert.",
       hint: "Das ist die öffentliche Liste geplanter Arbeiten, keine Messung, ob deine Lampe jetzt an ist. Ein plötzlicher Ausfall steht hier nicht immer."
@@ -60,7 +68,9 @@
       otherTitle: "Other islands in the Dodecanese",
       when: "From {from} until {to}",
       places: "Municipality / village",
-      official: "Text from ΔΕΔΔΗΕ (Greek)",
+      official: "What the list says (translated from Greek)",
+      orig: "Greek original",
+      xlate: "The ΔΕΔΔΗΕ text is translated automatically from Greek into English. Place names are written in Latin letters.",
       reason: "Reason",
       checked: "List fetched: {time}. Refreshed about once an hour.",
       hint: "This is the public list of planned works, not a reading of whether your light is on. A sudden fault is not always listed here."
@@ -77,7 +87,9 @@
       otherTitle: "Altre isole del Dodecaneso",
       when: "Dal {from} al {to}",
       places: "Comune / paese",
-      official: "Testo di ΔΕΔΔΗΕ (greco)",
+      official: "Cosa dice l’elenco (tradotto dal greco in inglese)",
+      orig: "Originale greco",
+      xlate: "Il testo di ΔΕΔΔΗΕ è tradotto automaticamente dal greco all’inglese. I nomi dei luoghi sono scritti in lettere latine.",
       reason: "Motivo",
       checked: "Elenco scaricato: {time}. Si aggiorna circa ogni ora.",
       hint: "È l’elenco pubblico dei lavori programmati, non una misura se la tua luce è accesa. Un guasto improvviso non è sempre in elenco."
@@ -94,7 +106,9 @@
       otherTitle: "On İki Ada’daki diğer adalar",
       when: "{from} – {to}",
       places: "Belediye / köy",
-      official: "ΔΕΔΔΗΕ metni (Yunanca)",
+      official: "Listede yazan (Yunancadan İngilizceye çevrildi)",
+      orig: "Yunanca orijinal",
+      xlate: "ΔΕΔΔΗΕ metni Yunancadan İngilizceye otomatik çevrilir. Yer adları Latin harfleriyle yazılır.",
       reason: "Neden",
       checked: "Liste alındı: {time}. Yaklaşık saatte bir yenilenir.",
       hint: "Bu, planlı çalışmaların açık listesidir; lambanın şu an yanıp yanmadığını ölçmez. Ani bir arıza her zaman burada olmaz."
@@ -111,7 +125,9 @@
       otherTitle: "Otras islas del Dodecaneso",
       when: "Del {from} al {to}",
       places: "Municipio / pueblo",
-      official: "Texto de ΔΕΔΔΗΕ (griego)",
+      official: "Lo que dice la lista (traducido del griego al inglés)",
+      orig: "Original en griego",
+      xlate: "El texto de ΔΕΔΔΗΕ se traduce automáticamente del griego al inglés. Los nombres de lugares se escriben con letras latinas.",
       reason: "Motivo",
       checked: "Lista descargada: {time}. Se actualiza más o menos cada hora.",
       hint: "Es la lista pública de trabajos previstos, no una medición de si tu luz está encendida. Un fallo repentino no siempre está aquí."
@@ -164,7 +180,18 @@
   function purpose(row) {
     var known = PURPOSE[row.purpose];
     if (known) return known[lang()] || known.en;
+    if (window.HK_EL && row.purpose) return HK_EL.purpose(row.purpose);
     return row.purpose || "";
+  }
+
+  function placesText(row) {
+    var list = row.places || [];
+    if (window.HK_EL) list = list.map(function (p) { return HK_EL.name(p); });
+    return list.join(" · ");
+  }
+
+  function areaText(row) {
+    return window.HK_EL ? HK_EL.translate(row.area) : (row.area || "");
   }
 
   function itemHtml(row, now) {
@@ -172,9 +199,10 @@
     var when = t("when").replace("{from}", formatWhen(row.from, row.fromRaw)).replace("{to}", formatWhen(row.to, row.toRaw));
     return '<article class="outage-item outage-' + state + '">' +
       '<p class="outage-when">' + esc(when) + '</p>' +
-      '<p><strong>' + esc(t("places")) + ':</strong> ' + esc((row.places || []).join(" · ")) + '</p>' +
+      '<p><strong>' + esc(t("places")) + ':</strong> ' + esc(placesText(row)) + '</p>' +
       (purpose(row) ? '<p><strong>' + esc(t("reason")) + ':</strong> ' + esc(purpose(row)) + '</p>' : '') +
-      '<p><strong>' + esc(t("official")) + ':</strong> ' + esc(row.area) + '</p>' +
+      '<p class="outage-area"><strong>' + esc(t("official")) + ':</strong> ' + esc(areaText(row)).replace(/\n/g, "<br>") + '</p>' +
+      '<details class="outage-orig"><summary>' + esc(t("orig")) + '</summary><p lang="el">' + esc(row.area).replace(/\n/g, "<br>") + '</p></details>' +
       '</article>';
   }
 
@@ -185,6 +213,8 @@
     var hint = document.getElementById("outageHint");
     if (!box || !list) return;
     if (hint) hint.textContent = t("hint");
+    var xl = document.getElementById("outageXlate");
+    if (xl) xl.textContent = t("xlate");
     if (!data) {
       box.textContent = t("loading");
       list.innerHTML = "";
