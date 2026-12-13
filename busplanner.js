@@ -141,19 +141,62 @@
     return out;
   }
   function townStop(originId) {
-    var lines = linesThrough(originId);
-    if (lines.some(function (l) { return l.id === "1"; }) && lines.length === 1) return "akteon";
-    if (lines.some(function (l) { return l.id === "2" || l.id === "3"; }) && !lines.some(function (l) { return l.id === "1"; })) return "dolphin";
-    return "akteon";
+    return hubFor(originId, "from", null, true) || hubFor(originId, "from", null, false) || "akteon";
   }
-  function sameLine(a, b) {
-    var i, line, d;
+  function lineRuns(line, dateStr) {
+    var sch = scheduleFor(dateStr || chosenClock().date);
+    var dep = (sch && sch.departures) || {};
+    return line.directions.some(function (d) { return (dep[d.id] || []).length > 0; });
+  }
+  function lineStatus(line, dateStr) {
+    if (lineRuns(line, dateStr)) return "";
+    return line.status || "unconfirmed";
+  }
+  function stopRuns(id, dateStr) {
+    return linesThrough(id).some(function (l) { return lineRuns(l, dateStr); });
+  }
+  function sameLine(a, b, dateStr, onlyRunning) {
+    var i, line, d, later = [];
     for (i = 0; i < data.lines.length; i++) {
       line = data.lines[i];
+      if (!lineRuns(line, dateStr)) { later.push(line); continue; }
       d = directionOf(line, a, b);
       if (d) return { line: line, dir: d };
     }
+    if (onlyRunning) return null;
+    for (i = 0; i < later.length; i++) {
+      d = directionOf(later[i], a, b);
+      if (d) return { line: later[i], dir: d };
+    }
     return null;
+  }
+  function hubFor(id, role, dateStr, onlyRunning) {
+    var hubs = ["akteon", "dolphin"], i, h;
+    for (i = 0; i < hubs.length; i++) {
+      h = hubs[i];
+      if (id === h) return h;
+      if (role === "from" ? sameLine(id, h, dateStr, onlyRunning) : sameLine(h, id, dateStr, onlyRunning)) return h;
+    }
+    return "";
+  }
+  function cityPlan(fromUse, toUse, dateStr, onlyRunning) {
+    var direct = sameLine(fromUse, toUse, dateStr, onlyRunning);
+    if (direct) return [{ line: direct.line, dir: direct.dir, from: fromUse, to: toUse }];
+    var townA = hubFor(fromUse, "from", dateStr, onlyRunning);
+    var townB = hubFor(toUse, "to", dateStr, onlyRunning);
+    if (!townA || !townB) return null;
+    var legs = [], l1, l2;
+    if (townA !== fromUse) {
+      l1 = sameLine(fromUse, townA, dateStr, onlyRunning);
+      if (!l1) return null;
+      legs.push({ line: l1.line, dir: l1.dir, from: fromUse, to: townA });
+    }
+    if (townB !== toUse) {
+      l2 = sameLine(townB, toUse, dateStr, onlyRunning);
+      if (!l2) return null;
+      legs.push({ line: l2.line, dir: l2.dir, from: townB, to: toUse });
+    }
+    return legs.length ? legs : null;
   }
   function legTimes(dirId, onlyTherma) {
     var sch = schedule();
@@ -188,7 +231,7 @@
     return best;
   }
   function nearestStop(lat, lng) {
-    var best = null, seen = {};
+    var best = null, run = null, seen = {};
     data.lines.forEach(function (line) {
       line.directions.forEach(function (d) {
         d.stops.forEach(function (id) {
@@ -198,9 +241,11 @@
           if (!p || p.lat == null) return;
           var dist = hav({ lat: lat, lng: lng }, { lat: p.lat, lng: p.lng });
           if (!best || dist < best.meters) best = { stop: p, meters: dist };
+          if ((!run || dist < run.meters) && stopRuns(id)) run = { stop: p, meters: dist };
         });
       });
     });
+    if (best && run && run !== best && !stopRuns(best.stop.id) && run.meters <= 800) return run;
     return best;
   }
   function walkMin(meters) {
@@ -210,7 +255,7 @@
   function anchor(id) {
     var p = place(id);
     if (!p) return { id: id, raw: id, far: true };
-    if (p.thermaOnly || id === "therma") return { id: "michelangelo", raw: id, thermaOnly: true, far: false };
+    if ((p.thermaOnly || id === "therma") && !lineById("5")) return { id: "michelangelo", raw: id, thermaOnly: true, far: false };
     if (linesThrough(id).length) return { id: id, raw: id, far: false };
     if (p.lat == null) return { raw: id, far: true };
     var near = nearestStop(p.lat, p.lng);
@@ -583,7 +628,7 @@
   function loadKtel() {
     if (ktelData) return Promise.resolve(ktelData);
     if (ktelPromise) return ktelPromise;
-    ktelPromise = fetch("data/bus/ktel.json?v=5").then(function (r) { return r.json(); }).then(function (j) {
+    ktelPromise = fetch("data/bus/ktel.json?v=6").then(function (r) { return r.json(); }).then(function (j) {
       ktelData = j || {};
       return ktelData;
     }).catch(function () { ktelData = {}; return ktelData; });
@@ -619,6 +664,28 @@
     var s = ktelStop(id);
     return s && s.side === "out" ? id : null;
   }
+  function inStopId(id) {
+    var s = ktelStop(id);
+    return s && s.side === "in" ? id : null;
+  }
+  function townEnd(id) {
+    if (id === "town" || id === "harbour" || id === "akteon" || id === "dolphin" || id === "kos-centrum") return true;
+    var end = ktelEnd(id);
+    if (end) return end === "kos";
+    var p = place(id), kos = ktelStop("kos");
+    if (!p || p.lat == null || !kos) return false;
+    return hav(p, kos) < 2000;
+  }
+  function inboundFor(id) {
+    if (id === "lidl") return "in-64";
+    var m = /^(?:out|in)-(\d+)$/.exec(String(id || ""));
+    return m && ktelStop("in-" + m[1]) ? "in-" + m[1] : null;
+  }
+  function remainMin(stop) {
+    var kos = ktelStop("kos");
+    if (!stop || !kos) return 5;
+    return Math.max(3, Math.round(hav(stop, kos) * 1.25 / 1000 / 40 * 60));
+  }
   function westLineIds() {
     return { "kos-kefalos": 1, "kos-kardamena": 1, "kos-marmari": 1, "kos-zia": 1, "kos-antimachia": 1, "kos-tigaki": 1, "kos-pyli": 1, "kos-mastichari": 1, "kos-airport": 1 };
   }
@@ -633,12 +700,49 @@
     for (i = 1; i < lines.length; i++) if (Number(lines[i].priceEUR) < Number(best.priceEUR)) best = lines[i];
     return best;
   }
-  function mergedOutTimes(lines, dateStr) {
+  function mergedOutTimes(lines, dateStr, info, offset) {
     var seen = {}, out = [];
+    offset = offset || 0;
     (lines || []).forEach(function (l) {
       if (l.validFrom && dateStr < l.validFrom) return;
       ktelTimes(l, dateStr, "out").forEach(function (t) {
-        if (!seen[t]) { seen[t] = 1; out.push(t); }
+        var at = fmtMin(toMin(t) + offset);
+        if (!seen[at]) {
+          seen[at] = 1;
+          out.push(at);
+          if (info) info[at] = { startTime: t, startPlace: "kos" };
+        }
+      });
+    });
+    out.sort(function (a, b) { return toMin(a) - toMin(b); });
+    return out;
+  }
+  function startPlaceName(id) {
+    if (ktelStop(id)) return pnameKtel(ktelStop(id));
+    if (place(id)) return pname(place(id));
+    return id || "";
+  }
+  function stopSentence(hop, time) {
+    var info = hop && hop.stopInfo ? hop.stopInfo[time] : null;
+    if (!info || !info.startTime || !hop.board) return "";
+    return tx("ktelStopTime")
+      .replace("{startTime}", showTime(info.startTime))
+      .replace("{startPlace}", startPlaceName(info.startPlace))
+      .replace("{estTime}", showTime(time))
+      .replace("{stopName}", pname(hop.board));
+  }
+  function mergedBackTimes(lines, dateStr, stopId, info) {
+    var seen = {}, out = [], remain = remainMin(ktelStop(stopId));
+    (lines || []).forEach(function (l) {
+      if (l.validFrom && dateStr < l.validFrom) return;
+      var drive = Math.max(2, (l.toKosMin || 30) - remain);
+      ktelTimes(l, dateStr, "back").forEach(function (t) {
+        var at = fmtMin(toMin(t) + drive);
+        if (!seen[at]) {
+          seen[at] = 1;
+          out.push(at);
+          if (info) info[at] = { startTime: t, startPlace: l.to };
+        }
       });
     });
     out.sort(function (a, b) { return toMin(a) - toMin(b); });
@@ -690,6 +794,13 @@
     return null;
   }
   function ktelRide(originId, destId) {
+    var inId = townEnd(destId) && !outStopId(destId) && !inStopId(destId) ? inboundFor(originId) : null;
+    if (inId) {
+      var backPassing = linesPast("out-" + inId.split("-")[1]);
+      if (backPassing.length) return { legs: [{ line: cheapestLine(backPassing), dir: "back", merged: true, mergedLines: backPassing, boardId: inId, exitId: "kos" }], originId: originId, destId: destId };
+    }
+    if (originId === "lidl") originId = "out-64";
+    if (destId === "lidl" && townEnd(originId)) destId = "out-64";
     var oOut = outStopId(originId);
     var dOut = outStopId(destId);
     if (dOut) {
@@ -718,7 +829,8 @@
     return null;
   }
   function money(n) {
-    var s = Number(n).toFixed(2);
+    var num = Number(n);
+    var s = num % 1 === 0 ? String(num) : num.toFixed(2);
     var code = "nl";
     try { code = localStorage.getItem("hk-lang") || "nl"; } catch (e) {}
     if (code === "en" || code === "tr") return s;
@@ -839,7 +951,8 @@
   }
   function cityAccess(originId) {
     if (ktelEnd(originId)) return null;
-    var lines = linesThrough(originId);
+    if (originId === "lidl" || /^(?:out|in)-\d+$/.test(String(originId || ""))) return null;
+    var lines = linesThrough(originId).filter(function (l) { return lineRuns(l); });
     if (!lines.length) return null;
     var target = null;
     lines.forEach(function (l) {
@@ -893,7 +1006,7 @@
       legs.push({ line: direct.line, dir: direct.dir, board: board, exit: toUse, therma: thermaTrip, walkFrom: origin, walkTo: dest, title: title });
     } else {
       var townA = townStop(fromUse);
-      var townB = (linesThrough(toUse).some(function (l) { return l.id === "1"; }) && linesThrough(toUse).length === 1) ? "akteon" : "dolphin";
+      var townB = hubFor(toUse, "to", null, true) || hubFor(toUse, "to", null, false) || "dolphin";
       var leg1 = sameLine(fromUse, townA);
       var leg2 = sameLine(townB, toUse);
       root.appendChild(el("p", "bus-change", tx("change")));
@@ -1490,7 +1603,7 @@
     if (!cap) return s;
     return s.charAt(0).toLocaleUpperCase(loc) + s.slice(1);
   }
-  function chipRow(times, chosen, hopIndex) {
+  function chipRow(times, chosen, hopIndex, est) {
     var list = (times || []).slice().sort(function (a, b) { return toMin(a) - toMin(b); });
     var row = el("div", "bus-times");
     var chosenMin = chosen ? toMin(chosen) : -1;
@@ -1500,7 +1613,7 @@
       chip.type = "button";
       if (i === 0) chip.appendChild(el("span", "mark", tx("firstBus")));
       if (list.length > 1 && i === list.length - 1) chip.appendChild(el("span", "mark", tx("lastOfDay")));
-      chip.appendChild(document.createTextNode(showTime(t)));
+      chip.appendChild(document.createTextNode((est ? tx("approx") + " " : "") + showTime(t)));
       chip.addEventListener("click", function () {
         forced = { index: hopIndex, time: t };
         scrollKey = "busOut";
@@ -1602,30 +1715,39 @@
       }
       ride.legs.forEach(function (leg) {
         var open = !(leg.line.validFrom && dateStr < leg.line.validFrom);
-        var times = open ? (leg.merged ? mergedOutTimes(leg.mergedLines, dateStr) : ktelTimes(leg.line, dateStr, leg.dir)) : [];
-        var backDir = leg.dir === "out" ? "back" : "out";
+        var inbound = !!(leg.merged && leg.dir === "back");
         var boardStop = legStop(leg, "board", origin);
         var exitStop = legStop(leg, "exit", dest);
-        meta.hops.push({ kind: "ktel", line: leg.line, board: ktelAsPlace(boardStop), exit: ktelAsPlace(exitStop), times: times, back: open && !leg.merged ? ktelTimes(leg.line, dateStr, backDir) : [], price: tx("ktelPrice").replace("{eur}", money(leg.line.priceEUR)), priceSum: ktelSum(leg.line.priceEUR), suspended: open && !times.length, valid: open, fromDate: leg.line.validFrom, outNote: !!((boardStop && boardStop.side === "out") || (exitStop && exitStop.side === "out")) });
+        var outRoad = !inbound && !!(boardStop && boardStop.side === "out");
+        var outOffset = outRoad ? remainMin(boardStop) : 0;
+        var stopInfo = {};
+        var times = open ? (leg.merged ? (inbound ? mergedBackTimes(leg.mergedLines, dateStr, leg.boardId, stopInfo) : mergedOutTimes(leg.mergedLines, dateStr, outRoad ? stopInfo : null, outOffset)) : (outRoad ? mergedOutTimes([leg.line], dateStr, stopInfo, outOffset) : ktelTimes(leg.line, dateStr, leg.dir))) : [];
+        var backDir = leg.dir === "out" ? "back" : "out";
+        if (inbound && boardStop && /^(?:out|in)-\d+$/.test(rawA)) meta.origin = ktelAsPlace(boardStop);
+        meta.hops.push({ kind: "ktel", est: inbound || outRoad, outOffset: outOffset, stopInfo: (inbound || outRoad) ? stopInfo : null, rideMin: inbound ? remainMin(boardStop) : 0, inTip: inbound ? (leg.boardId === "in-64" ? "ktelTipLidl" : "ktelTipRoad") : "", line: leg.line, board: ktelAsPlace(boardStop), exit: ktelAsPlace(exitStop), times: times, back: open && !leg.merged ? ktelTimes(leg.line, dateStr, backDir) : [], price: tx("ktelPrice").replace("{eur}", money(leg.line.priceEUR)), priceSum: ktelSum(leg.line.priceEUR), suspended: open && !times.length, valid: open, fromDate: leg.line.validFrom, outNote: !!((boardStop && boardStop.side === "out") || (exitStop && exitStop.side === "out")) });
       });
     } else {
       var fromUse = A.id, toUse = B.id, boardId = A.thermaOnly ? rawA : fromUse;
       var thermaTrip = !!(A.thermaOnly || B.thermaOnly);
-      var direct = sameLine(fromUse, toUse);
+      var plan = cityPlan(fromUse, toUse, dateStr, true) || cityPlan(fromUse, toUse, dateStr, false);
       var cityLegs = [];
-      if (direct) cityLegs.push({ line: direct.line, dir: direct.dir, board: place(boardId), exit: place(toUse), therma: thermaTrip });
-      else {
+      if (plan) {
+        plan.forEach(function (leg, idx) {
+          var lastLeg = idx === plan.length - 1;
+          cityLegs.push({ line: leg.line, dir: leg.dir, board: place(leg.from === fromUse ? boardId : leg.from), exit: place(leg.to), therma: lastLeg ? thermaTrip : false });
+        });
+      } else {
         var townA = townStop(fromUse);
-        var townB = (linesThrough(toUse).some(function (l) { return l.id === "1"; }) && linesThrough(toUse).length === 1) ? "akteon" : "dolphin";
-        var leg1 = sameLine(fromUse, townA);
-        var leg2 = sameLine(townB, toUse);
+        var townB = hubFor(toUse, "to", dateStr, true) || hubFor(toUse, "to", dateStr, false) || "dolphin";
+        var leg1 = sameLine(fromUse, townA, dateStr);
+        var leg2 = sameLine(townB, toUse, dateStr);
         if (leg1) cityLegs.push({ line: leg1.line, dir: leg1.dir, board: place(fromUse), exit: place(townA), therma: false });
         if (leg2) cityLegs.push({ line: leg2.line, dir: leg2.dir, board: place(townB), exit: place(toUse), therma: thermaTrip });
       }
       cityLegs.forEach(function (leg) {
         var times = cityTimes(dateStr, leg.dir.id, leg.therma);
         var backId = leg.dir.id.indexOf("-out") >= 0 ? leg.dir.id.replace("-out", "-back") : leg.dir.id.replace("-back", "-out");
-        meta.hops.push({ kind: "city", line: leg.line, dir: leg.dir, board: leg.board, exit: leg.exit, times: times, back: cityTimes(dateStr, backId, false), price: tx("price"), priceSum: tx("priceSum"), therma: leg.therma, suspended: leg.therma && !times.length });
+        meta.hops.push({ kind: "city", line: leg.line, dir: leg.dir, board: leg.board, exit: leg.exit, times: times, back: cityTimes(dateStr, backId, false), price: tx("price"), priceSum: tx("priceSum"), therma: leg.therma, suspended: leg.therma && !times.length, status: lineStatus(leg.line, dateStr) });
       });
     }
     return meta;
@@ -1688,11 +1810,20 @@
       return;
     }
     var hops = meta.hops;
+    var offHops = hops.filter(function (h) { return h.status && !(h.times || []).length; });
+    if (offHops.length) {
+      renderOff(root, meta, offHops);
+      return;
+    }
     var i;
     for (i = 0; i < hops.length; i++) {
       var nxt = hops[i + 1];
       hops[i].walkAfter = nxt ? walkMinBetween(hops[i].exit, nxt.board) : walkMinBetween(hops[i].exit, dest);
-      hops[i].ride = hops[i].exitAdjusted ? rideInfo(null, hops[i].board, hops[i].exit) : rideInfo(hops[i].line, hops[i].board, hops[i].exit);
+      hops[i].ride = hops[i].rideMin ? { min: hops[i].rideMin, label: String(hops[i].rideMin) } : (hops[i].exitAdjusted ? rideInfo(null, hops[i].board, hops[i].exit) : rideInfo(hops[i].line, hops[i].board, hops[i].exit));
+      if (hops[i].outOffset && hops[i].ride && hops[i].ride.min) {
+        var left = Math.max(1, hops[i].ride.min - hops[i].outOffset);
+        hops[i].ride = { min: left, label: String(left) };
+      }
     }
     if (!runsThatDay(hops)) {
       root.appendChild(laterNote(chosenClock().date, true));
@@ -1732,7 +1863,7 @@
     var arr = lastHop && lastHop.chosen ? fmtMin(toMin(lastHop.chosen) + ((lastHop.ride && lastHop.ride.min) || 0)) : "";
     var top = el("section", "ans-top");
     var main = el("div", "ans-main");
-    var clock = dep ? showTime(dep) + (arr ? " \u2192 " + showTime(arr) : "") : tx("departNow");
+    var clock = dep ? (first.est ? tx("approx") + " " : "") + showTime(dep) + (arr ? " \u2192 " + showTime(arr) : "") : tx("departNow");
     main.appendChild(el("p", "ans-times", clock));
     var metaRow = el("div", "ans-meta");
     var seenLine = {};
@@ -1795,9 +1926,12 @@
       if (hop.valid === false) hopBox.appendChild(el("p", "bus-none", tx("notYet").replace("{date}", (hop.fromDate || "").split("-").reverse().join("/"))));
       else if (hop.suspended || !(hop.times || []).length) hopBox.appendChild(el("p", "bus-none", tx("suspended")));
       else if (!hop.chosen) hopBox.appendChild(el("p", "bus-none", whenAim === "arrive" ? tx("tooLate") : tx("nomore")));
-      else hopBox.appendChild(el("p", "ans-dep", showTime(hop.chosen)));
-      if (hop.outNote) hopBox.appendChild(el("p", "bus-note", tx("ktelOut")));
-      if ((hop.times || []).length) hopBox.appendChild(chipRow(hop.times, hop.chosen, idx));
+      else hopBox.appendChild(el("p", "ans-dep", (hop.est ? tx("approx") + " " : "") + showTime(hop.chosen)));
+      if (hop.stopInfo && hop.chosen && stopSentence(hop, hop.chosen)) hopBox.appendChild(el("p", "bus-note", stopSentence(hop, hop.chosen)));
+      if (hop.inTip && (hop.times || []).length) {
+        hopBox.appendChild(el("p", "bus-hand", tx(hop.inTip)));
+      }
+      if ((hop.times || []).length) hopBox.appendChild(chipRow(hop.times, hop.chosen, idx, hop.est));
       if (twoBus) {
         var meters = Math.round(hopMeters(hop));
         if (meters > 0 && meters < 600) hopBox.appendChild(el("p", "skip-hint", tx("shortHop").replace("{m}", String(meters))));
@@ -1843,6 +1977,49 @@
     root.appendChild(buildMap(mapLegs, origin, dest, walks));
     root.appendChild(legendBox());
     root.appendChild(tripActions());
+    root.appendChild(againWrap());
+  }
+  function renderOff(root, meta, offHops) {
+    var hops = meta.hops;
+    var top = el("section", "ans-top");
+    var main = el("div", "ans-main");
+    main.appendChild(el("p", "ans-times", tx(offHops[0].status === "summer" ? "offSummerHead" : "offUnconfHead")));
+    var metaRow = el("div", "ans-meta");
+    var seenLine = {};
+    hops.forEach(function (hop) {
+      var key = hop.kind === "ktel" ? "ktel" : (hop.line && hop.line.id);
+      if (!key || seenLine[key]) return;
+      seenLine[key] = 1;
+      var badge = el("span", "ans-line");
+      var sw = el("span", "ans-swatch");
+      sw.style.background = (hop.line && hop.line.color) || (hop.kind === "ktel" ? "#7a6b50" : "#1f8f93");
+      badge.appendChild(sw);
+      badge.appendChild(document.createTextNode(hop.kind === "ktel" ? "KTEL" : (tx("line") + " " + (hop.line ? hop.line.number : ""))));
+      metaRow.appendChild(badge);
+    });
+    main.appendChild(metaRow);
+    main.appendChild(el("p", "ans-route", fieldName(1) + " \u2192 " + fieldName(2)));
+    top.appendChild(main);
+    top.appendChild(editAnswer());
+    root.appendChild(top);
+    var card = el("section", "ans-card");
+    offHops.forEach(function (hop) {
+      var box = el("div", "ans-hop");
+      box.appendChild(el("p", "bus-kind", tx("line") + " " + (hop.line ? hop.line.number : "")));
+      box.appendChild(el("p", "bus-none", tx(hop.status === "summer" ? "offSummer" : "offUnconfirmed").replace("{line}", hop.line ? hop.line.number : "")));
+      box.appendChild(el("p", "bus-label", tx("board")));
+      box.appendChild(el("p", "bus-board", pname(hop.board)));
+      box.appendChild(el("p", "bus-label", tx("exit")));
+      box.appendChild(el("p", "bus-board", pname(hop.exit)));
+      card.appendChild(box);
+    });
+    root.appendChild(card);
+    var mapLegs = hops.map(function (h) {
+      if (h.kind === "city" && h.line && h.dir) return { line: h.line, dir: h.dir, board: h.board && h.board.id, exit: h.exit && h.exit.id };
+      return null;
+    }).filter(Boolean);
+    root.appendChild(buildMap(mapLegs, meta.origin, meta.dest, []));
+    root.appendChild(legendBox());
     root.appendChild(againWrap());
   }
   function legendBox() {
@@ -2153,7 +2330,7 @@
     return row;
   }
   function boot() {
-    fetch("data/bus/stadsbus.json?v=7").then(function (r) { return r.json(); }).then(function (json) {
+    fetch("data/bus/stadsbus.json?v=9").then(function (r) { return r.json(); }).then(function (json) {
       data = json;
       return loadKtel();
     }).then(function () {
