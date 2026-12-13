@@ -141,19 +141,62 @@
     return out;
   }
   function townStop(originId) {
-    var lines = linesThrough(originId);
-    if (lines.some(function (l) { return l.id === "1"; }) && lines.length === 1) return "akteon";
-    if (lines.some(function (l) { return l.id === "2" || l.id === "3"; }) && !lines.some(function (l) { return l.id === "1"; })) return "dolphin";
-    return "akteon";
+    return hubFor(originId, "from", null, true) || hubFor(originId, "from", null, false) || "akteon";
   }
-  function sameLine(a, b) {
-    var i, line, d;
+  function lineRuns(line, dateStr) {
+    var sch = scheduleFor(dateStr || chosenClock().date);
+    var dep = (sch && sch.departures) || {};
+    return line.directions.some(function (d) { return (dep[d.id] || []).length > 0; });
+  }
+  function lineStatus(line, dateStr) {
+    if (lineRuns(line, dateStr)) return "";
+    return line.status || "unconfirmed";
+  }
+  function stopRuns(id, dateStr) {
+    return linesThrough(id).some(function (l) { return lineRuns(l, dateStr); });
+  }
+  function sameLine(a, b, dateStr, onlyRunning) {
+    var i, line, d, later = [];
     for (i = 0; i < data.lines.length; i++) {
       line = data.lines[i];
+      if (!lineRuns(line, dateStr)) { later.push(line); continue; }
       d = directionOf(line, a, b);
       if (d) return { line: line, dir: d };
     }
+    if (onlyRunning) return null;
+    for (i = 0; i < later.length; i++) {
+      d = directionOf(later[i], a, b);
+      if (d) return { line: later[i], dir: d };
+    }
     return null;
+  }
+  function hubFor(id, role, dateStr, onlyRunning) {
+    var hubs = ["akteon", "dolphin"], i, h;
+    for (i = 0; i < hubs.length; i++) {
+      h = hubs[i];
+      if (id === h) return h;
+      if (role === "from" ? sameLine(id, h, dateStr, onlyRunning) : sameLine(h, id, dateStr, onlyRunning)) return h;
+    }
+    return "";
+  }
+  function cityPlan(fromUse, toUse, dateStr, onlyRunning) {
+    var direct = sameLine(fromUse, toUse, dateStr, onlyRunning);
+    if (direct) return [{ line: direct.line, dir: direct.dir, from: fromUse, to: toUse }];
+    var townA = hubFor(fromUse, "from", dateStr, onlyRunning);
+    var townB = hubFor(toUse, "to", dateStr, onlyRunning);
+    if (!townA || !townB) return null;
+    var legs = [], l1, l2;
+    if (townA !== fromUse) {
+      l1 = sameLine(fromUse, townA, dateStr, onlyRunning);
+      if (!l1) return null;
+      legs.push({ line: l1.line, dir: l1.dir, from: fromUse, to: townA });
+    }
+    if (townB !== toUse) {
+      l2 = sameLine(townB, toUse, dateStr, onlyRunning);
+      if (!l2) return null;
+      legs.push({ line: l2.line, dir: l2.dir, from: townB, to: toUse });
+    }
+    return legs.length ? legs : null;
   }
   function legTimes(dirId, onlyTherma) {
     var sch = schedule();
@@ -188,7 +231,7 @@
     return best;
   }
   function nearestStop(lat, lng) {
-    var best = null, seen = {};
+    var best = null, run = null, seen = {};
     data.lines.forEach(function (line) {
       line.directions.forEach(function (d) {
         d.stops.forEach(function (id) {
@@ -198,9 +241,11 @@
           if (!p || p.lat == null) return;
           var dist = hav({ lat: lat, lng: lng }, { lat: p.lat, lng: p.lng });
           if (!best || dist < best.meters) best = { stop: p, meters: dist };
+          if ((!run || dist < run.meters) && stopRuns(id)) run = { stop: p, meters: dist };
         });
       });
     });
+    if (best && run && run !== best && !stopRuns(best.stop.id) && run.meters <= 800) return run;
     return best;
   }
   function walkMin(meters) {
@@ -210,7 +255,7 @@
   function anchor(id) {
     var p = place(id);
     if (!p) return { id: id, raw: id, far: true };
-    if (p.thermaOnly || id === "therma") return { id: "michelangelo", raw: id, thermaOnly: true, far: false };
+    if ((p.thermaOnly || id === "therma") && !lineById("5")) return { id: "michelangelo", raw: id, thermaOnly: true, far: false };
     if (linesThrough(id).length) return { id: id, raw: id, far: false };
     if (p.lat == null) return { raw: id, far: true };
     var near = nearestStop(p.lat, p.lng);
@@ -905,7 +950,8 @@
   }
   function cityAccess(originId) {
     if (ktelEnd(originId)) return null;
-    var lines = linesThrough(originId);
+    if (originId === "lidl" || /^(?:out|in)-\d+$/.test(String(originId || ""))) return null;
+    var lines = linesThrough(originId).filter(function (l) { return lineRuns(l); });
     if (!lines.length) return null;
     var target = null;
     lines.forEach(function (l) {
@@ -959,7 +1005,7 @@
       legs.push({ line: direct.line, dir: direct.dir, board: board, exit: toUse, therma: thermaTrip, walkFrom: origin, walkTo: dest, title: title });
     } else {
       var townA = townStop(fromUse);
-      var townB = (linesThrough(toUse).some(function (l) { return l.id === "1"; }) && linesThrough(toUse).length === 1) ? "akteon" : "dolphin";
+      var townB = hubFor(toUse, "to", null, true) || hubFor(toUse, "to", null, false) || "dolphin";
       var leg1 = sameLine(fromUse, townA);
       var leg2 = sameLine(townB, toUse);
       root.appendChild(el("p", "bus-change", tx("change")));
@@ -1682,21 +1728,25 @@
     } else {
       var fromUse = A.id, toUse = B.id, boardId = A.thermaOnly ? rawA : fromUse;
       var thermaTrip = !!(A.thermaOnly || B.thermaOnly);
-      var direct = sameLine(fromUse, toUse);
+      var plan = cityPlan(fromUse, toUse, dateStr, true) || cityPlan(fromUse, toUse, dateStr, false);
       var cityLegs = [];
-      if (direct) cityLegs.push({ line: direct.line, dir: direct.dir, board: place(boardId), exit: place(toUse), therma: thermaTrip });
-      else {
+      if (plan) {
+        plan.forEach(function (leg, idx) {
+          var lastLeg = idx === plan.length - 1;
+          cityLegs.push({ line: leg.line, dir: leg.dir, board: place(leg.from === fromUse ? boardId : leg.from), exit: place(leg.to), therma: lastLeg ? thermaTrip : false });
+        });
+      } else {
         var townA = townStop(fromUse);
-        var townB = (linesThrough(toUse).some(function (l) { return l.id === "1"; }) && linesThrough(toUse).length === 1) ? "akteon" : "dolphin";
-        var leg1 = sameLine(fromUse, townA);
-        var leg2 = sameLine(townB, toUse);
+        var townB = hubFor(toUse, "to", dateStr, true) || hubFor(toUse, "to", dateStr, false) || "dolphin";
+        var leg1 = sameLine(fromUse, townA, dateStr);
+        var leg2 = sameLine(townB, toUse, dateStr);
         if (leg1) cityLegs.push({ line: leg1.line, dir: leg1.dir, board: place(fromUse), exit: place(townA), therma: false });
         if (leg2) cityLegs.push({ line: leg2.line, dir: leg2.dir, board: place(townB), exit: place(toUse), therma: thermaTrip });
       }
       cityLegs.forEach(function (leg) {
         var times = cityTimes(dateStr, leg.dir.id, leg.therma);
         var backId = leg.dir.id.indexOf("-out") >= 0 ? leg.dir.id.replace("-out", "-back") : leg.dir.id.replace("-back", "-out");
-        meta.hops.push({ kind: "city", line: leg.line, dir: leg.dir, board: leg.board, exit: leg.exit, times: times, back: cityTimes(dateStr, backId, false), price: tx("price"), priceSum: tx("priceSum"), therma: leg.therma, suspended: leg.therma && !times.length });
+        meta.hops.push({ kind: "city", line: leg.line, dir: leg.dir, board: leg.board, exit: leg.exit, times: times, back: cityTimes(dateStr, backId, false), price: tx("price"), priceSum: tx("priceSum"), therma: leg.therma, suspended: leg.therma && !times.length, status: lineStatus(leg.line, dateStr) });
       });
     }
     return meta;
@@ -1759,6 +1809,11 @@
       return;
     }
     var hops = meta.hops;
+    var offHops = hops.filter(function (h) { return h.status && !(h.times || []).length; });
+    if (offHops.length) {
+      renderOff(root, meta, offHops);
+      return;
+    }
     var i;
     for (i = 0; i < hops.length; i++) {
       var nxt = hops[i + 1];
@@ -1921,6 +1976,49 @@
     root.appendChild(buildMap(mapLegs, origin, dest, walks));
     root.appendChild(legendBox());
     root.appendChild(tripActions());
+    root.appendChild(againWrap());
+  }
+  function renderOff(root, meta, offHops) {
+    var hops = meta.hops;
+    var top = el("section", "ans-top");
+    var main = el("div", "ans-main");
+    main.appendChild(el("p", "ans-times", tx(offHops[0].status === "summer" ? "offSummerHead" : "offUnconfHead")));
+    var metaRow = el("div", "ans-meta");
+    var seenLine = {};
+    hops.forEach(function (hop) {
+      var key = hop.kind === "ktel" ? "ktel" : (hop.line && hop.line.id);
+      if (!key || seenLine[key]) return;
+      seenLine[key] = 1;
+      var badge = el("span", "ans-line");
+      var sw = el("span", "ans-swatch");
+      sw.style.background = (hop.line && hop.line.color) || (hop.kind === "ktel" ? "#7a6b50" : "#1f8f93");
+      badge.appendChild(sw);
+      badge.appendChild(document.createTextNode(hop.kind === "ktel" ? "KTEL" : (tx("line") + " " + (hop.line ? hop.line.number : ""))));
+      metaRow.appendChild(badge);
+    });
+    main.appendChild(metaRow);
+    main.appendChild(el("p", "ans-route", fieldName(1) + " \u2192 " + fieldName(2)));
+    top.appendChild(main);
+    top.appendChild(editAnswer());
+    root.appendChild(top);
+    var card = el("section", "ans-card");
+    offHops.forEach(function (hop) {
+      var box = el("div", "ans-hop");
+      box.appendChild(el("p", "bus-kind", tx("line") + " " + (hop.line ? hop.line.number : "")));
+      box.appendChild(el("p", "bus-none", tx(hop.status === "summer" ? "offSummer" : "offUnconfirmed").replace("{line}", hop.line ? hop.line.number : "")));
+      box.appendChild(el("p", "bus-label", tx("board")));
+      box.appendChild(el("p", "bus-board", pname(hop.board)));
+      box.appendChild(el("p", "bus-label", tx("exit")));
+      box.appendChild(el("p", "bus-board", pname(hop.exit)));
+      card.appendChild(box);
+    });
+    root.appendChild(card);
+    var mapLegs = hops.map(function (h) {
+      if (h.kind === "city" && h.line && h.dir) return { line: h.line, dir: h.dir, board: h.board && h.board.id, exit: h.exit && h.exit.id };
+      return null;
+    }).filter(Boolean);
+    root.appendChild(buildMap(mapLegs, meta.origin, meta.dest, []));
+    root.appendChild(legendBox());
     root.appendChild(againWrap());
   }
   function legendBox() {
@@ -2231,7 +2329,7 @@
     return row;
   }
   function boot() {
-    fetch("data/bus/stadsbus.json?v=7").then(function (r) { return r.json(); }).then(function (json) {
+    fetch("data/bus/stadsbus.json?v=8").then(function (r) { return r.json(); }).then(function (json) {
       data = json;
       return loadKtel();
     }).then(function () {
