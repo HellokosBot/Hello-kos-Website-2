@@ -1148,6 +1148,7 @@
     navigator.geolocation.getCurrentPosition(function (pos) {
       loadHotels().then(function () {
         var lat = pos.coords.latitude, lng = pos.coords.longitude;
+        myPos = { lat: lat, lng: lng, acc: pos.coords.accuracy };
         var stop = nearestStop(lat, lng);
         var near = nearestPlace(lat, lng, 2000);
         if (!stop || stop.meters > 1500) {
@@ -1264,9 +1265,14 @@
     gps.setAttribute("aria-label", tx("myloc"));
     gps.insertAdjacentHTML("beforeend", '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#12393b" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm8.94 3A9 9 0 0 0 13 3.06V1h-2v2.06A9 9 0 0 0 3.06 11H1v2h2.06A9 9 0 0 0 11 20.94V23h2v-2.06A9 9 0 0 0 20.94 13H23v-2h-2.06zM12 19a7 7 0 1 1 0-14 7 7 0 0 1 0 14z"/></svg>');
     gps.addEventListener("click", useMyLocation);
+    fromLine.classList.add("has-two");
     fromLine.appendChild(gps);
+    fromLine.appendChild(mapIconButton(1));
     fields.appendChild(fromLine);
-    fields.appendChild(fieldButton(2));
+    var toLine = el("div", "plan-fromline");
+    toLine.appendChild(fieldButton(2));
+    toLine.appendChild(mapIconButton(2));
+    fields.appendChild(toLine);
     var side = el("div", "plan-side");
     var swap = el("button", "plan-swap", "\u21c5");
     swap.type = "button";
@@ -1342,6 +1348,7 @@
     else {
       var stack = el("div", "pick-stack");
       if (sheet === "from") stack.appendChild(locButton());
+      stack.appendChild(mapPickButton(step));
       stack.appendChild(areaButtons(step));
       body.appendChild(stack);
       body.appendChild(searchBox(step));
@@ -2367,5 +2374,283 @@
     window.visualViewport.addEventListener("resize", onViewport);
   }
   window.addEventListener("resize", onViewport);
+
+  /* ---- Kaart-demo (alleen Nederlands): haltes kiezen op een kaart ---- */
+  var MAPTX = {
+    pick: "Kies op de kaart",
+    titleFrom: "Kies opstaphalte",
+    titleTo: "Kies bestemming",
+    close: "Sluiten",
+    stad: "Stadsbus",
+    ktel: "KTEL",
+    boardHere: "Hier opstappen",
+    goHere: "Hier naartoe",
+    mine: "Mijn locatie",
+    loading: "Kaart laden\u2026",
+    loadFail: "De kaart kon niet geladen worden. Controleer je internetverbinding en probeer het opnieuw.",
+    locDenied: "Je locatie is niet beschikbaar. Zet locatie aan voor deze site in je telefooninstellingen.",
+    locFar: "Je bent niet op Kos, daarom tonen we je locatie niet op deze kaart.",
+    locBusy: "Je locatie wordt gezocht\u2026",
+    line: "lijn",
+    kosKtel: "Kos-stad (KTEL-busstation)"
+  };
+  var KTEL_PLACE = { kos: "harbour", airport: "airport", kardamena: "sight-kardamena", tigaki: "sight-tigaki", zia: "sight-zia", mastichari: "sight-mastichari", marmari: "sight-marmari", antimachia: "antimachia", pyli: "pyli", "kefalos-kamari": "kefalos" };
+  /* CartoDB Voyager geeft nu "API key required"-tegels; daarom Esri World Street Map (rustig, licht, geen sleutel). */
+  var MAP_TILES = {
+    url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
+    attribution: 'Tiles &copy; Esri &mdash; Esri, HERE, Garmin, &copy; OpenStreetMap-bijdragers'
+  };
+  var myPos = null;
+  var mapStep = 1;
+  var mapUi = null;
+  var mapStopList = null;
+  function loadCluster() {
+    if (loadCluster.p) return loadCluster.p;
+    loadCluster.p = loadLeaflet().then(function (L) {
+      if (L.markerClusterGroup) return L;
+      return new Promise(function (ok, fail) {
+        ["MarkerCluster.css", "MarkerCluster.Default.css"].forEach(function (f) {
+          var css = document.createElement("link");
+          css.rel = "stylesheet";
+          css.href = "https://unpkg.com/leaflet.markercluster@1.5.3/dist/" + f;
+          document.head.appendChild(css);
+        });
+        var s = document.createElement("script");
+        s.src = "https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js";
+        s.onload = function () { ok(window.L); };
+        s.onerror = fail;
+        document.head.appendChild(s);
+      });
+    });
+    loadCluster.p.catch(function () { loadCluster.p = null; loadLeaflet.p = null; });
+    return loadCluster.p;
+  }
+  function collectMapStops() {
+    if (mapStopList) return mapStopList;
+    var out = [], seenId = {}, spots = {};
+    function add(s) {
+      var key = s.lat.toFixed(5) + "," + s.lng.toFixed(5);
+      if (spots[key] || seenId[s.id + "|" + s.type]) return;
+      spots[key] = 1;
+      seenId[s.id + "|" + s.type] = 1;
+      out.push(s);
+    }
+    function numbers(id) {
+      return linesThrough(id).map(function (l) { return l.number; });
+    }
+    var done = {};
+    data.lines.forEach(function (line) {
+      line.directions.forEach(function (d) {
+        d.stops.forEach(function (id) {
+          if (done[id]) return;
+          done[id] = 1;
+          var p = place(id);
+          if (!p || p.lat == null || p.lng == null) return;
+          if (ktelStop(id)) return;
+          add({ id: id, lat: p.lat, lng: p.lng, type: "stad", name: pname(p), lines: numbers(id) });
+        });
+      });
+    });
+    var ks = (ktelData && ktelData.stops) || {};
+    Object.keys(ks).forEach(function (key) {
+      if (/^in-/.test(key)) return;
+      var s = ks[key];
+      var id = /^out-/.test(key) ? key : KTEL_PLACE[key];
+      if (!id || !place(id) || s.lat == null) return;
+      add({ id: id, lat: s.lat, lng: s.lng, type: "ktel", name: key === "kos" ? MAPTX.kosKtel : (/^out-/.test(key) ? pname(place(id)) : pnameKtel(s)), lines: /^out-/.test(key) ? numbers(id) : [] });
+    });
+    mapStopList = out;
+    return out;
+  }
+  function mapIconSvg() {
+    return '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="#12393b" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" d="M3.5 6.2 9 4l6 2.2L20.5 4v13.8L15 20l-6-2.2-5.5 2.2z"/><path fill="none" stroke="#12393b" stroke-width="1.8" stroke-linecap="round" d="M9 4v13.8M15 6.2V20"/></svg>';
+  }
+  function mapIconButton(step) {
+    var b = el("button", "plan-gps plan-mapbtn");
+    b.type = "button";
+    b.setAttribute("aria-label", MAPTX.pick);
+    b.title = MAPTX.pick;
+    b.insertAdjacentHTML("beforeend", mapIconSvg());
+    b.addEventListener("click", function () { openMap(step); });
+    return b;
+  }
+  function mapPickButton(step) {
+    var b = el("button", "bus-btn loc-btn");
+    b.type = "button";
+    b.insertAdjacentHTML("beforeend", mapIconSvg().replace("<svg ", '<svg class="loc-icon" width="22" height="22" '));
+    b.appendChild(document.createTextNode(" " + MAPTX.pick));
+    b.addEventListener("click", function () { openMap(step); });
+    return b;
+  }
+  function pickFromMap(step, stop) {
+    forced = null;
+    if (step === 1) {
+      fromId = stop.id;
+      fromGeo = false;
+      fromLat = null;
+      fromLng = null;
+    } else {
+      toId = stop.id;
+    }
+    showAll = false;
+    sheet = "";
+    skipLeg = "";
+    needPulse = "";
+    planned = !!(fromId && toId);
+    scrollKey = "top";
+    closeMap();
+    render();
+  }
+  function mapPopup(stop) {
+    var box = el("div", "hkmap-pop");
+    box.appendChild(el("p", "hkmap-pop-name", stop.name));
+    var badge = el("p", "hkmap-pop-badge");
+    badge.appendChild(el("span", "hkmap-dot " + stop.type));
+    var label = stop.type === "ktel" ? MAPTX.ktel : MAPTX.stad;
+    if (stop.lines && stop.lines.length) {
+      var nums = (stop.lines.length > 1 ? "lijnen " : "lijn ") + stop.lines.join(", ");
+      label = stop.type === "ktel" ? MAPTX.ktel + " · ook " + MAPTX.stad.toLowerCase() + " " + nums : MAPTX.stad + " · " + nums;
+    }
+    badge.appendChild(document.createTextNode(label));
+    box.appendChild(badge);
+    var row = el("div", "hkmap-pop-btns");
+    [[1, MAPTX.boardHere], [2, MAPTX.goHere]].forEach(function (pair) {
+      var b = el("button", "hkmap-btn " + (mapStep === pair[0] ? "primary" : "secondary"), pair[1]);
+      b.type = "button";
+      b.setAttribute("data-role", String(pair[0]));
+      b.addEventListener("click", function () { pickFromMap(pair[0], stop); });
+      row.appendChild(b);
+    });
+    box.appendChild(row);
+    return box;
+  }
+  function stopIcon(L, stop) {
+    var on = (stop.id === fromId || stop.id === toId) ? " on" : "";
+    return L.divIcon({ className: "hkmap-pin", html: '<span class="hkmap-pin-dot ' + stop.type + on + '"></span>', iconSize: [30, 30], iconAnchor: [15, 15], popupAnchor: [0, -12] });
+  }
+  function buildMapUi() {
+    var root = el("div", "hkmap");
+    root.hidden = true;
+    root.setAttribute("role", "dialog");
+    root.setAttribute("aria-modal", "true");
+    var bar = el("div", "hkmap-bar");
+    var top = el("div", "hkmap-bar-top");
+    var title = el("h2", "hkmap-title", "");
+    var x = el("button", "hkmap-x", "\u2715");
+    x.type = "button";
+    x.setAttribute("aria-label", MAPTX.close);
+    x.addEventListener("click", closeMap);
+    top.appendChild(title);
+    top.appendChild(x);
+    var legend = el("div", "hkmap-legend");
+    legend.innerHTML = '<span><i class="hkmap-dot stad"></i>' + MAPTX.stad + '</span><span><i class="hkmap-dot ktel"></i>' + MAPTX.ktel + '</span>';
+    bar.appendChild(top);
+    bar.appendChild(legend);
+    var stage = el("div", "hkmap-stage");
+    var holder = el("div", "hkmap-canvas");
+    var state = el("p", "hkmap-state", MAPTX.loading);
+    var toast = el("p", "hkmap-toast", "");
+    toast.hidden = true;
+    var mine = el("button", "hkmap-mine");
+    mine.type = "button";
+    mine.insertAdjacentHTML("beforeend", '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="#1a73e8" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm8.94 3A9 9 0 0 0 13 3.06V1h-2v2.06A9 9 0 0 0 3.06 11H1v2h2.06A9 9 0 0 0 11 20.94V23h2v-2.06A9 9 0 0 0 20.94 13H23v-2h-2.06zM12 19a7 7 0 1 1 0-14 7 7 0 0 1 0 14z"/></svg>');
+    mine.appendChild(document.createTextNode(" " + MAPTX.mine));
+    mine.addEventListener("click", function () { locateOnMap(true); });
+    stage.appendChild(holder);
+    stage.appendChild(state);
+    stage.appendChild(toast);
+    stage.appendChild(mine);
+    root.appendChild(bar);
+    root.appendChild(stage);
+    document.body.appendChild(root);
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !root.hidden) closeMap(); });
+    mapUi = { root: root, title: title, holder: holder, state: state, toast: toast, map: null, group: null, meMarker: null, meCircle: null, toastTimer: 0 };
+    return mapUi;
+  }
+  function mapToast(text) {
+    if (!mapUi) return;
+    mapUi.toast.textContent = text;
+    mapUi.toast.hidden = !text;
+    clearTimeout(mapUi.toastTimer);
+    if (text) mapUi.toastTimer = setTimeout(function () { mapUi.toast.hidden = true; }, 5000);
+  }
+  function showMe(pos, fly) {
+    if (!mapUi || !mapUi.map || !pos) return;
+    var L = window.L;
+    var ll = [pos.lat, pos.lng];
+    var onKos = pos.lat > 36.6 && pos.lat < 37.0 && pos.lng > 26.85 && pos.lng < 27.5;
+    if (!onKos) { if (fly) mapToast(MAPTX.locFar); return; }
+    if (!mapUi.meMarker) {
+      mapUi.meCircle = L.circle(ll, { radius: pos.acc || 50, color: "#1a73e8", weight: 1, fillColor: "#1a73e8", fillOpacity: 0.12, interactive: false }).addTo(mapUi.map);
+      mapUi.meMarker = L.marker(ll, { icon: L.divIcon({ className: "hkmap-me-wrap", html: '<span class="hkmap-me"></span>', iconSize: [22, 22], iconAnchor: [11, 11] }), interactive: false, keyboard: false, zIndexOffset: 1000 }).addTo(mapUi.map);
+    } else {
+      mapUi.meCircle.setLatLng(ll).setRadius(pos.acc || 50);
+      mapUi.meMarker.setLatLng(ll);
+    }
+    if (fly) mapUi.map.flyTo(ll, Math.max(mapUi.map.getZoom(), 15), { duration: 0.9 });
+  }
+  function locateOnMap(fly) {
+    if (!navigator.geolocation) { mapToast(MAPTX.locDenied); return; }
+    mapToast(MAPTX.locBusy);
+    navigator.geolocation.getCurrentPosition(function (pos) {
+      myPos = { lat: pos.coords.latitude, lng: pos.coords.longitude, acc: pos.coords.accuracy };
+      mapToast("");
+      showMe(myPos, fly);
+    }, function () { mapToast(MAPTX.locDenied); }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 15000 });
+  }
+  function openMap(step) {
+    mapStep = step === 2 ? 2 : 1;
+    var ui = mapUi || buildMapUi();
+    ui.title.textContent = mapStep === 1 ? MAPTX.titleFrom : MAPTX.titleTo;
+    ui.root.hidden = false;
+    document.body.classList.add("hkmap-open");
+    mapToast("");
+    var fresh = !ui.map;
+    if (fresh) ui.state.hidden = false;
+    loadCluster().then(function (L) {
+      if (ui.root.hidden) return;
+      ui.state.hidden = true;
+      if (!ui.map) {
+        ui.map = L.map(ui.holder, { minZoom: 10, maxZoom: 18, zoomControl: false, maxBounds: [[36.45, 26.6], [37.1, 27.75]], maxBoundsViscosity: 0.7 });
+        L.control.zoom({ position: "topleft", zoomInTitle: "Inzoomen", zoomOutTitle: "Uitzoomen" }).addTo(ui.map);
+        L.tileLayer(MAP_TILES.url, { minZoom: 10, maxZoom: 18, attribution: MAP_TILES.attribution }).addTo(ui.map);
+        ui.map.setView([36.82, 27.14], 11);
+        ui.group = L.markerClusterGroup({
+          maxClusterRadius: 36, disableClusteringAtZoom: 15, showCoverageOnHover: false, spiderfyOnMaxZoom: false, zoomToBoundsOnClick: true,
+          iconCreateFunction: function (c) {
+            var n = c.getChildCount();
+            return L.divIcon({ className: "hkmap-cl-wrap", html: '<span class="hkmap-cl">' + n + '</span>', iconSize: [38, 38], iconAnchor: [19, 19] });
+          }
+        });
+        ui.map.addLayer(ui.group);
+      }
+      ui.group.clearLayers();
+      var pts = [];
+      collectMapStops().forEach(function (stop) {
+        var m = L.marker([stop.lat, stop.lng], { icon: stopIcon(L, stop), title: stop.name, keyboard: true });
+        m.bindPopup(function () { return mapPopup(stop); }, { closeButton: true, minWidth: 190, maxWidth: 260, autoPanPadding: [24, 90] });
+        m.hkStop = stop;
+        ui.group.addLayer(m);
+        pts.push([stop.lat, stop.lng]);
+      });
+      ui.map.invalidateSize();
+      if (pts.length && window.innerWidth < 700) ui.map.fitBounds(pts, { padding: [16, 16], maxZoom: 11, animate: false });
+      else ui.map.setView([36.82, 27.14], 11, { animate: false });
+      var pos = fromGeo && fromLat != null ? { lat: fromLat, lng: fromLng, acc: (myPos && myPos.acc) || 60 } : myPos;
+      if (pos) showMe(pos, false);
+      setTimeout(function () { ui.map.invalidateSize(); }, 250);
+    }).catch(function () {
+      ui.state.hidden = false;
+      ui.state.textContent = MAPTX.loadFail;
+    });
+  }
+  function closeMap() {
+    if (!mapUi) return;
+    mapUi.root.hidden = true;
+    document.body.classList.remove("hkmap-open");
+    if (mapUi.map) mapUi.map.closePopup();
+    mapUi.state.textContent = MAPTX.loading;
+  }
+  window.hkBusMapDemo = { stops: function () { return collectMapStops(); }, open: openMap, map: function () { return mapUi && mapUi.map; } };
   boot();
 })();
