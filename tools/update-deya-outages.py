@@ -57,15 +57,19 @@ def parse_window(text, published):
         day, month, year = published.day, published.month, published.year
     else:
         return None, None
-    times = re.findall(
+    times = list(re.finditer(
         r"(\d{1,2})[:.](\d{2})\s*(π\s*\.?\s*μ\.?|μ\s*\.?\s*μ\.?)?",
         text,
         re.I,
-    )
+    ))
     parsed = []
-    for hour, minute, marker in times:
+    first_start = 0
+    for found in times:
+        hour, minute, marker = found.groups()
         if not marker and int(hour) > 23:
             continue
+        if not parsed:
+            first_start = found.start()
         parsed.append((ampm_hour(hour, marker), int(minute)))
         if len(parsed) == 2:
             break
@@ -78,7 +82,11 @@ def parse_window(text, published):
         return datetime(year, month, day, hour, minute, tzinfo=ATHENS).isoformat()
 
     if len(parsed) == 1:
-        # One clock time is the announced end, when the sentence gives only that.
+        # A lone time after "από" (from) is a start with no known end ("από τις 15.00").
+        # A lone time without it is the announced end.
+        before = text[max(0, first_start - 14):first_start].lower()
+        if re.search(r"απ[όο]\s*(τις\s*)?$", before):
+            return stamp(start_h, start_m), None
         return None, stamp(end_h, end_m)
     return stamp(start_h, start_m), stamp(end_h, end_m)
 
