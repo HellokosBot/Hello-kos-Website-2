@@ -2404,6 +2404,8 @@
   var mapStep = 1;
   var mapUi = null;
   var mapStopList = null;
+  var mapFilter = "all";
+  var MAP_ROUTES = {"lines": {"1": "k|d`F_rqeDd@c@RT`A[hDaGrDyRXsMd@wBvPsR`E}FdAmBrAsFzAgCrAmFdA_JpHitALqHUqMpFv@lAmAl@GHa@a@KsA~BtAmDLaChBgBx@qCl@Pz@hFW~Dd@kAlAR@QoAAe@jAV_EmAyFg@@m@lC}AxAkEwBw@eCYO\\cGuBaEeCAMd@TDNm@lBBpA|Dd@\\v@sGuOg@mE_O[uAFm@z@YjLzDP`FQaFkL{DaAb@XxBlE~NtOf@f@oBvFuKdCaXjA}HxAmDdIqMjCqDdIwFaAeAZ_@x@@AtAdFoDzA_BxFaIMmBk@PU[r@i@V^^i@_@e@c@~@b@t@BzAuI`LaLxHP^^QIk@tKwHlMaQd@\\s@xGf@T@[e@g@t@cIrBeCrBuAnJkBla@mCvPeDtAXr@j@n@xAtH`TlIjJEx@cAkCcFkFgAsB`Cy@yBsHuASqAb@fEbL|GdIC|GnEbQ", "2": "uge`FoipeDcAy@uCcFk@P_PjPyIlHv@`Dmq@nQuAgK|Ag@Ao@iBPCi@z@IRb@\\A@n@iBl@tAfKmNpDYaB]B]{@D]E\\\\z@\\CX`BaMbDO`AZtBjBpE|HjPbIxNnDoDh@bA`@`AkAeCoDnDhVdc@z]x~@hFnOhBfJnBbFd@`@z@MdA_CxKiGdG]Z`@BxFfArIeLdEYT@r@RNNSKeAdLeEgAsIAoHcHp@yKhGeA~B{@Le@a@oBcFiBgJiFoO{]y~@m`@_s@iL}V[uBFy@dJgCH\\f@GTOA_@kIxBp@rBq@sBeBl@XhD`B~DfI|Pl`@~r@hIgB{@AmGhBz]x~@hFnOhBfJnBbFd@`@z@MdA_CxKiGdG]Z`@@u@]RZ`@BxFfArIlCdI~@xA|BxBnBxCnH~GfKuFjAvBiEtIa@|AAvDHlJfBpXj@hCF`Dd@|Bb@vJqLx@?p@w@D", "3": "uge`FoipeDgCwCcEtDnBpDlFyCXFFi@]ECf@XFFi@nC{ArE|FlOxIHd@d@@zDpIxA|LBpBxAZjI|OdDlEvCvH|GzKlDbHfAvAt@`@~DkDt@gNhBmKd@oMAgF^uBpAeDD_D~AsDz@mMIaBvDbArAnAzBeE{BdEsAoAwDcAH`B{@lM_BrDE~CqAdD_@tB@fFe@nM}A~JsE`B_BADbB_ElDbD|FtEfDhG`LxDbA`B`ChEpC@zCrGtNGz@iCpE@xAdBbGdC`CnAvF", "4": "uge`FoipeDgCwCcEtDnBpDlFyCXFFi@]ECf@XFFi@nC{ArE|FlOxIHd@d@@zDpI|ApMe@xSn@`Qg@vJHzCxDlVxCvIpBbIpArRp@zDrB`HC|@f@LxA`FNhJ|A|PKfQhBpMSl@f@h@fAvHvB~J~Jf`@xGjRj@zOfBrN_INy@rFuGrAM|B}@dAaABsAcAcC{@kEVeE`CiN_Bv@yJF_Js@{Le@}BGaDk@iCgBqXImJ@wD`@}AhEuIkAwBgKtFoH_HoByC}ByB_AyAmCeIgAsIAoHcHp@yKhGeA~B{@Le@a@oBcFiBgJiFoO{]y~@hIgB{@AmGhBiVec@nDoDh@bA`@`AkAeCoDnDcIyN}HkPyBaGO_BZk@rI{BH\\f@GTOA_@xbAwWlMyG", "5": "k|d`F_rqeDd@c@RT`A[hDaGrDyRXsMd@wBvPsR`E}FdAmBrAsF|BwEvB}NpHitALqHUqMpFv@lAmAt@QGc@W?Ut@mAlAqFw@xBeW}BwEeCAKTH\\Xu@lBBpA|Dd@\\v@sGuOg@mFkRVg@n@IjLzDP`FQaFkL{DaAb@XxBlE~NtOf@f@oBvFuKnDg^`@wBxAmDtLeR`JuGaAeAZ_@x@@AtAdFoDhN}Qd@\\s@xGf@T@[e@g@t@cIrBeCrBuAnJkBla@mCvPeDhCdA|CvIpAc@tARxBrHaCx@fArBlH|HEx@i@_BC|G|CtMPBpAzEh@TbAoArAKFcBGbBsAJsAnA{@}Ao@sCQCv@~DlE|K|@vA|HlDd@nArB~LxBzDXrEtCxDRr@lArTh@`A\\FnG[l@r@TbAi@rEbCzCR|@q@jF^v@`F~EjBbGv@fENS", "6": "k|d`F_rqeDUZLVmCrCGr@FvClA~Bj@zC?rHiCbFoCzA]ECf@XFFi@nC{ArE|FlOxIHd@d@@zDpIxA|LBpBbBj@`IlOdDlEvCvH|GzKlDbHfAvAt@`@rCuBdChDsAzCtDhHn@j@dDt@tBrChDjBT|@GpBrGtNGz@iCpE@xAdBbGdC`CnBlIBxCjAjBNdHgBxAkARaBW_CJxG@zBcBOeHkAkBCyCgByHmCuCmBgHRuAzBqD@qAmG_NFqBU}@iDkBuBsCyDcAiGaLmCuB~DkDt@gNhBmKd@oMAgF^uBpAeDD_DmCoC_CqDqLwJ{HmJ}@k@sDs@m@wAwAmAkGoCs@O_@fAcA\\gCq@ImKhBqFhAaf@iHe@nBgMlCl@yAnLyIgAmDhR", "7": "k|d`F_rqeDd@c@RT`A[hDaGrDyRZaNl@yBlPcR`E}FdAmBrAsFzAgCrAmF`FuA~CsBnFcK^oC|F}PpFcDtA\\]hHXbB|ArAxIR^TcA|Cs@`H|@`D`B^Z`@NlJxArC`A\\PrCjCrCe@rBy@r@_@`AgDl\\_AfFw@hAyCUyFeCgBUeCsBa@?gBjAkCTe@iEd@hESjAiC~E]vBiBhDwNwAeFwAiDPLmCS_OaFkKc@[YFW]oIxJ]z@k@~OmDhR"}, "ktel": {"trunk": "wid`FuspeDXsA|CIVhLDh\\zAjLe@xSn@`Qg@vJHzCxDlVxCvIpBbIpArRp@zDrB`HC|@f@LxA`FNhJ|A|PKfQhBpMSl@f@h@fAvHvB~JxKjb@xBvG", "kefalos-kamari": "iib`FclfeDxAzCt@tCb@fOdBdNxC|IdAzSn@nDbEpMl@zEtA`b@k@xc@~@`KbChJz@lJlCdNCrCyA|RApIn@zI`EfQrItX~DfPf@vDk@fKLtCrLjd@|B~MZ`DFrGf@lFzAzEvC~FjBjNtBhLt@dArBz@jA~AjNrr@nMje@nG~QbOd[bHxUxHbJpFhDhMnF|ClBfEpGbAx@jHhCtKjFtIk@|G~AhFtHp@~ACnBgAxBRtAt@f@xBLjHpGb@BjAuAjA]xDlAzBfBbA@zBeDp@qDvA}DlAw@jB`@rBnEbEtFnLnT~@rC~@zKvA`D~A`A|MxDnFjDxLzLnExJlHnIlBzAbGfBxApArD~HbAfDVxCUlFpArDt@d@vJp@pJ}DlAFjBlGGtDjGdEhKfFvNlU`A`Do@zENr@q@zCiAjBmLjJgAfDCnBT|AfCxHbA~AzBbArCYdY{RfA_@|ABhKrDpLfZpItZzO|W\\~CUtEZj@nBbAXz@y@fFnEpAfBLjI~P~B~AhD`@vAnAdXb`@jYtv@|AbHbBbi@c@`FiFdQw@fEIbGz@vGhBhHvAnCt[`\\hErG|GrMl@xDbBr_@v@`Gxg@jtAvDbNbCrDJx@IvUr@zBlC`E`@~HnDvDdClI|EvEh@dBNhEh@vAdH`HnOlTh]px@vDg@lAiDfABhWrHnO|Aw@dBh@dC", "kardamena": "iib`FclfeDxAzCt@tCb@fOdBdNxC|IdAzSn@nDbEpMl@zEtA`b@k@xc@~@`KbChJz@lJlCdNCrCyA|RApI`@~GnEbSrItX~DfPf@vDk@fKLtCrLjd@|B~MZ`DFrGf@lFzAzEvC~FvB~O`C`LpCtAlEmAr@HhD~HjAbBjDjCpFrC|CdAjABbD}@tJsG|NZzHuArEkEvE}F|PaC~C}@jDLv@v@XjBnBfGfCpBjBV|AvBzAtDzARh@Wj@qCY{HZ{BjAGpDtB`@We@gKFg@\\EtBrGtEvClAnBEr@uAn@o@lA`@lJt@vErCfEpCxK_CpD]tAy@t@DfBo@v@a@nCTz@xBrCvAzGj@VhBa@tAJ`Az@fEfAfDS|DgBtAEvBr@tBnCh@NnDuA~@sDvGbAv@]lBwBdBe@~BiCh@`@v@`Dz@d@|EExB}AlBfB`AoBbC}@bBkGjJaPg@}DeByACi@~HaG`A_E`EsBNk@ImBPo@zCsAdAoBp@yCByBQaFiBkDJg@b@GnHjBpAfAnCpG`@jBKrBcBxD?pAnEbHv@h@rAHvP}DrEEtDp@nyCbrA", "marmari": "iib`FclfeDxAzCt@tCb@fOdBdNxC|IdAzSn@nDbEpMl@zEtA`b@q@|a@dA|LbChJlA|LtBhJ@~DyA|RApI`@~G|AhIGn@_@RiIv@wG`BiAj@mJzIaLdFvTfs@ph@l`D", "zia": "iib`FclfeDxAzCt@tCb@fOdBdNxC|IdAzSn@nDjCxHrA~Fb@zFXnQh@hKq@|a@dA|LbChJh@bGpBDnB]zDeBfJqGhBIbBzAvHu@pBkBdScFxE{EhHlAHc@a@wAVw@d@Pr@jBf@HPm@u@iC`@q@^\\PhB\\t@n@QBc@Ym@Fe@p@CfAvDJjDXf@^Dl@cAQeIl@@d@zBl@bA|@LTu@a@wEl@_@b@Rn@tD`@Jt@UKkBd@a@v@lBvBpArAlBb@LFg@sAcBYgAAkAh@QPb@AzAx@rAvDjE|@Hb@iAe@cBqAwAmBiA@s@n@IbDpClA|BbAr@C~AXVRa@EoAcA}BMgBDaAX]bEDx@\\Z|@GrARlAxAnAr@Ap@e@z@_D`Cb@bGsAVVjAvKbDj@l@i@Dg@[g@mCOKs@Nc@|FNlAZvBnBLzBr@pACxDh@BvAkA", "antimachia": "iib`FclfeDxAzCt@tCb@fOdBdNxC|IdAzSn@nDbEpMl@zEtA`b@k@xc@~@`KbChJz@lJlCdNCrCyA|RApIn@zI`EfQrItX~DfPf@vDk@fKLtCrLjd@|B~MZ`DFrGf@lFzAzEvC~FjBjNtBhLt@dArBz@jA~AjNrr@bJ|\\zJlZbOd[jGnTvAfCxFdG|GbEhOzG~AzAxC|EbAx@jHhCtKjFtIk@|G~AhFtHp@~ACnBgAxBRtAt@f@xBLjHpGb@BjAuAjA]xDlAzBfBbA@zBeDp@qDvA}DlAw@~AV~BxEtF`I|JbR~@rC~@zKvA`D~A`A|MxDnFjDxLzLnExJlHnIlBzAbGfBxApArD~HbAfDVxCUlFpArDt@d@vJp@pJ}D|@Cv@nAbAhEGtDjGdEj@|@", "tigaki": "iib`FclfeDxAzCt@tC`@xNfBrN_INy@rFuGrAM|B}@dAaABsAcAcC{@kEVeE`CiN_BEdFlAjHc@hIFpP~AlKX~GtCxKE|A_@pAkH~M}@rDk@zGkAZSd@dB`c@PtIKvAr@hNQfUZpDQhCv@vXQ~]", "pyli": "iib`FclfeDxAzCt@tCb@fOdBdNxC|IdAzSn@nDbEpMl@zEtA`b@k@xc@~@`KbChJz@lJlCdNCrCyA|RApI`@~GnEbSrItX~DfPf@vDk@fKLtCrLjd@|B~MZ`DFrGf@lFzAzEvC~FjBjNtBhLt@dArBz@lEmAr@HhD~HjAbBlIpFfGtBzACxBw@tJsG|NZzHuAhHeHlBsCr@[|OuB~C}@jDLp@h@ZhBc@N{@tB", "mastichari": "iib`FclfeDxAzCt@tCb@fOdBdNxC|IdAzSn@nDbEpMl@zEtA`b@k@xc@~@`KbChJz@lJlCdNCrCyA|RApIn@zI`EfQrItX~DfPf@vDk@fKLtCrLjd@|B~MZ`DFrGf@lFzAzEvC~FjBjNtBhLt@dArBz@jA~AjNrr@nMje@nG~QbOd[bHxU_JtkAb@fB~JtSbGrQnBtBU|IaBtJm@lIp@jQWbFIvM~CdJdDbFhF~VlIxUeAjHKlDFpE^bDIbDv@hJJhN`@pFEvF_BtDo@xEq@CwBoAo@X_@~B?dGIb@WD", "airport": "iib`FclfeDxAzCt@tCb@fOdBdNxC|IdAzSn@nDbEpMl@zEtA`b@k@xc@~@`KbChJz@lJlCdNCrCyA|RApIn@zI`EfQrItX~DfPf@vDk@fKLtCrLjd@|B~MZ`DFrGf@lFzAzEvC~FjBjNtBhLt@dArBz@jA~AjNrr@nMje@nG~QbOd[bHxUxHbJpFhDhMnF|ClBfEpGbAx@jHhCtKjFtIk@|G~AhFtHp@~ACnBgAxBRtAt@f@xBLjHpGb@BjAuAjA]xDlAzBfBbA@zBeDp@qDvA}DlAw@~AV~BxEtF`I|JbR~@rC~@zKp@vBdCjBdOpEnFtDnDbEjCtB~BzCdD|HlHnIlBzAbGfBxApAxElK\\xAD|A^j@h@?fBmAld@mChCBdClAnBfDlDlPBhAi@vAJnA`Av@hCSbAhA~J`[WrAuB`BYt@Vj@"}};
   function loadCluster() {
     if (loadCluster.p) return loadCluster.p;
     loadCluster.p = loadLeaflet().then(function (L) {
@@ -2425,29 +2427,57 @@
     loadCluster.p.catch(function () { loadCluster.p = null; loadLeaflet.p = null; });
     return loadCluster.p;
   }
+  var LINE_COLOR = { "1": "#0f766e", "2": "#2563eb", "3": "#7c3aed", "4": "#16a34a", "5": "#dc2626", "6": "#db2777", "7": "#64748b", K: "#d97706" };
+  var LINE_ORDER = ["1", "2", "3", "4", "5", "6", "7", "K"];
+  var KTEL_BRANCH_END = { "kefalos-kamari": "kefalos", kardamena: "kardamena", marmari: "marmari", zia: "zia", antimachia: "antimachia", tigaki: "tigaki", pyli: "pyli", mastichari: "mastichari", airport: "airport" };
+  function decodePoly(str) {
+    var pts = [], i = 0, lat = 0, lng = 0;
+    while (i < str.length) {
+      var res = [0, 0], k;
+      for (k = 0; k < 2; k++) {
+        var shift = 0, result = 0, b;
+        do { b = str.charCodeAt(i++) - 63; result |= (b & 0x1f) << shift; shift += 5; } while (b >= 0x20);
+        res[k] = (result & 1) ? ~(result >> 1) : (result >> 1);
+      }
+      lat += res[0];
+      lng += res[1];
+      pts.push([lat / 1e5, lng / 1e5]);
+    }
+    return pts;
+  }
+  function lineLabel(key) { return key === "K" ? MAPTX.ktel : MAPTX.line.charAt(0).toUpperCase() + MAPTX.line.slice(1) + " " + key; }
+  function lineDashed(key) {
+    if (key === "K") return false;
+    var l = lineById(key);
+    return !!(l && l.status);
+  }
+  function spotKey(lat, lng) { return lat.toFixed(5) + "," + lng.toFixed(5); }
   function collectMapStops() {
     if (mapStopList) return mapStopList;
-    var out = [], seenId = {}, spots = {};
-    function add(s) {
-      var key = s.lat.toFixed(5) + "," + s.lng.toFixed(5);
-      if (spots[key] || seenId[s.id + "|" + s.type]) return;
-      spots[key] = 1;
-      seenId[s.id + "|" + s.type] = 1;
+    var out = [], bySpot = {};
+    function add(s, keys) {
+      var key = spotKey(s.lat, s.lng);
+      var hit = bySpot[key];
+      if (hit) {
+        keys.forEach(function (k) { if (hit.lines.indexOf(k) < 0) hit.lines.push(k); });
+        return hit;
+      }
+      s.lines = keys.slice();
+      s.spot = key;
+      s.begin = [];
+      s.end = [];
+      bySpot[key] = s;
       out.push(s);
-    }
-    function numbers(id) {
-      return linesThrough(id).map(function (l) { return l.number; });
+      return s;
     }
     var done = {};
     data.lines.forEach(function (line) {
       line.directions.forEach(function (d) {
         d.stops.forEach(function (id) {
-          if (done[id]) return;
-          done[id] = 1;
           var p = place(id);
           if (!p || p.lat == null || p.lng == null) return;
-          if (ktelStop(id)) return;
-          add({ id: id, lat: p.lat, lng: p.lng, type: "stad", name: pname(p), lines: numbers(id) });
+          var isKtel = !!ktelStop(id);
+          add({ id: id, lat: p.lat, lng: p.lng, name: pname(p) }, isKtel ? [line.number, "K"] : [line.number]);
         });
       });
     });
@@ -2457,10 +2487,51 @@
       var s = ks[key];
       var id = /^out-/.test(key) ? key : KTEL_PLACE[key];
       if (!id || !place(id) || s.lat == null) return;
-      add({ id: id, lat: s.lat, lng: s.lng, type: "ktel", name: key === "kos" ? MAPTX.kosKtel : (/^out-/.test(key) ? pname(place(id)) : pnameKtel(s)), lines: /^out-/.test(key) ? numbers(id) : [] });
+      add({ id: id, lat: s.lat, lng: s.lng, name: key === "kos" ? MAPTX.kosKtel : (/^out-/.test(key) ? pname(place(id)) : pnameKtel(s)) }, ["K"]);
+    });
+    out.forEach(function (s) {
+      s.lines.sort(function (a, b) { return LINE_ORDER.indexOf(a) - LINE_ORDER.indexOf(b); });
+    });
+    data.lines.forEach(function (line) {
+      var o = line.directions.filter(function (d) { return /-out$/.test(d.id); })[0] || line.directions[0];
+      var a = place(o.stops[0]), z = place(o.stops[o.stops.length - 1]);
+      if (a && a.lat != null && bySpot[spotKey(a.lat, a.lng)]) bySpot[spotKey(a.lat, a.lng)].begin.push(line.number);
+      if (z && z.lat != null && bySpot[spotKey(z.lat, z.lng)]) bySpot[spotKey(z.lat, z.lng)].end.push(line.number);
+    });
+    var kos = ks.kos;
+    if (kos && bySpot[spotKey(kos.lat, kos.lng)]) bySpot[spotKey(kos.lat, kos.lng)].begin.push("K");
+    Object.keys(KTEL_BRANCH_END).forEach(function (key) {
+      var s = ks[key];
+      if (s && s.lat != null && bySpot[spotKey(s.lat, s.lng)] && bySpot[spotKey(s.lat, s.lng)].end.indexOf("K") < 0) bySpot[spotKey(s.lat, s.lng)].end.push("K");
     });
     mapStopList = out;
     return out;
+  }
+  var mapRouteList = null;
+  function collectMapRoutes() {
+    if (mapRouteList) return mapRouteList;
+    var list = [];
+    LINE_ORDER.forEach(function (key) {
+      var parts = [];
+      if (key === "K") {
+        var ktelParts = MAP_ROUTES.ktel;
+        Object.keys(ktelParts).forEach(function (n) { parts.push(decodePoly(ktelParts[n])); });
+      } else {
+        var line = lineById(key);
+        if (!line) return;
+        var enc = MAP_ROUTES.lines[key];
+        if (enc) parts.push(decodePoly(enc));
+        else {
+          var o = line.directions.filter(function (d) { return /-out$/.test(d.id); })[0] || line.directions[0];
+          var pts = [];
+          o.stops.forEach(function (id) { var p = place(id); if (p && p.lat != null) pts.push([p.lat, p.lng]); });
+          parts.push(pts);
+        }
+      }
+      list.push({ key: key, color: LINE_COLOR[key], dashed: lineDashed(key), parts: parts });
+    });
+    mapRouteList = list;
+    return list;
   }
   function mapIconSvg() {
     return '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="#12393b" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" d="M3.5 6.2 9 4l6 2.2L20.5 4v13.8L15 20l-6-2.2-5.5 2.2z"/><path fill="none" stroke="#12393b" stroke-width="1.8" stroke-linecap="round" d="M9 4v13.8M15 6.2V20"/></svg>';
@@ -2501,18 +2572,35 @@
     closeMap();
     render();
   }
+  function chipNode(key, kind) {
+    var c = el("span", "hkmap-chip" + (kind ? " " + kind : ""), key === "K" ? "K" : key);
+    c.style.setProperty("--lc", LINE_COLOR[key]);
+    return c;
+  }
   function mapPopup(stop) {
     var box = el("div", "hkmap-pop");
     box.appendChild(el("p", "hkmap-pop-name", stop.name));
-    var badge = el("p", "hkmap-pop-badge");
-    badge.appendChild(el("span", "hkmap-dot " + stop.type));
-    var label = stop.type === "ktel" ? MAPTX.ktel : MAPTX.stad;
-    if (stop.lines && stop.lines.length) {
-      var nums = (stop.lines.length > 1 ? "lijnen " : "lijn ") + stop.lines.join(", ");
-      label = stop.type === "ktel" ? MAPTX.ktel + " · ook " + MAPTX.stad.toLowerCase() + " " + nums : MAPTX.stad + " · " + nums;
+    var role = [];
+    function roleText(word, keys) {
+      var nums = keys.filter(function (k) { return k !== "K"; });
+      var parts = [];
+      if (nums.length) parts.push((nums.length > 1 ? "lijnen " : "lijn ") + nums.join(", "));
+      if (keys.indexOf("K") >= 0) parts.push("KTEL");
+      return word + " " + parts.join(" en ");
     }
-    badge.appendChild(document.createTextNode(label));
-    box.appendChild(badge);
+    if (stop.begin && stop.begin.length) role.push(roleText("Beginpunt", stop.begin));
+    if (stop.end && stop.end.length) role.push(roleText("Eindpunt", stop.end));
+    if (role.length) box.appendChild(el("p", "hkmap-pop-role", role.join(" \u00b7 ")));
+    var badges = el("p", "hkmap-pop-badge");
+    var dashedNote = false;
+    stop.lines.forEach(function (k) {
+      var b = el("span", "hkmap-badge" + (lineDashed(k) ? " dashed" : ""), lineLabel(k));
+      b.style.setProperty("--lc", LINE_COLOR[k]);
+      badges.appendChild(b);
+      if (lineDashed(k)) dashedNote = true;
+    });
+    box.appendChild(badges);
+    if (dashedNote) box.appendChild(el("p", "hkmap-pop-note", "Stippellijn: zomerseizoen of tijden nog niet bevestigd."));
     var row = el("div", "hkmap-pop-btns");
     [[1, MAPTX.boardHere], [2, MAPTX.goHere]].forEach(function (pair) {
       var b = el("button", "hkmap-btn " + (mapStep === pair[0] ? "primary" : "secondary"), pair[1]);
@@ -2524,9 +2612,25 @@
     box.appendChild(row);
     return box;
   }
+  function shownLines(stop) {
+    if (mapFilter === "all") return stop.lines;
+    return stop.lines.indexOf(mapFilter) >= 0 ? stop.lines : [];
+  }
   function stopIcon(L, stop) {
     var on = (stop.id === fromId || stop.id === toId) ? " on" : "";
-    return L.divIcon({ className: "hkmap-pin", html: '<span class="hkmap-pin-dot ' + stop.type + on + '"></span>', iconSize: [30, 30], iconAnchor: [15, 15], popupAnchor: [0, -12] });
+    var multi = stop.lines.length > 1;
+    var solo = mapFilter !== "all";
+    var style = !multi ? ' style="background:' + LINE_COLOR[stop.lines[0]] + '"' : (solo ? ' style="background:' + LINE_COLOR[mapFilter] + '"' : "");
+    return L.divIcon({ className: "hkmap-pin", html: '<span class="hkmap-pin-dot' + (multi ? " multi" : "") + on + '"' + style + '></span>', iconSize: [30, 30], iconAnchor: [15, 15], popupAnchor: [0, -12] });
+  }
+  function endIcon(L, stop) {
+    var on = (stop.id === fromId || stop.id === toId) ? " on" : "";
+    var chips = [];
+    var wanted = mapFilter === "all" ? null : mapFilter;
+    stop.begin.forEach(function (k) { if (!wanted || wanted === k) chips.push('<span class="hkmap-chip begin' + (k === "K" ? " kt" : "") + '" style="--lc:' + LINE_COLOR[k] + '">' + k + '</span>'); });
+    stop.end.forEach(function (k) { if (!wanted || wanted === k) chips.push('<span class="hkmap-chip end' + (k === "K" ? " kt" : "") + '" style="--lc:' + LINE_COLOR[k] + '">' + k + '</span>'); });
+    var w = chips.length * 26 + 4;
+    return L.divIcon({ className: "hkmap-endwrap", html: '<span class="hkmap-end' + on + (stop.begin.concat(stop.end).indexOf("K") < 0 ? " nok" : "") + '">' + chips.join("") + '</span>', iconSize: [w, 32], iconAnchor: [w / 2, 16], popupAnchor: [0, -14] });
   }
   function buildMapUi() {
     var root = el("div", "hkmap");
@@ -2542,10 +2646,33 @@
     x.addEventListener("click", closeMap);
     top.appendChild(title);
     top.appendChild(x);
-    var legend = el("div", "hkmap-legend");
-    legend.innerHTML = '<span><i class="hkmap-dot stad"></i>' + MAPTX.stad + '</span><span><i class="hkmap-dot ktel"></i>' + MAPTX.ktel + '</span>';
+    var pills = el("div", "hkmap-pills");
+    pills.setAttribute("role", "tablist");
+    var all = el("button", "hkmap-pill on", "Alle");
+    all.type = "button";
+    all.setAttribute("data-key", "all");
+    pills.appendChild(all);
+    LINE_ORDER.forEach(function (k) {
+      var b = el("button", "hkmap-pill");
+      b.type = "button";
+      b.setAttribute("data-key", k);
+      var dot = el("i", "hkmap-pdot" + (lineDashed(k) ? " dashed" : ""));
+      dot.style.setProperty("--lc", LINE_COLOR[k]);
+      b.appendChild(dot);
+      b.appendChild(document.createTextNode(lineLabel(k)));
+      pills.appendChild(b);
+    });
+    pills.addEventListener("click", function (e) {
+      var b = e.target.closest ? e.target.closest(".hkmap-pill") : null;
+      if (!b) return;
+      var key = b.getAttribute("data-key");
+      setMapFilter(key === mapFilter ? "all" : key, true);
+    });
+    var hint = el("p", "hkmap-hint");
+    hint.innerHTML = '<span class="hkmap-hchip begin">1</span> begin <span class="hkmap-hchip end">1</span> eind <i class="hkmap-hdash"></i> zomer of tijden onbevestigd';
     bar.appendChild(top);
-    bar.appendChild(legend);
+    bar.appendChild(pills);
+    bar.appendChild(hint);
     var stage = el("div", "hkmap-stage");
     var holder = el("div", "hkmap-canvas");
     var state = el("p", "hkmap-state", MAPTX.loading);
@@ -2564,7 +2691,7 @@
     root.appendChild(stage);
     document.body.appendChild(root);
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !root.hidden) closeMap(); });
-    mapUi = { root: root, title: title, holder: holder, state: state, toast: toast, map: null, group: null, meMarker: null, meCircle: null, toastTimer: 0 };
+    mapUi = { root: root, title: title, holder: holder, state: state, toast: toast, pills: pills, map: null, group: null, ends: null, lines: null, meMarker: null, meCircle: null, toastTimer: 0 };
     return mapUi;
   }
   function mapToast(text) {
@@ -2598,6 +2725,58 @@
       showMe(myPos, fly);
     }, function () { mapToast(MAPTX.locDenied); }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 15000 });
   }
+  function drawMapLayers(fit) {
+    var ui = mapUi, L = window.L;
+    if (!ui || !ui.map) return;
+    ui.group.clearLayers();
+    ui.ends.clearLayers();
+    ui.lines.clearLayers();
+    var f = mapFilter;
+    var routes = collectMapRoutes();
+    var bounds = [];
+    routes.slice().sort(function (a, b) { return (a.key === f ? 1 : 0) - (b.key === f ? 1 : 0); }).forEach(function (rt) {
+      var active = f === "all" || f === rt.key;
+      rt.parts.forEach(function (pts) {
+        if (pts.length < 2) return;
+        var opt = { color: rt.color, weight: active ? (f === "all" ? 4 : 6) : 3, opacity: active ? (rt.dashed ? 0.7 : 0.9) : 0.14, lineJoin: "round", lineCap: "round", interactive: false, smoothFactor: 1 };
+        if (rt.dashed && active) opt.dashArray = "6 6";
+        L.polyline(pts, opt).addTo(ui.lines);
+        if (f === rt.key) pts.forEach(function (p) { bounds.push(p); });
+      });
+    });
+    var all = [];
+    collectMapStops().forEach(function (stop) {
+      var show = shownLines(stop);
+      if (!show.length) return;
+      var isEnd = (stop.begin.length || stop.end.length) && (f === "all" || stop.begin.indexOf(f) >= 0 || stop.end.indexOf(f) >= 0);
+      var m;
+      if (isEnd) {
+        m = L.marker([stop.lat, stop.lng], { icon: endIcon(L, stop), title: stop.name, keyboard: true, zIndexOffset: 500 });
+        m.bindPopup(function () { return mapPopup(stop); }, { closeButton: true, minWidth: 200, maxWidth: 270, autoPanPadding: [24, 110] });
+        ui.ends.addLayer(m);
+      } else {
+        m = L.marker([stop.lat, stop.lng], { icon: stopIcon(L, stop), title: stop.name, keyboard: true });
+        m.bindPopup(function () { return mapPopup(stop); }, { closeButton: true, minWidth: 200, maxWidth: 270, autoPanPadding: [24, 110] });
+        ui.group.addLayer(m);
+      }
+      all.push([stop.lat, stop.lng]);
+    });
+    if (fit) {
+      var pts = f === "all" ? all : bounds;
+      if (pts.length) ui.map.fitBounds(pts, { padding: [24, 24], maxZoom: f === "all" ? 11 : 15, animate: f !== "all" });
+    }
+  }
+  function setMapFilter(key, fit) {
+    mapFilter = key;
+    if (mapUi && mapUi.map) mapUi.holder.classList.toggle("hkmap-lowz", mapUi.map.getZoom() < 12 && key === "all");
+    if (mapUi) {
+      var pills = mapUi.pills.querySelectorAll(".hkmap-pill");
+      Array.prototype.forEach.call(pills, function (p) { p.classList.toggle("on", p.getAttribute("data-key") === key); });
+      var on = mapUi.pills.querySelector(".hkmap-pill.on");
+      if (on && on.scrollIntoView) { try { on.scrollIntoView({ block: "nearest", inline: "center" }); } catch (e) {} }
+      if (mapUi.map) { mapUi.map.closePopup(); drawMapLayers(fit); }
+    }
+  }
   function openMap(step) {
     mapStep = step === 2 ? 2 : 1;
     var ui = mapUi || buildMapUi();
@@ -2605,8 +2784,7 @@
     ui.root.hidden = false;
     document.body.classList.add("hkmap-open");
     mapToast("");
-    var fresh = !ui.map;
-    if (fresh) ui.state.hidden = false;
+    if (!ui.map) ui.state.hidden = false;
     loadCluster().then(function (L) {
       if (ui.root.hidden) return;
       ui.state.hidden = true;
@@ -2615,27 +2793,25 @@
         L.control.zoom({ position: "topleft", zoomInTitle: "Inzoomen", zoomOutTitle: "Uitzoomen" }).addTo(ui.map);
         L.tileLayer(MAP_TILES.url, { minZoom: 10, maxZoom: 18, attribution: MAP_TILES.attribution }).addTo(ui.map);
         ui.map.setView([36.82, 27.14], 11);
+        ui.lines = L.layerGroup().addTo(ui.map);
         ui.group = L.markerClusterGroup({
-          maxClusterRadius: 36, disableClusteringAtZoom: 15, showCoverageOnHover: false, spiderfyOnMaxZoom: false, zoomToBoundsOnClick: true,
+          maxClusterRadius: function () { return mapFilter === "all" ? 36 : 0; }, disableClusteringAtZoom: 15, showCoverageOnHover: false, spiderfyOnMaxZoom: false, zoomToBoundsOnClick: true,
           iconCreateFunction: function (c) {
             var n = c.getChildCount();
             return L.divIcon({ className: "hkmap-cl-wrap", html: '<span class="hkmap-cl">' + n + '</span>', iconSize: [38, 38], iconAnchor: [19, 19] });
           }
         });
         ui.map.addLayer(ui.group);
+        ui.ends = L.layerGroup().addTo(ui.map);
+        ui.map.on("zoomend", function () { ui.holder.classList.toggle("hkmap-lowz", ui.map.getZoom() < 12 && mapFilter === "all"); });
       }
-      ui.group.clearLayers();
-      var pts = [];
-      collectMapStops().forEach(function (stop) {
-        var m = L.marker([stop.lat, stop.lng], { icon: stopIcon(L, stop), title: stop.name, keyboard: true });
-        m.bindPopup(function () { return mapPopup(stop); }, { closeButton: true, minWidth: 190, maxWidth: 260, autoPanPadding: [24, 90] });
-        m.hkStop = stop;
-        ui.group.addLayer(m);
-        pts.push([stop.lat, stop.lng]);
-      });
       ui.map.invalidateSize();
-      if (pts.length && window.innerWidth < 700) ui.map.fitBounds(pts, { padding: [16, 16], maxZoom: 11, animate: false });
-      else ui.map.setView([36.82, 27.14], 11, { animate: false });
+      mapFilter = "all";
+      ui.holder.classList.add("hkmap-lowz");
+      Array.prototype.forEach.call(ui.pills.querySelectorAll(".hkmap-pill"), function (p) { p.classList.toggle("on", p.getAttribute("data-key") === "all"); });
+      ui.pills.scrollLeft = 0;
+      if (window.innerWidth < 700) drawMapLayers(true);
+      else { drawMapLayers(false); ui.map.setView([36.82, 27.14], 11, { animate: false }); }
       var pos = fromGeo && fromLat != null ? { lat: fromLat, lng: fromLng, acc: (myPos && myPos.acc) || 60 } : myPos;
       if (pos) showMe(pos, false);
       setTimeout(function () { ui.map.invalidateSize(); }, 250);
@@ -2651,6 +2827,13 @@
     if (mapUi.map) mapUi.map.closePopup();
     mapUi.state.textContent = MAPTX.loading;
   }
-  window.hkBusMapDemo = { stops: function () { return collectMapStops(); }, open: openMap, map: function () { return mapUi && mapUi.map; } };
+  window.hkBusMapDemo = {
+    stops: function () { return collectMapStops(); },
+    open: openMap,
+    map: function () { return mapUi && mapUi.map; },
+    filter: function (k) { setMapFilter(k, true); },
+    routes: function () { return collectMapRoutes(); },
+    state: function () { return { filter: mapFilter }; }
+  };
   boot();
 })();
