@@ -1,264 +1,162 @@
 <!DOCTYPE html>
-<html lang="nl" data-hk-own="1">
+<html lang="nl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1">
-  <meta name="theme-color" content="#0D1F1F">
-  <title>Noodgevallen & hulp – Hello Kos</title>
-  <style>
-    :root {
-      --petrol: #3A9A9A; --petrol-dark: #2A7A7A; --petrol-deep: #1A4A4A;
-      --bg: #0D1A1A; --bg-card: #152525; --bg-header: rgba(13, 26, 26, 0.92);
-      --text: #E8EDE8; --text-soft: #A0B0A0;
-      --border: rgba(58, 154, 154, 0.18); --gold: #E0B040; --gold-dark: #C4920F;
-      --danger: #ef5350;
-      --safe-top: env(safe-area-inset-top, 0px); --safe-bottom: env(safe-area-inset-bottom, 0px);
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: var(--bg); color: var(--text); line-height: 1.45;
-      padding-top: var(--safe-top); padding-bottom: var(--safe-bottom);
-    }
-    .app-header {
-      position: sticky; top: 0; z-index: 100;
-      display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
-      padding: 14px 16px; background: var(--bg-header);
-      backdrop-filter: blur(18px); border-bottom: 1px solid var(--border);
-    }
-    .back-btn { grid-column: 1; color: var(--petrol); font-weight: 600; text-decoration: none; font-size: 0.9rem; }
-    .logo { grid-column: 2; justify-self: center; display: flex; align-items: center; gap: 8px; text-decoration: none; }
-    .logo-icon { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(145deg, #F0C040, #D4A017); display: flex; align-items: center; justify-content: center; color: #FFFDF5; font-size: 20px; }
-    .logo-text { font-size: 1.2rem; font-weight: 700; color: var(--gold); font-family: Georgia, serif; }
-    .logo-text span { color: var(--gold-dark); font-style: italic; }
-    .lang-wrap { grid-column: 3; justify-self: end; position: relative; }
-    .lang-btn { display: flex; align-items: center; gap: 6px; background: rgba(58,154,154,0.15); border: 1px solid var(--border); color: var(--text); font-weight: 700; font-size: 0.85rem; padding: 6px 10px; border-radius: 20px; cursor: pointer; }
-    .lang-menu { display: none; position: absolute; right: 0; top: 44px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; min-width: 140px; box-shadow: 0 8px 24px rgba(0,0,0,0.4); z-index: 200; }
-    .lang-menu.open { display: block; }
-    .lang-option { display: flex; align-items: center; gap: 8px; width: 100%; padding: 10px 14px; background: none; border: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
-    .lang-option:hover, .lang-option.active { background: rgba(58,154,154,0.18); }
-    .main { max-width: 480px; margin: 0 auto; padding: 16px 14px 40px; }
-    h1 { font-size: 1.2rem; font-weight: 800; color: var(--text); text-align: center; margin-bottom: 4px; }
-    .sub { text-align: center; font-size: 0.86rem; color: var(--text-soft); margin-bottom: 14px; }
-    .sos { background: linear-gradient(135deg, #c62828, #b71c1c); color: #fff; border-radius: 16px; padding: 16px; text-align: center; margin-bottom: 16px; box-shadow: 0 4px 14px rgba(198,40,40,.3); }
-    .sos .label { font-size: .78rem; opacity: .95; text-transform: uppercase; letter-spacing: .04em; }
-    .sos a { display: inline-block; margin-top: 8px; background: #fff; color: #c62828; font-weight: 800; font-size: 1.4rem; padding: 10px 28px; border-radius: 999px; text-decoration: none; }
-    .sos p { font-size: .82rem; margin-top: 8px; opacity: .95; }
-    .quake-tile { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; margin-top: 12px; background: linear-gradient(135deg, #c62828, #b71c1c); color: #fff; border-radius: 16px; padding: 16px; text-align: center; text-decoration: none; font-weight: 800; font-size: 1.2rem; box-shadow: 0 4px 14px rgba(198,40,40,.3); animation: quake-pulse 1.8s ease-in-out infinite; }
-    .quake-tile .tri { font-size: 1.15rem; line-height: 1; }
-    @keyframes quake-pulse { 0%, 100% { box-shadow: 0 4px 14px rgba(198,40,40,.28); } 50% { box-shadow: 0 4px 22px rgba(239,83,80,.7); } }
-    @media (prefers-reduced-motion: reduce) { .quake-tile { animation: none; } }
-    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .card { display: flex; align-items: center; justify-content: center; position: relative; border-radius: 16px; overflow: hidden; aspect-ratio: 1; background: #fff; text-decoration: none; border: 1px solid var(--border); padding: 12px 12px 46px; }
-    .card img { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; display: block; }
-    .card-overlay { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: flex-end; padding: 7px 10px; background: rgba(13,26,26,.9); }
-    .card-title { color: #fff; font-size: .88rem; font-weight: 700; line-height: 1.25; display: flex; flex-direction: column; gap: 2px; }
-    .card-meta { font-size: .7rem; font-weight: 600; opacity: .9; color: #e8f5f3; }
-    .footer { text-align: center; padding: 20px; font-size: .78rem; color: var(--text-soft); }
-  </style>
-<link rel="stylesheet" href="hello-kos.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#1f8f93">
+<title>Noodgevallen &amp; hulp – Hello Kos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="home.css?v=68">
+<link rel="stylesheet" href="hk-hero.css?v=1">
+<style>
+.phone.wjd-page { container-type: inline-size; }
+/* Compacte bovenfoto, zodat 112 en Aardbevingen meteen in beeld staan. */
+.phone.nood-page .banner.banner-wjd { aspect-ratio: 375 / 150; }
+.phone.nood-page .banner.banner-wjd > img { object-position: center 42%; -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 62%, rgba(0,0,0,.5) 86%, transparent 100%); mask-image: linear-gradient(180deg, #000 0%, #000 62%, rgba(0,0,0,.5) 86%, transparent 100%); }
+.phone.wjd-page .banner.banner-wjd .brand { left: 12px; right: auto; top: 8px; width: 40%; max-width: 210px; filter: none; }
+.phone.wjd-page .banner.banner-wjd .brand img,
+.phone.wjd-page .banner.banner-wjd .brand .hk-brand-tagline text { filter: none; text-shadow: none; }
+.phone.wjd-page .wjd-bleed.hk-hero-bleed::before { background: linear-gradient(90deg, var(--hk-c1, #8fb6d8) 0%, var(--hk-c2, #9fc0dc) 45%, var(--hk-c3, #8fb0cf) 100%); top: -40cqw; height: calc(40cqw + 520px); }
+.phone.nood-page .wjd-title { padding-bottom: 8px; }
+
+/* 112-belkaart */
+.phone.nood-page .sos {
+  display: flex; align-items: center; gap: 14px;
+  margin: 0 0 8px; padding: 12px 16px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #c62828 0%, #b71c1c 100%);
+  color: #fff; text-decoration: none;
+  box-shadow: 0 6px 16px rgba(120, 20, 20, 0.22);
+}
+.phone.nood-page .sos-num {
+  flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px;
+  background: #fff; color: #b71c1c; border-radius: 999px;
+  padding: 7px 14px 7px 11px; font-size: 1.55rem; font-weight: 800; line-height: 1; letter-spacing: 0.02em;
+}
+.phone.nood-page .sos-num svg { width: 20px; height: 20px; display: block; }
+.phone.nood-page .sos-txt { flex: 1 1 auto; min-width: 0; }
+.phone.nood-page .sos-txt strong { display: block; font-size: 0.8rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.03em; line-height: 1.2; }
+.phone.nood-page .sos-txt span { display: block; margin-top: 3px; font-size: 0.82rem; font-weight: 600; line-height: 1.3; }
+
+/* Aardbevingen: waarschuwingsblok */
+.phone.nood-page .quake {
+  background: #fdf6e7;
+  border-left: 5px solid #d97706;
+  min-height: 62px;
+  padding: 8px 10px 8px 12px;
+  margin-bottom: 0;
+}
+.phone.nood-page .quake .tri { flex: 0 0 auto; font-size: 1.7rem; line-height: 1; }
+.phone.nood-page .quake .txt { padding-left: 2px; }
+.phone.nood-page .quake .txt strong { font-size: 0.9rem; }
+
+/* Groepskopjes */
+.phone.nood-page .grp {
+  margin: 16px 4px 6px; font-size: 0.76rem; font-weight: 800; letter-spacing: 0.06em;
+  text-transform: uppercase; color: #3d4a4c;
+}
+
+/* Miniaturen: logo's/iconen niet afsnijden */
+.phone.nood-page .list .row img { background: #fff; border: 1px solid #e6e1d6; box-sizing: border-box; object-fit: contain; padding: 3px; border-radius: 10px; }
+.phone.nood-page .list .row img.wide { padding: 2px; }
+.phone.nood-page .row .txt em { white-space: normal; overflow: visible; text-overflow: clip; }
+</style>
 <link rel="stylesheet" href="hk-click.css?v=2">
 </head>
 <body>
-  <header class="app-header">
-  <div class="nav-btns">
-    <a class="nav-btn" href="index.html" title="Home">🏠</a>
-    <a class="nav-btn" href="javascript:history.back()" title="Terug">←</a>
-  </div>
-  <a class="logo" href="index.html"><span class="logo-icon">🔅</span><span class="logo-text">Hello <span>Kos</span></span></a>
-  <div class="lang-wrap">
-    <button class="lang-btn" id="langBtn" type="button" aria-haspopup="true" aria-expanded="false"><span id="flag">🇳🇱</span> <span id="code">NL</span></button>
-    <div class="lang-menu" id="langMenu">
-      <button class="lang-option" data-lang="nl" data-flag="🇳🇱" type="button">🇳🇱 Nederlands</button>
-      <button class="lang-option" data-lang="de" data-flag="🇩🇪" type="button">🇩🇪 Deutsch</button>
-      <button class="lang-option" data-lang="en" data-flag="🇬🇧" type="button">🇬🇧 English</button>
-      <button class="lang-option" data-lang="it" data-flag="🇮🇹" type="button">🇮🇹 Italiano</button>
-      <button class="lang-option" data-lang="tr" data-flag="🇹🇷" type="button">🇹🇷 Türkçe</button>
-      <button class="lang-option" data-lang="es" data-flag="🇪🇸" type="button">🇪🇸 Español</button>
+<div class="phone wjd-page nood-page hk-hero-host">
+  <header class="banner banner-wjd">
+    <img src="img/hk/home-noodhulp.jpg" width="800" height="800" alt="">
+    <div class="banner-shade"></div>
+    <div class="brand brand--tl">
+      <img src="img/hk/logo-header.svg" width="977" height="418" alt="Hello Kos – Kos in je broekzak">
+    </div>
+    <div class="search-slot" id="searchSlot">
+      <form class="search" action="#" onsubmit="return false">
+        <button type="button" class="search-fab" id="searchFab" aria-expanded="false" aria-label="Zoeken"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.2" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M15.2 15.2 20.2 20.2" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button>
+        <input type="search" id="searchInput" data-i18n="searchPh" placeholder="Zoek op woorden …" autocomplete="off" enterkeyhint="search">
+        <button type="button" class="search-x" id="searchClose" aria-label="Sluiten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+      </form>
+    </div>
+  </header>
+  <div class="wjd-bleed hk-hero-bleed" aria-hidden="true" data-hk-fallback="#8fb6d8, #9fc0dc, #8fb0cf"></div>
+  <div class="sheet">
+    <div class="search-empty" id="searchEmpty" data-i18n="noRes">Geen resultaten</div>
+    <div class="search-results" id="searchResults" hidden></div>
+    <div id="tileGrid">
+      <div class="wjd-title">
+        <h1 data-i18n="title">Noodgevallen &amp; hulp</h1>
+      </div>
+
+      <a class="sos" href="tel:112" aria-label="112">
+        <span class="sos-num"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25c1.1.37 2.3.57 3.6.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.3.2 2.5.57 3.6a1 1 0 0 1-.25 1l-2.2 2.2z"/></svg>112</span>
+        <span class="sos-txt"><strong data-i18n="sosLabel">Europees noodnummer</strong><span data-i18n="sosText">Gratis, 24/7 — ambulance, politie &amp; brandweer</span></span>
+      </a>
+
+      <a class="row quake" href="hulp-aardbevingen.html"><span class="tri" aria-hidden="true">⚠️</span><span class="txt"><strong data-i18n="quake">Aardbevingen</strong><em data-i18n="quakeSub">Actuele metingen &amp; wat je moet doen</em></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M9 6l6 6-6 6"/></svg></a>
+
+      <h2 class="grp" data-i18n="gMed">Medische hulp</h2>
+      <div class="list">
+      <a class="row" href="hulp-ziekenhuis.html"><img src="img/hk/tegel-ziekenhuis.jpg" alt="" loading="lazy"><span class="txt"><strong data-i18n="t1">Ziekenhuis</strong><em data-i18n="m1">Spoed &amp; locatie</em></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M9 6l6 6-6 6"/></svg></a>
+      <a class="row" href="hulp-apotheek.html"><img src="img/hk/tegel-apotheek.png" alt="" loading="lazy"><span class="txt"><strong data-i18n="t2">Apotheek</strong><em data-i18n="m2">Medicijnen &amp; dienstdoende apotheek vandaag</em></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M9 6l6 6-6 6"/></svg></a>
+      <a class="row" href="hulp-huisartsen.html"><img src="img/hk/tegel-huisartsen.jpg" alt="" loading="lazy"><span class="txt"><strong data-i18n="t3">Huisartsen</strong><em data-i18n="m3">Artsen per regio</em></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M9 6l6 6-6 6"/></svg></a>
+      <a class="row" href="hulp-tandarts.html"><img src="img/hk/tegel-tandarts.jpg" alt="" loading="lazy"><span class="txt"><strong data-i18n="t4">Tandarts</strong><em data-i18n="m4">Spoed &amp; tandzorg</em></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M9 6l6 6-6 6"/></svg></a>
+      </div>
+
+      <h2 class="grp" data-i18n="gHelp">Hulpdiensten</h2>
+      <div class="list">
+      <a class="row" href="hulp-politie.html"><img src="img/hk/tegel-politie.jpg" alt="" loading="lazy"><span class="txt"><strong data-i18n="t5">Politie</strong><em data-i18n="m5">Aangifte, hulp &amp; toeristenpolitie</em></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M9 6l6 6-6 6"/></svg></a>
+      <a class="row" href="hulp-brandweer.html"><img src="img/hk/tegel-brandweer.jpg" alt="" loading="lazy"><span class="txt"><strong data-i18n="t6">Brandweer</strong><em data-i18n="m6">Brand &amp; noodhulp</em></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M9 6l6 6-6 6"/></svg></a>
+      </div>
+
+      <h2 class="grp" data-i18n="gOut">Storingen</h2>
+      <div class="list">
+      <a class="row" href="hulp-stroomuitval.html"><img class="wide" src="img/hk/tegel-stroomuitval.png" alt="" loading="lazy"><span class="txt"><strong data-i18n="t7">Stroomuitval</strong><em data-i18n="m7">Actuele &amp; geplande storingen</em></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M9 6l6 6-6 6"/></svg></a>
+      <a class="row" href="hulp-waterbedrijf.html"><img class="wide" src="img/hk/tegel-waterbedrijf.jpg" alt="" loading="lazy"><span class="txt"><strong data-i18n="t8">Waterbedrijf</strong><em data-i18n="m8">Waterproblemen &amp; storing melden</em></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M9 6l6 6-6 6"/></svg></a>
+      </div>
     </div>
   </div>
-</header>
+</div>
+
+<nav class="dock">
+  <a href="index.html"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1v-9.5z"/></svg></span><span data-i18n="navHome">Home</span></a>
+  <a href="account.html" id="dockAccount"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4zm0 2c-4.2 0-7 2.1-7 4.2V20h14v-1.8C19 16.1 16.2 14 12 14z"/></svg></span><span data-i18n="navAccount">Mijn account</span></a>
+  <a href="verlanglijst.html"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 4.6-7 9-7 9z"/></svg></span><span data-i18n="navFav">Favorieten</span></a>
+  <button type="button" id="homeSettings"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm9 4-2.1.6a7.7 7.7 0 0 1-.8 1.9l1.2 1.8-1.8 1.8-1.8-1.2a7.7 7.7 0 0 1-1.9.8L12 21l-.6-2.1a7.7 7.7 0 0 1-1.9-.8l-1.8 1.2-1.8-1.8 1.2-1.8a7.7 7.7 0 0 1-.8-1.9L3 12l2.1-.6a7.7 7.7 0 0 1 .8-1.9L4.7 7.7 6.5 5.9l1.8 1.2a7.7 7.7 0 0 1 1.9-.8L12 3l.6 2.1c.7.1 1.3.4 1.9.8l1.8-1.2 1.8 1.8-1.2 1.8c.4.6.7 1.2.8 1.9L21 12z"/></svg></span><span data-i18n="navSet">Instellingen</span></button>
+  <button type="button" id="langBtn" aria-haspopup="true" aria-expanded="false"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 12h16M12 4c2.5 2.4 2.5 13.6 0 16M12 4c-2.5 2.4-2.5 13.6 0 16" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span><span><span id="flag">🇳🇱</span> <span data-i18n="navLang">Taal</span></span></button>
+</nav>
+
 <div class="overlay" id="overlay"></div>
-  <main class="main">
-    <h1 data-i18n="title">Noodgevallen & hulp</h1>
-    <p class="sub" data-i18n="sub">Tik op een tegel voor details en nummers</p>
+<div class="lang-menu" id="langMenu">
+  <button class="lang-option" data-lang="nl" data-flag="🇳🇱" type="button">🇳🇱 Nederlands</button>
+  <button class="lang-option" data-lang="de" data-flag="🇩🇪" type="button">🇩🇪 Deutsch</button>
+  <button class="lang-option" data-lang="en" data-flag="🇬🇧" type="button">🇬🇧 English</button>
+  <button class="lang-option" data-lang="it" data-flag="🇮🇹" type="button">🇮🇹 Italiano</button>
+  <button class="lang-option" data-lang="tr" data-flag="🇹🇷" type="button">🇹🇷 Türkçe</button>
+  <button class="lang-option" data-lang="es" data-flag="🇪🇸" type="button">🇪🇸 Español</button>
+</div>
 
-    <div class="sos">
-      <div class="label" data-i18n="sosLabel">Europees noodnummer</div>
-      <a href="tel:112">112</a>
-      <p data-i18n="sosP">Politie · Ambulance · Brandweer</p>
-    </div>
-
-    <div class="grid">
-      <a class="card" href="hulp-ziekenhuis.html">
-        <img src="img/hk/tegel-ziekenhuis.jpg" alt="">
-        <span class="card-overlay"><span class="card-title">Ziekenhuis<span class="card-meta" data-i18n="m1">Spoed & locatie</span></span></span>
-      </a>
-      <a class="card" href="hulp-apotheek.html">
-        <img src="img/hk/tegel-apotheek.png" alt="">
-        <span class="card-overlay"><span class="card-title">Apotheek<span class="card-meta" data-i18n="m2">Medicijnen</span></span></span>
-      </a>
-      <a class="card" href="hulp-huisartsen.html">
-        <img src="img/hk/tegel-huisartsen.jpg" alt="">
-        <span class="card-overlay"><span class="card-title">Huisartsen<span class="card-meta" data-i18n="m3">Per regio</span></span></span>
-      </a>
-      <a class="card" href="hulp-tandarts.html">
-        <img src="img/hk/tegel-tandarts.jpg" alt="">
-        <span class="card-overlay"><span class="card-title">Tandarts<span class="card-meta" data-i18n="m4">Tandzorg</span></span></span>
-      </a>
-      <a class="card" href="hulp-politie.html">
-        <img src="img/hk/tegel-politie.jpg" alt="">
-        <span class="card-overlay"><span class="card-title">Politie<span class="card-meta" data-i18n="m5">112 / politie</span></span></span>
-      </a>
-      <a class="card" href="hulp-brandweer.html">
-        <img src="img/hk/tegel-brandweer.jpg" alt="">
-        <span class="card-overlay"><span class="card-title">Brandweer<span class="card-meta" data-i18n="m6">Brand & hulp</span></span></span>
-      </a>
-      <a class="card" href="hulp-waterbedrijf.html">
-        <img src="img/hk/tegel-waterbedrijf.jpg" alt="">
-        <span class="card-overlay"><span class="card-title">Waterbedrijf<span class="card-meta" data-i18n="m7">Waterproblemen</span></span></span>
-      </a>
-      <a class="card" href="hulp-stroomuitval.html">
-        <img src="img/hk/tegel-stroomuitval.png" alt="">
-        <span class="card-overlay"><span class="card-title">Stroomuitval<span class="card-meta" data-i18n="m8">Elektriciteit</span></span></span>
-      </a>
-    </div>
-    <a class="quake-tile" href="hulp-aardbevingen.html"><span class="tri" aria-hidden="true">⚠️</span><span data-i18n="quake">Aardbevingen</span><span class="tri" aria-hidden="true">⚠️</span></a>
-  </main>
-  <footer class="footer">Hello Kos</footer>
-  <script>
-  (function(){
-    var I18N = {
-      nl: {
-        title: "Noodgevallen & hulp",
-        sub: "Tik op een tegel voor details en nummers",
-        sosLabel: "Europees noodnummer",
-        sosP: "Politie · Ambulance · Brandweer",
-        m1: "Spoed & locatie",
-        m2: "Medicijnen",
-        m3: "Per regio",
-        m4: "Tandzorg",
-        m5: "112 / politie",
-        m6: "Brand & hulp",
-        m7: "Waterproblemen",
-        m8: "Elektriciteit",
-        quake: "Aardbevingen"
-      },
-      en: {
-        title: "Emergencies & help",
-        sub: "Tap a tile for details and numbers",
-        sosLabel: "European emergency number",
-        sosP: "Police · Ambulance · Fire brigade",
-        m1: "Emergency & location",
-        m2: "Medicines",
-        m3: "By region",
-        m4: "Dental care",
-        m5: "112 / police",
-        m6: "Fire & help",
-        m7: "Water problems",
-        m8: "Electricity",
-        quake: "Earthquakes"
-      },
-      de: {
-        title: "Notfälle & Hilfe",
-        sub: "Tippe auf eine Kachel für Details und Nummern",
-        sosLabel: "Europäische Notrufnummer",
-        sosP: "Polizei · Krankenwagen · Feuerwehr",
-        m1: "Notaufnahme & Standort",
-        m2: "Medikamente",
-        m3: "Nach Region",
-        m4: "Zahnpflege",
-        m5: "112 / Polizei",
-        m6: "Brand & Hilfe",
-        m7: "Wasserprobleme",
-        m8: "Strom",
-        quake: "Erdbeben"
-      },
-      it: {
-        title: "Emergenze & aiuto",
-        sub: "Tocca una tessera per dettagli e numeri",
-        sosLabel: "Numero di emergenza europeo",
-        sosP: "Polizia · Ambulanza · Vigili del fuoco",
-        m1: "Pronto soccorso & posizione",
-        m2: "Medicinali",
-        m3: "Per regione",
-        m4: "Cura dentale",
-        m5: "112 / polizia",
-        m6: "Incendio & aiuto",
-        m7: "Problemi idrici",
-        m8: "Elettricità",
-        quake: "Terremoti"
-      },
-      tr: {
-        title: "Acil durumlar & yardım",
-        sub: "Detaylar ve numaralar için bir karoya dokun",
-        sosLabel: "Avrupa acil numarası",
-        sosP: "Polis · Ambulans · İtfaiye",
-        m1: "Acil & konum",
-        m2: "İlaçlar",
-        m3: "Bölgeye göre",
-        m4: "Diş bakımı",
-        m5: "112 / polis",
-        m6: "Yangın & yardım",
-        m7: "Su sorunları",
-        m8: "Elektrik",
-        quake: "Depremler"
-      },
-      es: {
-        title: "Emergencias & ayuda",
-        sub: "Toca una ficha para detalles y números",
-        sosLabel: "Número de emergencia europeo",
-        sosP: "Policía · Ambulancia · Bomberos",
-        m1: "Urgencias & ubicación",
-        m2: "Medicinas",
-        m3: "Por región",
-        m4: "Cuidado dental",
-        m5: "112 / policía",
-        m6: "Incendio & ayuda",
-        m7: "Problemas de agua",
-        m8: "Electricidad",
-        quake: "Terremotos"
-      }
-    };
-
-    function setLang(l) {
-      if (!I18N[l]) l = 'nl';
-      localStorage.setItem('hk-lang', l);
-      document.documentElement.lang = l;
-      var d = I18N[l];
-      document.querySelectorAll('[data-i18n]').forEach(function(el){
-        var k = el.getAttribute('data-i18n');
-        if (d[k]) el.textContent = d[k];
-      });
-      var opt = document.querySelector('.lang-option[data-lang="'+l+'"]');
-      if (opt) {
-        document.getElementById('flag').textContent = opt.getAttribute('data-flag');
-        document.getElementById('code').textContent = l.toUpperCase();
-      }
-      document.querySelectorAll('.lang-option').forEach(function(o){
-        o.classList.toggle('active', o.getAttribute('data-lang') === l);
-      });
-      closeMenu();
-    }
-
-    var langBtn = document.getElementById('langBtn');
-    var langMenu = document.getElementById('langMenu');
-    function openMenu(){ langMenu.classList.add('open'); }
-    function closeMenu(){ langMenu.classList.remove('open'); }
-    langBtn.addEventListener('click', function(e){
-      e.stopPropagation();
-      langMenu.classList.contains('open') ? closeMenu() : openMenu();
-    });
-    document.addEventListener('click', closeMenu);
-    document.querySelectorAll('.lang-option').forEach(function(btn){
-      btn.addEventListener('click', function(){ setLang(btn.getAttribute('data-lang')); });
-    });
-
-    var saved = localStorage.getItem('hk-lang') || 'nl';
-    setLang(saved);
-  })();
-  </script>
+<script>
+window.HK_DICT = {
+  "nl": {"title": "Noodgevallen & hulp", "sosLabel": "Europees noodnummer", "sosText": "Gratis, 24/7 — ambulance, politie & brandweer", "quake": "Aardbevingen", "quakeSub": "Actuele metingen & wat je moet doen", "gMed": "Medische hulp", "gHelp": "Hulpdiensten", "gOut": "Storingen", "t1": "Ziekenhuis", "m1": "Spoed & locatie", "t2": "Apotheek", "m2": "Medicijnen & dienstdoende apotheek vandaag", "t3": "Huisartsen", "m3": "Artsen per regio", "t4": "Tandarts", "m4": "Spoed & tandzorg", "t5": "Politie", "m5": "Aangifte, hulp & toeristenpolitie", "t6": "Brandweer", "m6": "Brand & noodhulp", "t7": "Stroomuitval", "m7": "Actuele & geplande storingen", "t8": "Waterbedrijf", "m8": "Waterproblemen & storing melden"},
+  "de": {"title": "Notfälle & Hilfe", "sosLabel": "Europäische Notrufnummer", "sosText": "Kostenlos, rund um die Uhr — Rettungsdienst, Polizei & Feuerwehr", "quake": "Erdbeben", "quakeSub": "Aktuelle Messungen & was du tun solltest", "gMed": "Medizinische Hilfe", "gHelp": "Rettungs- und Sicherheitsdienste", "gOut": "Störungen", "t1": "Krankenhaus", "m1": "Notaufnahme & Standort", "t2": "Apotheke", "m2": "Medikamente & heute diensthabende Apotheke", "t3": "Hausärzte", "m3": "Ärzte nach Region", "t4": "Zahnarzt", "m4": "Notfall & Zahnbehandlung", "t5": "Polizei", "m5": "Anzeige, Hilfe & Touristenpolizei", "t6": "Feuerwehr", "m6": "Brand & Nothilfe", "t7": "Stromausfall", "m7": "Aktuelle & geplante Störungen", "t8": "Wasserwerk", "m8": "Wasserprobleme & Störung melden"},
+  "en": {"title": "Emergencies & help", "sosLabel": "European emergency number", "sosText": "Free, 24/7 — ambulance, police & fire brigade", "quake": "Earthquakes", "quakeSub": "Latest readings & what to do", "gMed": "Medical help", "gHelp": "Emergency services", "gOut": "Outages", "t1": "Hospital", "m1": "Emergency & location", "t2": "Pharmacy", "m2": "Medicines & pharmacy on duty today", "t3": "Doctors", "m3": "Doctors by area", "t4": "Dentist", "m4": "Emergency & dental care", "t5": "Police", "m5": "Reporting, help & tourist police", "t6": "Fire brigade", "m6": "Fire & emergency help", "t7": "Power outage", "m7": "Current & planned outages", "t8": "Water company", "m8": "Water problems & report a fault"},
+  "it": {"title": "Emergenze e aiuto", "sosLabel": "Numero di emergenza europeo", "sosText": "Gratuito, 24 ore su 24 — ambulanza, polizia e vigili del fuoco", "quake": "Terremoti", "quakeSub": "Misurazioni aggiornate e cosa fare", "gMed": "Assistenza medica", "gHelp": "Servizi di emergenza", "gOut": "Guasti", "t1": "Ospedale", "m1": "Pronto soccorso e posizione", "t2": "Farmacia", "m2": "Medicinali e farmacia di turno oggi", "t3": "Medici", "m3": "Medici per zona", "t4": "Dentista", "m4": "Urgenze e cure dentali", "t5": "Polizia", "m5": "Denuncia, aiuto e polizia turistica", "t6": "Vigili del fuoco", "m6": "Incendio e soccorso", "t7": "Blackout", "m7": "Guasti attuali e programmati", "t8": "Acquedotto", "m8": "Problemi idrici e segnalare un guasto"},
+  "tr": {"title": "Acil durumlar ve yardım", "sosLabel": "Avrupa acil numarası", "sosText": "Ücretsiz, 7/24 — ambulans, polis ve itfaiye", "quake": "Depremler", "quakeSub": "Güncel ölçümler ve ne yapmalısın", "gMed": "Tıbbi yardım", "gHelp": "Acil yardım ekipleri", "gOut": "Arızalar", "t1": "Hastane", "m1": "Acil servis ve konum", "t2": "Eczane", "m2": "İlaçlar ve bugün nöbetçi eczane", "t3": "Aile hekimleri", "m3": "Bölgelere göre doktorlar", "t4": "Diş hekimi", "m4": "Acil durum ve diş bakımı", "t5": "Polis", "m5": "Şikâyet, yardım ve turist polisi", "t6": "İtfaiye", "m6": "Yangın ve acil yardım", "t7": "Elektrik kesintisi", "m7": "Güncel ve planlı kesintiler", "t8": "Su idaresi", "m8": "Su sorunları ve arıza bildirimi"},
+  "es": {"title": "Emergencias y ayuda", "sosLabel": "Número de emergencia europeo", "sosText": "Gratis, 24/7 — ambulancia, policía y bomberos", "quake": "Terremotos", "quakeSub": "Mediciones actuales y qué hacer", "gMed": "Ayuda médica", "gHelp": "Servicios de emergencia", "gOut": "Averías", "t1": "Hospital", "m1": "Urgencias y ubicación", "t2": "Farmacia", "m2": "Medicinas y farmacia de guardia hoy", "t3": "Médicos", "m3": "Médicos por zona", "t4": "Dentista", "m4": "Urgencias y cuidado dental", "t5": "Policía", "m5": "Denuncia, ayuda y policía turística", "t6": "Bomberos", "m6": "Incendio y ayuda de emergencia", "t7": "Corte de luz", "m7": "Averías actuales y programadas", "t8": "Compañía de agua", "m8": "Problemas de agua y comunicar una avería"}
+};
+</script>
+<script>window.HK_NOOD = window.HK_DICT;</script>
+<script src="home-dict.js?v=67"></script>
+<script>Object.keys(window.HK_NOOD).forEach(function (l) { window.HK_DICT[l] = Object.assign(window.HK_DICT[l] || {}, window.HK_NOOD[l]); });</script>
+<script src="search-index.js"></script>
+<script src="hello-kos-search.js"></script>
 <script src="hello-kos-i18n.js?v=20261208a"></script>
+<script src="hk-hero.js?v=1"></script>
+<script src="home.js?v=67"></script>
 <script src="hk-click.js?v=2" defer></script>
 </body>
 </html>
