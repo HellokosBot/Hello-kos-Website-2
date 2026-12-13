@@ -184,14 +184,71 @@
     return row.purpose || "";
   }
 
+
+  /* Only Kos: drop other islands from the municipality list and from the notice text. */
+  var OTHER_ISLANDS = [
+    "νισυρου", "νισυροσ", "τηλου", "τηλοσ", "τηλο", "ροδου", "ροδοσ", "καλυμνιων", "καλυμνου", "καλυμνοσ",
+    "λερου", "λεροσ", "πατμου", "πατμοσ", "καρπαθου", "καρπαθοσ", "κασου", "κασοσ", "συμησ", "συμη",
+    "αστυπαλαιασ", "αστυπαλαια", "χαλκησ", "λειψων", "λειψοι", "αγαθονησιου", "αγαθονησι", "μεγιστησ", "μεγιστη",
+    "ψεριμου", "ψεριμοσ", "τελενδου", "τελενδοσ"
+  ];
+  var OTHER_LATIN = ["nisyros", "tilos", "rhodes", "kalymnos", "leros", "patmos", "karpathos", "kasos", "symi",
+    "astypalaia", "halki", "lipsi", "agathonisi", "kastellorizo", "pserimos", "telendos"];
+
+  function normGr(v) {
+    return String(v || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ς/g, "σ").trim();
+  }
+
+  function stripGreekIslands(text) {
+    return String(text || "").split("\n").map(function (line) {
+      var tokens = line.split(/(\s+|,)/);
+      var nt = tokens.map(function (tk) { return normGr(tk).replace(/[.;:]+$/, ""); });
+      var keep = tokens.map(function () { return true; });
+      function prevWord(i) {
+        var j = i - 1;
+        while (j >= 0 && /^\s*$/.test(tokens[j])) j--;
+        return j;
+      }
+      for (var i = 0; i < tokens.length; i++) {
+        if (OTHER_ISLANDS.indexOf(nt[i]) < 0) continue;
+        keep[i] = false;
+        var j = prevWord(i);
+        for (var k = j + 1; k < i; k++) keep[k] = false;
+        if (j >= 0 && tokens[j] === ",") keep[j] = false;
+        else if (j >= 0 && nt[j] === "και") {
+          keep[j] = false;
+          var q = prevWord(j);
+          for (var m = q + 1; m < j; m++) keep[m] = false;
+          if (q >= 0 && tokens[q] === ",") keep[q] = false;
+        }
+      }
+      return tokens.filter(function (tk, ix) { return keep[ix]; }).join("")
+        .replace(/\s+,/g, ",").replace(/,\s*,/g, ",").replace(/[ \t]{2,}/g, " ").replace(/\s+([.])/g, "$1").trim();
+    }).join("\n");
+  }
+
+  function stripLatinIslands(text) {
+    var out = String(text || "");
+    OTHER_LATIN.forEach(function (name) {
+      var n = name.charAt(0).toUpperCase() + name.slice(1);
+      out = out.replace(new RegExp(",\\s*" + n + "\\b", "g"), "");
+      out = out.replace(new RegExp("\\s+and\\s+" + n + "\\b", "g"), "");
+      out = out.replace(new RegExp("\\b" + n + "\\s+and\\s+", "g"), "");
+      out = out.replace(new RegExp("\\b" + n + "\\b", "g"), "");
+    });
+    return out.replace(/\s+,/g, ",").replace(/,\s*,/g, ",").replace(/[ \t]{2,}/g, " ");
+  }
+
   function placesText(row) {
-    var list = row.places || [];
+    var list = (row.places || []).filter(function (p) { return OTHER_ISLANDS.indexOf(normGr(p)) < 0; });
+    if (!list.length) list = ["ΚΩ"];
     if (window.HK_EL) list = list.map(function (p) { return HK_EL.name(p); });
     return list.join(" · ");
   }
 
   function areaText(row) {
-    return window.HK_EL ? HK_EL.translate(row.area) : (row.area || "");
+    var area = stripGreekIslands(row.area);
+    return stripLatinIslands(window.HK_EL ? HK_EL.translate(area) : area);
   }
 
   function itemHtml(row, now) {
@@ -202,7 +259,7 @@
       '<p><strong>' + esc(t("places")) + ':</strong> ' + esc(placesText(row)) + '</p>' +
       (purpose(row) ? '<p><strong>' + esc(t("reason")) + ':</strong> ' + esc(purpose(row)) + '</p>' : '') +
       '<p class="outage-area"><strong>' + esc(t("official")) + ':</strong> ' + esc(areaText(row)).replace(/\n/g, "<br>") + '</p>' +
-      '<details class="outage-orig"><summary>' + esc(t("orig")) + '</summary><p lang="el">' + esc(row.area).replace(/\n/g, "<br>") + '</p></details>' +
+      '<details class="outage-orig"><summary>' + esc(t("orig")) + '</summary><p lang="el">' + esc(stripGreekIslands(row.area)).replace(/\n/g, "<br>") + '</p></details>' +
       '</article>';
   }
 
@@ -229,19 +286,13 @@
     var rows = data.outages || [];
     var now = Date.now();
     var kos = rows.filter(function (row) { return row.onKos; });
-    var other = rows.filter(function (row) { return !row.onKos; });
     var kosStates = kos.map(function (row) { return stateOf(row, now); });
     var kosLine = t("kosNone");
     if (kosStates.indexOf("now") >= 0) kosLine = t("kosNow");
     else if (kosStates.indexOf("soon") >= 0) kosLine = t("kosSoon");
     else if (kos.length) kosLine = t("kosPast");
-    var dodLine = rows.length ? t("dodSome").replace("{n}", String(rows.length)) : t("dodNone");
-    box.textContent = dodLine + " " + kosLine;
+    box.textContent = kosLine;
     var html = kos.map(function (row) { return itemHtml(row, now); }).join("");
-    if (other.length) {
-      html += '<h3 class="outage-other">' + esc(t("otherTitle")) + '</h3>' +
-        other.map(function (row) { return itemHtml(row, now); }).join("");
-    }
     list.innerHTML = html;
     if (checked) {
       checked.textContent = t("checked").replace("{time}", formatWhen(data.fetchedAt, data.fetchedAt));
