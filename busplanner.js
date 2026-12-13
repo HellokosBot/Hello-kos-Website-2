@@ -829,7 +829,8 @@
     return null;
   }
   function money(n) {
-    var s = Number(n).toFixed(2);
+    var num = Number(n);
+    var s = num % 1 === 0 ? String(num) : num.toFixed(2);
     var code = "nl";
     try { code = localStorage.getItem("hk-lang") || "nl"; } catch (e) {}
     if (code === "en" || code === "tr") return s;
