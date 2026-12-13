@@ -1,7 +1,10 @@
-/* Greek -> English for the DEDDIE planned-outage list.
-   Known words and phrases are translated; names that are not in the table are
-   written in Latin letters (ELOT 743 style) so visitors can read and say them. */
+/* Greek -> visitor language for the DEDDIE planned-outage list.
+   Known words and phrases are translated into the chosen language (nl, de, en, it, tr, es);
+   names that are not in the table are written in Latin letters (ELOT 743 style)
+   so visitors can read and say them. */
 (function () {
+  var LANGS = ["nl", "de", "en", "it", "tr", "es"];
+
   function norm(s) {
     return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ς/g, "σ");
   }
@@ -19,65 +22,140 @@
     "αστυπαλαια": "Astypalaia", "αστυπαλαιασ": "Astypalaia", "χαλκη": "Halki", "χαλκησ": "Halki",
     "λειψοι": "Lipsi", "λειψων": "Lipsi", "αγαθονησι": "Agathonisi", "αγαθονησιου": "Agathonisi",
     "μεγιστη": "Kastellorizo", "μεγιστησ": "Kastellorizo", "ψεριμοσ": "Pserimos", "ψεριμου": "Pserimos",
-    "τελενδοσ": "Telendos", "τελενδου": "Telendos", "νισυροσ": "Nisyros", "λεβιθα": "Levitha",
+    "τελενδοσ": "Telendos", "τελενδου": "Telendos", "λεβιθα": "Levitha",
     "δωδεκανησου": "Dodecanese", "δωδεκανησα": "Dodecanese"
   };
 
+  /* Each value: [nl, de, en, it, tr, es] */
   var PHRASES = {
-    "ολιγολεπτεσ διακοπεσ ηλεκτρικου ρευματοσ": "short power cuts",
-    "ολιγολεπτη διακοπη ηλεκτρικου ρευματοσ": "short power cut",
-    "ολιγολεπτεσ διακοπεσ": "short cuts",
-    "διακοπεσ ηλεκτρικου ρευματοσ": "power cuts",
-    "διακοπη ηλεκτρικου ρευματοσ": "a power cut",
-    "διακοπη ρευματοσ": "a power cut",
-    "διακοπεσ ρευματοσ": "power cuts",
-    "ηλεκτρικου ρευματοσ": "electric power",
-    "κω νισυρου και τηλο": "Kos, Nisyros and Tilos",
-    "σε ολο το νησι τησ": "on the whole island of",
-    "σε ολο το νησι του": "on the whole island of",
-    "σε ολο το νησι": "on the whole island",
-    "στο νησι τησ": "on the island of",
-    "στο νησι του": "on the island of",
-    "στα νησια": "on the islands",
-    "στην περιοχη": "in the area of",
-    "στη περιοχη": "in the area of",
-    "στισ περιοχεσ": "in the areas of",
-    "στουσ οικισμουσ": "in the settlements of",
-    "πολη τησ κω": "Kos town",
-    "την ιδια μερα": "the same day",
-    "τη ιδια μερα": "the same day",
-    "θα πραγματοποιηθει": "there will be",
-    "κοινοτικο διαμερισμα": "community district",
-    "κοινοτικου διαμερισματοσ": "community district",
-    "μεσησ τασησ": "medium voltage",
-    "χαμηλησ τασησ": "low voltage",
-    "ημερα δευτερα": "(Monday)", "ημερα τριτη": "(Tuesday)", "ημερα τεταρτη": "(Wednesday)",
-    "ημερα πεμπτη": "(Thursday)", "ημερα παρασκευη": "(Friday)", "ημερα σαββατο": "(Saturday)",
-    "ημερα κυριακη": "(Sunday)"
+    "ολιγολεπτεσ διακοπεσ ηλεκτρικου ρευματοσ": ["korte stroomonderbrekingen", "kurze Stromunterbrechungen", "short power cuts", "brevi interruzioni di corrente", "kısa süreli elektrik kesintileri", "cortes de luz breves"],
+    "ολιγολεπτη διακοπη ηλεκτρικου ρευματοσ": ["een korte stroomonderbreking", "eine kurze Stromunterbrechung", "short power cut", "una breve interruzione di corrente", "kısa süreli bir elektrik kesintisi", "un corte de luz breve"],
+    "ολιγολεπτεσ διακοπεσ": ["korte onderbrekingen", "kurze Unterbrechungen", "short cuts", "brevi interruzioni", "kısa süreli kesintiler", "cortes breves"],
+    "διακοπεσ ηλεκτρικου ρευματοσ": ["stroomonderbrekingen", "Stromunterbrechungen", "power cuts", "interruzioni di corrente", "elektrik kesintileri", "cortes de luz"],
+    "διακοπη ηλεκτρικου ρευματοσ": ["een stroomonderbreking", "eine Stromunterbrechung", "a power cut", "un’interruzione di corrente", "bir elektrik kesintisi", "un corte de luz"],
+    "διακοπη ρευματοσ": ["een stroomonderbreking", "eine Stromunterbrechung", "a power cut", "un’interruzione di corrente", "bir elektrik kesintisi", "un corte de luz"],
+    "διακοπεσ ρευματοσ": ["stroomonderbrekingen", "Stromunterbrechungen", "power cuts", "interruzioni di corrente", "elektrik kesintileri", "cortes de luz"],
+    "ηλεκτρικου ρευματοσ": ["elektriciteit", "Strom", "electric power", "corrente elettrica", "elektrik", "electricidad"],
+    "σε ολο το νησι τησ": ["op het hele eiland", "auf der ganzen Insel", "on the whole island of", "in tutta l’isola di", "adasının tamamında", "en toda la isla de"],
+    "σε ολο το νησι του": ["op het hele eiland", "auf der ganzen Insel", "on the whole island of", "in tutta l’isola di", "adasının tamamında", "en toda la isla de"],
+    "σε ολο το νησι": ["op het hele eiland", "auf der ganzen Insel", "on the whole island", "in tutta l’isola", "adanın tamamında", "en toda la isla"],
+    "στο νησι τησ": ["op het eiland", "auf der Insel", "on the island of", "nell’isola di", "adasında", "en la isla de"],
+    "στο νησι του": ["op het eiland", "auf der Insel", "on the island of", "nell’isola di", "adasında", "en la isla de"],
+    "στα νησια": ["op de eilanden", "auf den Inseln", "on the islands", "nelle isole", "adalarında", "en las islas"],
+    "στην περιοχη": ["in het gebied", "im Gebiet", "in the area of", "nella zona di", "bölgesinde", "en la zona de"],
+    "στη περιοχη": ["in het gebied", "im Gebiet", "in the area of", "nella zona di", "bölgesinde", "en la zona de"],
+    "στισ περιοχεσ": ["in de gebieden", "in den Gebieten", "in the areas of", "nelle zone di", "bölgelerinde", "en las zonas de"],
+    "στουσ οικισμουσ": ["in de nederzettingen", "in den Siedlungen", "in the settlements of", "negli insediamenti di", "yerleşimlerinde", "en los asentamientos de"],
+    "πολη τησ κω": ["Kos-stad", "Kos-Stadt", "Kos town", "la città di Kos", "Kos şehri", "la ciudad de Kos"],
+    "την ιδια μερα": ["op dezelfde dag", "am selben Tag", "the same day", "lo stesso giorno", "aynı gün", "el mismo día"],
+    "τη ιδια μερα": ["op dezelfde dag", "am selben Tag", "the same day", "lo stesso giorno", "aynı gün", "el mismo día"],
+    "θα πραγματοποιηθει": ["is er", "gibt es", "there will be", "ci sarà", "yapılacak", "habrá"],
+    "κοινοτικο διαμερισμα": ["gemeentedistrict", "Gemeindebezirk", "community district", "distretto comunale", "belediye bölgesi", "distrito municipal"],
+    "κοινοτικου διαμερισματοσ": ["gemeentedistrict", "Gemeindebezirk", "community district", "distretto comunale", "belediye bölgesi", "distrito municipal"],
+    "μεσησ τασησ": ["middenspanning", "Mittelspannung", "medium voltage", "media tensione", "orta gerilim", "media tensión"],
+    "χαμηλησ τασησ": ["laagspanning", "Niederspannung", "low voltage", "bassa tensione", "alçak gerilim", "baja tensión"],
+    "ημερα δευτερα": ["(maandag)", "(Montag)", "(Monday)", "(lunedì)", "(Pazartesi)", "(lunes)"],
+    "ημερα τριτη": ["(dinsdag)", "(Dienstag)", "(Tuesday)", "(martedì)", "(Salı)", "(martes)"],
+    "ημερα τεταρτη": ["(woensdag)", "(Mittwoch)", "(Wednesday)", "(mercoledì)", "(Çarşamba)", "(miércoles)"],
+    "ημερα πεμπτη": ["(donderdag)", "(Donnerstag)", "(Thursday)", "(giovedì)", "(Perşembe)", "(jueves)"],
+    "ημερα παρασκευη": ["(vrijdag)", "(Freitag)", "(Friday)", "(venerdì)", "(Cuma)", "(viernes)"],
+    "ημερα σαββατο": ["(zaterdag)", "(Samstag)", "(Saturday)", "(sabato)", "(Cumartesi)", "(sábado)"],
+    "ημερα κυριακη": ["(zondag)", "(Sonntag)", "(Sunday)", "(domenica)", "(Pazar)", "(domingo)"]
   };
 
   var WORDS = {
-    "ολιγολεπτεσ": "short cuts", "ολιγολεπτη": "short", "διακοπη": "interruption", "διακοπεσ": "interruptions",
-    "περιοχη": "area", "περιοχεσ": "areas", "περιοχησ": "area", "νησι": "island", "νησια": "islands",
-    "ολο": "whole", "ολη": "whole", "ολοκληρο": "whole", "επισησ": "also", "ιδια": "same", "μερα": "day", "ημερα": "day",
-    "απο": "from", "εωσ": "to", "μεχρι": "until", "και": "and", "ή": "or", "η": "", "ο": "", "το": "", "τα": "", "τη": "",
-    "την": "", "τον": "", "του": "", "τησ": "", "των": "", "οι": "", "τουσ": "", "τισ": "",
-    "σε": "in", "στο": "in", "στη": "in", "στην": "in", "στον": "in", "στα": "in", "στισ": "in", "στουσ": "in",
-    "τμημα": "section", "τμηματα": "sections", "διαμερισμα": "district", "εργασιεσ": "works", "εργα": "works",
-    "συντηρηση": "maintenance", "φωτοβολταικα": "photovoltaic", "φωτοβολταικο": "photovoltaic", "παρκο": "park",
-    "βιομηχανικη": "industrial", "ζωνη": "zone", "δικτυο": "network", "γραμμη": "line", "υποσταθμοσ": "substation",
-    "θα": "will", "γινει": "happen", "ηλεκτρικου": "electric", "ρευματοσ": "power",
-    "δευτερα": "Monday", "τριτη": "Tuesday", "τεταρτη": "Wednesday", "πεμπτη": "Thursday",
-    "παρασκευη": "Friday", "σαββατο": "Saturday", "κυριακη": "Sunday",
-    "ανω": "upper", "κατω": "lower", "νεα": "new", "παλια": "old", "οδοσ": "street", "οδου": "street",
-    "κεντρο": "centre", "πολη": "town", "πολησ": "town", "χωριο": "village", "οικισμοσ": "settlement",
-    "λιμανι": "harbour", "ακτη": "beach", "παραλια": "beach", "αεροδρομιο": "airport",
-    "αγ": "Ag.", "αγιοσ": "Agios", "αγια": "Agia", "αγιου": "Agiou", "αγιασ": "Agias"
+    "ολιγολεπτεσ": ["korte onderbrekingen", "kurze Unterbrechungen", "short cuts", "brevi interruzioni", "kısa süreli kesintiler", "cortes breves"],
+    "ολιγολεπτη": ["kort", "kurz", "short", "breve", "kısa", "breve"],
+    "διακοπη": ["onderbreking", "Unterbrechung", "interruption", "interruzione", "kesinti", "interrupción"],
+    "διακοπεσ": ["onderbrekingen", "Unterbrechungen", "interruptions", "interruzioni", "kesintiler", "interrupciones"],
+    "περιοχη": ["gebied", "Gebiet", "area", "zona", "bölge", "zona"],
+    "περιοχεσ": ["gebieden", "Gebiete", "areas", "zone", "bölgeler", "zonas"],
+    "περιοχησ": ["gebied", "Gebiet", "area", "zona", "bölge", "zona"],
+    "νησι": ["eiland", "Insel", "island", "isola", "ada", "isla"],
+    "νησια": ["eilanden", "Inseln", "islands", "isole", "adalar", "islas"],
+    "ολο": ["heel", "ganz", "whole", "tutta", "tüm", "toda"],
+    "ολη": ["heel", "ganz", "whole", "tutta", "tüm", "toda"],
+    "ολοκληρο": ["heel", "ganz", "whole", "tutta", "tüm", "toda"],
+    "επισησ": ["ook", "außerdem", "also", "inoltre", "ayrıca", "también"],
+    "ιδια": ["dezelfde", "selben", "same", "stesso", "aynı", "mismo"],
+    "μερα": ["dag", "Tag", "day", "giorno", "gün", "día"],
+    "ημερα": ["dag", "Tag", "day", "giorno", "gün", "día"],
+    "απο": ["van", "von", "from", "dalle", "", "desde"],
+    "εωσ": ["tot", "bis", "to", "alle", "ile", "hasta"],
+    "μεχρι": ["tot", "bis", "until", "fino alle", "ile", "hasta"],
+    "και": ["en", "und", "and", "e", "ve", "y"],
+    "ή": ["of", "oder", "or", "o", "veya", "o"],
+    "η": ["", "", "", "", "", ""], "ο": ["", "", "", "", "", ""], "το": ["", "", "", "", "", ""], "τα": ["", "", "", "", "", ""],
+    "τη": ["", "", "", "", "", ""], "την": ["", "", "", "", "", ""], "τον": ["", "", "", "", "", ""], "του": ["", "", "", "", "", ""],
+    "τησ": ["", "", "", "", "", ""], "των": ["", "", "", "", "", ""], "οι": ["", "", "", "", "", ""], "τουσ": ["", "", "", "", "", ""],
+    "τισ": ["", "", "", "", "", ""],
+    "σε": ["in", "in", "in", "in", "", "en"],
+    "στο": ["in", "in", "in", "in", "", "en"],
+    "στη": ["in", "in", "in", "in", "", "en"],
+    "στην": ["in", "in", "in", "in", "", "en"],
+    "στον": ["in", "in", "in", "in", "", "en"],
+    "στα": ["in", "in", "in", "in", "", "en"],
+    "στισ": ["in", "in", "in", "in", "", "en"],
+    "στουσ": ["in", "in", "in", "in", "", "en"],
+    "τμημα": ["deel", "Teil", "section", "parte", "bölüm", "parte"],
+    "τμηματα": ["delen", "Teile", "sections", "parti", "bölümler", "partes"],
+    "διαμερισμα": ["district", "Bezirk", "district", "distretto", "bölge", "distrito"],
+    "εργασιεσ": ["werkzaamheden", "Arbeiten", "works", "lavori", "çalışmalar", "trabajos"],
+    "εργα": ["werkzaamheden", "Arbeiten", "works", "lavori", "çalışmalar", "trabajos"],
+    "συντηρηση": ["onderhoud", "Wartung", "maintenance", "manutenzione", "bakım", "mantenimiento"],
+    "φωτοβολταικα": ["zonnepanelen", "Photovoltaik", "photovoltaic", "fotovoltaico", "fotovoltaik", "fotovoltaica"],
+    "φωτοβολταικο": ["zonnepanelen", "Photovoltaik", "photovoltaic", "fotovoltaico", "fotovoltaik", "fotovoltaica"],
+    "παρκο": ["park", "Park", "park", "parco", "park", "parque"],
+    "βιομηχανικη": ["industrieel", "Industrie-", "industrial", "industriale", "sanayi", "industrial"],
+    "ζωνη": ["zone", "Zone", "zone", "zona", "bölge", "zona"],
+    "δικτυο": ["net", "Netz", "network", "rete", "şebeke", "red"],
+    "γραμμη": ["lijn", "Leitung", "line", "linea", "hat", "línea"],
+    "υποσταθμοσ": ["onderstation", "Umspannwerk", "substation", "sottostazione", "trafo merkezi", "subestación"],
+    "θα": ["zal", "wird", "will", "", "", ""],
+    "γινει": ["gebeuren", "stattfinden", "happen", "avvenire", "olacak", "ocurrir"],
+    "ηλεκτρικου": ["elektrisch", "elektrisch", "electric", "elettrico", "elektrik", "eléctrico"],
+    "ρευματοσ": ["stroom", "Strom", "power", "corrente", "elektrik", "luz"],
+    "δευτερα": ["maandag", "Montag", "Monday", "lunedì", "Pazartesi", "lunes"],
+    "τριτη": ["dinsdag", "Dienstag", "Tuesday", "martedì", "Salı", "martes"],
+    "τεταρτη": ["woensdag", "Mittwoch", "Wednesday", "mercoledì", "Çarşamba", "miércoles"],
+    "πεμπτη": ["donderdag", "Donnerstag", "Thursday", "giovedì", "Perşembe", "jueves"],
+    "παρασκευη": ["vrijdag", "Freitag", "Friday", "venerdì", "Cuma", "viernes"],
+    "σαββατο": ["zaterdag", "Samstag", "Saturday", "sabato", "Cumartesi", "sábado"],
+    "κυριακη": ["zondag", "Sonntag", "Sunday", "domenica", "Pazar", "domingo"],
+    "ανω": ["boven", "Ober-", "upper", "superiore", "yukarı", "alto"],
+    "κατω": ["beneden", "Unter-", "lower", "inferiore", "aşağı", "bajo"],
+    "νεα": ["nieuw", "neu", "new", "nuovo", "yeni", "nuevo"],
+    "παλια": ["oud", "alt", "old", "vecchio", "eski", "viejo"],
+    "οδοσ": ["straat", "Straße", "street", "via", "cadde", "calle"],
+    "οδου": ["straat", "Straße", "street", "via", "cadde", "calle"],
+    "κεντρο": ["centrum", "Zentrum", "centre", "centro", "merkez", "centro"],
+    "πολη": ["stad", "Stadt", "town", "città", "şehir", "ciudad"],
+    "πολησ": ["stad", "Stadt", "town", "città", "şehir", "ciudad"],
+    "χωριο": ["dorp", "Dorf", "village", "paese", "köy", "pueblo"],
+    "οικισμοσ": ["nederzetting", "Siedlung", "settlement", "insediamento", "yerleşim", "asentamiento"],
+    "λιμανι": ["haven", "Hafen", "harbour", "porto", "liman", "puerto"],
+    "ακτη": ["strand", "Strand", "beach", "spiaggia", "plaj", "playa"],
+    "παραλια": ["strand", "Strand", "beach", "spiaggia", "plaj", "playa"],
+    "αεροδρομιο": ["luchthaven", "Flughafen", "airport", "aeroporto", "havalimanı", "aeropuerto"],
+    "αγ": ["Ag.", "Ag.", "Ag.", "Ag.", "Ag.", "Ag."],
+    "αγιοσ": ["Agios", "Agios", "Agios", "Agios", "Agios", "Agios"],
+    "αγια": ["Agia", "Agia", "Agia", "Agia", "Agia", "Agia"],
+    "αγιου": ["Agiou", "Agiou", "Agiou", "Agiou", "Agiou", "Agiou"],
+    "αγιασ": ["Agias", "Agias", "Agias", "Agias", "Agias", "Agias"]
   };
 
+  /* "την 15 - 12" = on the 15th ; "στις 08:00" = at 08:00 */
+  var ON_DATE = ["op", "am", "on", "il", "", "el"];
+  var AT_TIME = ["om", "um", "at", "alle", "saat", "a las"];
+
   var PURPOSE = {
-    "λειτουργια": "Network operation", "κατασκευεσ": "Construction work", "συντηρηση": "Maintenance",
-    "επισκευη": "Repair", "επισκευεσ": "Repairs", "αντικατασταση": "Replacement", "νεεσ συνδεσεισ": "New connections"
+    "λειτουργια": ["Werking van het net", "Netzbetrieb", "Network operation", "Esercizio della rete", "Şebeke işletmesi", "Funcionamiento de la red"],
+    "κατασκευεσ": ["Werkzaamheden aan het net", "Bauarbeiten", "Construction work", "Lavori di costruzione", "İnşaat çalışması", "Obras de construcción"],
+    "συντηρηση": ["Onderhoud", "Wartung", "Maintenance", "Manutenzione", "Bakım", "Mantenimiento"],
+    "επισκευη": ["Reparatie", "Reparatur", "Repair", "Riparazione", "Onarım", "Reparación"],
+    "επισκευεσ": ["Reparaties", "Reparaturen", "Repairs", "Riparazioni", "Onarımlar", "Reparaciones"],
+    "αντικατασταση": ["Vervanging", "Austausch", "Replacement", "Sostituzione", "Değişim", "Sustitución"],
+    "νεεσ συνδεσεισ": ["Nieuwe aansluitingen", "Neue Anschlüsse", "New connections", "Nuovi allacciamenti", "Yeni bağlantılar", "Nuevas conexiones"]
   };
 
   var LAT = { "α": "a", "β": "v", "γ": "g", "δ": "d", "ε": "e", "ζ": "z", "η": "i", "θ": "th", "ι": "i", "κ": "k",
@@ -110,18 +188,18 @@
   var GREEK_RE = /([\u0370-\u03ff\u1f00-\u1fff]+)/;
   function isGreek(t) { return GREEK_RE.test(t); }
 
-  function placeOf(key, raw) {
-    if (PLACES[key]) return PLACES[key];
-    return null;
+  function langIndex(lang) {
+    var i = LANGS.indexOf(lang);
+    return i >= 0 ? i : 2;
   }
 
-  function maxPhrase() { return 5; }
+  function pick(arr, li) { return arr ? arr[li] : null; }
 
-  /* Translate free text into readable English. */
-  function translate(text) {
+  /* Translate free text into the chosen language. */
+  function translate(text, lang) {
+    var li = langIndex(lang);
     var parts = String(text || "").split(/([\u0370-\u03ff\u1f00-\u1fff]+)/);
-    // parts: non-greek, greek, non-greek, greek ...
-    var words = []; // indexes in parts that are greek
+    var words = [];
     for (var i = 1; i < parts.length; i += 2) words.push(i);
     var out = parts.slice();
     var skipDots = [];
@@ -129,7 +207,6 @@
     while (k < words.length) {
       var matched = false;
       for (var len = Math.min(5, words.length - k); len >= 1 && !matched; len--) {
-        // phrase words must be separated by whitespace only
         var ok = true, keys = [];
         for (var j = 0; j < len; j++) {
           keys.push(norm(parts[words[k + j]]));
@@ -138,22 +215,21 @@
         if (!ok) continue;
         var key = keys.join(" ");
         var rep = null;
-        if (len > 1) rep = PHRASES[key] || null;
+        if (len > 1) rep = PHRASES[key] ? pick(PHRASES[key], li) : null;
         if (rep === null && len === 1) {
           var single = keys[0];
           var nextPart = parts[words[k] + 1] || "";
           var lead = /^\s*\d/.test(nextPart);
           if (PLACES[single]) rep = PLACES[single];
-          else if (PHRASES[single]) rep = PHRASES[single];
-          else if (lead && (single === "τη" || single === "την" || single === "τον")) rep = "on";
-          else if (lead && single === "στισ") rep = "at";
-          else if (WORDS[single] !== undefined) rep = WORDS[single];
+          else if (PHRASES[single]) rep = pick(PHRASES[single], li);
+          else if (lead && (single === "τη" || single === "την" || single === "τον")) rep = ON_DATE[li];
+          else if (lead && single === "στισ") rep = AT_TIME[li];
+          else if (WORDS[single] !== undefined) rep = pick(WORDS[single], li);
         }
         if (rep !== null) {
           out[words[k]] = rep;
           for (var m = 1; m < len; m++) out[words[k + m]] = "";
           if (rep === "Ag.") skipDots.push(words[k] + 1);
-          // blank separators left by dropped words are cleaned later
           k += len; matched = true;
         }
       }
@@ -166,21 +242,42 @@
     var s = out.join("");
     s = s.replace(/[ \t]+/g, " ").replace(/ +([,.;:)])/g, "$1").replace(/\( +/g, "(").replace(/,\s*,/g, ",").trim();
     s = s.replace(/^[,.\s]+/, "");
-    // sentence case: first letter of each sentence/line
-    s = s.replace(/(^|[.!?]\s+|\n\s*)([a-z])/g, function (all, pre, ch) { return pre + ch.toUpperCase(); });
+    s = s.replace(/(^|[.!?]\s+|\n\s*)([a-zà-ÿ])/g, function (all, pre, ch) { return pre + ch.toUpperCase(); });
+    return polish(s, LANGS[li]);
+  }
+
+
+  function turkishPost(s) {
+    var P = "bölgelerinde|bölgesinde|adasında|adasının tamamında|adanın tamamında|yerleşimlerinde";
+    return s.split("\n").map(function (line) {
+      // lists: "bölgelerinde A, B ve C" -> "A, B ve C bölgelerinde"
+      line = line.replace(new RegExp("\\b(bölgelerinde|yerleşimlerinde)\\s+(.+?)(?=,\\s*(?:" + P + ")\\b|;|\\.|$)", "g"),
+        function (all, post, names) { return names.trim() + " " + post; });
+      // single place: "bölgesinde Sykamini, Marmari" -> "Sykamini bölgesinde, Marmari"
+      line = line.replace(new RegExp("\\b(bölgesinde|adasında|adasının tamamında|adanın tamamında)\\s+([^,;.]+)", "g"),
+        function (all, post, name) { return name.trim() + " " + post; });
+      line = line.replace(/(\d{1,2}:\d{2})\s+ile\s+(\d{1,2}:\d{2})(?!\s+arasında)/g, "$1 ile $2 arasında");
+      return line;
+    }).join("\n");
+  }
+
+  function polish(s, lang) {
+    if (lang === "tr") s = turkishPost(s);
+    if (lang === "de") {
+      s = s.replace(/Außerdem am selben Tag gibt es/g, "Außerdem gibt es am selben Tag");
+    }
+    if (lang === "nl") s = s.replace(/Ook op dezelfde dag is er/g, "Ook is er op dezelfde dag");
     return s;
   }
 
-  function translateName(text) {
-    var out = translate(text);
-    return out;
+  function translateName(text, lang) {
+    return translate(text, lang);
   }
 
-  function purpose(text) {
+  function purpose(text, lang) {
     var key = norm(text);
-    if (PURPOSE[key]) return PURPOSE[key];
-    var out = translate(text);
-    return out;
+    if (PURPOSE[key]) return PURPOSE[key][langIndex(lang)];
+    return translate(text, lang);
   }
 
   window.HK_EL = { translate: translate, name: translateName, purpose: purpose, translit: translit, isGreek: isGreek };

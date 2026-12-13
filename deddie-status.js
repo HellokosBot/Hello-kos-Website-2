@@ -30,9 +30,9 @@
       otherTitle: "Andere eilanden in de Dodekanesos",
       when: "Van {from} tot {to}",
       places: "Gemeente / dorp",
-      official: "Wat de lijst zegt (uit het Grieks vertaald naar het Engels)",
+      official: "Wat de lijst zegt (vertaald uit het Grieks)",
       orig: "Grieks origineel",
-      xlate: "De tekst van ΔΕΔΔΗΕ is automatisch uit het Grieks vertaald naar het Engels. Plaatsnamen staan in Latijnse letters.",
+      xlate: "De tekst van ΔΕΔΔΗΕ is automatisch uit het Grieks vertaald naar de gekozen taal. Plaatsnamen staan in Latijnse letters.",
       reason: "Reden",
       checked: "Lijst opgehaald: {time}. Ongeveer elk uur ververst.",
       hint: "Dit is de openbare lijst van geplande werken, niet een meting of je lamp het nu doet. Een plotselinge storing staat hier niet altijd in."
@@ -49,9 +49,9 @@
       otherTitle: "Andere Inseln im Dodekanes",
       when: "Von {from} bis {to}",
       places: "Gemeinde / Ort",
-      official: "Was die Liste sagt (aus dem Griechischen ins Englische übersetzt)",
+      official: "Was die Liste sagt (aus dem Griechischen übersetzt)",
       orig: "Griechisches Original",
-      xlate: "Der Text von ΔΕΔΔΗΕ wird automatisch aus dem Griechischen ins Englische übersetzt. Ortsnamen stehen in lateinischen Buchstaben.",
+      xlate: "Der Text von ΔΕΔΔΗΕ wird automatisch aus dem Griechischen in die gewählte Sprache übersetzt. Ortsnamen stehen in lateinischen Buchstaben.",
       reason: "Grund",
       checked: "Liste geholt: {time}. Wird etwa stündlich erneuert.",
       hint: "Das ist die öffentliche Liste geplanter Arbeiten, keine Messung, ob deine Lampe jetzt an ist. Ein plötzlicher Ausfall steht hier nicht immer."
@@ -70,7 +70,7 @@
       places: "Municipality / village",
       official: "What the list says (translated from Greek)",
       orig: "Greek original",
-      xlate: "The ΔΕΔΔΗΕ text is translated automatically from Greek into English. Place names are written in Latin letters.",
+      xlate: "The ΔΕΔΔΗΕ text is translated automatically from Greek into the chosen language. Place names are written in Latin letters.",
       reason: "Reason",
       checked: "List fetched: {time}. Refreshed about once an hour.",
       hint: "This is the public list of planned works, not a reading of whether your light is on. A sudden fault is not always listed here."
@@ -87,9 +87,9 @@
       otherTitle: "Altre isole del Dodecaneso",
       when: "Dal {from} al {to}",
       places: "Comune / paese",
-      official: "Cosa dice l’elenco (tradotto dal greco in inglese)",
+      official: "Cosa dice l’elenco (tradotto dal greco)",
       orig: "Originale greco",
-      xlate: "Il testo di ΔΕΔΔΗΕ è tradotto automaticamente dal greco all’inglese. I nomi dei luoghi sono scritti in lettere latine.",
+      xlate: "Il testo di ΔΕΔΔΗΕ è tradotto automaticamente dal greco nella lingua scelta. I nomi dei luoghi sono scritti in lettere latine.",
       reason: "Motivo",
       checked: "Elenco scaricato: {time}. Si aggiorna circa ogni ora.",
       hint: "È l’elenco pubblico dei lavori programmati, non una misura se la tua luce è accesa. Un guasto improvviso non è sempre in elenco."
@@ -106,9 +106,9 @@
       otherTitle: "On İki Ada’daki diğer adalar",
       when: "{from} – {to}",
       places: "Belediye / köy",
-      official: "Listede yazan (Yunancadan İngilizceye çevrildi)",
+      official: "Listede yazan (Yunancadan çevrildi)",
       orig: "Yunanca orijinal",
-      xlate: "ΔΕΔΔΗΕ metni Yunancadan İngilizceye otomatik çevrilir. Yer adları Latin harfleriyle yazılır.",
+      xlate: "ΔΕΔΔΗΕ metni Yunancadan seçilen dile otomatik olarak çevrilir. Yer adları Latin harfleriyle yazılır.",
       reason: "Neden",
       checked: "Liste alındı: {time}. Yaklaşık saatte bir yenilenir.",
       hint: "Bu, planlı çalışmaların açık listesidir; lambanın şu an yanıp yanmadığını ölçmez. Ani bir arıza her zaman burada olmaz."
@@ -125,9 +125,9 @@
       otherTitle: "Otras islas del Dodecaneso",
       when: "Del {from} al {to}",
       places: "Municipio / pueblo",
-      official: "Lo que dice la lista (traducido del griego al inglés)",
+      official: "Lo que dice la lista (traducido del griego)",
       orig: "Original en griego",
-      xlate: "El texto de ΔΕΔΔΗΕ se traduce automáticamente del griego al inglés. Los nombres de lugares se escriben con letras latinas.",
+      xlate: "El texto de ΔΕΔΔΗΕ se traduce automáticamente del griego al idioma elegido. Los nombres de lugares se escriben con letras latinas.",
       reason: "Motivo",
       checked: "Lista descargada: {time}. Se actualiza más o menos cada hora.",
       hint: "Es la lista pública de trabajos previstos, no una medición de si tu luz está encendida. Un fallo repentino no siempre está aquí."
@@ -180,7 +180,7 @@
   function purpose(row) {
     var known = PURPOSE[row.purpose];
     if (known) return known[lang()] || known.en;
-    if (window.HK_EL && row.purpose) return HK_EL.purpose(row.purpose);
+    if (window.HK_EL && row.purpose) return HK_EL.purpose(row.purpose, lang());
     return row.purpose || "";
   }
 
@@ -242,13 +242,13 @@
   function placesText(row) {
     var list = (row.places || []).filter(function (p) { return OTHER_ISLANDS.indexOf(normGr(p)) < 0; });
     if (!list.length) list = ["ΚΩ"];
-    if (window.HK_EL) list = list.map(function (p) { return HK_EL.name(p); });
+    if (window.HK_EL) list = list.map(function (p) { return HK_EL.name(p, lang()); });
     return list.join(" · ");
   }
 
   function areaText(row) {
     var area = stripGreekIslands(row.area);
-    return stripLatinIslands(window.HK_EL ? HK_EL.translate(area) : area);
+    return stripLatinIslands(window.HK_EL ? HK_EL.translate(area, lang()) : area);
   }
 
   function itemHtml(row, now) {
