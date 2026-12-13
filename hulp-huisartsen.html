@@ -79,10 +79,10 @@ html, body { background: #fff; color-scheme: light; }
 .deck-count { font-weight: 800; font-size: 1rem; color: #111; white-space: nowrap; }
 .deck-hint { font-size: .8rem; font-weight: 600; color: #555; line-height: 1.3; text-align: right; }
 /* deck */
-.ha-deck { position: relative; height: 372px; margin: 0 0 4px; }
+.ha-deck { position: relative; height: 372px; margin: 0 0 4px; overflow: hidden; }
 .ha-stage { position: relative; height: 100%; }
 .ha-card {
-  position: absolute; inset: 0; display: flex; flex-direction: column; overflow: hidden;
+  position: absolute; top: 0; left: 0; right: 0; bottom: auto; height: auto; display: flex; flex-direction: column; overflow: hidden;
   border-radius: 18px; border: 1px solid #d9d2c0; background: #fff;
   box-shadow: 0 10px 24px rgba(60,50,30,.16);
   touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: pointer;
@@ -104,10 +104,11 @@ html, body { background: #fff; color-scheme: light; }
 .pill.type.pub { background: #e8f3ea; color: #1f5a2c; border-color: #9cc9a6; }
 .pill.tour { background: #1b1b1b; color: #fff; }
 .pill.lang { background: #fff; color: #1b1b1b; border: 1px solid #c2bba9; }
-.ha-card .loc { font-size: .92rem; font-weight: 500; line-height: 1.45; color: #2a2a2a;
-  display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+
+.deck-nav { display: flex; justify-content: center; gap: 28px; margin: 12px 0 2px; }
+.deck-nav:has([hidden]) { display: none; }
 .deck-arrow {
-  position: absolute; top: 84px; transform: translateY(-50%); z-index: 60;
+  position: static; z-index: 1;
   width: 42px; height: 42px; border: 0; border-radius: 50%; cursor: pointer;
   background: rgba(255,255,255,.94); color: #1b1b1b; font-size: 1.5rem; line-height: 1; font-weight: 800;
   box-shadow: 0 2px 8px rgba(0,0,0,.25);
@@ -168,6 +169,14 @@ html, body { background: #fff; color-scheme: light; }
 .lb-x { position: absolute; z-index: 2; top: 12px; right: 12px; width: 40px; height: 40px; border-radius: 50%; font-size: 1.4rem; line-height: 1; }
 .lb-bar { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 12px calc(12px + env(safe-area-inset-bottom, 0px)); }
 .lb-tool { min-width: 44px; height: 40px; padding: 0 12px; border-radius: 12px; font-size: 1.05rem; }
+/* kaartinhoud */
+.ha-card .ph.nophoto { display: none; }
+.ha-card .what { font-size: .95rem; font-weight: 500; line-height: 1.45; color: #111; }
+.ha-card .hline { display: flex; gap: 7px; align-items: flex-start; font-size: .9rem; font-weight: 700; line-height: 1.4; color: #2a2a2a; }
+.ha-card .hline svg { flex: 0 0 16px; width: 16px; height: 16px; margin-top: 2px; color: #6b6248; }
+.ha-card .hline.where { font-weight: 600; }
+.ha-card .bd { gap: 8px; }
+.pill.dist-pill { background: rgba(27,27,27,.86); color: #fff; }
 </style>
 <link rel="stylesheet" href="hk-click.css?v=2">
 </head>
@@ -200,8 +209,10 @@ html, body { background: #fff; color-scheme: light; }
         <div class="deck-top"><span class="deck-count" id="deckCount">1 / 1</span><span class="deck-hint" data-i18n="hint"></span></div>
         <h2 class="place-head" id="placeHead" aria-live="polite"></h2>
         <div class="ha-deck" id="deck">
-          <button type="button" class="deck-arrow deck-prev" id="deckPrev" aria-label="Vorige">‹</button>
           <div class="ha-stage" id="stage"></div>
+        </div>
+        <div class="deck-nav" id="deckNav">
+          <button type="button" class="deck-arrow deck-prev" id="deckPrev" aria-label="Vorige">‹</button>
           <button type="button" class="deck-arrow deck-next" id="deckNext" aria-label="Volgende">›</button>
         </div>
       </section>
@@ -247,12 +258,12 @@ html, body { background: #fff; color-scheme: light; }
 window.HK_DICT = {
  "nl": {
   "medDesc": "Medicare in Kos is een toegankelijke en betrouwbare medische voorziening voor toeristen en bezoekers die tijdens hun verblijf een huisarts nodig hebben of gezondheidsklachten ervaren. De artsen en medewerkers zijn Engels sprekend en gewend om internationale patiënten te helpen. Alles rondom verzekeringen, doorverwijzingen en administratie is goed geregeld, waardoor je snel en zonder gedoe geholpen wordt. Voor niet-acute medische vragen of plotselinge klachten kun je hier eenvoudig terecht.",
-  "medLoc": "In Kos-stad, tegenover het ziekenhuis.",
+  "medLoc": "Tegenover het ziekenhuis",
   "medType": "Privékliniek · Privé eerste hulp",
   "lallaDesc": "Medical Doctor Nikoletta Lalla biedt al sinds 1996 betrouwbare en professionele medische zorg op het eiland Kos. Zij is een geregistreerd lid van de Medische Associatie van Kos en spreekt vloeiend Engels en Duits. Tijdens uw vakantie kunt u haar, bij medische klachten, direct telefonisch bereiken. Zij maakt indien nodig een afspraak voor een hotelbezoek of een consult in haar praktijk en staat 24 uur per dag klaar. Ook bij vervolgonderzoeken, samenwerking met specialisten en reisverzekeringen wordt alles voor u geregeld.",
   "loiDesc": "Medical Center Loizos (dr. Stamatios Loizos) is een privéhuisarts in Kefalos, dus geen openbaar ziekenhuis en geen openbare eerste hulppost. Het openbare regionale medisch centrum van Kefalos heeft sinds mei 2026 geen vaste arts. Voor spoed gaat u naar het ziekenhuis in Kos-stad of belt u 112 of 166.",
-  "loiLoc": "In het dorp Kefalos, aan het uiteinde van het eiland, het verst van Kos-stad. Op Google Maps staat deze plek als «Medical Center Loizos».",
-  "kardLoc": "In het dorp Kardamena.",
+  "loiLoc": "",
+  "kardLoc": "",
   "bRoute": "Route",
   "title": "Huisartsen",
   "near": "Dichtbij mij",
@@ -303,41 +314,53 @@ window.HK_DICT = {
   "closed": "gesloten",
   "chMorning": "’s Ochtends op telefonische afspraak",
   "perDesc": "Huisarts (algemene en gezinsgeneeskunde) met een eigen praktijk in het centrum van Kos-stad.",
-  "perLoc": "In het centrum van Kos-stad, in dezelfde straat als het ziekenhuis (Ippokratous), op ongeveer 200 m ervan.",
+  "perLoc": "Centrum, ca. 200 m van het ziekenhuis",
   "kioDesc": "Internist (specialist interne geneeskunde) met sinds 2022 een eigen moderne praktijk in Kos-stad. In de praktijk zijn onder meer diagnostische tests, zuurstoftherapie, vernevelen en medicijnen of infuus via een ader mogelijk.",
-  "townLoc": "In het centrum van Kos-stad, op loopafstand van het ziekenhuis.",
+  "townLoc": "Centrum, dicht bij het ziekenhuis",
   "papDesc": "Internist met sinds 2000 een eigen praktijk in Kos-stad, met extra specialisatie in hoge bloeddruk. In de praktijk kan onder meer een hartfilmpje (ECG) worden gemaakt.",
   "chaDesc": "Specialist interne geneeskunde met meer dan 35 jaar ervaring met internationale bezoekers op Kos. Consulten in het Engels, Duits en Grieks. Tijdens het spreekuur is geen afspraak nodig; op telefonische afspraak kan de praktijk ook ’s ochtends open. U krijgt een medische nota voor uw reisverzekering.",
-  "chaLoc": "In Zipari, aan de hoofdweg door het dorp richting Kos-stad, direct naast een apotheek.",
+  "chaLoc": "Hoofdweg, direct naast een apotheek",
   "kamDesc": "Huisarts (algemene en gezinsgeneeskunde) met 35 jaar ervaring, onder meer als directeur van het ziekenhuis van Kos. Extra gespecialiseerd in diabetes en ouderenzorg. Spreekt vloeiend Italiaans en een beetje Engels.",
-  "kamLoc": "In Zipari. Let op het groene kruis en het bord «Primary Medical Care».",
+  "kamLoc": "Let op het groene kruis en het bord «Primary Medical Care»",
   "mhkDesc": "Privépraktijk van MedHome Hippocrates in Kardamena. Hier begon MedHome in 2007 met huisartsenzorg voor bewoners en toeristen. MedHome is 24 uur per dag bereikbaar, heeft eigen ambulances en artsen komen ook naar uw hotel.",
-  "mhkLoc": "In het dorp Kardamena. Bel voor de precieze plek; MedHome kan ook naar u toe komen.",
-  "mhpDesc": "Nieuwe privépraktijk van MedHome Hippocrates in het dorp Pyli, geopend in 2026. MedHome is 24 uur per dag bereikbaar, heeft eigen ambulances en artsen komen ook naar uw hotel.",
-  "mhpLoc": "In het dorp Pyli. Bel voor de precieze plek; MedHome kan ook naar u toe komen.",
+  "mhkLoc": "Bel voor de precieze plek",
+  "mhpDesc": "Nieuwe privépraktijk van MedHome Hippocrates in Pyli, geopend in 2026. MedHome is 24 uur per dag bereikbaar, heeft eigen ambulances en artsen komen ook naar uw hotel.",
+  "mhpLoc": "Bel voor de precieze plek",
   "pubDesc": "Openbaar regionaal medisch centrum (Περιφερειακό Ιατρείο) van Kardamena, onderdeel van de Griekse openbare gezondheidszorg. Bel eerst om te horen of er een arts aanwezig is.",
   "pubName": "Openbare post Kardamena",
-  "lalLoc": "In Psalidi, aan de doorgaande weg van Kos-stad richting Therma.",
+  "lalLoc": "Aan de doorgaande weg richting Therma",
   "hInfo": "Goed om te weten",
   "pInfo1": "<strong>Ziekenhuis:</strong> De meeste Grieken gaan naar het openbare ziekenhuis, omdat dat gratis is. Bij een privéhuisarts betaal je bijna altijd zelf.",
   "pInfo2": "<strong>Apotheek:</strong> Voor kleine klachten gaan mensen in Griekenland meestal eerst naar de apotheek. Griekse apothekers zijn erg deskundig, weten veel over klachten en medicijnen en zetten zelfs injecties.",
   "rTigaki": "Tigaki",
   "lPlace": "Plaats",
-  "tigLoc": "In Tigaki, aan de provinciale weg door het dorp.",
+  "tigLoc": "Aan de weg door het dorp",
   "tigDesc": "Deze arts is opgeleid in Duitsland aan de Universiteit van Keulen, waar hij ook zijn promotie behaalde. Hij is gespecialiseerd in huisartsgeneeskunde en sportgeneeskunde, volgens de officiële Duitse medische richtlijnen. In zijn praktijk behandelt hij het volledige gebied van de eerstelijnszorg, van kinderen tot volwassenen, waaronder ook orthopedische klachten. Hij heeft jarenlang gewerkt in Duitse ziekenhuizen en spreekt vloeiend Duits en Engels, waardoor communicatie voor buitenlandse bezoekers geen probleem is. Voor toeristen op Kos biedt hij medische hulp bij niet-acute klachten en overige gezondheidsproblemen tijdens het verblijf.",
   "tDoc": "Huisarts",
   "xMed": "Kos Medicare is een privékliniek die ook privé eerste hulp biedt.",
   "xInt": "In Griekenland werkt een internist (Pathologos) grotendeels als huisarts voor volwassenen.",
-  "xPub": "Dit is een kleine medische post van de Griekse overheid."
+  "xPub": "Dit is een kleine medische post van de Griekse overheid.",
+  "hCall": "Bel voor openingstijden",
+  "cwMedicare": "Algemene klachten én privé eerste hulp, korte observatie en eigen ambulance.",
+  "cwLalla": "Huisarts voor algemene klachten, 24 uur bereikbaar en komt ook naar uw hotel.",
+  "cwLamp": "Privéhuisarts in Tigaki voor algemene klachten en toeristen.",
+  "cwChantzos": "Internist (huisarts voor volwassenen), gewend aan toeristen; ’s ochtends op afspraak, ’s avonds spreekuur.",
+  "cwMedhome": "Privépraktijk van MedHome, 24 uur telefonisch bereikbaar (ook arts aan hotel mogelijk).",
+  "cwKambanis": "Huisarts voor algemene klachten, ook bereikbaar via WhatsApp.",
+  "cwPeridis": "Privéhuisarts voor algemene klachten, ook op zaterdag en zondag spreekuur.",
+  "cwLoizos": "Privéhuisarts voor algemene klachten in Kefalos (di t/m za spreekuur).",
+  "cwKiour": "Internist (huisarts voor volwassenen) voor algemene klachten en infecties.",
+  "cwPapa": "Internist (huisarts voor volwassenen) voor algemene klachten.",
+  "cwPublic": "Overheidspost voor basiszorg; beperkte bezetting, dus bel altijd eerst of er een arts aanwezig is."
  },
  "de": {
   "medDesc": "Medicare in Kos ist eine zugängliche und zuverlässige medizinische Einrichtung für Touristen und Besucher, die während ihres Aufenthalts einen Hausarzt brauchen oder gesundheitliche Beschwerden haben. Die Ärzte und Mitarbeitenden sprechen Englisch und sind es gewohnt, internationalen Patienten zu helfen. Alles rund um Versicherungen, Überweisungen und Verwaltung ist gut geregelt, sodass dir schnell und ohne Umstände geholfen wird. Bei nicht akuten medizinischen Fragen oder plötzlichen Beschwerden kannst du hier einfach hingehen.",
-  "medLoc": "In Kos-Stadt, gegenüber dem Krankenhaus.",
+  "medLoc": "Gegenüber dem Krankenhaus",
   "medType": "Privatklinik · Private Erste Hilfe",
   "lallaDesc": "Die Ärztin Nikoletta Lalla bietet seit 1996 zuverlässige und professionelle medizinische Versorgung auf der Insel Kos. Sie ist registriertes Mitglied der Medizinischen Vereinigung von Kos und spricht fließend Englisch und Deutsch. Während Ihres Urlaubs können Sie sie bei medizinischen Beschwerden direkt telefonisch erreichen. Sie macht bei Bedarf einen Termin für einen Hotelbesuch oder ein Gespräch in ihrer Praxis und ist 24 Stunden am Tag erreichbar. Auch bei Folgeuntersuchungen, Zusammenarbeit mit Fachärzten und Reiseversicherungen wird alles für Sie geregelt.",
   "loiDesc": "Medical Center Loizos (Dr. Stamatios Loizos) ist ein privater Hausarzt in Kefalos, also kein öffentliches Krankenhaus und keine öffentliche Erste-Hilfe-Stelle. Das öffentliche regionale Ärztezentrum von Kefalos hat seit Mai 2026 keinen festen Arzt. Im Notfall fahren Sie ins Krankenhaus in Kos-Stadt oder rufen 112 oder 166 an.",
-  "loiLoc": "Im Dorf Kefalos, am äußersten Ende der Insel, am weitesten von Kos-Stadt entfernt. In Google Maps steht dieser Ort als «Medical Center Loizos».",
-  "kardLoc": "Im Dorf Kardamena.",
+  "loiLoc": "",
+  "kardLoc": "",
   "bRoute": "Route",
   "title": "Hausärzte",
   "near": "In meiner Nähe",
@@ -388,41 +411,53 @@ window.HK_DICT = {
   "closed": "geschlossen",
   "chMorning": "Vormittags nach telefonischer Vereinbarung",
   "perDesc": "Hausarzt (Allgemein- und Familienmedizin) mit eigener Praxis im Zentrum von Kos-Stadt.",
-  "perLoc": "Im Zentrum von Kos-Stadt, in derselben Straße wie das Krankenhaus (Ippokratous), etwa 200 m davon entfernt.",
+  "perLoc": "Zentrum, ca. 200 m vom Krankenhaus",
   "kioDesc": "Internistin mit eigener moderner Praxis in Kos-Stadt seit 2022. In der Praxis sind unter anderem diagnostische Tests, Sauerstofftherapie, Inhalation mit Vernebler sowie Medikamente oder Infusionen über die Vene möglich.",
-  "townLoc": "Im Zentrum von Kos-Stadt, zu Fuß vom Krankenhaus erreichbar.",
+  "townLoc": "Zentrum, nahe beim Krankenhaus",
   "papDesc": "Internist mit eigener Praxis in Kos-Stadt seit 2000, zusätzlich spezialisiert auf Bluthochdruck. In der Praxis kann unter anderem ein EKG gemacht werden.",
   "chaDesc": "Facharzt für Innere Medizin mit mehr als 35 Jahren Erfahrung mit internationalen Besuchern auf Kos. Sprechstunden auf Englisch, Deutsch und Griechisch. Während der Sprechzeiten ist kein Termin nötig; nach telefonischer Vereinbarung kann die Praxis auch vormittags öffnen. Sie erhalten eine Arztrechnung für Ihre Reiseversicherung.",
-  "chaLoc": "In Zipari, an der Hauptstraße durch das Dorf Richtung Kos-Stadt, direkt neben einer Apotheke.",
+  "chaLoc": "Hauptstraße, direkt neben einer Apotheke",
   "kamDesc": "Hausarzt (Allgemein- und Familienmedizin) mit 35 Jahren Erfahrung, unter anderem als Direktor des Krankenhauses von Kos. Zusätzlich spezialisiert auf Diabetes und Altersmedizin. Spricht fließend Italienisch und etwas Englisch.",
-  "kamLoc": "In Zipari. Achten Sie auf das grüne Kreuz und das Schild «Primary Medical Care».",
+  "kamLoc": "Achten Sie auf das grüne Kreuz und das Schild «Primary Medical Care»",
   "mhkDesc": "Privatpraxis von MedHome Hippocrates in Kardamena. Hier begann MedHome 2007 mit hausärztlicher Versorgung für Einwohner und Touristen. MedHome ist 24 Stunden am Tag erreichbar, hat eigene Krankenwagen und Ärzte kommen auch in Ihr Hotel.",
-  "mhkLoc": "Im Dorf Kardamena. Rufen Sie für den genauen Ort an; MedHome kann auch zu Ihnen kommen.",
-  "mhpDesc": "Neue Privatpraxis von MedHome Hippocrates im Dorf Pyli, eröffnet 2026. MedHome ist 24 Stunden am Tag erreichbar, hat eigene Krankenwagen und Ärzte kommen auch in Ihr Hotel.",
-  "mhpLoc": "Im Dorf Pyli. Rufen Sie für den genauen Ort an; MedHome kann auch zu Ihnen kommen.",
+  "mhkLoc": "Für den genauen Ort anrufen",
+  "mhpDesc": "Neue Privatpraxis von MedHome Hippocrates in Pyli, eröffnet 2026. MedHome ist 24 Stunden am Tag erreichbar, hat eigene Krankenwagen und Ärzte kommen auch in Ihr Hotel.",
+  "mhpLoc": "Für den genauen Ort anrufen",
   "pubDesc": "Öffentliche regionale Arztstation (Περιφερειακό Ιατρείο) von Kardamena, Teil des griechischen öffentlichen Gesundheitswesens. Rufen Sie zuerst an, um zu hören, ob ein Arzt da ist.",
   "pubName": "Öffentliche Arztstation Kardamena",
-  "lalLoc": "In Psalidi, an der Durchgangsstraße von Kos-Stadt Richtung Therma.",
+  "lalLoc": "An der Durchgangsstraße Richtung Therma",
   "hInfo": "Gut zu wissen",
   "pInfo1": "<strong>Krankenhaus:</strong> Die meisten Griechen gehen ins öffentliche Krankenhaus, weil es dort nichts kostet. Beim privaten Hausarzt zahlt man fast immer selbst.",
   "pInfo2": "<strong>Apotheke:</strong> Bei kleinen Beschwerden gehen die Leute in Griechenland meistens zuerst in die Apotheke. Griechische Apotheker sind sehr sachkundig, wissen viel über Beschwerden und Medikamente und geben sogar Spritzen.",
   "rTigaki": "Tigaki",
   "lPlace": "Ort",
-  "tigLoc": "In Tigaki, an der Provinzstraße durch das Dorf.",
+  "tigLoc": "An der Straße durch das Dorf",
   "tigDesc": "Dieser Arzt wurde in Deutschland an der Universität zu Köln ausgebildet, wo er auch promovierte. Er ist spezialisiert auf Allgemeinmedizin und Sportmedizin, nach den offiziellen deutschen medizinischen Richtlinien. In seiner Praxis behandelt er das gesamte Gebiet der Erstversorgung, von Kindern bis Erwachsenen, einschließlich orthopädischer Beschwerden. Er hat jahrelang in deutschen Krankenhäusern gearbeitet und spricht fließend Deutsch und Englisch, sodass die Verständigung für ausländische Besucher kein Problem ist. Für Touristen auf Kos bietet er medizinische Hilfe bei nicht akuten Beschwerden und anderen Gesundheitsproblemen während des Aufenthalts.",
   "tDoc": "Hausarzt",
   "xMed": "Kos Medicare ist eine Privatklinik, die auch private Erste Hilfe anbietet.",
   "xInt": "In Griechenland arbeitet ein Internist (Pathologos) weitgehend wie ein Hausarzt für Erwachsene.",
-  "xPub": "Dies ist eine kleine Arztstation des griechischen Staates."
+  "xPub": "Dies ist eine kleine Arztstation des griechischen Staates.",
+  "hCall": "Für Öffnungszeiten anrufen",
+  "cwMedicare": "Allgemeine Beschwerden und private Erste Hilfe, kurze Beobachtung und eigener Krankenwagen.",
+  "cwLalla": "Hausärztin für allgemeine Beschwerden, rund um die Uhr erreichbar und kommt auch in Ihr Hotel.",
+  "cwLamp": "Privater Hausarzt in Tigaki für allgemeine Beschwerden und Touristen.",
+  "cwChantzos": "Internist (Hausarzt für Erwachsene), an Touristen gewöhnt; vormittags nach Vereinbarung, abends Sprechstunde.",
+  "cwMedhome": "Privatpraxis von MedHome, rund um die Uhr telefonisch erreichbar (Arzt kann auch ins Hotel kommen).",
+  "cwKambanis": "Hausarzt für allgemeine Beschwerden, auch über WhatsApp erreichbar.",
+  "cwPeridis": "Privater Hausarzt für allgemeine Beschwerden, auch samstags und sonntags Sprechstunde.",
+  "cwLoizos": "Privater Hausarzt für allgemeine Beschwerden in Kefalos (Sprechstunde Di bis Sa).",
+  "cwKiour": "Internistin (Hausärztin für Erwachsene) für allgemeine Beschwerden und Infektionen.",
+  "cwPapa": "Internist (Hausarzt für Erwachsene) für allgemeine Beschwerden.",
+  "cwPublic": "Staatliche Station für die Grundversorgung; begrenzte Besetzung, rufen Sie daher immer zuerst an, ob ein Arzt da ist."
  },
  "en": {
   "medDesc": "Medicare in Kos is an accessible and reliable medical service for tourists and visitors who need a GP during their stay or have health complaints. The doctors and staff speak English and are used to helping international patients. Everything around insurance, referrals and administration is well organised, so you are helped quickly and without fuss. For non-acute medical questions or sudden complaints you can simply come here.",
-  "medLoc": "In Kos town, opposite the hospital.",
+  "medLoc": "Opposite the hospital",
   "medType": "Private clinic · Private first aid",
   "lallaDesc": "Medical Doctor Nikoletta Lalla has offered reliable and professional medical care on the island of Kos since 1996. She is a registered member of the Medical Association of Kos and speaks fluent English and German. During your holiday you can reach her directly by phone if you have medical complaints. If needed she makes an appointment for a hotel visit or a consultation in her practice, and she is available 24 hours a day. Follow-up tests, working with specialists and travel insurance are also arranged for you.",
   "loiDesc": "Medical Center Loizos (Dr Stamatios Loizos) is a private GP in Kefalos, not a public hospital and not a public first-aid post. The public regional medical clinic of Kefalos has had no permanent doctor since May 2026. In an emergency, go to the hospital in Kos town or call 112 or 166.",
-  "loiLoc": "In the village of Kefalos, at the far end of the island, furthest from Kos town. On Google Maps this place is listed as “Medical Center Loizos”.",
-  "kardLoc": "In the village of Kardamena.",
+  "loiLoc": "",
+  "kardLoc": "",
   "bRoute": "Route",
   "title": "Doctors",
   "near": "Near me",
@@ -473,41 +508,53 @@ window.HK_DICT = {
   "closed": "closed",
   "chMorning": "Mornings by phone arrangement",
   "perDesc": "GP (general and family medicine) with his own practice in the centre of Kos town.",
-  "perLoc": "In the centre of Kos town, on the same street as the hospital (Ippokratous), about 200 m from it.",
+  "perLoc": "Centre, about 200 m from the hospital",
   "kioDesc": "Internist (specialist in internal medicine) with her own modern practice in Kos town since 2022. The practice offers, among other things, diagnostic tests, oxygen therapy, nebuliser treatment and medication or drips through a vein.",
-  "townLoc": "In the centre of Kos town, within walking distance of the hospital.",
+  "townLoc": "Centre, close to the hospital",
   "papDesc": "Internist with his own practice in Kos town since 2000, with extra specialisation in high blood pressure. Among other things, an ECG can be done at the practice.",
   "chaDesc": "Specialist in internal medicine with more than 35 years of experience treating international visitors on Kos. Consultations in English, German and Greek. No appointment is needed during office hours; by phone arrangement the practice can also open in the morning. You get a medical receipt for your travel insurance.",
-  "chaLoc": "In Zipari, on the main road through the village towards Kos town, right next to a pharmacy.",
+  "chaLoc": "Main road, right next to a pharmacy",
   "kamDesc": "GP (general and family medicine) with 35 years of experience, including as director of Kos hospital. Additionally specialised in diabetes and care for older people. Speaks fluent Italian and some English.",
-  "kamLoc": "In Zipari. Look for the green cross and the “Primary Medical Care” sign.",
+  "kamLoc": "Look for the green cross and the “Primary Medical Care” sign",
   "mhkDesc": "Private practice of MedHome Hippocrates in Kardamena. This is where MedHome started in 2007, with GP care for residents and tourists. MedHome can be reached 24 hours a day, has its own ambulances and doctors also come to your hotel.",
-  "mhkLoc": "In the village of Kardamena. Call for the exact location; MedHome can also come to you.",
-  "mhpDesc": "New private practice of MedHome Hippocrates in the village of Pyli, opened in 2026. MedHome can be reached 24 hours a day, has its own ambulances and doctors also come to your hotel.",
-  "mhpLoc": "In the village of Pyli. Call for the exact location; MedHome can also come to you.",
+  "mhkLoc": "Call for the exact location",
+  "mhpDesc": "New private practice of MedHome Hippocrates in Pyli, opened in 2026. MedHome can be reached 24 hours a day, has its own ambulances and doctors also come to your hotel.",
+  "mhpLoc": "Call for the exact location",
   "pubDesc": "Public regional health post (Περιφερειακό Ιατρείο) of Kardamena, part of the Greek public health service. Call first to check whether a doctor is present.",
   "pubName": "Kardamena public health post",
-  "lalLoc": "In Psalidi, on the through road from Kos town towards Therma.",
+  "lalLoc": "On the through road towards Therma",
   "hInfo": "Good to know",
   "pInfo1": "<strong>Hospital:</strong> Most Greeks go to the public hospital because it is free. At a private GP you almost always pay yourself.",
   "pInfo2": "<strong>Pharmacy:</strong> For minor complaints people in Greece usually go to the pharmacy first. Greek pharmacists are very knowledgeable, know a lot about complaints and medicines, and even give injections.",
   "rTigaki": "Tigaki",
   "lPlace": "Place",
-  "tigLoc": "In Tigaki, on the provincial road through the village.",
+  "tigLoc": "On the road through the village",
   "tigDesc": "This doctor trained in Germany at the University of Cologne, where he also gained his doctorate. He specialises in general practice and sports medicine, according to the official German medical guidelines. In his practice he covers the whole field of primary care, from children to adults, including orthopaedic complaints. He worked for years in German hospitals and speaks fluent German and English, so communication is no problem for foreign visitors. For tourists on Kos he offers medical help with non-acute complaints and other health problems during the stay.",
   "tDoc": "General practitioner",
   "xMed": "Kos Medicare is a private clinic that also offers private first aid.",
   "xInt": "In Greece, an internist (Pathologos) works largely as a GP for adults.",
-  "xPub": "This is a small medical post run by the Greek state."
+  "xPub": "This is a small medical post run by the Greek state.",
+  "hCall": "Call for opening hours",
+  "cwMedicare": "General complaints and private first aid, short observation and its own ambulance.",
+  "cwLalla": "GP for general complaints, reachable 24 hours a day and also comes to your hotel.",
+  "cwLamp": "Private GP in Tigaki for general complaints and tourists.",
+  "cwChantzos": "Internist (GP for adults), used to tourists; mornings by appointment, evening office hours.",
+  "cwMedhome": "Private practice of MedHome, reachable by phone 24 hours a day (a doctor can also come to your hotel).",
+  "cwKambanis": "GP for general complaints, also reachable via WhatsApp.",
+  "cwPeridis": "Private GP for general complaints, with office hours on Saturday and Sunday too.",
+  "cwLoizos": "Private GP for general complaints in Kefalos (office hours Tue to Sat).",
+  "cwKiour": "Internist (GP for adults) for general complaints and infections.",
+  "cwPapa": "Internist (GP for adults) for general complaints.",
+  "cwPublic": "Government post for basic care; limited staff, so always call first to check whether a doctor is present."
  },
  "it": {
   "medDesc": "Medicare a Kos è un servizio medico accessibile e affidabile per turisti e visitatori che durante il soggiorno hanno bisogno di un medico di base o hanno disturbi. I medici e il personale parlano inglese e sono abituati ad aiutare pazienti internazionali. Tutto ciò che riguarda assicurazioni, invii e amministrazione è ben organizzato, così vieni aiutato in fretta e senza complicazioni. Per domande mediche non acute o disturbi improvvisi puoi rivolgerti qui.",
-  "medLoc": "A Kos città, di fronte all’ospedale.",
+  "medLoc": "Di fronte all’ospedale",
   "medType": "Clinica privata · Primo soccorso privato",
   "lallaDesc": "La dottoressa Nikoletta Lalla offre dal 1996 cure mediche affidabili e professionali sull’isola di Kos. È membro registrato dell’Associazione medica di Kos e parla fluentemente inglese e tedesco. Durante la vacanza puoi raggiungerla direttamente per telefono in caso di disturbi. Se serve fissa un appuntamento per una visita in hotel o un consulto nel suo studio ed è disponibile 24 ore su 24. Anche per controlli successivi, collaborazione con specialisti e assicurazioni di viaggio viene organizzato tutto.",
   "loiDesc": "Medical Center Loizos (dott. Stamatios Loizos) è un medico di base privato a Kefalos, quindi non un ospedale pubblico né un posto di primo soccorso pubblico. L’ambulatorio regionale pubblico di Kefalos non ha un medico fisso dal maggio 2026. In caso di emergenza andate all’ospedale di Kos città o chiamate il 112 o il 166.",
-  "loiLoc": "Nel villaggio di Kefalos, all’estremità dell’isola, il punto più lontano da Kos città. Su Google Maps questo luogo compare come «Medical Center Loizos».",
-  "kardLoc": "Nel villaggio di Kardamena.",
+  "loiLoc": "",
+  "kardLoc": "",
   "bRoute": "Percorso",
   "title": "Medici di base",
   "near": "Vicino a me",
@@ -558,41 +605,53 @@ window.HK_DICT = {
   "closed": "chiuso",
   "chMorning": "Mattina su accordo telefonico",
   "perDesc": "Medico di base (medicina generale e di famiglia) con studio proprio nel centro di Kos città.",
-  "perLoc": "Nel centro di Kos città, nella stessa via dell’ospedale (Ippokratous), a circa 200 m.",
+  "perLoc": "Centro, a circa 200 m dall’ospedale",
   "kioDesc": "Internista con un proprio studio moderno a Kos città dal 2022. Nello studio sono possibili, tra l’altro, test diagnostici, ossigenoterapia, aerosol e farmaci o flebo per via endovenosa.",
-  "townLoc": "Nel centro di Kos città, a pochi passi dall’ospedale.",
+  "townLoc": "Centro, vicino all’ospedale",
   "papDesc": "Internista con studio proprio a Kos città dal 2000, con specializzazione aggiuntiva in ipertensione. Nello studio si può fare, tra l’altro, un elettrocardiogramma (ECG).",
   "chaDesc": "Specialista in medicina interna con oltre 35 anni di esperienza con visitatori internazionali a Kos. Visite in inglese, tedesco e greco. Durante l’orario di studio non serve appuntamento; su accordo telefonico lo studio può aprire anche al mattino. Riceverete una ricevuta medica per la vostra assicurazione di viaggio.",
-  "chaLoc": "A Zipari, sulla strada principale che attraversa il paese verso Kos città, proprio accanto a una farmacia.",
+  "chaLoc": "Strada principale, proprio accanto a una farmacia",
   "kamDesc": "Medico di base (medicina generale e di famiglia) con 35 anni di esperienza, tra l’altro come direttore dell’ospedale di Kos. Specializzato inoltre in diabetologia e geriatria. Parla correntemente italiano e un po’ di inglese.",
-  "kamLoc": "A Zipari. Cercate la croce verde e l’insegna «Primary Medical Care».",
+  "kamLoc": "Cercate la croce verde e l’insegna «Primary Medical Care»",
   "mhkDesc": "Studio privato di MedHome Hippocrates a Kardamena. Qui MedHome ha iniziato nel 2007 con la medicina generale per residenti e turisti. MedHome è raggiungibile 24 ore su 24, ha ambulanze proprie e i medici vengono anche in hotel.",
-  "mhkLoc": "Nel paese di Kardamena. Chiamate per il luogo esatto; MedHome può anche venire da voi.",
-  "mhpDesc": "Nuovo studio privato di MedHome Hippocrates nel paese di Pyli, aperto nel 2026. MedHome è raggiungibile 24 ore su 24, ha ambulanze proprie e i medici vengono anche in hotel.",
-  "mhpLoc": "Nel paese di Pyli. Chiamate per il luogo esatto; MedHome può anche venire da voi.",
+  "mhkLoc": "Chiamate per il luogo esatto",
+  "mhpDesc": "Nuovo studio privato di MedHome Hippocrates a Pyli, aperto nel 2026. MedHome è raggiungibile 24 ore su 24, ha ambulanze proprie e i medici vengono anche in hotel.",
+  "mhpLoc": "Chiamate per il luogo esatto",
   "pubDesc": "Ambulatorio regionale pubblico (Περιφερειακό Ιατρείο) di Kardamena, parte della sanità pubblica greca. Chiamate prima per sapere se c’è un medico.",
   "pubName": "Ambulatorio pubblico di Kardamena",
-  "lalLoc": "A Psalidi, sulla strada che da Kos città porta verso Therma.",
+  "lalLoc": "Sulla strada principale verso Therma",
   "hInfo": "Da sapere",
   "pInfo1": "<strong>Ospedale:</strong> La maggior parte dei greci va all’ospedale pubblico perché è gratuito. Dal medico di base privato si paga quasi sempre di tasca propria.",
   "pInfo2": "<strong>Farmacia:</strong> Per i piccoli disturbi in Grecia si va di solito prima in farmacia. I farmacisti greci sono molto preparati, sanno molto di disturbi e medicinali e fanno perfino le iniezioni.",
   "rTigaki": "Tigaki",
   "lPlace": "Luogo",
-  "tigLoc": "A Tigaki, sulla strada provinciale che attraversa il paese.",
+  "tigLoc": "Sulla strada che attraversa il paese",
   "tigDesc": "Questo medico si è formato in Germania all’Università di Colonia, dove ha anche conseguito il dottorato. È specializzato in medicina generale e medicina dello sport, secondo le linee guida mediche ufficiali tedesche. Nel suo studio copre tutta l’assistenza di base, dai bambini agli adulti, compresi i disturbi ortopedici. Ha lavorato per anni in ospedali tedeschi e parla fluentemente tedesco e inglese, quindi la comunicazione non è un problema per i visitatori stranieri. Per i turisti a Kos offre aiuto medico per disturbi non acuti e altri problemi di salute durante il soggiorno.",
   "tDoc": "Medico di base",
   "xMed": "Kos Medicare è una clinica privata che offre anche il primo soccorso privato.",
   "xInt": "In Grecia un internista (Pathologos) lavora in gran parte come medico di base per adulti.",
-  "xPub": "Questo è un piccolo ambulatorio medico dello Stato greco."
+  "xPub": "Questo è un piccolo ambulatorio medico dello Stato greco.",
+  "hCall": "Chiamate per gli orari",
+  "cwMedicare": "Disturbi generali e primo soccorso privato, breve osservazione e ambulanza propria.",
+  "cwLalla": "Medico di base per disturbi generali, raggiungibile 24 ore su 24 e viene anche in hotel.",
+  "cwLamp": "Medico di base privato a Tigaki per disturbi generali e turisti.",
+  "cwChantzos": "Internista (medico di base per adulti), abituato ai turisti; al mattino su appuntamento, la sera orario di visita.",
+  "cwMedhome": "Studio privato di MedHome, raggiungibile per telefono 24 ore su 24 (il medico può venire anche in hotel).",
+  "cwKambanis": "Medico di base per disturbi generali, raggiungibile anche tramite WhatsApp.",
+  "cwPeridis": "Medico di base privato per disturbi generali, con orario di visita anche il sabato e la domenica.",
+  "cwLoizos": "Medico di base privato per disturbi generali a Kefalos (visite da mar a sab).",
+  "cwKiour": "Internista (medico di base per adulti) per disturbi generali e infezioni.",
+  "cwPapa": "Internista (medico di base per adulti) per disturbi generali.",
+  "cwPublic": "Presidio statale per le cure di base; personale limitato, quindi chiamate sempre prima per sapere se c’è un medico."
  },
  "tr": {
   "medDesc": "Kos’taki Medicare, konaklaması sırasında aile hekimine ihtiyaç duyan veya sağlık şikayeti olan turistler ve ziyaretçiler için ulaşılır ve güvenilir bir sağlık hizmetidir. Hekimler ve çalışanlar İngilizce konuşur ve uluslararası hastalara yardım etmeye alışkındır. Sigorta, sevk ve evrak işleri düzenlidir; böylece hızlı ve uğraşsız yardım alırsın. Acil olmayan tıbbi sorular veya ani şikayetler için buraya kolayca gelebilirsin.",
-  "medLoc": "Kos şehrinde, hastanenin karşısında.",
+  "medLoc": "Hastanenin karşısında",
   "medType": "Özel klinik · Özel ilk yardım",
   "lallaDesc": "Tıp doktoru Nikoletta Lalla 1996’dan beri Kos adasında güvenilir ve profesyonel tıbbi bakım sunar. Kos Tıp Birliği’nin kayıtlı üyesidir ve akıcı İngilizce ve Almanca konuşur. Tatilinizde tıbbi şikayetlerde onu doğrudan telefonla arayabilirsiniz. Gerekirse otel ziyareti veya muayenehanesinde bir görüşme için randevu ayarlar ve günde 24 saat hazırdır. Kontrol tetkikleri, uzmanlarla iş birliği ve seyahat sigortası da sizin için düzenlenir.",
   "loiDesc": "Medical Center Loizos (Dr. Stamatios Loizos), Kefalos’ta özel bir aile hekimidir; yani devlet hastanesi veya kamuya ait bir ilk yardım noktası değildir. Kefalos’taki kamuya ait bölgesel sağlık ocağının Mayıs 2026’dan beri kadrolu doktoru yoktur. Acil durumda Kos şehrindeki hastaneye gidin ya da 112 veya 166’yı arayın.",
-  "loiLoc": "Kefalos köyünde, adanın en ucunda, Kos şehrine en uzak nokta. Google Maps’te bu yer «Medical Center Loizos» olarak görünür.",
-  "kardLoc": "Kardamena köyünde.",
+  "loiLoc": "",
+  "kardLoc": "",
   "bRoute": "Yol tarifi",
   "title": "Aile hekimleri",
   "near": "Yakınımda",
@@ -643,41 +702,53 @@ window.HK_DICT = {
   "closed": "kapalı",
   "chMorning": "Sabahları telefonla randevuyla",
   "perDesc": "Kos şehir merkezinde kendi muayenehanesi olan aile hekimi (genel ve aile hekimliği).",
-  "perLoc": "Kos şehir merkezinde, hastaneyle aynı caddede (Ippokratous), hastaneye yaklaşık 200 m.",
+  "perLoc": "Merkez, hastaneye yaklaşık 200 m",
   "kioDesc": "2022’den beri Kos şehrinde kendi modern muayenehanesi olan dahiliye uzmanı. Muayenehanede diğerlerinin yanı sıra tanı testleri, oksijen tedavisi, nebulizatör tedavisi ve damardan ilaç veya serum mümkündür.",
-  "townLoc": "Kos şehir merkezinde, hastaneye yürüme mesafesinde.",
+  "townLoc": "Merkez, hastaneye yakın",
   "papDesc": "2000’den beri Kos şehrinde kendi muayenehanesi olan, yüksek tansiyon konusunda ek uzmanlığı bulunan dahiliye uzmanı. Muayenehanede diğerlerinin yanı sıra EKG çekilebilir.",
   "chaDesc": "Kos’ta uluslararası ziyaretçileri tedavi etmede 35 yılı aşkın deneyime sahip dahiliye uzmanı. Muayene İngilizce, Almanca ve Yunanca yapılır. Muayene saatlerinde randevu gerekmez; telefonla anlaşarak muayenehane sabahları da açılabilir. Seyahat sigortanız için tıbbi fatura alırsınız.",
-  "chaLoc": "Zipari’de, köyün içinden Kos şehrine giden ana yolda, bir eczanenin hemen yanında.",
+  "chaLoc": "Ana yol, bir eczanenin hemen yanında",
   "kamDesc": "Kos hastanesinin müdürlüğü de dahil olmak üzere 35 yıllık deneyime sahip aile hekimi (genel ve aile hekimliği). Ayrıca diyabet ve yaşlı bakımında uzmanlaşmıştır. Akıcı İtalyanca ve biraz İngilizce konuşur.",
-  "kamLoc": "Zipari’de. Yeşil haçı ve «Primary Medical Care» tabelasını arayın.",
+  "kamLoc": "Yeşil haçı ve «Primary Medical Care» tabelasını arayın",
   "mhkDesc": "MedHome Hippocrates’in Kardamena’daki özel muayenehanesi. MedHome 2007’de burada yerel halk ve turistler için aile hekimliği hizmetiyle başladı. MedHome günün 24 saati ulaşılabilir, kendi ambulansları vardır ve doktorlar otelinize de gelir.",
-  "mhkLoc": "Kardamena köyünde. Tam yer için arayın; MedHome size de gelebilir.",
-  "mhpDesc": "MedHome Hippocrates’in Pyli köyündeki, 2026’da açılan yeni özel muayenehanesi. MedHome günün 24 saati ulaşılabilir, kendi ambulansları vardır ve doktorlar otelinize de gelir.",
-  "mhpLoc": "Pyli köyünde. Tam yer için arayın; MedHome size de gelebilir.",
+  "mhkLoc": "Tam yer için arayın",
+  "mhpDesc": "MedHome Hippocrates’in Pyli’deki, 2026’da açılan yeni özel muayenehanesi. MedHome günün 24 saati ulaşılabilir, kendi ambulansları vardır ve doktorlar otelinize de gelir.",
+  "mhpLoc": "Tam yer için arayın",
   "pubDesc": "Yunan kamu sağlık sisteminin parçası olan Kardamena kamu bölge sağlık noktası (Περιφερειακό Ιατρείο). Doktor olup olmadığını öğrenmek için önce arayın.",
   "pubName": "Kardamena kamu sağlık noktası",
-  "lalLoc": "Psalidi’de, Kos şehrinden Therma yönüne giden ana yolda.",
+  "lalLoc": "Therma yönüne giden ana yolda",
   "hInfo": "Bilmekte fayda var",
   "pInfo1": "<strong>Hastane:</strong> Çoğu Yunan, ücretsiz olduğu için devlet hastanesine gider. Özel aile hekiminde ise neredeyse her zaman ücreti kendiniz ödersiniz.",
   "pInfo2": "<strong>Eczane:</strong> Yunanistan’da küçük rahatsızlıklarda insanlar genellikle önce eczaneye gider. Yunan eczacılar çok bilgilidir; rahatsızlıklar ve ilaçlar hakkında çok şey bilir, hatta iğne yaparlar.",
   "rTigaki": "Tigaki",
   "lPlace": "Yer",
-  "tigLoc": "Tigaki’de, köyün içinden geçen il yolunda.",
+  "tigLoc": "Köyün içinden geçen yolda",
   "tigDesc": "Bu hekim Almanya’da Köln Üniversitesi’nde eğitim gördü ve doktorasını da orada yaptı. Resmi Alman tıp kurallarına göre aile hekimliği ve spor hekimliğinde uzmanlaşmıştır. Muayenehanesinde çocuklardan yetişkinlere birinci basamak bakımın tamamını, ortopedik şikayetler dahil, ele alır. Yıllarca Alman hastanelerinde çalıştı ve akıcı Almanca ve İngilizce konuşur; yabancı ziyaretçiler için iletişim sorun olmaz. Kos’taki turistlere, konaklama sırasında acil olmayan şikayetler ve diğer sağlık sorunlarında tıbbi yardım sunar.",
   "tDoc": "Aile hekimi",
   "xMed": "Kos Medicare, özel ilk yardım da sunan özel bir kliniktir.",
   "xInt": "Yunanistan'da dahiliye uzmanı (Pathologos) büyük ölçüde yetişkinler için aile hekimi gibi çalışır.",
-  "xPub": "Burası Yunan devletine ait küçük bir sağlık noktasıdır."
+  "xPub": "Burası Yunan devletine ait küçük bir sağlık noktasıdır.",
+  "hCall": "Çalışma saatleri için arayın",
+  "cwMedicare": "Genel şikayetler ve özel ilk yardım, kısa gözlem ve kendi ambulansı.",
+  "cwLalla": "Genel şikayetler için aile hekimi, 24 saat ulaşılabilir ve otelinize de gelir.",
+  "cwLamp": "Tigaki’de genel şikayetler ve turistler için özel aile hekimi.",
+  "cwChantzos": "Dahiliye uzmanı (yetişkinler için aile hekimi), turistlere alışkın; sabahları randevuyla, akşamları muayene saati.",
+  "cwMedhome": "MedHome’un özel muayenehanesi, 24 saat telefonla ulaşılabilir (doktor otelinize de gelebilir).",
+  "cwKambanis": "Genel şikayetler için aile hekimi, WhatsApp üzerinden de ulaşılabilir.",
+  "cwPeridis": "Genel şikayetler için özel aile hekimi, cumartesi ve pazar da muayene yapar.",
+  "cwLoizos": "Kefalos’ta genel şikayetler için özel aile hekimi (salı–cumartesi muayene).",
+  "cwKiour": "Genel şikayetler ve enfeksiyonlar için dahiliye uzmanı (yetişkinler için aile hekimi).",
+  "cwPapa": "Genel şikayetler için dahiliye uzmanı (yetişkinler için aile hekimi).",
+  "cwPublic": "Temel sağlık hizmeti için devlet sağlık noktası; personeli sınırlıdır, bu yüzden doktor olup olmadığını her zaman önce arayın."
  },
  "es": {
   "medDesc": "Medicare en Kos es un servicio médico accesible y fiable para turistas y visitantes que durante su estancia necesitan un médico de cabecera o tienen molestias. Los médicos y el personal hablan inglés y están acostumbrados a ayudar a pacientes internacionales. Todo lo de seguros, derivaciones y administración está bien organizado, así que te atienden rápido y sin complicaciones. Para preguntas médicas no agudas o molestias repentinas puedes acudir aquí.",
-  "medLoc": "En la ciudad de Kos, frente al hospital.",
+  "medLoc": "Frente al hospital",
   "medType": "Clínica privada · Primeros auxilios privados",
   "lallaDesc": "La doctora Nikoletta Lalla ofrece desde 1996 atención médica fiable y profesional en la isla de Kos. Es miembro registrado de la Asociación Médica de Kos y habla inglés y alemán con fluidez. Durante las vacaciones puedes localizarla directamente por teléfono si tienes molestias. Si hace falta concierta una visita al hotel o una consulta en su clínica y está disponible las 24 horas. También se organiza todo en controles posteriores, colaboración con especialistas y seguros de viaje.",
   "loiDesc": "Medical Center Loizos (Dr. Stamatios Loizos) es un médico de cabecera privado en Kefalos, es decir, no es un hospital público ni un puesto público de primeros auxilios. El consultorio médico regional público de Kefalos no tiene médico fijo desde mayo de 2026. En caso de urgencia, vaya al hospital de la ciudad de Kos o llame al 112 o al 166.",
-  "loiLoc": "En el pueblo de Kefalos, en el extremo de la isla, el punto más alejado de la ciudad de Kos. En Google Maps este lugar aparece como «Medical Center Loizos».",
-  "kardLoc": "En el pueblo de Kardamena.",
+  "loiLoc": "",
+  "kardLoc": "",
   "bRoute": "Ruta",
   "title": "Médicos de cabecera",
   "near": "Cerca de mí",
@@ -728,32 +799,44 @@ window.HK_DICT = {
   "closed": "cerrado",
   "chMorning": "Por la mañana con cita telefónica",
   "perDesc": "Médico de cabecera (medicina general y familiar) con consulta propia en el centro de la ciudad de Kos.",
-  "perLoc": "En el centro de la ciudad de Kos, en la misma calle que el hospital (Ippokratous), a unos 200 m.",
+  "perLoc": "Centro, a unos 200 m del hospital",
   "kioDesc": "Internista con consulta propia y moderna en la ciudad de Kos desde 2022. En la consulta se ofrecen, entre otras cosas, pruebas diagnósticas, oxigenoterapia, nebulizaciones y medicación o goteros por vía intravenosa.",
-  "townLoc": "En el centro de la ciudad de Kos, a poca distancia a pie del hospital.",
+  "townLoc": "Centro, cerca del hospital",
   "papDesc": "Internista con consulta propia en la ciudad de Kos desde 2000, con especialización adicional en hipertensión. En la consulta se puede hacer, entre otras cosas, un electrocardiograma (ECG).",
   "chaDesc": "Especialista en medicina interna con más de 35 años de experiencia con visitantes internacionales en Kos. Consultas en inglés, alemán y griego. Durante el horario de consulta no hace falta cita; con acuerdo telefónico la consulta también puede abrir por la mañana. Recibirá un recibo médico para su seguro de viaje.",
-  "chaLoc": "En Zipari, en la carretera principal que cruza el pueblo hacia la ciudad de Kos, justo al lado de una farmacia.",
+  "chaLoc": "Carretera principal, justo al lado de una farmacia",
   "kamDesc": "Médico de cabecera (medicina general y familiar) con 35 años de experiencia, entre otros como director del hospital de Kos. Especializado además en diabetes y atención a personas mayores. Habla italiano con fluidez y algo de inglés.",
-  "kamLoc": "En Zipari. Busque la cruz verde y el letrero «Primary Medical Care».",
+  "kamLoc": "Busque la cruz verde y el letrero «Primary Medical Care»",
   "mhkDesc": "Consulta privada de MedHome Hippocrates en Kardamena. Aquí empezó MedHome en 2007 con medicina general para residentes y turistas. MedHome está disponible las 24 horas, tiene ambulancias propias y los médicos también van a su hotel.",
-  "mhkLoc": "En el pueblo de Kardamena. Llame para saber el lugar exacto; MedHome también puede ir a usted.",
-  "mhpDesc": "Nueva consulta privada de MedHome Hippocrates en el pueblo de Pyli, abierta en 2026. MedHome está disponible las 24 horas, tiene ambulancias propias y los médicos también van a su hotel.",
-  "mhpLoc": "En el pueblo de Pyli. Llame para saber el lugar exacto; MedHome también puede ir a usted.",
+  "mhkLoc": "Llame para saber el lugar exacto",
+  "mhpDesc": "Nueva consulta privada de MedHome Hippocrates en Pyli, abierta en 2026. MedHome está disponible las 24 horas, tiene ambulancias propias y los médicos también van a su hotel.",
+  "mhpLoc": "Llame para saber el lugar exacto",
   "pubDesc": "Consultorio regional público (Περιφερειακό Ιατρείο) de Kardamena, parte de la sanidad pública griega. Llame primero para saber si hay un médico.",
   "pubName": "Consultorio público de Kardamena",
-  "lalLoc": "En Psalidi, en la carretera que va de la ciudad de Kos hacia Therma.",
+  "lalLoc": "En la carretera principal hacia Therma",
   "hInfo": "Conviene saber",
   "pInfo1": "<strong>Hospital:</strong> La mayoría de los griegos va al hospital público porque es gratuito. En un médico de cabecera privado casi siempre se paga uno mismo.",
   "pInfo2": "<strong>Farmacia:</strong> Para molestias leves, en Grecia la gente suele ir primero a la farmacia. Los farmacéuticos griegos son muy competentes, saben mucho de dolencias y medicamentos e incluso ponen inyecciones.",
   "rTigaki": "Tigaki",
   "lPlace": "Lugar",
-  "tigLoc": "En Tigaki, en la carretera provincial que atraviesa el pueblo.",
+  "tigLoc": "En la carretera que atraviesa el pueblo",
   "tigDesc": "Este médico se formó en Alemania en la Universidad de Colonia, donde también se doctoró. Está especializado en medicina general y medicina deportiva, según las directrices médicas oficiales alemanas. En su consulta cubre toda la atención primaria, de niños a adultos, incluidos problemas ortopédicos. Trabajó durante años en hospitales alemanes y habla alemán e inglés con fluidez, así que la comunicación no es un problema para visitantes extranjeros. Para turistas en Kos ofrece ayuda médica en molestias no agudas y otros problemas de salud durante la estancia.",
   "tDoc": "Médico de cabecera",
   "xMed": "Kos Medicare es una clínica privada que también ofrece primeros auxilios privados.",
   "xInt": "En Grecia, un internista (Pathologos) trabaja en gran parte como médico de cabecera para adultos.",
-  "xPub": "Este es un pequeño centro médico del Estado griego."
+  "xPub": "Este es un pequeño centro médico del Estado griego.",
+  "hCall": "Llame para conocer el horario",
+  "cwMedicare": "Molestias generales y primeros auxilios privados, observación breve y ambulancia propia.",
+  "cwLalla": "Médico de cabecera para molestias generales, disponible las 24 horas y también va a su hotel.",
+  "cwLamp": "Médico de cabecera privado en Tigaki para molestias generales y turistas.",
+  "cwChantzos": "Internista (médico de cabecera para adultos), acostumbrado a turistas; por la mañana con cita, por la tarde horario de consulta.",
+  "cwMedhome": "Consulta privada de MedHome, disponible por teléfono las 24 horas (el médico también puede ir a su hotel).",
+  "cwKambanis": "Médico de cabecera para molestias generales, también disponible por WhatsApp.",
+  "cwPeridis": "Médico de cabecera privado para molestias generales, con consulta también los sábados y domingos.",
+  "cwLoizos": "Médico de cabecera privado para molestias generales en Kefalos (consulta de mar a sáb).",
+  "cwKiour": "Internista (médico de cabecera para adultos) para molestias generales e infecciones.",
+  "cwPapa": "Internista (médico de cabecera para adultos) para molestias generales.",
+  "cwPublic": "Centro estatal para atención básica; personal limitado, así que llame siempre primero para saber si hay un médico."
  }
 };
 </script>
@@ -765,40 +848,40 @@ window.HK_DICT = {
   function c(lat, lon) { return q(lat + "," + lon); }
   /* Volgorde = prioriteit: toeristgericht / meertalig eerst. Alleen geverifieerde gegevens. */
   var DOCS = [
-    { id: "medicare", r: "kos", xWhat: "xMed",  type: "tClinic", sub: "medType", tour: 1, langs: ["EN"], name: "Kos Medicare", lat: 36.8920501, lon: 27.2917778, route: c(36.8920501, 27.2917778),
+    { id: "medicare", cw: "cwMedicare", r: "kos", xWhat: "xMed",  type: "tClinic", sub: "medType", tour: 1, langs: ["EN"], name: "Kos Medicare", lat: 36.8920501, lon: 27.2917778, route: c(36.8920501, 27.2917778),
       img: "img/hk/huisarts-medicare-logo.png", fit: 1, own: 1, desc: "medDesc", loc: "medLoc", addr: "Leof. El. Venizelou 5, Kos 853 00",
       hours: [["dDaily", "09:00–22:00"]], phones: [["+302242023330", "+30 22420 23330", "phTel"], ["+306999233343", "+30 699 923 3343", "phMob"], ["+306944141614", "+30 694 414 1614", "phMob"]] },
-    { id: "lalla", r: "psalidi", type: "tGp", tour: 1, langs: ["EN", "DE"], name: "Dr. Nikoletta Lalla", lat: 36.8856811, lon: 27.3095779, route: "https://maps.app.goo.gl/jsTrpnvB8iaxUmTA7",
+    { id: "lalla", cw: "cwLalla", r: "psalidi", type: "tGp", tour: 1, langs: ["EN", "DE"], name: "Dr. Nikoletta Lalla", lat: 36.8856811, lon: 27.3095779, route: "https://maps.app.goo.gl/jsTrpnvB8iaxUmTA7",
       img: "img/hk/huisarts-psalidi-dokter.jpg", own: 1, desc: "lallaDesc", loc: "lalLoc", addr: "Leof. Georgiou Papandreou 35, Kos 853 00",
       hours: [["dDaily", "@ph24"]], phones: [["+302242021442", "+30 22420 21442", "phTel"], ["+306944642229", "+30 694 464 2229", "phWa"]] },
-    { id: "lamprianidis", r: "tigaki", type: "tGp", tour: 1, langs: ["DE", "EN"], name: "Dr. Konstantinos Lamprianidis", lat: 36.884912, lon: 27.185604, route: "https://maps.app.goo.gl/KiPrNZRkDCD3RhYi9",
+    { id: "lamprianidis", cw: "cwLamp", r: "tigaki", type: "tGp", tour: 1, langs: ["DE", "EN"], name: "Dr. Konstantinos Lamprianidis", lat: 36.884912, lon: 27.185604, route: "https://maps.app.goo.gl/KiPrNZRkDCD3RhYi9",
       img: "img/hk/huisarts-tigaki-dokter.jpg", own: 1, pos: "50% 20%", desc: "tigDesc", loc: "tigLoc", addr: "Epar. Od. Tigkakiou, Tigaki 853 00",
       hours: [["dDaily", "@ph24"]], phones: [["+306944533440", "+30 694 453 3440", "phWa"]] },
-    { id: "chantzos", r: "zipari", xWhat: "xInt",  type: "tInt", tour: 1, langs: ["EN", "DE"], name: "Dr. Konstantinos Chantzos", lat: 36.8763683, lon: 27.2063139, route: c(36.8763683, 27.2063139),
+    { id: "chantzos", cw: "cwChantzos", r: "zipari", xWhat: "xInt",  type: "tInt", tour: 1, langs: ["EN", "DE"], name: "Dr. Konstantinos Chantzos", lat: 36.8763683, lon: 27.2063139, route: c(36.8763683, 27.2063139),
       img: IMG.sp, desc: "chaDesc", loc: "chaLoc", addr: "Konstantinoupoleos – Eleftherias, Zipari 853 00",
       hours: [["dMoFr", "17:00–21:00"], ["chMorning", ""]], phones: [["+302242068667", "+30 22420 68667", "phTel"], ["+306944558338", "+30 694 455 8338", "phMob"]] },
-    { id: "medhome-kardamena", r: "kardamena", type: "tClinic", tour: 1, langs: [], name: "MedHome Hippocrates Kardamena", lat: 36.7823944, lon: 27.1432793, route: q("MedHome Hippocrates Kardamena Kos"),
+    { id: "medhome-kardamena", cw: "cwMedhome", r: "kardamena", type: "tClinic", tour: 1, langs: [], name: "MedHome Hippocrates Kardamena", lat: 36.7823944, lon: 27.1432793, route: q("MedHome Hippocrates Kardamena Kos"),
       img: IMG.tas, desc: "mhkDesc", loc: "mhkLoc", addr: "Kardamena, Kos",
       hours: [["dDaily", "@ph24"]], phones: [["+302242067160", "+30 22420 67160", "ph24"]] },
-    { id: "medhome-pyli", r: "pyli", type: "tClinic", tour: 1, langs: [], name: "MedHome Hippocrates Pyli", lat: 36.8460617, lon: 27.1603596, route: q("MedHome Hippocrates Pyli Kos"),
+    { id: "medhome-pyli", cw: "cwMedhome", r: "pyli", type: "tClinic", tour: 1, langs: [], name: "MedHome Hippocrates Pyli", lat: 36.8460617, lon: 27.1603596, route: q("MedHome Hippocrates Pyli Kos"),
       img: IMG.st, desc: "mhpDesc", loc: "mhpLoc", addr: "Pyli, Kos",
       hours: [["dDaily", "@ph24"]], phones: [["+302242067160", "+30 22420 67160", "ph24"]] },
-    { id: "kambanis", r: "zipari", type: "tGp", tour: 0, langs: ["IT", "EN"], name: "Dr. Ioannis Kambanis", lat: 36.8763069, lon: 27.2050897, route: "https://maps.app.goo.gl/TDy21oU7XZPfdvbi6",
+    { id: "kambanis", cw: "cwKambanis", r: "zipari", type: "tGp", tour: 0, langs: ["IT", "EN"], name: "Dr. Ioannis Kambanis", lat: 36.8763069, lon: 27.2050897, route: "https://maps.app.goo.gl/TDy21oU7XZPfdvbi6",
       img: IMG.st, desc: "kamDesc", loc: "kamLoc", addr: "Zipari 853 01, Kos",
       hours: [["dMoFr", "08:30–13:30 · 17:00–20:00"], ["dSa", "09:00–12:00"], ["dSu", "@closed"]], phones: [["+302242069731", "+30 22420 69731", "phTel"], ["+306944697700", "+30 694 469 7700", "phWa"]] },
-    { id: "peridis", r: "kos", type: "tGp", tour: 0, langs: [], name: "Dr. Antonios Peridis", lat: 36.8929225, lon: 27.2895056, route: c(36.8929225, 27.2895056),
+    { id: "peridis", cw: "cwPeridis", r: "kos", type: "tGp", tour: 0, langs: [], name: "Dr. Antonios Peridis", lat: 36.8929225, lon: 27.2895056, route: c(36.8929225, 27.2895056),
       img: IMG.tas, desc: "perDesc", loc: "perLoc", addr: "Ippokratous 6 (Ιπποκράτους 6), Kos 853 00",
       hours: [["dMoFr", "09:30–13:00 · 18:00–21:00"], ["dSaSu", "10:00–12:00 · 19:00–20:00"]], phones: [["+302242024384", "+30 22420 24384", "phTel"]] },
-    { id: "loizos", r: "kefalos", type: "tGp", tour: 0, langs: [], name: "Medical Center Loizos", lat: 36.7423076, lon: 26.9591101, route: "https://maps.app.goo.gl/tNp53Eefht4jeeTW6",
+    { id: "loizos", cw: "cwLoizos", r: "kefalos", type: "tGp", tour: 0, langs: [], name: "Medical Center Loizos", lat: 36.7423076, lon: 26.9591101, route: "https://maps.app.goo.gl/tNp53Eefht4jeeTW6",
       img: IMG.sp, desc: "loiDesc", loc: "loiLoc", addr: "Kefalos 853 01, Kos",
       hours: [["dTuFr", "09:00–13:30 · 17:30–21:00"], ["dSa", "10:00–12:00"], ["dMoSu", "@closed"]], phones: [["+302242071070", "+30 22420 71070", "phTel"]] },
-    { id: "kiourtsidou", r: "kos", xWhat: "xInt",  type: "tInt", tour: 0, langs: [], name: "Dr. Alla Kiourtsidou", lat: 36.8903356, lon: 27.2918025, route: q("Πατριάρχου Γρηγορίου Ε΄ 1, Κως 853 00"),
+    { id: "kiourtsidou", cw: "cwKiour", r: "kos", xWhat: "xInt",  type: "tInt", tour: 0, langs: [], name: "Dr. Alla Kiourtsidou", lat: 36.8903356, lon: 27.2918025, route: q("Πατριάρχου Γρηγορίου Ε΄ 1, Κως 853 00"),
       img: IMG.st, desc: "kioDesc", loc: "townLoc", addr: "Patriarchou Grigoriou E΄ 1 (Πατριάρχου Γρηγορίου Ε΄ 1), Kos 853 00",
       hours: [["dMoTuThFr", "08:30–13:00 · 18:00–21:00"], ["dWe", "08:30–13:00"], ["dSaSu", "@closed"]], phones: [["+302242303589", "+30 22423 03589", "phTel"]] },
-    { id: "papachristos", r: "kos", xWhat: "xInt",  type: "tInt", tour: 0, langs: [], name: "Dr. Sevastianos Papachristos", lat: 36.8908137, lon: 27.2937544, route: c(36.8908137, 27.2937544),
+    { id: "papachristos", cw: "cwPapa", r: "kos", xWhat: "xInt",  type: "tInt", tour: 0, langs: [], name: "Dr. Sevastianos Papachristos", lat: 36.8908137, lon: 27.2937544, route: c(36.8908137, 27.2937544),
       img: IMG.sp, desc: "papDesc", loc: "townLoc", addr: "Filimonos 10 (Φιλήμωνος 10), Kos 853 00",
       hours: null, phones: [["+302242029639", "+30 22420 29639", "phTel"]] },
-    { id: "kardamena-public", r: "kardamena", xWhat: "xPub",  type: "tPublic", pub: 1, tour: 0, langs: [], nameKey: "pubName", lat: 36.7823944, lon: 27.1432793, route: q("Περιφερειακό Ιατρείο Καρδάμαινας"),
+    { id: "kardamena-public", cw: "cwPublic", r: "kardamena", xWhat: "xPub",  type: "tPublic", pub: 1, tour: 0, langs: [], nameKey: "pubName", lat: 36.7823944, lon: 27.1432793, route: q("Περιφερειακό Ιατρείο Καρδάμαινας"),
       img: IMG.tas, desc: "pubDesc", loc: "kardLoc", addr: "Kardamena 853 02, Kos",
       hours: null, phones: [["+302242091202", "+30 22420 91202", "phTel"]] }
   ];
@@ -875,13 +958,37 @@ window.HK_DICT = {
   });
   function setNearUi(on) { nearBtn.classList.toggle("on", on); nearBtn.setAttribute("aria-pressed", on ? "true" : "false"); }
 
+  var IC_CLOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 7v5l3.5 2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
+  var IC_PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>';
+  function hoursLine(d) {
+    if (!d.hours) return t("hCall");
+    return d.hours.map(function (x) {
+      if (x[1] === "@ph24") return t("ph24");
+      var v = hoursVal(x[1]);
+      return v ? t(x[0]) + " " + v : t(x[0]);
+    }).join(" · ");
+  }
   function cardHtml(d) {
     var dist = distOf(d);
-    return '<div class="ph"><img src="' + d.img + '"' + (d.pos ? ' style="--pos:' + d.pos + '"' : "") + ' alt="' + (d.own ? esc(nameOf(d)) : "") + '"' + (d.fit ? ' class="fit"' : "") + ">" +
-      (dist != null ? '<span class="dist">' + fmtDist(dist) + "</span>" : "") + "</div>" +
+    var photo = d.own ? '<div class="ph"><img src="' + d.img + '"' + (d.pos ? ' style="--pos:' + d.pos + '"' : "") + ' alt="' + esc(nameOf(d)) + '"' + (d.fit ? ' class="fit"' : "") + ">" +
+      (dist != null ? '<span class="dist">' + fmtDist(dist) + "</span>" : "") + "</div>" : "";
+    var loc = t(d.loc);
+    return photo +
       '<div class="bd"><div class="nm">' + esc(nameOf(d)) + "</div>" +
-      '<div class="meta"><span class="pill place">' + esc(regionLabel(d.r)) + "</span><span class=\"pill type\">" + esc(t("tDoc")) + "</span>" + badges(d) + "</div>" +
-      '<div class="loc">' + esc(t(d.loc)) + "</div></div>";
+      '<div class="meta"><span class="pill place">' + esc(regionLabel(d.r)) + "</span>" + '<span class="pill type">' + esc(t("tDoc")) + "</span>" + badges(d) +
+      (dist != null && !d.own ? '<span class="pill dist-pill">' + fmtDist(dist) + "</span>" : "") + "</div>" +
+      '<div class="what">' + esc(t(d.cw)) + "</div>" +
+      '<div class="hline">' + IC_CLOCK + "<span>" + esc(hoursLine(d)) + "</span></div>" +
+      (loc ? '<div class="hline where">' + IC_PIN + "<span>" + esc(loc) + "</span></div>" : "") +
+      "</div>";
+  }
+  function fitDeck() {
+    var cs = cards();
+    cs.forEach(function (c) { c.style.bottom = "auto"; c.style.height = "auto"; });
+    var m = 0;
+    if (cs.length) m = cs[index].offsetHeight;
+    cs.forEach(function (c) { c.style.height = ""; c.style.bottom = ""; });
+    if (m) document.getElementById("deck").style.height = (m + 22) + "px";
   }
 
   function build(resetIndex) {
@@ -905,6 +1012,7 @@ window.HK_DICT = {
     document.getElementById("deckNext").hidden = single;
     renderSelect();
     place();
+    fitDeck();
   }
 
   function cards() { return Array.prototype.slice.call(stage.children); }
@@ -917,7 +1025,7 @@ window.HK_DICT = {
       card.style.pointerEvents = rel === 0 ? "auto" : "none";
       card.setAttribute("aria-hidden", rel === 0 ? "false" : "true");
       card.tabIndex = rel === 0 ? 0 : -1;
-      card.style.visibility = rel > 2 ? "hidden" : "visible";
+      card.style.visibility = rel > 0 ? "hidden" : "visible";
       if (rel === 0) card.style.transform = "translate3d(0,0,0) rotate(0deg)";
       else if (rel === 1) card.style.transform = "translate3d(0,12px,0) scale(0.96)";
       else card.style.transform = "translate3d(0,22px,0) scale(0.92)";
@@ -932,7 +1040,7 @@ window.HK_DICT = {
     var card = cs[index];
     card.style.transition = "transform .28s ease";
     card.style.transform = "translate3d(" + (dir * 120) + "%,0,0) rotate(" + (dir * 16) + "deg)";
-    window.setTimeout(function () { index = (index + (dir < 0 ? 1 : n - 1)) % n; place(); busy = false; }, 280);
+    window.setTimeout(function () { index = (index + (dir < 0 ? 1 : n - 1)) % n; place(); fitDeck(); busy = false; }, 280);
   }
   function bindCard(card, d) {
     card.addEventListener("pointerdown", function (e) {
@@ -982,7 +1090,7 @@ window.HK_DICT = {
     if (d.xWhat) h += "<p>" + esc(t(d.xWhat)) + "</p>";
     h += '<p class="note">' + esc(t(d.pub ? "pubNote" : "privNote")) + "</p>";
     if (d.langs && d.langs.length) h += '<div class="dt-row"><strong>' + esc(t("lLang")) + "</strong>" + esc(d.langs.join(" · ")) + "</div>";
-    h += '<div class="dt-row"><strong>' + esc(t("lWhere")) + "</strong>" + esc(t(d.loc)) + "</div>";
+    if (t(d.loc)) h += '<div class="dt-row"><strong>' + esc(t("lWhere")) + "</strong>" + esc(t(d.loc)) + "</div>";
     h += '<div class="dt-row"><strong>' + esc(t("lAddr")) + "</strong>" + esc(d.addr) + "</div>";
     h += '<div class="dt-row"><strong>' + esc(t("lHours")) + "</strong>";
     if (d.hours) {
