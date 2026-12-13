@@ -8,6 +8,10 @@
       nl: "Werken aan het net", de: "Arbeiten am Netz", en: "Work on the network",
       it: "Lavori sulla rete", tr: "Şebekede çalışma", es: "Trabajos en la red"
     },
+    "Συντήρηση": {
+      nl: "Onderhoud", de: "Wartung", en: "Maintenance",
+      it: "Manutenzione", tr: "Bakım", es: "Mantenimiento"
+    },
     "Λειτουργία": {
       nl: "Werking van het net", de: "Netzbetrieb", en: "Network operation",
       it: "Esercizio della rete", tr: "Şebeke işletmesi", es: "Funcionamiento de la red"
@@ -26,7 +30,9 @@
       otherTitle: "Andere eilanden in de Dodekanesos",
       when: "Van {from} tot {to}",
       places: "Gemeente / dorp",
-      official: "Tekst van ΔΕΔΔΗΕ (Grieks)",
+      official: "Wat de lijst zegt (vertaald uit het Grieks)",
+      orig: "Grieks origineel",
+      xlate: "De tekst van ΔΕΔΔΗΕ is automatisch uit het Grieks vertaald naar de gekozen taal. Plaatsnamen staan in Latijnse letters.",
       reason: "Reden",
       checked: "Lijst opgehaald: {time}. Ongeveer elk uur ververst.",
       hint: "Dit is de openbare lijst van geplande werken, niet een meting of je lamp het nu doet. Een plotselinge storing staat hier niet altijd in."
@@ -43,7 +49,9 @@
       otherTitle: "Andere Inseln im Dodekanes",
       when: "Von {from} bis {to}",
       places: "Gemeinde / Ort",
-      official: "Text von ΔΕΔΔΗΕ (Griechisch)",
+      official: "Was die Liste sagt (aus dem Griechischen übersetzt)",
+      orig: "Griechisches Original",
+      xlate: "Der Text von ΔΕΔΔΗΕ wird automatisch aus dem Griechischen in die gewählte Sprache übersetzt. Ortsnamen stehen in lateinischen Buchstaben.",
       reason: "Grund",
       checked: "Liste geholt: {time}. Wird etwa stündlich erneuert.",
       hint: "Das ist die öffentliche Liste geplanter Arbeiten, keine Messung, ob deine Lampe jetzt an ist. Ein plötzlicher Ausfall steht hier nicht immer."
@@ -60,7 +68,9 @@
       otherTitle: "Other islands in the Dodecanese",
       when: "From {from} until {to}",
       places: "Municipality / village",
-      official: "Text from ΔΕΔΔΗΕ (Greek)",
+      official: "What the list says (translated from Greek)",
+      orig: "Greek original",
+      xlate: "The ΔΕΔΔΗΕ text is translated automatically from Greek into the chosen language. Place names are written in Latin letters.",
       reason: "Reason",
       checked: "List fetched: {time}. Refreshed about once an hour.",
       hint: "This is the public list of planned works, not a reading of whether your light is on. A sudden fault is not always listed here."
@@ -77,7 +87,9 @@
       otherTitle: "Altre isole del Dodecaneso",
       when: "Dal {from} al {to}",
       places: "Comune / paese",
-      official: "Testo di ΔΕΔΔΗΕ (greco)",
+      official: "Cosa dice l’elenco (tradotto dal greco)",
+      orig: "Originale greco",
+      xlate: "Il testo di ΔΕΔΔΗΕ è tradotto automaticamente dal greco nella lingua scelta. I nomi dei luoghi sono scritti in lettere latine.",
       reason: "Motivo",
       checked: "Elenco scaricato: {time}. Si aggiorna circa ogni ora.",
       hint: "È l’elenco pubblico dei lavori programmati, non una misura se la tua luce è accesa. Un guasto improvviso non è sempre in elenco."
@@ -94,7 +106,9 @@
       otherTitle: "On İki Ada’daki diğer adalar",
       when: "{from} – {to}",
       places: "Belediye / köy",
-      official: "ΔΕΔΔΗΕ metni (Yunanca)",
+      official: "Listede yazan (Yunancadan çevrildi)",
+      orig: "Yunanca orijinal",
+      xlate: "ΔΕΔΔΗΕ metni Yunancadan seçilen dile otomatik olarak çevrilir. Yer adları Latin harfleriyle yazılır.",
       reason: "Neden",
       checked: "Liste alındı: {time}. Yaklaşık saatte bir yenilenir.",
       hint: "Bu, planlı çalışmaların açık listesidir; lambanın şu an yanıp yanmadığını ölçmez. Ani bir arıza her zaman burada olmaz."
@@ -111,7 +125,9 @@
       otherTitle: "Otras islas del Dodecaneso",
       when: "Del {from} al {to}",
       places: "Municipio / pueblo",
-      official: "Texto de ΔΕΔΔΗΕ (griego)",
+      official: "Lo que dice la lista (traducido del griego)",
+      orig: "Original en griego",
+      xlate: "El texto de ΔΕΔΔΗΕ se traduce automáticamente del griego al idioma elegido. Los nombres de lugares se escriben con letras latinas.",
       reason: "Motivo",
       checked: "Lista descargada: {time}. Se actualiza más o menos cada hora.",
       hint: "Es la lista pública de trabajos previstos, no una medición de si tu luz está encendida. Un fallo repentino no siempre está aquí."
@@ -164,7 +180,75 @@
   function purpose(row) {
     var known = PURPOSE[row.purpose];
     if (known) return known[lang()] || known.en;
+    if (window.HK_EL && row.purpose) return HK_EL.purpose(row.purpose, lang());
     return row.purpose || "";
+  }
+
+
+  /* Only Kos: drop other islands from the municipality list and from the notice text. */
+  var OTHER_ISLANDS = [
+    "νισυρου", "νισυροσ", "τηλου", "τηλοσ", "τηλο", "ροδου", "ροδοσ", "καλυμνιων", "καλυμνου", "καλυμνοσ",
+    "λερου", "λεροσ", "πατμου", "πατμοσ", "καρπαθου", "καρπαθοσ", "κασου", "κασοσ", "συμησ", "συμη",
+    "αστυπαλαιασ", "αστυπαλαια", "χαλκησ", "λειψων", "λειψοι", "αγαθονησιου", "αγαθονησι", "μεγιστησ", "μεγιστη",
+    "ψεριμου", "ψεριμοσ", "τελενδου", "τελενδοσ"
+  ];
+  var OTHER_LATIN = ["nisyros", "tilos", "rhodes", "kalymnos", "leros", "patmos", "karpathos", "kasos", "symi",
+    "astypalaia", "halki", "lipsi", "agathonisi", "kastellorizo", "pserimos", "telendos"];
+
+  function normGr(v) {
+    return String(v || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ς/g, "σ").trim();
+  }
+
+  function stripGreekIslands(text) {
+    return String(text || "").split("\n").map(function (line) {
+      var tokens = line.split(/(\s+|,)/);
+      var nt = tokens.map(function (tk) { return normGr(tk).replace(/[.;:]+$/, ""); });
+      var keep = tokens.map(function () { return true; });
+      function prevWord(i) {
+        var j = i - 1;
+        while (j >= 0 && /^\s*$/.test(tokens[j])) j--;
+        return j;
+      }
+      for (var i = 0; i < tokens.length; i++) {
+        if (OTHER_ISLANDS.indexOf(nt[i]) < 0) continue;
+        keep[i] = false;
+        var j = prevWord(i);
+        for (var k = j + 1; k < i; k++) keep[k] = false;
+        if (j >= 0 && tokens[j] === ",") keep[j] = false;
+        else if (j >= 0 && nt[j] === "και") {
+          keep[j] = false;
+          var q = prevWord(j);
+          for (var m = q + 1; m < j; m++) keep[m] = false;
+          if (q >= 0 && tokens[q] === ",") keep[q] = false;
+        }
+      }
+      return tokens.filter(function (tk, ix) { return keep[ix]; }).join("")
+        .replace(/\s+,/g, ",").replace(/,\s*,/g, ",").replace(/[ \t]{2,}/g, " ").replace(/\s+([.])/g, "$1").trim();
+    }).join("\n");
+  }
+
+  function stripLatinIslands(text) {
+    var out = String(text || "");
+    OTHER_LATIN.forEach(function (name) {
+      var n = name.charAt(0).toUpperCase() + name.slice(1);
+      out = out.replace(new RegExp(",\\s*" + n + "\\b", "g"), "");
+      out = out.replace(new RegExp("\\s+and\\s+" + n + "\\b", "g"), "");
+      out = out.replace(new RegExp("\\b" + n + "\\s+and\\s+", "g"), "");
+      out = out.replace(new RegExp("\\b" + n + "\\b", "g"), "");
+    });
+    return out.replace(/\s+,/g, ",").replace(/,\s*,/g, ",").replace(/[ \t]{2,}/g, " ");
+  }
+
+  function placesText(row) {
+    var list = (row.places || []).filter(function (p) { return OTHER_ISLANDS.indexOf(normGr(p)) < 0; });
+    if (!list.length) list = ["ΚΩ"];
+    if (window.HK_EL) list = list.map(function (p) { return HK_EL.name(p, lang()); });
+    return list.join(" · ");
+  }
+
+  function areaText(row) {
+    var area = stripGreekIslands(row.area);
+    return stripLatinIslands(window.HK_EL ? HK_EL.translate(area, lang()) : area);
   }
 
   function itemHtml(row, now) {
@@ -172,9 +256,10 @@
     var when = t("when").replace("{from}", formatWhen(row.from, row.fromRaw)).replace("{to}", formatWhen(row.to, row.toRaw));
     return '<article class="outage-item outage-' + state + '">' +
       '<p class="outage-when">' + esc(when) + '</p>' +
-      '<p><strong>' + esc(t("places")) + ':</strong> ' + esc((row.places || []).join(" · ")) + '</p>' +
+      '<p><strong>' + esc(t("places")) + ':</strong> ' + esc(placesText(row)) + '</p>' +
       (purpose(row) ? '<p><strong>' + esc(t("reason")) + ':</strong> ' + esc(purpose(row)) + '</p>' : '') +
-      '<p><strong>' + esc(t("official")) + ':</strong> ' + esc(row.area) + '</p>' +
+      '<p class="outage-area"><strong>' + esc(t("official")) + ':</strong> ' + esc(areaText(row)).replace(/\n/g, "<br>") + '</p>' +
+      '<details class="outage-orig"><summary>' + esc(t("orig")) + '</summary><p lang="el">' + esc(stripGreekIslands(row.area)).replace(/\n/g, "<br>") + '</p></details>' +
       '</article>';
   }
 
@@ -185,6 +270,8 @@
     var hint = document.getElementById("outageHint");
     if (!box || !list) return;
     if (hint) hint.textContent = t("hint");
+    var xl = document.getElementById("outageXlate");
+    if (xl) xl.textContent = t("xlate");
     if (!data) {
       box.textContent = t("loading");
       list.innerHTML = "";
@@ -199,19 +286,13 @@
     var rows = data.outages || [];
     var now = Date.now();
     var kos = rows.filter(function (row) { return row.onKos; });
-    var other = rows.filter(function (row) { return !row.onKos; });
     var kosStates = kos.map(function (row) { return stateOf(row, now); });
     var kosLine = t("kosNone");
     if (kosStates.indexOf("now") >= 0) kosLine = t("kosNow");
     else if (kosStates.indexOf("soon") >= 0) kosLine = t("kosSoon");
     else if (kos.length) kosLine = t("kosPast");
-    var dodLine = rows.length ? t("dodSome").replace("{n}", String(rows.length)) : t("dodNone");
-    box.textContent = dodLine + " " + kosLine;
+    box.textContent = kosLine;
     var html = kos.map(function (row) { return itemHtml(row, now); }).join("");
-    if (other.length) {
-      html += '<h3 class="outage-other">' + esc(t("otherTitle")) + '</h3>' +
-        other.map(function (row) { return itemHtml(row, now); }).join("");
-    }
     list.innerHTML = html;
     if (checked) {
       checked.textContent = t("checked").replace("{time}", formatWhen(data.fetchedAt, data.fetchedAt));
