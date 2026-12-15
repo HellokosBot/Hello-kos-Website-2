@@ -643,7 +643,7 @@
   function loadKtel() {
     if (ktelData) return Promise.resolve(ktelData);
     if (ktelPromise) return ktelPromise;
-    ktelPromise = fetch("data/bus/ktel.json?v=13").then(function (r) { return r.json(); }).then(function (j) {
+    ktelPromise = fetch("data/bus/ktel.json?v=14").then(function (r) { return r.json(); }).then(function (j) {
       ktelData = j || {};
       return ktelData;
     }).catch(function () { ktelData = {}; return ktelData; });
@@ -2498,7 +2498,7 @@
     { id: "tigaki", color: "#ca8a04", short: "TI" }
   ];
   var KTEL_ALL_COLOR = "#d97706";
-  var KTEL_NAMES = { kefalos: "Kefalos", kardamena: "Kardamena", mastichari: "Mastichari", antimachia: "Antimachia", marmari: "Marmari", pyli: "Pyli", zia: "Zia", tigaki: "Tigaki" };
+  var KTEL_NAMES = { kefalos: "Kos – Kefalos", kardamena: "Kardamena", mastichari: "Mastichari", antimachia: "Antimachia", marmari: "Marmari", pyli: "Pyli", zia: "Zia", tigaki: "Tigaki" };
   var KTEL_AIRPORT = { nl: "Luchthaven", de: "Flughafen", en: "Airport", it: "Aeroporto", tr: "Havalimanı", es: "Aeropuerto" };
   var LINE_COLOR = { "1": "#0f766e", "2": "#2563eb", "3": "#7c3aed", "4": "#16a34a", "5": "#dc2626", "6": "#db2777", "7": "#64748b" };
   var LINE_ORDER = ["1", "2", "3", "4", "5", "6", "7"];
