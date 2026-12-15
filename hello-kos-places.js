@@ -346,8 +346,8 @@ window.HK_PLACES = [
     "link": "sight-zia.html",
     "photo": "img/hk/sight-zia.jpg",
     "order": 1,
-    "lat": 36.846236,
-    "lon": 27.20486
+    "lat": 36.846113,
+    "lon": 27.204109
   },
   {
     "id": "sight-natuurpark-zia",
