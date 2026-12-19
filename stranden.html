@@ -143,9 +143,6 @@ html, body { background: #fff; color-scheme: light; }
 .phone.str-page .fav-btn.on path { fill: #e0245e; stroke: #e0245e; }
 .phone.str-page .fav-btn:active { transform: scale(.9); }
 .phone.str-page .soon-tag { display: inline-block; width: max-content; margin-top: 3px; padding: 1px 7px; border-radius: 999px; background: rgba(255,255,255,.22); border: 1px solid rgba(255,255,255,.5); font-size: .68rem; font-weight: 700; color: #fff; }
-.phone.str-page .fav-fold > summary .fav-ic svg { width: 22px; height: 22px; display: block; }
-.phone.str-page .fav-empty { margin: 0; font-size: .88rem; font-weight: 600; color: #5a5340; }
-.phone.str-page .fav-empty[hidden] { display: none; }
 .phone.str-page .card-soon { opacity: .82; }
 .phone.str-page .card-overlay {
   position: absolute; inset: 0; display: flex; align-items: flex-end; padding: 10px;
@@ -316,20 +313,6 @@ html, body { background: #fff; color-scheme: light; }
         <small data-i18n="twin2s">Live op Kos</small>
       </a>
     </div>
-
-    <details class="club-fold fav-fold" id="favFold">
-      <summary>
-        <span class="fav-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="#e0245e" d="M12 21s-7.5-4.7-9.4-9.3C1.2 8.3 3.4 5 6.8 5c2 0 3.5 1.1 4.2 2.6h2C13.7 6.1 15.2 5 17.2 5c3.4 0 5.6 3.3 4.2 6.7C19.5 16.3 12 21 12 21z"/></svg></span>
-        <span class="fold-name" data-i18n="favTitle">Mijn favorieten</span>
-        <span class="fold-count" id="favCount">0</span>
-        <span class="fold-hint hint-open" data-i18n="tap">tik om te openen</span>
-        <span class="fold-hint hint-close" data-i18n="tapClose">tik om te sluiten</span>
-      </summary>
-      <div class="acc-body">
-        <p class="fav-empty" id="favEmpty" data-i18n="favEmpty">Tik op het hartje bij een strand om het hier op te slaan.</p>
-        <div class="grid" id="favGrid"></div>
-      </div>
-    </details>
 
     <h2 class="sec-h" data-i18n="hRegions">Stranden per plaats</h2>
     <details class="club-fold" id="acc-0">
@@ -650,8 +633,6 @@ html, body { background: #fff; color-scheme: light; }
     "m15": "Naaktstrand",
     "m16": "Baai",
     "m17": "Naaktstrand",
-    "favTitle": "Mijn favorieten",
-    "favEmpty": "Tik op het hartje bij een strand om het hier op te slaan.",
     "favAdd": "Bewaar als favoriet",
     "n1": "Eigen handdoek mogelijk",
     "n2": "Strandtent · bedjes huren",
@@ -726,8 +707,6 @@ html, body { background: #fff; color-scheme: light; }
     "m15": "FKK-Strand",
     "m16": "Bucht",
     "m17": "FKK-Strand",
-    "favTitle": "Meine Favoriten",
-    "favEmpty": "Tippe auf das Herz bei einem Strand, um ihn hier zu speichern.",
     "favAdd": "Als Favorit speichern",
     "n1": "Eigenes Handtuch möglich",
     "n2": "Strandbar · Liegen mieten",
@@ -802,8 +781,6 @@ html, body { background: #fff; color-scheme: light; }
     "m15": "Nudist beach",
     "m16": "Bay",
     "m17": "Nudist beach",
-    "favTitle": "My favorites",
-    "favEmpty": "Tap the heart on a beach to save it here.",
     "favAdd": "Save as favorite",
     "n1": "Own towel welcome",
     "n2": "Beach bar · sunbed rental",
@@ -878,8 +855,6 @@ html, body { background: #fff; color-scheme: light; }
     "m15": "Spiaggia naturista",
     "m16": "Baia",
     "m17": "Spiaggia naturista",
-    "favTitle": "I miei preferiti",
-    "favEmpty": "Tocca il cuore su una spiaggia per salvarla qui.",
     "favAdd": "Salva nei preferiti",
     "n1": "Asciugamano proprio OK",
     "n2": "Beach bar · lettini",
@@ -954,8 +929,6 @@ html, body { background: #fff; color-scheme: light; }
     "m15": "Çıplak plaj",
     "m16": "Koy",
     "m17": "Çıplak plaj",
-    "favTitle": "Favorilerim",
-    "favEmpty": "Buraya kaydetmek için bir plajdaki kalbe dokun.",
     "favAdd": "Favorilere ekle",
     "n1": "Kendi havlun serbest",
     "n2": "Plaj barı · şezlong",
@@ -1030,8 +1003,6 @@ html, body { background: #fff; color-scheme: light; }
     "m15": "Playa nudista",
     "m16": "Bahía",
     "m17": "Playa nudista",
-    "favTitle": "Mis favoritos",
-    "favEmpty": "Toca el corazón de una playa para guardarla aquí.",
     "favAdd": "Guardar en favoritos",
     "n1": "Toalla propia posible",
     "n2": "Chiringuito · hamacas",
@@ -1158,41 +1129,42 @@ html, body { background: #fff; color-scheme: light; }
 })();
 </script>
 <script>
+/* Beach hearts: same storage as Account > Favorieten (hello-kos-fav.js / verlanglijst.html):
+   localStorage "hk-favorites" = [{id, name, photo, link}] */
 (function () {
-  var KEY = "hk_fav_beaches";
+  var KEY = "hk-favorites";
   var HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.7-9.4-9.3C1.2 8.3 3.4 5 6.8 5c2 0 3.5 1.1 4.2 2.6h2C13.7 6.1 15.2 5 17.2 5c3.4 0 5.6 3.3 4.2 6.7C19.5 16.3 12 21 12 21z"/></svg>';
-  function load() { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { return []; } }
-  function save(a) { try { localStorage.setItem(KEY, JSON.stringify(a)); } catch (e) {} }
-  var favs = load();
-  var grid = document.getElementById("favGrid"), empty = document.getElementById("favEmpty"), count = document.getElementById("favCount");
-  if (!grid) return;
-  var cards = [].slice.call(document.querySelectorAll(".phone.str-page details.club-fold:not(.fav-fold) .card"));
-  function idOf(c) { var t = c.querySelector(".card-title"); return (t ? t.firstChild.textContent : "").trim().toLowerCase().replace(/[^a-z0-9]+/g, "-"); }
+  function list() { try { var r = JSON.parse(localStorage.getItem(KEY) || "[]"); return Array.isArray(r) ? r : []; } catch (e) { return []; } }
+  function write(items) { try { localStorage.setItem(KEY, JSON.stringify(items)); } catch (e) {} try { document.dispatchEvent(new CustomEvent("hk-fav")); } catch (e) {} }
+  function has(id) { return list().some(function (x) { return x && x.id === id; }); }
   function label() { var d = window.HK_DICT, l = document.documentElement.lang || "nl"; return (d && d[l] && d[l].favAdd) || "Bewaar als favoriet"; }
-  function addBtn(c, id) {
+  var cards = [].slice.call(document.querySelectorAll(".phone.str-page details.club-fold .card"));
+  cards.forEach(function (c) {
+    var t = c.querySelector(".card-title");
+    var name = (t ? t.firstChild.textContent : "").trim();
+    var id = "strand-" + name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    var m = (c.getAttribute("style") || "").match(/url\(['"]?([^'")]+)/);
+    var item = { id: id, name: name, photo: m ? m[1] : "", link: c.getAttribute("href") || "stranden.html" };
     var b = document.createElement("button");
     b.type = "button"; b.className = "fav-btn"; b.setAttribute("data-fav", id); b.innerHTML = HEART;
-    b.addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); toggle(id); });
-    c.appendChild(b);
-  }
-  cards.forEach(function (c) { var id = idOf(c); c.setAttribute("data-fav-id", id); addBtn(c, id); });
-  function toggle(id) { var i = favs.indexOf(id); if (i < 0) favs.push(id); else favs.splice(i, 1); save(favs); render(); }
-  function render() {
-    grid.innerHTML = "";
-    favs.forEach(function (id) {
-      var src = document.querySelector('.card[data-fav-id="' + id + '"]'); if (!src) return;
-      var cl = src.cloneNode(true); cl.removeAttribute("data-fav-id");
-      var ob = cl.querySelector(".fav-btn"); if (ob) ob.remove();
-      addBtn(cl, id); grid.appendChild(cl);
+    b.addEventListener("click", function (e) {
+      e.preventDefault(); e.stopPropagation();
+      var items = list().filter(function (x) { return x && x.id !== id; });
+      if (!has(id)) items.push(item);
+      write(items);
     });
-    document.querySelectorAll(".fav-btn").forEach(function (b) {
-      var on = favs.indexOf(b.getAttribute("data-fav")) >= 0;
+    c.appendChild(b);
+  });
+  function render() {
+    document.querySelectorAll(".phone.str-page .fav-btn").forEach(function (b) {
+      var on = has(b.getAttribute("data-fav"));
       b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); b.setAttribute("aria-label", label());
     });
-    count.textContent = grid.children.length; empty.hidden = grid.children.length > 0;
   }
   render();
+  document.addEventListener("hk-fav", render);
   document.addEventListener("hk-lang", render);
+  window.addEventListener("storage", function (e) { if (e.key === KEY) render(); });
 })();
 </script>
 <script src="hk-click.js?v=2" defer></script>
