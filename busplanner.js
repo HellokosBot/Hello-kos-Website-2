@@ -2989,12 +2989,8 @@
         L.tileLayer(MAP_TILES.url, { minZoom: 10, maxZoom: 18, maxNativeZoom: 16, className: "hkmap-tiles", attribution: MAP_TILES.attribution() }).addTo(ui.map);
         ui.map.setView([36.82, 27.14], 11);
         ui.lines = L.layerGroup().addTo(ui.map);
-        ui.group = L.markerClusterGroup({
-          maxClusterRadius: function () { return mapFilter === "all" ? 36 : 0; }, disableClusteringAtZoom: 15, showCoverageOnHover: false, spiderfyOnMaxZoom: false, zoomToBoundsOnClick: true,
-          iconCreateFunction: function (c) {
-            return L.divIcon({ className: "hkmap-cl-wrap", html: '<span class="hkmap-cl"></span>', iconSize: [22, 22], iconAnchor: [11, 11] });
-          }
-        });
+        /* Geen groepering: elke halte staat altijd los op de kaart. */
+        ui.group = L.layerGroup();
         ui.map.addLayer(ui.group);
         ui.ends = L.layerGroup().addTo(ui.map);
         ui.map.on("zoomend", function () { ui.holder.classList.toggle("hkmap-lowz", ui.map.getZoom() < 12 && mapFilter === "all"); });
