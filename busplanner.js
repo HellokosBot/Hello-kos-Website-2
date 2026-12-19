@@ -2895,6 +2895,13 @@
     hot.innerHTML = bedSvg("currentColor");
     hot.appendChild(document.createTextNode(hx("hotels")));
     pills.appendChild(hot);
+    var sbtn = el("button", "hkmap-pill hkmap-sightpill");
+    sbtn.type = "button";
+    sbtn.setAttribute("data-sights", "1");
+    sbtn.setAttribute("aria-pressed", "false");
+    sbtn.innerHTML = sightSvg("currentColor");
+    sbtn.appendChild(document.createTextNode(hx("sights")));
+    pills.appendChild(sbtn);
     LINE_ORDER.forEach(function (k) {
       var b = el("button", "hkmap-pill");
       b.type = "button";
@@ -2909,6 +2916,7 @@
       var b = e.target.closest ? e.target.closest(".hkmap-pill") : null;
       if (!b) return;
       if (b.getAttribute("data-hotels")) { if (mapUi && mapUi.setHotels) mapUi.setHotels(!mapUi.hotelsOn); return; }
+      if (b.getAttribute("data-sights")) { if (mapUi && mapUi.setSights) mapUi.setSights(!mapUi.sightsOn); return; }
       var key = b.getAttribute("data-key");
       setMapFilter(key === mapFilter ? "all" : key, true);
     });
@@ -3013,6 +3021,18 @@
       var pts = f === "all" ? all : bounds;
       if (pts.length) ui.map.fitBounds(pts, { padding: [24, 24], maxZoom: f === "all" ? 11 : 15, animate: f !== "all" });
     }
+    syncStopVisibility();
+  }
+  function syncStopVisibility() {
+    if (!mapUi || !mapUi.map) return;
+    var show = mapFilter !== "all" || mapUi.map.getZoom() >= 14;
+    if (show) {
+      if (!mapUi.map.hasLayer(mapUi.group)) mapUi.map.addLayer(mapUi.group);
+      if (!mapUi.map.hasLayer(mapUi.ends)) mapUi.map.addLayer(mapUi.ends);
+    } else {
+      if (mapUi.map.hasLayer(mapUi.group)) mapUi.map.removeLayer(mapUi.group);
+      if (mapUi.map.hasLayer(mapUi.ends)) mapUi.map.removeLayer(mapUi.ends);
+    }
   }
   function setMapFilter(key, fit) {
     mapFilter = key;
@@ -3048,7 +3068,7 @@
         ui.group = L.layerGroup();
         ui.map.addLayer(ui.group);
         ui.ends = L.layerGroup().addTo(ui.map);
-        ui.map.on("zoomend", function () { ui.holder.classList.toggle("hkmap-lowz", ui.map.getZoom() < 12 && mapFilter === "all"); });
+        ui.map.on("zoomend", function () { ui.holder.classList.toggle("hkmap-lowz", ui.map.getZoom() < 12 && mapFilter === "all"); syncStopVisibility(); });
         initMapExtras(L, ui);
       }
       ui.map.invalidateSize();
@@ -3080,6 +3100,8 @@
     hotel: { nl: "Hotel", de: "Hotel", en: "Hotel", it: "Hotel", tr: "Otel", es: "Hotel" },
     near: { nl: "Dichtstbijzijnde halte", de: "Nächste Haltestelle", en: "Nearest bus stop", it: "Fermata più vicina", tr: "En yakın durak", es: "Parada más cercana" },
     hotels: { nl: "Hotels", de: "Hotels", en: "Hotels", it: "Hotel", tr: "Oteller", es: "Hoteles" },
+    sights: { nl: "Bezienswaardigheden", de: "Sehenswürdigkeiten", en: "Sights", it: "Attrazioni", tr: "Gezilecek yerler", es: "Lugares de interés" },
+    sightRole: { nl: "Bezienswaardigheid", de: "Sehenswürdigkeit", en: "Sight", it: "Attrazione", tr: "Gezilecek yer", es: "Lugar de interés" },
     credit: { nl: "Hotels: OpenStreetMap", de: "Hotels: OpenStreetMap", en: "Hotels: OpenStreetMap", it: "Hotel: OpenStreetMap", tr: "Oteller: OpenStreetMap", es: "Hoteles: OpenStreetMap" }
   };
   function hx(key) { var c = langCode(); return (HOTEL_TX[key][c] || HOTEL_TX[key].nl); }
@@ -3096,6 +3118,43 @@
       out.push({ k: d.k, t: d.t, name: name, lat: lat, lng: lng, dx: d.dx || 0, dy: d.dy || 0 });
     });
     return out;
+  }
+  function sightSvg(c) {
+    return '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="' + (c || "#fff") + '" d="M12 2.5l2.8 5.7 6.3.9-4.5 4.4 1.1 6.3L12 16.8l-5.7 3 1.1-6.3-4.5-4.4 6.3-.9z"/></svg>';
+  }
+  function sightPopup(s) {
+    var c = langCode(), nm = (s.name && (s.name[c] || s.name.nl)) || s.id;
+    var box = el("div", "hkmap-pop");
+    box.appendChild(el("p", "hkmap-pop-name", nm));
+    box.appendChild(el("p", "hkmap-pop-role", hx("sightRole")));
+    var best = null;
+    collectMapStops().forEach(function (st) {
+      if (st.info) return;
+      var d = hav({ lat: s.lat, lng: s.lng }, { lat: st.lat, lng: st.lng });
+      if (!best || d < best.d) best = { d: d, s: st };
+    });
+    if (best) {
+      var m = Math.round(best.d / 10) * 10, mins = walkMin(best.d);
+      box.appendChild(el("p", "hkmap-pop-note", hx("near") + ": " + best.s.name + " · " + m + " m (~" + mins + " min)"));
+      var badge = el("p", "hkmap-pop-badge");
+      best.s.lines.forEach(function (k) {
+        var sp = el("span", "hkmap-badge" + (lineDashed(k) ? " dashed" : ""), lineLabel(k));
+        sp.style.setProperty("--lc", LINE_COLOR[k]);
+        badge.appendChild(sp);
+      });
+      box.appendChild(badge);
+      var btns = el("div", "hkmap-pop-btns");
+      var b1 = el("button", "hkmap-btn " + (mapStep === 1 ? "primary" : "secondary"), MAPTX.boardHere);
+      b1.type = "button";
+      b1.addEventListener("click", function () { pickFromMap(1, best.s); });
+      var b2 = el("button", "hkmap-btn " + (mapStep === 2 ? "primary" : "secondary"), MAPTX.goHere);
+      b2.type = "button";
+      b2.addEventListener("click", function () { pickFromMap(2, best.s); });
+      btns.appendChild(b1);
+      btns.appendChild(b2);
+      box.appendChild(btns);
+    }
+    return box;
   }
   function bedSvg(c) {
     return '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="' + (c || "#fff") + '" d="M3 6h2v8h14v-3a3 3 0 0 0-3-3h-6v6H5V6H3zm3.5 3.2a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM3 16v3h2v-1h14v1h2v-3H3z"/></svg>';
@@ -3118,7 +3177,7 @@
   var mapFeaturesPromise = null;
   function loadMapFeatures() {
     if (mapFeaturesPromise) return mapFeaturesPromise;
-    mapFeaturesPromise = fetch("data/bus/map-features.json?v=1").then(function (r) { return r.json(); }).catch(function () { return null; });
+    mapFeaturesPromise = fetch("data/bus/map-features.json?v=2").then(function (r) { return r.json(); }).catch(function () { return null; });
     return mapFeaturesPromise;
   }
   var mapHotelsPromise = null;
@@ -3146,7 +3205,18 @@
     ui.map.createPane("hkplaces").style.zIndex = 380;
     ui.map.getPane("hkplaces").style.pointerEvents = "none";
     ui.map.createPane("hkhotels").style.zIndex = 390;
+    ui.map.createPane("hksights").style.zIndex = 395;
     ui.featLayer = L.layerGroup().addTo(ui.map);
+    ui.sightLayer = L.layerGroup();
+    ui.sightsOn = false;
+    ui.setSights = function (on) {
+      ui.sightsOn = !!on;
+      var sb = ui.pills && ui.pills.querySelector(".hkmap-sightpill");
+      if (sb) { sb.classList.toggle("on", ui.sightsOn); sb.setAttribute("aria-pressed", ui.sightsOn ? "true" : "false"); }
+      if (ui.sightsOn && !ui.map.hasLayer(ui.sightLayer)) ui.map.addLayer(ui.sightLayer);
+      if (!ui.sightsOn && ui.map.hasLayer(ui.sightLayer)) ui.map.removeLayer(ui.sightLayer);
+      ui.holder.classList.toggle("hkmap-sightnames", ui.sightsOn && ui.map.getZoom() >= 13);
+    };
     ui.featLabels = L.layerGroup().addTo(ui.map);
     ui.placeLayer = L.layerGroup().addTo(ui.map);
     ui.hotelLayer = L.layerGroup();
@@ -3193,7 +3263,7 @@
       if (featData.alikes && featData.alikes.center) addAreaLbl(featData.alikes.center, fx("alikes"), "water", 11);
       if (featData.plaka && featData.plaka.center) addAreaLbl(featData.plaka.center, fx("plaka"), "forest", 12);
       if (featData.kastri && featData.kastri.center) addAreaLbl(featData.kastri.center, fx("kastri"), "island", 12);
-      (featData.landmarks || []).forEach(function (lm) { addBadge([lm.lat, lm.lng], lm.icon, fx(lm.id), 12); });
+      ui.holder.classList.toggle("hkmap-sightnames", !!ui.sightsOn && z >= 13);
     }
     loadMapFeatures().then(function (fd) {
       if (!fd) return;
@@ -3210,6 +3280,14 @@
       if (fd.alikes && fd.alikes.poly) L.polygon(fd.alikes.poly, { pane: "hkfeatures", interactive: false, color: "#60a5fa", weight: 1, opacity: 0.6, fillColor: "#93c5fd", fillOpacity: 0.45 }).addTo(ui.featLayer);
       if (fd.kastri && fd.kastri.poly) L.polygon(fd.kastri.poly, { pane: "hkfeatures", interactive: false, color: "#9c907f", weight: 1.2, opacity: 0.75, fillColor: "#d8cfc2", fillOpacity: 0.6 }).addTo(ui.featLayer);
       if (fd.lido && fd.lido.poly) L.polygon(fd.lido.poly, { pane: "hkfeatures", interactive: false, color: "#38bdf8", weight: 1, opacity: 0.65, fillColor: "#bae6fd", fillOpacity: 0.5 }).addTo(ui.featLayer);
+      (fd.sights || []).forEach(function (s) {
+        var c = langCode(), nm = (s.name && (s.name[c] || s.name.nl)) || s.id;
+        var ic = L.divIcon({ className: "hkmap-sight-wrap", html: '<span class="hkmap-sight-pin">' + sightSvg("#fff") + '</span><span class="hkmap-sight-name"></span>', iconSize: [24, 24], iconAnchor: [12, 12], popupAnchor: [0, -12] });
+        var m = L.marker([s.lat, s.lng], { icon: ic, pane: "hksights", keyboard: false, title: nm });
+        m.on("add", function () { var n = m.getElement() && m.getElement().querySelector(".hkmap-sight-name"); if (n) n.textContent = (s.name && (s.name[langCode()] || s.name.nl)) || s.id; });
+        m.bindPopup(function () { return sightPopup(s); }, { closeButton: true, minWidth: 200, maxWidth: 270, autoPanPadding: [24, 110] });
+        ui.sightLayer.addLayer(m);
+      });
       refreshFeatureLabels();
     });
     ui.refreshPlaces = function () { refreshPlaces(); refreshFeatureLabels(); };
