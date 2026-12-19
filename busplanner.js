@@ -655,7 +655,7 @@
   function loadKtel() {
     if (ktelData) return Promise.resolve(ktelData);
     if (ktelPromise) return ktelPromise;
-    ktelPromise = fetch("data/bus/ktel.json?v=28").then(function (r) { return r.json(); }).then(function (j) {
+    ktelPromise = fetch("data/bus/ktel.json?v=29").then(function (r) { return r.json(); }).then(function (j) {
       ktelData = j || {};
       injectRouteStops(ktelData);
       return ktelData;
@@ -1431,12 +1431,12 @@
     var body = el("div", "bus-sheet-body");
     if (sheet === "when") body.appendChild(whenPicker());
     else {
+      body.appendChild(searchBox(step));
       var stack = el("div", "pick-stack");
       stack.appendChild(locButton(step));
       stack.appendChild(mapPickButton(step));
       stack.appendChild(areaButtons(step));
       body.appendChild(stack);
-      body.appendChild(searchBox(step));
       var msg = el("p", "bus-msg plan-msg", "");
       msg.id = "busMsg";
       body.appendChild(msg);
@@ -1444,6 +1444,60 @@
     overlay.appendChild(body);
     if (sheet === "when") overlay.appendChild(whenFooter());
     return overlay;
+  }
+  var WAVE_TX = {
+    title: {
+      nl: "Gouden regel voor de bus op Kos",
+      de: "Goldene Regel für den Bus auf Kos",
+      en: "Golden rule for buses on Kos",
+      it: "Regola d'oro per gli autobus a Kos",
+      tr: "Kos'ta otobüs için altın kural",
+      es: "Regla de oro para el autobús en Kos"
+    },
+    p1: {
+      nl: "Bussen op Kos stoppen niet automatisch bij een halte. Steek altijd duidelijk je hand op of zwaai, zodat de chauffeur je op tijd ziet.",
+      de: "Busse auf Kos halten nicht automatisch an einer Haltestelle. Hebe immer deutlich die Hand oder winke, damit der Fahrer dich rechtzeitig sieht.",
+      en: "Buses on Kos do not stop automatically at a bus stop. Always raise your hand or wave clearly so the driver sees you in time.",
+      it: "Gli autobus a Kos non si fermano automaticamente alla fermata. Alza sempre chiaramente la mano o fai un cenno affinché l'autista ti veda in tempo.",
+      tr: "Kos'ta otobüsler durakta otomatik olarak durmaz. Şoförün seni zamanında görmesi için her zaman elini belirgin şekilde kaldır veya el salla.",
+      es: "Los autobuses en Kos no paran automáticamente en la parada. Levanta siempre bien la mano o haz una señal clara para que el conductor te vea a tiempo."
+    },
+    p2: {
+      nl: "Niet overal staat een haltebord. Staat er aan de overkant wel een halte, ga er dan recht tegenover staan en zwaai. Ook langs de busroute kun je gewoon gaan staan en duidelijk zwaaien.",
+      de: "Nicht überall steht ein Haltestellenschild. Gibt es auf der anderen Straßenseite eine Haltestelle, stell dich genau gegenüber hin und winke. Auch entlang der Busstrecke kannst du einfach stehen bleiben und deutlich winken.",
+      en: "Not every stop has a sign. If there is a bus stop on the opposite side, stand across from it and wave. You can also simply stand along the bus route and wave clearly to the driver.",
+      it: "Non ovunque c'è un cartello di fermata. Se c'è una fermata sul lato opposto, mettiti di fronte e fai un cenno. Puoi anche fermarti lungo il percorso dell'autobus e fare un cenno chiaro all'autista.",
+      tr: "Her yerde durak tabelası yoktur. Karşı tarafta bir durak varsa tam karşısında durup el salla. Otobüs güzergâhı boyunca herhangi bir yerde durup şoföre belirgin şekilde el sallayabilirsin.",
+      es: "No en todos los sitios hay señal de parada. Si hay una parada enfrente, ponte justo al otro lado y haz una señal. También puedes colocarte a lo largo de la ruta del autobús y hacer una señal clara al conductor."
+    }
+  };
+  var waveVidPromise = null;
+  function loadWaveVideo() {
+    if (waveVidPromise) return waveVidPromise;
+    waveVidPromise = fetch("data/bus/wave-video.json?v=1").then(function (r) { return r.json(); }).then(function (j) { return (j && j.src) || ""; }).catch(function () { return ""; });
+    return waveVidPromise;
+  }
+  function waveTipCard() {
+    var c = langCode();
+    var box = el("section", "bus-wave-card");
+    var txt = el("div", "bus-wave-txt");
+    txt.appendChild(el("h2", "bus-wave-title", WAVE_TX.title[c] || WAVE_TX.title.nl));
+    txt.appendChild(el("p", "bus-wave-p", WAVE_TX.p1[c] || WAVE_TX.p1.nl));
+    txt.appendChild(el("p", "bus-wave-p", WAVE_TX.p2[c] || WAVE_TX.p2.nl));
+    var vid = document.createElement("video");
+    vid.className = "bus-wave-vid";
+    loadWaveVideo().then(function (src) { if (src) { vid.src = src; try { var p = vid.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {} } });
+    vid.autoplay = true;
+    vid.loop = true;
+    vid.muted = true;
+    vid.playsInline = true;
+    vid.controls = true;
+    vid.preload = "metadata";
+    vid.setAttribute("muted", "");
+    vid.setAttribute("playsinline", "");
+    box.appendChild(txt);
+    box.appendChild(vid);
+    return box;
   }
   function render() {
     var root = document.getElementById("busApp");
@@ -1454,6 +1508,7 @@
       var home = el("div", "bus-home");
       home.appendChild(markIn(renderForm()));
       if (!sheet) {
+        home.appendChild(waveTipCard());
         var saved = readTrips();
         if (saved.length) home.appendChild(savedList(saved));
       }
@@ -2442,7 +2497,7 @@
     return row;
   }
   function boot() {
-    fetch("data/bus/stadsbus.json?v=10").then(function (r) { return r.json(); }).then(function (json) {
+    fetch("data/bus/stadsbus.json?v=11").then(function (r) { return r.json(); }).then(function (json) {
       data = json;
       return loadKtel();
     }).then(function () {
@@ -3045,6 +3100,27 @@
   function bedSvg(c) {
     return '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="' + (c || "#fff") + '" d="M3 6h2v8h14v-3a3 3 0 0 0-3-3h-6v6H5V6H3zm3.5 3.2a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM3 16v3h2v-1h14v1h2v-3H3z"/></svg>';
   }
+  var FEAT_TX = {
+    plaka: { nl: "Pauwenbos Plaka", de: "Pfauenwald Plaka", en: "Plaka Peacock Forest", it: "Bosco dei Pavoni Plaka", tr: "Plaka Tavus Kuşu Ormanı", es: "Bosque de los Pavos Reales Plaka" },
+    alikes: { nl: "Zoutmeer Alikes (flamingo's)", de: "Salzsee Alikes (Flamingos)", en: "Alikes Salt Lake (flamingos)", it: "Lago salato Alikes (fenicotteri)", tr: "Alikes Tuz Gölü (flamingolar)", es: "Lago salado Alikes (flamencos)" },
+    kastri: { nl: "Eiland Kastri", de: "Insel Kastri", en: "Kastri Island", it: "Isola di Kastri", tr: "Kastri Adası", es: "Isla de Kastri" },
+    lidl: { nl: "Lidl (supermarkt)", de: "Lidl (Supermarkt)", en: "Lidl (supermarket)", it: "Lidl (supermercato)", tr: "Lidl (süpermarket)", es: "Lidl (supermercado)" },
+    lido: { nl: "Lido Water Park", de: "Lido Water Park", en: "Lido Water Park", it: "Lido Water Park", tr: "Lido Water Park", es: "Lido Water Park" },
+    therma: { nl: "Therma", de: "Therma", en: "Therma", it: "Therma", tr: "Therma", es: "Therma" }
+  };
+  function fx(k) { var c = langCode(); return (FEAT_TX[k] && (FEAT_TX[k][c] || FEAT_TX[k].nl)) || k; }
+  function featSvg(kind) {
+    if (kind === "plane") return '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="#fff" d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg>';
+    if (kind === "shop") return '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path fill="#fff" d="M7 18a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm10 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM3 4h2l2.6 10.4A2 2 0 0 0 9.5 16H18a2 2 0 0 0 1.9-1.4L21.5 8H6.2l-.6-2.5A1 1 0 0 0 4.6 4H3z"/></svg>';
+    if (kind === "water") return '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path fill="#fff" d="M12 2.5C8.5 7 6 10.3 6 13.5a6 6 0 0 0 12 0c0-3.2-2.5-6.5-6-11z"/></svg>';
+    return '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path fill="#fff" d="M7 14c1.5-2 3-2 4.5 0s3 2 4.5 0 2.5-2 3.5-1v2c-1-1-2 0-3.5 1s-3 1-4.5-1-3-1-4.5 1S4 16 3 15v-2c1 1 2.5 2 4 1zm2-9c-.8 1.2-.8 2.2 0 3.2.8 1 .8 2 0 3H7c.8-1 .8-2 0-3-.8-1-.8-2 0-3.2H9zm6 0c-.8 1.2-.8 2.2 0 3.2.8 1 .8 2 0 3h-2c.8-1 .8-2 0-3-.8-1-.8-2 0-3.2h2z"/></svg>';
+  }
+  var mapFeaturesPromise = null;
+  function loadMapFeatures() {
+    if (mapFeaturesPromise) return mapFeaturesPromise;
+    mapFeaturesPromise = fetch("data/bus/map-features.json?v=1").then(function (r) { return r.json(); }).catch(function () { return null; });
+    return mapFeaturesPromise;
+  }
   var mapHotelsPromise = null;
   function loadMapHotels() {
     if (mapHotelsPromise) return mapHotelsPromise;
@@ -3065,9 +3141,13 @@
     return box;
   }
   function initMapExtras(L, ui) {
+    ui.map.createPane("hkfeatures").style.zIndex = 360;
+    ui.map.getPane("hkfeatures").style.pointerEvents = "none";
     ui.map.createPane("hkplaces").style.zIndex = 380;
     ui.map.getPane("hkplaces").style.pointerEvents = "none";
     ui.map.createPane("hkhotels").style.zIndex = 390;
+    ui.featLayer = L.layerGroup().addTo(ui.map);
+    ui.featLabels = L.layerGroup().addTo(ui.map);
     ui.placeLayer = L.layerGroup().addTo(ui.map);
     ui.hotelLayer = L.layerGroup();
     /* Hotels staan standaard uit; de knop "Hotels" zet ze aan (en zoomt zo nodig in tot ze zichtbaar zijn). */
@@ -3091,9 +3171,50 @@
         L.marker([d.lat, d.lng], { icon: icon, pane: "hkplaces", interactive: false, keyboard: false }).addTo(ui.placeLayer);
       });
     }
-    ui.refreshPlaces = refreshPlaces;
+    var featData = null;
+    function refreshFeatureLabels() {
+      if (!featData) return;
+      var z = ui.map.getZoom();
+      ui.featLabels.clearLayers();
+      function addAreaLbl(ll, text, cls, minZ) {
+        if (z < minZ) return;
+        var ic = L.divIcon({ className: "hkmap-place-wrap", html: '<span class="hkmap-feat-lbl ' + cls + '">' + text.replace(/&/g, "&amp;").replace(/</g, "&lt;") + '</span>', iconSize: [0, 0] });
+        L.marker(ll, { icon: ic, pane: "hkplaces", interactive: false, keyboard: false }).addTo(ui.featLabels);
+      }
+      function addBadge(ll, kind, text, minZ) {
+        if (z < minZ) return;
+        var ic = L.divIcon({ className: "hkmap-feat-wrap", html: '<span class="hkmap-feat-badge ' + kind + '">' + featSvg(kind) + '</span><span class="hkmap-feat-txt">' + text.replace(/&/g, "&amp;").replace(/</g, "&lt;") + '</span>', iconSize: [22, 22], iconAnchor: [11, 11] });
+        L.marker(ll, { icon: ic, pane: "hkplaces", interactive: false, keyboard: false }).addTo(ui.featLabels);
+      }
+      if (featData.airport && featData.airport.center) {
+        var apIc = L.divIcon({ className: "hkmap-feat-wrap", html: '<span class="hkmap-feat-badge plane">' + featSvg("plane") + '</span>', iconSize: [22, 22], iconAnchor: [11, 11] });
+        L.marker(featData.airport.center, { icon: apIc, pane: "hkplaces", interactive: false, keyboard: false }).addTo(ui.featLabels);
+      }
+      if (featData.alikes && featData.alikes.center) addAreaLbl(featData.alikes.center, fx("alikes"), "water", 11);
+      if (featData.plaka && featData.plaka.center) addAreaLbl(featData.plaka.center, fx("plaka"), "forest", 12);
+      if (featData.kastri && featData.kastri.center) addAreaLbl(featData.kastri.center, fx("kastri"), "island", 12);
+      (featData.landmarks || []).forEach(function (lm) { addBadge([lm.lat, lm.lng], lm.icon, fx(lm.id), 12); });
+    }
+    loadMapFeatures().then(function (fd) {
+      if (!fd) return;
+      featData = fd;
+      (fd.villages || []).forEach(function (poly) {
+        L.polygon(poly, { pane: "hkfeatures", interactive: false, color: "#b5a998", weight: 1, opacity: 0.55, fillColor: "#d8cfc2", fillOpacity: 0.34 }).addTo(ui.featLayer);
+      });
+      if (fd.airport) {
+        if (fd.airport.aerodrome) L.polygon(fd.airport.aerodrome, { pane: "hkfeatures", interactive: false, color: "#94a3b8", weight: 1, opacity: 0.6, fillColor: "#cbd5e1", fillOpacity: 0.4 }).addTo(ui.featLayer);
+        if (fd.airport.runway) L.polyline(fd.airport.runway, { pane: "hkfeatures", interactive: false, color: "#64748b", weight: 3, opacity: 0.7 }).addTo(ui.featLayer);
+        if (fd.airport.terminal) L.polygon(fd.airport.terminal, { pane: "hkfeatures", interactive: false, color: "#475569", weight: 1, opacity: 0.8, fillColor: "#64748b", fillOpacity: 0.65 }).addTo(ui.featLayer);
+      }
+      if (fd.plaka && fd.plaka.poly) L.polygon(fd.plaka.poly, { pane: "hkfeatures", interactive: false, color: "#6b9e6e", weight: 1, opacity: 0.55, fillColor: "#a7d3a9", fillOpacity: 0.42 }).addTo(ui.featLayer);
+      if (fd.alikes && fd.alikes.poly) L.polygon(fd.alikes.poly, { pane: "hkfeatures", interactive: false, color: "#60a5fa", weight: 1, opacity: 0.6, fillColor: "#93c5fd", fillOpacity: 0.45 }).addTo(ui.featLayer);
+      if (fd.kastri && fd.kastri.poly) L.polygon(fd.kastri.poly, { pane: "hkfeatures", interactive: false, color: "#9c907f", weight: 1.2, opacity: 0.75, fillColor: "#d8cfc2", fillOpacity: 0.6 }).addTo(ui.featLayer);
+      if (fd.lido && fd.lido.poly) L.polygon(fd.lido.poly, { pane: "hkfeatures", interactive: false, color: "#38bdf8", weight: 1, opacity: 0.65, fillColor: "#bae6fd", fillOpacity: 0.5 }).addTo(ui.featLayer);
+      refreshFeatureLabels();
+    });
+    ui.refreshPlaces = function () { refreshPlaces(); refreshFeatureLabels(); };
     refreshPlaces();
-    ui.map.on("zoomend", refreshPlaces);
+    ui.map.on("zoomend", ui.refreshPlaces);
     loadMapHotels().then(function (list) {
       list.forEach(function (h) {
         var icon = L.divIcon({ className: "hkmap-hotel-wrap", html: '<span class="hkmap-hotel">' + bedSvg() + '</span><span class="hkmap-hotel-name"></span>', iconSize: [24, 24], iconAnchor: [12, 12], popupAnchor: [0, -12] });
