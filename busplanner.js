@@ -1521,34 +1521,60 @@
     loadWaveVideo().then(function (src) { if (src) { v.src = src; try { var p = v.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {} } });
     return v;
   }
+  var WAVE_STOP_HEAD = {
+    nl: "Bushalte maar aan één kant?",
+    de: "Bushaltestelle nur auf einer Straßenseite?",
+    en: "Bus stop on only one side?",
+    it: "Fermata solo su un lato della strada?",
+    tr: "Durak sadece yolun bir tarafında mı?",
+    es: "¿Parada solo a un lado de la carretera?"
+  };
   function waveTipCard() {
     var c = langCode();
-    var wrap = el("section", "bus-wave" + (waveOpen ? " open" : ""));
+    var wrap = el("section", "bus-wave");
     var bar = el("button", "bus-wave-bar");
     bar.type = "button";
-    bar.setAttribute("aria-expanded", waveOpen ? "true" : "false");
     bar.appendChild(mkWaveVid("bus-wave-mini", false));
     var body = el("span", "bus-wave-body");
     body.appendChild(el("span", "bus-wave-head", WAVE_BAR.title[c] || WAVE_BAR.title.nl));
     body.appendChild(el("span", "bus-wave-sub", WAVE_BAR.sub[c] || WAVE_BAR.sub.nl));
-    var moreTxt = WAVE_BAR.more[c] || WAVE_BAR.more.nl;
-    var lessTxt = WAVE_BAR.less[c] || WAVE_BAR.less.nl;
-    var chip = el("span", "bus-wave-chip", waveOpen ? (lessTxt + " \u25B4") : (moreTxt + " \u25BE"));
+    var moreTxt = (WAVE_BAR.more[c] || WAVE_BAR.more.nl) + " \u25BE";
+    var lessTxt = (WAVE_BAR.less[c] || WAVE_BAR.less.nl) + " \u25B4";
+    var chip = el("span", "bus-wave-chip", "");
     body.appendChild(chip);
     bar.appendChild(body);
     var panel = el("div", "bus-wave-panel");
     var inner = el("div", "bus-wave-inner");
     inner.appendChild(mkWaveVid("bus-wave-vid", true));
-    inner.appendChild(el("p", "bus-wave-p", WAVE_TX.p2[c] || WAVE_TX.p2.nl));
+    inner.appendChild(el("p", "bus-wave-p", WAVE_TX.p1[c] || WAVE_TX.p1.nl));
+    var stop = el("div", "bus-wave-stop");
+    stop.appendChild(el("h3", "bus-wave-stophead", WAVE_STOP_HEAD[c] || WAVE_STOP_HEAD.nl));
+    stop.appendChild(el("p", "bus-wave-p", WAVE_TX.p2[c] || WAVE_TX.p2.nl));
+    inner.appendChild(stop);
+    var close = el("button", "bus-wave-close", lessTxt);
+    close.type = "button";
+    inner.appendChild(close);
     panel.appendChild(inner);
-    bar.addEventListener("click", function () {
-      waveOpen = !waveOpen;
+    function setOpen(on) {
+      waveOpen = !!on;
       wrap.classList.toggle("open", waveOpen);
       bar.setAttribute("aria-expanded", waveOpen ? "true" : "false");
-      chip.textContent = waveOpen ? (lessTxt + " \u25B4") : (moreTxt + " \u25BE");
-    });
+      panel.hidden = !waveOpen;
+      chip.textContent = waveOpen ? lessTxt : moreTxt;
+      if (!waveOpen) {
+        var big = inner.querySelector("video");
+        if (big && big.pause) { try { big.pause(); } catch (e) {} }
+        if (wrap.getBoundingClientRect && wrap.getBoundingClientRect().top < 0 && wrap.scrollIntoView) { try { wrap.scrollIntoView({ block: "start", behavior: "smooth" }); } catch (e) {} }
+      } else {
+        var bv = inner.querySelector("video");
+        if (bv && bv.play) { try { var p = bv.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {} }
+      }
+    }
+    bar.addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); setOpen(!waveOpen); });
+    close.addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); setOpen(false); });
     wrap.appendChild(bar);
     wrap.appendChild(panel);
+    setOpen(waveOpen);
     return wrap;
   }
   function render() {
