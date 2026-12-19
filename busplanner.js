@@ -1477,13 +1477,39 @@
     waveVidPromise = fetch("data/bus/wave-video.json?v=1").then(function (r) { return r.json(); }).then(function (j) { return (j && j.src) || ""; }).catch(function () { return ""; });
     return waveVidPromise;
   }
-  var WAVE_LINE = {
-    nl: "Zwaai duidelijk naar de bus — anders rijdt hij door.",
-    de: "Winke dem Bus deutlich zu — sonst fährt er vorbei.",
-    en: "Wave clearly at the bus — otherwise it drives past.",
-    it: "Fai un cenno chiaro all'autobus — altrimenti tira dritto.",
-    tr: "Otobüse belirgin şekilde el salla — yoksa durmadan geçer.",
-    es: "Haz una señal clara al autobús — si no, sigue de largo."
+  var WAVE_BAR = {
+    title: {
+      nl: "Zwaaien bij de bushalte",
+      de: "An der Bushaltestelle winken",
+      en: "Waving at the bus stop",
+      it: "Fai un cenno alla fermata",
+      tr: "Durakta el sallamak",
+      es: "Hacer señas en la parada"
+    },
+    sub: {
+      nl: "Bussen op Kos rijden door als je niet duidelijk je hand opsteekt.",
+      de: "Busse auf Kos fahren vorbei, wenn du nicht deutlich die Hand hebst.",
+      en: "Buses on Kos drive past if you don't clearly raise your hand.",
+      it: "Gli autobus a Kos tirano dritto se non alzi chiaramente la mano.",
+      tr: "Kos'ta elini belirgin şekilde kaldırmazsan otobüsler durmadan geçer.",
+      es: "Los autobuses en Kos pasan de largo si no levantas bien la mano."
+    },
+    more: {
+      nl: "Lees meer",
+      de: "Mehr lesen",
+      en: "Read more",
+      it: "Leggi di più",
+      tr: "Daha fazla",
+      es: "Leer más"
+    },
+    less: {
+      nl: "Sluiten",
+      de: "Schließen",
+      en: "Close",
+      it: "Chiudi",
+      tr: "Kapat",
+      es: "Cerrar"
+    }
   };
   var waveOpen = false;
   function mkWaveVid(cls, big) {
@@ -1501,17 +1527,24 @@
     bar.type = "button";
     bar.setAttribute("aria-expanded", waveOpen ? "true" : "false");
     bar.appendChild(mkWaveVid("bus-wave-mini", false));
-    bar.appendChild(el("span", "bus-wave-line", WAVE_LINE[c] || WAVE_LINE.nl));
-    bar.appendChild(el("span", "bus-wave-chev", "\u25BE"));
+    var body = el("span", "bus-wave-body");
+    body.appendChild(el("span", "bus-wave-head", WAVE_BAR.title[c] || WAVE_BAR.title.nl));
+    body.appendChild(el("span", "bus-wave-sub", WAVE_BAR.sub[c] || WAVE_BAR.sub.nl));
+    var moreTxt = WAVE_BAR.more[c] || WAVE_BAR.more.nl;
+    var lessTxt = WAVE_BAR.less[c] || WAVE_BAR.less.nl;
+    var chip = el("span", "bus-wave-chip", waveOpen ? (lessTxt + " \u25B4") : (moreTxt + " \u25BE"));
+    body.appendChild(chip);
+    bar.appendChild(body);
     var panel = el("div", "bus-wave-panel");
     var inner = el("div", "bus-wave-inner");
     inner.appendChild(mkWaveVid("bus-wave-vid", true));
-    inner.appendChild(el("p", "bus-wave-p", WAVE_TX.p1[c] || WAVE_TX.p1.nl));
+    inner.appendChild(el("p", "bus-wave-p", WAVE_TX.p2[c] || WAVE_TX.p2.nl));
     panel.appendChild(inner);
     bar.addEventListener("click", function () {
       waveOpen = !waveOpen;
       wrap.classList.toggle("open", waveOpen);
       bar.setAttribute("aria-expanded", waveOpen ? "true" : "false");
+      chip.textContent = waveOpen ? (lessTxt + " \u25B4") : (moreTxt + " \u25BE");
     });
     wrap.appendChild(bar);
     wrap.appendChild(panel);
