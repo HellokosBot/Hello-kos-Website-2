@@ -1,243 +1,447 @@
 <!DOCTYPE html>
-<html lang="nl" data-hk-own="1">
+<html lang="nl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1">
-  <meta name="theme-color" content="#0D1F1F">
-  <title>Paradise Beach – Hello Kos</title>
-  <style>
-    :root {
-      --petrol: #3A9A9A; --petrol-dark: #2A7A7A; --petrol-deep: #1A4A4A;
-      --bg: #0D1A1A; --bg-card: #152525; --bg-header: rgba(13, 26, 26, 0.92);
-      --text: #E8EDE8; --text-soft: #A0B0A0;
-      --border: rgba(58, 154, 154, 0.18); --gold: #E0B040; --gold-dark: #C4920F;
-      --safe-top: env(safe-area-inset-top, 0px); --safe-bottom: env(safe-area-inset-bottom, 0px);
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: var(--bg); color: var(--text); line-height: 1.55;
-      padding-top: var(--safe-top); padding-bottom: var(--safe-bottom);
-    }
-    .app-header {
-      position: sticky; top: 0; z-index: 100;
-      display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
-      padding: 14px 16px; background: var(--bg-header);
-      backdrop-filter: blur(18px); border-bottom: 1px solid var(--border);
-    }
-    .back-btn { grid-column: 1; color: var(--petrol); font-weight: 600; text-decoration: none; font-size: 0.9rem; }
-    .logo { grid-column: 2; justify-self: center; display: flex; align-items: center; gap: 8px; text-decoration: none; }
-    .logo-icon { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(145deg, #F0C040, #D4A017); display: flex; align-items: center; justify-content: center; color: #FFFDF5; font-size: 20px; }
-    .logo-text { font-size: 1.2rem; font-weight: 700; color: var(--gold); font-family: Georgia, serif; }
-    .logo-text span { color: var(--gold-dark); font-style: italic; }
-    .lang-wrap { grid-column: 3; justify-self: end; position: relative; }
-    .lang-btn { display: flex; align-items: center; gap: 6px; background: rgba(58,154,154,0.15); border: 1px solid var(--border); color: var(--text); font-weight: 700; font-size: 0.85rem; padding: 6px 10px; border-radius: 20px; cursor: pointer; }
-    .lang-menu { display: none; position: absolute; right: 0; top: 44px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; min-width: 140px; box-shadow: 0 8px 24px rgba(0,0,0,0.4); z-index: 200; }
-    .lang-menu.open { display: block; }
-    .lang-option { display: flex; align-items: center; gap: 8px; width: 100%; padding: 10px 14px; background: none; border: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
-    .lang-option:hover, .lang-option.active { background: rgba(58,154,154,0.18); }
-    .main { max-width: 480px; margin: 0 auto; padding: 0 0 40px; }
-    .hero { position: relative; width: 100%; aspect-ratio: 16/11; overflow: hidden; background: #1a2525; }
-    .hero img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .hero-cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 28px 16px 14px; background: linear-gradient(to top, rgba(0,0,0,.55), transparent); color: #fff; }
-    .hero-cap .area { font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; opacity: .9; }
-    .hero-cap h1 { font-size: 1.4rem; font-weight: 800; margin-top: 2px; }
-    .content { padding: 16px 16px 0; }
-    .badge-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
-    .badge { background: rgba(58,154,154,0.18); color: #99f6e4; font-size: .72rem; font-weight: 700; padding: 5px 11px; border-radius: 999px; }
-    .block { background: var(--bg-card); border-radius: 16px; padding: 15px 16px; margin-bottom: 12px; border: 1px solid var(--border); }
-    .block h2 { font-size: 1rem; color: var(--text); margin-bottom: 8px; }
-    .block p { font-size: .92rem; color: var(--text-soft); margin-bottom: 10px; }
-    .block p:last-child { margin-bottom: 0; }
-    .img-full { margin: 0 0 12px; border-radius: 16px; overflow: hidden; }
-    .img-full img { width: 100%; display: block; max-height: 210px; object-fit: cover; }
-    .img-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 12px; }
-    .img-pair img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; display: block; }
-    .actions { display: flex; flex-direction: column; gap: 8px; margin: 8px 0 12px; }
-    .btn { display: flex; align-items: center; justify-content: center; width: 100%; padding: 13px 16px; border-radius: 14px; font-weight: 700; font-size: .9rem; text-decoration: none; }
-    .btn-map { background: var(--bg-card); color: var(--text); border: 2px solid var(--petrol); }
-    .btn-water { background: linear-gradient(145deg, #0277bd, #01579b); color: #fff; }
-    .footer { text-align: center; padding: 16px; font-size: .75rem; color: var(--text-soft); }
-  </style>
-<link rel="stylesheet" href="hello-kos.css">
-<link rel="stylesheet" href="hk-click.css?v=2">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffffff">
+<title>Paradise Beach · Hello Kos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="home.css?v=68">
+<link rel="stylesheet" href="hk-hero.css?v=1">
+<link rel="stylesheet" href="hk-phone-deck.css?v=7">
+<style>
+<style>
+html, body { background: #fff; color-scheme: light; }
+.phone.lb-page .banner.banner-tn > img {
+  object-position: center 50%;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 82%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 82%, transparent 100%);
+}
+.phone.lb-page .banner.banner-tn .brand { left: 4%; right: auto; transform: none; top: 0; width: 40%; filter: none; }
+.phone.lb-page .banner.banner-tn .hero-title {
+  position: absolute; left: 14px; right: auto; bottom: 14%; top: auto; z-index: 4; margin: 0; max-width: 65%;
+  text-align: left; color: #fff; font-family: "Manrope", "Segoe UI", sans-serif;
+  font-size: 1.45rem; font-weight: 700; line-height: 1.2;
+  text-shadow: 0 2px 12px rgba(0,0,0,.85), 0 1px 4px rgba(0,0,0,.8);
+}
+.phone.lb-page .tn h2 { font-size: 1.05rem; font-weight: 800; line-height: 1.3; color: #111; }
+.phone.lb-page .tn p { font-size: 0.96rem; font-weight: 500; line-height: 1.55; color: #1b1b1b; }
+.phone.tn-page.lb-page > .sheet { margin-top: -16px !important; padding-top: 0; background: transparent; } /* tegel ligt 16px over de zachte overgang foto → vage doorloop */
+.phone.lb-page .tn { padding-top: 0; }
+.phone.lb-page .tn-bleed,
+.phone.lb-page .tn-bleed.hk-hero-bleed {
+  /* begint precies op de onderrand van de scherpe foto (banner = 16:10 = 62.5cqw) */
+  position: absolute; left: 0; right: 0; top: 51.25cqw; height: calc(11.25cqw + 230px); z-index: 0;
+  background: none !important; overflow: hidden; pointer-events: none;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 35%, rgba(0,0,0,.45) 65%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 35%, rgba(0,0,0,.45) 65%, transparent 100%);
+}
+.phone.lb-page .tn-bleed::before { display: none; }
+.phone.lb-page .tn-bleed .ext {
+  /* spiegelbeeld van dezelfde uitsnede als de headerfoto: rij 0 hier = onderste rij van de foto */
+  position: absolute; left: -6%; width: 112%; top: 0; height: 62.5cqw;
+  object-fit: cover; object-position: center 50%;
+  transform: scaleY(-1); filter: blur(22px) saturate(1.15); pointer-events: none;
+}
+.phone.lb-page .map-row {
+  display: flex; flex-direction: row; flex-wrap: nowrap; gap: 8px; margin: 10px 0 0;
+}
+.phone.lb-page .map-btn {
+  flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 10px 8px; background: #c2bba9; color: #12393b; border: 1px solid #b7b09a; border-radius: 14px;
+  font-weight: 800; font-size: .95rem; text-decoration: none; box-shadow: 0 3px 0 #a89f88;
+}
+.phone.lb-page .map-btn:active, .phone.lb-page .map-btn.hk-pressed {
+  background: #7a6b50; color: #fff; transform: translateY(2px); box-shadow: inset 0 2px 5px rgba(0,0,0,.16);
+}
+.phone.lb-page .map-logo { width: 24px; height: 24px; flex: 0 0 24px; display: block; object-fit: contain; background: transparent; }
+
+.phone.lb-page .hero-tools { position: absolute; top: 10px; right: 10px; z-index: 6; display: flex; gap: 8px; }
+.phone.lb-page .fav-btn { width: 38px; height: 38px; border: 0; padding: 0; border-radius: 50%; background: rgba(255,255,255,.94); box-shadow: 0 2px 8px rgba(0,0,0,.28); display: flex; align-items: center; justify-content: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.phone.lb-page .fav-btn svg { width: 21px; height: 21px; display: block; }
+.phone.lb-page .fav-btn path { fill: none; stroke: #c81e4f; stroke-width: 2.2; }
+.phone.lb-page .fav-btn.on path { fill: #e0245e; stroke: #e0245e; }
+.phone.lb-page .fav-btn:active { transform: scale(.9); }
+.phone.lb-page .lb-intro { position: relative; margin: 0 0 14px; padding: 15px 16px; background: #fbf3dc; border: 1px solid #c2bba9; border-left: 5px solid #e6a825; border-radius: 18px; color: #1b1b1b; }
+.phone.lb-page .lb-intro h2 { margin: 0 0 2px; }
+.phone.lb-page .lb-intro h3, .phone.lb-page .tn-card h3 { margin: 10px 0 4px; font-size: .98rem; font-weight: 800; color: #111; }
+.phone.lb-page .lb-intro h3:first-of-type { margin-top: 4px; }
+.phone.lb-page .lb-intro p { margin: 0; }
+.phone.lb-page .bar-pill { display: inline-block; margin: 0 0 6px; padding: 3px 11px; border-radius: 999px; background: linear-gradient(180deg, #f6d365 0%, #d4a017 100%); color: #2a1a00; border: 1px solid #b8860b; font-size: .74rem; font-weight: 800; letter-spacing: .02em; }
+.phone.lb-page .hrs { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.phone.lb-page .hrs li { display: flex; justify-content: space-between; gap: 10px; padding-bottom: 6px; border-bottom: 1px solid #eee5d3; font-size: .94rem; }
+.phone.lb-page .hrs li:last-child { border-bottom: 0; padding-bottom: 0; }
+.phone.lb-page .hrs span { font-variant-numeric: tabular-nums; font-weight: 700; color: #12393b; white-space: nowrap; }
+.phone.lb-page .facts { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.phone.lb-page .facts li { display: flex; gap: 10px; align-items: flex-start; font-size: .94rem; line-height: 1.4; color: #1b1b1b; }
+.phone.lb-page .facts li > span:last-child { display: flex; flex-direction: column; }
+.phone.lb-page .facts b { font-weight: 800; color: #111; }
+.phone.lb-page .f-ic { flex: 0 0 32px; width: 32px; height: 32px; border-radius: 10px; background: #f4efe3; border: 1px solid #e1d6bf; display: flex; align-items: center; justify-content: center; font-size: 1rem; }
+.phone.lb-page .photo-card { margin: 0 0 14px; border-radius: 16px; overflow: hidden; border: 1px solid #d5cebe; background: #fff; }
+.phone.lb-page .photo-card img { width: 100%; height: auto; display: block; cursor: zoom-in; }
+.phone.lb-page .intro-aerial { margin: 12px 0; }
+.phone.lb-page .intro-aerial img {
+  display: block; width: 100%; height: auto; max-height: 440px; object-fit: contain; margin: 0 auto;
+  border-radius: 12px; border: 1px solid #d5cebe; cursor: zoom-in; background: #0d3b5c;
+}
+.phone.lb-page .zone-legend { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.phone.lb-page .zone-pill { display: flex; align-items: flex-start; gap: 8px; padding: 8px 10px; border-radius: 12px; background: #fff; border: 1px solid #d5cebe; font-size: .8rem; line-height: 1.3; color: #3b3626; }
+.phone.lb-page .zone-pill b { display: block; font-size: .88rem; font-weight: 800; color: #111; }
+.phone.lb-page .zdot { flex: 0 0 12px; width: 12px; height: 12px; border-radius: 50%; margin-top: 3px; }
+.phone.lb-page .zdot.kos { background: #ff8a4c; } .phone.lb-page .zdot.lam { background: #38e1c6; }
+.phone.lb-page .vibe-lines { display: flex; flex-direction: column; gap: 4px; margin-top: 2px; }
+.phone.lb-page .vibe-lines > span { display: flex; align-items: flex-start; gap: 7px; }
+.phone.lb-page .vibe-lines .zdot { flex-basis: 10px; width: 10px; height: 10px; margin-top: 5px; }
+.phone.lb-page .vibe-lines b { margin-right: 3px; }
+.phone.lb-page .intro-aerial figcaption {
+  margin-top: 6px; font-size: .8rem; font-weight: 600; color: #5a5340; line-height: 1.35; text-align: center;
+}
+.phone.lb-page .bus-btn {
+  display: flex; align-items: center; gap: 12px; margin-top: 12px; padding: 12px 14px;
+  border-radius: 14px; text-decoration: none; color: #12393b;
+  background: linear-gradient(180deg, #f7f1e4 0%, #efe6d5 55%, #e7dcc6 100%);
+  border: 1.5px solid #c9b592; box-shadow: 0 3px 0 #c2ab83;
+}
+.phone.lb-page .bus-btn:active, .phone.lb-page .bus-btn.hk-pressed { transform: translateY(2px); box-shadow: 0 1px 0 #a89f88; }
+.phone.lb-page .bus-ic.ic-hot { background: #c85a17; font-size: 1.2rem; }
+.phone.lb-page .bus-ic.ic-beach { background: #1d7a85; font-size: 1.2rem; }
+.phone.lb-page .bus-ic {
+  flex: 0 0 38px; width: 38px; height: 38px; border-radius: 11px; background: #1565c0; color: #fff;
+  display: flex; align-items: center; justify-content: center;
+}
+.phone.lb-page .bus-ic svg { width: 22px; height: 22px; display: block; }
+.phone.lb-page .bus-txt { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.phone.lb-page .bus-txt strong { font-size: .95rem; font-weight: 800; line-height: 1.2; color: #12393b; }
+.phone.lb-page .bus-txt small { font-size: .78rem; font-weight: 600; color: #5a5340; line-height: 1.25; }
+.phone.lb-page .bus-arr { margin-left: auto; font-size: 1.3rem; font-weight: 800; color: #7a6b50; }
+#lbLb {
+  position: fixed; inset: 0; z-index: 9999; background: rgba(0,0,0,.92);
+  display: flex; align-items: center; justify-content: center; padding: 16px;
+  touch-action: pinch-zoom pan-x pan-y;
+}
+#lbLb[hidden] { display: none; }
+#lbLb img { max-width: 100%; max-height: 92vh; border-radius: 10px; object-fit: contain; }
+#lbLbClose {
+  position: fixed; top: 14px; right: 14px; width: 42px; height: 42px; border-radius: 50%;
+  background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.35); color: #fff;
+  font-size: 1.3rem; font-weight: 800; cursor: pointer;
+}
+</style>
 </head>
 <body>
-  <header class="app-header">
-  <div class="nav-btns">
-    <a class="nav-btn" href="index.html" title="Home">🏠</a>
-    <a class="nav-btn" href="javascript:history.back()" title="Terug">←</a>
-  </div>
-  <a class="logo" href="index.html"><span class="logo-icon">🔅</span><span class="logo-text">Hello <span>Kos</span></span></a>
-  <div class="lang-wrap">
-    <button class="lang-btn" id="langBtn" type="button" aria-haspopup="true" aria-expanded="false"><span id="flag">🇳🇱</span> <span id="code">NL</span></button>
-    <div class="lang-menu" id="langMenu">
-      <button class="lang-option" data-lang="nl" data-flag="🇳🇱" type="button">🇳🇱 Nederlands</button>
-      <button class="lang-option" data-lang="de" data-flag="🇩🇪" type="button">🇩🇪 Deutsch</button>
-      <button class="lang-option" data-lang="en" data-flag="🇬🇧" type="button">🇬🇧 English</button>
-      <button class="lang-option" data-lang="it" data-flag="🇮🇹" type="button">🇮🇹 Italiano</button>
-      <button class="lang-option" data-lang="tr" data-flag="🇹🇷" type="button">🇹🇷 Türkçe</button>
-      <button class="lang-option" data-lang="es" data-flag="🇪🇸" type="button">🇪🇸 Español</button>
+<div class="phone tn-page lb-page hk-hero-host">
+  <header class="banner banner-tn">
+    <img src="img/jwwb/d5d93306e5-paradise-beach-kos-header-high.jpg" alt="">
+    <div class="banner-shade"></div>
+    <div class="brand brand--tl">
+      <img src="img/hk/logo-header.svg" data-hk-logo="1" width="977" height="418" alt="Hello Kos">
+      <svg class="brand-tagline hk-brand-tagline" viewBox="0 0 977 418" aria-hidden="true" focusable="false"><text data-i18n="tagline" x="524" y="374" text-anchor="middle" dominant-baseline="central">Kos in je broekzak</text></svg>
     </div>
+    <div class="hero-tools">
+      <button type="button" class="fav-btn" id="favBtn" data-fav="strand-paradise-beach" aria-pressed="false" aria-label="Bewaar als favoriet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.7-9.4-9.3C1.2 8.3 3.4 5 6.8 5c2 0 3.5 1.1 4.2 2.6h2C13.7 6.1 15.2 5 17.2 5c3.4 0 5.6 3.3 4.2 6.7C19.5 16.3 12 21 12 21z"/></svg></button>
+    </div>
+    <h1 class="hero-title" data-i18n="title">Paradise Beach</h1>
+  </header>
+  <div class="tn-bleed hk-hero-bleed" aria-hidden="true"><img class="ext" src="img/jwwb/d5d93306e5-paradise-beach-kos-header-high.jpg" alt=""></div>
+  <div class="sheet">
+    <main class="tn">
+      <section class="lb-intro">
+        <h2 data-i18n="hIntro">Paradise Beach</h2>
+        <h3 data-i18n="sIntro">Kos · Kefalos</h3>
+        <p data-i18n="p1">Paradise Beach ligt in de baai van Kefalos en wordt ook wel Bubble Beach genoemd. Het is een van de populairste stranden van Kos: een georganiseerd en druk strand met fijn zand en helder blauw water.</p>
+        <figure class="aerial">
+          <img src="img/hk/aerial-paradise-beach.svg?v=1" class="hk-zoom" alt="Paradise Beach" width="1024" height="768" loading="lazy">
+          <figcaption data-i18n="aerialCap">Overzicht van bovenaf: Paradise Beach in de baai van Kefalos · tik om te vergroten</figcaption>
+        </figure>
+      </section>
+
+      <figure class="photo-card"><img src="img/jwwb/d37451c411-yxnzzxrzl2ltywdlcy9wywdlcy9izwfjagvzl3bhcmfkaxnlym.jpg" class="hk-zoom" alt="Paradise Beach" loading="lazy"></figure>
+
+      <section class="tn-card">
+        <h2 data-i18n="hBubble">Bubble Beach</h2>
+        <p data-i18n="p2">Op sommige plekken in het water stijgen kleine belletjes op uit de bodem. Ze komen van vulkanische activiteit, die te maken heeft met de vulkaan van het buureiland Nisyros. Zwem je erdoorheen, dan voelt het als een natuurlijk bubbelbad.</p>
+      </section>
+
+      <figure class="photo-card"><img src="img/jwwb/07c67efd69-schermopname_19-3-2026_185233_www-vacanzegreche-com-high.jpg" class="hk-zoom" alt="Bubble Beach" loading="lazy"></figure>
+
+      <section class="tn-card">
+        <h2 data-i18n="hBeds">Voorzieningen</h2>
+        <p data-i18n="p3">Je vindt hier ligbedden met parasols, een beachbar, douches en een parkeerplaats. Voor wat actie kun je waterfietsen huren.</p>
+        <h3 data-i18n="hFun">Voor gezinnen</h3>
+        <p data-i18n="p4">Kinderen vermaken zich op het opblaaskasteel in het water. Daardoor is Paradise Beach erg geliefd bij gezinnen.</p>
+      </section>
+
+      <section class="tn-card">
+        <h2 data-i18n="hFacts">In het kort</h2>
+        <ul class="facts">
+          <li><span class="f-ic" aria-hidden="true">🏖️</span><span><b data-i18n="fType">Strand</b><span data-i18n="fTypeT">Fijn zand en helder blauw water · georganiseerd en druk</span></span></li>
+          <li><span class="f-ic" aria-hidden="true">🫧</span><span><b data-i18n="fBubble">Bubbels</b><span data-i18n="fBubbleT">Vulkanische belletjes uit de bodem</span></span></li>
+          <li><span class="f-ic" aria-hidden="true">⛱️</span><span><b data-i18n="fBeds">Voorzieningen</b><span data-i18n="fBedsT">Ligbedden, parasols, beachbar, douches, parkeerplaats</span></span></li>
+          <li><span class="f-ic" aria-hidden="true">🏰</span><span><b data-i18n="fFun">Activiteiten</b><span data-i18n="fFunT">Waterfietsen · opblaaskasteel voor kinderen</span></span></li>
+          <li><span class="f-ic" aria-hidden="true">🚌</span><span><b data-i18n="fGo">Bereikbaar</b><span data-i18n="fGoT">Met auto, bus of scooter</span></span></li>
+        </ul>
+      </section>
+
+      <section class="tn-card">
+        <h2 data-i18n="hLoc">Locatie &amp; bus</h2>
+        <div class="map-row">
+          <a class="map-btn" href="https://www.google.com/maps/search/?api=1&amp;query=36.75968%2C27.00762" target="_blank" rel="noopener"><img class="map-logo" src="img/icons/google-maps.png" alt="" width="24" height="24"><span>Google</span></a>
+          <a class="map-btn" href="https://maps.apple.com/?ll=36.75968,27.00762&amp;q=Paradise%20Beach" target="_blank" rel="noopener"><img class="map-logo" src="img/icons/apple-maps.png" alt="" width="24" height="24"><span>Apple</span></a>
+        </div>
+        <a class="bus-btn" href="busplanner.html?to=paradise-beach#to=paradise-beach">
+          <span class="bus-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 16c0 .88.39 1.67 1 2.22V20a1 1 0 0 0 1 1h1a1 1 0 0 0 1-1v-1h8v1a1 1 0 0 0 1 1h1a1 1 0 0 0 1-1v-1.78c.61-.55 1-1.34 1-2.22V6c0-3.5-3.58-4-8-4s-8 .5-8 4v10zm3.5 1a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm9 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zM6 11V6h12v5H6z"/></svg></span>
+          <span class="bus-txt"><strong data-i18n="busBtn">Busroute naar Paradise Beach</strong><small data-i18n="busSub">KTEL-bus Kos-stad – Kefalos · bestemming Paradise Beach al ingevuld</small></span>
+          <span class="bus-arr" aria-hidden="true">›</span>
+        </a>
+      </section>
+    </main>
   </div>
-</header>
+</div>
+
+<div id="lbLb" hidden role="dialog" aria-modal="true">
+  <button type="button" id="lbLbClose" aria-label="Sluiten">✕</button>
+  <img id="lbLbImg" src="" alt="">
+</div>
+
+<nav class="dock">
+  <a href="index.html"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1v-9.5z"/></svg></span><span data-i18n="navHome">Home</span></a>
+  <a href="account.html"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4zm0 2c-4.2 0-7 2.1-7 4.2V20h14v-1.8C19 16.1 16.2 14 12 14z"/></svg></span><span data-i18n="navAccount">Mijn account</span></a>
+  <a href="verlanglijst.html"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 4.6-7 9-7 9z"/></svg></span><span data-i18n="navFav">Favorieten</span></a>
+  <button type="button" id="homeSettings"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm9 4-2.1.6a7.7 7.7 0 0 1-.8 1.9l1.2 1.8-1.8 1.8-1.8-1.2a7.7 7.7 0 0 1-1.9.8L12 21l-.6-2.1a7.7 7.7 0 0 1-1.9-.8l-1.8 1.2-1.8-1.8 1.2-1.8a7.7 7.7 0 0 1-.8-1.9L3 12l2.1-.6a7.7 7.7 0 0 1 .8-1.9L4.7 7.7 6.5 5.9l1.8 1.2a7.7 7.7 0 0 1 1.9-.8L12 3l.6 2.1c.7.1 1.3.4 1.9.8l1.8-1.2 1.8 1.8-1.2 1.8c.4.6.7 1.2.8 1.9L21 12z"/></svg></span><span data-i18n="navSet">Instellingen</span></button>
+  <button type="button" id="langBtn" aria-haspopup="true" aria-expanded="false"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 12h16M12 4c2.5 2.4 2.5 13.6 0 16M12 4c-2.5 2.4-2.5 13.6 0 16" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span><span><span id="flag">🇳🇱</span> <span data-i18n="navLang">Taal</span></span></button>
+</nav>
 <div class="overlay" id="overlay"></div>
-  <main class="main">
-    <div class="hero">
-      <img src="img/jwwb/d5d93306e5-paradise-beach-kos-header-high.jpg" alt="Paradise Beach" loading="eager">
-      <div class="hero-cap"><div class="area" data-i18n="area">Zuid / Kardamena</div><h1>Paradise Beach</h1></div>
-    </div>
-    <div class="content">
-      <div class="badge-row">
-        <span class="badge" data-i18n="badge1">Zuid / Kardamena</span>
-        <span class="badge" data-i18n="badge2">Paradise</span>
-      </div>
-      <div class="block">
-        <h2 data-i18n="h2_1">Over dit strand</h2>
-        <p data-i18n="p1">Paradise Beach, ook wel bekend als Bubble Beach, is een populair en levendig strand in het hart van Kefalos. Dit zandstrand met zijn kristalheldere turquoise water is kalm, ondiep en biedt een aangename temperatuur – de perfecte omgeving voor gezinnen en kinderen.</p>
-      </div>
-      <div class="img-full"><img src="img/jwwb/07c67efd69-schermopname_19-3-2026_185233_www-vacanzegreche-com-high.jpg" alt="" loading="lazy"></div>
-      <div class="block">
-        <h2 data-i18n="h2_2">Sfeer & ligging</h2>
-        <p data-i18n="p2">Een van de belangrijkste attracties zijn de natuurlijke bubbels, die uit de zeebodem oprijzen door vulkanische gassen van de nabijgelegen vulkaan op Nisyros. Dit creëert een jacuzzi-achtig effect en geeft het water een sprankelende uitstraling.</p>
-      </div>
-      <div class="img-pair">
-        <img src="img/jwwb/c19488bc2d-schermopname_19-3-2026_185233_www-vacanzegreche-com-high-bauuwk.jpg" alt="" loading="lazy">
-        <img src="img/jwwb/d37451c411-yxnzzxrzl2ltywdlcy9wywdlcy9izwfjagvzl3bhcmfkaxnlym.jpg" alt="" loading="lazy">
-      </div>
-      <div class="block">
-        <h2 data-i18n="h2_3">Goed om te weten</h2>
-        <p data-i18n="p3">Ondanks de naam 'Paradise' is het geen verborgen tropisch toevluchtsoord; het is een drukbezocht en goed georganiseerd strand. Deze populariteit is waarschijnlijk te danken aan de naam en de unieke bubbels, wat veel toeristen aantrekt. Voorzieningen zoals ligbedden, parasols, en een beachbar/restaurant met snacks, drankjes en maaltijden zijn volop aanwezig. Verder zijn er douches, kleedruimtes, gratis parkeergelegenheid, en een scala aan watersportactiviteiten.</p>
-      </div>
-      <div class="img-full"><img src="img/jwwb/3204e2cc21-schermopname_19-3-2026_185233_www-vacanzegreche-co.jpg" alt="" loading="lazy"></div>
-      <div class="actions">
-        <a class="btn btn-map" href="https://www.google.com/maps/search/?api=1&query=Paradise%20Beach%20Kos" target="_blank" rel="noopener" data-i18n="mapBtn">Locatie op de kaart</a>
-        <a class="btn btn-water" href="watertemperatuur.html" data-i18n="waterBtn">Watertemperatuur →</a>
-      </div>
-    </div>
-  </main>
-  <footer class="footer">Hello Kos</footer>
-  <script>
-  (function(){
-    var I18N = {
-      nl: {
-        area: "Zuid / Kardamena",
-        badge1: "Zuid / Kardamena",
-        badge2: "Paradise",
-        h2_1: "Over dit strand",
-        p1: "Paradise Beach, ook wel bekend als Bubble Beach, is een populair en levendig strand in het hart van Kefalos. Dit zandstrand met zijn kristalheldere turquoise water is kalm, ondiep en biedt een aangename temperatuur – de perfecte omgeving voor gezinnen en kinderen.",
-        h2_2: "Sfeer & ligging",
-        p2: "Een van de belangrijkste attracties zijn de natuurlijke bubbels, die uit de zeebodem oprijzen door vulkanische gassen van de nabijgelegen vulkaan op Nisyros. Dit creëert een jacuzzi-achtig effect en geeft het water een sprankelende uitstraling.",
-        h2_3: "Goed om te weten",
-        p3: "Ondanks de naam 'Paradise' is het geen verborgen tropisch toevluchtsoord; het is een drukbezocht en goed georganiseerd strand. Deze populariteit is waarschijnlijk te danken aan de naam en de unieke bubbels, wat veel toeristen aantrekt. Voorzieningen zoals ligbedden, parasols, en een beachbar/restaurant met snacks, drankjes en maaltijden zijn volop aanwezig. Verder zijn er douches, kleedruimtes, gratis parkeergelegenheid, en een scala aan watersportactiviteiten.",
-        mapBtn: "Locatie op de kaart",
-        waterBtn: "Watertemperatuur →"
-      },
-      en: {
-        area: "South / Kardamena",
-        badge1: "South / Kardamena",
-        badge2: "Paradise",
-        h2_1: "About this beach",
-        p1: "Paradise Beach, also known as Bubble Beach, is a popular and lively beach in the heart of Kefalos. This sandy beach with its crystal-clear turquoise water is calm, shallow and offers a pleasant temperature – the perfect environment for families and children.",
-        h2_2: "Atmosphere & location",
-        p2: "One of the main attractions are the natural bubbles that rise from the seabed due to volcanic gases from the nearby volcano on Nisyros. This creates a jacuzzi-like effect and gives the water a sparkling appearance.",
-        h2_3: "Good to know",
-        p3: "Despite the name 'Paradise' it is not a hidden tropical refuge; it is a busy and well-organised beach. This popularity is probably due to the name and the unique bubbles, which attract many tourists. Facilities such as sunbeds, parasols, and a beach bar/restaurant with snacks, drinks and meals are widely available. There are also showers, changing rooms, free parking, and a range of water sports activities.",
-        mapBtn: "Location on the map",
-        waterBtn: "Water temperature →"
-      },
-      de: {
-        area: "Süd / Kardamena",
-        badge1: "Süd / Kardamena",
-        badge2: "Paradise",
-        h2_1: "Über diesen Strand",
-        p1: "Paradise Beach, auch bekannt als Bubble Beach, ist ein beliebter und lebhafter Strand im Herzen von Kefalos. Dieser Sandstrand mit seinem kristallklaren türkisfarbenen Wasser ist ruhig, flach und bietet eine angenehme Temperatur – die perfekte Umgebung für Familien und Kinder.",
-        h2_2: "Atmosphäre & Lage",
-        p2: "Eine der wichtigsten Attraktionen sind die natürlichen Blasen, die aufgrund vulkanischer Gase des nahegelegenen Vulkans auf Nisyros aus dem Meeresboden aufsteigen. Das erzeugt einen Whirlpool-ähnlichen Effekt und verleiht dem Wasser ein sprudelndes Aussehen.",
-        h2_3: "Gut zu wissen",
-        p3: "Trotz des Namens 'Paradise' ist es kein verstecktes tropisches Refugium; es ist ein gut besuchter und gut organisierter Strand. Diese Beliebtheit ist wahrscheinlich dem Namen und den einzigartigen Blasen zu verdanken, die viele Touristen anziehen. Einrichtungen wie Liegestühle, Sonnenschirme und eine Beachbar/Restaurant mit Snacks, Getränken und Mahlzeiten sind reichlich vorhanden. Außerdem gibt es Duschen, Umkleideräume, kostenlose Parkplätze und eine Reihe von Wassersportaktivitäten.",
-        mapBtn: "Standort auf der Karte",
-        waterBtn: "Wassertemperatur →"
-      },
-      it: {
-        area: "Sud / Kardamena",
-        badge1: "Sud / Kardamena",
-        badge2: "Paradise",
-        h2_1: "Su questa spiaggia",
-        p1: "Paradise Beach, conosciuta anche come Bubble Beach, è una spiaggia popolare e vivace nel cuore di Kefalos. Questa spiaggia sabbiosa con la sua acqua turchese cristallina è calma, bassa e offre una temperatura piacevole – l’ambiente perfetto per famiglie e bambini.",
-        h2_2: "Atmosfera e posizione",
-        p2: "Una delle principali attrazioni sono le bolle naturali che salgono dal fondo marino a causa dei gas vulcanici del vicino vulcano su Nisyros. Questo crea un effetto simile a una jacuzzi e dà all’acqua un aspetto scintillante.",
-        h2_3: "Buono a sapersi",
-        p3: "Nonostante il nome 'Paradise' non è un rifugio tropicale nascosto; è una spiaggia frequentata e ben organizzata. Questa popolarità è probabilmente dovuta al nome e alle bolle uniche, che attirano molti turisti. Sono ampiamente disponibili servizi come lettini, ombrelloni e un beach bar/ristorante con snack, bevande e pasti. Ci sono anche docce, spogliatoi, parcheggio gratuito e una serie di attività di sport acquatici.",
-        mapBtn: "Posizione sulla mappa",
-        waterBtn: "Temperatura dell’acqua →"
-      },
-      tr: {
-        area: "Güney / Kardamena",
-        badge1: "Güney / Kardamena",
-        badge2: "Paradise",
-        h2_1: "Bu plaj hakkında",
-        p1: "Paradise Beach, Bubble Beach olarak da bilinen, Kefalos’un kalbinde popüler ve canlı bir plajdır. Kristal berraklığında turkuaz suya sahip bu kumsal sakin, sığdır ve hoş bir sıcaklık sunar – aileler ve çocuklar için mükemmel ortam.",
-        h2_2: "Atmosfer ve konum",
-        p2: "En önemli çekiciliklerden biri, Nisyros’taki yakın volkanın volkanik gazları nedeniyle deniz tabanından yükselen doğal baloncuklardır. Bu, jakuzi benzeri bir etki yaratır ve suya parlak bir görünüm verir.",
-        h2_3: "Bilmenizde fayda var",
-        p3: "‘Paradise’ ismine rağmen gizli bir tropikal sığınak değildir; iyi organize edilmiş ve yoğun ziyaret edilen bir plajdır. Bu popülerlik muhtemelen isme ve benzersiz baloncuklara bağlıdır, bu da çok sayıda turisti çeker. Şezlonglar, şemsiyeler ve atıştırmalıklar, içecekler ve yemekler sunan beach bar/restoran gibi tesisler bol miktarda mevcuttur. Ayrıca duşlar, soyunma odaları, ücretsiz otopark ve çeşitli su sporları aktiviteleri vardır.",
-        mapBtn: "Haritada konum",
-        waterBtn: "Su sıcaklığı →"
-      },
-      es: {
-        area: "Sur / Kardamena",
-        badge1: "Sur / Kardamena",
-        badge2: "Paradise",
-        h2_1: "Sobre esta playa",
-        p1: "Paradise Beach, también conocida como Bubble Beach, es una playa popular y animada en el corazón de Kefalos. Esta playa de arena con su agua turquesa cristalina es tranquila, poco profunda y ofrece una temperatura agradable – el entorno perfecto para familias y niños.",
-        h2_2: "Ambiente y ubicación",
-        p2: "Una de las principales atracciones son las burbujas naturales que suben del fondo marino debido a los gases volcánicos del volcán cercano en Nisyros. Esto crea un efecto similar a un jacuzzi y da al agua un aspecto brillante.",
-        h2_3: "Bueno saber",
-        p3: "A pesar del nombre ‘Paradise’ no es un refugio tropical oculto; es una playa concurrida y bien organizada. Esta popularidad se debe probablemente al nombre y a las burbujas únicas, que atraen a muchos turistas. Hay abundantes instalaciones como tumbonas, sombrillas y un beach bar/restaurante con snacks, bebidas y comidas. También hay duchas, vestuarios, aparcamiento gratuito y una variedad de actividades de deportes acuáticos.",
-        mapBtn: "Ubicación en el mapa",
-        waterBtn: "Temperatura del agua →"
-      }
-    };
+<div class="lang-menu" id="langMenu">
+  <button class="lang-option" data-lang="nl" data-flag="🇳🇱" type="button">🇳🇱 Nederlands</button>
+  <button class="lang-option" data-lang="de" data-flag="🇩🇪" type="button">🇩🇪 Deutsch</button>
+  <button class="lang-option" data-lang="en" data-flag="🇬🇧" type="button">🇬🇧 English</button>
+  <button class="lang-option" data-lang="it" data-flag="🇮🇹" type="button">🇮🇹 Italiano</button>
+  <button class="lang-option" data-lang="tr" data-flag="🇹🇷" type="button">🇹🇷 Türkçe</button>
+  <button class="lang-option" data-lang="es" data-flag="🇪🇸" type="button">🇪🇸 Español</button>
+</div>
 
-    function setLang(l) {
-      if (!I18N[l]) l = 'nl';
-      localStorage.setItem('hk-lang', l);
-      document.documentElement.lang = l;
-      var d = I18N[l];
-      document.querySelectorAll('[data-i18n]').forEach(function(el){
-        var k = el.getAttribute('data-i18n');
-        if (d[k]) el.textContent = d[k];
-      });
-      var opt = document.querySelector('.lang-option[data-lang="'+l+'"]');
-      if (opt) {
-        document.getElementById('flag').textContent = opt.getAttribute('data-flag');
-        document.getElementById('code').textContent = l.toUpperCase();
-      }
-      document.querySelectorAll('.lang-option').forEach(function(o){
-        o.classList.toggle('active', o.getAttribute('data-lang') === l);
-      });
-      closeMenu();
-    }
-
-    var langBtn = document.getElementById('langBtn');
-    var langMenu = document.getElementById('langMenu');
-    function openMenu(){ langMenu.classList.add('open'); }
-    function closeMenu(){ langMenu.classList.remove('open'); }
-    langBtn.addEventListener('click', function(e){
-      e.stopPropagation();
-      langMenu.classList.contains('open') ? closeMenu() : openMenu();
-    });
-    document.addEventListener('click', closeMenu);
-    document.querySelectorAll('.lang-option').forEach(function(btn){
-      btn.addEventListener('click', function(){ setLang(btn.getAttribute('data-lang')); });
-    });
-
-    var saved = localStorage.getItem('hk-lang') || 'nl';
-    setLang(saved);
-  })();
-  </script>
+<script>
+window.HK_PAGE = {
+  "nl": {
+    "title": "Paradise Beach",
+    "hIntro": "Paradise Beach",
+    "sIntro": "Kos · Kefalos",
+    "p1": "Paradise Beach ligt in de baai van Kefalos en wordt ook wel Bubble Beach genoemd. Het is een van de populairste stranden van Kos: een georganiseerd en druk strand met fijn zand en helder blauw water.",
+    "aerialCap": "Overzicht van bovenaf: Paradise Beach in de baai van Kefalos · tik om te vergroten",
+    "hBubble": "Bubble Beach",
+    "p2": "Op sommige plekken in het water stijgen kleine belletjes op uit de bodem. Ze komen van vulkanische activiteit, die te maken heeft met de vulkaan van het buureiland Nisyros. Zwem je erdoorheen, dan voelt het als een natuurlijk bubbelbad.",
+    "hBeds": "Voorzieningen",
+    "p3": "Je vindt hier ligbedden met parasols, een beachbar, douches en een parkeerplaats. Voor wat actie kun je waterfietsen huren.",
+    "hFun": "Voor gezinnen",
+    "p4": "Kinderen vermaken zich op het opblaaskasteel in het water. Daardoor is Paradise Beach erg geliefd bij gezinnen.",
+    "hFacts": "In het kort",
+    "fType": "Strand",
+    "fTypeT": "Fijn zand en helder blauw water · georganiseerd en druk",
+    "fBubble": "Bubbels",
+    "fBubbleT": "Vulkanische belletjes uit de bodem",
+    "fBeds": "Voorzieningen",
+    "fBedsT": "Ligbedden, parasols, beachbar, douches, parkeerplaats",
+    "fFun": "Activiteiten",
+    "fFunT": "Waterfietsen · opblaaskasteel voor kinderen",
+    "fGo": "Bereikbaar",
+    "fGoT": "Met auto, bus of scooter",
+    "hLoc": "Locatie & bus",
+    "busBtn": "Busroute naar Paradise Beach",
+    "busSub": "KTEL-bus Kos-stad – Kefalos · bestemming Paradise Beach al ingevuld",
+    "favAdd": "Bewaar als favoriet",
+    "photoAlt": "Paradise Beach",
+    "tagline": "Kos in je broekzak"
+  },
+  "de": {
+    "title": "Paradise Beach",
+    "hIntro": "Paradise Beach",
+    "sIntro": "Kos · Kefalos",
+    "p1": "Paradise Beach liegt in der Bucht von Kefalos und wird auch Bubble Beach genannt. Er ist einer der beliebtesten Strände von Kos: ein organisierter, belebter Strand mit feinem Sand und klarem blauem Wasser.",
+    "aerialCap": "Luftbild: Paradise Beach in der Bucht von Kefalos · zum Vergrößern tippen",
+    "hBubble": "Bubble Beach",
+    "p2": "An manchen Stellen steigen kleine Bläschen aus dem Meeresboden auf. Sie stammen von vulkanischer Aktivität, die mit dem Vulkan der Nachbarinsel Nisyros zusammenhängt. Schwimmst du hindurch, fühlt es sich an wie ein natürlicher Whirlpool.",
+    "hBeds": "Ausstattung",
+    "p3": "Es gibt Liegen mit Sonnenschirmen, eine Strandbar, Duschen und einen Parkplatz. Für etwas Action kannst du Tretboote mieten.",
+    "hFun": "Für Familien",
+    "p4": "Kinder vergnügen sich auf der aufblasbaren Burg im Wasser. Deshalb ist Paradise Beach bei Familien sehr beliebt.",
+    "hFacts": "Kurz und knapp",
+    "fType": "Strand",
+    "fTypeT": "Feiner Sand und klares blaues Wasser · organisiert und belebt",
+    "fBubble": "Bläschen",
+    "fBubbleT": "Vulkanische Bläschen aus dem Boden",
+    "fBeds": "Ausstattung",
+    "fBedsT": "Liegen, Sonnenschirme, Strandbar, Duschen, Parkplatz",
+    "fFun": "Aktivitäten",
+    "fFunT": "Tretboote · aufblasbare Burg für Kinder",
+    "fGo": "Anreise",
+    "fGoT": "Mit Auto, Bus oder Roller",
+    "hLoc": "Lage & Bus",
+    "busBtn": "Busroute zum Paradise Beach",
+    "busSub": "KTEL-Bus Kos-Stadt – Kefalos · Ziel Paradise Beach schon eingetragen",
+    "favAdd": "Als Favorit speichern",
+    "photoAlt": "Paradise Beach",
+    "tagline": "Kos in der Hosentasche"
+  },
+  "en": {
+    "title": "Paradise Beach",
+    "hIntro": "Paradise Beach",
+    "sIntro": "Kos · Kefalos",
+    "p1": "Paradise Beach lies in the bay of Kefalos and is also called Bubble Beach. It is one of the most popular beaches on Kos: an organised, busy beach with fine sand and clear blue water.",
+    "aerialCap": "Aerial view: Paradise Beach in the bay of Kefalos · tap to enlarge",
+    "hBubble": "Bubble Beach",
+    "p2": "In some spots small bubbles rise from the seabed. They come from volcanic activity linked to the volcano on the neighbouring island of Nisyros. Swimming through them feels like a natural jacuzzi.",
+    "hBeds": "Facilities",
+    "p3": "You will find sunbeds with umbrellas, a beach bar, showers and a car park. For some action you can rent pedal boats.",
+    "hFun": "For families",
+    "p4": "Children have fun on the inflatable castle in the water, which makes Paradise Beach very popular with families.",
+    "hFacts": "At a glance",
+    "fType": "Beach",
+    "fTypeT": "Fine sand and clear blue water · organised and busy",
+    "fBubble": "Bubbles",
+    "fBubbleT": "Volcanic bubbles rising from the seabed",
+    "fBeds": "Facilities",
+    "fBedsT": "Sunbeds, umbrellas, beach bar, showers, car park",
+    "fFun": "Activities",
+    "fFunT": "Pedal boats · inflatable castle for kids",
+    "fGo": "Getting there",
+    "fGoT": "By car, bus or scooter",
+    "hLoc": "Location & bus",
+    "busBtn": "Bus route to Paradise Beach",
+    "busSub": "KTEL bus Kos Town – Kefalos · destination Paradise Beach already filled in",
+    "favAdd": "Save as favourite",
+    "photoAlt": "Paradise Beach",
+    "tagline": "Kos in your pocket"
+  },
+  "it": {
+    "title": "Paradise Beach",
+    "hIntro": "Paradise Beach",
+    "sIntro": "Kos · Kefalos",
+    "p1": "Paradise Beach si trova nella baia di Kefalos ed è chiamata anche Bubble Beach. È una delle spiagge più amate di Kos: una spiaggia attrezzata e affollata, con sabbia fine e acqua azzurra limpida.",
+    "aerialCap": "Vista dall'alto: Paradise Beach nella baia di Kefalos · tocca per ingrandire",
+    "hBubble": "Bubble Beach",
+    "p2": "In alcuni punti piccole bollicine salgono dal fondale. Derivano dall'attività vulcanica legata al vulcano della vicina isola di Nisyros. Nuotarci in mezzo è come un idromassaggio naturale.",
+    "hBeds": "Servizi",
+    "p3": "Trovi lettini con ombrelloni, un beach bar, docce e un parcheggio. Per un po' di movimento puoi noleggiare pedalò.",
+    "hFun": "Per famiglie",
+    "p4": "I bambini si divertono sul castello gonfiabile in acqua: per questo Paradise Beach è molto amata dalle famiglie.",
+    "hFacts": "In breve",
+    "fType": "Spiaggia",
+    "fTypeT": "Sabbia fine e acqua azzurra limpida · attrezzata e affollata",
+    "fBubble": "Bollicine",
+    "fBubbleT": "Bollicine vulcaniche dal fondale",
+    "fBeds": "Servizi",
+    "fBedsT": "Lettini, ombrelloni, beach bar, docce, parcheggio",
+    "fFun": "Attività",
+    "fFunT": "Pedalò · castello gonfiabile per bambini",
+    "fGo": "Come arrivare",
+    "fGoT": "In auto, autobus o scooter",
+    "hLoc": "Posizione & autobus",
+    "busBtn": "Percorso in autobus per Paradise Beach",
+    "busSub": "Autobus KTEL Kos città – Kefalos · destinazione Paradise Beach già inserita",
+    "favAdd": "Salva nei preferiti",
+    "photoAlt": "Paradise Beach",
+    "tagline": "Kos in tasca"
+  },
+  "tr": {
+    "title": "Paradise Beach",
+    "hIntro": "Paradise Beach",
+    "sIntro": "Kos · Kefalos",
+    "p1": "Paradise Beach, Kefalos koyunda yer alır ve Bubble Beach olarak da bilinir. Kos'un en sevilen plajlarından biridir: ince kumlu ve berrak mavi sulu, düzenli ve kalabalık bir plaj.",
+    "aerialCap": "Yukarıdan görünüm: Kefalos koyunda Paradise Beach · büyütmek için dokunun",
+    "hBubble": "Bubble Beach",
+    "p2": "Bazı noktalarda deniz tabanından küçük kabarcıklar yükselir. Bunlar komşu ada Nisyros'taki yanardağla bağlantılı volkanik etkinlikten gelir. İçlerinden yüzmek doğal bir jakuzi gibidir.",
+    "hBeds": "Olanaklar",
+    "p3": "Şemsiyeli şezlonglar, bir plaj barı, duşlar ve otopark bulunur. Biraz hareket için deniz bisikleti kiralayabilirsiniz.",
+    "hFun": "Aileler için",
+    "p4": "Çocuklar sudaki şişme kalede eğlenir; bu yüzden Paradise Beach ailelerin çok sevdiği bir plajdır.",
+    "hFacts": "Kısaca",
+    "fType": "Plaj",
+    "fTypeT": "İnce kum ve berrak mavi su · düzenli ve kalabalık",
+    "fBubble": "Kabarcıklar",
+    "fBubbleT": "Deniz tabanından volkanik kabarcıklar",
+    "fBeds": "Olanaklar",
+    "fBedsT": "Şezlong, şemsiye, plaj barı, duş, otopark",
+    "fFun": "Aktiviteler",
+    "fFunT": "Deniz bisikleti · çocuklar için şişme kale",
+    "fGo": "Ulaşım",
+    "fGoT": "Araba, otobüs veya scooter ile",
+    "hLoc": "Konum & otobüs",
+    "busBtn": "Paradise Beach'e otobüs güzergâhı",
+    "busSub": "KTEL otobüsü Kos şehri – Kefalos · varış Paradise Beach olarak girildi",
+    "favAdd": "Favorilere kaydet",
+    "photoAlt": "Paradise Beach",
+    "tagline": "Kos cebinde"
+  },
+  "es": {
+    "title": "Paradise Beach",
+    "hIntro": "Paradise Beach",
+    "sIntro": "Kos · Kefalos",
+    "p1": "Paradise Beach está en la bahía de Kefalos y también se llama Bubble Beach. Es una de las playas más populares de Kos: una playa organizada y concurrida, con arena fina y agua azul cristalina.",
+    "aerialCap": "Vista aérea: Paradise Beach en la bahía de Kefalos · toca para ampliar",
+    "hBubble": "Bubble Beach",
+    "p2": "En algunos puntos suben pequeñas burbujas desde el fondo. Proceden de la actividad volcánica relacionada con el volcán de la isla vecina de Nisyros. Nadar entre ellas es como un jacuzzi natural.",
+    "hBeds": "Servicios",
+    "p3": "Hay tumbonas con sombrillas, un chiringuito, duchas y aparcamiento. Para algo de acción puedes alquilar hidropedales.",
+    "hFun": "Para familias",
+    "p4": "Los niños se divierten en el castillo hinchable en el agua, por eso Paradise Beach es muy querida por las familias.",
+    "hFacts": "En resumen",
+    "fType": "Playa",
+    "fTypeT": "Arena fina y agua azul cristalina · organizada y concurrida",
+    "fBubble": "Burbujas",
+    "fBubbleT": "Burbujas volcánicas que suben del fondo",
+    "fBeds": "Servicios",
+    "fBedsT": "Tumbonas, sombrillas, chiringuito, duchas, aparcamiento",
+    "fFun": "Actividades",
+    "fFunT": "Hidropedales · castillo hinchable para niños",
+    "fGo": "Cómo llegar",
+    "fGoT": "En coche, autobús o scooter",
+    "hLoc": "Ubicación & autobús",
+    "busBtn": "Ruta en autobús a Paradise Beach",
+    "busSub": "Autobús KTEL Kos ciudad – Kefalos · destino Paradise Beach ya indicado",
+    "favAdd": "Guardar como favorito",
+    "photoAlt": "Paradise Beach",
+    "tagline": "Kos en tu bolsillo"
+  }
+};
+</script>
+<script src="home-dict.js?v=67"></script>
+<script>Object.keys(window.HK_PAGE).forEach(function (l) { window.HK_DICT[l] = Object.assign(window.HK_DICT[l] || {}, window.HK_PAGE[l]); });</script>
 <script src="hello-kos-i18n.js?v=20261208a"></script>
+<script src="hk-hero.js?v=1"></script>
+<script src="home.js?v=67"></script>
+<script>
+(function () {
+  /* Favoriet: zelfde opslag als stranden.html en Account › Favorieten */
+  var KEY = "hk-favorites", ID = "strand-paradise-beach";
+  var ITEM = { id: ID, name: "Paradise Beach", photo: "img/jwwb/d5d93306e5-paradise-beach-kos-header-high.jpg", link: "strand-paradise-beach.html" };
+  var btn = document.getElementById("favBtn");
+  function list() { try { var r = JSON.parse(localStorage.getItem(KEY) || "[]"); return Array.isArray(r) ? r : []; } catch (e) { return []; } }
+  function has() { return list().some(function (x) { return x && x.id === ID; }); }
+  function label() { var d = window.HK_DICT, l = document.documentElement.lang || "nl"; return (d && d[l] && d[l].favAdd) || "Bewaar als favoriet"; }
+  function render() { var on = has(); btn.classList.toggle("on", on); btn.setAttribute("aria-pressed", on ? "true" : "false"); btn.setAttribute("aria-label", label()); }
+  btn.addEventListener("click", function (e) {
+    e.preventDefault(); e.stopPropagation();
+    var on = has(), items = list().filter(function (x) { return x && x.id !== ID; });
+    if (!on) items.push(ITEM);
+    try { localStorage.setItem(KEY, JSON.stringify(items)); } catch (err) {}
+    try { document.dispatchEvent(new CustomEvent("hk-fav")); } catch (err) {}
+    render();
+  });
+  document.addEventListener("hk-fav", render);
+  document.addEventListener("hk-lang", render);
+  window.addEventListener("storage", function (e) { if (e.key === KEY) render(); });
+  render();
+  /* Foto vergroten */
+  var lb = document.getElementById("lbLb"), lbImg = document.getElementById("lbLbImg");
+  document.querySelectorAll("img.hk-zoom").forEach(function (im) { im.addEventListener("click", function () { lbImg.src = im.src; lb.hidden = false; }); });
+  document.getElementById("lbLbClose").addEventListener("click", function () { lb.hidden = true; });
+  lb.addEventListener("click", function (e) { if (e.target === lb) lb.hidden = true; });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !lb.hidden) lb.hidden = true; });
+})();
+</script>
 <script src="hk-click.js?v=2" defer></script>
 </body>
 </html>
