@@ -1,199 +1,552 @@
 <!DOCTYPE html>
-<html lang="nl" data-hk-own="1">
+<html lang="nl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1">
-  <meta name="theme-color" content="#0D1F1F">
-  <title>Apotheek – Hello Kos</title>
-  <style>
-    :root {
-      --petrol: #3A9A9A; --petrol-dark: #2A7A7A; --petrol-deep: #1A4A4A;
-      --bg: #0D1A1A; --bg-card: #152525; --bg-header: rgba(13, 26, 26, 0.92);
-      --text: #E8EDE8; --text-soft: #A0B0A0;
-      --border: rgba(58, 154, 154, 0.18); --gold: #E0B040; --gold-dark: #C4920F;
-      --green: #66bb6a;
-      --safe-top: env(safe-area-inset-top, 0px); --safe-bottom: env(safe-area-inset-bottom, 0px);
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: var(--bg); color: var(--text); line-height: 1.55;
-      padding-top: var(--safe-top); padding-bottom: var(--safe-bottom);
-    }
-    .app-header {
-      position: sticky; top: 0; z-index: 100;
-      display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
-      padding: 14px 16px; background: var(--bg-header);
-      backdrop-filter: blur(18px); border-bottom: 1px solid var(--border);
-    }
-    .left-nav { grid-column: 1; display: flex; align-items: center; gap: 14px; }
-    .back-btn, .home-btn { color: var(--petrol); font-weight: 600; text-decoration: none; font-size: 1.2rem; padding: 4px; }
-    .home-btn { font-size: 1.3rem; }
-    .logo { grid-column: 2; justify-self: center; display: flex; align-items: center; gap: 8px; text-decoration: none; }
-    .logo-icon { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(145deg, #F0C040, #D4A017); display: flex; align-items: center; justify-content: center; color: #FFFDF5; font-size: 20px; }
-    .logo-text { font-size: 1.2rem; font-weight: 700; color: var(--gold); font-family: Georgia, serif; }
-    .logo-text span { color: var(--gold-dark); font-style: italic; }
-    .lang-wrap { grid-column: 3; justify-self: end; position: relative; }
-    .lang-btn { display: flex; align-items: center; gap: 6px; background: rgba(58,154,154,0.15); border: 1px solid var(--border); color: var(--text); font-weight: 700; font-size: 0.85rem; padding: 6px 10px; border-radius: 20px; cursor: pointer; }
-    .lang-menu { display: none; position: absolute; right: 0; top: 44px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; min-width: 140px; box-shadow: 0 8px 24px rgba(0,0,0,0.4); z-index: 200; }
-    .lang-menu.open { display: block; }
-    .lang-option { display: flex; align-items: center; gap: 8px; width: 100%; padding: 10px 14px; background: none; border: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
-    .lang-option:hover, .lang-option.active { background: rgba(58,154,154,0.18); }
-    .main { max-width: 480px; margin: 0 auto; padding: 0 0 40px; }
-    .hero { position: relative; width: 100%; aspect-ratio: 16/10; overflow: hidden; background: #1a2525; }
-    .hero img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .hero-cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 24px 16px 14px; background: linear-gradient(to top, rgba(0,0,0,.55), transparent); color: #fff; }
-    .hero-cap h1 { font-size: 1.4rem; font-weight: 800; }
-    .content { padding: 16px 16px 0; }
-    .block { background: var(--bg-card); border-radius: 16px; padding: 15px 16px; margin-bottom: 12px; border: 1px solid var(--border); }
-    .block h2 { font-size: 1rem; color: var(--text); margin-bottom: 8px; }
-    .block p { font-size: .92rem; color: var(--text-soft); margin-bottom: 10px; }
-    .block p:last-child { margin-bottom: 0; }
-    .img-full { margin: 0 0 12px; border-radius: 16px; overflow: hidden; }
-    .img-full img { width: 100%; display: block; max-height: 200px; object-fit: cover; }
-    .img-mark { display: flex; justify-content: center; background: #000; }
-    .img-mark img { width: 400px; max-width: 100%; height: auto; max-height: none; object-fit: contain; }
-    .duty-item { background: rgba(0,0,0,.2); border-radius: 12px; padding: 10px 12px; margin-top: 8px; }
-    .duty-item strong { display: block; color: #fff; font-size: .95rem; }
-    .duty-meta { color: #c8e6c9; font-size: .78rem; font-weight: 700; margin: 2px 0 4px; }
-    .duty-item p { margin: 0 0 4px; color: var(--text); font-size: .86rem; }
-    .duty-item a { color: #fff; font-weight: 800; text-decoration: none; }
-    .duty-item a.btn-map { color: var(--text); font-weight: 700; }
-    .actions { display: flex; flex-direction: column; gap: 8px; margin: 8px 0 12px; }
-    .btn { display: flex; align-items: center; justify-content: center; width: 100%; padding: 13px 16px; border-radius: 14px; font-weight: 700; font-size: .9rem; text-decoration: none; }
-    .btn-map { background: var(--bg-card); color: var(--text); border: 2px solid var(--petrol); }
-    .footer { text-align: center; padding: 16px; font-size: .75rem; color: var(--text-soft); }
-    .live-now { background: rgba(46,125,50,0.12); border: 2px solid var(--green); border-radius: 16px; padding: 14px; margin-bottom: 12px; }
-    .live-now h2 { font-size: 1.05rem; color: #a5d6a7; margin-bottom: 4px; }
-    .live-now .when { font-size: .78rem; color: #81c784; font-weight: 700; margin-bottom: 12px; }
-    .live-btn { display: block; text-align: center; padding: 14px; background: var(--green); color: #fff; border-radius: 12px; font-weight: 800; font-size: 1rem; text-decoration: none; margin-top: 8px; }
-    .hours { border-radius: 12px; overflow: hidden; border: 1px solid var(--border); margin-top: 8px; }
-    .h-row { display: flex; justify-content: space-between; padding: 9px 12px; font-size: .86rem; border-bottom: 1px solid var(--border); background: var(--bg-card); }
-    .h-row:nth-child(even) { background: #1a2a2a; }
-    .h-row:last-child { border-bottom: none; }
-    .h-row span:last-child { font-weight: 700; color: var(--text); }
-    .note { font-size: .84rem; color: var(--text-soft); margin-top: 8px; }
-  </style>
-<link rel="stylesheet" href="hello-kos.css">
-<link rel="stylesheet" href="hk-click.css?v=2">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffffff">
+<title>Apotheek – Hello Kos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="home.css?v=68">
+<link rel="stylesheet" href="hk-hero.css?v=1">
+<link rel="stylesheet" href="hk-phone-deck.css?v=7">
+<style>
+html, body { background: #fff; color-scheme: light; }
+.phone.ap-page .banner.banner-tn > img {
+  object-position: center 40%;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 82%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 82%, transparent 100%);
+}
+.phone.ap-page .banner.banner-tn .brand { left: 4%; right: auto; transform: none; top: 0; width: 40%; filter: none; }
+.phone.ap-page .banner.banner-tn .hero-title {
+  position: absolute; left: 14px; right: auto; bottom: 14%; top: auto; z-index: 4; margin: 0; max-width: 65%;
+  text-align: left; color: #fff; font-family: "Manrope", "Segoe UI", sans-serif;
+  font-size: 1.45rem; font-weight: 700; line-height: 1.2;
+  text-shadow: 0 2px 12px rgba(0,0,0,.85), 0 1px 4px rgba(0,0,0,.8);
+}
+.phone.ap-page .tn h2 { font-size: 1.05rem; font-weight: 800; line-height: 1.3; color: #111; }
+.phone.ap-page .tn p { font-size: 0.96rem; font-weight: 500; line-height: 1.55; color: #1b1b1b; }
+.phone.tn-page.ap-page > .sheet { margin-top: -16px !important; padding-top: 0; background: transparent; } /* tegel ligt 16px over de zachte overgang foto → vage doorloop */
+.phone.ap-page .tn { padding-top: 0; }
+.phone.ap-page .tn-bleed,
+.phone.ap-page .tn-bleed.hk-hero-bleed {
+  /* begint precies op de onderrand van de scherpe foto (banner = 16:10 = 62.5cqw) */
+  position: absolute; left: 0; right: 0; top: 51.25cqw; height: calc(11.25cqw + 230px); z-index: 0;
+  background: none !important; overflow: hidden; pointer-events: none;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 35%, rgba(0,0,0,.45) 65%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 35%, rgba(0,0,0,.45) 65%, transparent 100%);
+}
+.phone.ap-page .tn-bleed::before { display: none; }
+.phone.ap-page .tn-bleed .ext {
+  /* spiegelbeeld van dezelfde uitsnede als de headerfoto: rij 0 hier = onderste rij van de foto */
+  position: absolute; left: -6%; width: 112%; top: 0; height: 62.5cqw;
+  object-fit: cover; object-position: center 40%;
+  transform: scaleY(-1); filter: blur(22px) saturate(1.15); pointer-events: none;
+}
+.phone.ap-page .tn-card {
+  position: relative; background: #fff; border: 1px solid #d5cebe; border-radius: 16px;
+  padding: 15px 16px; margin-bottom: 12px;
+}
+.phone.ap-page .tn-card.intro-card { background: rgba(255,255,255,.94); backdrop-filter: blur(6px); }
+.phone.ap-page .tn-card.hl {
+  background: #f7f3ea; border: 1px solid #e6dcc8; border-left: 4px solid #d9a441;
+}
+.phone.ap-page .tn-card h2 { margin: 0 0 8px; }
+.phone.ap-page .tn-card p { margin: 0 0 8px; }
+.phone.ap-page .tn-card p:last-child { margin-bottom: 0; }
+
+/* Live status board */
+.phone.ap-page .ap-intro h2 { margin: 0 0 8px; }
+.phone.ap-page .ap-intro h3 { margin: 12px 0 3px; font-size: .98rem; font-weight: 800; line-height: 1.3; color: #111; }
+.phone.ap-page .ap-intro h2 + h3 { margin-top: 4px; }
+.phone.ap-page .ap-intro p { margin: 0 0 8px; font-weight: 500; }
+.phone.ap-page .ap-intro p:last-child { margin-bottom: 0; }
+.phone.ap-page .ap-intro { position: relative; margin: 0 0 14px; padding: 15px 16px; background: #fbf3dc; border: 1px solid #c2bba9; border-left: 5px solid #e6a825; border-radius: 18px; color: #1b1b1b; }
+.phone.ap-page .live-card { scroll-margin-top: 12px; border-radius: 18px; overflow: hidden; margin-bottom: 16px; border: 2px solid #14453d; background: #fff; box-shadow: 0 10px 26px rgba(20,69,61,.22); }
+.phone.ap-page .live-bar { background: linear-gradient(135deg, #14453d 0%, #1b2624 100%); color: #fff; padding: 12px 14px 12px; }
+.phone.ap-page .live-bar-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+.phone.ap-page .live-tag { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; background: rgba(255,255,255,.12); border: 1px solid rgba(143,240,179,.55); color: #8ff0b3; font-size: .74rem; font-weight: 800; letter-spacing: .1em; }
+.phone.ap-page .live-stamp { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; font-size: .78rem; font-weight: 700; padding: 3px 8px; border-radius: 8px; background: rgba(0,0,0,.35); color: #e9fff2; white-space: nowrap; }
+.phone.ap-page .live-bar h2 { margin: 0; color: #fff; font-size: 1.28rem; font-weight: 800; line-height: 1.2; }
+.phone.ap-page .live-note { margin: 3px 0 0; color: #bfe9cf; font-size: .84rem; font-weight: 700; }
+.phone.ap-page .live-body { padding: 14px 12px; background: #e4eee8; }
+.phone.ap-page .ldot { width: 8px; height: 8px; border-radius: 50%; background: #8ff0b3; box-shadow: 0 0 0 0 rgba(143,240,179,.7); animation: apPulse 1.6s ease-out infinite; }
+@keyframes apPulse { 0% { box-shadow: 0 0 0 0 rgba(143,240,179,.7); } 100% { box-shadow: 0 0 0 8px rgba(143,240,179,0); } }
+.phone.ap-page .duty-status { margin: 0 0 8px; font-size: .9rem; font-weight: 700; color: #3d5248; }
+.phone.ap-page .duty-list { display: flex; flex-direction: column; gap: 14px; }
+.phone.ap-page .duty-item {
+  background: #fff; border: 1.5px solid #1f2937; box-shadow: 0 4px 10px rgba(0,0,0,.12); border-radius: 14px; padding: 13px 14px;
+}
+.phone.ap-page .duty-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+.phone.ap-page .duty-name { font-size: .98rem; font-weight: 800; color: #12393b; line-height: 1.25; }
+.phone.ap-page .duty-pill {
+  flex: 0 0 auto; padding: 2px 8px; border-radius: 999px; background: #e8f3ec; border: 1px solid #b9d9c4;
+  color: #1a5435; font-size: .72rem; font-weight: 800; white-space: nowrap;
+}
+.phone.ap-page .duty-area { margin: 0 0 2px; font-size: .84rem; font-weight: 700; color: #4a5a52; }
+.phone.ap-page .duty-addr { margin: 0; font-size: .88rem; font-weight: 600; color: #2b2723; }
+.phone.ap-page .duty-checked { margin: 10px 0 0; font-size: .76rem; font-weight: 600; color: #54665d; }
+
+/* Standard Hello Kos Google + Apple location buttons & Call buttons */
+.phone.ap-page .map-row {
+  display: flex; flex-direction: row; flex-wrap: nowrap; gap: 8px; margin: 10px 0 0;
+}
+.phone.ap-page .map-btn {
+  flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 10px 8px; background: #c2bba9; color: #12393b; border: 1px solid #b7b09a; border-radius: 14px;
+  font-weight: 800; font-size: .95rem; text-decoration: none; box-shadow: 0 3px 0 #a89f88;
+}
+.phone.ap-page .map-btn:active, .phone.ap-page .map-btn.hk-pressed {
+  background: #7a6b50; color: #fff; transform: translateY(2px); box-shadow: inset 0 2px 5px rgba(0,0,0,.16);
+}
+.phone.ap-page .map-logo { width: 24px; height: 24px; flex: 0 0 24px; display: block; object-fit: contain; background: transparent; }
+.phone.ap-page .call-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+.phone.ap-page a.call-btn {
+  display: flex; align-items: center; gap: 12px; min-width: 0;
+  padding: 10px 12px; border-radius: 14px; text-decoration: none; color: #12393b; font-family: inherit;
+  background: linear-gradient(180deg, #f7f1e4 0%, #efe6d5 55%, #e7dcc6 100%);
+  border: 1.5px solid #c9b592; box-shadow: 0 3px 0 #c2ab83, 0 4px 8px rgba(0,0,0,.06);
+}
+.phone.ap-page a.call-btn:active, .phone.ap-page a.call-btn.hk-pressed { transform: translateY(2px); box-shadow: 0 1px 0 #a89f88; }
+.phone.ap-page a.call-btn .ico {
+  flex: 0 0 36px; width: 36px; height: 36px; border-radius: 10px; background: #fff; color: #12393b;
+  display: flex; align-items: center; justify-content: center; border: 1px solid #d5cebe;
+}
+.phone.ap-page a.call-btn .call-copy { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.phone.ap-page a.call-btn .call-main { font-weight: 800; font-size: .96rem; line-height: 1.2; }
+.phone.ap-page a.call-btn .call-sub { font-weight: 600; font-size: .78rem; line-height: 1.2; color: #4a4636; }
+
+/* Photo block */
+.phone.ap-page .photo-card { margin: 0 0 14px; border-radius: 16px; overflow: hidden; border: 1px solid #d5cebe; background: #fff; }
+.phone.ap-page .photo-card img { width: 100%; height: auto; display: block; cursor: zoom-in; }
+
+/* Scannable hours list */
+.phone.ap-page .hrs-list { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.phone.ap-page .hrs-list li {
+  display: flex; flex-direction: column; gap: 2px; padding-bottom: 8px;
+  border-bottom: 1px solid #ece6d9; font-size: .92rem; line-height: 1.4;
+}
+.phone.ap-page .hrs-list li:last-child { border-bottom: 0; padding-bottom: 0; }
+.phone.ap-page .hrs-list strong { color: #12393b; font-weight: 800; }
+
+/* All pharmacies on Kos (island-wide directory) */
+.phone.ap-page .all-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0 10px; }
+.phone.ap-page .near-btn {
+  display: inline-flex; align-items: center; gap: 6px; padding: 8px 13px; border-radius: 999px;
+  background: #f4efe3; border: 1px solid #c2bba9; box-shadow: 0 2px 0 #a89f88;
+  color: #12393b; font: inherit; font-size: .86rem; font-weight: 800; cursor: pointer;
+}
+.phone.ap-page .near-btn svg { width: 18px; height: 18px; flex: 0 0 18px; }
+.phone.ap-page .near-btn.on { background: #3b3626; color: #fff; border-color: #3b3626; box-shadow: 0 2px 0 #1b1810; }
+.phone.ap-page .vpills {
+  display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 6px; margin: 0 0 10px;
+  scrollbar-width: none; -webkit-overflow-scrolling: touch;
+}
+.phone.ap-page .vpills::-webkit-scrollbar { display: none; }
+.phone.ap-page .vpill {
+  flex: 0 0 auto; padding: 6px 12px; border-radius: 999px; border: 1px solid #d5cebe;
+  background: #fff; color: #2b2723; font: inherit; font-size: .82rem; font-weight: 800; cursor: pointer; white-space: nowrap;
+}
+.phone.ap-page .vpill.on { background: #12393b; border-color: #12393b; color: #fff; }
+.phone.ap-page .all-list { display: flex; flex-direction: column; gap: 10px; }
+.phone.ap-page .all-note { margin: 0 0 8px; font-size: .84rem; font-weight: 600; color: #4a4636; }
+.phone.ap-page .dist-tag {
+  flex: 0 0 auto; padding: 2px 8px; border-radius: 999px; background: #f1eadb;
+  color: #3b3626; font-size: .74rem; font-weight: 800; white-space: nowrap;
+}
+
+/* Collapsible all-pharmacies */
+.phone.ap-page .all-card { margin-bottom: 12px; }
+.phone.ap-page .all-toggle { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; padding: 14px 14px; border-radius: 16px; background: #c2bba9; border: 1px solid #b7b09a; box-shadow: 0 3px 0 #a89f88; color: #12393b; font: inherit; font-weight: 800; font-size: 1rem; text-align: left; cursor: pointer; }
+.phone.ap-page .all-count { display: inline-block; margin-left: 4px; padding: 1px 8px; border-radius: 999px; background: #12393b; color: #fff; font-size: .78rem; }
+.phone.ap-page .all-chip, .phone.ap-page .all-close { flex: 0 0 auto; padding: 4px 11px; border-radius: 999px; background: #fff; border: 1px solid #a89f88; color: #12393b; font: inherit; font-size: .8rem; font-weight: 800; cursor: pointer; }
+.phone.ap-page .all-panel[hidden] { display: none !important; }
+.phone.ap-page .all-panel { background: #fff; border: 1px solid #d5cebe; border-radius: 16px; margin-top: 8px; padding: 12px; }
+.phone.ap-page .all-close { display: block; margin: 12px auto 0; }
+/* Fullscreen lightbox */
+#apLb {
+  position: fixed; inset: 0; z-index: 9999; background: rgba(0,0,0,.92);
+  display: flex; align-items: center; justify-content: center; padding: 16px;
+  touch-action: pinch-zoom pan-x pan-y;
+}
+#apLb[hidden] { display: none; }
+#apLb img { max-width: 100%; max-height: 92vh; border-radius: 10px; object-fit: contain; }
+#apLbClose {
+  position: fixed; top: 14px; right: 14px; width: 42px; height: 42px; border-radius: 50%;
+  background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.35); color: #fff;
+  font-size: 1.3rem; font-weight: 800; cursor: pointer;
+}
+</style>
 </head>
 <body>
-  <header class="app-header">
-  <div class="nav-btns">
-    <a class="nav-btn" href="index.html" title="Home">🏠</a>
-    <a class="nav-btn" href="javascript:history.back()" title="Terug">←</a>
-  </div>
-  <a class="logo" href="index.html"><span class="logo-icon">🔅</span><span class="logo-text">Hello <span>Kos</span></span></a>
-  <div class="lang-wrap">
-    <button class="lang-btn" id="langBtn" type="button" aria-haspopup="true" aria-expanded="false"><span id="flag">🇳🇱</span> <span id="code">NL</span></button>
-    <div class="lang-menu" id="langMenu">
-      <button class="lang-option" data-lang="nl" data-flag="🇳🇱" type="button">🇳🇱 Nederlands</button>
-      <button class="lang-option" data-lang="de" data-flag="🇩🇪" type="button">🇩🇪 Deutsch</button>
-      <button class="lang-option" data-lang="en" data-flag="🇬🇧" type="button">🇬🇧 English</button>
-      <button class="lang-option" data-lang="it" data-flag="🇮🇹" type="button">🇮🇹 Italiano</button>
-      <button class="lang-option" data-lang="tr" data-flag="🇹🇷" type="button">🇹🇷 Türkçe</button>
-      <button class="lang-option" data-lang="es" data-flag="🇪🇸" type="button">🇪🇸 Español</button>
+<div class="phone tn-page ap-page hk-hero-host">
+  <header class="banner banner-tn">
+    <img src="img/hk/apotheek-gevel.jpg" alt="">
+    <div class="banner-shade"></div>
+    <div class="brand brand--tl">
+      <img src="img/hk/logo-header.svg" data-hk-logo="1" width="977" height="418" alt="Hello Kos">
+      <svg class="brand-tagline hk-brand-tagline" viewBox="0 0 977 418" aria-hidden="true" focusable="false"><text data-i18n="tagline" x="524" y="374" text-anchor="middle" dominant-baseline="central">Kos in je broekzak</text></svg>
     </div>
-  </div>
-</header>
-<div class="overlay" id="overlay"></div>
-  <main class="main">
-    <div class="hero">
-      <img src="img/jwwb/5adaf80f35-schermopname_18-2-2026_14307_greekreporter-com-standard.jpg" alt="Apotheek Kos" loading="eager">
-      <div class="hero-cap"><h1 data-i18n="hero">Apotheek</h1></div>
-    </div>
-    <div class="content">
-      <div class="block">
-        <h2 data-i18n="h2_1">Apotheken op Kos</h2>
-        <p data-i18n="p1">In Kos-stad vind je op bijna elke hoek een apotheek, herkenbaar aan het <strong>groene kruis</strong>.</p>
-        <p data-i18n="p2">In Griekenland doen apothekers meer dan alleen medicijnen meegeven: ze geven advies bij veelvoorkomende klachten, verstrekken eenvoudige middelen zonder recept (lichte infecties, allergie, pijn) en verwijzen door naar ziekenhuis of specialist als dat nodig is.</p>
-      </div>
-      <div class="img-full img-mark"><img src="img/hk/apotheek-gevel.jpg" alt="Gevel van een Griekse apotheek" width="1152" height="864" loading="lazy"></div>
+  </header>
+  <div class="tn-bleed hk-hero-bleed" aria-hidden="true"><img class="ext" src="img/hk/apotheek-gevel.jpg" alt=""></div>
+  <div class="sheet">
+    <main class="tn">
+      <!-- 1. Intro -->
+      <section class="ap-intro">
+        <h2 data-i18n="hGp">Apotheek net als huisarts</h2>
+        <h3 data-i18n="sGp1">Herkenbaar aan het groene kruis</h3>
+        <p data-i18n="pGp1">In Kos-stad vind je op bijna elke hoek een apotheek, duidelijk herkenbaar aan het groene kruis.</p>
+        <h3 data-i18n="sGp2">Net als een huisarts</h3>
+        <p data-i18n="pGp2">In Griekenland is het gebruikelijk dat apothekers niet alleen medicijnen verstrekken, maar ook als eerste-lijnszorgverleners optreden. Ze vervullen dezelfde taak als een huisarts. Ze bieden advies bij veelvoorkomende klachten, verstrekken eenvoudige medicijnen zonder recept (zoals voor lichte infecties, allergieën of pijnklachten) en verwijzen patiënten door naar ziekenhuizen of specialisten wanneer dat nodig is.</p>
+        <h3 data-i18n="sGp3">Mini-huisartsenpraktijk in de dorpen</h3>
+        <p data-i18n="pGp3">In sommige dorpen functioneert de apotheek zelfs als een soort “mini-huisartsenpraktijk”, vooral buiten de reguliere kantooruren van artsen.</p>
+      </section>
 
-      <div class="live-now">
-        <h2 data-i18n="liveH">Nu van dienst op Kos</h2>
-        <p class="when" id="liveWhen"></p>
-        <p class="note" data-i18n="liveInfo">De dienstlijst van vandaag op Kos. Bron: Φαρμακευτικός Σύλλογος Δωδεκανήσου.</p>
-        <p class="note" id="pharmacyStatus"></p>
-        <div id="pharmacyList"></div>
-        <p class="note" id="pharmacyChecked"></p>
-      </div>
-
-      <div class="block">
-        <h2 data-i18n="h2_hours">Gewone openingstijden (zomer)</h2>
-        <p data-i18n="hoursP">Typische tijden in de zomerperiode (kan per zaak iets verschillen):</p>
-        <div class="hours">
-          <div class="h-row"><span data-i18n="ma">Ma – vr</span><span>08:00–14:00 & 17:00–20:00</span></div>
-          <div class="h-row"><span data-i18n="za">Zaterdag</span><span>08:00–14:00</span></div>
-          <div class="h-row"><span data-i18n="zo">Zondag</span><span data-i18n="closed">Gesloten*</span></div>
+      <!-- 2. Live block: Dienstdoende apotheek -->
+      <section class="live-card" id="duty-board">
+        <div class="live-bar">
+          <div class="live-bar-top">
+            <span class="live-tag"><span class="ldot" aria-hidden="true"></span>LIVE</span>
+            <span class="live-stamp" id="apLiveDate"></span>
+          </div>
+          <h2 data-i18n="hLive">Dienstdoende apotheek</h2>
+          <p class="live-note" data-i18n="pLiveExplain">Avond, nacht &amp; zondag</p>
         </div>
-        <p class="note" data-i18n="hoursNote">*Op zondag en ’s nachts: alleen de apotheek van dienst. Bel bij twijfel even van tevoren.</p>
-      </div>
-      <div class="block">
-        <h2 data-i18n="h2_tip">Tip bij noodgevallen</h2>
-        <p data-i18n="tipP">Kijk op de winkeldeur van een gesloten apotheek: daar staat welke apotheek die dag 24-uurs dienst heeft.</p>
-      </div>
-      <div class="actions">
-        <a class="btn btn-map" href="https://www.google.com/maps/search/?api=1&query=pharmacy%20Kos%20town%20green%20cross" target="_blank" rel="noopener" data-i18n="mapAll">Apotheken op de kaart →</a>
-      </div>
-    </div>
-  </main>
-  <footer class="footer">Hello Kos</footer>
-  <script>
-  (function(){
-    var I18N = {
-      nl: { hero:"Apotheek", h2_1:"Apotheken op Kos", p1:"In Kos-stad vind je op bijna elke hoek een apotheek, herkenbaar aan het groene kruis.", p2:"In Griekenland doen apothekers meer dan alleen medicijnen meegeven: ze geven advies bij veelvoorkomende klachten, verstrekken eenvoudige middelen zonder recept (lichte infecties, allergie, pijn) en verwijzen door naar ziekenhuis of specialist als dat nodig is.", liveH:"Nu van dienst op Kos", liveInfo:"De dienstlijst van vandaag op Kos. Bron: Φαρμακευτικός Σύλλογος Δωδεκανήσου.", h2_hours:"Gewone openingstijden (zomer)", hoursP:"Typische tijden in de zomerperiode (kan per zaak iets verschillen):", ma:"Ma – vr", za:"Zaterdag", zo:"Zondag", closed:"Gesloten*", hoursNote:"*Op zondag en ’s nachts: alleen de apotheek van dienst. Bel bij twijfel even van tevoren.", h2_tip:"Tip bij noodgevallen", tipP:"Kijk op de winkeldeur van een gesloten apotheek: daar staat welke apotheek die dag 24-uurs dienst heeft.", mapAll:"Apotheken op de kaart →" },
-      en: { hero:"Pharmacy", h2_1:"Pharmacies on Kos", p1:"In Kos town you find a pharmacy on almost every corner, recognizable by the green cross.", p2:"In Greece pharmacists do more than just hand out medicines: they give advice for common complaints, supply simple remedies without a prescription and refer to hospital or specialist if needed.", liveH:"On duty now on Kos", liveInfo:"Today's duty list on Kos. Source: Φαρμακευτικός Σύλλογος Δωδεκανήσου.", h2_hours:"Normal opening hours (summer)", hoursP:"Typical times in the summer period (can differ slightly per pharmacy):", ma:"Mon – Fri", za:"Saturday", zo:"Sunday", closed:"Closed*", hoursNote:"*On Sunday and at night: only the on-duty pharmacy. Call ahead if in doubt.", h2_tip:"Tip for emergencies", tipP:"Look at the shop door of a closed pharmacy: it shows which pharmacy has 24-hour duty that day.", mapAll:"Pharmacies on the map →" },
-      de: { hero:"Apotheke", h2_1:"Apotheken auf Kos", p1:"In Kos-Stadt findest du an fast jeder Ecke eine Apotheke, erkennbar am grünen Kreuz.", p2:"In Griechenland machen Apotheker mehr als nur Medikamente ausgeben: sie geben Rat bei häufigen Beschwerden und verweisen bei Bedarf an Krankenhaus oder Spezialisten.", liveH:"Jetzt im Dienst auf Kos", liveInfo:"Die Dienstliste von heute auf Kos. Quelle: Φαρμακευτικός Σύλλογος Δωδεκανήσου.", h2_hours:"Normale Öffnungszeiten (Sommer)", hoursP:"Typische Zeiten im Sommer (kann pro Apotheke etwas abweichen):", ma:"Mo – Fr", za:"Samstag", zo:"Sonntag", closed:"Geschlossen*", hoursNote:"*Sonntags und nachts: nur die Dienstapotheke. Im Zweifel vorher anrufen.", h2_tip:"Tipp bei Notfällen", tipP:"Schau an die Tür einer geschlossenen Apotheke: dort steht, welche Apotheke 24-Stunden-Dienst hat.", mapAll:"Apotheken auf der Karte →" },
-      it: { hero:"Farmacia", h2_1:"Farmacie a Kos", p1:"Nella città di Kos trovi una farmacia quasi ad ogni angolo, riconoscibile dalla croce verde.", p2:"In Grecia i farmacisti fanno più che consegnare medicine: danno consigli e indirizzano all’ospedale se necessario.", liveH:"Di turno ora a Kos", liveInfo:"L’elenco di turno di oggi a Kos. Fonte: Φαρμακευτικός Σύλλογος Δωδεκανήσου.", h2_hours:"Orari normali (estate)", hoursP:"Orari tipici nel periodo estivo:", ma:"Lun – Ven", za:"Sabato", zo:"Domenica", closed:"Chiuso*", hoursNote:"*Domenica e di notte: solo la farmacia di turno. Chiama in anticipo in caso di dubbio.", h2_tip:"Consiglio per emergenze", tipP:"Guarda sulla porta di una farmacia chiusa: lì è scritto quale ha il servizio 24 ore.", mapAll:"Farmacie sulla mappa →" },
-      tr: { hero:"Eczane", h2_1:"Kos’ta eczaneler", p1:"Kos şehrinde neredeyse her köşede yeşil haçla tanınan bir eczane bulunur.", p2:"Yunanistan’da eczacılar sadece ilaç vermekle kalmaz, tavsiye verir ve gerekirse yönlendirir.", liveH:"Kos’ta şu an nöbetçi", liveInfo:"Kos’ta bugünün nöbet listesi. Kaynak: Φαρμακευτικός Σύλλογος Δωδεκανήσου.", h2_hours:"Normal çalışma saatleri (yaz)", hoursP:"Yaz döneminde tipik saatler:", ma:"Pzt – Cuma", za:"Cumartesi", zo:"Pazar", closed:"Kapalı*", hoursNote:"*Pazar ve gece: sadece nöbetçi eczane. Şüphen varsa önceden ara.", h2_tip:"Acil durum ipucu", tipP:"Kapalı eczanenin kapısına bak: o gün hangi eczanenin nöbetçi olduğu yazıyor.", mapAll:"Eczaneler haritada →" },
-      es: { hero:"Farmacia", h2_1:"Farmacias en Kos", p1:"En la ciudad de Kos encuentras una farmacia en casi cada esquina, reconocible por la cruz verde.", p2:"En Grecia los farmacéuticos hacen más que entregar medicamentos: dan consejos y derivan al hospital si es necesario.", liveH:"De servicio ahora en Kos", liveInfo:"Lista de servicio de hoy en Kos. Fuente: Φαρμακευτικός Σύλλογος Δωδεκανήσου.", h2_hours:"Horarios normales (verano)", hoursP:"Horarios típicos en el período de verano:", ma:"Lun – Vie", za:"Sábado", zo:"Domingo", closed:"Cerrado*", hoursNote:"*Domingo y de noche: solo la farmacia de servicio. Llama con antelación si tienes dudas.", h2_tip:"Consejo para emergencias", tipP:"Mira en la puerta de una farmacia cerrada: allí indica qué farmacia tiene servicio 24 horas.", mapAll:"Farmacias en el mapa →" }
-    };
+        <div class="live-body">
+          <p id="pharmacyStatus" class="duty-status" aria-live="polite"></p>
+          <div id="pharmacyList" class="duty-list"></div>
+          <p id="pharmacyChecked" class="duty-checked"></p>
+        </div>
+      </section>
 
-    function updateLiveDate() {
-      var now = new Date();
-      var options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', timeZone: 'Europe/Athens' };
-      var dateStr = now.toLocaleDateString(document.documentElement.lang || 'nl', options);
-      var el = document.getElementById('liveWhen');
-      if (el) el.textContent = (I18N[document.documentElement.lang] || I18N.nl).liveH + ' · ' + dateStr;
-    }
+      <!-- 3. Photo (tappable fullscreen zoom/pan) -->
+      <figure class="photo-card">
+        <img src="img/hk/apotheek-pillen.svg?v=2" id="apPhoto" class="hk-zoom" alt="Capsules close-up" width="900" height="600" loading="lazy">
+      </figure>
 
-    function setLang(l) {
-      if (!I18N[l]) l = 'nl';
-      localStorage.setItem('hk-lang', l);
-      document.documentElement.lang = l;
-      var d = I18N[l];
-      document.querySelectorAll('[data-i18n]').forEach(function(el){
-        var k = el.getAttribute('data-i18n');
-        if (d[k]) el.textContent = d[k];
-      });
-      var opt = document.querySelector('.lang-option[data-lang="'+l+'"]');
-      if (opt) {
-        document.getElementById('flag').textContent = opt.getAttribute('data-flag');
-        document.getElementById('code').textContent = l.toUpperCase();
-      }
-      document.querySelectorAll('.lang-option').forEach(function(o){
-        o.classList.toggle('active', o.getAttribute('data-lang') === l);
-      });
-      closeMenu();
-      updateLiveDate();
-      document.dispatchEvent(new CustomEvent("hk-lang", { detail: l }));
-    }
+      <!-- 4. Summer opening hours -->
+      <section class="tn-card">
+        <h2 data-i18n="hHours">Openingstijden in de zomer</h2>
+        <ul class="hrs-list">
+          <li><strong data-i18n="dMoFr">Ma – Vr</strong><span data-i18n="tMoFr">08:00 – 14:00 &amp; 17:00 – 20:00</span></li>
+          <li><strong data-i18n="dSat">Zaterdag</strong><span data-i18n="tSat">08:00 – 14:00</span></li>
+          <li><strong data-i18n="dSun">Zondag</strong><span data-i18n="tSun">Gesloten — op zondag en ’s nachts alleen de dienstdoende apotheek hierboven. Bel bij twijfel even van tevoren.</span></li>
+        </ul>
+      </section>
 
-    var langBtn = document.getElementById('langBtn');
-    var langMenu = document.getElementById('langMenu');
-    function openMenu(){ langMenu.classList.add('open'); }
-    function closeMenu(){ langMenu.classList.remove('open'); }
-    langBtn.addEventListener('click', function(e){ e.stopPropagation(); langMenu.classList.contains('open') ? closeMenu() : openMenu(); });
-    document.addEventListener('click', closeMenu);
-    document.querySelectorAll('.lang-option').forEach(function(btn){ btn.addEventListener('click', function(){ setLang(btn.getAttribute('data-lang')); }); });
+      <!-- 5. Emergency tip -->
+      <section class="tn-card hl">
+        <h2 data-i18n="hTip">Tip voor bij noodgevallen</h2>
+        <p data-i18n="pTip">Op de deur van elke gesloten apotheek hangt een briefje met welke apotheek op dat moment 24-uursdienst heeft. Bij een ernstig noodgeval bel je direct 112 of 166.</p>
+      </section>
 
-    var saved = localStorage.getItem('hk-lang') || 'nl';
-    setLang(saved);
-  })();
-  </script>
-<script src="pharmacy-duty.js"></script>
+      <!-- 6. All pharmacies on Kos (island-wide) -->
+      <section class="all-card">
+        <button type="button" class="all-toggle" id="apAllToggle" aria-expanded="false" aria-controls="apAllPanel">
+          <span class="all-t"><span data-i18n="hAll">Alle apotheken op Kos</span> <span class="all-count">24</span></span>
+          <span class="all-chip" id="apAllChip"></span>
+        </button>
+        <div id="apAllPanel" class="all-panel" hidden>
+          <div class="all-tools">
+            <button type="button" class="near-btn" id="apNearBtn" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm8.94 3A9 9 0 0 0 13 3.06V1h-2v2.06A9 9 0 0 0 3.06 11H1v2h2.06A9 9 0 0 0 11 20.94V23h2v-2.06A9 9 0 0 0 20.94 13H23v-2h-2.06zM12 19a7 7 0 1 1 0-14 7 7 0 0 1 0 14z"/></svg><span id="apNearLbl" data-i18n="near">Dichtbij mij</span></button>
+          </div>
+          <p id="apNearMsg" class="all-note" hidden></p>
+          <div id="apPills" class="vpills" role="tablist"></div>
+          <div id="apAllList" class="all-list"></div>
+          <button type="button" class="all-close" id="apAllClose"></button>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div id="apLb" hidden role="dialog" aria-modal="true">
+  <button type="button" id="apLbClose" aria-label="Sluiten">✕</button>
+  <img id="apLbImg" src="" alt="">
+</div>
+
+<nav class="dock">
+  <a href="index.html"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1v-9.5z"/></svg></span><span data-i18n="navHome">Home</span></a>
+  <a href="account.html"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4zm0 2c-4.2 0-7 2.1-7 4.2V20h14v-1.8C19 16.1 16.2 14 12 14z"/></svg></span><span data-i18n="navAccount">Mijn account</span></a>
+  <a href="verlanglijst.html"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 4.6-7 9-7 9z"/></svg></span><span data-i18n="navFav">Favorieten</span></a>
+  <button type="button" id="homeSettings"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm9 4-2.1.6a7.7 7.7 0 0 1-.8 1.9l1.2 1.8-1.8 1.8-1.8-1.2a7.7 7.7 0 0 1-1.9.8L12 21l-.6-2.1a7.7 7.7 0 0 1-1.9-.8l-1.8 1.2-1.8-1.8 1.2-1.8a7.7 7.7 0 0 1-.8-1.9L3 12l2.1-.6a7.7 7.7 0 0 1 .8-1.9L4.7 7.7 6.5 5.9l1.8 1.2a7.7 7.7 0 0 1 1.9-.8L12 3l.6 2.1c.7.1 1.3.4 1.9.8l1.8-1.2 1.8 1.8-1.2 1.8c.4.6.7 1.2.8 1.9L21 12z"/></svg></span><span data-i18n="navSet">Instellingen</span></button>
+  <button type="button" id="langBtn" aria-haspopup="true" aria-expanded="false"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 12h16M12 4c2.5 2.4 2.5 13.6 0 16M12 4c-2.5 2.4-2.5 13.6 0 16" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span><span><span id="flag">🇳🇱</span> <span data-i18n="navLang">Taal</span></span></button>
+</nav>
+<div class="overlay" id="overlay"></div>
+<div class="lang-menu" id="langMenu">
+  <button class="lang-option" data-lang="nl" data-flag="🇳🇱" type="button">🇳🇱 Nederlands</button>
+  <button class="lang-option" data-lang="de" data-flag="🇩🇪" type="button">🇩🇪 Deutsch</button>
+  <button class="lang-option" data-lang="en" data-flag="🇬🇧" type="button">🇬🇧 English</button>
+  <button class="lang-option" data-lang="it" data-flag="🇮🇹" type="button">🇮🇹 Italiano</button>
+  <button class="lang-option" data-lang="tr" data-flag="🇹🇷" type="button">🇹🇷 Türkçe</button>
+  <button class="lang-option" data-lang="es" data-flag="🇪🇸" type="button">🇪🇸 Español</button>
+</div>
+
+<script>
+window.HK_DICT = {
+  nl: {
+    title: "Apotheek", tagline: "Kos in je broekzak",
+    pIntro: "Apotheken op Kos (Φαρμακείο) zijn overdag gewoon open — hieronder zie je live welke apotheek vanavond, vannacht of op zondag dienst heeft.", apOpen: "Openen ▾", apClose: "Sluiten ▴",
+    hLive: "Dienstdoende apotheek",
+    pLiveExplain: "Voor avond, nacht & zondag",
+    hGp: "Apotheek net als huisarts", pGp1: "In Kos-stad vind je op bijna elke hoek een apotheek, duidelijk herkenbaar aan het groene kruis.", pGp2: "In Griekenland is het gebruikelijk dat apothekers niet alleen medicijnen verstrekken, maar ook als eerste-lijnszorgverleners optreden. Ze vervullen dezelfde taak als een huisarts. Ze bieden advies bij veelvoorkomende klachten, verstrekken eenvoudige medicijnen zonder recept (zoals voor lichte infecties, allergieën of pijnklachten) en verwijzen patiënten door naar ziekenhuizen of specialisten wanneer dat nodig is.", pGp3: "In sommige dorpen functioneert de apotheek zelfs als een soort “mini-huisartsenpraktijk”, vooral buiten de reguliere kantooruren van artsen.", sGp1: "Herkenbaar aan het groene kruis", sGp2: "Net als een huisarts", sGp3: "Mini-huisartsenpraktijk in de dorpen",
+    hHours: "Openingstijden in de zomer",
+    dMoFr: "Ma – Vr", tMoFr: "08:00 – 14:00 & 17:00 – 20:00",
+    dSat: "Zaterdag", tSat: "08:00 – 14:00",
+    dSun: "Zondag", tSun: "Gesloten — op zondag en ’s nachts alleen de dienstdoende apotheek hierboven. Bel bij twijfel even van tevoren.",
+    hTip: "Tip voor bij noodgevallen",
+    pTip: "Op de deur van elke gesloten apotheek hangt een briefje met welke apotheek op dat moment 24-uursdienst heeft. Bij een ernstig noodgeval bel je direct 112 of 166.",
+    hAll: "Alle apotheken op Kos",
+    pAll: "Niet alleen in Kos-stad, maar ook in Kardamena, Kefalos, Tigaki, Marmari, Pyli, Zipari en Antimachia vind je apotheken.",
+    near: "Dichtbij mij", nearBusy: "Locatie zoeken…", nearOn: "Dichtstbijzijnde apotheken eerst.", nearFail: "Locatie niet beschikbaar. Kies een plaats hieronder.",
+    allVillages: "Alle", allG: "Alle op Google", allA: "Alle op Apple", call: "Bellen"
+  },
+  de: {
+    title: "Apotheke", tagline: "Kos in deiner Tasche",
+    pIntro: "Apotheken auf Kos (Φαρμακείο) sind tagsüber ganz normal geöffnet — unten siehst du live, welche Apotheke heute Abend, nachts oder am Sonntag Notdienst hat.", apOpen: "Öffnen ▾", apClose: "Schließen ▴",
+    hLive: "Notdienst-Apotheke",
+    pLiveExplain: "Für Abend, Nacht & Sonntag",
+    hGp: "Apotheke wie ein Hausarzt", pGp1: "In Kos-Stadt findest du an fast jeder Ecke eine Apotheke, gut erkennbar am grünen Kreuz.", pGp2: "In Griechenland ist es üblich, dass Apotheker nicht nur Medikamente ausgeben, sondern auch als erste Anlaufstelle in der Gesundheitsversorgung dienen. Sie erfüllen dieselbe Aufgabe wie ein Hausarzt. Sie beraten bei häufigen Beschwerden, geben einfache Medikamente ohne Rezept ab (etwa bei leichten Infektionen, Allergien oder Schmerzen) und überweisen Patienten bei Bedarf an Krankenhäuser oder Fachärzte.", pGp3: "In manchen Dörfern ist die Apotheke sogar eine Art „Mini-Hausarztpraxis“, vor allem außerhalb der regulären Sprechzeiten der Ärzte.", sGp1: "Erkennbar am grünen Kreuz", sGp2: "Wie ein Hausarzt", sGp3: "Mini-Hausarztpraxis in den Dörfern",
+    hHours: "Öffnungszeiten im Sommer",
+    dMoFr: "Mo – Fr", tMoFr: "08:00 – 14:00 & 17:00 – 20:00",
+    dSat: "Samstag", tSat: "08:00 – 14:00",
+    dSun: "Sonntag", tSun: "Geschlossen — sonntags und nachts nur die Dienstapotheke oben. Im Zweifel vorher anrufen.",
+    hTip: "Tipp für Notfälle",
+    pTip: "An der Tür jeder geschlossenen Apotheke hängt ein Zettel mit der aktuellen 24-Stunden-Notdienst-Apotheke. Bei einem ernsten Notfall wähle sofort 112 oder 166.",
+    hAll: "Alle Apotheken auf Kos",
+    pAll: "Nicht nur in Kos-Stadt, sondern auch in Kardamena, Kefalos, Tigaki, Marmari, Pyli, Zipari und Antimachia findest du Apotheken.",
+    near: "In meiner Nähe", nearBusy: "Standort wird gesucht…", nearOn: "Nächstgelegene Apotheken zuerst.", nearFail: "Standort nicht verfügbar. Wähle unten einen Ort.",
+    allVillages: "Alle", allG: "Alle bei Google", allA: "Alle bei Apple", call: "Anrufen"
+  },
+  en: {
+    title: "Pharmacy", tagline: "Kos in your pocket",
+    pIntro: "Pharmacies on Kos (Φαρμακείο) are simply open during the day — below you can see live which pharmacy is on duty tonight, overnight or on Sunday.", apOpen: "Open ▾", apClose: "Close ▴",
+    hLive: "Duty pharmacy",
+    pLiveExplain: "For evenings, nights & Sundays",
+    hGp: "The pharmacy as your family doctor", pGp1: "In Kos town you find a pharmacy on almost every corner, easy to recognise by the green cross.", pGp2: "In Greece it is normal for pharmacists not only to hand out medicines but also to act as first-line healthcare providers. They do the same job as a family doctor (GP). They give advice on common complaints, supply simple medicines without a prescription (for example for mild infections, allergies or pain) and refer patients to hospitals or specialists when needed.", pGp3: "In some villages the pharmacy even works as a kind of “mini GP practice”, especially outside doctors’ regular office hours.", sGp1: "Recognisable by the green cross", sGp2: "Just like a family doctor", sGp3: "Mini GP practice in the villages",
+    hHours: "Summer opening hours",
+    dMoFr: "Mon – Fri", tMoFr: "08:00 – 14:00 & 17:00 – 20:00",
+    dSat: "Saturday", tSat: "08:00 – 14:00",
+    dSun: "Sunday", tSun: "Closed — on Sunday and at night only the on-duty pharmacy above. Call ahead if in doubt.",
+    hTip: "Tip for emergencies",
+    pTip: "Every closed pharmacy posts a notice on its door showing which pharmacy is on 24-hour duty. For a serious emergency, call 112 or 166 immediately.",
+    hAll: "All pharmacies on Kos",
+    pAll: "Not only in Kos Town, but also in Kardamena, Kefalos, Tigaki, Marmari, Pyli, Zipari and Antimachia you will find pharmacies.",
+    near: "Near me", nearBusy: "Finding your location…", nearOn: "Nearest pharmacies first.", nearFail: "Location unavailable. Choose a village below.",
+    allVillages: "All", allG: "All on Google", allA: "All on Apple", call: "Call"
+  },
+  it: {
+    title: "Farmacia", tagline: "Kos in tasca",
+    pIntro: "Le farmacie a Kos (Φαρμακείο) di giorno sono normalmente aperte — qui sotto vedi in diretta quale farmacia è di turno stasera, stanotte o la domenica.", apOpen: "Apri ▾", apClose: "Chiudi ▴",
+    hLive: "Farmacia di turno",
+    pLiveExplain: "Per sera, notte e domenica",
+    hGp: "La farmacia come medico di famiglia", pGp1: "Nella città di Kos trovi una farmacia quasi ad ogni angolo, ben riconoscibile dalla croce verde.", pGp2: "In Grecia è normale che i farmacisti non solo consegnino medicinali, ma facciano anche da primo punto di assistenza sanitaria. Svolgono lo stesso compito di un medico di famiglia. Danno consigli per i disturbi più comuni, forniscono medicinali semplici senza ricetta (per esempio per infezioni lievi, allergie o dolori) e indirizzano i pazienti agli ospedali o agli specialisti quando serve.", pGp3: "In alcuni villaggi la farmacia funziona persino come una specie di “mini ambulatorio medico”, soprattutto fuori dagli orari di studio dei medici.", sGp1: "Riconoscibile dalla croce verde", sGp2: "Come un medico di famiglia", sGp3: "Mini ambulatorio nei villaggi",
+    hHours: "Orari in estate",
+    dMoFr: "Lun – Ven", tMoFr: "08:00 – 14:00 e 17:00 – 20:00",
+    dSat: "Sabato", tSat: "08:00 – 14:00",
+    dSun: "Domenica", tSun: "Chiuso — la domenica e di notte solo la farmacia di turno qui sopra. In caso di dubbio chiama prima.",
+    hTip: "Consiglio per le emergenze",
+    pTip: "Sulla porta di ogni farmacia chiusa è esposto l’avviso con la farmacia di turno 24 ore su 24. In caso di grave emergenza chiama subito il 112 o il 166.",
+    hAll: "Tutte le farmacie a Kos",
+    pAll: "Non solo nella città di Kos, ma anche a Kardamena, Kefalos, Tigaki, Marmari, Pyli, Zipari e Antimachia ci sono farmacie.",
+    near: "Vicino a me", nearBusy: "Ricerca posizione…", nearOn: "Farmacie più vicine per prime.", nearFail: "Posizione non disponibile. Scegli una località qui sotto.",
+    allVillages: "Tutte", allG: "Tutte su Google", allA: "Tutte su Apple", call: "Chiama"
+  },
+  tr: {
+    title: "Eczane", tagline: "Kos cebinde",
+    pIntro: "Kos’taki eczaneler (Φαρμακείο) gündüz normal açıktır — aşağıda bu akşam, gece veya pazar günü hangi eczanenin nöbetçi olduğunu canlı görebilirsin.", apOpen: "Aç ▾", apClose: "Kapat ▴",
+    hLive: "Nöbetçi eczane",
+    pLiveExplain: "Akşam, gece ve pazar için",
+    hGp: "Aile hekimi gibi eczane", pGp1: "Kos şehrinde neredeyse her köşede, yeşil haçtan kolayca tanınan bir eczane bulursun.", pGp2: "Yunanistan’da eczacıların yalnızca ilaç vermesi değil, aynı zamanda ilk basamak sağlık hizmeti sunması da olağandır. Bir aile hekimiyle aynı görevi üstlenirler. Sık görülen şikâyetlerde tavsiye verir, reçetesiz basit ilaçlar sağlar (örneğin hafif enfeksiyonlar, alerjiler veya ağrılar için) ve gerektiğinde hastaları hastanelere ya da uzmanlara yönlendirirler.", pGp3: "Bazı köylerde eczane, özellikle doktorların normal çalışma saatleri dışında, adeta bir “mini aile hekimi muayenehanesi” gibi çalışır.", sGp1: "Yeşil haçtan tanınır", sGp2: "Tıpkı bir aile hekimi gibi", sGp3: "Köylerde mini muayenehane",
+    hHours: "Yaz çalışma saatleri",
+    dMoFr: "Pzt – Cum", tMoFr: "08:00 – 14:00 ve 17:00 – 20:00",
+    dSat: "Cumartesi", tSat: "08:00 – 14:00",
+    dSun: "Pazar", tSun: "Kapalı — pazar günü ve gece yalnızca yukarıdaki nöbetçi eczane. Emin değilsen önceden ara.",
+    hTip: "Acil durumlar için ipucu",
+    pTip: "Kapalı her eczanenin kapısında 24 saat nöbetçi olan eczanenin bilgisi yazar. Ciddi bir acil durumda hemen 112 veya 166’yı ara.",
+    hAll: "Kos’taki tüm eczaneler",
+    pAll: "Sadece Kos Merkez’de değil; Kardamena, Kefalos, Tigaki, Marmari, Pyli, Zipari ve Antimachia’da da eczaneler bulunur.",
+    near: "Yakınımda", nearBusy: "Konum aranıyor…", nearOn: "En yakın eczaneler üstte.", nearFail: "Konum alınamadı. Aşağıdan bir yer seç.",
+    allVillages: "Tümü", allG: "Google’da tümü", allA: "Apple’da tümü", call: "Ara"
+  },
+  es: {
+    title: "Farmacia", tagline: "Kos en tu bolsillo",
+    pIntro: "Las farmacias de Kos (Φαρμακείο) abren con normalidad durante el día — abajo ves en directo qué farmacia está de guardia esta tarde, esta noche o el domingo.", apOpen: "Abrir ▾", apClose: "Cerrar ▴",
+    hLive: "Farmacia de guardia",
+    pLiveExplain: "Para tardes, noches y domingos",
+    hGp: "La farmacia como médico de cabecera", pGp1: "En la ciudad de Kos encuentras una farmacia en casi cada esquina, fácil de reconocer por la cruz verde.", pGp2: "En Grecia es habitual que los farmacéuticos no solo entreguen medicamentos, sino que también actúen como primer punto de atención sanitaria. Cumplen la misma función que un médico de cabecera. Aconsejan sobre dolencias comunes, dispensan medicamentos sencillos sin receta (por ejemplo para infecciones leves, alergias o dolores) y derivan a los pacientes a hospitales o especialistas cuando hace falta.", pGp3: "En algunos pueblos la farmacia incluso funciona como una especie de “mini consultorio médico”, sobre todo fuera del horario habitual de los médicos.", sGp1: "Reconocible por la cruz verde", sGp2: "Como un médico de cabecera", sGp3: "Mini consultorio en los pueblos",
+    hHours: "Horarios en verano",
+    dMoFr: "Lun – Vie", tMoFr: "08:00 – 14:00 y 17:00 – 20:00",
+    dSat: "Sábado", tSat: "08:00 – 14:00",
+    dSun: "Domingo", tSun: "Cerrado — los domingos y de noche solo la farmacia de guardia de arriba. Si tienes dudas, llama antes.",
+    hTip: "Consejo para emergencias",
+    pTip: "En la puerta de cada farmacia cerrada hay un cartel con la farmacia de guardia 24 horas. En una emergencia grave llama de inmediato al 112 o al 166.",
+    hAll: "Todas las farmacias en Kos",
+    pAll: "No solo en la ciudad de Kos: también encontrarás farmacias en Kardamena, Kefalos, Tigaki, Marmari, Pyli, Zipari y Antimachia.",
+    near: "Cerca de mí", nearBusy: "Buscando ubicación…", nearOn: "Farmacias más cercanas primero.", nearFail: "Ubicación no disponible. Elige una localidad abajo.",
+    allVillages: "Todas", allG: "Todas en Google", allA: "Todas en Apple", call: "Llamar"
+  }
+};
+window.HK_PAGE = window.HK_DICT;
+</script>
+<script src="home-dict.js?v=67"></script>
+<script>Object.keys(window.HK_PAGE).forEach(function (l) { window.HK_DICT[l] = Object.assign(window.HK_DICT[l] || {}, window.HK_PAGE[l]); });</script>
 <script src="hello-kos-i18n.js?v=20261208a"></script>
+<script src="hk-hero.js?v=1"></script>
+<script src="home.js?v=67"></script>
+<script src="pharmacy-duty.js?v=3"></script>
+<script>
+(function () {
+  var PHONE_SVG = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1 11.4 11.4 0 0 0 .57 3.6 1 1 0 0 1-.25 1L6.6 10.8z"/></svg>';
+  /* Verified real pharmacies across Kos (from OpenStreetMap & Dodecanese Pharmaceutical Association) */
+  var PHARMS = [
+    { v: "kos", name: "Ntousikos Zacharias (Puzzle Pharmacy)", addr: "Filinou 12, Kos", ph: "+30 2242 025820", lat: 36.90200, lon: 27.28310 },
+    { v: "kos", name: "Stamatiadou Kon. & Sia", addr: "Kos-stad", ph: "+30 2242 020270", lat: 36.89603, lon: 27.28572 },
+    { v: "kos", name: "Kassani Stavroula", addr: "Asklipeiou, Kos", ph: "+30 2242 030222", lat: 36.88431, lon: 27.27100 },
+    { v: "kos", name: "Gounaris Emmanouil & Ioannis", addr: "Artemisias 2A, Kos", ph: "+30 2242 026611", lat: 36.89192, lon: 27.29300 },
+    { v: "kos", name: "Angelopoulos & Markakis", addr: "Kos-stad", ph: "+30 2242 023070", lat: 36.88980, lon: 27.28310 },
+    { v: "kos", name: "Papachristou Zoi", addr: "Vasileos Pavlou 9, Kos", ph: "+30 2242 024060", lat: 36.89396, lon: 27.28827 },
+    { v: "kos", name: "Papadaki Athanasia", addr: "Kos-stad", ph: "", lat: 36.89302, lon: 27.29399 },
+    { v: "kos", name: "Loumpardias Konstantinos", addr: "Kos-stad", ph: "", lat: 36.89850, lon: 27.28414 },
+    { v: "kos", name: "Chatzipetrou Eleni", addr: "Kos-stad", ph: "", lat: 36.89221, lon: 27.28256 },
+    { v: "kos", name: "Axarlis Stavros", addr: "Eleftheriou Venizelou 4, Kos", ph: "+30 2242 026423", lat: 36.8923, lon: 27.2891 },
+    { v: "kos", name: "Chatzimarkou Pagona", addr: "Vasileos Pavlou 5, Kos", ph: "+30 2242 022346", lat: 36.8938, lon: 27.2885 },
+    { v: "kos", name: "Pastrikou Varvara-Angelina", addr: "Vasileos Georgiou 7, Kos", ph: "+30 2242 028449", lat: 36.8929, lon: 27.2894 },
+    { v: "kos", name: "Palantzidis Konstantinos", addr: "Ethnikis Antistaseos 7, Kos", ph: "+30 2242 023007", lat: 36.8921, lon: 27.2901 },
+    { v: "kardamena", name: "Mouzourakis Evang. & Mouzouraki Kall.", addr: "Kardamena, Kos", ph: "+30 2242 091478", lat: 36.78317, lon: 27.14329 },
+    { v: "kefalos", name: "Kotoulas Christos & Sia", addr: "Kamari 1, Kefalos", ph: "+30 2242 048048", lat: 36.7435, lon: 26.9735 },
+    { v: "kefalos", name: "Panagiotou Nikolaos", addr: "Kefalos, Kos", ph: "+30 2242 072234", lat: 36.7450, lon: 26.9595 },
+    { v: "tigaki", name: "Varelis Pharmacy", addr: "Tigaki, Kos", ph: "+30 2242 069281", lat: 36.8855, lon: 27.1835 },
+    { v: "marmari", name: "Kosti Iliana", addr: "Marmari – Pyli, Kos", ph: "+30 2242 041995", lat: 36.8768, lon: 27.1470 },
+    { v: "pyli", name: "Chatzipantsou Eleni", addr: "Pyli, Kos", ph: "+30 2242 041642", lat: 36.8465, lon: 27.1595 },
+    { v: "pyli", name: "Vogli Marianna", addr: "Pyli, Kos", ph: "+30 2242 042003", lat: 36.8460, lon: 27.1605 },
+    { v: "zipari", name: "Lamprinos Georgios", addr: "Zipari, Kos", ph: "+30 2242 067174", lat: 36.87666, lon: 27.20606 },
+    { v: "zipari", name: "Papathomas Zacharias", addr: "Zipari, Kos", ph: "+30 2242 068726", lat: 36.87663, lon: 27.20776 },
+    { v: "antimachia", name: "Karathomas Konstantinos", addr: "25th March, Antimachia", ph: "+30 2242 051599", lat: 36.80450, lon: 27.09623 },
+    { v: "antimachia", name: "Palantzidou Anastasia", addr: "Antimachia (Airport roundabout)", ph: "+30 2242 051524", lat: 36.8058, lon: 27.0950 }
+  ];
+  var VILLAGES = [
+    { id: "all", lbl: null },
+    { id: "kos", lbl: "Kos-stad" },
+    { id: "kardamena", lbl: "Kardamena" },
+    { id: "kefalos", lbl: "Kefalos" },
+    { id: "tigaki", lbl: "Tigaki" },
+    { id: "marmari", lbl: "Marmari" },
+    { id: "pyli", lbl: "Pyli" },
+    { id: "zipari", lbl: "Zipari" },
+    { id: "antimachia", lbl: "Antimachia" }
+  ];
+  var activeV = "all", myPos = null;
+  function lang() {
+    var v = "nl";
+    try { v = localStorage.getItem("hk-lang") || document.documentElement.lang || "nl"; } catch (e) {}
+    return window.HK_PAGE[v] ? v : "nl";
+  }
+  function tx(k) { return (window.HK_PAGE[lang()] && window.HK_PAGE[lang()][k]) || window.HK_PAGE.nl[k] || ""; }
+  function esc(s) { return String(s || "").replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function hav(a, b) {
+    var R = 6371000, dLat = (b.lat - a.lat) * Math.PI / 180, dLon = (b.lon - a.lon) * Math.PI / 180;
+    var s = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(a.lat * Math.PI / 180) * Math.cos(b.lat * Math.PI / 180) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    return 2 * R * Math.atan2(Math.sqrt(s), Math.sqrt(1 - s));
+  }
+  function fmtDist(m) { return m < 1000 ? (Math.round(m / 10) * 10) + " m" : (m / 1000).toFixed(1).replace(".", ",") + " km"; }
+  function renderPills() {
+    var box = document.getElementById("apPills");
+    if (!box) return;
+    box.innerHTML = VILLAGES.map(function (v) {
+      var label = v.lbl || tx("allVillages");
+      return '<button type="button" class="vpill' + (activeV === v.id ? " on" : "") + '" data-v="' + v.id + '">' + esc(label) + "</button>";
+    }).join("");
+  }
+  function renderAll() {
+    renderPills();
+    var box = document.getElementById("apAllList");
+    if (!box) return;
+    var rows = PHARMS.filter(function (p) { return activeV === "all" || p.v === activeV; }).slice();
+    if (myPos) rows.sort(function (a, b) { return hav(myPos, a) - hav(myPos, b); });
+    box.innerHTML = rows.map(function (p) {
+      var q = encodeURIComponent(p.name + ", " + p.addr + ", Greece");
+      var gUrl = "https://www.google.com/maps/search/?api=1&query=" + q;
+      var aUrl = "https://maps.apple.com/?ll=" + p.lat + "," + p.lon + "&q=" + encodeURIComponent(p.name);
+      var dist = myPos ? '<span class="dist-tag">' + esc(fmtDist(hav(myPos, p))) + "</span>" : "";
+      var tel = p.ph ? '<div class="call-list"><a class="call-btn" href="tel:' + esc(p.ph.replace(/\s+/g, "")) + '"><span class="ico">' + PHONE_SVG + '</span><span class="call-copy"><span class="call-main">' + esc(p.ph) + '</span><span class="call-sub">' + esc(tx("call")) + "</span></span></a></div>" : "";
+      return '<article class="duty-item">' +
+        '<div class="duty-top"><strong class="duty-name">' + esc(p.name) + "</strong>" + dist + "</div>" +
+        '<p class="duty-addr">' + esc(p.addr) + "</p>" +
+        '<div class="map-row">' +
+          '<a class="map-btn" href="' + esc(gUrl) + '" target="_blank" rel="noopener"><img class="map-logo" src="img/icons/google-maps.png" alt="" width="24" height="24"><span>Google</span></a>' +
+          '<a class="map-btn" href="' + esc(aUrl) + '" target="_blank" rel="noopener"><img class="map-logo" src="img/icons/apple-maps.png" alt="" width="24" height="24"><span>Apple</span></a>' +
+        "</div>" + tel + "</article>";
+    }).join("");
+  }
+  document.getElementById("apPills").addEventListener("click", function (e) {
+    var b = e.target.closest ? e.target.closest(".vpill") : null;
+    if (!b) return;
+    activeV = b.getAttribute("data-v") || "all";
+    renderAll();
+  });
+  var nearBtn = document.getElementById("apNearBtn");
+  var nearMsg = document.getElementById("apNearMsg");
+  nearBtn.addEventListener("click", function () {
+    if (myPos) {
+      myPos = null; nearBtn.classList.remove("on"); nearBtn.setAttribute("aria-pressed", "false");
+      nearMsg.hidden = true; renderAll(); return;
+    }
+    if (!navigator.geolocation) { nearMsg.textContent = tx("nearFail"); nearMsg.hidden = false; return; }
+    document.getElementById("apNearLbl").textContent = tx("nearBusy");
+    navigator.geolocation.getCurrentPosition(function (pos) {
+      myPos = { lat: pos.coords.latitude, lon: pos.coords.longitude };
+      activeV = "all";
+      nearBtn.classList.add("on"); nearBtn.setAttribute("aria-pressed", "true");
+      document.getElementById("apNearLbl").textContent = tx("near");
+      nearMsg.textContent = tx("nearOn"); nearMsg.hidden = false;
+      renderAll();
+    }, function () {
+      document.getElementById("apNearLbl").textContent = tx("near");
+      nearMsg.textContent = tx("nearFail"); nearMsg.hidden = false;
+    }, { enableHighAccuracy: true, timeout: 10000 });
+  });
+  /* Lightbox for content photo */
+  var lb = document.getElementById("apLb"), lbImg = document.getElementById("apLbImg");
+  document.getElementById("apPhoto").addEventListener("click", function () { lbImg.src = this.src; lb.hidden = false; });
+  document.getElementById("apLbClose").addEventListener("click", function () { lb.hidden = true; });
+  lb.addEventListener("click", function (e) { if (e.target === lb) lb.hidden = true; });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !lb.hidden) lb.hidden = true; });
+  var allOpen = false, panel = document.getElementById("apAllPanel"), tog = document.getElementById("apAllToggle"), chip = document.getElementById("apAllChip"), closeB = document.getElementById("apAllClose");
+  function syncAll() {
+    panel.hidden = !allOpen;
+    tog.setAttribute("aria-expanded", allOpen ? "true" : "false");
+    chip.textContent = allOpen ? tx("apClose") : tx("apOpen");
+    closeB.textContent = tx("apClose");
+  }
+  tog.addEventListener("click", function () { allOpen = !allOpen; syncAll(); });
+  closeB.addEventListener("click", function () { allOpen = false; syncAll(); if (tog.scrollIntoView) tog.scrollIntoView({ block: "nearest", behavior: "smooth" }); });
+  var LOC = { nl: "nl-NL", de: "de-DE", en: "en-GB", it: "it-IT", tr: "tr-TR", es: "es-ES" };
+  function stamp() {
+    var el = document.getElementById("apLiveDate");
+    if (!el) return;
+    try { el.textContent = new Date().toLocaleString(LOC[lang()] || "nl-NL", { timeZone: "Europe/Athens", weekday: "short", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }); } catch (e) {}
+  }
+  setInterval(stamp, 30000);
+  document.addEventListener("hk-lang", function () { renderAll(); syncAll(); stamp(); });
+  renderAll(); syncAll(); stamp();
+  (function () {
+    var cancelled = false;
+    function cancel() { cancelled = true; }
+    ["touchstart", "wheel", "keydown", "mousedown"].forEach(function (ev) { window.addEventListener(ev, cancel, { once: true, passive: true }); });
+    var startY = window.scrollY;
+    window.addEventListener("scroll", function () { if (Math.abs(window.scrollY - startY) > 10) cancel(); }, { passive: true });
+    setTimeout(function () {
+      var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      var board = document.getElementById("duty-board");
+      if (cancelled || reduce || !board || window.scrollY >= 10) return;
+      try { board.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) { board.scrollIntoView(); }
+    }, 850);
+  })();
+})();
+</script>
 <script src="hk-click.js?v=2" defer></script>
 </body>
 </html>

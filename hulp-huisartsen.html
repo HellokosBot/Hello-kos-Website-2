@@ -191,6 +191,10 @@ html, body { background: #fff; color-scheme: light; }
 .ha-card .hline.where { font-weight: 600; }
 .ha-card .bd { gap: 8px; }
 .pill.dist-pill { background: rgba(27,27,27,.86); color: #fff; }
+.dt .map-row { display: flex; flex-direction: row; flex-wrap: nowrap; gap: 8px; margin: 12px 0 0; }
+.dt .map-btn { flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 8px; background: #c2bba9; color: #12393b; border: 1px solid #b7b09a; border-radius: 14px; font-weight: 800; font-size: .95rem; text-decoration: none; box-shadow: 0 3px 0 #a89f88; }
+.dt .map-btn:active, .dt .map-btn.hk-pressed { background: #7a6b50; color: #fff; transform: translateY(2px); box-shadow: inset 0 2px 5px rgba(0,0,0,.16); }
+.dt .map-logo { width: 24px; height: 24px; flex: 0 0 24px; display: block; object-fit: contain; background: transparent; }
 </style>
 <link rel="stylesheet" href="hk-click.css?v=2">
 </head>
@@ -217,7 +221,7 @@ html, body { background: #fff; color-scheme: light; }
       <section class="swipe-box" id="swipeBox">
         <div class="sb-bar">
           <div class="sel-wrap"><select class="sel" id="regionSel" aria-label="Plaats"></select></div>
-          <button type="button" class="near-btn" id="nearBtn" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg><span id="nearLabel" data-i18n="near">Dichtbij mij</span></button>
+          <button type="button" class="near-btn" id="nearBtn" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm8.94 3A9 9 0 0 0 13 3.06V1h-2v2.06A9 9 0 0 0 3.06 11H1v2h2.06A9 9 0 0 0 11 20.94V23h2v-2.06A9 9 0 0 0 20.94 13H23v-2h-2.06zM12 19a7 7 0 1 1 0-14 7 7 0 0 1 0 14z"/></svg><span id="nearLabel" data-i18n="near">Dichtbij mij</span></button>
         </div>
         <p class="gps-msg" id="gpsMsg" role="status" aria-live="polite" hidden></p>
         <div class="deck-top"><span class="deck-count" id="deckCount">1 / 1</span><span class="deck-hint" data-i18n="hint"></span></div>
@@ -1250,7 +1254,8 @@ window.HK_PH = {"chantzos":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2
     h += "</div>";
     var dist = distOf(d);
     if (dist != null) h += '<div class="dt-row"><strong>' + esc(t("lDist")) + "</strong>" + fmtDist(dist) + "</div>";
-    h += '<a class="route-btn" href="' + esc(d.route) + '" target="_blank" rel="noopener"><img class="map-logo" src="img/icons/google-maps.png" alt="" width="24" height="24"><span>' + esc(t("bRoute")) + "</span></a>";
+    var apple = "https://maps.apple.com/?ll=" + d.lat + "," + d.lon + "&q=" + encodeURIComponent(d.name || t(d.nameKey) || "");
+    h += '<div class="map-row"><a class="map-btn" href="' + esc(d.route) + '" target="_blank" rel="noopener"><img class="map-logo" src="img/icons/google-maps.png" alt="" width="24" height="24"><span>Google</span></a><a class="map-btn" href="' + esc(apple) + '" target="_blank" rel="noopener"><img class="map-logo" src="img/icons/apple-maps.png" alt="" width="24" height="24"><span>Apple</span></a></div>';
     h += '<p class="grp">' + esc(t("gPhone")) + '</p><div class="call-list">' + d.phones.map(function (p) {
       var s = '<a class="call-btn" href="tel:' + p[0] + '"><span class="ico">' + PHONE + '</span><span class="call-copy"><span class="call-main">' + esc(p[1]) + '</span><span class="call-sub">' + esc(t(p[2])) + "</span></span></a>";
       if (d.wa && d.wa.indexOf(p[0]) >= 0) s += '<a class="wa-btn" href="https://wa.me/' + p[0].replace(/\D/g, "") + '" target="_blank" rel="noopener"><span class="ico">' + WA + '</span><span class="call-copy"><span class="call-main">WhatsApp</span><span class="call-sub">' + esc(p[1]) + "</span></span></a>";
