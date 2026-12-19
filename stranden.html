@@ -1,214 +1,325 @@
 <!DOCTYPE html>
-<html lang="nl" data-hk-own="1">
+<html lang="nl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#0D1F1F">
-  <title>Stranden – Hello Kos</title>
-  <style>
-    :root {
-      --petrol: #3A9A9A; --petrol-dark: #2A7A7A; --petrol-deep: #1A4A4A;
-      --bg: #0D1A1A; --bg-card: #152525; --bg-header: rgba(13, 26, 26, 0.92);
-      --text: #E8EDE8; --text-soft: #A0B0A0;
-      --border: rgba(58, 154, 154, 0.18); --gold: #E0B040; --gold-dark: #C4920F;
-      --safe-top: env(safe-area-inset-top, 0px); --safe-bottom: env(safe-area-inset-bottom, 0px);
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: var(--bg); color: var(--text); line-height: 1.45;
-      padding-top: var(--safe-top); padding-bottom: var(--safe-bottom);
-    }
-    .app-header {
-      position: sticky; top: 0; z-index: 100;
-      display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
-      padding: 14px 16px; background: var(--bg-header);
-      backdrop-filter: blur(18px); border-bottom: 1px solid var(--border);
-    }
-    .back-btn { grid-column: 1; color: var(--petrol); font-weight: 600; text-decoration: none; font-size: 0.9rem; }
-    .logo { grid-column: 2; justify-self: center; display: flex; align-items: center; gap: 8px; text-decoration: none; }
-    .logo-icon { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(145deg, #F0C040, #D4A017); display: flex; align-items: center; justify-content: center; color: #FFFDF5; font-size: 20px; }
-    .logo-text { font-size: 1.2rem; font-weight: 700; color: var(--gold); font-family: Georgia, serif; }
-    .logo-text span { color: var(--gold-dark); font-style: italic; }
-    .lang-wrap { grid-column: 3; justify-self: end; position: relative; }
-    .lang-btn { display: flex; align-items: center; gap: 6px; background: rgba(58,154,154,0.15); border: 1px solid var(--border); color: var(--text); font-weight: 700; font-size: 0.85rem; padding: 6px 10px; border-radius: 20px; cursor: pointer; }
-    .lang-menu { display: none; position: absolute; right: 0; top: 44px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; min-width: 140px; box-shadow: 0 8px 24px rgba(0,0,0,0.4); z-index: 200; }
-    .lang-menu.open { display: block; }
-    .lang-option { display: flex; align-items: center; gap: 8px; width: 100%; padding: 10px 14px; background: none; border: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
-    .lang-option:hover, .lang-option.active { background: rgba(58,154,154,0.18); }
-    .main { max-width: 480px; margin: 0 auto; padding: 8px 12px 32px; }
-    h1 { font-size: 1.15rem; font-weight: 800; color: var(--text); text-align: center; margin-bottom: 6px; }
-    .acc-body { padding: 0 8px 10px; }
-    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .card { display: block; position: relative; border-radius: 16px; overflow: hidden; aspect-ratio: 1; background: #1a2525 center/cover no-repeat; text-decoration: none; border: 1px solid var(--border); }
-    .card-overlay { position: absolute; inset: 0; display: flex; align-items: flex-end; padding: 12px; background: linear-gradient(to top, rgba(0,0,0,0.72), transparent 55%); }
-    .card-title { color: #fff; font-size: 0.85rem; font-weight: 700; line-height: 1.25; display: flex; flex-direction: column; gap: 2px; }
-    .card-meta { font-size: 0.68rem; font-weight: 600; opacity: 0.9; color: #e8f5f3; }
-    .footer { text-align: center; padding: 20px; font-size: 0.78rem; color: var(--text-soft); }
-    .twin { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 8px; }
-    .twin a { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 8px 8px; border-radius: 16px; text-decoration: none; font-weight: 700; font-size: 0.88rem; min-height: 64px; gap: 4px; border: 1px solid var(--border); }
-    .twin .ico { font-size: 1.6rem; line-height: 1; }
-    .twin-water { background: linear-gradient(145deg, #0277bd, #01579b); color: #fff; }
-    .twin-wind { background: linear-gradient(145deg, #455a64, #37474f); color: #fff; }
-    .twin small { font-size: 0.72rem; font-weight: 600; opacity: 0.9; }
-    .club-fold{margin:0 0 8px;border:1px solid var(--border);border-radius:16px;overflow:hidden;background:#101c1c;scroll-margin-top:72px}
-    .club-fold summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:12px 12px;background:#1c2e2e;color:#fff}
-    .club-fold summary::-webkit-details-marker{display:none}
-    .club-fold summary::marker{content:""}
-    .fold-name{font-weight:800;font-size:1.02rem}
-    .fold-count{font-size:.75rem;font-weight:700;color:#99f6e4;background:rgba(58,154,154,.18);padding:3px 8px;border-radius:999px}
-    .fold-hint{margin-left:auto;font-weight:700;font-size:.72rem;color:var(--gold);text-align:right;line-height:1.15}
-    .club-fold .hint-close{display:none}
-    .club-fold[open] .hint-open{display:none}
-    .club-fold[open] .hint-close{display:inline}
-    .plus{flex:0 0 18px;width:18px;height:18px;position:relative}
-    .plus:before,.plus:after{content:"";position:absolute;background:#fff;border-radius:1px}
-    .plus:before{left:0;top:8px;width:18px;height:2px}
-    .plus:after{left:8px;top:0;width:2px;height:18px}
-    .club-fold[open] .plus:after{display:none}
-    .grp { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; color: var(--gold); margin: 2px 2px 8px; }
-    .grp-bars { margin-top: 12px; }
-    .island-map { background: #102222; border: 1px solid var(--border); border-radius: 16px; padding: 2px 0 4px; margin: 0 0 6px; touch-action: pan-y; }
-    .island-map svg { width: 100%; height: auto; display: block; touch-action: pan-y; }
-    .map-hint { text-align: center; font-size: 1.05rem; font-weight: 800; color: #fff; margin: -10px 0 0; }
-    .map-zoom { text-align: center; font-size: 0.92rem; font-weight: 600; color: #e7efef; margin: 2px 0 2px; line-height: 1.3; }
-    .card.is-bar { border-color: #e08a2e; box-shadow: inset 0 0 0 3px #e08a2e; }
-    .card.is-bar .card-title { align-self: flex-start; background: #e08a2e; color: #1a1204; border-radius: 8px; padding: 4px 7px; }
-    .card.is-bar .card-meta { color: #3d2408; }
-    .card-soon { cursor: default; }
-    .card-soon .card-meta { font-weight: 600; letter-spacing: 0.02em; opacity: .8; }
-    .map-pulse { fill: none; stroke: #e0b040; stroke-width: 3; pointer-events: none; transform-box: fill-box; transform-origin: center; animation: hk-dot-pulse 2.4s ease-out infinite; }
-    @keyframes hk-dot-pulse { 0% { transform: scale(1); opacity: .8; } 70% { transform: scale(1.8); opacity: 0; } 100% { transform: scale(1.8); opacity: 0; } }
-    @media (prefers-reduced-motion: reduce) { .map-pulse { animation: none; opacity: 0; } }
-    .map-credit { text-align: right; margin: 1px 4px 0; font-size: 0.62rem; line-height: 1.2; }
-    .map-credit a { color: #6b7373; text-decoration: none; }
-    .map-hit { cursor: pointer; }
-    .map-hit circle.dot { fill: var(--gold); stroke: #1a1404; stroke-width: 1.2; }
-    .map-hit circle.hit { fill: transparent; }
-    .map-hit text { font-family: inherit; font-weight: 700; fill: #f3f6f3; }
-    .map-hit.is-on circle.dot { fill: #fff; }
-    .map-hit:focus { outline: none; }
-    .map-hit:focus-visible circle.dot { stroke: #fff; stroke-width: 2; }
-  </style>
-<link rel="stylesheet" href="hello-kos.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>Stranden – Hello Kos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="home.css?v=68">
+<link rel="stylesheet" href="hk-hero.css?v=1">
+<link rel="stylesheet" href="hk-phone-deck.css?v=7">
+<style>
+html, body { background: #fff; color-scheme: light; }
+.phone.str-page { background: #fff; position: relative; isolation: isolate; }
+.phone.str-page::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 0;
+  padding-bottom: calc(64% + 560px); z-index: -1; pointer-events: none;
+  background: linear-gradient(180deg, #f6efe0 0%, #f5ece0 calc(100% - 300px), #f8f2e8 calc(100% - 210px), #fbf8f2 calc(100% - 120px), #fefdfb calc(100% - 50px), #ffffff 100%);
+}
+.phone.str-page .twin a { box-shadow: 0 3px 0 #c2ab83, 0 6px 14px rgba(90,70,30,.12); }
+.phone.str-page .sec-h { border-bottom-color: #b9ad92; }
+.phone.str-page details.club-fold { box-shadow: 0 4px 12px rgba(90,70,30,.08); }
+.phone.str-page .str-top {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 12px 14px 8px; background: transparent;
+}
+.phone.str-page .str-logo { display: block; width: 132px; flex: 0 0 auto; text-decoration: none; }
+.phone.str-page .str-logo img { display: block; width: 100%; height: auto; }
+.phone.str-page .str-title {
+  margin: 0 14px 10px; font-family: "Manrope", "Segoe UI", sans-serif;
+  font-size: 1.4rem; font-weight: 800; line-height: 1.2; color: #111;
+}
+.phone.str-page .str-main { padding: 0 12px 16px; }
+
+/* Live marine map board */
+.phone.str-page .map-card {
+  border-radius: 18px; overflow: hidden; margin: 0 0 12px;
+  border: 2px solid #0e4a59; background: #092c38;
+  box-shadow: 0 10px 26px rgba(9,44,56,.2);
+}
+.phone.str-page .map-bar {
+  background: linear-gradient(135deg, #0d4352 0%, #092730 100%);
+  color: #fff; padding: 10px 14px;
+}
+.phone.str-page .map-bar-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 3px; }
+.phone.str-page .live-tag {
+  display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 999px;
+  background: rgba(56,217,232,.18); border: 1px solid rgba(56,217,232,.55);
+  color: #9ef4fc; font-size: .72rem; font-weight: 800; letter-spacing: .06em;
+}
+.phone.str-page .ldot {
+  width: 8px; height: 8px; border-radius: 50%; background: #38e89e;
+  box-shadow: 0 0 0 0 rgba(56,232,158,.7); animation: hkPulse 1.8s infinite;
+}
+@keyframes hkPulse { 0% { box-shadow: 0 0 0 0 rgba(56,232,158,.7); } 70% { box-shadow: 0 0 0 8px rgba(56,232,158,0); } 100% { box-shadow: 0 0 0 0 rgba(56,232,158,0); } }
+.phone.str-page .live-stamp { font-size: .78rem; font-weight: 700; color: #b7e4ec; font-variant-numeric: tabular-nums; }
+.phone.str-page .map-sub { margin: 0; font-size: .84rem; font-weight: 600; color: #d8f1f5; }
+.phone.str-page .island-map { position: relative; background: #092c38; }
+.phone.str-page .island-map svg { display: block; width: 100%; height: auto; }
+.phone.str-page .island-map .map-hit { cursor: pointer; }
+.phone.str-page .island-map .hit { fill: transparent; }
+.phone.str-page .island-map .dot { fill: #ffd54f; stroke: #08242e; stroke-width: 5; transition: transform .15s ease; }
+.phone.str-page .island-map .map-pulse {
+  fill: none; stroke: #ffd54f; stroke-width: 4; opacity: 0;
+  transform-box: fill-box; transform-origin: center;
+  animation: mapRing 2.6s ease-out infinite;
+}
+@keyframes mapRing { 0% { transform: scale(.8); opacity: .85; } 100% { transform: scale(2.2); opacity: 0; } }
+.phone.str-page .map-foot {
+  padding: 8px 14px 10px; background: #07222b; border-top: 1px solid rgba(56,217,232,.22);
+  font-size: .78rem; font-weight: 600; color: #b7e4ec; line-height: 1.35;
+}
+
+/* Twin quick links (Watertemperatuur & Windrichting) */
+.phone.str-page .twin { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 16px; }
+.phone.str-page .twin a {
+  display: flex; flex-direction: column; gap: 2px; padding: 11px 12px; border-radius: 14px;
+  text-decoration: none; color: #12393b;
+  background: linear-gradient(180deg, #f7f1e4 0%, #efe6d5 55%, #e7dcc6 100%);
+  border: 1.5px solid #c9b592; box-shadow: 0 3px 0 #c2ab83;
+}
+.phone.str-page .twin a:active, .phone.str-page .twin a.hk-pressed { transform: translateY(2px); box-shadow: 0 1px 0 #a89f88; }
+.phone.str-page .twin .tw-top { display: flex; align-items: center; gap: 7px; font-weight: 800; font-size: .92rem; line-height: 1.2; }
+.phone.str-page .twin small { font-size: .76rem; font-weight: 600; color: #4a4636; }
+
+/* Section heading */
+.phone.str-page .sec-h {
+  margin: 4px 2px 10px; padding: 0 0 6px;
+  font-size: 1.15rem; font-weight: 800; color: #111; border-bottom: 2px solid #c2bba9;
+}
+
+/* Beach region accordions (standard Hello Kos beige expand style) */
+.phone.str-page details.club-fold {
+  background: #fbf5e6; border: 1px solid #c2bba9; border-radius: 18px;
+  margin: 0 0 10px; overflow: hidden; scroll-margin-top: 12px;
+}
+.phone.str-page details.club-fold > summary {
+  list-style: none; cursor: pointer; position: relative;
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  padding: 14px 52px 14px 16px; color: #111;
+}
+.phone.str-page details.club-fold > summary::-webkit-details-marker { display: none; }
+.phone.str-page details.club-fold > summary::marker { content: ""; }
+.phone.str-page details.club-fold > summary::after {
+  content: "›"; position: absolute; right: 14px; top: 50%; margin-top: -14px;
+  width: 28px; height: 28px; border-radius: 50%;
+  background: #ead9b2; color: #1b1b1b;
+  display: flex; align-items: center; justify-content: center;
+  transform: rotate(90deg); font-size: 1.25rem; font-weight: 700; line-height: 28px;
+}
+.phone.str-page details.club-fold[open] > summary { border-bottom: 1px solid #ead9b2; }
+.phone.str-page details.club-fold[open] > summary::after { transform: rotate(-90deg); }
+.phone.str-page .plus { display: none; }
+.phone.str-page .fold-name { font-weight: 800; font-size: 1.04rem; line-height: 1.25; color: #111; }
+.phone.str-page .fold-count {
+  display: inline-flex; align-items: center; justify-content: center; min-width: 24px; height: 22px;
+  padding: 0 7px; border-radius: 999px; background: #12393b; color: #fff; font-size: .76rem; font-weight: 800;
+}
+.phone.str-page .fold-hint { width: 100%; font-size: .8rem; font-weight: 600; color: #5a5340; margin-top: -2px; }
+.phone.str-page details.club-fold[open] .hint-open { display: none; }
+.phone.str-page details.club-fold:not([open]) .hint-close { display: none; }
+
+.phone.str-page .acc-body { padding: 12px; background: #fff; }
+.phone.str-page .acc-body h2.grp {
+  margin: 0 0 8px; font-size: .78rem; font-weight: 800; letter-spacing: .05em;
+  text-transform: uppercase; color: #5a5340;
+}
+.phone.str-page .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.phone.str-page .card {
+  display: block; position: relative; border-radius: 14px; overflow: hidden;
+  aspect-ratio: 1; background: #e8e2d5 center/cover no-repeat;
+  text-decoration: none; border: 1px solid #d5cebe;
+}
+.phone.str-page .card.is-bar { border: 2px solid #d4a017; box-shadow: 0 0 0 2px rgba(212,160,23,.28), 0 6px 14px rgba(212,160,23,.28); }
+.phone.str-page .card.is-bar .card-overlay { background: linear-gradient(to top, rgba(60,38,0,.82) 0%, rgba(60,38,0,.2) 52%, transparent 100%); }
+.phone.str-page .kind-pill { position: absolute; top: 8px; left: 8px; z-index: 2; padding: 3px 9px; border-radius: 999px; background: rgba(255,255,255,.92); color: #12393b; border: 1px solid #c2bba9; font-size: .7rem; font-weight: 800; letter-spacing: .02em; }
+.phone.str-page .kind-pill.kp-bar { background: linear-gradient(180deg, #f6d365 0%, #d4a017 100%); color: #2a1a00; border-color: #b8860b; }
+.phone.str-page .fav-btn { position: absolute; top: 4px; right: 4px; z-index: 3; width: 36px; height: 36px; border: 0; padding: 0; border-radius: 50%; background: rgba(255,255,255,.94); box-shadow: 0 2px 8px rgba(0,0,0,.28); display: flex; align-items: center; justify-content: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.phone.str-page .fav-btn svg { width: 20px; height: 20px; display: block; }
+.phone.str-page .fav-btn path { fill: none; stroke: #c81e4f; stroke-width: 2.2; }
+.phone.str-page .fav-btn.on path { fill: #e0245e; stroke: #e0245e; }
+.phone.str-page .fav-btn:active { transform: scale(.9); }
+.phone.str-page .soon-tag { display: inline-block; width: max-content; margin-top: 3px; padding: 1px 7px; border-radius: 999px; background: rgba(255,255,255,.22); border: 1px solid rgba(255,255,255,.5); font-size: .68rem; font-weight: 700; color: #fff; }
+.phone.str-page .card-soon { opacity: .82; }
+.phone.str-page .card-overlay {
+  position: absolute; inset: 0; display: flex; align-items: flex-end; padding: 10px;
+  background: linear-gradient(to top, rgba(0,0,0,.78) 0%, rgba(0,0,0,.18) 52%, transparent 100%);
+}
+.phone.str-page .card-title { display: flex; flex-direction: column; gap: 2px; color: #fff; font-weight: 800; font-size: .92rem; line-height: 1.2; text-shadow: 0 1px 4px rgba(0,0,0,.6); }
+.phone.str-page .card-meta { font-size: .74rem; font-weight: 600; color: #f6e7c1; }
+</style>
 <link rel="stylesheet" href="hk-click.css?v=2">
 </head>
-<body>
-  <header class="app-header">
-  <div class="nav-btns">
-    <a class="nav-btn" href="index.html" title="Home">🏠</a>
-    <a class="nav-btn" href="javascript:history.back()" title="Terug">←</a>
-  </div>
-  <a class="logo" href="index.html"><span class="logo-icon">🔅</span><span class="logo-text">Hello <span>Kos</span></span></a>
-  <div class="lang-wrap">
-    <button class="lang-btn" id="langBtn" type="button" aria-haspopup="true" aria-expanded="false"><span id="flag">🇳🇱</span> <span id="code">NL</span></button>
-    <div class="lang-menu" id="langMenu">
-      <button class="lang-option" data-lang="nl" data-flag="🇳🇱" type="button">🇳🇱 Nederlands</button>
-      <button class="lang-option" data-lang="de" data-flag="🇩🇪" type="button">🇩🇪 Deutsch</button>
-      <button class="lang-option" data-lang="en" data-flag="🇬🇧" type="button">🇬🇧 English</button>
-      <button class="lang-option" data-lang="it" data-flag="🇮🇹" type="button">🇮🇹 Italiano</button>
-      <button class="lang-option" data-lang="tr" data-flag="🇹🇷" type="button">🇹🇷 Türkçe</button>
-      <button class="lang-option" data-lang="es" data-flag="🇪🇸" type="button">🇪🇸 Español</button>
-    </div>
-  </div>
-</header>
-<div class="overlay" id="overlay"></div>
-  <main class="main">
-    <h1 data-i18n="title">Stranden & beach bars</h1>
-    <div class="twin">
-      <a class="twin-water" href="watertemperatuur.html">
-        <span class="ico">🌊</span>
-        <span data-i18n="twin1">Watertemperatuur</span>
-        <small data-i18n="twin1s">Rondom het eiland</small>
-      </a>
-      <a class="twin-wind" href="windrichting.html">
-        <span class="ico">💨</span>
-        <span data-i18n="twin2">Windrichting</span>
-        <small data-i18n="twin2s">Live op Kos</small>
-      </a>
-    </div>
+<body data-page="stranden">
+<div class="phone str-page">
+  <header class="str-top">
+    <a class="str-logo" href="index.html"><img src="img/hk/logo-header.svg" width="977" height="418" alt="Hello Kos"></a>
+  </header>
+  <h1 class="str-title" data-i18n="title">Stranden &amp; beach bars</h1>
 
-
-    <div class="island-map">
-      <svg viewBox="36 -28 1140 700" role="img" aria-labelledby="mapTitle">
+  <main class="str-main">
+    <!-- Live island map with sea temperatures around Kos & live wind arrow bottom-right -->
+    <section class="map-card">
+      <div class="map-bar">
+        <div class="map-bar-top">
+          <span class="live-tag"><span class="ldot" aria-hidden="true"></span>LIVE</span>
+          <span class="live-stamp" id="liveStamp">…</span>
+        </div>
+        <p class="map-sub" data-i18n="liveSub">Tik op een plaats · Zoom in met twee vingers</p>
+      </div>
+      <div class="island-map">
+        <svg viewBox="36 -48 1140 738" role="img" aria-labelledby="mapTitle">
         <title id="mapTitle">Kos</title>
-        <path fill="#1a4a4a" stroke="#3A9A9A" stroke-width="6" stroke-linejoin="round" d="M450.9,407.1 L459.7,402.6 L458.3,402.2 L459.6,402.1 L459.8,400.3 L472.8,390.6 L495.8,368.3 L497.7,368.1 L498.3,365.8 L501.2,365.0 L500.7,363.9 L505.9,358.1 L508.9,358.8 L513.5,353.3 L508.9,358.1 L506.8,356.2 L510.0,352.6 L511.3,353.6 L510.2,352.5 L519.5,340.3 L521.4,335.0 L536.8,316.8 L543.9,304.9 L549.8,299.1 L560.4,293.0 L581.6,283.1 L593.2,282.4 L620.2,266.8 L630.6,265.5 L633.2,266.4 L637.4,261.0 L643.8,258.5 L648.4,258.5 L657.4,253.9 L666.0,252.2 L669.2,253.7 L675.3,248.7 L721.5,238.6 L740.8,238.6 L742.2,236.6 L749.2,234.0 L759.1,232.9 L769.1,227.9 L778.9,225.1 L780.8,221.7 L788.1,218.1 L811.5,216.3 L819.5,213.8 L832.6,206.1 L853.9,203.0 L886.5,185.9 L891.3,181.1 L901.8,176.3 L903.3,173.6 L914.5,170.5 L911.5,164.9 L906.7,132.4 L905.4,132.8 L903.2,130.0 L896.7,114.5 L887.5,100.3 L882.1,94.7 L879.6,94.3 L865.9,105.1 L857.3,108.7 L827.5,105.3 L815.7,100.3 L814.5,95.7 L812.5,95.9 L808.4,90.7 L809.2,88.9 L808.1,90.7 L804.5,90.9 L796.3,88.7 L791.1,83.3 L788.3,77.6 L791.9,77.6 L788.3,75.1 L785.7,79.6 L787.6,84.1 L783.6,85.0 L780.9,81.3 L784.5,78.5 L785.0,76.0 L782.7,75.8 L780.8,73.2 L778.5,59.1 L773.0,43.8 L772.1,36.5 L770.5,34.9 L765.8,34.6 L761.6,36.1 L751.2,44.6 L746.2,46.3 L714.6,69.1 L682.8,85.4 L672.2,88.1 L662.0,89.0 L660.7,87.9 L640.7,94.4 L617.0,96.6 L590.4,96.9 L574.5,92.6 L561.3,93.8 L514.3,117.8 L507.7,119.3 L493.2,132.8 L466.9,151.2 L458.9,158.3 L431.9,175.0 L413.8,183.4 L405.9,185.5 L396.4,185.4 L386.7,191.3 L376.6,190.6 L376.5,187.7 L378.6,185.9 L376.0,187.1 L369.5,202.8 L364.6,210.2 L360.3,213.8 L355.8,213.2 L351.7,214.6 L345.6,221.2 L332.5,239.5 L326.6,244.0 L310.7,268.7 L304.0,272.4 L300.7,271.6 L292.0,282.3 L286.4,282.7 L276.0,304.3 L268.2,313.8 L265.6,319.8 L236.2,362.4 L225.2,376.1 L216.1,383.6 L210.2,385.7 L200.5,380.0 L198.5,381.3 L195.5,380.8 L187.4,377.0 L184.4,378.2 L180.1,376.7 L160.7,376.5 L159.1,373.0 L162.3,372.6 L163.4,374.6 L164.5,372.7 L159.3,371.7 L155.9,372.8 L155.6,374.7 L154.6,373.0 L151.8,373.2 L143.8,380.2 L138.2,380.7 L135.6,384.5 L132.0,386.3 L131.7,388.5 L130.3,385.9 L126.0,385.6 L123.0,391.2 L121.5,389.7 L118.7,390.5 L113.7,395.0 L112.0,392.0 L105.5,389.0 L99.4,389.3 L97.1,392.9 L94.5,392.6 L94.9,395.8 L88.8,404.2 L80.5,398.4 L81.7,407.0 L80.1,410.5 L79.7,420.3 L73.2,430.0 L72.6,434.1 L78.1,439.8 L78.0,444.0 L80.9,443.5 L80.6,447.3 L83.1,447.2 L84.6,451.9 L82.9,459.6 L80.2,462.3 L80.7,470.4 L75.6,493.3 L71.7,500.0 L71.7,508.7 L80.1,518.5 L81.1,533.7 L85.2,537.5 L86.1,542.1 L94.9,546.5 L96.7,549.9 L103.8,555.2 L109.7,563.9 L111.3,570.2 L114.3,573.4 L117.3,582.4 L119.7,585.2 L129.9,588.3 L140.1,596.4 L143.3,600.5 L141.0,606.4 L143.1,609.3 L149.3,607.7 L150.6,605.6 L152.7,606.1 L156.6,612.7 L163.0,615.9 L168.5,616.7 L172.8,620.1 L175.5,617.7 L178.9,618.4 L181.5,616.7 L167.0,593.6 L166.8,589.3 L169.7,583.8 L170.3,578.0 L166.4,570.8 L169.1,557.8 L167.2,550.8 L168.4,541.7 L166.9,539.0 L171.6,532.4 L174.2,531.3 L176.8,523.7 L183.0,522.8 L183.2,520.4 L187.2,519.4 L191.9,514.9 L198.2,517.7 L200.9,512.1 L197.7,508.2 L199.6,506.9 L199.1,503.0 L200.6,501.5 L198.3,500.6 L197.9,494.5 L193.0,483.8 L186.0,475.8 L177.7,470.7 L176.9,466.2 L179.2,463.8 L175.8,466.0 L173.4,462.2 L175.1,450.2 L179.3,442.7 L185.7,436.0 L196.6,429.1 L210.5,426.1 L210.5,424.0 L215.5,420.6 L218.1,421.6 L224.7,418.0 L227.5,420.0 L229.4,417.2 L235.7,414.9 L245.2,417.5 L240.6,414.2 L242.9,408.5 L260.6,398.7 L282.0,393.0 L303.4,389.8 L324.8,388.6 L347.3,390.3 L357.3,394.9 L363.9,395.3 L380.7,401.4 L392.8,404.1 L398.5,407.5 L401.5,407.2 L425.7,416.6 L439.8,413.1 L446.7,414.2 Z"/>
+        <defs>
+          <linearGradient id="seaGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#0f4c5c"/>
+            <stop offset="100%" stop-color="#092c38"/>
+          </linearGradient>
+        </defs>
+        <rect x="36" y="-48" width="1140" height="738" fill="url(#seaGrad)"/>
+        <path fill="#e7d9b8" stroke="#b39a68" stroke-width="6" stroke-linejoin="round" d="M450.9,407.1 L459.7,402.6 L458.3,402.2 L459.6,402.1 L459.8,400.3 L472.8,390.6 L495.8,368.3 L497.7,368.1 L498.3,365.8 L501.2,365.0 L500.7,363.9 L505.9,358.1 L508.9,358.8 L513.5,353.3 L508.9,358.1 L506.8,356.2 L510.0,352.6 L511.3,353.6 L510.2,352.5 L519.5,340.3 L521.4,335.0 L536.8,316.8 L543.9,304.9 L549.8,299.1 L560.4,293.0 L581.6,283.1 L593.2,282.4 L620.2,266.8 L630.6,265.5 L633.2,266.4 L637.4,261.0 L643.8,258.5 L648.4,258.5 L657.4,253.9 L666.0,252.2 L669.2,253.7 L675.3,248.7 L721.5,238.6 L740.8,238.6 L742.2,236.6 L749.2,234.0 L759.1,232.9 L769.1,227.9 L778.9,225.1 L780.8,221.7 L788.1,218.1 L811.5,216.3 L819.5,213.8 L832.6,206.1 L853.9,203.0 L886.5,185.9 L891.3,181.1 L901.8,176.3 L903.3,173.6 L914.5,170.5 L911.5,164.9 L906.7,132.4 L905.4,132.8 L903.2,130.0 L896.7,114.5 L887.5,100.3 L882.1,94.7 L879.6,94.3 L865.9,105.1 L857.3,108.7 L827.5,105.3 L815.7,100.3 L814.5,95.7 L812.5,95.9 L808.4,90.7 L809.2,88.9 L808.1,90.7 L804.5,90.9 L796.3,88.7 L791.1,83.3 L788.3,77.6 L791.9,77.6 L788.3,75.1 L785.7,79.6 L787.6,84.1 L783.6,85.0 L780.9,81.3 L784.5,78.5 L785.0,76.0 L782.7,75.8 L780.8,73.2 L778.5,59.1 L773.0,43.8 L772.1,36.5 L770.5,34.9 L765.8,34.6 L761.6,36.1 L751.2,44.6 L746.2,46.3 L714.6,69.1 L682.8,85.4 L672.2,88.1 L662.0,89.0 L660.7,87.9 L640.7,94.4 L617.0,96.6 L590.4,96.9 L574.5,92.6 L561.3,93.8 L514.3,117.8 L507.7,119.3 L493.2,132.8 L466.9,151.2 L458.9,158.3 L431.9,175.0 L413.8,183.4 L405.9,185.5 L396.4,185.4 L386.7,191.3 L376.6,190.6 L376.5,187.7 L378.6,185.9 L376.0,187.1 L369.5,202.8 L364.6,210.2 L360.3,213.8 L355.8,213.2 L351.7,214.6 L345.6,221.2 L332.5,239.5 L326.6,244.0 L310.7,268.7 L304.0,272.4 L300.7,271.6 L292.0,282.3 L286.4,282.7 L276.0,304.3 L268.2,313.8 L265.6,319.8 L236.2,362.4 L225.2,376.1 L216.1,383.6 L210.2,385.7 L200.5,380.0 L198.5,381.3 L195.5,380.8 L187.4,377.0 L184.4,378.2 L180.1,376.7 L160.7,376.5 L159.1,373.0 L162.3,372.6 L163.4,374.6 L164.5,372.7 L159.3,371.7 L155.9,372.8 L155.6,374.7 L154.6,373.0 L151.8,373.2 L143.8,380.2 L138.2,380.7 L135.6,384.5 L132.0,386.3 L131.7,388.5 L130.3,385.9 L126.0,385.6 L123.0,391.2 L121.5,389.7 L118.7,390.5 L113.7,395.0 L112.0,392.0 L105.5,389.0 L99.4,389.3 L97.1,392.9 L94.5,392.6 L94.9,395.8 L88.8,404.2 L80.5,398.4 L81.7,407.0 L80.1,410.5 L79.7,420.3 L73.2,430.0 L72.6,434.1 L78.1,439.8 L78.0,444.0 L80.9,443.5 L80.6,447.3 L83.1,447.2 L84.6,451.9 L82.9,459.6 L80.2,462.3 L80.7,470.4 L75.6,493.3 L71.7,500.0 L71.7,508.7 L80.1,518.5 L81.1,533.7 L85.2,537.5 L86.1,542.1 L94.9,546.5 L96.7,549.9 L103.8,555.2 L109.7,563.9 L111.3,570.2 L114.3,573.4 L117.3,582.4 L119.7,585.2 L129.9,588.3 L140.1,596.4 L143.3,600.5 L141.0,606.4 L143.1,609.3 L149.3,607.7 L150.6,605.6 L152.7,606.1 L156.6,612.7 L163.0,615.9 L168.5,616.7 L172.8,620.1 L175.5,617.7 L178.9,618.4 L181.5,616.7 L167.0,593.6 L166.8,589.3 L169.7,583.8 L170.3,578.0 L166.4,570.8 L169.1,557.8 L167.2,550.8 L168.4,541.7 L166.9,539.0 L171.6,532.4 L174.2,531.3 L176.8,523.7 L183.0,522.8 L183.2,520.4 L187.2,519.4 L191.9,514.9 L198.2,517.7 L200.9,512.1 L197.7,508.2 L199.6,506.9 L199.1,503.0 L200.6,501.5 L198.3,500.6 L197.9,494.5 L193.0,483.8 L186.0,475.8 L177.7,470.7 L176.9,466.2 L179.2,463.8 L175.8,466.0 L173.4,462.2 L175.1,450.2 L179.3,442.7 L185.7,436.0 L196.6,429.1 L210.5,426.1 L210.5,424.0 L215.5,420.6 L218.1,421.6 L224.7,418.0 L227.5,420.0 L229.4,417.2 L235.7,414.9 L245.2,417.5 L240.6,414.2 L242.9,408.5 L260.6,398.7 L282.0,393.0 L303.4,389.8 L324.8,388.6 L347.3,390.3 L357.3,394.9 L363.9,395.3 L380.7,401.4 L392.8,404.1 L398.5,407.5 L401.5,407.2 L425.7,416.6 L439.8,413.1 L446.7,414.2 Z"/>
         <g class="map-hit" data-target="acc-0" role="button" tabindex="0">
           <circle class="map-pulse" cx="752.3" cy="43.6" r="18" style="animation-delay:0.00s"/>
           <circle class="hit" cx="752.3" cy="43.6" r="74"/><circle class="dot" cx="752.3" cy="43.6" r="18"/>
-          <text x="752.3" y="16" text-anchor="middle" font-size="28" fill="#f4f7f4" stroke="#102222" stroke-width="4" paint-order="stroke fill" data-i18n="mapLambi">Lambi</text>
+          <text x="752.3" y="16" text-anchor="middle" font-size="28" fill="#ffffff" stroke="#08242e" stroke-width="6" paint-order="stroke fill" font-weight="800" font-family="Manrope, system-ui, sans-serif" data-i18n="mapLambi">Lambi</text>
         </g>
         <g class="map-hit" data-target="acc-0" role="button" tabindex="0">
           <circle class="map-pulse" cx="809.2" cy="88.9" r="18" style="animation-delay:0.18s"/>
           <circle class="hit" cx="809.2" cy="88.9" r="74"/><circle class="dot" cx="809.2" cy="88.9" r="18"/>
-          <text x="790" y="150" text-anchor="end" font-size="28" fill="#f4f7f4" stroke="#102222" stroke-width="4" paint-order="stroke fill" data-i18n="map0">Kos-stad</text>
+          <text x="790" y="150" text-anchor="end" font-size="28" fill="#ffffff" stroke="#08242e" stroke-width="6" paint-order="stroke fill" font-weight="800" font-family="Manrope, system-ui, sans-serif" data-i18n="map0">Kos-stad</text>
         </g>
         <g class="map-hit" data-target="acc-1" role="button" tabindex="0">
           <circle class="map-pulse" cx="887.5" cy="100.3" r="18" style="animation-delay:0.36s"/>
           <circle class="hit" cx="887.5" cy="100.3" r="74"/><circle class="dot" cx="887.5" cy="100.3" r="18"/>
-          <text x="910" y="96" text-anchor="start" font-size="28" fill="#f4f7f4" stroke="#102222" stroke-width="4" paint-order="stroke fill" data-i18n="map1">Psalidi</text>
+          <text x="910" y="96" text-anchor="start" font-size="28" fill="#ffffff" stroke="#08242e" stroke-width="6" paint-order="stroke fill" font-weight="800" font-family="Manrope, system-ui, sans-serif" data-i18n="map1">Psalidi</text>
         </g>
         <g class="map-hit" data-target="acc-1" role="button" tabindex="0">
           <circle class="map-pulse" cx="907.8" cy="172.4" r="18" style="animation-delay:0.54s"/>
           <circle class="hit" cx="907.8" cy="172.4" r="74"/><circle class="dot" cx="907.8" cy="172.4" r="18"/>
-          <text x="936" y="176" text-anchor="start" font-size="28" fill="#f4f7f4" stroke="#102222" stroke-width="4" paint-order="stroke fill" data-i18n="mapFokas">Agios Fokas</text>
+          <text x="936" y="176" text-anchor="start" font-size="28" fill="#ffffff" stroke="#08242e" stroke-width="6" paint-order="stroke fill" font-weight="800" font-family="Manrope, system-ui, sans-serif" data-i18n="mapFokas">Agios Fokas</text>
         </g>
         <g class="map-hit" data-target="acc-1" role="button" tabindex="0">
           <circle class="map-pulse" cx="840.1" cy="204.7" r="18" style="animation-delay:0.72s"/>
           <circle class="hit" cx="840.1" cy="204.7" r="74"/><circle class="dot" cx="840.1" cy="204.7" r="18"/>
-          <text x="820" y="248" text-anchor="end" font-size="28" fill="#f4f7f4" stroke="#102222" stroke-width="4" paint-order="stroke fill" data-i18n="mapTherma">Therma</text>
+          <text x="820" y="248" text-anchor="end" font-size="28" fill="#ffffff" stroke="#08242e" stroke-width="6" paint-order="stroke fill" font-weight="800" font-family="Manrope, system-ui, sans-serif" data-i18n="mapTherma">Therma</text>
         </g>
         <g class="map-hit" data-target="acc-2" role="button" tabindex="0">
           <circle class="map-pulse" cx="583.8" cy="95.1" r="18" style="animation-delay:0.90s"/>
           <circle class="hit" cx="583.8" cy="95.1" r="74"/><circle class="dot" cx="583.8" cy="95.1" r="18"/>
-          <text x="583.8" y="58" text-anchor="middle" font-size="28" fill="#f4f7f4" stroke="#102222" stroke-width="4" paint-order="stroke fill" data-i18n="map2">Tigaki</text>
+          <text x="583.8" y="58" text-anchor="middle" font-size="28" fill="#ffffff" stroke="#08242e" stroke-width="6" paint-order="stroke fill" font-weight="800" font-family="Manrope, system-ui, sans-serif" data-i18n="map2">Tigaki</text>
         </g>
         <g class="map-hit" data-target="acc-3" role="button" tabindex="0">
           <circle class="map-pulse" cx="504.9" cy="122.0" r="18" style="animation-delay:1.08s"/>
           <circle class="hit" cx="504.9" cy="122.0" r="74"/><circle class="dot" cx="504.9" cy="122.0" r="18"/>
-          <text x="504.9" y="182" text-anchor="middle" font-size="28" fill="#f4f7f4" stroke="#102222" stroke-width="4" paint-order="stroke fill" data-i18n="map3">Marmari</text>
+          <text x="504.9" y="182" text-anchor="middle" font-size="28" fill="#ffffff" stroke="#08242e" stroke-width="6" paint-order="stroke fill" font-weight="800" font-family="Manrope, system-ui, sans-serif" data-i18n="map3">Marmari</text>
         </g>
         <g class="map-hit" data-target="acc-4" role="button" tabindex="0">
           <circle class="map-pulse" cx="377.5" cy="193.6" r="18" style="animation-delay:1.26s"/>
           <circle class="hit" cx="377.5" cy="193.6" r="74"/><circle class="dot" cx="377.5" cy="193.6" r="18"/>
-          <text x="353.5" y="191.6" text-anchor="end" font-size="28" fill="#f4f7f4" stroke="#102222" stroke-width="4" paint-order="stroke fill" data-i18n="map4">Mastichari</text>
+          <text x="353.5" y="191.6" text-anchor="end" font-size="28" fill="#ffffff" stroke="#08242e" stroke-width="6" paint-order="stroke fill" font-weight="800" font-family="Manrope, system-ui, sans-serif" data-i18n="map4">Mastichari</text>
         </g>
         <g class="map-hit" data-target="acc-8" role="button" tabindex="0">
           <circle class="map-pulse" cx="506.0" cy="354.3" r="18" style="animation-delay:1.44s"/>
           <circle class="hit" cx="506.0" cy="354.3" r="74"/><circle class="dot" cx="506.0" cy="354.3" r="18"/>
-          <text x="540" y="372" text-anchor="start" font-size="28" fill="#f4f7f4" stroke="#102222" stroke-width="4" paint-order="stroke fill" data-i18n="map8">Kardamena</text>
+          <text x="540" y="372" text-anchor="start" font-size="28" fill="#ffffff" stroke="#08242e" stroke-width="6" paint-order="stroke fill" font-weight="800" font-family="Manrope, system-ui, sans-serif" data-i18n="map8">Kardamena</text>
         </g>
         <g class="map-hit" data-target="acc-6" role="button" tabindex="0">
           <circle class="map-pulse" cx="331.2" cy="388.9" r="18" style="animation-delay:1.62s"/>
           <circle class="hit" cx="331.2" cy="388.9" r="74"/><circle class="dot" cx="331.2" cy="388.9" r="18"/>
-          <text x="360" y="420" text-anchor="start" font-size="28" fill="#f4f7f4" stroke="#102222" stroke-width="4" paint-order="stroke fill" data-i18n="mapParadise">Paradise</text>
+          <text x="360" y="420" text-anchor="start" font-size="28" fill="#ffffff" stroke="#08242e" stroke-width="6" paint-order="stroke fill" font-weight="800" font-family="Manrope, system-ui, sans-serif" data-i18n="mapParadise">Paradise</text>
         </g>
         <g class="map-hit" data-target="acc-6" role="button" tabindex="0">
           <circle class="map-pulse" cx="236.7" cy="415.2" r="18" style="animation-delay:1.80s"/>
           <circle class="hit" cx="236.7" cy="415.2" r="74"/><circle class="dot" cx="236.7" cy="415.2" r="18"/>
-          <text x="340" y="505" text-anchor="middle" font-size="28" fill="#f4f7f4" stroke="#102222" stroke-width="4" paint-order="stroke fill" data-i18n="mapStefanos">Agios Stefanos</text>
+          <text x="340" y="505" text-anchor="middle" font-size="28" fill="#ffffff" stroke="#08242e" stroke-width="6" paint-order="stroke fill" font-weight="800" font-family="Manrope, system-ui, sans-serif" data-i18n="mapStefanos">Agios Stefanos</text>
         </g>
         <g class="map-hit" data-target="acc-6" role="button" tabindex="0">
           <circle class="map-pulse" cx="171.3" cy="456.7" r="18" style="animation-delay:1.98s"/>
           <circle class="hit" cx="171.3" cy="456.7" r="74"/><circle class="dot" cx="171.3" cy="456.7" r="18"/>
-          <text x="145" y="545" text-anchor="middle" font-size="28" fill="#f4f7f4" stroke="#102222" stroke-width="4" paint-order="stroke fill" data-i18n="map6">Kefalos</text>
+          <text x="145" y="545" text-anchor="middle" font-size="28" fill="#ffffff" stroke="#08242e" stroke-width="6" paint-order="stroke fill" font-weight="800" font-family="Manrope, system-ui, sans-serif" data-i18n="map6">Kefalos</text>
         </g>
         <g class="map-hit" data-target="acc-7" role="button" tabindex="0">
           <circle class="map-pulse" cx="159.9" cy="374.7" r="18" style="animation-delay:2.16s"/>
           <circle class="hit" cx="159.9" cy="374.7" r="74"/><circle class="dot" cx="159.9" cy="374.7" r="18"/>
-          <text x="200" y="332" text-anchor="middle" font-size="28" fill="#f4f7f4" stroke="#102222" stroke-width="4" paint-order="stroke fill" data-i18n="map7">Limnionas</text>
+          <text x="200" y="332" text-anchor="middle" font-size="28" fill="#ffffff" stroke="#08242e" stroke-width="6" paint-order="stroke fill" font-weight="800" font-family="Manrope, system-ui, sans-serif" data-i18n="map7">Limnionas</text>
+        </g>
+        
+        <g class="sea-pill" id="sea-t0" transform="translate(965,18)">
+          <rect x="-78" y="-27" width="156" height="54" rx="27" fill="#07222b" fill-opacity="0.93" stroke="#38d9e8" stroke-width="3.5"/>
+          <circle cx="-50" cy="0" r="8" fill="#38d9e8"/>
+          <text id="val-t0" x="14" y="10" text-anchor="middle" font-size="28" font-weight="800" fill="#ffffff" font-family="Manrope, system-ui, sans-serif">…°C</text>
+        </g>
+        <g class="sea-pill" id="sea-t1" transform="translate(420,16)">
+          <rect x="-78" y="-27" width="156" height="54" rx="27" fill="#07222b" fill-opacity="0.93" stroke="#38d9e8" stroke-width="3.5"/>
+          <circle cx="-50" cy="0" r="8" fill="#38d9e8"/>
+          <text id="val-t1" x="14" y="10" text-anchor="middle" font-size="28" font-weight="800" fill="#ffffff" font-family="Manrope, system-ui, sans-serif">…°C</text>
+        </g>
+        <g class="sea-pill" id="sea-t2" transform="translate(150,118)">
+          <rect x="-78" y="-27" width="156" height="54" rx="27" fill="#07222b" fill-opacity="0.93" stroke="#38d9e8" stroke-width="3.5"/>
+          <circle cx="-50" cy="0" r="8" fill="#38d9e8"/>
+          <text id="val-t2" x="14" y="10" text-anchor="middle" font-size="28" font-weight="800" fill="#ffffff" font-family="Manrope, system-ui, sans-serif">…°C</text>
+        </g>
+        <g class="sea-pill" id="sea-t3" transform="translate(265,585)">
+          <rect x="-78" y="-27" width="156" height="54" rx="27" fill="#07222b" fill-opacity="0.93" stroke="#38d9e8" stroke-width="3.5"/>
+          <circle cx="-50" cy="0" r="8" fill="#38d9e8"/>
+          <text id="val-t3" x="14" y="10" text-anchor="middle" font-size="28" font-weight="800" fill="#ffffff" font-family="Manrope, system-ui, sans-serif">…°C</text>
+        </g>
+        <g class="sea-pill" id="sea-t4" transform="translate(605,468)">
+          <rect x="-78" y="-27" width="156" height="54" rx="27" fill="#07222b" fill-opacity="0.93" stroke="#38d9e8" stroke-width="3.5"/>
+          <circle cx="-50" cy="0" r="8" fill="#38d9e8"/>
+          <text id="val-t4" x="14" y="10" text-anchor="middle" font-size="28" font-weight="800" fill="#ffffff" font-family="Manrope, system-ui, sans-serif">…°C</text>
+        </g>
+        <g class="sea-pill" id="sea-t5" transform="translate(1055,272)">
+          <rect x="-78" y="-27" width="156" height="54" rx="27" fill="#07222b" fill-opacity="0.93" stroke="#38d9e8" stroke-width="3.5"/>
+          <circle cx="-50" cy="0" r="8" fill="#38d9e8"/>
+          <text id="val-t5" x="14" y="10" text-anchor="middle" font-size="28" font-weight="800" fill="#ffffff" font-family="Manrope, system-ui, sans-serif">…°C</text>
+        </g>
+        
+        <g class="wind-box" id="windWidget" transform="translate(995,520)">
+          <circle cx="0" cy="0" r="112" fill="#07222b" fill-opacity="0.94" stroke="#38d9e8" stroke-width="4"/>
+          <g stroke="#38d9e8" stroke-opacity="0.45" stroke-width="3" stroke-linecap="round">
+            <line x1="0" y1="-98" x2="0" y2="-84"/>
+            <line x1="98" y1="0" x2="84" y2="0"/>
+            <line x1="0" y1="98" x2="0" y2="84"/>
+            <line x1="-98" y1="0" x2="-84" y2="0"/>
+            <line x1="69" y1="-69" x2="60" y2="-60"/>
+            <line x1="69" y1="69" x2="60" y2="60"/>
+            <line x1="-69" y1="69" x2="-60" y2="60"/>
+            <line x1="-69" y1="-69" x2="-60" y2="-60"/>
+          </g>
+          <text x="0" y="-124" text-anchor="middle" font-size="22" font-weight="800" letter-spacing="2" fill="#9de8f0" font-family="Manrope, system-ui, sans-serif" data-i18n="windLabel">WIND</text>
+          <g id="windArrow" transform="rotate(0)">
+            <path d="M0,-68 L28,-12 L11,-16 L11,60 L-11,60 L-11,-16 L-28,-12 Z" fill="#ffd54f" stroke="#07222b" stroke-width="4" stroke-linejoin="round"/>
+          </g>
+          <rect x="-112" y="72" width="224" height="52" rx="26" fill="#0c3542" stroke="#38d9e8" stroke-width="3"/>
+          <text id="windSpeedTxt" x="0" y="107" text-anchor="middle" font-size="25" font-weight="800" fill="#ffffff" font-family="Manrope, system-ui, sans-serif">… km/u</text>
         </g>
       </svg>
-      <p class="map-hint" data-i18n="mapHint">Tik op een plaats</p>
-      <p class="map-zoom" data-i18n="mapZoom">Zoom in met twee vingers</p>
-      <p class="map-credit"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a></p>
+      </div>
+      <div class="map-foot" id="mapFoot" data-i18n="windTip">De pijl wijst de kant op waar de wind naartoe waait.</div>
+    </section>
+
+    <!-- Links to detailed Watertemperatuur & Windrichting pages -->
+    <div class="twin">
+      <a href="watertemperatuur.html">
+        <span class="tw-top"><span>🌊</span><span data-i18n="twin1">Watertemperatuur</span></span>
+        <small data-i18n="twin1s">Rondom het eiland</small>
+      </a>
+      <a href="windrichting.html">
+        <span class="tw-top"><span>💨</span><span data-i18n="twin2">Windrichting</span></span>
+        <small data-i18n="twin2s">Live op Kos</small>
+      </a>
     </div>
 
+    <h2 class="sec-h" data-i18n="hRegions">Stranden per plaats</h2>
     <details class="club-fold" id="acc-0">
       <summary>
         <span class="plus" aria-hidden="true"></span>
         <span class="fold-name" data-i18n="acc0">Kos-stad / Lambi</span>
-        <span class="fold-count">4</span>
+        <span class="fold-count">5</span>
         <span class="fold-hint hint-open" data-i18n="tap">tik om te openen</span>
         <span class="fold-hint hint-close" data-i18n="tapClose">tik om te sluiten</span>
       </summary>
@@ -216,28 +327,36 @@
         <h2 class="grp" data-i18n="hBeach">Stranden</h2>
         <div class="grid">
         <a class="card" href="strand-big-beach-lambi.html" style="background-image:url('img/jwwb/cc5c994d39-lambi-beach-looking-towards-high.jpg')">
+          <span class="kind-pill" data-i18n="pillBeach">Strand</span>
           <div class="card-overlay"><span class="card-title">Big Beach Lambi<span class="card-meta" data-i18n="m1">Lang strand</span></span></div>
         </a>
         <a class="card" href="strand-aqua-blue-beach.html" style="background-image:url('img/hk/strand-aqua-blue.jpg')">
-          <div class="card-overlay"><span class="card-title">Aqua Blue Beach<span class="card-meta" data-i18n="m4">Strand</span></span></div>
+          <span class="kind-pill" data-i18n="pillBeach">Strand</span>
+          <div class="card-overlay"><span class="card-title">Aqua Blue Beach<span class="card-meta" data-i18n="n1">Eigen handdoek mogelijk</span></span></div>
         </a>
         </div>
         <h2 class="grp grp-bars" data-i18n="hBar">Beach bars</h2>
         <div class="grid">
-        <a class="card is-bar" href="strand-mylos-beach.html" style="background-image:url('img/jwwb/467d884fc8-650123078_18570402781039994_125697670263376022_n-high-vmmg97.jpg')">
+        <a class="card is-bar" href="strand-mylos-beach.html" style="background-image:url('img/hk/mylos-zon-wijd.jpg')">
+          <span class="kind-pill kp-bar" data-i18n="pillBar">Strandtent</span>
           <div class="card-overlay"><span class="card-title">Mylos Beach<span class="card-meta" data-i18n="m2">Strand + beachbar</span></span></div>
         </a>
-        <a class="card is-bar" href="strand-c-food-mood-beach.html" style="background-image:url('img/jwwb/556f00852e-c-food-on-the-beach-1-high.jpg')">
+        <a class="card is-bar" href="strand-c-food-mood-beach.html" style="background-image:url('img/hk/cocktail-cfood-bar.jpg')">
+          <span class="kind-pill kp-bar" data-i18n="pillBar">Strandtent</span>
           <div class="card-overlay"><span class="card-title">C Food & Mood Beach<span class="card-meta" data-i18n="m3">Strand · restaurant</span></span></div>
         </a>
+                <div class="card card-soon is-bar" style="background-image:url('img/hk/strand-aqua-blue-kust.svg')">
+          <span class="kind-pill kp-bar" data-i18n="pillBar">Strandtent</span>
+          <div class="card-overlay"><span class="card-title">Aqua Blue Beach Club<span class="card-meta" data-i18n="n2">Strandtent · bedjes huren</span><span class="soon-tag" data-i18n="soon">binnenkort</span></span></div>
         </div>
+</div>
       </div>
     </details>
-    <details class="club-fold" id="acc-1">
+      <details class="club-fold" id="acc-1">
       <summary>
         <span class="plus" aria-hidden="true"></span>
         <span class="fold-name" data-i18n="acc1">Psalidi</span>
-        <span class="fold-count">3</span>
+        <span class="fold-count">6</span>
         <span class="fold-hint hint-open" data-i18n="tap">tik om te openen</span>
         <span class="fold-hint hint-close" data-i18n="tapClose">tik om te sluiten</span>
       </summary>
@@ -245,41 +364,65 @@
         <h2 class="grp" data-i18n="hBeach">Stranden</h2>
         <div class="grid">
         <a class="card" href="strand-therma-beach.html" style="background-image:url('img/jwwb/55e8fedf88-a32eefa8-877b-4d23-a560-ef1872e63bed-high-lqkuj6.jpg')">
-          <div class="card-overlay"><span class="card-title">Therma Beach<span class="card-meta" data-i18n="m6">Warm water</span></span></div>
+          <span class="kind-pill" data-i18n="pillBeach">Strand</span>
+          <div class="card-overlay"><span class="card-title">Therma Beach<span class="card-meta" data-i18n="m6">Zwart vulkaanzand</span></span></div>
+        </a>
+        <a class="card" href="strand-thermen.html" style="background-image:url('img/gids/sight-therma-09.jpg')">
+          <span class="kind-pill" data-i18n="pillBeach">Strand</span>
+          <div class="card-overlay"><span class="card-title">De Thermen<span class="card-meta" data-i18n="mThermen">Heetwaterbron · 40–50°C</span></span></div>
         </a>
         <a class="card" href="strand-agios-fokas.html" style="background-image:url('img/jwwb/3461721773-beach-view-1-high.jpg')">
-          <div class="card-overlay"><span class="card-title">Agios Fokas<span class="card-meta" data-i18n="m7">Strand</span></span></div>
+          <span class="kind-pill" data-i18n="pillBeach">Strand</span>
+          <div class="card-overlay"><span class="card-title">Agios Fokas<span class="card-meta" data-i18n="m7">Kiezelstrand · helder water</span></span></div>
         </a>
+        <div class="card card-soon" style="background-image:linear-gradient(160deg,#7fd3e0 0%,#3aa6c0 45%,#e9d3a1 100%)">
+          <span class="kind-pill" data-i18n="pillBeach">Strand</span>
+          <div class="card-overlay"><span class="card-title">Psalidi Beach<span class="card-meta" data-i18n="n3">Kiezelstrand · windsurfen</span><span class="soon-tag" data-i18n="soon">binnenkort</span></span></div>
+        </div>
         </div>
         <h2 class="grp grp-bars" data-i18n="hBar">Beach bars</h2>
         <div class="grid">
-        <a class="card is-bar" href="strand-amos-beach.html" style="background-image:url('img/jwwb/3635b486c8-ammos-beach-bar-8-high.jpg')">
+        <a class="card is-bar" href="strand-amos-beach.html" style="background-image:url('img/hk/amos-beach-lounge.svg')">
+          <span class="kind-pill kp-bar" data-i18n="pillBar">Strandtent</span>
           <div class="card-overlay"><span class="card-title">Amos Beach<span class="card-meta" data-i18n="m5">Strand · feesten</span></span></div>
         </a>
+                <div class="card card-soon is-bar" style="background-image:linear-gradient(160deg,#7fd3e0 0%,#3aa6c0 45%,#e9d3a1 100%)">
+          <span class="kind-pill kp-bar" data-i18n="pillBar">Strandtent</span>
+          <div class="card-overlay"><span class="card-title">Agios Fokas Beach Club<span class="card-meta" data-i18n="n4">Beach club · ligbedden</span><span class="soon-tag" data-i18n="soon">binnenkort</span></span></div>
         </div>
+</div>
       </div>
     </details>
-    <details class="club-fold" id="acc-2">
+      <details class="club-fold" id="acc-2">
       <summary>
         <span class="plus" aria-hidden="true"></span>
         <span class="fold-name" data-i18n="acc2">Tigaki</span>
-        <span class="fold-count">2</span>
+        <span class="fold-count">3</span>
         <span class="fold-hint hint-open" data-i18n="tap">tik om te openen</span>
         <span class="fold-hint hint-close" data-i18n="tapClose">tik om te sluiten</span>
       </summary>
       <div class="acc-body">
         <h2 class="grp" data-i18n="hBeach">Stranden</h2>
         <div class="grid">
-        <a class="card" href="strand-tigaki-beach.html" style="background-image:url('img/jwwb/d1b49a0864-tigaki-kos-strand-660-1-high-zl1x4s.jpg')">
+        <a class="card" href="strand-tigaki-beach.html" style="background-image:url('img/jwwb/ce590efb4d-kgs_tigaki_beach_0117_06_rgb-136-dpi-for-web-high-ctso3u.jpg')">
+          <span class="kind-pill" data-i18n="pillBeach">Strand</span>
           <div class="card-overlay"><span class="card-title">Tigaki Beach<span class="card-meta" data-i18n="m8">Lang zandstrand</span></span></div>
         </a>
         <a class="card" href="strand-naaktstrand-tigaki.html" style="background-image:url('img/jwwb/0a64964fb2-mastihari-beach-high-hrbyp3.jpg')">
+          <span class="kind-pill" data-i18n="pillBeach">Strand</span>
           <div class="card-overlay"><span class="card-title">Naaktstrand Tigaki<span class="card-meta" data-i18n="m10">Naaktstrand</span></span></div>
         </a>
         </div>
+        <h2 class="grp grp-bars" data-i18n="hBar">Beach bars</h2>
+        <div class="grid">
+        <div class="card card-soon is-bar" style="background-image:linear-gradient(160deg,#7fd3e0 0%,#3aa6c0 45%,#e9d3a1 100%)">
+          <span class="kind-pill kp-bar" data-i18n="pillBar">Strandtent</span>
+          <div class="card-overlay"><span class="card-title">Flamingo Beach Bar<span class="card-meta" data-i18n="n5">Beach bar · cocktails</span><span class="soon-tag" data-i18n="soon">binnenkort</span></span></div>
+        </div>
+        </div>
       </div>
     </details>
-    <details class="club-fold" id="acc-3">
+      <details class="club-fold" id="acc-3">
       <summary>
         <span class="plus" aria-hidden="true"></span>
         <span class="fold-name" data-i18n="acc3">Marmari</span>
@@ -291,12 +434,13 @@
         <h2 class="grp" data-i18n="hBeach">Stranden</h2>
         <div class="grid">
         <a class="card" href="strand-marmari-beach.html" style="background-image:url('img/jwwb/be6f1349a7-marmari-beach-2-high-m0rfzj.jpg')">
+          <span class="kind-pill" data-i18n="pillBeach">Strand</span>
           <div class="card-overlay"><span class="card-title">Marmari Beach<span class="card-meta" data-i18n="m11">Zandstrand</span></span></div>
         </a>
         </div>
       </div>
     </details>
-    <details class="club-fold" id="acc-4">
+      <details class="club-fold" id="acc-4">
       <summary>
         <span class="plus" aria-hidden="true"></span>
         <span class="fold-name" data-i18n="acc4">Mastichari</span>
@@ -308,22 +452,24 @@
         <h2 class="grp" data-i18n="hBeach">Stranden</h2>
         <div class="grid">
         <a class="card" href="strand-mastichari-beach.html" style="background-image:url('img/jwwb/f077358352-mastihari-beach-2017-high-1ru7v7.jpg')">
+          <span class="kind-pill" data-i18n="pillBeach">Strand</span>
           <div class="card-overlay"><span class="card-title">Mastichari Beach<span class="card-meta" data-i18n="m12">Strand · veerboot</span></span></div>
         </a>
         </div>
         <h2 class="grp grp-bars" data-i18n="hBar">Beach bars</h2>
         <div class="grid">
         <a class="card is-bar" href="strand-tam-tam-beach.html" style="background-image:url('img/jwwb/a3370c35cb-hp-beach-image-1-high.jpg')">
+          <span class="kind-pill kp-bar" data-i18n="pillBar">Strandtent</span>
           <div class="card-overlay"><span class="card-title">Tam Tam Beach bar<span class="card-meta" data-i18n="m9">Beach bar</span></span></div>
         </a>
         </div>
       </div>
     </details>
-    <details class="club-fold" id="acc-6">
+      <details class="club-fold" id="acc-6">
       <summary>
         <span class="plus" aria-hidden="true"></span>
         <span class="fold-name" data-i18n="acc6">Kefalos</span>
-        <span class="fold-count">5</span>
+        <span class="fold-count">11</span>
         <span class="fold-hint hint-open" data-i18n="tap">tik om te openen</span>
         <span class="fold-hint hint-close" data-i18n="tapClose">tik om te sluiten</span>
       </summary>
@@ -331,27 +477,56 @@
         <h2 class="grp" data-i18n="hBeach">Stranden</h2>
         <div class="grid">
         <a class="card" href="strand-paradise-beach.html" style="background-image:url('img/jwwb/d5d93306e5-paradise-beach-kos-header-high.jpg')">
+          <span class="kind-pill" data-i18n="pillBeach">Strand</span>
           <div class="card-overlay"><span class="card-title">Paradise Beach<span class="card-meta" data-i18n="m13">Paradise</span></span></div>
         </a>
         <a class="card" href="sight-cavo-paradiso.html" style="background-image:url('img/jwwb/db078f065e-cavo-paradiso-beach-standard.jpg')">
+          <span class="kind-pill" data-i18n="pillBeach">Strand</span>
           <div class="card-overlay"><span class="card-title">Cavo Paradiso<span class="card-meta" data-i18n="m14">Strand</span></span></div>
         </a>
         <a class="card" href="strand-exotic-beach.html" style="background-image:url('img/jwwb/703e8e8fa9-exotic-beach-high.jpg')">
+          <span class="kind-pill" data-i18n="pillBeach">Strand</span>
           <div class="card-overlay"><span class="card-title">Exotic Beach<span class="card-meta" data-i18n="m15">Naaktstrand</span></span></div>
         </a>
         <div class="card card-soon" style="background-image:url('img/hk/strand-agios-stefanos.jpg')">
+          <span class="kind-pill" data-i18n="pillBeach">Strand</span>
           <div class="card-overlay"><span class="card-title">Agios Stefanos<span class="card-meta" data-i18n="soon">binnenkort</span></span></div>
         </div>
         <div class="card card-soon" style="background-image:url('img/hk/strand-agios-nikolaos.jpg')">
+          <span class="kind-pill" data-i18n="pillBeach">Strand</span>
           <div class="card-overlay"><span class="card-title">Agios Nikolaos<span class="card-meta" data-i18n="soon">binnenkort</span></span></div>
         </div>
+                <div class="card card-soon" style="background-image:linear-gradient(160deg,#7fd3e0 0%,#3aa6c0 45%,#e9d3a1 100%)">
+          <span class="kind-pill" data-i18n="pillBeach">Strand</span>
+          <div class="card-overlay"><span class="card-title">Kamari Beach<span class="card-meta" data-i18n="n7">Hoofdstrand · boulevard</span><span class="soon-tag" data-i18n="soon">binnenkort</span></span></div>
         </div>
+        <div class="card card-soon" style="background-image:linear-gradient(160deg,#7fd3e0 0%,#3aa6c0 45%,#e9d3a1 100%)">
+          <span class="kind-pill" data-i18n="pillBeach">Strand</span>
+          <div class="card-overlay"><span class="card-title">Camel Beach<span class="card-meta" data-i18n="n8">Beschutte baai</span><span class="soon-tag" data-i18n="soon">binnenkort</span></span></div>
+        </div>
+        <div class="card card-soon" style="background-image:linear-gradient(160deg,#7fd3e0 0%,#3aa6c0 45%,#e9d3a1 100%)">
+          <span class="kind-pill" data-i18n="pillBeach">Strand</span>
+          <div class="card-overlay"><span class="card-title">Magic Beach / Polemi<span class="card-meta" data-i18n="n9">Rustig zandstrand</span><span class="soon-tag" data-i18n="soon">binnenkort</span></span></div>
+        </div>
+        <div class="card card-soon" style="background-image:linear-gradient(160deg,#7fd3e0 0%,#3aa6c0 45%,#e9d3a1 100%)">
+          <span class="kind-pill" data-i18n="pillBeach">Strand</span>
+          <div class="card-overlay"><span class="card-title">Agios Theologos<span class="card-meta" data-i18n="n10">Zonsondergang · ruige kust</span><span class="soon-tag" data-i18n="soon">binnenkort</span></span></div>
+        </div>
+        <div class="card card-soon" style="background-image:linear-gradient(160deg,#7fd3e0 0%,#3aa6c0 45%,#e9d3a1 100%)">
+          <span class="kind-pill" data-i18n="pillBeach">Strand</span>
+          <div class="card-overlay"><span class="card-title">Lagada Beach<span class="card-meta" data-i18n="n9">Rustig zandstrand</span><span class="soon-tag" data-i18n="soon">binnenkort</span></span></div>
+        </div>
+        <div class="card card-soon" style="background-image:linear-gradient(160deg,#7fd3e0 0%,#3aa6c0 45%,#e9d3a1 100%)">
+          <span class="kind-pill" data-i18n="pillBeach">Strand</span>
+          <div class="card-overlay"><span class="card-title">Sunny Beach<span class="card-meta" data-i18n="n11">Breed zandstrand</span><span class="soon-tag" data-i18n="soon">binnenkort</span></span></div>
+        </div>
+</div>
       </div>
     </details>
-    <details class="club-fold" id="acc-7">
+      <details class="club-fold" id="acc-7">
       <summary>
         <span class="plus" aria-hidden="true"></span>
-        <span class="fold-name" data-i18n="acc7">Westkust</span>
+        <span class="fold-name" data-i18n="acc7">Limnionas</span>
         <span class="fold-count">1</span>
         <span class="fold-hint hint-open" data-i18n="tap">tik om te openen</span>
         <span class="fold-hint hint-close" data-i18n="tapClose">tik om te sluiten</span>
@@ -360,33 +535,57 @@
         <h2 class="grp" data-i18n="hBeach">Stranden</h2>
         <div class="grid">
         <a class="card" href="strand-limnionas.html" style="background-image:url('img/jwwb/356e96a5b1-limnionas-beach-high.jpg')">
+          <span class="kind-pill" data-i18n="pillBeach">Strand</span>
           <div class="card-overlay"><span class="card-title">Limnionas<span class="card-meta" data-i18n="m16">Baai</span></span></div>
         </a>
         </div>
       </div>
     </details>
-    <details class="club-fold" id="acc-8">
+      <details class="club-fold" id="acc-8">
       <summary>
         <span class="plus" aria-hidden="true"></span>
         <span class="fold-name" data-i18n="acc8">Kardamena</span>
-        <span class="fold-count">1</span>
+        <span class="fold-count">2</span>
         <span class="fold-hint hint-open" data-i18n="tap">tik om te openen</span>
         <span class="fold-hint hint-close" data-i18n="tapClose">tik om te sluiten</span>
       </summary>
       <div class="acc-body">
         <h2 class="grp" data-i18n="hBeach">Stranden</h2>
         <div class="grid">
+        <div class="card card-soon" style="background-image:url('img/hk/sight-kardamena.jpg')">
+          <span class="kind-pill" data-i18n="pillBeach">Strand</span>
+          <div class="card-overlay"><span class="card-title">Kardamena Beach<span class="card-meta" data-i18n="n6">Lang zandstrand</span><span class="soon-tag" data-i18n="soon">binnenkort</span></span></div>
+        </div>
         <a class="card" href="strand-naaktstrand-kardamena.html" style="background-image:url('img/jwwb/5deeb36608-exotic-beach-high-8nwluy.jpg')">
+          <span class="kind-pill" data-i18n="pillBeach">Strand</span>
           <div class="card-overlay"><span class="card-title">Naaktstrand Kardamena<span class="card-meta" data-i18n="m17">Naaktstrand</span></span></div>
         </a>
         </div>
       </div>
     </details>
   </main>
-  <footer class="footer">Hello Kos</footer>
+</div>
 
+<nav class="dock">
+  <a href="index.html"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1v-9.5z"/></svg></span><span data-i18n="navHome">Home</span></a>
+  <a href="account.html"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4zm0 2c-4.2 0-7 2.1-7 4.2V20h14v-1.8C19 16.1 16.2 14 12 14z"/></svg></span><span data-i18n="navAcc">Account</span></a>
+  <a href="verlanglijst.html"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 4.6-7 9-7 9z"/></svg></span><span data-i18n="navFav">Favorieten</span></a>
+  <button type="button" id="homeSettings"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm9 4-2.1.6a7.7 7.7 0 0 1-.8 1.9l1.2 1.8-1.8 1.8-1.8-1.2a7.7 7.7 0 0 1-1.9.8L12 21l-.6-2.1a7.7 7.7 0 0 1-1.9-.8l-1.8 1.2-1.8-1.8 1.2-1.8a7.7 7.7 0 0 1-.8-1.9L3 12l2.1-.6a7.7 7.7 0 0 1 .8-1.9L4.7 7.7l1.8-1.8 1.8 1.2a7.7 7.7 0 0 1 1.9-.8L12 3l.6 2.1a7.7 7.7 0 0 1 1.9.8l1.8-1.2 1.8 1.8-1.2 1.8a7.7 7.7 0 0 1 .8 1.9L21 12z"/></svg></span><span data-i18n="navSet">Instellingen</span></button>
+  <button type="button" id="langBtn" aria-haspopup="true" aria-expanded="false"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 12h16M12 4c2.8 2.4 2.8 13.6 0 16M12 4c-2.8 2.4-2.8 13.6 0 16" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span><span data-i18n="navLang">Taal</span></button>
+</nav>
+<div class="lang-menu" id="langMenu" role="menu">
+  <button type="button" data-lang="nl">🇳🇱 Nederlands</button>
+  <button type="button" data-lang="de">🇩🇪 Deutsch</button>
+  <button type="button" data-lang="en">🇬🇧 English</button>
+  <button type="button" data-lang="it">🇮🇹 Italiano</button>
+  <button type="button" data-lang="tr">🇹🇷 Türkçe</button>
+  <button type="button" data-lang="es">🇪🇸 Español</button>
+</div>
+
+<script src="home-dict.js?v=67"></script>
 <script>
-window.HK_DICT = {
+(function () {
+  var extra = {
   "nl": {
     "mapHint": "Tik op een plaats",
     "mapZoom": "Zoom in met twee vingers",
@@ -407,7 +606,60 @@ window.HK_DICT = {
     "mapFokas": "Agios Fokas",
     "mapTherma": "Therma",
     "mapStefanos": "Agios Stefanos",
-    "mapParadise": "Paradise"
+    "mapParadise": "Paradise",
+    "title": "Stranden & beach bars",
+    "twin1": "Watertemperatuur",
+    "twin1s": "Rondom het eiland",
+    "twin2": "Windrichting",
+    "twin2s": "Live op Kos",
+    "acc0": "Kos-stad / Lambi",
+    "acc1": "Psalidi",
+    "acc2": "Tigaki",
+    "acc3": "Marmari",
+    "acc4": "Mastichari",
+    "acc6": "Kefalos",
+    "acc7": "Limnionas",
+    "acc8": "Kardamena",
+    "m1": "Lang strand",
+    "m2": "Strand + beachbar",
+    "m3": "Strand · restaurant",
+    "m4": "Strand",
+    "m5": "Strand · feesten",
+    "m6": "Zwart vulkaanzand",
+    "mThermen": "Heetwaterbron · 40–50°C",
+    "m7": "Kiezelstrand · helder water",
+    "m8": "Lang zandstrand",
+    "m9": "Beach bar",
+    "m10": "Naaktstrand",
+    "m11": "Zandstrand",
+    "m12": "Strand · veerboot",
+    "m13": "Paradise",
+    "m14": "Strand",
+    "m15": "Naaktstrand",
+    "m16": "Baai",
+    "m17": "Naaktstrand",
+    "favAdd": "Bewaar als favoriet",
+    "n1": "Eigen handdoek mogelijk",
+    "n2": "Strandtent · bedjes huren",
+    "n3": "Kiezelstrand · windsurfen",
+    "n4": "Beach club · ligbedden",
+    "n5": "Beach bar · cocktails",
+    "n6": "Lang zandstrand",
+    "n7": "Hoofdstrand · boulevard",
+    "n8": "Beschutte baai",
+    "n9": "Rustig zandstrand",
+    "n10": "Zonsondergang · ruige kust",
+    "n11": "Breed zandstrand",
+    "tagline": "Kos in je broekzak",
+    "liveSub": "Tik op een plaats · Zoom in met twee vingers",
+    "pillBar": "Strandtent",
+    "pillBeach": "Strand",
+    "liveUpdated": "Bijgewerkt",
+    "liveOffline": "Live data tijdelijk niet beschikbaar",
+    "windUnit": "km/u",
+    "windLabel": "WIND",
+    "windTip": "De pijl wijst de kant op waar de wind naartoe waait.",
+    "hRegions": "Stranden per plaats"
   },
   "de": {
     "mapHint": "Tippe auf einen Ort",
@@ -429,7 +681,60 @@ window.HK_DICT = {
     "mapFokas": "Agios Fokas",
     "mapTherma": "Therma",
     "mapStefanos": "Agios Stefanos",
-    "mapParadise": "Paradise"
+    "mapParadise": "Paradise",
+    "title": "Strände & Beachbars",
+    "twin1": "Wassertemperatur",
+    "twin1s": "Rund um die Insel",
+    "twin2": "Windrichtung",
+    "twin2s": "Live auf Kos",
+    "acc0": "Kos-Stadt / Lambi",
+    "acc1": "Psalidi",
+    "acc2": "Tigaki",
+    "acc3": "Marmari",
+    "acc4": "Mastichari",
+    "acc6": "Kefalos",
+    "acc7": "Limnionas",
+    "acc8": "Kardamena",
+    "m1": "Langer Strand",
+    "m2": "Strand + Beachbar",
+    "m3": "Strand · Restaurant",
+    "m4": "Strand",
+    "m5": "Strand · Partys",
+    "m6": "Schwarzer Vulkansand",
+    "mThermen": "Heiße Quelle · 40–50°C",
+    "m7": "Kieselstrand · klares Wasser",
+    "m8": "Langer Sandstrand",
+    "m9": "Beachbar",
+    "m10": "FKK-Strand",
+    "m11": "Sandstrand",
+    "m12": "Strand · Fähre",
+    "m13": "Paradise",
+    "m14": "Strand",
+    "m15": "FKK-Strand",
+    "m16": "Bucht",
+    "m17": "FKK-Strand",
+    "favAdd": "Als Favorit speichern",
+    "n1": "Eigenes Handtuch möglich",
+    "n2": "Strandbar · Liegen mieten",
+    "n3": "Kieselstrand · Windsurfen",
+    "n4": "Beachclub · Liegen",
+    "n5": "Strandbar · Cocktails",
+    "n6": "Langer Sandstrand",
+    "n7": "Hauptstrand · Promenade",
+    "n8": "Geschützte Bucht",
+    "n9": "Ruhiger Sandstrand",
+    "n10": "Sonnenuntergang · wilde Küste",
+    "n11": "Breiter Sandstrand",
+    "tagline": "Kos in deiner Tasche",
+    "liveSub": "Tippe auf einen Ort · Mit zwei Fingern zoomen",
+    "pillBar": "Beachbar",
+    "pillBeach": "Strand",
+    "liveUpdated": "Aktualisiert",
+    "liveOffline": "Live-Daten vorübergehend nicht verfügbar",
+    "windUnit": "km/h",
+    "windLabel": "WIND",
+    "windTip": "Der Pfeil zeigt in die Richtung, in die der Wind weht.",
+    "hRegions": "Strände nach Ort"
   },
   "en": {
     "mapHint": "Tap a place",
@@ -451,7 +756,60 @@ window.HK_DICT = {
     "mapFokas": "Agios Fokas",
     "mapTherma": "Therma",
     "mapStefanos": "Agios Stefanos",
-    "mapParadise": "Paradise"
+    "mapParadise": "Paradise",
+    "title": "Beaches & beach bars",
+    "twin1": "Water temperature",
+    "twin1s": "Around the island",
+    "twin2": "Wind direction",
+    "twin2s": "Live on Kos",
+    "acc0": "Kos town / Lambi",
+    "acc1": "Psalidi",
+    "acc2": "Tigaki",
+    "acc3": "Marmari",
+    "acc4": "Mastichari",
+    "acc6": "Kefalos",
+    "acc7": "Limnionas",
+    "acc8": "Kardamena",
+    "m1": "Long beach",
+    "m2": "Beach + beach bar",
+    "m3": "Beach · restaurant",
+    "m4": "Beach",
+    "m5": "Beach · parties",
+    "m6": "Black volcanic sand",
+    "mThermen": "Hot spring · 40–50°C",
+    "m7": "Pebble beach · clear water",
+    "m8": "Long sandy beach",
+    "m9": "Beach bar",
+    "m10": "Nudist beach",
+    "m11": "Sandy beach",
+    "m12": "Beach · ferry",
+    "m13": "Paradise",
+    "m14": "Beach",
+    "m15": "Nudist beach",
+    "m16": "Bay",
+    "m17": "Nudist beach",
+    "favAdd": "Save as favorite",
+    "n1": "Own towel welcome",
+    "n2": "Beach bar · sunbed rental",
+    "n3": "Pebble beach · windsurfing",
+    "n4": "Beach club · sunbeds",
+    "n5": "Beach bar · cocktails",
+    "n6": "Long sandy beach",
+    "n7": "Main beach · promenade",
+    "n8": "Sheltered bay",
+    "n9": "Quiet sandy beach",
+    "n10": "Sunset · rugged coast",
+    "n11": "Wide sandy beach",
+    "tagline": "Kos in your pocket",
+    "liveSub": "Tap a place · Pinch to zoom",
+    "pillBar": "Beach bar",
+    "pillBeach": "Beach",
+    "liveUpdated": "Updated",
+    "liveOffline": "Live data temporarily unavailable",
+    "windUnit": "km/h",
+    "windLabel": "WIND",
+    "windTip": "The arrow points in the direction the wind is blowing.",
+    "hRegions": "Beaches by area"
   },
   "it": {
     "mapHint": "Tocca un luogo",
@@ -473,7 +831,60 @@ window.HK_DICT = {
     "mapFokas": "Agios Fokas",
     "mapTherma": "Therma",
     "mapStefanos": "Agios Stefanos",
-    "mapParadise": "Paradise"
+    "mapParadise": "Paradise",
+    "title": "Spiagge & beach bar",
+    "twin1": "Temperatura dell’acqua",
+    "twin1s": "Intorno all’isola",
+    "twin2": "Direzione del vento",
+    "twin2s": "Live a Kos",
+    "acc0": "Città di Kos / Lambi",
+    "acc1": "Psalidi",
+    "acc2": "Tigaki",
+    "acc3": "Marmari",
+    "acc4": "Mastichari",
+    "acc6": "Kefalos",
+    "acc7": "Limnionas",
+    "acc8": "Kardamena",
+    "m1": "Spiaggia lunga",
+    "m2": "Spiaggia + beach bar",
+    "m3": "Spiaggia · ristorante",
+    "m4": "Spiaggia",
+    "m5": "Spiaggia · feste",
+    "m6": "Sabbia vulcanica nera",
+    "mThermen": "Sorgente calda · 40–50°C",
+    "m7": "Ciottoli · acqua limpida",
+    "m8": "Lunga spiaggia sabbiosa",
+    "m9": "Beach bar",
+    "m10": "Spiaggia naturista",
+    "m11": "Spiaggia sabbiosa",
+    "m12": "Spiaggia · traghetto",
+    "m13": "Paradise",
+    "m14": "Spiaggia",
+    "m15": "Spiaggia naturista",
+    "m16": "Baia",
+    "m17": "Spiaggia naturista",
+    "favAdd": "Salva nei preferiti",
+    "n1": "Asciugamano proprio OK",
+    "n2": "Beach bar · lettini",
+    "n3": "Spiaggia di ciottoli · windsurf",
+    "n4": "Beach club · lettini",
+    "n5": "Beach bar · cocktail",
+    "n6": "Lunga spiaggia sabbiosa",
+    "n7": "Spiaggia principale · lungomare",
+    "n8": "Baia riparata",
+    "n9": "Spiaggia sabbiosa tranquilla",
+    "n10": "Tramonto · costa selvaggia",
+    "n11": "Ampia spiaggia sabbiosa",
+    "tagline": "Kos in tasca",
+    "liveSub": "Tocca un luogo · Ingrandisci con due dita",
+    "pillBar": "Beach bar",
+    "pillBeach": "Spiaggia",
+    "liveUpdated": "Aggiornato",
+    "liveOffline": "Dati in diretta temporaneamente non disponibili",
+    "windUnit": "km/h",
+    "windLabel": "VENTO",
+    "windTip": "La freccia indica la direzione verso cui soffia il vento.",
+    "hRegions": "Spiagge per località"
   },
   "tr": {
     "mapHint": "Bir yere dokun",
@@ -495,7 +906,60 @@ window.HK_DICT = {
     "mapFokas": "Agios Fokas",
     "mapTherma": "Therma",
     "mapStefanos": "Agios Stefanos",
-    "mapParadise": "Paradise"
+    "mapParadise": "Paradise",
+    "title": "Plajlar & beach barlar",
+    "twin1": "Su sıcaklığı",
+    "twin1s": "Ada çevresinde",
+    "twin2": "Rüzgar yönü",
+    "twin2s": "Kos’ta canlı",
+    "acc0": "Kos şehri / Lambi",
+    "acc1": "Psalidi",
+    "acc2": "Tigaki",
+    "acc3": "Marmari",
+    "acc4": "Mastichari",
+    "acc6": "Kefalos",
+    "acc7": "Limnionas",
+    "acc8": "Kardamena",
+    "m1": "Uzun plaj",
+    "m2": "Plaj + beach bar",
+    "m3": "Plaj · restoran",
+    "m4": "Plaj",
+    "m5": "Plaj · partiler",
+    "m6": "Siyah volkanik kum",
+    "mThermen": "Sıcak su kaynağı · 40–50°C",
+    "m7": "Çakıl plaj · berrak su",
+    "m8": "Uzun kumsal",
+    "m9": "Beach bar",
+    "m10": "Çıplak plaj",
+    "m11": "Kumsal",
+    "m12": "Plaj · feribot",
+    "m13": "Paradise",
+    "m14": "Plaj",
+    "m15": "Çıplak plaj",
+    "m16": "Koy",
+    "m17": "Çıplak plaj",
+    "favAdd": "Favorilere ekle",
+    "n1": "Kendi havlun serbest",
+    "n2": "Plaj barı · şezlong",
+    "n3": "Çakıl plaj · rüzgar sörfü",
+    "n4": "Beach club · şezlong",
+    "n5": "Plaj barı · kokteyl",
+    "n6": "Uzun kumsal",
+    "n7": "Ana plaj · sahil yolu",
+    "n8": "Korunaklı koy",
+    "n9": "Sakin kumsal",
+    "n10": "Gün batımı · yabani kıyı",
+    "n11": "Geniş kumsal",
+    "tagline": "Kos cebinde",
+    "liveSub": "Bir yere dokun · İki parmakla yakınlaştır",
+    "pillBar": "Beach bar",
+    "pillBeach": "Plaj",
+    "liveUpdated": "Güncellendi",
+    "liveOffline": "Canlı veriler geçici olarak kullanılamıyor",
+    "windUnit": "km/s",
+    "windLabel": "RÜZGÂR",
+    "windTip": "Ok, rüzgârın estiği yönü gösterir.",
+    "hRegions": "Bölgeye göre plajlar"
   },
   "es": {
     "mapHint": "Toca un lugar",
@@ -517,329 +981,202 @@ window.HK_DICT = {
     "mapFokas": "Agios Fokas",
     "mapTherma": "Therma",
     "mapStefanos": "Agios Stefanos",
-    "mapParadise": "Paradise"
+    "mapParadise": "Paradise",
+    "title": "Playas & beach bars",
+    "twin1": "Temperatura del agua",
+    "twin1s": "Alrededor de la isla",
+    "twin2": "Dirección del viento",
+    "twin2s": "En vivo en Kos",
+    "acc0": "Ciudad de Kos / Lambi",
+    "acc1": "Psalidi",
+    "acc2": "Tigaki",
+    "acc3": "Marmari",
+    "acc4": "Mastichari",
+    "acc6": "Kefalos",
+    "acc7": "Limnionas",
+    "acc8": "Kardamena",
+    "m1": "Playa larga",
+    "m2": "Playa + beach bar",
+    "m3": "Playa · restaurante",
+    "m4": "Playa",
+    "m5": "Playa · fiestas",
+    "m6": "Arena volcánica negra",
+    "mThermen": "Fuente termal · 40–50°C",
+    "m7": "Guijarros · agua clara",
+    "m8": "Larga playa de arena",
+    "m9": "Beach bar",
+    "m10": "Playa nudista",
+    "m11": "Playa de arena",
+    "m12": "Playa · ferry",
+    "m13": "Paradise",
+    "m14": "Playa",
+    "m15": "Playa nudista",
+    "m16": "Bahía",
+    "m17": "Playa nudista",
+    "favAdd": "Guardar en favoritos",
+    "n1": "Toalla propia posible",
+    "n2": "Chiringuito · hamacas",
+    "n3": "Playa de guijarros · windsurf",
+    "n4": "Beach club · hamacas",
+    "n5": "Chiringuito · cócteles",
+    "n6": "Larga playa de arena",
+    "n7": "Playa principal · paseo",
+    "n8": "Bahía resguardada",
+    "n9": "Playa de arena tranquila",
+    "n10": "Atardecer · costa agreste",
+    "n11": "Amplia playa de arena",
+    "tagline": "Kos en tu bolsillo",
+    "liveSub": "Toca un lugar · Haz zoom con dos dedos",
+    "pillBar": "Chiringuito",
+    "pillBeach": "Playa",
+    "liveUpdated": "Actualizado",
+    "liveOffline": "Datos en directo no disponibles temporalmente",
+    "windUnit": "km/h",
+    "windLabel": "VIENTO",
+    "windTip": "La flecha apunta hacia donde sopla el viento.",
+    "hRegions": "Playas por zona"
   }
 };
-</script>
-<script>
-(function(){
-  var I18N = {
-    nl: {
-      title: "Stranden & beach bars",
-      twin1: "Watertemperatuur",
-      twin1s: "Rondom het eiland",
-      twin2: "Windrichting",
-      twin2s: "Live op Kos",
-      acc0: "Kos-stad / Lambi",
-      acc1: "Psalidi",
-      acc2: "Tigaki",
-      acc3: "Marmari",
-      acc4: "Mastichari",
-      acc6: "Kefalos",
-      acc7: "Westkust",
-      acc8: "Kardamena",
-      m1: "Lang strand",
-      m2: "Strand + beachbar",
-      m3: "Strand · restaurant",
-      m4: "Strand",
-      m5: "Strand · feesten",
-      m6: "Warm water",
-      m7: "Strand",
-      m8: "Lang zandstrand",
-      m9: "Beach bar",
-      m10: "Naaktstrand",
-      m11: "Zandstrand",
-      m12: "Strand · veerboot",
-      m13: "Paradise",
-      m14: "Strand",
-      m15: "Naaktstrand",
-      m16: "Baai",
-      m17: "Naaktstrand"
-    },
-    en: {
-      title: "Beaches & beach bars",
-      twin1: "Water temperature",
-      twin1s: "Around the island",
-      twin2: "Wind direction",
-      twin2s: "Live on Kos",
-      acc0: "Kos town / Lambi",
-      acc1: "Psalidi",
-      acc2: "Tigaki",
-      acc3: "Marmari",
-      acc4: "Mastichari",
-      acc6: "Kefalos",
-      acc7: "West coast",
-      acc8: "Kardamena",
-      m1: "Long beach",
-      m2: "Beach + beach bar",
-      m3: "Beach · restaurant",
-      m4: "Beach",
-      m5: "Beach · parties",
-      m6: "Warm water",
-      m7: "Beach",
-      m8: "Long sandy beach",
-      m9: "Beach bar",
-      m10: "Nudist beach",
-      m11: "Sandy beach",
-      m12: "Beach · ferry",
-      m13: "Paradise",
-      m14: "Beach",
-      m15: "Nudist beach",
-      m16: "Bay",
-      m17: "Nudist beach"
-    },
-    de: {
-      title: "Strände & Beachbars",
-      twin1: "Wassertemperatur",
-      twin1s: "Rund um die Insel",
-      twin2: "Windrichtung",
-      twin2s: "Live auf Kos",
-      acc0: "Kos-Stadt / Lambi",
-      acc1: "Psalidi",
-      acc2: "Tigaki",
-      acc3: "Marmari",
-      acc4: "Mastichari",
-      acc6: "Kefalos",
-      acc7: "Westküste",
-      acc8: "Kardamena",
-      m1: "Langer Strand",
-      m2: "Strand + Beachbar",
-      m3: "Strand · Restaurant",
-      m4: "Strand",
-      m5: "Strand · Partys",
-      m6: "Warmes Wasser",
-      m7: "Strand",
-      m8: "Langer Sandstrand",
-      m9: "Beachbar",
-      m10: "FKK-Strand",
-      m11: "Sandstrand",
-      m12: "Strand · Fähre",
-      m13: "Paradise",
-      m14: "Strand",
-      m15: "FKK-Strand",
-      m16: "Bucht",
-      m17: "FKK-Strand"
-    },
-    it: {
-      title: "Spiagge & beach bar",
-      twin1: "Temperatura dell’acqua",
-      twin1s: "Intorno all’isola",
-      twin2: "Direzione del vento",
-      twin2s: "Live a Kos",
-      acc0: "Città di Kos / Lambi",
-      acc1: "Psalidi",
-      acc2: "Tigaki",
-      acc3: "Marmari",
-      acc4: "Mastichari",
-      acc6: "Kefalos",
-      acc7: "Costa ovest",
-      acc8: "Kardamena",
-      m1: "Spiaggia lunga",
-      m2: "Spiaggia + beach bar",
-      m3: "Spiaggia · ristorante",
-      m4: "Spiaggia",
-      m5: "Spiaggia · feste",
-      m6: "Acqua calda",
-      m7: "Spiaggia",
-      m8: "Lunga spiaggia sabbiosa",
-      m9: "Beach bar",
-      m10: "Spiaggia naturista",
-      m11: "Spiaggia sabbiosa",
-      m12: "Spiaggia · traghetto",
-      m13: "Paradise",
-      m14: "Spiaggia",
-      m15: "Spiaggia naturista",
-      m16: "Baia",
-      m17: "Spiaggia naturista"
-    },
-    tr: {
-      title: "Plajlar & beach barlar",
-      twin1: "Su sıcaklığı",
-      twin1s: "Ada çevresinde",
-      twin2: "Rüzgar yönü",
-      twin2s: "Kos’ta canlı",
-      acc0: "Kos şehri / Lambi",
-      acc1: "Psalidi",
-      acc2: "Tigaki",
-      acc3: "Marmari",
-      acc4: "Mastichari",
-      acc6: "Kefalos",
-      acc7: "Batı kıyısı",
-      acc8: "Kardamena",
-      m1: "Uzun plaj",
-      m2: "Plaj + beach bar",
-      m3: "Plaj · restoran",
-      m4: "Plaj",
-      m5: "Plaj · partiler",
-      m6: "Sıcak su",
-      m7: "Plaj",
-      m8: "Uzun kumsal",
-      m9: "Beach bar",
-      m10: "Çıplak plaj",
-      m11: "Kumsal",
-      m12: "Plaj · feribot",
-      m13: "Paradise",
-      m14: "Plaj",
-      m15: "Çıplak plaj",
-      m16: "Koy",
-      m17: "Çıplak plaj"
-    },
-    es: {
-      title: "Playas & beach bars",
-      twin1: "Temperatura del agua",
-      twin1s: "Alrededor de la isla",
-      twin2: "Dirección del viento",
-      twin2s: "En vivo en Kos",
-      acc0: "Ciudad de Kos / Lambi",
-      acc1: "Psalidi",
-      acc2: "Tigaki",
-      acc3: "Marmari",
-      acc4: "Mastichari",
-      acc6: "Kefalos",
-      acc7: "Costa oeste",
-      acc8: "Kardamena",
-      m1: "Playa larga",
-      m2: "Playa + beach bar",
-      m3: "Playa · restaurante",
-      m4: "Playa",
-      m5: "Playa · fiestas",
-      m6: "Agua cálida",
-      m7: "Playa",
-      m8: "Larga playa de arena",
-      m9: "Beach bar",
-      m10: "Playa nudista",
-      m11: "Playa de arena",
-      m12: "Playa · ferry",
-      m13: "Paradise",
-      m14: "Playa",
-      m15: "Playa nudista",
-      m16: "Bahía",
-      m17: "Playa nudista"
-    }
-  };
-
-  function setLang(l) {
-    if (!I18N[l]) l = 'nl';
-    localStorage.setItem('hk-lang', l);
-    document.documentElement.lang = l;
-    var d = I18N[l];
-    var extra = window.HK_DICT && window.HK_DICT[l];
-    document.querySelectorAll('[data-i18n]').forEach(function(el){
-      var k = el.getAttribute('data-i18n');
-      var value = d[k] || (extra && extra[k]);
-      if (value) el.textContent = value;
+  if (window.HK_DICT) {
+    Object.keys(extra).forEach(function (l) {
+      if (window.HK_DICT[l]) Object.assign(window.HK_DICT[l], extra[l]);
     });
-    var opt = document.querySelector('.lang-option[data-lang="'+l+'"]');
-    if (opt) {
-      document.getElementById('flag').textContent = opt.getAttribute('data-flag');
-      document.getElementById('code').textContent = l.toUpperCase();
-    }
-    document.querySelectorAll('.lang-option').forEach(function(o){
-      o.classList.toggle('active', o.getAttribute('data-lang') === l);
-    });
-    closeMenu();
   }
-
-  var langBtn = document.getElementById('langBtn');
-  var langMenu = document.getElementById('langMenu');
-  function openMenu(){ langMenu.classList.add('open'); }
-  function closeMenu(){ langMenu.classList.remove('open'); }
-  langBtn.addEventListener('click', function(e){
-    e.stopPropagation();
-    langMenu.classList.contains('open') ? closeMenu() : openMenu();
-  });
-  document.addEventListener('click', closeMenu);
-  document.querySelectorAll('.lang-option').forEach(function(btn){
-    btn.addEventListener('click', function(){ setLang(btn.getAttribute('data-lang')); });
-  });
-
-    var mapPinch = false;
-    function openPlace(btn){
-      var el = document.getElementById(btn.getAttribute('data-target'));
-      if (!el) return;
-      el.open = true;
-      document.querySelectorAll('.map-hit').forEach(function(other){
-        other.classList.toggle('is-on', other === btn);
-      });
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-    var mapSvg = document.querySelector('.island-map svg');
-    function nearestDot(clientX, clientY){
-      if (!mapSvg || !mapSvg.getScreenCTM) return null;
-      var pt = mapSvg.createSVGPoint();
-      pt.x = clientX;
-      pt.y = clientY;
-      var p = pt.matrixTransform(mapSvg.getScreenCTM().inverse());
-      var best = null, bestD = 1e9;
-      document.querySelectorAll('.map-hit').forEach(function(g){
-        var c = g.querySelector('circle.dot');
-        var hit = g.querySelector('circle.hit');
-        if (!c) return;
-        var dx = p.x - parseFloat(c.getAttribute('cx'));
-        var dy = p.y - parseFloat(c.getAttribute('cy'));
-        var d = dx * dx + dy * dy;
-        var r = hit ? parseFloat(hit.getAttribute('r')) : 74;
-        if (d <= r * r && d < bestD) { bestD = d; best = g; }
-      });
-      return best;
-    }
-    document.querySelectorAll('.map-hit').forEach(function(btn){
-      btn.addEventListener('click', function(e){
-        if (mapPinch) { mapPinch = false; return; }
-        openPlace(nearestDot(e.clientX, e.clientY) || btn);
-      });
-      btn.addEventListener('keydown', function(e){
-        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openPlace(btn); }
-      });
-    });
-    (function(){
-      if (!mapSvg) return;
-      var vb = mapSvg.viewBox.baseVal;
-      var gesture = null;
-      function gap(a, b){
-        return Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
-      }
-      mapSvg.addEventListener('touchstart', function(e){
-        if (e.touches.length !== 2) return;
-        var rect = mapSvg.getBoundingClientRect();
-        gesture = {
-          d: gap(e.touches[0], e.touches[1]),
-          x: vb.x, y: vb.y, w: vb.width, h: vb.height,
-          mx: (e.touches[0].clientX + e.touches[1].clientX) / 2,
-          my: (e.touches[0].clientY + e.touches[1].clientY) / 2,
-          rect: rect
-        };
-      }, {passive: true});
-      mapSvg.addEventListener('touchmove', function(e){
-        if (!gesture || e.touches.length !== 2) return;
-        e.preventDefault();
-        mapPinch = true;
-        var nd = gap(e.touches[0], e.touches[1]) || gesture.d;
-        var scale = gesture.d / nd;
-        if (scale < 0.35) scale = 0.35;
-        if (scale > 4) scale = 4;
-        var nw = gesture.w * scale;
-        var nh = gesture.h * scale;
-        var px = (gesture.mx - gesture.rect.left) / gesture.rect.width;
-        var py = (gesture.my - gesture.rect.top) / gesture.rect.height;
-        var nx = gesture.x + (gesture.w - nw) * px;
-        var ny = gesture.y + (gesture.h - nh) * py;
-        var nmx = (e.touches[0].clientX + e.touches[1].clientX) / 2;
-        var nmy = (e.touches[0].clientY + e.touches[1].clientY) / 2;
-        nx -= (nmx - gesture.mx) * (nw / gesture.rect.width);
-        ny -= (nmy - gesture.my) * (nh / gesture.rect.height);
-        vb.x = nx; vb.y = ny; vb.width = nw; vb.height = nh;
-      }, {passive: false});
-      mapSvg.addEventListener('touchend', function(e){
-        if (e.touches.length < 2) gesture = null;
-      });
-    })();
-
-    var saved = localStorage.getItem('hk-lang') || 'nl';
-    setLang(saved);
+  window.HK_STR_EXTRA = extra;
 })();
 </script>
 <script src="hello-kos-i18n.js?v=20261208a"></script>
+<script src="home.js?v=67"></script>
+<script>
+(function () {
+  // Interactive map dots -> open & scroll to matching beach accordion
+  document.querySelectorAll(".island-map .map-hit").forEach(function (hit) {
+    function go() {
+      var id = hit.getAttribute("data-target");
+      var el = id && document.getElementById(id);
+      if (!el) return;
+      el.open = true;
+      try { el.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) { el.scrollIntoView(); }
+    }
+    hit.addEventListener("click", go);
+    hit.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
+  });
+
+  // Live sea water temperatures around Kos + live wind arrow (Open-Meteo Marine & Weather APIs)
+  var POINTS = [{"id":"t0","lat":36.915,"lon":27.295},{"id":"t1","lat":36.905,"lon":27.16},{"id":"t2","lat":36.865,"lon":27.065},{"id":"t3","lat":36.735,"lon":26.985},{"id":"t4","lat":36.765,"lon":27.15},{"id":"t5","lat":36.865,"lon":27.345}];
+  var lastData = { temps: null, wind: null, time: null };
+
+  function lang() { return (document.documentElement.lang || "nl").slice(0, 2); }
+  function tx(k) {
+    var d = window.HK_STR_EXTRA || {};
+    return (d[lang()] && d[lang()][k]) || (d.nl && d.nl[k]) || k;
+  }
+  function fmtTemp(v) {
+    if (typeof v !== "number" || !isFinite(v)) return "—";
+    var s = v.toFixed(1);
+    return (lang() === "en" ? s : s.replace(".", ",")) + "°C";
+  }
+  function toBft(kmh) {
+    var b = [1, 6, 12, 20, 29, 39, 50, 62, 75, 89, 103, 118];
+    for (var i = 0; i < b.length; i++) if (kmh < b[i]) return i;
+    return 12;
+  }
+
+  function renderLive() {
+    if (lastData.temps) {
+      for (var i = 0; i < POINTS.length; i++) {
+        var el = document.getElementById("val-" + POINTS[i].id);
+        if (el) el.textContent = fmtTemp(lastData.temps[i]);
+      }
+    }
+    if (lastData.wind) {
+      var spd = lastData.wind.wind_speed_10m;
+      var dirFrom = lastData.wind.wind_direction_10m;
+      // Kos SVG map is Geographic North-up (0 deg). Meteorological wind_direction_10m is FROM direction.
+      // Arrow drawn pointing UP (0 deg), so rotate by (dirFrom + 180) % 360 to point TOWARD where wind blows.
+      var toward = (Math.round(dirFrom) + 180) % 360;
+      var arrow = document.getElementById("windArrow");
+      if (arrow) arrow.setAttribute("transform", "rotate(" + toward + ")");
+      var spEl = document.getElementById("windSpeedTxt");
+      if (spEl) spEl.textContent = Math.round(spd) + " " + tx("windUnit") + " · " + toBft(spd) + " Bft";
+    }
+    var st = document.getElementById("liveStamp");
+    if (st && lastData.time) {
+      var hhmm = String(lastData.time).slice(11, 16);
+      st.textContent = tx("liveUpdated") + " " + hhmm;
+    }
+  }
+
+  function loadLive() {
+    var lats = POINTS.map(function (p) { return p.lat; }).join(",");
+    var lons = POINTS.map(function (p) { return p.lon; }).join(",");
+    var uMarine = "https://marine-api.open-meteo.com/v1/marine?latitude=" + lats + "&longitude=" + lons + "&current=sea_surface_temperature&timezone=Europe%2FAthens";
+    var uWind = "https://api.open-meteo.com/v1/forecast?latitude=36.85&longitude=27.15&current=wind_speed_10m,wind_direction_10m&wind_speed_unit=kmh&timezone=Europe%2FAthens";
+
+    Promise.all([
+      fetch(uMarine).then(function (r) { if (!r.ok) throw r.status; return r.json(); }),
+      fetch(uWind).then(function (r) { if (!r.ok) throw r.status; return r.json(); })
+    ]).then(function (res) {
+      var arr = Array.isArray(res[0]) ? res[0] : [res[0]];
+      lastData.temps = arr.map(function (x) { return x && x.current ? x.current.sea_surface_temperature : null; });
+      lastData.wind = res[1] && res[1].current ? res[1].current : null;
+      lastData.time = (lastData.wind && lastData.wind.time) || (arr[0] && arr[0].current && arr[0].current.time) || "";
+      renderLive();
+    }).catch(function () {
+      var st = document.getElementById("liveStamp");
+      if (st) st.textContent = tx("liveOffline");
+      POINTS.forEach(function (p) {
+        var el = document.getElementById("val-" + p.id);
+        if (el) el.textContent = "—";
+      });
+      var spEl = document.getElementById("windSpeedTxt");
+      if (spEl) spEl.textContent = "—";
+    });
+  }
+
+  document.addEventListener("hk-lang", renderLive);
+  loadLive();
+})();
+</script>
+<script>
+/* Beach hearts: same storage as Account > Favorieten (hello-kos-fav.js / verlanglijst.html):
+   localStorage "hk-favorites" = [{id, name, photo, link}] */
+(function () {
+  var KEY = "hk-favorites";
+  var HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.7-9.4-9.3C1.2 8.3 3.4 5 6.8 5c2 0 3.5 1.1 4.2 2.6h2C13.7 6.1 15.2 5 17.2 5c3.4 0 5.6 3.3 4.2 6.7C19.5 16.3 12 21 12 21z"/></svg>';
+  function list() { try { var r = JSON.parse(localStorage.getItem(KEY) || "[]"); return Array.isArray(r) ? r : []; } catch (e) { return []; } }
+  function write(items) { try { localStorage.setItem(KEY, JSON.stringify(items)); } catch (e) {} try { document.dispatchEvent(new CustomEvent("hk-fav")); } catch (e) {} }
+  function has(id) { return list().some(function (x) { return x && x.id === id; }); }
+  function label() { var d = window.HK_DICT, l = document.documentElement.lang || "nl"; return (d && d[l] && d[l].favAdd) || "Bewaar als favoriet"; }
+  var cards = [].slice.call(document.querySelectorAll(".phone.str-page details.club-fold .card"));
+  cards.forEach(function (c) {
+    var t = c.querySelector(".card-title");
+    var name = (t ? t.firstChild.textContent : "").trim();
+    var id = "strand-" + name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    var m = (c.getAttribute("style") || "").match(/url\(['"]?([^'")]+)/);
+    var item = { id: id, name: name, photo: m ? m[1] : "", link: c.getAttribute("href") || "stranden.html" };
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "fav-btn"; b.setAttribute("data-fav", id); b.innerHTML = HEART;
+    b.addEventListener("click", function (e) {
+      e.preventDefault(); e.stopPropagation();
+      var items = list().filter(function (x) { return x && x.id !== id; });
+      if (!has(id)) items.push(item);
+      write(items);
+    });
+    c.appendChild(b);
+  });
+  function render() {
+    document.querySelectorAll(".phone.str-page .fav-btn").forEach(function (b) {
+      var on = has(b.getAttribute("data-fav"));
+      b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); b.setAttribute("aria-label", label());
+    });
+  }
+  render();
+  document.addEventListener("hk-fav", render);
+  document.addEventListener("hk-lang", render);
+  window.addEventListener("storage", function (e) { if (e.key === KEY) render(); });
+})();
+</script>
 <script src="hk-click.js?v=2" defer></script>
 </body>
 </html>

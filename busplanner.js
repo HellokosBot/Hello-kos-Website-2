@@ -2456,9 +2456,18 @@
   function tripUrl() {
     return location.origin + location.pathname + "?" + tripQuery().toString();
   }
+  function isPreviewUrl() {
+    return /^\?https?:\/\//i.test(location.search || "");
+  }
   function syncUrl() {
     try {
+      if (isPreviewUrl()) return;
       if (!planned || !fromId || !toId) {
+        if (toId && !fromId) {
+          var nextTo = location.pathname + "?to=" + encodeURIComponent(toId);
+          if (location.pathname + location.search !== nextTo) history.replaceState(null, "", nextTo);
+          return;
+        }
         if (location.search) history.replaceState(null, "", location.pathname);
         return;
       }
@@ -2466,10 +2475,30 @@
       if (location.pathname + location.search !== next) history.replaceState(null, "", next);
     } catch (e) {}
   }
+  function parseQueryParams() {
+    var out = new URLSearchParams();
+    try {
+      var s = location.search || "";
+      if (/^\?https?:\/\//i.test(s)) {
+        var qi = s.indexOf("?", 1);
+        if (qi > 0) new URLSearchParams(s.slice(qi + 1)).forEach(function (v, k) { out.set(k, v); });
+      } else if (s) {
+        new URLSearchParams(s).forEach(function (v, k) { out.set(k, v); });
+      }
+      var h = (location.hash || "").replace(/^#\??/, "");
+      if (h && h.indexOf("=") > 0) {
+        new URLSearchParams(h).forEach(function (v, k) { if (!out.has(k)) out.set(k, v); });
+      }
+    } catch (e) {}
+    return out;
+  }
   function readTripQuery() {
-    var q;
-    try { q = new URLSearchParams(location.search); } catch (e) { return; }
+    var q = parseQueryParams();
     var from = q.get("from"), to = q.get("to");
+    if (to && !from && /^[a-z0-9-]{1,80}$/i.test(to)) {
+      if (place(to)) toId = to;
+      return;
+    }
     if (!from || !to || !/^[a-z0-9-]{1,80}$/i.test(from) || !/^[a-z0-9-]{1,80}$/i.test(to)) return;
     fromId = from;
     toId = to;
