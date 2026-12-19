@@ -1477,27 +1477,45 @@
     waveVidPromise = fetch("data/bus/wave-video.json?v=1").then(function (r) { return r.json(); }).then(function (j) { return (j && j.src) || ""; }).catch(function () { return ""; });
     return waveVidPromise;
   }
+  var WAVE_LINE = {
+    nl: "Zwaai duidelijk naar de bus — anders rijdt hij door.",
+    de: "Winke dem Bus deutlich zu — sonst fährt er vorbei.",
+    en: "Wave clearly at the bus — otherwise it drives past.",
+    it: "Fai un cenno chiaro all'autobus — altrimenti tira dritto.",
+    tr: "Otobüse belirgin şekilde el salla — yoksa durmadan geçer.",
+    es: "Haz una señal clara al autobús — si no, sigue de largo."
+  };
+  var waveOpen = false;
+  function mkWaveVid(cls, big) {
+    var v = document.createElement("video");
+    v.className = cls;
+    v.autoplay = true; v.loop = true; v.muted = true; v.playsInline = true; v.controls = !!big; v.preload = "auto";
+    v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); v.setAttribute("autoplay", ""); v.setAttribute("loop", "");
+    loadWaveVideo().then(function (src) { if (src) { v.src = src; try { var p = v.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {} } });
+    return v;
+  }
   function waveTipCard() {
     var c = langCode();
-    var box = el("section", "bus-wave-card");
-    var txt = el("div", "bus-wave-txt");
-    txt.appendChild(el("h2", "bus-wave-title", WAVE_TX.title[c] || WAVE_TX.title.nl));
-    txt.appendChild(el("p", "bus-wave-p", WAVE_TX.p1[c] || WAVE_TX.p1.nl));
-    txt.appendChild(el("p", "bus-wave-p", WAVE_TX.p2[c] || WAVE_TX.p2.nl));
-    var vid = document.createElement("video");
-    vid.className = "bus-wave-vid";
-    loadWaveVideo().then(function (src) { if (src) { vid.src = src; try { var p = vid.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {} } });
-    vid.autoplay = true;
-    vid.loop = true;
-    vid.muted = true;
-    vid.playsInline = true;
-    vid.controls = true;
-    vid.preload = "metadata";
-    vid.setAttribute("muted", "");
-    vid.setAttribute("playsinline", "");
-    box.appendChild(txt);
-    box.appendChild(vid);
-    return box;
+    var wrap = el("section", "bus-wave" + (waveOpen ? " open" : ""));
+    var bar = el("button", "bus-wave-bar");
+    bar.type = "button";
+    bar.setAttribute("aria-expanded", waveOpen ? "true" : "false");
+    bar.appendChild(mkWaveVid("bus-wave-mini", false));
+    bar.appendChild(el("span", "bus-wave-line", WAVE_LINE[c] || WAVE_LINE.nl));
+    bar.appendChild(el("span", "bus-wave-chev", "\u25BE"));
+    var panel = el("div", "bus-wave-panel");
+    var inner = el("div", "bus-wave-inner");
+    inner.appendChild(mkWaveVid("bus-wave-vid", true));
+    inner.appendChild(el("p", "bus-wave-p", WAVE_TX.p1[c] || WAVE_TX.p1.nl));
+    panel.appendChild(inner);
+    bar.addEventListener("click", function () {
+      waveOpen = !waveOpen;
+      wrap.classList.toggle("open", waveOpen);
+      bar.setAttribute("aria-expanded", waveOpen ? "true" : "false");
+    });
+    wrap.appendChild(bar);
+    wrap.appendChild(panel);
+    return wrap;
   }
   function render() {
     var root = document.getElementById("busApp");
@@ -1506,9 +1524,9 @@
     document.body.classList.toggle("bus-sheet-open", !!sheet);
     if (!planned) {
       var home = el("div", "bus-home");
+      if (!sheet) home.appendChild(waveTipCard());
       home.appendChild(markIn(renderForm()));
       if (!sheet) {
-        home.appendChild(waveTipCard());
         var saved = readTrips();
         if (saved.length) home.appendChild(savedList(saved));
       }
