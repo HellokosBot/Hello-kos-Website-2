@@ -1209,6 +1209,7 @@
       if (!data.hotels) { loadHotels().then(paint); return; }
       paint();
     });
+    box.insertAdjacentHTML("beforeend", '<svg class="bus-search-pen" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="#7a6b50" d="M3 17.25V21h3.75L17.8 9.94l-3.75-3.75L3 17.25zm17.7-10.2a1 1 0 0 0 0-1.42l-2.33-2.33a1 1 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>');
     box.appendChild(input);
     box.appendChild(hits);
     return box;
@@ -1233,7 +1234,7 @@
     }, function () { say(tx("locno")); }, { enableHighAccuracy: true, timeout: 10000 });
   }
   function locButton(step) {
-    var b = el("button", "bus-btn loc-btn");
+    var b = el("button", "bus-btn loc-btn loc-mine");
     b.type = "button";
     b.insertAdjacentHTML("beforeend", '<svg class="loc-icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="#12393b" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm8.94 3A9 9 0 0 0 13 3.06V1h-2v2.06A9 9 0 0 0 3.06 11H1v2h2.06A9 9 0 0 0 11 20.94V23h2v-2.06A9 9 0 0 0 20.94 13H23v-2h-2.06zM12 19a7 7 0 1 1 0-14 7 7 0 0 1 0 14z"/></svg>');
     b.appendChild(document.createTextNode(" " + tx("myloc")));
@@ -2821,7 +2822,7 @@
     return b;
   }
   function mapPickButton(step) {
-    var b = el("button", "bus-btn loc-btn");
+    var b = el("button", "bus-btn loc-btn loc-map");
     b.type = "button";
     b.insertAdjacentHTML("beforeend", mapIconSvg().replace("<svg ", '<svg class="loc-icon" width="22" height="22" '));
     b.appendChild(document.createTextNode(" " + MAPTX.pick));
