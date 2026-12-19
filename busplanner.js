@@ -2459,6 +2459,11 @@
   function syncUrl() {
     try {
       if (!planned || !fromId || !toId) {
+        if (toId && !fromId) {
+          var nextTo = location.pathname + "?to=" + encodeURIComponent(toId);
+          if (location.pathname + location.search !== nextTo) history.replaceState(null, "", nextTo);
+          return;
+        }
         if (location.search) history.replaceState(null, "", location.pathname);
         return;
       }
@@ -2470,6 +2475,10 @@
     var q;
     try { q = new URLSearchParams(location.search); } catch (e) { return; }
     var from = q.get("from"), to = q.get("to");
+    if (to && !from && /^[a-z0-9-]{1,80}$/i.test(to)) {
+      if (place(to)) toId = to;
+      return;
+    }
     if (!from || !to || !/^[a-z0-9-]{1,80}$/i.test(from) || !/^[a-z0-9-]{1,80}$/i.test(to)) return;
     fromId = from;
     toId = to;
