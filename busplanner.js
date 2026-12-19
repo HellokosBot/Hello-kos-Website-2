@@ -522,7 +522,7 @@
       var bk = ktelGeomCache["back-" + key];
       if (!bk) {
         var bp = decodePoly(MAP_ROUTES.ktelBack[key]), last = bp[bp.length - 1];
-        bk = ktelGeomCache["back-" + key] = bp.concat(pts.slice(0, nearestIdx(pts, { lat: last[0], lng: last[1] }).i + 1).reverse());
+        var ei = nearestIdx(pts, { lat: last[0], lng: last[1] }).i; bk = ktelGeomCache["back-" + key] = ei === 0 ? bp : bp.concat(pts.slice(0, ei + 1).reverse());
       }
       var ba = nearestIdx(bk, h.board), bb = nearestIdx(bk, h.exit);
       if (ba.d <= 600 && bb.d <= 600 && ba.i <= bb.i) { var bs = bk.slice(ba.i, bb.i + 1); if (bs.length >= 2) return bs; }
@@ -655,11 +655,36 @@
   function loadKtel() {
     if (ktelData) return Promise.resolve(ktelData);
     if (ktelPromise) return ktelPromise;
-    ktelPromise = fetch("data/bus/ktel.json?v=25").then(function (r) { return r.json(); }).then(function (j) {
+    ktelPromise = fetch("data/bus/ktel.json?v=29").then(function (r) { return r.json(); }).then(function (j) {
       ktelData = j || {};
+      injectRouteStops(ktelData);
       return ktelData;
     }).catch(function () { ktelData = {}; return ktelData; });
     return ktelPromise;
+  }
+  /* Haltes uit de routeblokken (officieel of onofficieel) zijn ook te kiezen als start of bestemming: ze worden hier als gewone KTEL-haltes
+     ("kr-<id>") toegevoegd aan de lijnen die er langs rijden (het routeblok van die lijn, plus "alsoLines" in de data). Er komen geen tijden bij:
+     de planner toont de vertrektijden van de lijn zoals bij andere haltes onderweg (zie mergedOutTimes / mergedBackTimes). */
+  function injectRouteStops(kd) {
+    if (!kd || !kd.stops || !kd.lines) return;
+    var byId = {};
+    kd.lines.forEach(function (l) { byId[l.id] = l; });
+    Object.keys(KTEL_ROUTE_KEY).forEach(function (rid) {
+      var rb = kd[KTEL_ROUTE_KEY[rid]];
+      if (!rb || !rb.stops) return;
+      rb.stops.forEach(function (rs) {
+        if (rs.lat == null || rs.lng == null) return;
+        var id = "kr-" + rs.id;
+        if (!kd.stops[id]) {
+          kd.stops[id] = { lat: rs.lat, lng: rs.lng, plusCode: rs.plus, side: "out", routeOnly: true, place: true, pairIn: id, name: rs.name, aliases: rs.plus ? [String(rs.plus).toLowerCase()] : [] };
+        }
+        var ids = ["kos-" + rid].concat(rs.alsoLines || []);
+        ids.forEach(function (lid) {
+          var line = byId[lid];
+          if (line && line.stops && line.stops.indexOf(id) < 0) line.stops.push(id);
+        });
+      });
+    });
   }
   function addKtelPlaces() {
     var stops = (ktelData && ktelData.stops) || {};
@@ -1406,12 +1431,12 @@
     var body = el("div", "bus-sheet-body");
     if (sheet === "when") body.appendChild(whenPicker());
     else {
+      body.appendChild(searchBox(step));
       var stack = el("div", "pick-stack");
       stack.appendChild(locButton(step));
       stack.appendChild(mapPickButton(step));
       stack.appendChild(areaButtons(step));
       body.appendChild(stack);
-      body.appendChild(searchBox(step));
       var msg = el("p", "bus-msg plan-msg", "");
       msg.id = "busMsg";
       body.appendChild(msg);
@@ -1419,6 +1444,60 @@
     overlay.appendChild(body);
     if (sheet === "when") overlay.appendChild(whenFooter());
     return overlay;
+  }
+  var WAVE_TX = {
+    title: {
+      nl: "Gouden regel voor de bus op Kos",
+      de: "Goldene Regel für den Bus auf Kos",
+      en: "Golden rule for buses on Kos",
+      it: "Regola d'oro per gli autobus a Kos",
+      tr: "Kos'ta otobüs için altın kural",
+      es: "Regla de oro para el autobús en Kos"
+    },
+    p1: {
+      nl: "Bussen op Kos stoppen niet automatisch bij een halte. Steek altijd duidelijk je hand op of zwaai, zodat de chauffeur je op tijd ziet.",
+      de: "Busse auf Kos halten nicht automatisch an einer Haltestelle. Hebe immer deutlich die Hand oder winke, damit der Fahrer dich rechtzeitig sieht.",
+      en: "Buses on Kos do not stop automatically at a bus stop. Always raise your hand or wave clearly so the driver sees you in time.",
+      it: "Gli autobus a Kos non si fermano automaticamente alla fermata. Alza sempre chiaramente la mano o fai un cenno affinché l'autista ti veda in tempo.",
+      tr: "Kos'ta otobüsler durakta otomatik olarak durmaz. Şoförün seni zamanında görmesi için her zaman elini belirgin şekilde kaldır veya el salla.",
+      es: "Los autobuses en Kos no paran automáticamente en la parada. Levanta siempre bien la mano o haz una señal clara para que el conductor te vea a tiempo."
+    },
+    p2: {
+      nl: "Niet overal staat een haltebord. Staat er aan de overkant wel een halte, ga er dan recht tegenover staan en zwaai. Ook langs de busroute kun je gewoon gaan staan en duidelijk zwaaien.",
+      de: "Nicht überall steht ein Haltestellenschild. Gibt es auf der anderen Straßenseite eine Haltestelle, stell dich genau gegenüber hin und winke. Auch entlang der Busstrecke kannst du einfach stehen bleiben und deutlich winken.",
+      en: "Not every stop has a sign. If there is a bus stop on the opposite side, stand across from it and wave. You can also simply stand along the bus route and wave clearly to the driver.",
+      it: "Non ovunque c'è un cartello di fermata. Se c'è una fermata sul lato opposto, mettiti di fronte e fai un cenno. Puoi anche fermarti lungo il percorso dell'autobus e fare un cenno chiaro all'autista.",
+      tr: "Her yerde durak tabelası yoktur. Karşı tarafta bir durak varsa tam karşısında durup el salla. Otobüs güzergâhı boyunca herhangi bir yerde durup şoföre belirgin şekilde el sallayabilirsin.",
+      es: "No en todos los sitios hay señal de parada. Si hay una parada enfrente, ponte justo al otro lado y haz una señal. También puedes colocarte a lo largo de la ruta del autobús y hacer una señal clara al conductor."
+    }
+  };
+  var waveVidPromise = null;
+  function loadWaveVideo() {
+    if (waveVidPromise) return waveVidPromise;
+    waveVidPromise = fetch("data/bus/wave-video.json?v=1").then(function (r) { return r.json(); }).then(function (j) { return (j && j.src) || ""; }).catch(function () { return ""; });
+    return waveVidPromise;
+  }
+  function waveTipCard() {
+    var c = langCode();
+    var box = el("section", "bus-wave-card");
+    var txt = el("div", "bus-wave-txt");
+    txt.appendChild(el("h2", "bus-wave-title", WAVE_TX.title[c] || WAVE_TX.title.nl));
+    txt.appendChild(el("p", "bus-wave-p", WAVE_TX.p1[c] || WAVE_TX.p1.nl));
+    txt.appendChild(el("p", "bus-wave-p", WAVE_TX.p2[c] || WAVE_TX.p2.nl));
+    var vid = document.createElement("video");
+    vid.className = "bus-wave-vid";
+    loadWaveVideo().then(function (src) { if (src) { vid.src = src; try { var p = vid.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {} } });
+    vid.autoplay = true;
+    vid.loop = true;
+    vid.muted = true;
+    vid.playsInline = true;
+    vid.controls = true;
+    vid.preload = "metadata";
+    vid.setAttribute("muted", "");
+    vid.setAttribute("playsinline", "");
+    box.appendChild(txt);
+    box.appendChild(vid);
+    return box;
   }
   function render() {
     var root = document.getElementById("busApp");
@@ -1429,6 +1508,7 @@
       var home = el("div", "bus-home");
       home.appendChild(markIn(renderForm()));
       if (!sheet) {
+        home.appendChild(waveTipCard());
         var saved = readTrips();
         if (saved.length) home.appendChild(savedList(saved));
       }
@@ -2417,7 +2497,7 @@
     return row;
   }
   function boot() {
-    fetch("data/bus/stadsbus.json?v=10").then(function (r) { return r.json(); }).then(function (json) {
+    fetch("data/bus/stadsbus.json?v=11").then(function (r) { return r.json(); }).then(function (json) {
       data = json;
       return loadKtel();
     }).then(function () {
@@ -2430,7 +2510,7 @@
       if (root) root.textContent = tx("loadFail");
     });
   }
-  document.addEventListener("hk-lang", function () { if (data) render(); });
+  document.addEventListener("hk-lang", function () { loadMapTx(); if (data) render(); if (mapUi && mapUi.refreshPlaces) mapUi.refreshPlaces(); });
   var viewTimer = 0;
   function onViewport() {
     fitPad();
@@ -2469,17 +2549,18 @@
   }
   loadMapTx();
   var KTEL_PLACE = { kos: "harbour", airport: "airport", kardamena: "sight-kardamena", tigaki: "sight-tigaki", zia: "sight-zia", mastichari: "sight-mastichari", marmari: "sight-marmari", antimachia: "antimachia", pyli: "pyli", "kefalos-kamari": "kefalos" };
-  /* CartoDB Voyager geeft nu "API key required"-tegels; daarom Esri World Street Map (rustig, licht, geen sleutel). */
+  /* CartoDB Voyager geeft nu "API key required"-tegels. Esri World Street Map toonde Griekse plaatsnamen; daarom Esri Light Gray Base (rustig, licht, geen sleutel, zonder tekst):
+     de belangrijke plaatsen krijgen onze eigen, leesbare namen (zie PLACE_LABELS). */
   var MAP_TILES = {
-    url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
-    attribution: function () { return 'Tiles &copy; Esri &mdash; Esri, HERE, Garmin, &copy; ' + MAPTX.attrib; }
+    url: "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}",
+    attribution: function () { return 'Tiles &copy; Esri &mdash; Esri, HERE, Garmin &middot; ' + hx('credit') + ' (&copy; ' + MAPTX.attrib + ')'; }
   };
   var myPos = null;
   var mapStep = 1;
   var mapUi = null;
   var mapStopList = null;
   var mapFilter = "all";
-  var MAP_ROUTES = {"lines":{"1":"k|d`F_rqeDd@c@RT`A[hDaGrDyRXsMd@wBvPsR`E}FdAmBrAsFzAgCrAmFdA_JpHitALqHUqMpFv@lAmAl@GHa@a@KsA~BtAmDLaChBgBx@qCl@Pz@hFW~Dd@kAlAR@QoAAe@jAV_EmAyFg@@m@lC}AxAkEwBw@eCYO\\cGuBaEeCAMd@TDNm@lBBpA|Dd@\\v@sGuOg@mE_O[uAFm@z@YjLzDP`FQaFkL{DaAb@XxBlE~NtOf@f@oBvFuKdCaXjA}HxAmDdIqMjCqDdIwFaAeAZ_@x@@AtAdFoDzA_BxFaIMmBk@PU[r@i@V^^i@_@e@c@~@b@t@BzAuI`LaLxHP^^QIk@tKwHlMaQd@\\s@xGf@T@[e@g@t@cIrBeCrBuAnJkBla@mCvPeDtAXr@j@n@xAtH`TlIjJEx@cAkCcFkFgAsB`Cy@yBsHuASqAb@fEbL|GdIC|GnEbQ","2":"uge`FoipeDcAy@uCcFk@P_PjPyIlHv@`Dmq@nQuAgK|Ag@Ao@iBPCi@z@IRb@\\A@n@iBl@tAfKmNpDYaB]B]{@D]E\\\\z@\\CX`BaMbDO`AZtBjBpE|HjPbIxNnDoDh@bA`@`AkAeCoDnDhVdc@z]x~@hFnOhBfJnBbFd@`@z@MdA_CxKiGdG]Z`@BxFfArIeLdEYT@r@RNNSKeAdLeEgAsIAoHcHp@yKhGeA~B{@Le@a@oBcFiBgJiFoO{]y~@m`@_s@iL}V[uBFy@dJgCH\\f@GTOA_@kIxBp@rBq@sBeBl@XhD`B~DfI|Pl`@~r@hIgB{@AmGhBz]x~@hFnOhBfJnBbFd@`@z@MdA_CxKiGdG]Z`@@u@]RZ`@BxFfArIlCdI~@xA|BxBnBxCnH~GfKuFjAvBiEtIa@|AAvDHlJfBpXj@hCF`Dd@|Bb@vJqLx@?p@w@D","3":"uge`FoipeDgCwCcEtDnBpDlFyCXFFi@]ECf@XFFi@nC{ArE|FlOxIHd@d@@zDpIxA|LBpBxAZjI|OdDlEvCvH|GzKlDbHfAvAt@`@~DkDt@gNhBmKd@oMAgF^uBpAeDD_D~AsDz@mMIaBvDbArAnAzBeE{BdEsAoAwDcAH`B{@lM_BrDE~CqAdD_@tB@fFe@nM}A~JsE`B_BADbB_ElDbD|FtEfDhG`LxDbA`B`ChEpC@zCrGtNGz@iCpE@xAdBbGdC`CnAvF","4":"uge`FoipeDgCwCcEtDnBpDlFyCXFFi@]ECf@XFFi@nC{ArE|FlOxIHd@d@@zDpI|ApMe@xSn@`Qg@vJHzCxDlVxCvIpBbIpArRp@zDrB`HC|@f@LxA`FNhJ|A|PKfQhBpMSl@f@h@fAvHvB~J~Jf`@xGjRj@zOfBrN_INy@rFuGrAM|B}@dAaABsAcAcC{@kEVeE`CiN_Bv@yJF_Js@{Le@}BGaDk@iCgBqXImJ@wD`@}AhEuIkAwBgKtFoH_HoByC}ByB_AyAmCeIgAsIAoHcHp@yKhGeA~B{@Le@a@oBcFiBgJiFoO{]y~@hIgB{@AmGhBiVec@nDoDh@bA`@`AkAeCoDnDcIyN}HkPyBaGO_BZk@rI{BH\\f@GTOA_@xbAwWlMyG","5":"k|d`F_rqeDd@c@RT`A[hDaGrDyRXsMd@wBvPsR`E}FdAmBrAsF|BwEvB}NpHitALqHUqMpFv@lAmAt@QGc@W?Ut@mAlAqFw@xBeW}BwEeCAKTH\\Xu@lBBpA|Dd@\\v@sGuOg@mFkRVg@n@IjLzDP`FQaFkL{DaAb@XxBlE~NtOf@f@oBvFuKnDg^`@wBxAmDtLeR`JuGaAeAZ_@x@@AtAdFoDhN}Qd@\\s@xGf@T@[e@g@t@cIrBeCrBuAnJkBla@mCvPeDhCdA|CvIpAc@tARxBrHaCx@fArBlH|HEx@i@_BC|G|CtMPBpAzEh@TbAoArAKFcBGbBsAJsAnA{@}Ao@sCQCv@~DlE|K|@vA|HlDd@nArB~LxBzDXrEtCxDRr@lArTh@`A\\FnG[l@r@TbAi@rEbCzCR|@q@jF^v@`F~EjBbGv@fENS","6":"k|d`F_rqeDUZLVmCrCGr@FvClA~Bj@zC?rHiCbFoCzA]ECf@XFFi@nC{ArE|FlOxIHd@d@@zDpIxA|LBpBbBj@`IlOdDlEvCvH|GzKlDbHfAvAt@`@rCuBdChDsAzCtDhHn@j@dDt@tBrChDjBT|@GpBrGtNGz@iCpE@xAdBbGdC`CnBlIBxCjAjBNdHgBxAkARaBW_CJxG@zBcBOeHkAkBCyCgByHmCuCmBgHRuAzBqD@qAmG_NFqBU}@iDkBuBsCyDcAiGaLmCuB~DkDt@gNhBmKd@oMAgF^uBpAeDD_DmCoC_CqDqLwJ{HmJ}@k@sDs@m@wAwAmAkGoCs@O_@fAcA\\gCq@ImKhBqFhAaf@iHe@nBgMlCl@yAnLyIgAmDhR","7":"k|d`F_rqeDd@c@RT`A[hDaGrDyRZaNl@yBlPcR`E}FdAmBrAsFzAgCrAmF`FuA~CsBnFcK^oC|F}PpFcDtA\\]hHXbB|ArAxIR^TcA|Cs@`H|@`D`B^Z`@NlJxArC`A\\PrCjCrCe@rBy@r@_@`AgDl\\_AfFw@hAyCUyFeCgBUeCsBa@?gBjAkCTe@iEd@hESjAiC~E]vBiBhDwNwAeFwAiDPLmCS_OaFkKc@[YFW]oIxJ]z@k@~OmDhR"},"ktelBack":{"marmari":"s}``FgdsdDULmCgD}AaCeAqBYw@u@cBk@w@MW]iBOi@Ym@]k@yAgBWY[WeEeCS[o@mBcB_DMQOM{@e@QOSc@SsAAk@FQlFaBnBs@rOeFlIyChPkFhH{AvAAtCKf@C~@OvBs@xC{@~EaBhEqApBq@|FoCT[qKgi@kA_BsB{@u@eAuBiLkBkNwC_G{A{Eg@mFGsG[aD}B_NsLkd@MuCj@gKg@wD_EgPsIuXaEgQo@{I@qIxA}RBsCmCeN{@mJcCiJ_AaKj@yc@uAab@m@{EcEqMo@oDeA{SyC}IeBeNc@gOu@uCyA{CyBwGyKkb@wB_KgAwHg@i@Rm@iBqMJgQ}A}POiJyAaFg@MB}@sBaHq@{DqAsRqBcIyCwIyDmVImC?N?]DoA^aF@eAUqHS{EHs@^uNBYHQNKJMBUAKOQWq@GWaA}GKA","kefalos":"}og_FivpcDI@KCOf@SVCR?NFV^d@NHfKlC|@\\zAv@|B`Bv@^NDzBh@xANhGb@_ByH@g@DYJYx@mARa@L[V}@nAkGBYCsA@]H]N[`@o@`@cAP_AR}CL{@LURUx@e@RGPA~AX^?XKNQTo@NyBAyBOoBi@iDG{@GcB]yBu@aDGk@A[HaB?WEOGIk@h@eDbCeAp@YJg@H}AFeC@wAG{Hw@{B]}HqBkCgA_AQC@eAUuDsA]EY?@SEEGAGDAD?HDFc@rAm@~AHx@d@fC@z@]XWD{BmDs@qAoEmK_AqBcQ{a@uBuE]m@k@y@iCkDwDqFcCgDeBgBaDuC]c@a@{@G[OiEOu@Yo@[e@]]oC{BSWO_@Ko@o@kCq@gB[g@e@m@iAcASIW]KYIu@Ak@BkCE_@GWMW_CiDS_@Ww@Gc@EkANkSEi@EOSc@uAcBQ[k@iBgAsEkAuDoDuJk`@{cAa@mA[kA[}AKu@OmBcBs_@Iw@QkAQu@u@gBgFkJmCiE{@iAwAcBaBeB}LuLqEiEw@}@{@qAo@wAg@gBaAaEk@eDMsAE}A@gBJ{ATcBLm@|F{RTqAFu@DyA?m@IsDaAsZWmFWiB[oAi@iBuA}DoHcSGUEw@Bo@PwAXoD^wHbDa{@JmBPaALe@Pc@z@aBb@iANeA?_@Iu@Om@]o@c@m@iL{NaAuAaAgA_A}@k@a@cAk@}Ai@{@SaDQYE{@U{Au@a@Ye@c@uSkTgC{C}@sAc@w@cBgDeGwMoG}MKUAMg@q@w@s@e@Y{@[g@Ia@Ci@@wDV{@Rg@VwK~Gu@b@oAl@SFo@BUEaJmDYEm@Am@Ho@XgOnKuFxDgAp@_@N[F{@Dm@Gk@Q]Sk@e@g@w@O[}B}GYuAEc@A]@y@BWN_AHY\\w@NWPSf@e@bIcGn@k@r@eATg@Pi@^oBt@wERaBD}@?]E_AUgBiGgZASBi@RWJWDW@WAYEUIUW[KIYIe@@WJQPQZGXCd@Ff@JXNTHFVJRB\\RJJT`@ZrA|Au@VQh@`BrAfFpB~FvAtDFX`@lAAFBPCRKXIJoBvA_@~@n@tAJGPW^QxDsCHU@MCIUi@U]i@AAGIKKEG@_@i@KWMKyA{DqB_GsAgFa@qAUi@QW_@c@QMS]Ii@@WAYEUIUMQUSYIY?]_@M_@wBiKu@cDOe@i@eAk@q@g@a@}@e@i@OiAGgBFmVxAwH^_BNm@Km@c@c@KQDMHQb@AR@TLb@BVAX]hAWn@g@v@]^cDvCoMfLe@j@c@t@g@nAOh@SbAUr@k@pAm@hASl@UjAUfCI^_@~@}@dA_Az@wMlL_@XeAl@kDrAm@^y@r@cApAkBhDyDtGqClEqD~EsDtEwEhGuA|AgAx@WNcBl@}Cd@sC\\_KvAmBR}IjA}Y`EqOpBaEd@kAZsElBoBf@kFl@MF[F]BeEJKAKFM?ECIO?UJOHCH@FUB]CsE@a@LiAPu@NWFCV@HB|AbAf@RH?NGHSHo@LmBLg@fAyBV{@Cy@?yBHcAE_A]qDCkAAgJGiBQoCa@eD?a@J_BAa@O}AKk@CY?[DW@c@QyBDiBFeAPyAb@oBN_Bk@cA[{@kBiGg@eAgBkFkC_Ma@oC]eBg@gBi@iAoAwAU[Ue@eA}CgAgCQ_AA{BJ{IDuAL{ABq@k@}KGeB?k@PkD\\}DZaBdAsGH}@DeAGwBPeA?MMe@QQc@UWSWa@g@mA[mAaAeD}BqGyCaHgBoD{AiCa@y@Ww@GWCWA[FmAl@{GTwDpCw^nBeXD[L]Wi@{@oCsD}M[aAkBgEwK}ToG_RkBmGcJ}\\s@mD]sB{G`DqBp@iEpA_F`ByCz@wBr@_ANg@BuCJwA@iHzAiPjFmIxCsOdFoBr@cFzAMJCJ?ZTbBHRHNPNf@Vb@ZvAdCwAeCc@[g@WQOSc@SsAAk@FQHEbF{AnBs@rOeFlIyChPkFoAuHc@aDiFs[Kc@_Fa[wCaQqCeQwF}\\y@yF{Fc^s@oD_@{AuH}UqFgQcBaFKc@pD{AnFiChAy@bC_CjAsArAmAhAk@tAe@`E{@hDe@xBIp@KROBIBe@y@_Ec@iCWuCIiC@qIT}Dr@aIN}BBsCMqAmBcIQoAe@eFK_BIg@y@iC{@gDMw@OcAo@}HE}@NePDgCRgEFiC?{AGiBa@_HG_CEeGKkEc@yFM{@Mk@w@yC{@mCoAiDq@oDSqCIqEMuCWaDKg@y@aCk@kAY{@WqAmAoJ[sDM_E?eDG}@a@iBSk@c@_AC@BA[k@c@cAkAiD}@}CiByHmAgEkAuE}BoIuB_KYaBcBcMcAuGCe@AiBFkEHiDEoCW_D]_CYoCKeBEyB?}BCcAEm@QaAs@wB{@yBq@uB}@eDm@eDKeAe@sGKwCWwCMk@uAcFMs@m@kBkBkF_@oBS}AWyAIy@qAwHQsAImA?mADoA^aF@eAUqHS{EHs@^uNBYHQNKJMBUAKOQWq@GWaA}GKA","kardamena":"{ho_F}jtdDrBv@fAl@`@Nx@`@R`@BVBdFDlBHdB?h@Et@Kt@Ut@qAlCSt@S|AC^CxCEtYK`BWzA]lAcAlCeC|F_@vAWxAQtAW~CSpAUjAMd@k@lAk@`Ag@n@uB|Bq@bA_@z@a@pA[lAeGfVo@~Bg@xA[n@g@x@WXc@b@SNSLk@VgA\\c@HeD^iB\\iP|DkF|AiAf@{A~@y@n@y@x@gK|LoEfFqBdCiE~Eq@|@wA|Bi@tAY`Ae@zBcJrr@Md@EHSRW@WJQPQZCJEXAXBXHZLVPPVJ\\B^GVSh@?RDPLp@z@Th@`@pArAfFpB~FvAtDFX`@lAAFBPCRKXIJoBvA_@~@n@tAJGPW^QxDsCHU@MSi@S_@KIe@?AGIKKEG@_@i@KWMKyA{DqB_GsAgFa@qAUi@QW_@c@QMS]Ii@@WAYEUIUMQUSYIY?]_@M_@wBiKu@cDOe@i@eAk@q@g@a@}@e@i@OiAGgBFmVxAwH^_BNm@Km@c@c@KQDMHQb@AR@TLb@BVAX]hAWn@g@v@]^cDvCoMfLe@j@c@t@g@nAOh@SbAUr@k@pAm@hASl@UjAUfCI^_@~@}@dA_Az@wMlL_@XeAl@kDrAm@^y@r@cApAkBhDyDtGqClEqD~EsDtEwEhGuA|AgAx@WNcBl@}Cd@sC\\_KvAmBR}IjA}Y`EqOpBaEd@kAZsElBoBf@kFl@MF[FcFNKAKFM?ECIO?UJOHCH@FUB]CsE@a@LiAPu@NWFCV@HB|AbAf@RH?NGHSHo@LmBLg@fAyBV{@Cy@?yBHcAE_A]qDCkAAgJGiBQoCa@eD?a@J_BAa@O}AKk@CY?[DW@c@QyBDiBFeAPyAb@oBN_Bk@cA[{@kBiGg@eAgBkFkC_Ma@oC]eBg@gBi@iAoAwAU[Ue@eA}CgAgCQ_AA{BJ{IDuAL{ABq@k@}KGeB?k@PkD\\}DZaBdAsGH}@DeAGwBPeA?MMe@QQc@UWSWa@g@mA[mAaAeD}BqGyCaHgBoD{AiCa@y@Ww@GWCWA[FmAl@{GTwDpCw^nBeXD[L]Wi@{@oCsD}M[aAkBgEwK}ToG_RkBmGcJ}\\s@mD]sB{G`DqBp@iEpA_F`ByCz@wBr@_ANg@BuCJwA@iHzAiPjFmIxCsOdFoBr@cFzAMJCJ?ZTbBHRHNPNf@Vb@ZvAdCwAeCc@[g@WQOSc@SsAAk@FQHEbF{AnBs@rOeFlIyChPkFoAuHc@aDiFs[Kc@_Fa[wCaQqCeQwF}\\y@yF{Fc^s@oD_@{AuH}UqFgQcBaFKc@pD{AnFiChAy@bC_CjAsArAmAhAk@tAe@`E{@hDe@xBIp@KROBIBe@y@_Ec@iCWuCIiC@qIT}Dr@aIN}BBsCMqAmBcIQoAe@eFK_BIg@y@iC{@gDMw@OcAo@}HE}@NePDgCRgEFiC?{AGiBa@_HG_CEeGKkEc@yFM{@Mk@w@yC{@mCoAiDq@oDSqCIqEMuCWaDKg@y@aCk@kAY{@WqAmAoJ[sDM_E?eDG}@a@iBSk@c@_AC@BA[k@c@cAkAiD}@}CiByHmAgEkAuE}BoIuB_KYaBcBcMcAuGCe@AiBFkEHiDEoCW_D]_CYoCKeBEyB?}BCcAEm@QaAs@wB{@yBq@uB}@eDm@eDKeAe@sGKwCWwCMk@uAcFMs@m@kBkBkF_@oBS}AWyAIy@qAwHQsAImA?mADoA^aF@eAUqHS{EHs@^uNBYHQNKJMBUAKOQWq@GWaA}GKA","zia":"go{_Fmh`eDSEELMJcAh@KBIAKICa@HiAAmAO][_@GSDUEu@Mo@]c@c@c@u@g@mA[_@?YEqBMm@Ac@DKLEl@LZJLLDrBCJFN^Ef@OX]N_@AeAQa@I[MUo@YqCMkBAo@Ky@KSa@IWDaCx@sAX_@Go@[UCQ?IBIJOzAa@v@a@\\_@HQ@QAq@]SQS_@Qs@AYFe@@YAUEUUe@a@WWEyCMM?[FQLINCTBhBHh@Tj@Zf@Ph@Dn@?\\I^IBSGGONq@Aa@GKk@]WUw@_BU]UKmCeCMEM?KDGHEL?PBRFN\\Tt@VPJbA`A^p@Nn@Bh@CPGLWVIB[?WMIIKMO[g@m@y@q@Y[W[o@cAGOCQDiAQc@ICSBKPCL@h@Lx@N`@hApAHPBLCRGDO@SOa@w@q@u@gBaAOOQa@G_@Oc@MG]NGPDf@JXBNCNEHQNc@DUAUUGMESIwAMo@SOOCYDKJGLAX@R`@hD?PCNGJIF_@?OCMIo@cAOo@Ea@Mi@MGOAOFGP?z@ThDBlAKd@UVMDM?OEOQIWEYAsBC[EWaA_DKGOCUNGPARJXNRCb@KNUBMAOMGSESQiBGOIIMCMBKJELARBTj@~ADRARENIHMBMAMKq@kBIKKEO?IFILCL?RBNVr@DR?PIPQDg@EkBe@eBi@]@e@XmAtAe@p@g@h@WNYJaB`@qDjAqDv@mCf@WHc@RMJ_@r@MLQHsCRcD`@_@Ki@u@YYQES?i@F}@TmA`AuF`E{DdBk@PcAJqBECM[mEIg@y@iC{@gD]{Bo@}HE}@TmTRgEFiC?{AGiBa@_HG_CEeGKkEc@yFM{@Mk@w@yC{@mCoAiDq@oDSqCIqEMuCWaDKg@y@aCk@kAY{@WqAmAoJ[sDM_E?eDG}@a@iBSk@c@_AC@BA[k@c@cAkAiDc@yAYcAiByHmAgEkAuE}BoIuB_KYaBcBcMcAuGCe@AiBFkEHiDEoCW_D]_CYoCKeBEyB?}BCcAEm@QaAs@wB{@yBq@uB}@eDm@eDKeAe@sGKwCWwCMk@uAcFMs@m@kBkBkF_@oBS}AWyAIy@qAwHUkBEu@?mADoA^aF@eAUqHS{EHs@^uNBYHQNKJMBUAKOQWq@GWaA}GKA","airport":"w_s_FoajdDVh@JGPW^QxDsCHU@MSi@S_@KIe@?AGIKKEG@_@i@KWMKyA{DqB_GsAgFa@qAUi@QW_@c@QMS]Ii@@WAYEUIUMQUSYIY?]_@M_@iAwFcBuHOe@i@eAu@{@w@i@c@Si@OiAGgBFmVxAwH^_BNm@Km@c@c@Ki@WSYWg@e@mAsD_IyAqAcGgBmB{AmHoIoEyJyL{LoFkD}MyD_BaAwAaD_A{K_AsC}JcRuFaI_CyE_BWmAv@wA|Dq@pD{BdDcAA{BgByDmAkA\\kAtAc@CkHqGyBMu@g@SuAfAyBBoBq@_BiFuH}G_BuIj@uKkFkHiCcAy@yC}E_B{AiO{G}GcEyFeGwAgCkGoTcOe[{JmZcJ}\\kNsr@kA_BsB{@u@eAuBiLkBkNwC_G{A{Eg@mFGsG[aD}B_NsLkd@MuCj@gKg@wD_EgPsIuXaEgQo@{I@qIxA}RBsCmCeN{@mJcCiJ_AaKj@yc@uAab@m@{EcEqMo@oDeA{SyC}IeBeNc@gOu@uCyA{CyBwGyKkb@wB_KgAwHg@i@Rm@iBqMJgQ}A}POiJyAaFg@MB}@sBaHq@{DqAsRqBcIyCwIyDmVImC?N?]DoA^aF@eAUqHS{EHs@^uNBYHQNKJMBUAKOQWq@GWaA}GKA"},"ktelLines":{"citybus":"cku_Foj{dDGzDFn@fA|ElC{@rBe@@x@H`AAXGP_@f@IXOzAm@~@@Xf@v@Hh@H|FBfHHXPFdBGzBAd@RNPRh@t@~EHzA?n@GzAh@dH`@fCNlBT|@fGjO|Av@fC|ArBxBhAhB`@b@V`@l@nA|@|CfBtDjApBvCdDjCpEbAdCdE`IVt@n@lCzDhBlH|Cpi@bVvk@|VhM|F|ClABBKVcDhHaB~DdDbB|ArAhCnARD|AhAd@VL@RMhAgBVm@r@mC~AiIdCpBx@z@|AhApDvCdGnIdEfFXf@fJ|MbAbBvDxF|@bAlD`F~EzJnGjJpB`CT^Rd@tAtE~CnJfArCfAdFv@rH|@lFRdDAn@FX?Z?[GY@o@SeD}@mFw@sHgAeFgAsC_DoJuAuESe@U_@qBaC_GuI~FtIpB`CT^Rd@tAtE~CnJfArCfAdFdBfBjBj@PRZl@TNl@NRNZf@jAdENRbBj@TNTZVv@P`ELXd@n@`@`@R`@n@zB^p@j@bBv@rAxAbHRdBVvAZdAPXd@`@AR","tigaki":"wid`FuspeDXsA|CIVhLDh\\zAjLe@xSn@`Qg@vJHzCxDlVxCvIpBbIpArRp@zDrB`HC|@f@LxA`FNhJ|A|PKfQhBpMSl@f@h@fAvHvB~JxKjb@xBvGxG~g@_INy@rFuGrAM|B}@dAaABsAcAcC{@kEVeE`CiN_BEdFlAjHc@hIFpP~AlKX~GtCxKE|A_@pAkH~M}@rDk@zGkAZSd@dB`c@PtIKvAr@hNQfUZpDQhCv@vXQ~]","zia":"wid`FuspeD?g@Xk@|CID|HPjBCrG@nAER?`EBxDHtDBh@vA`K]dNGrDHjAd@tNAdA_@`FEnA?lAHlAPrApAvHHx@VxAR|A^nBjBjFl@jBLr@tAbFLj@VvCJvCd@rGJdAl@dD|@dDp@tBz@xBr@vBP`ADl@BbA?|BDxBJdBXnC\\~BV~CDnCIhDGjE@hBBd@bAtGbBbMX`BtB~J|BnIjAtElAfEhBxH|@|CjAhDb@bAZj@C@BAb@~@Rj@`@hBF|@?dDL~DZrDlAnJVpAXz@j@jAx@`CJf@V`DLtCHpERpCp@nDnAhDz@lCv@xCLj@Lz@b@xFJjEDdGF~B`@~GFhB?zAGhCSfEUlTD|@n@|H\\zBz@fDx@hCHf@ZlEBLpBDbAKj@QzDeBtFaElAaA|@Uh@GR?PDXXh@t@^JbDa@rCSPILM^s@LKb@SVIlCg@pDw@pDkA`Ba@XKVOf@i@d@q@lAuAd@Y\\AdBh@jBd@f@DPEHQ?QESWs@CO?SBMHMHGN?JDHJp@jBLJL@LCHIDO@SESk@_BCU@SDMJKLCLBHHFNPhBDRFRNLL@TCJOBc@OSKY@SFQTONBJF`A~CDVBZ@rBDXHVNPNDL?LETWJe@CmAUiD?{@FQNGN@LFLh@D`@Nn@n@bALHNB^?HGFKBO?Qa@iDAS@YFMJKXENBRNLn@HvADRFLTTT@b@EPODIBOCOKYEg@FQ\\OLFNb@F^P`@NNfB`Ap@t@`@v@RNNAFEBSCMIQiAqAOa@My@Ai@BMJQRCHBPb@EhABPFNn@bAVZXZx@p@f@l@NZJLHHVLZ?HCVWFMBQCi@Oo@_@q@cAaAQKu@W]UGOCS?QDMFIJEL?LDlCdCTJT\\v@~AVTj@\\FJ@`@Op@FNRFHCH_@?]Eo@Qi@[g@Uk@Ii@CiBBUHOPMZGL?xCLVD`@VTd@DT@TAXGd@@XPr@R^RPp@\\P@PA^I`@]`@w@N{AHKHCf@Bn@Z^FrAY`Cy@VE`@HJRJx@@n@LjBXpCTn@ZL`@HdAP^@\\ONYDg@O_@KGsBBMEKMM[Dm@JMb@El@@pBLXD^?lAZt@f@b@b@\\b@Ln@Dt@ETFRZ^N\\@lAIhAB`@JHH@JCbAi@LKDMRD","marmari":"wid`FuspeDXsA|CIVhLDh\\zAjLe@xSn@`Qg@vJHzCxDlVxCvIpBbIpArRp@zDrB`HC|@f@LxA`FNhJ|A|PKfQhBpMSl@f@h@fAvHvB~JxKjb@xBvGxAzCt@tCb@fOdBdNxC|IdAzSn@nDbEpMl@zEtA`b@k@xc@~@`KbChJz@lJlCdNCrCyA|RApIn@zI`EfQrItX~DfPf@vDk@fKLtCrLjd@|B~MZ`DFrGf@lFzAzEvC~FjBjNtBhLt@dArBz@jA~ApKfi@UZ}FnCqBp@iEpA_F`ByCz@wBr@_ANg@BuCJwA@iHzAiPjFmIxCsOdFoBr@mF`BGP@j@RrARb@PNz@d@NLLPbB~Cn@lBRZdEdCZVVXxAfB\\j@Xl@Nh@\\hBLVj@v@t@bBXv@dApB|A`ClCfDTM","pyli":"wid`FuspeDXsA|CIVhLDh\\zAjLe@xSn@`Qg@vJHzCxDlVxCvIpBbIpArRp@zDrB`HC|@f@LxA`FNhJ|A|PKfQhBpMSl@f@h@fAvHvB~JxKjb@xBvGxAzCt@tCb@fOdBdNxC|IdAzSn@nDbEpMl@zEtA`b@k@xc@~@`KbChJz@lJlCdNCrCyA|RApIn@zI`EfQrItX~DfPf@vDk@fKLtCrLjd@|B~MZ`DFrGf@lFzAzEvC~FjBjNtBhLt@dArBz@lEmAr@HhD~HjAbBjDjCpFrC|CdAjABbD}@tJsG|NZzHuAhHeHlBsCr@[|OuB~C}@jDLp@h@ZhBc@N{@tB","airport":"wid`FuspeDXsA|CIVhLDh\\zAjLe@xSn@`Qg@vJHzCxDlVxCvIpBbIpArRp@zDrB`HC|@f@LxA`FNhJ|A|PKfQhBpMSl@f@h@fAvHvB~JxKjb@xBvGxAzCt@tCb@fOdBdNxC|IdAzSn@nDbEpMl@zEtA`b@k@xc@~@`KbChJz@lJlCdNCrCyA|RApIn@zI`EfQrItX~DfPf@vDk@fKLtCrLjd@|B~MZ`DFrGf@lFzAzEvC~FjBjNtBhLt@dArBz@jA~AjNrr@bJ|\\zJlZbOd[jGnTvAfCxFdG|GbEhOzG~AzAxC|EbAx@jHhCtKjFtIk@|G~AhFtHp@~ACnBgAxBRtAt@f@xBLjHpGb@BjAuAjA]xDlAzBfBbA@zBeDp@qDvA}DlAw@~AV~BxEtF`I|JbR~@rC~@zKvA`D~A`A|MxDnFjDxLzLnExJlHnIlBzAbGfBxApArD~Hd@lABPXfADr@AR@TP^LJNBXCJGJMFOZWTKtBSvH_@tW}A~@ChAFh@Nb@Rv@h@t@z@h@dANd@bBtHhAvFD^Ah@ELYb@GXCXBd@HZLVPPVJRBh@GVS`@AZF^Zb@l@Tf@`@rArAfFpB~FvAtDFX`@lAAFBPCRKXIJoBvAKTAHKNENVj@","kardamena":"wid`FuspeD?g@Xk@|CID|HPjBCrG@nAER?`EBxDHtDBh@vA`K]dNGrDHjAd@tNAdA_@`FEnA?lAHlAPrApAvHHx@VxAR|A^nBjBjFl@jBLr@tAbFLj@VvCJvCd@rGJdAl@dD|@dDp@tBz@xBr@vBP`ADl@BbA?|BDxBJdBXnC\\~BV~CDnCIhDGjE@hBBd@bAtGbBbMX`BtB~J|BnIjAtElAfEhBxH|@|CjAhDb@bAZj@C@BAb@~@Rj@`@hBF|@?dDL~DZrDlAnJVpAXz@j@jAx@`CJf@V`DLtCHpERpCp@nDnAhDz@lCv@xCLj@Lz@b@xFJjEDdGF~B`@~GFhB?zAGhCSfEEfCOdPD|@n@|HNbALv@z@fDx@hCHf@J~Ad@dFPnAlBbILpACrCO|Bs@`IU|DApIHhCVtCb@hCx@~DCd@CHSNq@JyBHiDd@aEz@uAd@iAj@sAlAkArAcC~BiAx@oFhCqDzAJb@bB`FpFfQtH|U^zAr@nDzFb^x@xFvF|\\pCdQvC`Q~E`[Jb@hFr[b@`DnAtHiPjFmIxCsOdFoBr@cFzAIDGP@j@RrARb@PNf@Vb@ZvAdCwAeCc@[g@WQOIOISUcB?[BKLKbF{AnBs@rOeFlIyChPkFhH{AvAAtCKf@C~@OvBs@xC{@~EaBhEqApBq@zGaD\\rBr@lDbJ|\\jBlGnG~QvK|TjBfEZ`ArD|Mz@nCVh@M\\EZoBdXqCv^UvDm@zGGlA@ZBVFVVv@`@x@zAhCfBnDxC`H|BpG`AdDZlAf@lAV`@VRb@TPPLd@?LQdAFvBEdAI|@eArG[`B]|DQjD?j@FdBj@|KCp@MzAEtAKzI@zBP~@fAfCdA|CTd@TZnAvAh@hAf@fB\\dB`@nCjC~LfBjFf@dAjBhGZz@j@bAO~Ac@nBQxAGdAEhBPxBAb@EV?ZBXJj@N|A@`@K~A?`@`@dDPnCFhB@fJBjA\\pDD~@IbA?xBBx@Wz@gAxBMf@MlBIn@IROFI?g@S}AcAICWAGBOVQt@MhAA`@BrEC\\GTIAIBKN?THNDBL?JGJ@bFOZGLGjFm@nBg@rEmBjA[`Ee@pOqB|YaE|IkAlBS~JwArC]|Ce@bBm@VOfAy@tA}AvEiGrDuEpD_FpCmExDuGjBiDbAqAx@s@l@_@jDsAdAm@^YvMmL~@{@|@eA^_AH_@TgCTkARm@l@iAj@qATs@RcANi@f@oAb@u@d@k@nMgLbDwC\\_@f@w@Vo@\\iATSn@]JMFOBS?UMe@UMWEQDMHQb@AR@THTTTNBXCJGJMFOZWTKTC~AOvH_@tW}A~@ChAFh@Nb@Rv@h@t@z@h@dANd@bBtHhAvFD^Ah@ELYb@GXCXBd@HZLVPPVJRBh@GVS`@AZF^Zb@l@Tf@`@rArAfFpB~FvAtDFX`@lAAFBPCRKXIJoBvA_@~@n@tAJGPW^QxDsCHU@MSi@S_@KIe@?AGIKKEG@_@i@KWMKyA{DqB_GsAgFa@qAUi@QW_@c@QMS]Ii@@WAYEUIUMQISI[Aq@bJsr@d@{BXaAh@uAvA}Bp@}@hE_FpBeCnEgFfK}Lx@y@x@o@zA_AhAg@jF}AhP}DhB]dD_@b@IfA]j@WRMROb@c@VYf@y@Zo@f@yAn@_CdGgVZmA`@qA^{@p@cAtB}Bf@o@j@aAj@mALe@TkARqAV_DPuAVyA^wAdC}FbAmC\\mAV{AJaBDuYByCB_@R}ARu@pAmCTu@Ju@Du@?i@IeBEmBCeFCWSa@y@a@a@OgAm@sBw@","kefalos":"wid`FuspeD?g@Xk@|CID|HPjBCrG@nAER?`EBxDHtDBh@vA`K]dNGrDHjAd@tNAdA_@`FEnA?lAHlAPrApAvHHx@VxAR|A^nBjBjFl@jBLr@tAbFLj@VvCJvCd@rGJdAl@dD|@dDp@tBz@xBr@vBP`ADl@BbA?|BDxBJdBXnC\\~BV~CDnCIhDGjE@hBBd@bAtGbBbMX`BtB~J|BnIjAtElAfEhBxH|@|CjAhDb@bAZj@C@BAb@~@Rj@`@hBF|@?dDL~DZrDlAnJVpAXz@j@jAx@`CJf@V`DLtCHpERpCp@nDnAhDz@lCv@xCLj@Lz@b@xFJjEDdGF~B`@~GFhB?zAGhCSfEEfCOdPD|@n@|HNbALv@z@fDx@hCHf@J~Ad@dFPnAlBbILpACrCO|Bs@`IU|DApIHhCVtCb@hCx@~DCd@CHSNq@JyBHiDd@aEz@uAd@iAj@sAlAkArAcC~BiAx@oFhCqDzAJb@bB`FpFfQtH|U^zAr@nDzFb^x@xFvF|\\pCdQvC`Q~E`[Jb@hFr[b@`DnAtHiPjFmIxCsOdFoBr@cFzAIDGP@j@RrARb@PNf@Vb@ZvAdCwAeCc@[g@WQOIOISUcB?[BKLKbF{AnBs@rOeFlIyChPkFhH{AvAAtCKf@C~@OvBs@xC{@~EaBhEqApBq@zGaD\\rBr@lDbJ|\\jBlGnG~QvK|TjBfEZ`ArD|Mz@nCVh@M\\EZoBdXqCv^UvDm@zGGlA@ZBVFVVv@`@x@zAhCfBnDxC`H|BpG`AdDZlAf@lAV`@VRb@TPPLd@?LQdAFvBEdAI|@eArG[`B]|DQjD?j@FdBj@|KCp@MzAEtAKzI@zBP~@fAfCdA|CTd@TZnAvAh@hAf@fB\\dB`@nCjC~LfBjFf@dAjBhGZz@j@bAO~Ac@nBQxAGdAEhBPxBAb@EV?ZBXJj@N|A@`@K~A?`@`@dDPnCFhB@fJBjA\\pDD~@IbA?xBBx@Wz@gAxBMf@MlBIn@IROFI?g@S}AcAICWAGBOVQt@MhAA`@BrEC\\GTIAIBKN?THNDBL?JGJ@dEK\\CZGLGjFm@nBg@rEmBjA[`Ee@pOqB|YaE|IkAlBS~JwArC]|Ce@bBm@VOfAy@tA}AvEiGrDuEpD_FpCmExDuGjBiDbAqAx@s@l@_@jDsAdAm@^YvMmL~@{@|@eA^_AH_@TgCTkARm@l@iAj@qATs@RcANi@f@oAb@u@d@k@nMgLbDwC\\_@f@w@Vo@\\iATSn@]JMFOBS?UMe@UMWEQDMHQb@AR@THTTTNBXCJGJMFOZWTKTC~AOvH_@tW}A~@ChAFh@Nb@Rv@h@t@z@h@dANd@bBtHhAvFD^Ah@ELYb@GXCXBd@HZLVPPVJRBh@GVS`@AZF^Zb@l@Tf@`@rArAfFpB~FvAtDFX`@lAAFBPCRKXIJoBvA_@~@n@tAJGPW^QxDsCHU@MCIUi@U]i@AAGIKKEG@_@i@KWMKyA{DqB_GsAgFa@sAUg@QW_@c@QMS]Ii@@WAYEUIUMQGOi@YKJW@WJQPQZId@AXFf@JXNTHFVJRB\\R`@l@nAzFrDpQTfBD~@?\\E|@S`Bu@vE_@nBQh@Uf@s@dAo@j@cIbGg@d@QROV]v@IXO~@CVAx@@\\Db@XtA|B|GNZf@v@j@d@\\Rj@Pl@Fz@EZG^OfAq@tFyDfOoKn@Yl@Il@@XD`JlDTDn@CRGnAm@t@c@vK_Hf@Wz@SvDWh@A`@Bf@Hz@Zd@Xv@r@f@p@@LJTnG|MdGvMbBfDb@v@|@rAfCzCtSjTd@b@`@XzAt@z@TXD`DPz@R|Ah@bAj@j@`@~@|@`AfA`AtAhLzNb@l@\\n@Nl@Ht@?^OdAc@hA{@`BQb@Md@Q`AKlBcD`{@_@vHYnDQvACn@Dv@FTnHbStA|Dh@hBZnAVhBVlF`ArZHrD?l@ExAGt@UpA}FzRMl@UbBKzAAfBD|ALrAj@dD`A`Ef@fBn@vAz@pAv@|@pEhE|LtL`BdBvAbBz@hAlChEfFjJt@fBPt@PjAHv@bBr_@NlBJt@Z|AZjA`@lAj`@zcAnDtJjAtDfArEj@hBPZtAbBRb@DNDh@OjSDjAFb@Vv@R^~BhDLVFVD^CjC@j@Ht@JXV\\RHhAbAd@l@Zf@p@fBn@jCJn@N^RVnCzB\\\\Zd@Xn@Nt@NhEFZ`@z@\\b@`DtCdBfBbCfDvDpFhCjDj@x@\\l@tBtEbQza@~@pBnElKhCYl@Mh@uAb@sAF@FCX?\\DbBj@EFDGpAf@hCd@jCfA|HpBzB\\zHv@vAFdCA|AGf@IXKdAq@vB}Al@e@j@i@FHDN?VI`B@ZFj@t@`D\\xBFbBFz@h@hDNnB@xBOxBUn@OPYJ_@?_BYQ@SFy@d@STMTMz@S|CQ~@a@bAa@n@OZI\\A\\BrACXoAjGW|@MZS`@y@lAKXEXAf@~AxHiGc@yAO{Bi@OEw@_@}BaB{Aw@}@]gKmCOI_@e@GW?OBSRWNg@JBHA"}};
+  var MAP_ROUTES = {"lines":{"1":"k|d`F_rqeDd@c@RT`A[hDaGrDyRXsMd@wBvPsR`E}FdAmBrAsFzAgCrAmFdA_JpHitALqHUqMpFv@lAmAl@GHa@a@KsA~BtAmDLaChBgBx@qCl@Pz@hFW~Dd@kAlAR@QoAAe@jAV_EmAyFg@@m@lC}AxAkEwBw@eCYO\\cGuBaEeCAMd@TDNm@lBBpA|Dd@\\v@sGuOg@mE_O[uAFm@z@YjLzDP`FQaFkL{DaAb@XxBlE~NtOf@f@oBvFuKdCaXjA}HxAmDdIqMjCqDdIwFaAeAZ_@x@@AtAdFoDzA_BxFaIMmBk@PU[r@i@V^^i@_@e@c@~@b@t@BzAuI`LaLxHP^^QIk@tKwHlMaQd@\\s@xGf@T@[e@g@t@cIrBeCrBuAnJkBla@mCvPeDtAXr@j@n@xAtH`TlIjJEx@cAkCcFkFgAsB`Cy@yBsHuASqAb@fEbL|GdIC|GnEbQ","2":"uge`FoipeDcAy@uCcFk@P_PjPyIlHv@`Dmq@nQuAgK|Ag@Ao@iBPCi@z@IRb@\\A@n@iBl@tAfKmNpDYaB]B]{@D]E\\\\z@\\CX`BaMbDO`AZtBjBpE|HjPbIxNnDoDh@bA`@`AkAeCoDnDhVdc@z]x~@hFnOhBfJnBbFd@`@z@MdA_CxKiGdG]Z`@BxFfArIeLdEYT@r@RNNSKeAdLeEgAsIAoHcHp@yKhGeA~B{@Le@a@oBcFiBgJiFoO{]y~@m`@_s@iL}V[uBFy@dJgCH\\f@GTOA_@kIxBp@rBq@sBeBl@XhD`B~DfI|Pl`@~r@hIgB{@AmGhBz]x~@hFnOhBfJnBbFd@`@z@MdA_CxKiGdG]Z`@@u@]RZ`@BxFfArIlCdI~@xA|BxBnBxCnH~GfKuFjAvBiEtIa@|AAvDHlJfBpXj@hCF`Dd@|Bb@vJqLx@?p@w@D","3":"uge`FoipeDgCwCcEtDnBpDlFyCXFFi@]ECf@XFFi@nC{ArE|FlOxIHd@d@@zDpIxA|LBpBxAZjI|OdDlEvCvH|GzKlDbHfAvAt@`@~DkDt@gNhBmKd@oMAgF^uBpAeDD_D~AsDz@mMIaBvDbArAnAzBeE{BdEsAoAwDcAH`B{@lM_BrDE~CqAdD_@tB@fFe@nM}A~JsE`B_BADbB_ElDbD|FtEfDhG`LxDbA`B`ChEpC@zCrGtNGz@iCpE@xAdBbGdC`CnAvF","4":"uge`FoipeDgCwCcEtDnBpDlFyCXFFi@]ECf@XFFi@nC{ArE|FlOxIHd@d@@zDpI|ApMe@xSn@`Qg@vJHzCxDlVxCvIpBbIpArRp@zDrB`HC|@f@LxA`FNhJ|A|PKfQhBpMSl@f@h@fAvHvB~J~Jf`@xGjRj@zOfBrN_INy@rFuGrAM|B}@dAaABsAcAcC{@kEVeE`CiN_Bv@yJF_Js@{Le@}BGaDk@iCgBqXImJ@wD`@}AhEuIkAwBgKtFoH_HoByC}ByB_AyAmCeIgAsIAoHcHp@yKhGeA~B{@Le@a@oBcFiBgJiFoO{]y~@hIgB{@AmGhBiVec@nDoDh@bA`@`AkAeCoDnDcIyN}HkPyBaGO_BZk@rI{BH\\f@GTOA_@xbAwWlMyG","5":"k|d`F_rqeDd@c@RT`A[hDaGrDyRXsMd@wBvPsR`E}FdAmBrAsF|BwEvB}NpHitALqHUqMpFv@lAmAt@QGc@W?Ut@mAlAqFw@xBeW}BwEeCAKTH\\Xu@lBBpA|Dd@\\v@sGuOg@mFkRVg@n@IjLzDP`FQaFkL{DaAb@XxBlE~NtOf@f@oBvFuKnDg^`@wBxAmDtLeR`JuGaAeAZ_@x@@AtAdFoDhN}Qd@\\s@xGf@T@[e@g@t@cIrBeCrBuAnJkBla@mCvPeDhCdA|CvIpAc@tARxBrHaCx@fArBlH|HEx@i@_BC|G|CtMPBpAzEh@TbAoArAKFcBGbBsAJsAnA{@}Ao@sCQCv@~DlE|K|@vA|HlDd@nArB~LxBzDXrEtCxDRr@lArTh@`A\\FnG[l@r@TbAi@rEbCzCR|@q@jF^v@`F~EjBbGv@fENS","6":"k|d`F_rqeDUZLVmCrCGr@FvClA~Bj@zC?rHiCbFoCzA]ECf@XFFi@nC{ArE|FlOxIHd@d@@zDpIxA|LBpBbBj@`IlOdDlEvCvH|GzKlDbHfAvAt@`@rCuBdChDsAzCtDhHn@j@dDt@tBrChDjBT|@GpBrGtNGz@iCpE@xAdBbGdC`CnBlIBxCjAjBNdHgBxAkARaBW_CJxG@zBcBOeHkAkBCyCgByHmCuCmBgHRuAzBqD@qAmG_NFqBU}@iDkBuBsCyDcAiGaLmCuB~DkDt@gNhBmKd@oMAgF^uBpAeDD_DmCoC_CqDqLwJ{HmJ}@k@sDs@m@wAwAmAkGoCs@O_@fAcA\\gCq@ImKhBqFhAaf@iHe@nBgMlCl@yAnLyIgAmDhR","7":"k|d`F_rqeDd@c@RT`A[hDaGrDyRZaNl@yBlPcR`E}FdAmBrAsFzAgCrAmF`FuA~CsBnFcK^oC|F}PpFcDtA\\]hHXbB|ArAxIR^TcA|Cs@`H|@`D`B^Z`@NlJxArC`A\\PrCjCrCe@rBy@r@_@`AgDl\\_AfFw@hAyCUyFeCgBUeCsBa@?gBjAkCTe@iEd@hESjAiC~E]vBiBhDwNwAeFwAiDPLmCS_OaFkKc@[YFW]oIxJ]z@k@~OmDhR"},"ktelBack":{"marmari":"s}``FgdsdDULmCgD}AaCeAqBYw@u@cBk@w@MW]iBOi@Ym@]k@yAgBWY[WeEeCS[o@mBcB_DMQOM{@e@QOSc@SsAAk@FQlFaBnBs@rOeFlIyChPkFhH{AvAAtCKf@C~@OvBs@xC{@~EaBhEqApBq@|FoCT[qKgi@kA_BsB{@u@eAuBiLkBkNwC_G{A{Eg@mFGsG[aD}B_NsLkd@MuCj@gKg@wD_EgPsIuXaEgQo@{I@qIxA}RBsCmCeN{@mJcCiJ_AaKj@yc@uAab@m@{EcEqMo@oDeA{SyC}IeBeNc@gOu@uCyA{CyBwGyKkb@wB_KgAwHg@i@Rm@iBqMJgQ}A}POiJyAaFg@MB}@sBaHq@{DqAsRqBcIyCwIyDmVImC?N?]DoA^aF@eAA[QsFAa@EaAA]E{@Ag@CWDWB[B_AFcBLyEB_A@w@BYHQFGFCDEDG@K@IAKEGEGCAWq@GWE]SsACSKDS@E?y@AmBCeCXg@?[KEEQOICIA_BU}AMgAKo@E}AQ?ENiDBkAHYd@_Bh@aAPk@BM`@oBp@cDH[p@eDDOVkAJi@TmA^{BZcBRwA@MrAORA@`AFn@\\}@FO?f@","kefalos":"}og_FivpcDI@KCOf@SVCR?NFV^d@NHfKlC|@\\zAv@|B`Bv@^NDzBh@xANhGb@_ByH@g@DYJYx@mARa@L[V}@nAkGBYCsA@]H]N[`@o@`@cAP_AR}CL{@LURUx@e@RGPA~AX^?XKNQTo@NyBAyBOoBi@iDG{@GcB]yBu@aDGk@A[HaB?WEOGIk@h@eDbCeAp@YJg@H}AFeC@wAG{Hw@{B]}HqBkCgA_AQC@eAUuDsA]EY?@SEEGAGDAD?HDFc@rAm@~AHx@d@fC@z@]XWD{BmDs@qAoEmK_AqBcQ{a@uBuE]m@k@y@iCkDwDqFcCgDeBgBaDuC]c@a@{@G[OiEOu@Yo@[e@]]oC{BSWO_@Ko@o@kCq@gB[g@e@m@iAcASIW]KYIu@Ak@BkCE_@GWMW_CiDS_@Ww@Gc@EkANkSEi@EOSc@uAcBQ[k@iBgAsEkAuDoDuJk`@{cAa@mA[kA[}AKu@OmBcBs_@Iw@QkAQu@u@gBgFkJmCiE{@iAwAcBaBeB}LuLqEiEw@}@{@qAo@wAg@gBaAaEk@eDMsAE}A@gBJ{ATcBLm@|F{RTqAFu@DyA?m@IsDaAsZWmFWiB[oAi@iBuA}DoHcSGUEw@Bo@PwAXoD^wHbDa{@JmBPaALe@Pc@z@aBb@iANeA?_@Iu@Om@]o@c@m@iL{NaAuAaAgA_A}@k@a@cAk@}Ai@{@SaDQYE{@U{Au@a@Ye@c@uSkTgC{C}@sAc@w@cBgDeGwMoG}MKUAMg@q@w@s@e@Y{@[g@Ia@Ci@@wDV{@Rg@VwK~Gu@b@oAl@SFo@BUEaJmDYEm@Am@Ho@XgOnKuFxDgAp@_@N[F{@Dm@Gk@Q]Sk@e@g@w@O[}B}GYuAEc@A]@y@BWN_AHY\\w@NWPSf@e@bIcGn@k@r@eATg@Pi@^oBt@wERaBD}@?]E_AUgBiGgZASBi@RWJWDW@WAYEUIUW[KIYIe@@WJQPQZGXCd@Ff@JXNTHFVJRB\\RJJT`@ZrA|Au@VQh@`BrAfFpB~FvAtDFX`@lAAFBPCRKXIJoBvA_@~@n@tAJGPW^QxDsCHU@MCIUi@U]i@AAGIKKEG@_@i@KWMKyA{DqB_GsAgFa@qAUi@QW_@c@QMS]Ii@@WAYEUIUMQUSYIY?]_@M_@wBiKu@cDOe@i@eAk@q@g@a@}@e@i@OiAGgBFmVxAwH^_BNm@Km@c@c@KQDMHQb@AR@TLb@BVAX]hAWn@g@v@]^cDvCoMfLe@j@c@t@g@nAOh@SbAUr@k@pAm@hASl@UjAUfCI^_@~@}@dA_Az@wMlL_@XeAl@kDrAm@^y@r@cApAkBhDyDtGqClEqD~EsDtEwEhGuA|AgAx@WNcBl@}Cd@sC\\_KvAmBR}IjA}Y`EqOpBaEd@kAZsElBoBf@kFl@MF[F]BeEJKAKFM?ECIO?UJOHCH@FUB]CsE@a@LiAPu@NWFCV@HB|AbAf@RH?NGHSHo@LmBLg@fAyBV{@Cy@?yBHcAE_A]qDCkAAgJGiBQoCa@eD?a@J_BAa@O}AKk@CY?[DW@c@QyBDiBFeAPyAb@oBN_Bk@cA[{@kBiGg@eAgBkFkC_Ma@oC]eBg@gBi@iAoAwAU[Ue@eA}CgAgCQ_AA{BJ{IDuAL{ABq@k@}KGeB?k@PkD\\}DZaBdAsGH}@DeAGwBPeA?MMe@QQc@UWSWa@g@mA[mAaAeD}BqGyCaHgBoD{AiCa@y@Ww@GWCWA[FmAl@{GTwDpCw^nBeXD[L]Wi@{@oCsD}M[aAkBgEwK}ToG_RkBmGcJ}\\s@mD]sB{G`DqBp@iEpA_F`ByCz@wBr@_ANg@BuCJwA@iHzAiPjFmIxCsOdFoBr@cFzAMJCJ?ZTbBHRHNPNf@Vb@ZvAdCwAeCc@[g@WQOSc@SsAAk@FQHEbF{AnBs@rOeFlIyChPkFoAuHc@aDiFs[Kc@_Fa[wCaQqCeQwF}\\y@yF{Fc^s@oD_@{AuH}UqFgQcBaFKc@pD{AnFiChAy@bC_CjAsArAmAhAk@tAe@`E{@hDe@xBIp@KROBIBe@y@_Ec@iCWuCIiC@qIT}Dr@aIN}BBsCMqAmBcIQoAe@eFK_BIg@y@iC{@gDMw@OcAo@}HE}@NePDgCRgEFiC?{AGiBa@_HG_CEeGKkEc@yFM{@Mk@w@yC{@mCoAiDq@oDSqCIqEMuCWaDKg@y@aCk@kAY{@WqAmAoJ[sDM_E?eDG}@a@iBSk@c@_AC@BA[k@c@cAkAiD}@}CiByHmAgEkAuE}BoIuB_KYaBcBcMcAuGCe@AiBFkEHiDEoCW_D]_CYoCKeBEyB?}BCcAEm@QaAs@wB{@yBq@uB}@eDm@eDKeAe@sGKwCWwCMk@uAcFMs@m@kBkBkF_@oBS}AWyAIy@qAwHQsAImA?mADoA^aF@eAA[QsFAa@EaAA]E{@Ag@CWDWB[B_AFcBLyEB_A@w@BYHQFGFCDEDG@K@IAKEGEGCAWq@GWE]SsACSKDS@E?y@AmBCeCXg@?[KEEQOICIA_BU}AMgAKo@E}AQ?ENiDBkAHYd@_Bh@aAPk@BM`@oBp@cDH[p@eDDOVkAJi@TmA^{BZcBRwA@MrAORA@`AFn@\\}@FO?f@","kardamena":"{ho_F}jtdDrBv@fAl@`@Nx@`@R`@BVBdFDlBHdB?h@Et@Kt@Ut@qAlCSt@S|AC^CxCEtYK`BWzA]lAcAlCeC|F_@vAWxAQtAW~CSpAUjAMd@k@lAk@`Ag@n@uB|Bq@bA_@z@a@pA[lAeGfVo@~Bg@xA[n@g@x@WXc@b@SNSLk@VgA\\c@HeD^iB\\iP|DkF|AiAf@{A~@y@n@y@x@gK|LoEfFqBdCiE~Eq@|@wA|Bi@tAY`Ae@zBcJrr@Md@EHSRW@WJQPQZCJEXAXBXHZLVPPVJ\\B^GVSh@?RDPLp@z@Th@`@pArAfFpB~FvAtDFX`@lAAFBPCRKXIJoBvA_@~@n@tAJGPW^QxDsCHU@MSi@S_@KIe@?AGIKKEG@_@i@KWMKyA{DqB_GsAgFa@qAUi@QW_@c@QMS]Ii@@WAYEUIUMQUSYIY?]_@M_@wBiKu@cDOe@i@eAk@q@g@a@}@e@i@OiAGgBFmVxAwH^_BNm@Km@c@c@KQDMHQb@AR@TLb@BVAX]hAWn@g@v@]^cDvCoMfLe@j@c@t@g@nAOh@SbAUr@k@pAm@hASl@UjAUfCI^_@~@}@dA_Az@wMlL_@XeAl@kDrAm@^y@r@cApAkBhDyDtGqClEqD~EsDtEwEhGuA|AgAx@WNcBl@}Cd@sC\\_KvAmBR}IjA}Y`EqOpBaEd@kAZsElBoBf@kFl@MF[FcFNKAKFM?ECIO?UJOHCH@FUB]CsE@a@LiAPu@NWFCV@HB|AbAf@RH?NGHSHo@LmBLg@fAyBV{@Cy@?yBHcAE_A]qDCkAAgJGiBQoCa@eD?a@J_BAa@O}AKk@CY?[DW@c@QyBDiBFeAPyAb@oBN_Bk@cA[{@kBiGg@eAgBkFkC_Ma@oC]eBg@gBi@iAoAwAU[Ue@eA}CgAgCQ_AA{BJ{IDuAL{ABq@k@}KGeB?k@PkD\\}DZaBdAsGH}@DeAGwBPeA?MMe@QQc@UWSWa@g@mA[mAaAeD}BqGyCaHgBoD{AiCa@y@Ww@GWCWA[FmAl@{GTwDpCw^nBeXD[L]Wi@{@oCsD}M[aAkBgEwK}ToG_RkBmGcJ}\\s@mD]sB{G`DqBp@iEpA_F`ByCz@wBr@_ANg@BuCJwA@iHzAiPjFmIxCsOdFoBr@cFzAMJCJ?ZTbBHRHNPNf@Vb@ZvAdCwAeCc@[g@WQOSc@SsAAk@FQHEbF{AnBs@rOeFlIyChPkFoAuHc@aDiFs[Kc@_Fa[wCaQqCeQwF}\\y@yF{Fc^s@oD_@{AuH}UqFgQcBaFKc@pD{AnFiChAy@bC_CjAsArAmAhAk@tAe@`E{@hDe@xBIp@KROBIBe@y@_Ec@iCWuCIiC@qIT}Dr@aIN}BBsCMqAmBcIQoAe@eFK_BIg@y@iC{@gDMw@OcAo@}HE}@NePDgCRgEFiC?{AGiBa@_HG_CEeGKkEc@yFM{@Mk@w@yC{@mCoAiDq@oDSqCIqEMuCWaDKg@y@aCk@kAY{@WqAmAoJ[sDM_E?eDG}@a@iBSk@c@_AC@BA[k@c@cAkAiD}@}CiByHmAgEkAuE}BoIuB_KYaBcBcMcAuGCe@AiBFkEHiDEoCW_D]_CYoCKeBEyB?}BCcAEm@QaAs@wB{@yBq@uB}@eDm@eDKeAe@sGKwCWwCMk@uAcFMs@m@kBkBkF_@oBS}AWyAIy@qAwHQsAImA?mADoA^aF@eAA[QsFAa@EaAA]E{@Ag@CWDWB[B_AFcBLyEB_A@w@BYHQFGFCDEDG@K@IAKEGEGCAWq@GWE]SsACSKDS@E?y@AmBCeCXg@?[KEEQOICIA_BU}AMgAKo@E}AQ?ENiDBkAHYd@_Bh@aAPk@BM`@oBp@cDH[p@eDDOVkAJi@TmA^{BZcBRwA@MrAORA@`AFn@\\}@FO?f@","zia":"go{_Fmh`eDSEELMJcAh@KBIAKICa@HiAAmAO][_@GSDUEu@Mo@]c@c@c@u@g@mA[_@?YEqBMm@Ac@DKLEl@LZJLLDrBCJFN^Ef@OX]N_@AeAQa@I[MUo@YqCMkBAo@Ky@KSa@IWDaCx@sAX_@Go@[UCQ?IBIJOzAa@v@a@\\_@HQ@QAq@]SQS_@Qs@AYFe@@YAUEUUe@a@WWEyCMM?[FQLINCTBhBHh@Tj@Zf@Ph@Dn@?\\I^IBSGGONq@Aa@GKk@]WUw@_BU]UKmCeCMEM?KDGHEL?PBRFN\\Tt@VPJbA`A^p@Nn@Bh@CPGLWVIB[?WMIIKMO[g@m@y@q@Y[W[o@cAGOCQDiAQc@ICSBKPCL@h@Lx@N`@hApAHPBLCRGDO@SOa@w@q@u@gBaAOOQa@G_@Oc@MG]NGPDf@JXBNCNEHQNc@DUAUUGMESIwAMo@SOOCYDKJGLAX@R`@hD?PCNGJIF_@?OCMIo@cAOo@Ea@Mi@MGOAOFGP?z@ThDBlAKd@UVMDM?OEOQIWEYAsBC[EWaA_DKGOCUNGPARJXNRCb@KNUBMAOMGSESQiBGOIIMCMBKJELARBTj@~ADRARENIHMBMAMKq@kBIKKEO?IFILCL?RBNVr@DR?PIPQDg@EkBe@eBi@]@e@XmAtAe@p@g@h@WNYJaB`@qDjAqDv@mCf@WHc@RMJ_@r@MLQHsCRcD`@_@Ki@u@YYQES?i@F}@TmA`AuF`E{DdBk@PcAJqBECM[mEIg@y@iC{@gD]{Bo@}HE}@TmTRgEFiC?{AGiBa@_HG_CEeGKkEc@yFM{@Mk@w@yC{@mCoAiDq@oDSqCIqEMuCWaDKg@y@aCk@kAY{@WqAmAoJ[sDM_E?eDG}@a@iBSk@c@_AC@BA[k@c@cAkAiDc@yAYcAiByHmAgEkAuE}BoIuB_KYaBcBcMcAuGCe@AiBFkEHiDEoCW_D]_CYoCKeBEyB?}BCcAEm@QaAs@wB{@yBq@uB}@eDm@eDKeAe@sGKwCWwCMk@uAcFMs@m@kBkBkF_@oBS}AWyAIy@qAwHUkBEu@?mADoA^aF@eAA[QsFAa@EaAA]E{@Ag@CWDWB[B_AFcBLyEB_A@w@BYHQFGFCDEDG@K@IAKEGEGCAWq@GWE]SsACSKDS@E?y@AmBCeCXg@?[KEEQOICIA_BU}AMgAKo@E}AQ?ENiDBkAHYd@_Bh@aAPk@BM`@oBp@cDH[p@eDDOVkAJi@TmA^{BZcBRwA@MrAORA@`AFn@\\}@FO?f@","airport":"w_s_FoajdDVh@JGPW^QxDsCHU@MSi@S_@KIe@?AGIKKEG@_@i@KWMKyA{DqB_GsAgFa@qAUi@QW_@c@QMS]Ii@@WAYEUIUMQUSYIY?]_@M_@iAwFcBuHOe@i@eAu@{@w@i@c@Si@OiAGgBFmVxAwH^_BNm@Km@c@c@Ki@WSYWg@e@mAsD_IyAqAcGgBmB{AmHoIoEyJyL{LoFkD}MyD_BaAwAaD_A{K_AsC}JcRuFaI_CyE_BWmAv@wA|Dq@pD{BdDcAA{BgByDmAkA\\kAtAc@CkHqGyBMu@g@SuAfAyBBoBq@_BiFuH}G_BuIj@uKkFkHiCcAy@yC}E_B{AiO{G}GcEyFeGwAgCkGoTcOe[{JmZcJ}\\kNsr@kA_BsB{@u@eAuBiLkBkNwC_G{A{Eg@mFGsG[aD}B_NsLkd@MuCj@gKg@wD_EgPsIuXaEgQo@{I@qIxA}RBsCmCeN{@mJcCiJ_AaKj@yc@uAab@m@{EcEqMo@oDeA{SyC}IeBeNc@gOu@uCyA{CyBwGyKkb@wB_KgAwHg@i@Rm@iBqMJgQ}A}POiJyAaFg@MB}@sBaHq@{DqAsRqBcIyCwIyDmVImC?N?]DoA^aF@eAA[QsFAa@EaAA]E{@Ag@CWDWB[B_AFcBLyEB_A@w@BYHQFGFCDEDG@K@IAKEGEGCAWq@GWE]SsACSKDS@E?y@AmBCeCXg@?[KEEQOICIA_BU}AMgAKo@E}AQ?ENiDBkAHYd@_Bh@aAPk@BM`@oBp@cDH[p@eDDOVkAJi@TmA^{BZcBRwA@MrAORA@`AFn@\\}@FO?f@","tigaki":"k_d`FacaeDSBAHEDEDWDS@SFKLGVA\\@j@Bj@F~AH~A@ZPzDL|CFbB@h@@NF~AF|ABTD`@F`ADdBDrA@lABlAKx@?N?L@RDZLp@@r@@FH|BH|BBdA?@@F?j@CfB@pBCn@?\\EjAAbAAb@Ab@?zC@z@@T@NNp@D\\?ZE^Gf@Cd@@r@JdAB~@B`A?h@DxAFpADjA@t@@TBdA?NB`A@t@?f@AhA?vAGrC?JE~CC|B?^ArB@fB@~AXALCJEtAq@d@UjAg@XK\\MrAi@LGbAc@hAg@j@U`@QLGfBw@dC_AVMZK~BeAfBq@r@[|Ay@lBy@b@STKvB{@\\O~@e@NGp@]nAm@hAy@NOj@k@fAcAjAsArAmAhAk@f@Ql@Sx@SHAp@MjAWbBUdAOTATAlAEd@BTANAFAB?LCNEEMIYWkAa@{AWo@AGSeAM{@WuCIiC@qIT}Dr@aIN}BBsCMqAmBcIQoAe@eFK_BIg@y@iC{@gDMw@OcAo@}HE}@NePDgCRgEFiC?{AGiBa@_HG_CEeGKkEc@yFM{@Mk@w@yC{@mCoAiDq@oDSqCIqEMuCWaDKg@y@aCk@kAY{@WqAmAoJ[sDM_E?eDG}@a@iBSk@c@_AC@BA[k@c@cAkAiD}@}CiByHmAgEkAuE}BoIuB_KYaBcBcMcAuGCe@AiBFkEHiDEoCW_D]_CYoCKeBEyB?}BCcAEm@QaAs@wB{@yBq@uB}@eDm@eDKeAe@sGKwCWwCMk@uAcFMs@m@kBkBkF_@oBS}AWyAIy@qAwHQsAImA?mADoA^aF@eAA[QsFAa@EaAA]E{@Ag@CWDWB[B_AFcBLyEB_A@w@BYHQFGFCDEDG@K@IAKEGEGCAWq@GWE]SsACSKDS@E?y@AmBCeCXg@?[KEEQOICIA_BU}AMgAKo@E}AQ?ENiDBkAHYd@_Bh@aAPk@BM`@oBp@cDH[p@eDDOVkAJi@TmA^{BZcBRwA@MrAORA@`AFn@\\}@FO?f@","pyli":"om{_FstwdDz@uBb@O[iBq@i@kDM_D|@}OtBs@ZmBrCiHdH{HtA}N[uJrGcD|@kAC}CeAqFsCkDkCkAcBiD_Is@ImElAsB{@u@eAuBiLkBkNwC_G{A{Eg@mFGsG[aD}B_NsLkd@MuCj@gKg@wD_EgPsIuXaEgQo@{I@qIxA}RBsCmCeN{@mJcCiJ_AaKj@yc@uAab@m@{EcEqMo@oDeA{SyC}IeBeNc@gOu@uCyA{CyBwGyKkb@wB_KgAwHg@i@Rm@iBqMJgQ}A}POiJyAaFg@MB}@sBaHq@{DqAsRqBcIyCwIyDmVI{Cf@wJA[QsFAa@EaAA]E{@Ag@CWDWB[B_AFcBLyEB_A@w@BYHQFGFCDEDG@K@IAKEGEGCAWq@GWE]SsACSKDS@E?y@AmBCeCXg@?[KEEQOICIA_BU}AMgAKo@E}AQ?ENiDBkAHYd@_Bh@aAPk@BM`@oBp@cDH[p@eDDOVkAJi@TmA^{BZcBRwA@MrAORA@`AFn@\\}@FO?f@"},"ktelLines":{"citybus":"cku_Foj{dDGzDFn@fA|ElC{@rBe@@x@H`AAXGP_@f@IXOzAm@~@@Xf@v@Hh@H|FBfHHXPFdBGzBAd@RNPRh@t@~EHzA?n@GzAh@dH`@fCNlBT|@fGjO|Av@fC|ArBxBhAhB`@b@V`@l@nA|@|CfBtDjApBvCdDjCpEbAdCdE`IVt@n@lCzDhBlH|Cpi@bVvk@|VhM|F|ClABBKVcDhHaB~DdDbB|ArAhCnARD|AhAd@VL@RMhAgBVm@r@mC~AiIdCpBx@z@|AhApDvCdGnIdEfFXf@fJ|MbAbBvDxF|@bAlD`F~EzJnGjJpB`CT^Rd@tAtE~CnJfArCfAdFv@rH|@lFRdDAn@FX?Z?[GY@o@SeD}@mFw@sHgAeFgAsC_DoJuAuESe@U_@qBaC_GuI~FtIpB`CT^Rd@tAtE~CnJfArCfAdFdBfBjBj@PRZl@TNl@NRNZf@jAdENRbBj@TNTZVv@P`ELXd@n@`@`@R`@n@zB^p@j@bBv@rAxAbHRdBVvAZdAPXd@`@AR","tigaki":"wid`FuspeD?g@Xk@|CID|HPjBCrG@nAER?`EBxDHtDBh@vA`K]dNGrDHjAd@tNAdA_@`FEnA?lAHlAPrApAvHHx@VxAR|A^nBjBjFl@jBLr@tAbFLj@VvCJvCd@rGJdAl@dD|@dDp@tBz@xBr@vBP`ADl@BbA?|BDxBJdBXnC\\~BV~CDnCIhDGjE@hBBd@bAtGbBbMX`BtB~J|BnIjAtElAfEhBxH|@|CjAhDb@bAZj@C@BAb@~@Rj@`@hBF|@?dDL~DZrDlAnJVpAXz@j@jAx@`CJf@V`DLtCHpERpCp@nDnAhDz@lCv@xCLj@Lz@b@xFJjEDdGF~B`@~GFhB?zAGhCSfEEfCOdPD|@n@|HNbALv@z@fDx@hCHf@J~Ad@dFPnAlBbILpACrCO|Bs@`IU|DApIHhCVtCb@hCx@~D????AXAJADABCBOJKBe@FmADU@U@eANcBTkAVq@LI@y@Rm@Rg@PiAj@[Xw@r@kArAgAbAk@j@ONiAx@oAl@q@\\OF_Ad@]NwBz@UJc@RmBx@}Ax@s@ZgBp@_CdA[JWLeC~@gBv@MFa@Pk@TiAf@cAb@MFsAh@]LYJkAf@e@TuAp@KDMBY@A_BAgB@sB?_@B}BD_D?KFsC?wA@iA?g@Au@CaA?OCeAAUAu@EkAGqAEyA?i@CaAC_AKeAAs@Be@Fg@D_@?[E]Oq@AOAUA{@?{C@c@@c@@cADkA?]Bo@AqBBgB?k@AG?ACeAI}BI}BAGAs@Ac@Ac@?_@Aa@Co@CmAAmAEsAC{@Ai@GaAEa@CUG}AEgAAWAOAi@GcBM}CQ{DA[I_BG_BCk@Ak@@]FWJMRGRAVEDEDE@IRC","zia":"wid`FuspeD?g@Xk@|CID|HPjBCrG@nAER?`EBxDHtDBh@vA`K]dNGrDHjAd@tNAdA_@`FEnA?lAHlAPrApAvHHx@VxAR|A^nBjBjFl@jBLr@tAbFLj@VvCJvCd@rGJdAl@dD|@dDp@tBz@xBr@vBP`ADl@BbA?|BDxBJdBXnC\\~BV~CDnCIhDGjE@hBBd@bAtGbBbMX`BtB~J|BnIjAtElAfEhBxH|@|CjAhDb@bAZj@C@BAb@~@Rj@`@hBF|@?dDL~DZrDlAnJVpAXz@j@jAx@`CJf@V`DLtCHpERpCp@nDnAhDz@lCv@xCLj@Lz@b@xFJjEDdGF~B`@~GFhB?zAGhCSfEUlTD|@n@|H\\zBz@fDx@hCHf@ZlEBLpBDbAKj@QzDeBtFaElAaA|@Uh@GR?PDXXh@t@^JbDa@rCSPILM^s@LKb@SVIlCg@pDw@pDkA`Ba@XKVOf@i@d@q@lAuAd@Y\\AdBh@jBd@f@DPEHQ?QESWs@CO?SBMHMHGN?JDHJp@jBLJL@LCHIDO@SESk@_BCU@SDMJKLCLBHHFNPhBDRFRNLL@TCJOBc@OSKY@SFQTONBJF`A~CDVBZ@rBDXHVNPNDL?LETWJe@CmAUiD?{@FQNGN@LFLh@D`@Nn@n@bALHNB^?HGFKBO?Qa@iDAS@YFMJKXENBRNLn@HvADRFLTTT@b@EPODIBOCOKYEg@FQ\\OLFNb@F^P`@NNfB`Ap@t@`@v@RNNAFEBSCMIQiAqAOa@My@Ai@BMJQRCHBPb@EhABPFNn@bAVZXZx@p@f@l@NZJLHHVLZ?HCVWFMBQCi@Oo@_@q@cAaAQKu@W]UGOCS?QDMFIJEL?LDlCdCTJT\\v@~AVTj@\\FJ@`@Op@FNRFHCH_@?]Eo@Qi@[g@Uk@Ii@CiBBUHOPMZGL?xCLVD`@VTd@DT@TAXGd@@XPr@R^RPp@\\P@PA^I`@]`@w@N{AHKHCf@Bn@Z^FrAY`Cy@VE`@HJRJx@@n@LjBXpCTn@ZL`@HdAP^@\\ONYDg@O_@KGsBBMEKMM[Dm@JMb@El@@pBLXD^?lAZt@f@b@b@\\b@Ln@Dt@ETFRZ^N\\@lAIhAB`@JHH@JCbAi@LKDMRD","marmari":"wid`FuspeDXsA|CIVhLDh\\zAjLe@xSn@`Qg@vJHzCxDlVxCvIpBbIpArRp@zDrB`HC|@f@LxA`FNhJ|A|PKfQhBpMSl@f@h@fAvHvB~JxKjb@xBvGxAzCt@tCb@fOdBdNxC|IdAzSn@nDbEpMl@zEtA`b@k@xc@~@`KbChJz@lJlCdNCrCyA|RApIn@zI`EfQrItX~DfPf@vDk@fKLtCrLjd@|B~MZ`DFrGf@lFzAzEvC~FjBjNtBhLt@dArBz@jA~ApKfi@UZ}FnCqBp@iEpA_F`ByCz@wBr@_ANg@BuCJwA@iHzAiPjFmIxCsOdFoBr@mF`BGP@j@RrARb@PNz@d@NLLPbB~Cn@lBRZdEdCZVVXxAfB\\j@Xl@Nh@\\hBLVj@v@t@bBXv@dApB|A`ClCfDTM","pyli":"wid`FuspeDXsA|CIVhLDh\\zAjLe@xSn@`Qg@vJHzCxDlVxCvIpBbIpArRp@zDrB`HC|@f@LxA`FNhJ|A|PKfQhBpMSl@f@h@fAvHvB~JxKjb@xBvGxAzCt@tCb@fOdBdNxC|IdAzSn@nDbEpMl@zEtA`b@k@xc@~@`KbChJz@lJlCdNCrCyA|RApIn@zI`EfQrItX~DfPf@vDk@fKLtCrLjd@|B~MZ`DFrGf@lFzAzEvC~FjBjNtBhLt@dArBz@lEmAr@HhD~HjAbBjDjCpFrC|CdAjABbD}@tJsG|NZzHuAhHeHlBsCr@[|OuB~C}@jDLp@h@ZhBc@N{@tB","airport":"wid`FuspeDXsA|CIVhLDh\\zAjLe@xSn@`Qg@vJHzCxDlVxCvIpBbIpArRp@zDrB`HC|@f@LxA`FNhJ|A|PKfQhBpMSl@f@h@fAvHvB~JxKjb@xBvGxAzCt@tCb@fOdBdNxC|IdAzSn@nDbEpMl@zEtA`b@k@xc@~@`KbChJz@lJlCdNCrCyA|RApIn@zI`EfQrItX~DfPf@vDk@fKLtCrLjd@|B~MZ`DFrGf@lFzAzEvC~FjBjNtBhLt@dArBz@jA~AjNrr@bJ|\\zJlZbOd[jGnTvAfCxFdG|GbEhOzG~AzAxC|EbAx@jHhCtKjFtIk@|G~AhFtHp@~ACnBgAxBRtAt@f@xBLjHpGb@BjAuAjA]xDlAzBfBbA@zBeDp@qDvA}DlAw@~AV~BxEtF`I|JbR~@rC~@zKvA`D~A`A|MxDnFjDxLzLnExJlHnIlBzAbGfBxApArD~Hd@lABPXfADr@AR@TP^LJNBXCJGJMFOZWTKtBSvH_@tW}A~@ChAFh@Nb@Rv@h@t@z@h@dANd@bBtHhAvFD^Ah@ELYb@GXCXBd@HZLVPPVJRBh@GVS`@AZF^Zb@l@Tf@`@rArAfFpB~FvAtDFX`@lAAFBPCRKXIJoBvAKTAHKNENVj@","kardamena":"wid`FuspeD?g@Xk@|CID|HPjBCrG@nAER?`EBxDHtDBh@vA`K]dNGrDHjAd@tNAdA_@`FEnA?lAHlAPrApAvHHx@VxAR|A^nBjBjFl@jBLr@tAbFLj@VvCJvCd@rGJdAl@dD|@dDp@tBz@xBr@vBP`ADl@BbA?|BDxBJdBXnC\\~BV~CDnCIhDGjE@hBBd@bAtGbBbMX`BtB~J|BnIjAtElAfEhBxH|@|CjAhDb@bAZj@C@BAb@~@Rj@`@hBF|@?dDL~DZrDlAnJVpAXz@j@jAx@`CJf@V`DLtCHpERpCp@nDnAhDz@lCv@xCLj@Lz@b@xFJjEDdGF~B`@~GFhB?zAGhCSfEEfCOdPD|@n@|HNbALv@z@fDx@hCHf@J~Ad@dFPnAlBbILpACrCO|Bs@`IU|DApIHhCVtCb@hCx@~DCd@CHSNq@JyBHiDd@aEz@uAd@iAj@sAlAkArAcC~BiAx@oFhCqDzAJb@bB`FpFfQtH|U^zAr@nDzFb^x@xFvF|\\pCdQvC`Q~E`[Jb@hFr[b@`DnAtHiPjFmIxCsOdFoBr@cFzAIDGP@j@RrARb@PNf@Vb@ZvAdCwAeCc@[g@WQOIOISUcB?[BKLKbF{AnBs@rOeFlIyChPkFhH{AvAAtCKf@C~@OvBs@xC{@~EaBhEqApBq@zGaD\\rBr@lDbJ|\\jBlGnG~QvK|TjBfEZ`ArD|Mz@nCVh@M\\EZoBdXqCv^UvDm@zGGlA@ZBVFVVv@`@x@zAhCfBnDxC`H|BpG`AdDZlAf@lAV`@VRb@TPPLd@?LQdAFvBEdAI|@eArG[`B]|DQjD?j@FdBj@|KCp@MzAEtAKzI@zBP~@fAfCdA|CTd@TZnAvAh@hAf@fB\\dB`@nCjC~LfBjFf@dAjBhGZz@j@bAO~Ac@nBQxAGdAEhBPxBAb@EV?ZBXJj@N|A@`@K~A?`@`@dDPnCFhB@fJBjA\\pDD~@IbA?xBBx@Wz@gAxBMf@MlBIn@IROFI?g@S}AcAICWAGBOVQt@MhAA`@BrEC\\GTIAIBKN?THNDBL?JGJ@bFOZGLGjFm@nBg@rEmBjA[`Ee@pOqB|YaE|IkAlBS~JwArC]|Ce@bBm@VOfAy@tA}AvEiGrDuEpD_FpCmExDuGjBiDbAqAx@s@l@_@jDsAdAm@^YvMmL~@{@|@eA^_AH_@TgCTkARm@l@iAj@qATs@RcANi@f@oAb@u@d@k@nMgLbDwC\\_@f@w@Vo@\\iATSn@]JMFOBS?UMe@UMWEQDMHQb@AR@THTTTNBXCJGJMFOZWTKTC~AOvH_@tW}A~@ChAFh@Nb@Rv@h@t@z@h@dANd@bBtHhAvFD^Ah@ELYb@GXCXBd@HZLVPPVJRBh@GVS`@AZF^Zb@l@Tf@`@rArAfFpB~FvAtDFX`@lAAFBPCRKXIJoBvA_@~@n@tAJGPW^QxDsCHU@MSi@S_@KIe@?AGIKKEG@_@i@KWMKyA{DqB_GsAgFa@qAUi@QW_@c@QMS]Ii@@WAYEUIUMQISI[Aq@bJsr@d@{BXaAh@uAvA}Bp@}@hE_FpBeCnEgFfK}Lx@y@x@o@zA_AhAg@jF}AhP}DhB]dD_@b@IfA]j@WRMROb@c@VYf@y@Zo@f@yAn@_CdGgVZmA`@qA^{@p@cAtB}Bf@o@j@aAj@mALe@TkARqAV_DPuAVyA^wAdC}FbAmC\\mAV{AJaBDuYByCB_@R}ARu@pAmCTu@Ju@Du@?i@IeBEmBCeFCWSa@y@a@a@OgAm@sBw@","kefalos":"wid`FuspeD?g@Xk@|CID|HPjBCrG@nAER?`EBxDHtDBh@vA`K]dNGrDHjAd@tNAdA_@`FEnA?lAHlAPrApAvHHx@VxAR|A^nBjBjFl@jBLr@tAbFLj@VvCJvCd@rGJdAl@dD|@dDp@tBz@xBr@vBP`ADl@BbA?|BDxBJdBXnC\\~BV~CDnCIhDGjE@hBBd@bAtGbBbMX`BtB~J|BnIjAtElAfEhBxH|@|CjAhDb@bAZj@C@BAb@~@Rj@`@hBF|@?dDL~DZrDlAnJVpAXz@j@jAx@`CJf@V`DLtCHpERpCp@nDnAhDz@lCv@xCLj@Lz@b@xFJjEDdGF~B`@~GFhB?zAGhCSfEEfCOdPD|@n@|HNbALv@z@fDx@hCHf@J~Ad@dFPnAlBbILpACrCO|Bs@`IU|DApIHhCVtCb@hCx@~DCd@CHSNq@JyBHiDd@aEz@uAd@iAj@sAlAkArAcC~BiAx@oFhCqDzAJb@bB`FpFfQtH|U^zAr@nDzFb^x@xFvF|\\pCdQvC`Q~E`[Jb@hFr[b@`DnAtHiPjFmIxCsOdFoBr@cFzAIDGP@j@RrARb@PNf@Vb@ZvAdCwAeCc@[g@WQOIOISUcB?[BKLKbF{AnBs@rOeFlIyChPkFhH{AvAAtCKf@C~@OvBs@xC{@~EaBhEqApBq@zGaD\\rBr@lDbJ|\\jBlGnG~QvK|TjBfEZ`ArD|Mz@nCVh@M\\EZoBdXqCv^UvDm@zGGlA@ZBVFVVv@`@x@zAhCfBnDxC`H|BpG`AdDZlAf@lAV`@VRb@TPPLd@?LQdAFvBEdAI|@eArG[`B]|DQjD?j@FdBj@|KCp@MzAEtAKzI@zBP~@fAfCdA|CTd@TZnAvAh@hAf@fB\\dB`@nCjC~LfBjFf@dAjBhGZz@j@bAO~Ac@nBQxAGdAEhBPxBAb@EV?ZBXJj@N|A@`@K~A?`@`@dDPnCFhB@fJBjA\\pDD~@IbA?xBBx@Wz@gAxBMf@MlBIn@IROFI?g@S}AcAICWAGBOVQt@MhAA`@BrEC\\GTIAIBKN?THNDBL?JGJ@dEK\\CZGLGjFm@nBg@rEmBjA[`Ee@pOqB|YaE|IkAlBS~JwArC]|Ce@bBm@VOfAy@tA}AvEiGrDuEpD_FpCmExDuGjBiDbAqAx@s@l@_@jDsAdAm@^YvMmL~@{@|@eA^_AH_@TgCTkARm@l@iAj@qATs@RcANi@f@oAb@u@d@k@nMgLbDwC\\_@f@w@Vo@\\iATSn@]JMFOBS?UMe@UMWEQDMHQb@AR@THTTTNBXCJGJMFOZWTKTC~AOvH_@tW}A~@ChAFh@Nb@Rv@h@t@z@h@dANd@bBtHhAvFD^Ah@ELYb@GXCXBd@HZLVPPVJRBh@GVS`@AZF^Zb@l@Tf@`@rArAfFpB~FvAtDFX`@lAAFBPCRKXIJoBvA_@~@n@tAJGPW^QxDsCHU@MCIUi@U]i@AAGIKKEG@_@i@KWMKyA{DqB_GsAgFa@sAUg@QW_@c@QMS]Ii@@WAYEUIUMQGOi@YKJW@WJQPQZId@AXFf@JXNTHFVJRB\\R`@l@nAzFrDpQTfBD~@?\\E|@S`Bu@vE_@nBQh@Uf@s@dAo@j@cIbGg@d@QROV]v@IXO~@CVAx@@\\Db@XtA|B|GNZf@v@j@d@\\Rj@Pl@Fz@EZG^OfAq@tFyDfOoKn@Yl@Il@@XD`JlDTDn@CRGnAm@t@c@vK_Hf@Wz@SvDWh@A`@Bf@Hz@Zd@Xv@r@f@p@@LJTnG|MdGvMbBfDb@v@|@rAfCzCtSjTd@b@`@XzAt@z@TXD`DPz@R|Ah@bAj@j@`@~@|@`AfA`AtAhLzNb@l@\\n@Nl@Ht@?^OdAc@hA{@`BQb@Md@Q`AKlBcD`{@_@vHYnDQvACn@Dv@FTnHbStA|Dh@hBZnAVhBVlF`ArZHrD?l@ExAGt@UpA}FzRMl@UbBKzAAfBD|ALrAj@dD`A`Ef@fBn@vAz@pAv@|@pEhE|LtL`BdBvAbBz@hAlChEfFjJt@fBPt@PjAHv@bBr_@NlBJt@Z|AZjA`@lAj`@zcAnDtJjAtDfArEj@hBPZtAbBRb@DNDh@OjSDjAFb@Vv@R^~BhDLVFVD^CjC@j@Ht@JXV\\RHhAbAd@l@Zf@p@fBn@jCJn@N^RVnCzB\\\\Zd@Xn@Nt@NhEFZ`@z@\\b@`DtCdBfBbCfDvDpFhCjDj@x@\\l@tBtEbQza@~@pBnElKhCYl@Mh@uAb@sAF@FCX?\\DbBj@EFDGpAf@hCd@jCfA|HpBzB\\zHv@vAFdCA|AGf@IXKdAq@vB}Al@e@j@i@FHDN?VI`B@ZFj@t@`D\\xBFbBFz@h@hDNnB@xBOxBUn@OPYJ_@?_BYQ@SFy@d@STMTMz@S|CQ~@a@bAa@n@OZI\\A\\BrACXoAjGW|@MZS`@y@lAKXEXAf@~AxHiGc@yAO{Bi@OEw@_@}BaB{Aw@}@]gKmCOI_@e@GW?OBSRWNg@JBHA"}};
   function loadCluster() {
     if (loadCluster.p) return loadCluster.p;
     loadCluster.p = loadLeaflet().then(function (L) {
@@ -2511,7 +2592,7 @@
     { id: "citybus", color: "#f97316", short: "CB", seasonal: true }
   ];
   var KTEL_ALL_COLOR = "#d97706";
-  var KTEL_NAMES = { kefalos: "Kos – Kefalos", kardamena: "Kos – Kardamena", marmari: "Kos – Marmari", pyli: "Pyli", zia: "Kos – Zia", tigaki: "Tigaki", airport: "Kos – Airport", citybus: "Citybus Kardamena" };
+  var KTEL_NAMES = { kefalos: "Kos – Kefalos", kardamena: "Kos – Kardamena", marmari: "Kos – Marmari", pyli: "Kos – Pyli", zia: "Kos – Zia", tigaki: "Kos – Tigaki", airport: "Kos – Airport", citybus: "Citybus Kardamena" };
   var KTEL_AIRPORT = { nl: "Luchthaven", de: "Flughafen", en: "Airport", it: "Aeroporto", tr: "Havalimanı", es: "Aeropuerto" };
   var LINE_COLOR = { "1": "#0f766e", "2": "#2563eb", "3": "#7c3aed", "4": "#16a34a", "5": "#dc2626", "6": "#db2777", "7": "#64748b" };
   var LINE_ORDER = ["1", "2", "3", "4", "5", "6", "7"];
@@ -2522,7 +2603,7 @@
     var id = String(key).replace(/^K-/, "");
     return KTEL_NAMES[id] || id;
   }
-  var KTEL_ROUTE_KEY = { kefalos: "kefalosRoute", kardamena: "kardamenaRoute", airport: "airportRoute", zia: "ziaRoute", marmari: "marmariRoute" };
+  var KTEL_ROUTE_KEY = { kefalos: "kefalosRoute", kardamena: "kardamenaRoute", airport: "airportRoute", zia: "ziaRoute", marmari: "marmariRoute", tigaki: "tigakiRoute" };
   function ktelKeysFor(stopId) {
     var out = [];
     ((ktelData && ktelData.lines) || []).forEach(function (l) {
@@ -2540,7 +2621,7 @@
     });
     return out;
   }
-  var KTEL_END_STOP = { kefalos: "kefalos-kamari", kardamena: "kardamena", marmari: "marmari", zia: "zia", tigaki: "tigaki", pyli: "pyli", airport: "airport" };
+  var KTEL_END_STOP = { kefalos: "kefalos-kamari", kardamena: "kardamena", marmari: "marmari", zia: "zia", tigaki: "kr-tigaki-v6q5", pyli: "pyli", airport: "airport" };
   function decodePoly(str) {
     var pts = [], i = 0, lat = 0, lng = 0;
     while (i < str.length) {
@@ -2596,7 +2677,7 @@
     var ks = (ktelData && ktelData.stops) || {};
     Object.keys(ks).forEach(function (key) {
       var s = ks[key];
-      if (/^in-/.test(key)) return;
+      if (/^in-/.test(key) || s.routeOnly) return;
       var id = (/^out-/.test(key) || s.place) ? key : KTEL_PLACE[key];
       if (!id || !place(id) || s.lat == null) return;
       var kkeys = ktelKeysFor(key);
@@ -2613,9 +2694,9 @@
         if (!hit) { var pid = KTEL_PLACE[cid]; var pp = pid && place(pid); hit = pp && pp.lat != null && bySpot[spotKey(pp.lat, pp.lng)]; }
         if (hit && hit.lines.indexOf(lk) < 0) hit.lines.push(lk);
       });
-      /* Nieuwe haltes: alleen te bekijken op de kaart (info), niet te kiezen als start of bestemming. */
+      /* Haltes uit de routeblokken (officieel en onofficieel): op de kaart aan te tikken en te kiezen in de planner. */
       (rb.stops || []).forEach(function (rs) {
-        var h = add({ id: "kr-" + rs.id, lat: rs.lat, lng: rs.lng, name: pnameKtel(rs), info: true }, [lk]);
+        var lks = [lk].concat((rs.alsoLines || []).map(function (a) { return "K-" + a.replace(/^kos-/, ""); }).filter(function (k) { return !!KTEL_BY_ID[k.slice(2)]; })); var h = add({ id: "kr-" + rs.id, lat: rs.lat, lng: rs.lng, name: pnameKtel(rs) }, lks);
         if (rs.terminal && h.end.indexOf(lk) < 0) h.end.push(lk);
       });
     });
@@ -2807,6 +2888,13 @@
     all.type = "button";
     all.setAttribute("data-key", "all");
     pills.appendChild(all);
+    var hot = el("button", "hkmap-pill hkmap-hotpill");
+    hot.type = "button";
+    hot.setAttribute("data-hotels", "1");
+    hot.setAttribute("aria-pressed", "false");
+    hot.innerHTML = bedSvg("currentColor");
+    hot.appendChild(document.createTextNode(hx("hotels")));
+    pills.appendChild(hot);
     LINE_ORDER.forEach(function (k) {
       var b = el("button", "hkmap-pill");
       b.type = "button";
@@ -2820,6 +2908,7 @@
     pills.addEventListener("click", function (e) {
       var b = e.target.closest ? e.target.closest(".hkmap-pill") : null;
       if (!b) return;
+      if (b.getAttribute("data-hotels")) { if (mapUi && mapUi.setHotels) mapUi.setHotels(!mapUi.hotelsOn); return; }
       var key = b.getAttribute("data-key");
       setMapFilter(key === mapFilter ? "all" : key, true);
     });
@@ -2930,7 +3019,7 @@
     if (mapUi && mapUi.seasonal) mapUi.seasonal.hidden = key !== "K-citybus";
     if (mapUi && mapUi.map) mapUi.holder.classList.toggle("hkmap-lowz", mapUi.map.getZoom() < 12 && key === "all");
     if (mapUi) {
-      var pills = mapUi.pills.querySelectorAll(".hkmap-pill");
+      var pills = mapUi.pills.querySelectorAll(".hkmap-pill[data-key]");
       Array.prototype.forEach.call(pills, function (p) { p.classList.toggle("on", p.getAttribute("data-key") === key); });
       var on = mapUi.pills.querySelector(".hkmap-pill.on");
       if (on && on.scrollIntoView) { try { on.scrollIntoView({ block: "nearest", inline: "center" }); } catch (e) {} }
@@ -2952,24 +3041,20 @@
       if (!ui.map) {
         ui.map = L.map(ui.holder, { minZoom: 10, maxZoom: 18, zoomControl: false, maxBounds: [[36.45, 26.6], [37.1, 27.75]], maxBoundsViscosity: 0.7 });
         L.control.zoom({ position: "topleft", zoomInTitle: MAPTX.zoomIn, zoomOutTitle: MAPTX.zoomOut }).addTo(ui.map);
-        L.tileLayer(MAP_TILES.url, { minZoom: 10, maxZoom: 18, className: "hkmap-tiles", attribution: MAP_TILES.attribution() }).addTo(ui.map);
+        L.tileLayer(MAP_TILES.url, { minZoom: 10, maxZoom: 18, maxNativeZoom: 16, className: "hkmap-tiles", attribution: MAP_TILES.attribution() }).addTo(ui.map);
         ui.map.setView([36.82, 27.14], 11);
         ui.lines = L.layerGroup().addTo(ui.map);
-        ui.group = L.markerClusterGroup({
-          maxClusterRadius: function () { return mapFilter === "all" ? 36 : 0; }, disableClusteringAtZoom: 15, showCoverageOnHover: false, spiderfyOnMaxZoom: false, zoomToBoundsOnClick: true,
-          iconCreateFunction: function (c) {
-            var n = c.getChildCount();
-            return L.divIcon({ className: "hkmap-cl-wrap", html: '<span class="hkmap-cl">' + n + '</span>', iconSize: [38, 38], iconAnchor: [19, 19] });
-          }
-        });
+        /* Geen groepering: elke halte staat altijd los op de kaart. */
+        ui.group = L.layerGroup();
         ui.map.addLayer(ui.group);
         ui.ends = L.layerGroup().addTo(ui.map);
         ui.map.on("zoomend", function () { ui.holder.classList.toggle("hkmap-lowz", ui.map.getZoom() < 12 && mapFilter === "all"); });
+        initMapExtras(L, ui);
       }
       ui.map.invalidateSize();
       mapFilter = "all";
       ui.holder.classList.add("hkmap-lowz");
-      Array.prototype.forEach.call(ui.pills.querySelectorAll(".hkmap-pill"), function (p) { p.classList.toggle("on", p.getAttribute("data-key") === "all"); });
+      Array.prototype.forEach.call(ui.pills.querySelectorAll(".hkmap-pill[data-key]"), function (p) { p.classList.toggle("on", p.getAttribute("data-key") === "all"); });
       ui.pills.scrollLeft = 0;
       if (window.innerWidth < 700) drawMapLayers(true);
       else { drawMapLayers(false); ui.map.setView([36.82, 27.14], 11, { animate: false }); }
@@ -2979,6 +3064,174 @@
     }).catch(function () {
       ui.state.hidden = false;
       ui.state.textContent = MAPTX.loadFail;
+    });
+  }
+  /* Eigen plaatsnamen op de kaart (Latijnse schrijfwijze), onder de buslijnen en haltes. Alle posities komen direct uit data/bus (planner-plaatsen en KTEL-haltes). */
+  var PLACE_LABELS = [
+    { k: "kos", t: 1, p: "harbour", dx: 12, dy: -22 }, { k: "kardamena", n: "Kardamena", t: 1, p: "sight-kardamena", dx: 26, dy: 26 }, { k: "kefalos", n: "Kefalos", t: 1, s: "kr-kefalos-eindpunt", dx: -4, dy: 24 },
+    { k: "tigaki", n: "Tigaki", t: 1, p: "sight-tigaki", dx: 0, dy: -24 }, { k: "mastichari", n: "Mastichari", t: 1, p: "sight-mastichari", dx: -40, dy: -22 }, { k: "airport", t: 1, p: "airport", dx: -52, dy: -4 },
+    { k: "marmari", n: "Marmari", t: 2, p: "sight-marmari", dx: -6, dy: -20 }, { k: "pyli", n: "Pyli", t: 2, s: "pyli", dx: 0, dy: 18 }, { k: "zia", n: "Zia", t: 2, p: "sight-zia", dx: 18, dy: 16 },
+    { k: "lambi", n: "Lambi", t: 2, p: "lambi", dx: -16, dy: -16 }, { k: "antimachia", n: "Antimachia", t: 2, s: "antimachia", dx: 0, dy: -16 },
+    { k: "zipari", n: "Zipari", t: 3, s: "zipari-out-1", dx: 0, dy: 18 }, { k: "psalidi", n: "Psalidi", t: 3, p: "psalidi", dx: 16, dy: -14 },
+    { k: "agios-fokas", n: "Agios Fokas", t: 3, p: "agios-fokas", dx: 24, dy: 12 }, { k: "therma", n: "Therma", t: 3, p: "therma", dx: 16, dy: 16 }
+  ];
+  var AIRPORT_LABEL = { nl: "Luchthaven Kos", de: "Flughafen Kos", en: "Kos Airport", it: "Aeroporto di Kos", tr: "Kos Havalimanı", es: "Aeropuerto de Kos" };
+  var HOTEL_TX = {
+    hotel: { nl: "Hotel", de: "Hotel", en: "Hotel", it: "Hotel", tr: "Otel", es: "Hotel" },
+    near: { nl: "Dichtstbijzijnde halte", de: "Nächste Haltestelle", en: "Nearest bus stop", it: "Fermata più vicina", tr: "En yakın durak", es: "Parada más cercana" },
+    hotels: { nl: "Hotels", de: "Hotels", en: "Hotels", it: "Hotel", tr: "Oteller", es: "Hoteles" },
+    credit: { nl: "Hotels: OpenStreetMap", de: "Hotels: OpenStreetMap", en: "Hotels: OpenStreetMap", it: "Hotel: OpenStreetMap", tr: "Oteller: OpenStreetMap", es: "Hoteles: OpenStreetMap" }
+  };
+  function hx(key) { var c = langCode(); return (HOTEL_TX[key][c] || HOTEL_TX[key].nl); }
+  function placeLabelPoints() {
+    var out = [], code = langCode();
+    PLACE_LABELS.forEach(function (d) {
+      var lat = null, lng = null, name = d.n || "";
+      if (d.ll) { lat = d.ll[0]; lng = d.ll[1]; }
+      else if (d.p) { var pp = place(d.p); if (pp && pp.lat != null) { lat = pp.lat; lng = pp.lng; } }
+      else if (d.s) { var ss = ktelStop(d.s); if (ss && ss.lat != null) { lat = ss.lat; lng = ss.lng; } }
+      if (lat == null) return;
+      if (d.k === "kos") name = pnameKtel(ktelStop("kos")) || "Kos";
+      if (d.k === "airport") name = AIRPORT_LABEL[code] || AIRPORT_LABEL.en;
+      out.push({ k: d.k, t: d.t, name: name, lat: lat, lng: lng, dx: d.dx || 0, dy: d.dy || 0 });
+    });
+    return out;
+  }
+  function bedSvg(c) {
+    return '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="' + (c || "#fff") + '" d="M3 6h2v8h14v-3a3 3 0 0 0-3-3h-6v6H5V6H3zm3.5 3.2a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM3 16v3h2v-1h14v1h2v-3H3z"/></svg>';
+  }
+  var FEAT_TX = {
+    plaka: { nl: "Pauwenbos Plaka", de: "Pfauenwald Plaka", en: "Plaka Peacock Forest", it: "Bosco dei Pavoni Plaka", tr: "Plaka Tavus Kuşu Ormanı", es: "Bosque de los Pavos Reales Plaka" },
+    alikes: { nl: "Zoutmeer Alikes (flamingo's)", de: "Salzsee Alikes (Flamingos)", en: "Alikes Salt Lake (flamingos)", it: "Lago salato Alikes (fenicotteri)", tr: "Alikes Tuz Gölü (flamingolar)", es: "Lago salado Alikes (flamencos)" },
+    kastri: { nl: "Eiland Kastri", de: "Insel Kastri", en: "Kastri Island", it: "Isola di Kastri", tr: "Kastri Adası", es: "Isla de Kastri" },
+    lidl: { nl: "Lidl (supermarkt)", de: "Lidl (Supermarkt)", en: "Lidl (supermarket)", it: "Lidl (supermercato)", tr: "Lidl (süpermarket)", es: "Lidl (supermercado)" },
+    lido: { nl: "Lido Water Park", de: "Lido Water Park", en: "Lido Water Park", it: "Lido Water Park", tr: "Lido Water Park", es: "Lido Water Park" },
+    therma: { nl: "Therma", de: "Therma", en: "Therma", it: "Therma", tr: "Therma", es: "Therma" }
+  };
+  function fx(k) { var c = langCode(); return (FEAT_TX[k] && (FEAT_TX[k][c] || FEAT_TX[k].nl)) || k; }
+  function featSvg(kind) {
+    if (kind === "plane") return '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="#fff" d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg>';
+    if (kind === "shop") return '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path fill="#fff" d="M7 18a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm10 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM3 4h2l2.6 10.4A2 2 0 0 0 9.5 16H18a2 2 0 0 0 1.9-1.4L21.5 8H6.2l-.6-2.5A1 1 0 0 0 4.6 4H3z"/></svg>';
+    if (kind === "water") return '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path fill="#fff" d="M12 2.5C8.5 7 6 10.3 6 13.5a6 6 0 0 0 12 0c0-3.2-2.5-6.5-6-11z"/></svg>';
+    return '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path fill="#fff" d="M7 14c1.5-2 3-2 4.5 0s3 2 4.5 0 2.5-2 3.5-1v2c-1-1-2 0-3.5 1s-3 1-4.5-1-3-1-4.5 1S4 16 3 15v-2c1 1 2.5 2 4 1zm2-9c-.8 1.2-.8 2.2 0 3.2.8 1 .8 2 0 3H7c.8-1 .8-2 0-3-.8-1-.8-2 0-3.2H9zm6 0c-.8 1.2-.8 2.2 0 3.2.8 1 .8 2 0 3h-2c.8-1 .8-2 0-3-.8-1-.8-2 0-3.2h2z"/></svg>';
+  }
+  var mapFeaturesPromise = null;
+  function loadMapFeatures() {
+    if (mapFeaturesPromise) return mapFeaturesPromise;
+    mapFeaturesPromise = fetch("data/bus/map-features.json?v=1").then(function (r) { return r.json(); }).catch(function () { return null; });
+    return mapFeaturesPromise;
+  }
+  var mapHotelsPromise = null;
+  function loadMapHotels() {
+    if (mapHotelsPromise) return mapHotelsPromise;
+    mapHotelsPromise = fetch("data/bus/map-hotels.json?v=1").then(function (r) { return r.json(); }).then(function (j) { return (j && j.hotels) || []; }).catch(function () { return []; });
+    return mapHotelsPromise;
+  }
+  function hotelPopup(h) {
+    var box = el("div", "hkmap-pop");
+    box.appendChild(el("p", "hkmap-pop-name", h[0]));
+    box.appendChild(el("p", "hkmap-pop-role", hx("hotel")));
+    var best = null;
+    collectMapStops().forEach(function (s) {
+      if (s.info) return;
+      var d = hav({ lat: h[1], lng: h[2] }, { lat: s.lat, lng: s.lng });
+      if (!best || d < best.d) best = { d: d, s: s };
+    });
+    if (best) box.appendChild(el("p", "hkmap-pop-note", hx("near") + ": " + best.s.name + " · " + (Math.round(best.d / 10) * 10) + " m"));
+    return box;
+  }
+  function initMapExtras(L, ui) {
+    ui.map.createPane("hkfeatures").style.zIndex = 360;
+    ui.map.getPane("hkfeatures").style.pointerEvents = "none";
+    ui.map.createPane("hkplaces").style.zIndex = 380;
+    ui.map.getPane("hkplaces").style.pointerEvents = "none";
+    ui.map.createPane("hkhotels").style.zIndex = 390;
+    ui.featLayer = L.layerGroup().addTo(ui.map);
+    ui.featLabels = L.layerGroup().addTo(ui.map);
+    ui.placeLayer = L.layerGroup().addTo(ui.map);
+    ui.hotelLayer = L.layerGroup();
+    /* Hotels staan standaard uit; de knop "Hotels" zet ze aan (en zoomt zo nodig in tot ze zichtbaar zijn). */
+    ui.hotelsOn = false;
+    ui.setHotels = function (on) {
+      ui.hotelsOn = !!on;
+      var hb = ui.pills && ui.pills.querySelector(".hkmap-hotpill");
+      if (hb) { hb.classList.toggle("on", ui.hotelsOn); hb.setAttribute("aria-pressed", ui.hotelsOn ? "true" : "false"); }
+      if (ui.hotelsOn && ui.map.getZoom() < 14) ui.map.setZoom(14);
+      if (ui.applyHotels) ui.applyHotels();
+    };
+    function minZoom(t) { return t === 1 ? 10 : (t === 2 ? 11 : 12); }
+    function refreshPlaces() {
+      var z = ui.map.getZoom();
+      ui.placeLayer.clearLayers();
+      placeLabelPoints().forEach(function (d) {
+        if (z < minZoom(d.t)) return;
+        var sz = z >= 14 ? " big" : (z >= 12 ? " med" : "");
+        var txStyle = (z <= 12 && (d.dx || d.dy)) ? ' style="transform:translate(calc(-50% + ' + d.dx + 'px),calc(-50% + ' + d.dy + 'px))"' : "";
+        var icon = L.divIcon({ className: "hkmap-place-wrap", html: '<span class="hkmap-place t' + d.t + sz + '"' + txStyle + '>' + d.name.replace(/&/g, "&amp;").replace(/</g, "&lt;") + '</span>', iconSize: [0, 0] });
+        L.marker([d.lat, d.lng], { icon: icon, pane: "hkplaces", interactive: false, keyboard: false }).addTo(ui.placeLayer);
+      });
+    }
+    var featData = null;
+    function refreshFeatureLabels() {
+      if (!featData) return;
+      var z = ui.map.getZoom();
+      ui.featLabels.clearLayers();
+      function addAreaLbl(ll, text, cls, minZ) {
+        if (z < minZ) return;
+        var ic = L.divIcon({ className: "hkmap-place-wrap", html: '<span class="hkmap-feat-lbl ' + cls + '">' + text.replace(/&/g, "&amp;").replace(/</g, "&lt;") + '</span>', iconSize: [0, 0] });
+        L.marker(ll, { icon: ic, pane: "hkplaces", interactive: false, keyboard: false }).addTo(ui.featLabels);
+      }
+      function addBadge(ll, kind, text, minZ) {
+        if (z < minZ) return;
+        var ic = L.divIcon({ className: "hkmap-feat-wrap", html: '<span class="hkmap-feat-badge ' + kind + '">' + featSvg(kind) + '</span><span class="hkmap-feat-txt">' + text.replace(/&/g, "&amp;").replace(/</g, "&lt;") + '</span>', iconSize: [22, 22], iconAnchor: [11, 11] });
+        L.marker(ll, { icon: ic, pane: "hkplaces", interactive: false, keyboard: false }).addTo(ui.featLabels);
+      }
+      if (featData.airport && featData.airport.center) {
+        var apIc = L.divIcon({ className: "hkmap-feat-wrap", html: '<span class="hkmap-feat-badge plane">' + featSvg("plane") + '</span>', iconSize: [22, 22], iconAnchor: [11, 11] });
+        L.marker(featData.airport.center, { icon: apIc, pane: "hkplaces", interactive: false, keyboard: false }).addTo(ui.featLabels);
+      }
+      if (featData.alikes && featData.alikes.center) addAreaLbl(featData.alikes.center, fx("alikes"), "water", 11);
+      if (featData.plaka && featData.plaka.center) addAreaLbl(featData.plaka.center, fx("plaka"), "forest", 12);
+      if (featData.kastri && featData.kastri.center) addAreaLbl(featData.kastri.center, fx("kastri"), "island", 12);
+      (featData.landmarks || []).forEach(function (lm) { addBadge([lm.lat, lm.lng], lm.icon, fx(lm.id), 12); });
+    }
+    loadMapFeatures().then(function (fd) {
+      if (!fd) return;
+      featData = fd;
+      (fd.villages || []).forEach(function (poly) {
+        L.polygon(poly, { pane: "hkfeatures", interactive: false, color: "#b5a998", weight: 1, opacity: 0.55, fillColor: "#d8cfc2", fillOpacity: 0.34 }).addTo(ui.featLayer);
+      });
+      if (fd.airport) {
+        if (fd.airport.aerodrome) L.polygon(fd.airport.aerodrome, { pane: "hkfeatures", interactive: false, color: "#94a3b8", weight: 1, opacity: 0.6, fillColor: "#cbd5e1", fillOpacity: 0.4 }).addTo(ui.featLayer);
+        if (fd.airport.runway) L.polyline(fd.airport.runway, { pane: "hkfeatures", interactive: false, color: "#64748b", weight: 3, opacity: 0.7 }).addTo(ui.featLayer);
+        if (fd.airport.terminal) L.polygon(fd.airport.terminal, { pane: "hkfeatures", interactive: false, color: "#475569", weight: 1, opacity: 0.8, fillColor: "#64748b", fillOpacity: 0.65 }).addTo(ui.featLayer);
+      }
+      if (fd.plaka && fd.plaka.poly) L.polygon(fd.plaka.poly, { pane: "hkfeatures", interactive: false, color: "#6b9e6e", weight: 1, opacity: 0.55, fillColor: "#a7d3a9", fillOpacity: 0.42 }).addTo(ui.featLayer);
+      if (fd.alikes && fd.alikes.poly) L.polygon(fd.alikes.poly, { pane: "hkfeatures", interactive: false, color: "#60a5fa", weight: 1, opacity: 0.6, fillColor: "#93c5fd", fillOpacity: 0.45 }).addTo(ui.featLayer);
+      if (fd.kastri && fd.kastri.poly) L.polygon(fd.kastri.poly, { pane: "hkfeatures", interactive: false, color: "#9c907f", weight: 1.2, opacity: 0.75, fillColor: "#d8cfc2", fillOpacity: 0.6 }).addTo(ui.featLayer);
+      if (fd.lido && fd.lido.poly) L.polygon(fd.lido.poly, { pane: "hkfeatures", interactive: false, color: "#38bdf8", weight: 1, opacity: 0.65, fillColor: "#bae6fd", fillOpacity: 0.5 }).addTo(ui.featLayer);
+      refreshFeatureLabels();
+    });
+    ui.refreshPlaces = function () { refreshPlaces(); refreshFeatureLabels(); };
+    refreshPlaces();
+    ui.map.on("zoomend", ui.refreshPlaces);
+    loadMapHotels().then(function (list) {
+      list.forEach(function (h) {
+        var icon = L.divIcon({ className: "hkmap-hotel-wrap", html: '<span class="hkmap-hotel">' + bedSvg() + '</span><span class="hkmap-hotel-name"></span>', iconSize: [24, 24], iconAnchor: [12, 12], popupAnchor: [0, -12] });
+        var m = L.marker([h[1], h[2]], { icon: icon, pane: "hkhotels", keyboard: false, title: h[0] });
+        m.on("add", function () { var n = m.getElement() && m.getElement().querySelector(".hkmap-hotel-name"); if (n) n.textContent = h[0]; });
+        m.bindPopup(function () { return hotelPopup(h); }, { closeButton: true });
+        ui.hotelLayer.addLayer(m);
+      });
+      function toggleHotels() {
+        var z = ui.map.getZoom(), on = ui.hotelsOn && z >= 14;
+        if (on && !ui.map.hasLayer(ui.hotelLayer)) ui.map.addLayer(ui.hotelLayer);
+        if (!on && ui.map.hasLayer(ui.hotelLayer)) ui.map.removeLayer(ui.hotelLayer);
+        ui.holder.classList.toggle("hkmap-hotelnames", z >= 16);
+      }
+      ui.applyHotels = toggleHotels;
+      toggleHotels();
+      ui.map.on("zoomend", toggleHotels);
     });
   }
   function closeMap() {
