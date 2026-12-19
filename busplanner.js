@@ -655,11 +655,36 @@
   function loadKtel() {
     if (ktelData) return Promise.resolve(ktelData);
     if (ktelPromise) return ktelPromise;
-    ktelPromise = fetch("data/bus/ktel.json?v=25").then(function (r) { return r.json(); }).then(function (j) {
+    ktelPromise = fetch("data/bus/ktel.json?v=26").then(function (r) { return r.json(); }).then(function (j) {
       ktelData = j || {};
+      injectRouteStops(ktelData);
       return ktelData;
     }).catch(function () { ktelData = {}; return ktelData; });
     return ktelPromise;
+  }
+  /* Haltes uit de routeblokken (officieel of onofficieel) zijn ook te kiezen als start of bestemming: ze worden hier als gewone KTEL-haltes
+     ("kr-<id>") toegevoegd aan de lijnen die er langs rijden (het routeblok van die lijn, plus "alsoLines" in de data). Er komen geen tijden bij:
+     de planner toont de vertrektijden van de lijn zoals bij andere haltes onderweg (zie mergedOutTimes / mergedBackTimes). */
+  function injectRouteStops(kd) {
+    if (!kd || !kd.stops || !kd.lines) return;
+    var byId = {};
+    kd.lines.forEach(function (l) { byId[l.id] = l; });
+    Object.keys(KTEL_ROUTE_KEY).forEach(function (rid) {
+      var rb = kd[KTEL_ROUTE_KEY[rid]];
+      if (!rb || !rb.stops) return;
+      rb.stops.forEach(function (rs) {
+        if (rs.lat == null || rs.lng == null) return;
+        var id = "kr-" + rs.id;
+        if (!kd.stops[id]) {
+          kd.stops[id] = { lat: rs.lat, lng: rs.lng, plusCode: rs.plus, side: "out", routeOnly: true, place: true, pairIn: id, name: rs.name, aliases: rs.plus ? [String(rs.plus).toLowerCase()] : [] };
+        }
+        var ids = ["kos-" + rid].concat(rs.alsoLines || []);
+        ids.forEach(function (lid) {
+          var line = byId[lid];
+          if (line && line.stops && line.stops.indexOf(id) < 0) line.stops.push(id);
+        });
+      });
+    });
   }
   function addKtelPlaces() {
     var stops = (ktelData && ktelData.stops) || {};
@@ -2430,7 +2455,7 @@
       if (root) root.textContent = tx("loadFail");
     });
   }
-  document.addEventListener("hk-lang", function () { if (data) render(); });
+  document.addEventListener("hk-lang", function () { loadMapTx(); if (data) render(); if (mapUi && mapUi.refreshPlaces) mapUi.refreshPlaces(); });
   var viewTimer = 0;
   function onViewport() {
     fitPad();
@@ -2469,10 +2494,11 @@
   }
   loadMapTx();
   var KTEL_PLACE = { kos: "harbour", airport: "airport", kardamena: "sight-kardamena", tigaki: "sight-tigaki", zia: "sight-zia", mastichari: "sight-mastichari", marmari: "sight-marmari", antimachia: "antimachia", pyli: "pyli", "kefalos-kamari": "kefalos" };
-  /* CartoDB Voyager geeft nu "API key required"-tegels; daarom Esri World Street Map (rustig, licht, geen sleutel). */
+  /* CartoDB Voyager geeft nu "API key required"-tegels. Esri World Street Map toonde Griekse plaatsnamen; daarom Esri Light Gray Base (rustig, licht, geen sleutel, zonder tekst):
+     de belangrijke plaatsen krijgen onze eigen, leesbare namen (zie PLACE_LABELS). */
   var MAP_TILES = {
-    url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
-    attribution: function () { return 'Tiles &copy; Esri &mdash; Esri, HERE, Garmin, &copy; ' + MAPTX.attrib; }
+    url: "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}",
+    attribution: function () { return 'Tiles &copy; Esri &mdash; Esri, HERE, Garmin &middot; ' + hx('credit') + ' (&copy; ' + MAPTX.attrib + ')'; }
   };
   var myPos = null;
   var mapStep = 1;
@@ -2596,7 +2622,7 @@
     var ks = (ktelData && ktelData.stops) || {};
     Object.keys(ks).forEach(function (key) {
       var s = ks[key];
-      if (/^in-/.test(key)) return;
+      if (/^in-/.test(key) || s.routeOnly) return;
       var id = (/^out-/.test(key) || s.place) ? key : KTEL_PLACE[key];
       if (!id || !place(id) || s.lat == null) return;
       var kkeys = ktelKeysFor(key);
@@ -2613,9 +2639,9 @@
         if (!hit) { var pid = KTEL_PLACE[cid]; var pp = pid && place(pid); hit = pp && pp.lat != null && bySpot[spotKey(pp.lat, pp.lng)]; }
         if (hit && hit.lines.indexOf(lk) < 0) hit.lines.push(lk);
       });
-      /* Nieuwe haltes: alleen te bekijken op de kaart (info), niet te kiezen als start of bestemming. */
+      /* Haltes uit de routeblokken (officieel en onofficieel): op de kaart aan te tikken en te kiezen in de planner. */
       (rb.stops || []).forEach(function (rs) {
-        var h = add({ id: "kr-" + rs.id, lat: rs.lat, lng: rs.lng, name: pnameKtel(rs), info: true }, [lk]);
+        var h = add({ id: "kr-" + rs.id, lat: rs.lat, lng: rs.lng, name: pnameKtel(rs) }, [lk]);
         if (rs.terminal && h.end.indexOf(lk) < 0) h.end.push(lk);
       });
     });
@@ -2952,7 +2978,7 @@
       if (!ui.map) {
         ui.map = L.map(ui.holder, { minZoom: 10, maxZoom: 18, zoomControl: false, maxBounds: [[36.45, 26.6], [37.1, 27.75]], maxBoundsViscosity: 0.7 });
         L.control.zoom({ position: "topleft", zoomInTitle: MAPTX.zoomIn, zoomOutTitle: MAPTX.zoomOut }).addTo(ui.map);
-        L.tileLayer(MAP_TILES.url, { minZoom: 10, maxZoom: 18, className: "hkmap-tiles", attribution: MAP_TILES.attribution() }).addTo(ui.map);
+        L.tileLayer(MAP_TILES.url, { minZoom: 10, maxZoom: 18, maxNativeZoom: 16, className: "hkmap-tiles", attribution: MAP_TILES.attribution() }).addTo(ui.map);
         ui.map.setView([36.82, 27.14], 11);
         ui.lines = L.layerGroup().addTo(ui.map);
         ui.group = L.markerClusterGroup({
@@ -2965,6 +2991,7 @@
         ui.map.addLayer(ui.group);
         ui.ends = L.layerGroup().addTo(ui.map);
         ui.map.on("zoomend", function () { ui.holder.classList.toggle("hkmap-lowz", ui.map.getZoom() < 12 && mapFilter === "all"); });
+        initMapExtras(L, ui);
       }
       ui.map.invalidateSize();
       mapFilter = "all";
@@ -2979,6 +3006,97 @@
     }).catch(function () {
       ui.state.hidden = false;
       ui.state.textContent = MAPTX.loadFail;
+    });
+  }
+  /* Eigen plaatsnamen op de kaart (Latijnse schrijfwijze), onder de buslijnen en haltes. Alle posities komen direct uit data/bus (planner-plaatsen en KTEL-haltes). */
+  var PLACE_LABELS = [
+    { k: "kos", t: 1, p: "harbour", dx: 12, dy: -22 }, { k: "kardamena", n: "Kardamena", t: 1, p: "sight-kardamena", dx: 26, dy: 26 }, { k: "kefalos", n: "Kefalos", t: 1, s: "kr-kefalos-eindpunt", dx: -4, dy: 24 },
+    { k: "tigaki", n: "Tigaki", t: 1, p: "sight-tigaki", dx: 0, dy: -24 }, { k: "mastichari", n: "Mastichari", t: 1, p: "sight-mastichari", dx: -40, dy: -22 }, { k: "airport", t: 1, p: "airport", dx: -52, dy: -4 },
+    { k: "marmari", n: "Marmari", t: 2, p: "sight-marmari", dx: -6, dy: -20 }, { k: "pyli", n: "Pyli", t: 2, s: "pyli", dx: 0, dy: 18 }, { k: "zia", n: "Zia", t: 2, p: "sight-zia", dx: 18, dy: 16 },
+    { k: "lambi", n: "Lambi", t: 2, p: "lambi", dx: -16, dy: -16 }, { k: "antimachia", n: "Antimachia", t: 2, s: "antimachia", dx: 0, dy: -16 },
+    { k: "zipari", n: "Zipari", t: 3, s: "zipari-out-1", dx: 0, dy: 18 }, { k: "psalidi", n: "Psalidi", t: 3, p: "psalidi", dx: 16, dy: -14 },
+    { k: "agios-fokas", n: "Agios Fokas", t: 3, p: "agios-fokas", dx: 24, dy: 12 }, { k: "therma", n: "Therma", t: 3, p: "therma", dx: 16, dy: 16 }
+  ];
+  var AIRPORT_LABEL = { nl: "Luchthaven Kos", de: "Flughafen Kos", en: "Kos Airport", it: "Aeroporto di Kos", tr: "Kos Havalimanı", es: "Aeropuerto de Kos" };
+  var HOTEL_TX = {
+    hotel: { nl: "Hotel", de: "Hotel", en: "Hotel", it: "Hotel", tr: "Otel", es: "Hotel" },
+    near: { nl: "Dichtstbijzijnde halte", de: "Nächste Haltestelle", en: "Nearest bus stop", it: "Fermata più vicina", tr: "En yakın durak", es: "Parada más cercana" },
+    credit: { nl: "Hotels: OpenStreetMap", de: "Hotels: OpenStreetMap", en: "Hotels: OpenStreetMap", it: "Hotel: OpenStreetMap", tr: "Oteller: OpenStreetMap", es: "Hoteles: OpenStreetMap" }
+  };
+  function hx(key) { var c = langCode(); return (HOTEL_TX[key][c] || HOTEL_TX[key].nl); }
+  function placeLabelPoints() {
+    var out = [], code = langCode();
+    PLACE_LABELS.forEach(function (d) {
+      var lat = null, lng = null, name = d.n || "";
+      if (d.ll) { lat = d.ll[0]; lng = d.ll[1]; }
+      else if (d.p) { var pp = place(d.p); if (pp && pp.lat != null) { lat = pp.lat; lng = pp.lng; } }
+      else if (d.s) { var ss = ktelStop(d.s); if (ss && ss.lat != null) { lat = ss.lat; lng = ss.lng; } }
+      if (lat == null) return;
+      if (d.k === "kos") name = pnameKtel(ktelStop("kos")) || "Kos";
+      if (d.k === "airport") name = AIRPORT_LABEL[code] || AIRPORT_LABEL.en;
+      out.push({ k: d.k, t: d.t, name: name, lat: lat, lng: lng, dx: d.dx || 0, dy: d.dy || 0 });
+    });
+    return out;
+  }
+  function bedSvg() {
+    return '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="#fff" d="M3 6h2v8h14v-3a3 3 0 0 0-3-3h-6v6H5V6H3zm3.5 3.2a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM3 16v3h2v-1h14v1h2v-3H3z"/></svg>';
+  }
+  var mapHotelsPromise = null;
+  function loadMapHotels() {
+    if (mapHotelsPromise) return mapHotelsPromise;
+    mapHotelsPromise = fetch("data/bus/map-hotels.json?v=1").then(function (r) { return r.json(); }).then(function (j) { return (j && j.hotels) || []; }).catch(function () { return []; });
+    return mapHotelsPromise;
+  }
+  function hotelPopup(h) {
+    var box = el("div", "hkmap-pop");
+    box.appendChild(el("p", "hkmap-pop-name", h[0]));
+    box.appendChild(el("p", "hkmap-pop-role", hx("hotel")));
+    var best = null;
+    collectMapStops().forEach(function (s) {
+      if (s.info) return;
+      var d = hav({ lat: h[1], lng: h[2] }, { lat: s.lat, lng: s.lng });
+      if (!best || d < best.d) best = { d: d, s: s };
+    });
+    if (best) box.appendChild(el("p", "hkmap-pop-note", hx("near") + ": " + best.s.name + " · " + (Math.round(best.d / 10) * 10) + " m"));
+    return box;
+  }
+  function initMapExtras(L, ui) {
+    ui.map.createPane("hkplaces").style.zIndex = 380;
+    ui.map.getPane("hkplaces").style.pointerEvents = "none";
+    ui.map.createPane("hkhotels").style.zIndex = 390;
+    ui.placeLayer = L.layerGroup().addTo(ui.map);
+    ui.hotelLayer = L.layerGroup();
+    function minZoom(t) { return t === 1 ? 10 : (t === 2 ? 11 : 12); }
+    function refreshPlaces() {
+      var z = ui.map.getZoom();
+      ui.placeLayer.clearLayers();
+      placeLabelPoints().forEach(function (d) {
+        if (z < minZoom(d.t)) return;
+        var sz = z >= 14 ? " big" : (z >= 12 ? " med" : "");
+        var txStyle = (z <= 12 && (d.dx || d.dy)) ? ' style="transform:translate(calc(-50% + ' + d.dx + 'px),calc(-50% + ' + d.dy + 'px))"' : "";
+        var icon = L.divIcon({ className: "hkmap-place-wrap", html: '<span class="hkmap-place t' + d.t + sz + '"' + txStyle + '>' + d.name.replace(/&/g, "&amp;").replace(/</g, "&lt;") + '</span>', iconSize: [0, 0] });
+        L.marker([d.lat, d.lng], { icon: icon, pane: "hkplaces", interactive: false, keyboard: false }).addTo(ui.placeLayer);
+      });
+    }
+    ui.refreshPlaces = refreshPlaces;
+    refreshPlaces();
+    ui.map.on("zoomend", refreshPlaces);
+    loadMapHotels().then(function (list) {
+      list.forEach(function (h) {
+        var icon = L.divIcon({ className: "hkmap-hotel-wrap", html: '<span class="hkmap-hotel">' + bedSvg() + '</span><span class="hkmap-hotel-name"></span>', iconSize: [24, 24], iconAnchor: [12, 12], popupAnchor: [0, -12] });
+        var m = L.marker([h[1], h[2]], { icon: icon, pane: "hkhotels", keyboard: false, title: h[0] });
+        m.on("add", function () { var n = m.getElement() && m.getElement().querySelector(".hkmap-hotel-name"); if (n) n.textContent = h[0]; });
+        m.bindPopup(function () { return hotelPopup(h); }, { closeButton: true });
+        ui.hotelLayer.addLayer(m);
+      });
+      function toggleHotels() {
+        var z = ui.map.getZoom(), on = z >= 14;
+        if (on && !ui.map.hasLayer(ui.hotelLayer)) ui.map.addLayer(ui.hotelLayer);
+        if (!on && ui.map.hasLayer(ui.hotelLayer)) ui.map.removeLayer(ui.hotelLayer);
+        ui.holder.classList.toggle("hkmap-hotelnames", z >= 16);
+      }
+      toggleHotels();
+      ui.map.on("zoomend", toggleHotels);
     });
   }
   function closeMap() {
