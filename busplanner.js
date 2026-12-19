@@ -2836,7 +2836,7 @@
     return list;
   }
   function mapIconSvg() {
-    return '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="#12393b" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" d="M3.5 6.2 9 4l6 2.2L20.5 4v13.8L15 20l-6-2.2-5.5 2.2z"/><path fill="none" stroke="#12393b" stroke-width="1.8" stroke-linecap="round" d="M9 4v13.8M15 6.2V20"/></svg>';
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.1 9.1 6.15 14.8 8.4 20.5 6.15v9.5L14.8 17.85 9.1 15.65 4 17.45z"/><path d="M9.1 6.15v9.5M14.8 8.4v9.45"/><path d="M4 13.4C6.5 12.8 7.5 11.2 9.2 11.2c2.3 0 3.3 1.8 5.6 2.2 1.7.5 3.2 1.4 4.3 2.4"/><path d="M16.5 13.7c.7-1.9 2.1-2.8 4-3.5"/></svg>';
   }
   function mapIconButton(step) {
     var b = el("button", "plan-gps plan-mapbtn");
