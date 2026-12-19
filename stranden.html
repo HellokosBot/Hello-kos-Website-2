@@ -1111,7 +1111,21 @@ html, body { background: #fff; color-scheme: light; }
     var lats = POINTS.map(function (p) { return p.lat; }).join(",");
     var lons = POINTS.map(function (p) { return p.lon; }).join(",");
     var uMarine = "https://marine-api.open-meteo.com/v1/marine?latitude=" + lats + "&longitude=" + lons + "&current=sea_surface_temperature&timezone=Europe%2FAthens";
-    var uWind = "https://api.open-meteo.com/v1/forecast?latitude=36.85&longitude=27.15&current=wind_speed_10m,wind_direction_10m&wind_speed_unit=kmh&timezone=Europe%2FAthens";
+    // Gemiddelde wind over 4 strandpunten (Lambi, Tigaki, Kardamena, Kefalos); richting als vectorgemiddelde.
+    function avgWind(raw) {
+      var pts = (Array.isArray(raw) ? raw : [raw]).map(function (x) { return x && x.current; }).filter(function (c) {
+        return c && isFinite(c.wind_speed_10m) && isFinite(c.wind_direction_10m);
+      });
+      if (!pts.length) return null;
+      var sp = 0, sx = 0, sy = 0;
+      pts.forEach(function (c) {
+        var a = c.wind_direction_10m * Math.PI / 180;
+        sp += c.wind_speed_10m; sx += Math.sin(a); sy += Math.cos(a);
+      });
+      var d = Math.atan2(sx, sy) * 180 / Math.PI;
+      return { time: pts[0].time, wind_speed_10m: sp / pts.length, wind_direction_10m: (d + 360) % 360 };
+    }
+    var uWind = "https://api.open-meteo.com/v1/forecast?latitude=36.905,36.885,36.782,36.745&longitude=27.285,27.185,27.142,26.965&current=wind_speed_10m,wind_direction_10m&wind_speed_unit=kmh&timezone=Europe%2FAthens";
 
     Promise.all([
       fetch(uMarine).then(function (r) { if (!r.ok) throw r.status; return r.json(); }),
@@ -1119,7 +1133,7 @@ html, body { background: #fff; color-scheme: light; }
     ]).then(function (res) {
       var arr = Array.isArray(res[0]) ? res[0] : [res[0]];
       lastData.temps = arr.map(function (x) { return x && x.current ? x.current.sea_surface_temperature : null; });
-      lastData.wind = res[1] && res[1].current ? res[1].current : null;
+      lastData.wind = avgWind(res[1]);
       lastData.time = (lastData.wind && lastData.wind.time) || (arr[0] && arr[0].current && arr[0].current.time) || "";
       renderLive();
     }).catch(function () {
