@@ -2833,6 +2833,13 @@
     all.type = "button";
     all.setAttribute("data-key", "all");
     pills.appendChild(all);
+    var hot = el("button", "hkmap-pill hkmap-hotpill");
+    hot.type = "button";
+    hot.setAttribute("data-hotels", "1");
+    hot.setAttribute("aria-pressed", "false");
+    hot.innerHTML = bedSvg("currentColor");
+    hot.appendChild(document.createTextNode(hx("hotels")));
+    pills.appendChild(hot);
     LINE_ORDER.forEach(function (k) {
       var b = el("button", "hkmap-pill");
       b.type = "button";
@@ -2846,6 +2853,7 @@
     pills.addEventListener("click", function (e) {
       var b = e.target.closest ? e.target.closest(".hkmap-pill") : null;
       if (!b) return;
+      if (b.getAttribute("data-hotels")) { if (mapUi && mapUi.setHotels) mapUi.setHotels(!mapUi.hotelsOn); return; }
       var key = b.getAttribute("data-key");
       setMapFilter(key === mapFilter ? "all" : key, true);
     });
@@ -2956,7 +2964,7 @@
     if (mapUi && mapUi.seasonal) mapUi.seasonal.hidden = key !== "K-citybus";
     if (mapUi && mapUi.map) mapUi.holder.classList.toggle("hkmap-lowz", mapUi.map.getZoom() < 12 && key === "all");
     if (mapUi) {
-      var pills = mapUi.pills.querySelectorAll(".hkmap-pill");
+      var pills = mapUi.pills.querySelectorAll(".hkmap-pill[data-key]");
       Array.prototype.forEach.call(pills, function (p) { p.classList.toggle("on", p.getAttribute("data-key") === key); });
       var on = mapUi.pills.querySelector(".hkmap-pill.on");
       if (on && on.scrollIntoView) { try { on.scrollIntoView({ block: "nearest", inline: "center" }); } catch (e) {} }
@@ -2984,8 +2992,7 @@
         ui.group = L.markerClusterGroup({
           maxClusterRadius: function () { return mapFilter === "all" ? 36 : 0; }, disableClusteringAtZoom: 15, showCoverageOnHover: false, spiderfyOnMaxZoom: false, zoomToBoundsOnClick: true,
           iconCreateFunction: function (c) {
-            var n = c.getChildCount();
-            return L.divIcon({ className: "hkmap-cl-wrap", html: '<span class="hkmap-cl">' + n + '</span>', iconSize: [38, 38], iconAnchor: [19, 19] });
+            return L.divIcon({ className: "hkmap-cl-wrap", html: '<span class="hkmap-cl"></span>', iconSize: [22, 22], iconAnchor: [11, 11] });
           }
         });
         ui.map.addLayer(ui.group);
@@ -2996,7 +3003,7 @@
       ui.map.invalidateSize();
       mapFilter = "all";
       ui.holder.classList.add("hkmap-lowz");
-      Array.prototype.forEach.call(ui.pills.querySelectorAll(".hkmap-pill"), function (p) { p.classList.toggle("on", p.getAttribute("data-key") === "all"); });
+      Array.prototype.forEach.call(ui.pills.querySelectorAll(".hkmap-pill[data-key]"), function (p) { p.classList.toggle("on", p.getAttribute("data-key") === "all"); });
       ui.pills.scrollLeft = 0;
       if (window.innerWidth < 700) drawMapLayers(true);
       else { drawMapLayers(false); ui.map.setView([36.82, 27.14], 11, { animate: false }); }
@@ -3021,6 +3028,7 @@
   var HOTEL_TX = {
     hotel: { nl: "Hotel", de: "Hotel", en: "Hotel", it: "Hotel", tr: "Otel", es: "Hotel" },
     near: { nl: "Dichtstbijzijnde halte", de: "Nächste Haltestelle", en: "Nearest bus stop", it: "Fermata più vicina", tr: "En yakın durak", es: "Parada más cercana" },
+    hotels: { nl: "Hotels", de: "Hotels", en: "Hotels", it: "Hotel", tr: "Oteller", es: "Hoteles" },
     credit: { nl: "Hotels: OpenStreetMap", de: "Hotels: OpenStreetMap", en: "Hotels: OpenStreetMap", it: "Hotel: OpenStreetMap", tr: "Oteller: OpenStreetMap", es: "Hoteles: OpenStreetMap" }
   };
   function hx(key) { var c = langCode(); return (HOTEL_TX[key][c] || HOTEL_TX[key].nl); }
@@ -3038,8 +3046,8 @@
     });
     return out;
   }
-  function bedSvg() {
-    return '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="#fff" d="M3 6h2v8h14v-3a3 3 0 0 0-3-3h-6v6H5V6H3zm3.5 3.2a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM3 16v3h2v-1h14v1h2v-3H3z"/></svg>';
+  function bedSvg(c) {
+    return '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="' + (c || "#fff") + '" d="M3 6h2v8h14v-3a3 3 0 0 0-3-3h-6v6H5V6H3zm3.5 3.2a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM3 16v3h2v-1h14v1h2v-3H3z"/></svg>';
   }
   var mapHotelsPromise = null;
   function loadMapHotels() {
@@ -3066,6 +3074,15 @@
     ui.map.createPane("hkhotels").style.zIndex = 390;
     ui.placeLayer = L.layerGroup().addTo(ui.map);
     ui.hotelLayer = L.layerGroup();
+    /* Hotels staan standaard uit; de knop "Hotels" zet ze aan (en zoomt zo nodig in tot ze zichtbaar zijn). */
+    ui.hotelsOn = false;
+    ui.setHotels = function (on) {
+      ui.hotelsOn = !!on;
+      var hb = ui.pills && ui.pills.querySelector(".hkmap-hotpill");
+      if (hb) { hb.classList.toggle("on", ui.hotelsOn); hb.setAttribute("aria-pressed", ui.hotelsOn ? "true" : "false"); }
+      if (ui.hotelsOn && ui.map.getZoom() < 14) ui.map.setZoom(14);
+      if (ui.applyHotels) ui.applyHotels();
+    };
     function minZoom(t) { return t === 1 ? 10 : (t === 2 ? 11 : 12); }
     function refreshPlaces() {
       var z = ui.map.getZoom();
@@ -3090,11 +3107,12 @@
         ui.hotelLayer.addLayer(m);
       });
       function toggleHotels() {
-        var z = ui.map.getZoom(), on = z >= 14;
+        var z = ui.map.getZoom(), on = ui.hotelsOn && z >= 14;
         if (on && !ui.map.hasLayer(ui.hotelLayer)) ui.map.addLayer(ui.hotelLayer);
         if (!on && ui.map.hasLayer(ui.hotelLayer)) ui.map.removeLayer(ui.hotelLayer);
         ui.holder.classList.toggle("hkmap-hotelnames", z >= 16);
       }
+      ui.applyHotels = toggleHotels;
       toggleHotels();
       ui.map.on("zoomend", toggleHotels);
     });
