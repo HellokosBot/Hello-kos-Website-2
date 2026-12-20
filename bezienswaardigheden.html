@@ -1,387 +1,1226 @@
 <!DOCTYPE html>
-<html lang="nl" data-hk-own="1">
+<html lang="nl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1">
-  <meta name="theme-color" content="#0D1F1F">
-  <title>Bezienswaardigheden &amp; routes – Hello Kos</title>
-  <style>
-    :root {
-      --petrol: #3A9A9A; --petrol-dark: #2A7A7A; --petrol-deep: #1A4A4A;
-      --bg: #0D1A1A; --bg-card: #152525; --bg-header: rgba(13, 26, 26, 0.92);
-      --bg-note: #1E2E1E; --text: #E8EDE8; --text-soft: #A0B0A0;
-      --border: rgba(58, 154, 154, 0.18); --gold: #E0B040; --gold-dark: #C4920F;
-      --safe-top: env(safe-area-inset-top, 0px); --safe-bottom: env(safe-area-inset-bottom, 0px);
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      color: var(--text); -webkit-font-smoothing: antialiased;
-      padding-top: var(--safe-top); padding-bottom: var(--safe-bottom);
-      background: var(--bg); min-height: 100vh;
-    }
-    .app-header {
-      position: sticky; top: 0; z-index: 100;
-      display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
-      padding: 14px 16px; background: var(--bg-header);
-      backdrop-filter: blur(18px); border-bottom: 1px solid var(--border);
-    }
-    .home-btn {
-      grid-column: 1; justify-self: start;
-      width: 36px; height: 36px; border-radius: 50%;
-      background: rgba(58,154,154,0.15); border: 1px solid var(--border);
-      display: flex; align-items: center; justify-content: center;
-      text-decoration: none; font-size: 1.15rem; color: var(--petrol);
-    }
-    .logo { grid-column: 2; justify-self: center; display: flex; align-items: center; gap: 8px; text-decoration: none; }
-    .logo-icon {
-      width: 36px; height: 36px; background: linear-gradient(145deg, #F0C040, #D4A017);
-      border-radius: 50%; display: flex; align-items: center; justify-content: center;
-      color: #FFFDF5; font-size: 20px;
-    }
-    .logo-text { font-size: 1.25rem; font-weight: 700; color: var(--gold); font-family: Georgia, serif; }
-    .logo-text span { color: var(--gold-dark); font-style: italic; }
-    .lang-wrap { grid-column: 3; justify-self: end; position: relative; }
-    .lang-btn {
-      display: flex; align-items: center; gap: 6px;
-      background: rgba(58,154,154,0.15); border: 1px solid var(--border);
-      color: var(--text); font-weight: 700; font-size: 0.85rem;
-      padding: 6px 10px; border-radius: 20px; cursor: pointer;
-    }
-    .lang-menu {
-      display: none; position: absolute; right: 0; top: 44px;
-      background: var(--bg-card); border: 1px solid var(--border);
-      border-radius: 12px; min-width: 140px; box-shadow: 0 8px 24px rgba(0,0,0,0.4);
-      z-index: 200; overflow: hidden;
-    }
-    .lang-menu.open { display: block; }
-    .lang-option {
-      display: flex; align-items: center; gap: 8px; width: 100%;
-      padding: 10px 14px; background: none; border: none; color: var(--text);
-      font: inherit; text-align: left; cursor: pointer;
-    }
-    .lang-option:hover, .lang-option.active { background: rgba(58,154,154,0.18); }
-    .main { max-width: 480px; margin: 0 auto; padding: 16px 14px 32px; }
-    h1 { font-size: 1.15rem; font-weight: 700; color: var(--text); text-align: center; margin-bottom: 4px; }
-    .sub { text-align: center; font-size: 0.86rem; color: var(--text-soft); margin-bottom: 14px; }
-    .section-label {
-      font-size: 0.78rem; font-weight: 700; color: var(--petrol); text-transform: uppercase;
-      letter-spacing: 0.04em; margin: 18px 0 8px;
-    }
-    .note {
-      background: var(--bg-note); border-left: 4px solid var(--gold); border-radius: 10px;
-      padding: 12px 14px; margin: 12px 0 16px; font-size: 0.84rem; line-height: 1.5;
-      color: var(--text); border: 1px solid rgba(224, 176, 64, 0.25);
-    }
-    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .wide-grid { display: flex; flex-direction: column; gap: 10px; margin-bottom: 8px; }
-    .card {
-      position: relative; display: flex; flex-direction: column; border-radius: 16px; overflow: hidden;
-      aspect-ratio: 1; text-decoration: none; box-shadow: 0 4px 18px rgba(0,0,0,0.45);
-      border: 2px solid #fff; background: #1a2525; color: #0d1a1a;
-    }
-    /* Full-width banner: about half the height of the old 16/9 tile. */
-    .card.banner { aspect-ratio: auto; width: 100%; }
-    .card img { flex: 1 1 auto; min-height: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
-    .card.banner img { flex: 0 0 auto; width: 100%; height: auto; aspect-ratio: 4.2 / 1; object-fit: cover; }
-    .card.banner.radar img { aspect-ratio: 2.6 / 1; object-fit: cover; object-position: center 50%; }
-    .card.banner.route img { object-position: center 46%; }
-    .card.banner.wish img { object-position: center 62%; }
-    .card.banner .card-overlay { padding: 6px 10px; }
-    .card.banner .card-title { font-size: 0.84rem; }
-    .card-overlay {
-      position: static; flex: 0 0 auto; width: 100%; box-sizing: border-box;
-      background: #fff; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; padding: 7px 10px;
-    }
-    .card-title {
-      color: #0d1a1a; font-weight: 700; font-size: 0.88rem; line-height: 1.25;
-    }
-    .card-meta { display: block; font-size: 0.7rem; font-weight: 600; color: #0d1a1a; opacity: 0.9; margin-top: 2px; }
-    .acc {
-      background: var(--bg-card); border-radius: 14px; margin-bottom: 10px;
-      box-shadow: 0 2px 12px rgba(0,0,0,0.3); overflow: hidden; border: 1px solid var(--border);
-    }
-    .acc-btn {
-      width: 100%; display: flex; align-items: center; justify-content: space-between;
-      gap: 10px; padding: 14px 16px; background: none; border: none; cursor: pointer;
-      font: inherit; text-align: left; color: var(--text); font-weight: 700; font-size: 0.95rem;
-    }
-    .acc-btn .count {
-      font-size: 0.72rem; font-weight: 600; color: var(--petrol);
-      background: rgba(58, 154, 154, 0.15); padding: 3px 8px; border-radius: 8px; white-space: nowrap;
-    }
-    .acc-btn .chevron { font-size: 0.85rem; color: var(--petrol); transition: transform 0.2s; flex-shrink: 0; }
-    .acc.open .acc-btn .chevron { transform: rotate(180deg); }
-    .acc-panel { display: none; padding: 0 12px 14px; border-top: 1px solid var(--border); }
-    .acc.open .acc-panel { display: block; }
-    .acc-panel .grid { margin-top: 12px; }
-    .footer {
-      margin-top: 24px; padding: 18px; text-align: center;
-      background: var(--bg-card); border-radius: 12px; border: 1px solid var(--border);
-    }
-    .footer-logo { font-weight: 700; color: var(--petrol); margin-bottom: 4px; }
-    .footer p { font-size: 0.78rem; color: var(--text-soft); }
-    .footer a { color: var(--petrol); text-decoration: none; }
-  </style>
-<link rel="stylesheet" href="hello-kos.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#f6efe0">
+<title>Bezienswaardigheden & routes – Hello Kos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="home.css?v=68">
+<link rel="stylesheet" href="hk-phone-deck.css?v=7">
+<style>
+html, body { background: #fff; color-scheme: light; }
+.phone.bez-page {
+  background: #fff;
+  position: relative;
+  isolation: isolate;
+  padding-bottom: 84px;
+}
+.phone.bez-page::before {
+  content: "";
+  position: absolute; left: 0; right: 0; top: 0; height: 420px;
+  z-index: -1; pointer-events: none;
+  background: linear-gradient(180deg, #f6efe0 0%, #f7f1e5 52%, #fbf8f2 82%, #ffffff 100%);
+}
+
+/* Clean light header (no back button, matches Hello Kos light palette) */
+.phone.bez-page .bez-top {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 12px 14px 4px;
+}
+.phone.bez-page .bez-brand {
+  position: relative; display: block; width: 138px; flex: 0 0 auto; text-decoration: none;
+}
+.phone.bez-page .bez-brand > img { display: block; width: 100%; height: auto; }
+.phone.bez-page .bez-brand .brand-tagline text {
+  font-family: "Manrope", "Segoe UI", sans-serif;
+  font-size: 64px; font-weight: 700; fill: #3a3328; letter-spacing: .01em;
+}
+
+.phone.bez-page .bez-head { padding: 4px 14px 12px; }
+.phone.bez-page .bez-title {
+  margin: 0 0 3px; font-family: "Manrope", "Segoe UI", sans-serif;
+  font-size: 1.42rem; font-weight: 800; line-height: 1.18; color: #1c1b18;
+}
+.phone.bez-page .bez-sub {
+  margin: 0; font-size: .86rem; font-weight: 600; color: #5e574a; line-height: 1.35;
+}
+
+.phone.bez-page .bez-main { padding: 0 12px 16px; }
+
+/* 2 prominent action cards (Wandelradar & Routes) */
+.phone.bez-page .action-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+  margin: 0 0 14px;
+}
+.phone.bez-page .action-card {
+  display: flex; flex-direction: column;
+  background: #f5efe3; border: 1.5px solid #cbb994; border-radius: 16px;
+  overflow: hidden; text-decoration: none; color: #1c1b18;
+  box-shadow: 0 2px 8px rgba(68,50,20,.09);
+  transition: transform .12s ease;
+}
+.phone.bez-page .action-card:active { transform: scale(.985); }
+.phone.bez-page .action-img {
+  width: 100%; aspect-ratio: 16 / 10; object-fit: cover; display: block;
+  background: #e8e0cf;
+}
+.phone.bez-page .action-body {
+  padding: 9px 10px 10px; display: flex; flex-direction: column; gap: 2px; flex: 1;
+}
+.phone.bez-page .action-title {
+  font-size: .96rem; font-weight: 800; color: #1c1b18; line-height: 1.2;
+}
+.phone.bez-page .action-desc {
+  font-size: .75rem; font-weight: 600; color: #5a5243; line-height: 1.3;
+}
+
+/* Interactive Kos island map card (matching stranden.html) */
+.phone.bez-page .sat-card {
+  background: #f4ede0;
+  border: 1.5px solid #cbb994;
+  border-radius: 18px;
+  box-shadow: 0 2px 8px rgba(68,50,20,.10);
+  overflow: hidden;
+  margin: 0 0 14px;
+}
+.phone.bez-page .sat-top {
+  background: #efe6d5;
+  border-bottom: 1px solid rgba(0,0,0,.08);
+  padding: 8px 12px 7px;
+  display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+}
+.phone.bez-page .sat-title {
+  font-size: .86rem; font-weight: 800; color: #1c1b18;
+}
+.phone.bez-page .sat-sub {
+  font-size: .74rem; font-weight: 600; color: #5e574a;
+}
+.phone.bez-page .island-map { position: relative; background: #2f85b8; }
+.phone.bez-page .island-map svg { display: block; width: 100%; height: auto; }
+.phone.bez-page .island-map .map-hit { cursor: pointer; outline: none; }
+.phone.bez-page .island-map .hit { fill: transparent; }
+.phone.bez-page .island-map .dot {
+  fill: #ffd54f; stroke: #0f3a57; stroke-width: 5;
+  transition: fill .15s ease, transform .15s ease;
+  transform-box: fill-box; transform-origin: center;
+}
+.phone.bez-page .island-map .map-hit.is-active .dot {
+  fill: #ff7043; transform: scale(1.22);
+}
+.phone.bez-page .island-map .map-pulse {
+  fill: none; stroke: #ffd54f; stroke-width: 4; opacity: 0;
+  transform-box: fill-box; transform-origin: center;
+  animation: mapRing 2.8s ease-out infinite;
+}
+@keyframes mapRing {
+  0% { transform: scale(.8); opacity: .8; }
+  100% { transform: scale(2.15); opacity: 0; }
+}
+
+/* Controls bar: Dichtbij mij + Filter pills */
+.phone.bez-page .ctrl-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 8px; flex-wrap: wrap; margin: 0 0 12px;
+}
+.phone.bez-page .near-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 13px; border-radius: 999px;
+  background: #f4ede0; border: 1.5px solid #bda67c;
+  color: #1c1b18; font-family: "Manrope", "Segoe UI", sans-serif;
+  font-size: .82rem; font-weight: 800; cursor: pointer;
+  white-space: nowrap;
+}
+.phone.bez-page .near-btn svg { width: 18px; height: 18px; display: block; flex: 0 0 18px; }
+.phone.bez-page .near-btn[aria-pressed="true"] {
+  background: #1c1b18; border-color: #1c1b18; color: #fff;
+}
+.phone.bez-page .near-btn:active { transform: scale(.97); }
+
+.phone.bez-page .filter-pills {
+  display: inline-flex; align-items: center; gap: 4px;
+  background: #f4ede0; border: 1.5px solid #d5c7aa;
+  border-radius: 999px; padding: 3px;
+}
+.phone.bez-page .fpill {
+  border: 0; background: transparent; color: #524a3c;
+  font-family: "Manrope", "Segoe UI", sans-serif;
+  font-size: .78rem; font-weight: 800; padding: 5px 11px;
+  border-radius: 999px; cursor: pointer; white-space: nowrap;
+}
+.phone.bez-page .fpill.active {
+  background: #1c1b18; color: #fff;
+}
+
+/* Nearby sights panel */
+.phone.bez-page .gps-msg {
+  margin: 0 0 12px; padding: 9px 12px; border-radius: 12px;
+  background: #f6efe0; border: 1px solid #d5c7aa;
+  font-size: .8rem; font-weight: 600; color: #3a3328; line-height: 1.35;
+}
+.phone.bez-page .near-panel {
+  background: #f5efe3; border: 1.5px solid #cbb994; border-radius: 16px;
+  overflow: hidden; margin: 0 0 14px;
+  box-shadow: 0 2px 8px rgba(68,50,20,.09);
+}
+.phone.bez-page .near-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 9px 12px; background: #ece2cd; border-bottom: 1px solid #d5c4a1;
+}
+.phone.bez-page .near-head-title { font-size: .86rem; font-weight: 800; color: #1c1b18; }
+.phone.bez-page .near-close {
+  border: 0; background: #d6be8d; color: #1c1b18; width: 26px; height: 26px;
+  border-radius: 50%; font-size: 1rem; font-weight: 800; line-height: 1;
+  cursor: pointer; display: grid; place-items: center;
+}
+.phone.bez-page .near-list { display: flex; flex-direction: column; }
+.phone.bez-page .near-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 12px; text-decoration: none; color: #1c1b18;
+  background: #fffdf8; border-bottom: 1px solid rgba(28,27,24,.08);
+}
+.phone.bez-page .near-row:last-child { border-bottom: 0; }
+.phone.bez-page .near-row img {
+  width: 44px; height: 44px; border-radius: 10px; object-fit: cover; flex: 0 0 44px;
+  background: #e8e0cf;
+}
+.phone.bez-page .near-row-name {
+  flex: 1; min-width: 0; font-size: .86rem; font-weight: 800; color: #1c1b18;
+  line-height: 1.25;
+}
+.phone.bez-page .near-dist {
+  font-size: .78rem; font-weight: 800; color: #4f4637;
+  background: #efe6d5; padding: 4px 8px; border-radius: 999px;
+  white-space: nowrap; font-variant-numeric: tabular-nums;
+}
+
+/* Section heading */
+.phone.bez-page .sec-h {
+  margin: 4px 2px 10px; padding: 0 0 6px;
+  font-size: 1.1rem; font-weight: 800; color: #1c1b18;
+  border-bottom: 2px solid #cbb994;
+}
+
+/* Warm beige accordions (matching stranden.html) */
+.phone.bez-page details.club-fold {
+  background: linear-gradient(180deg, #efe2c6 0%, #e5d4b0 100%);
+  border: 1.5px solid #bda67c; border-radius: 18px;
+  margin: 0 0 10px; overflow: hidden; scroll-margin-top: 12px;
+  box-shadow: 0 2px 6px rgba(68,50,20,.10);
+}
+.phone.bez-page details.club-fold[hidden] { display: none; }
+.phone.bez-page details.club-fold > summary {
+  list-style: none; cursor: pointer; position: relative;
+  display: flex; align-items: center; gap: 12px; flex-wrap: nowrap;
+  padding: 10px 50px 10px 12px; color: #1c1b18;
+}
+.phone.bez-page details.club-fold > summary::-webkit-details-marker { display: none; }
+.phone.bez-page details.club-fold > summary::marker { content: ""; }
+.phone.bez-page details.club-fold > summary::after {
+  content: "›"; position: absolute; right: 14px; top: 50%; margin-top: -14px;
+  width: 28px; height: 28px; border-radius: 50%;
+  background: #d6be8d; color: #1c1b18;
+  display: flex; align-items: center; justify-content: center;
+  transform: rotate(90deg); font-size: 1.25rem; font-weight: 700; line-height: 28px;
+}
+.phone.bez-page details.club-fold[open] > summary { border-bottom: 1px solid #cdb78b; }
+.phone.bez-page details.club-fold[open] > summary::after { transform: rotate(-90deg); }
+.phone.bez-page .fold-thumb {
+  flex: 0 0 52px; width: 52px; height: 52px; border-radius: 12px;
+  object-fit: cover; border: 1.5px solid rgba(255,255,255,.85);
+  box-shadow: 0 2px 6px rgba(0,0,0,.14); display: block; background: #dfd3ba;
+}
+.phone.bez-page .fold-meta {
+  flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px;
+}
+.phone.bez-page .fold-name {
+  font-weight: 800; font-size: 1.04rem; line-height: 1.25; color: #1c1b18;
+  overflow-wrap: anywhere;
+}
+.phone.bez-page .fold-count {
+  display: inline-flex; align-items: center; justify-content: center; min-width: 24px; height: 22px;
+  padding: 0 8px; border-radius: 999px; background: #3b3326; color: #fff;
+  font-size: .74rem; font-weight: 800; font-variant-numeric: tabular-nums;
+}
+.phone.bez-page .fold-hint {
+  width: 100%; font-size: .8rem; font-weight: 600; color: #5a5340; margin-top: -2px;
+}
+.phone.bez-page details.club-fold[open] .hint-open { display: none; }
+.phone.bez-page details.club-fold:not([open]) .hint-close { display: none; }
+
+/* 2-column sight photo card grid */
+.phone.bez-page .acc-body { padding: 12px; background: #fff; }
+.phone.bez-page .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.phone.bez-page .card {
+  display: block; position: relative; border-radius: 14px; overflow: hidden;
+  aspect-ratio: 1; background: #e8e2d5;
+  text-decoration: none; border: 1px solid #d5cebe;
+}
+.phone.bez-page .card[hidden] { display: none; }
+.phone.bez-page .card > img {
+  width: 100%; height: 100%; object-fit: cover; display: block;
+}
+.phone.bez-page .kind-pill {
+  position: absolute; top: 8px; left: 8px; z-index: 2;
+  padding: 3px 8px; border-radius: 999px;
+  background: rgba(255,255,255,.93); color: #1c1b18;
+  border: 1px solid #cbb994;
+  font-size: .68rem; font-weight: 800; letter-spacing: .01em;
+}
+.phone.bez-page .kind-pill.kp-entry {
+  background: #f5e2b0; color: #3a2600; border-color: #c8a24a;
+}
+.phone.bez-page .card-overlay {
+  position: absolute; inset: 0; display: flex; align-items: flex-end; padding: 10px;
+  background: linear-gradient(to top, rgba(0,0,0,.78) 0%, rgba(0,0,0,.18) 52%, transparent 100%);
+}
+.phone.bez-page .card-title {
+  display: flex; flex-direction: column; gap: 2px;
+  color: #fff; font-weight: 800; font-size: .88rem; line-height: 1.2;
+  text-shadow: 0 1px 4px rgba(0,0,0,.65);
+}
+.phone.bez-page .card-slot { position: relative; }
+.phone.bez-page .card-slot[hidden] { display: none; }
+.phone.bez-page .fav-btn {
+  position: absolute; top: 6px; right: 6px; z-index: 3;
+  width: 34px; height: 34px; border: 0; padding: 0; border-radius: 50%;
+  background: rgba(255,255,255,.94); box-shadow: 0 2px 8px rgba(0,0,0,.26);
+  display: flex; align-items: center; justify-content: center; cursor: pointer;
+}
+.phone.bez-page .fav-btn svg { width: 18px; height: 18px; display: block; }
+.phone.bez-page .fav-btn path { fill: none; stroke: #c81e4f; stroke-width: 2.2; }
+.phone.bez-page .fav-btn.on path { fill: #e0245e; stroke: #e0245e; }
+.phone.bez-page .fav-btn:active { transform: scale(.9); }
+
+/* Hero photo + blurred mirror behind first tiles */
+.phone.bez-page::before { display: none; }
+.phone.bez-page .bez-hero { position: relative; z-index: 1; aspect-ratio: 16 / 10.5; overflow: hidden; }
+.phone.bez-page .hero-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 22% 40%; display: block; }
+.phone.bez-page .hero-shade { position: absolute; inset: 0; background: linear-gradient(270deg, rgba(10,45,80,.38) 0%, rgba(10,45,80,.12) 42%, transparent 58%); }
+.phone.bez-page .hero-txt { position: absolute; top: 12px; right: 12px; width: 44%; text-align: right; display: flex; flex-direction: column; align-items: flex-end; }
+.phone.bez-page .bez-brand { display: block; width: 112px; margin-bottom: 8px; filter: drop-shadow(0 0 6px rgba(255,255,255,.55)); }
+.phone.bez-page .bez-brand img { display: block; width: 100%; height: auto; }
+.phone.bez-page .bez-title { margin: 0 0 3px; font-family: "Manrope","Segoe UI",sans-serif; font-size: clamp(1rem, 4.6vw, 1.2rem); font-weight: 800; line-height: 1.15; text-wrap: balance; color: #fff; text-shadow: 0 1px 3px rgba(0,25,50,.7), 0 2px 12px rgba(0,25,50,.45); }
+.phone.bez-page .bez-sub { margin: 0; font-size: .74rem; font-weight: 700; line-height: 1.3; color: #fff; text-shadow: 0 1px 3px rgba(0,25,50,.75); }
+.phone.bez-page .hero-mirror { position: absolute; left: 0; right: 0; top: 0; z-index: 0; pointer-events: none; overflow: hidden;
+  margin-top: calc(100% * 10.5 / 16); height: 210px;
+  -webkit-mask-image: linear-gradient(180deg,#000 0%,rgba(0,0,0,.55) 50%,transparent 100%); mask-image: linear-gradient(180deg,#000 0%,rgba(0,0,0,.55) 50%,transparent 100%); }
+.phone.bez-page .hero-mirror img { position: absolute; left: -6%; width: 112%; top: 0; height: calc(100vw * 10.5 / 16); max-height: 420px; object-fit: cover; object-position: 22% 40%; transform: scaleY(-1); filter: blur(18px) saturate(1.1); }
+.phone.bez-page .bez-main { position: relative; z-index: 2; }
+.phone.bez-page .action-grid { margin-top: -28px; position: relative; z-index: 2; }
+.phone.bez-page .card-soon { cursor: default; }
+.phone.bez-page .near-row.no-link { cursor: default; }
+.phone.bez-page .near-ph { width: 44px; height: 44px; border-radius: 10px; flex: 0 0 44px; background: #ede6d6; }
+</style>
 <link rel="stylesheet" href="hk-click.css?v=2">
 </head>
-<body>
-  <header class="app-header">
-  <div class="nav-btns">
-    <a class="nav-btn" href="index.html" title="Home">🏠</a>
-    <a class="nav-btn" href="javascript:history.back()" title="Terug">←</a>
-  </div>
-  <a class="logo" href="index.html"><span class="logo-icon">🔅</span><span class="logo-text">Hello <span>Kos</span></span></a>
-  <div class="lang-wrap">
-    <button class="lang-btn" id="langBtn" type="button" aria-haspopup="true" aria-expanded="false"><span id="flag">🇳🇱</span> <span id="code">NL</span></button>
-    <div class="lang-menu" id="langMenu">
-      <button class="lang-option" data-lang="nl" data-flag="🇳🇱" type="button">🇳🇱 Nederlands</button>
-      <button class="lang-option" data-lang="de" data-flag="🇩🇪" type="button">🇩🇪 Deutsch</button>
-      <button class="lang-option" data-lang="en" data-flag="🇬🇧" type="button">🇬🇧 English</button>
-      <button class="lang-option" data-lang="it" data-flag="🇮🇹" type="button">🇮🇹 Italiano</button>
-      <button class="lang-option" data-lang="tr" data-flag="🇹🇷" type="button">🇹🇷 Türkçe</button>
-      <button class="lang-option" data-lang="es" data-flag="🇪🇸" type="button">🇪🇸 Español</button>
+<body data-page="bezienswaardigheden">
+<div class="phone tn-page bez-page">
+  <header class="bez-hero">
+    <img class="hero-img" src="img/hk/hero-bezienswaardigheden.svg" alt="">
+    <div class="hero-shade" aria-hidden="true"></div>
+    <div class="hero-txt">
+      <a class="bez-brand" href="index.html"><img src="img/hk/logo-header-darksun.svg" data-hk-logo="1" width="977" height="418" alt="Hello Kos"></a>
+      <h1 class="bez-title" data-i18n="title">Bezienswaardigheden &amp; routes</h1>
+      <p class="bez-sub" data-i18n="sub">Audiogidsen</p>
     </div>
-  </div>
-</header>
-<div class="overlay" id="overlay"></div>
+  </header>
+  <div class="hero-mirror" aria-hidden="true"><img src="img/hk/hero-bezienswaardigheden.svg" alt=""></div>
 
-  <main class="main">
-    <h1 data-i18n="title">Bezienswaardigheden &amp; routes</h1>
-    <p class="sub" data-i18n="sub">Audiogidsen · gratis of met entree</p>
-    <div class="wide-grid">
-      <a class="card banner radar" href="route-vrij.html"><img src="img/hk/tegel-wandelradar.jpg" alt=""><div class="card-overlay"><span class="card-title" data-i18n="tileRadar">Wandelradar</span></div></a>
-      <a class="card banner route" href="route-wandel.html"><img src="img/hk/tegel-route.jpg" alt=""><div class="card-overlay"><span class="card-title" data-i18n="tileRoute">Route</span></div></a>
-      <a class="card banner wish" href="verlanglijst.html"><img src="img/hk/tegel-verlanglijst.jpg" alt=""><div class="card-overlay"><span class="card-title" data-i18n="tileWish">Mijn verlanglijst</span><span class="card-meta" id="wishCount"></span></div></a>
-    </div>
+  <main class="bez-main">
+    <!-- 2 action cards: Wandelradar & Routes (no Mijn verlanglijst) -->
+    <section class="action-grid" aria-label="Routes">
+      <a class="action-card" href="route-vrij.html">
+        <img class="action-img" src="img/hk/tegel-wandelradar.jpg" alt="Wandelradar">
+        <div class="action-body">
+          <span class="action-title" data-i18n="tileRadar">Wandelradar</span>
+          <span class="action-desc" data-i18n="descRadar">Loop vrij rond en ontdek wat vlakbij is</span>
+        </div>
+      </a>
+      <a class="action-card" href="route-wandel.html">
+        <img class="action-img" src="img/hk/tegel-route.jpg" alt="Routes">
+        <div class="action-body">
+          <span class="action-title" data-i18n="tileRoutes">Routes</span>
+          <span class="action-desc" data-i18n="descRoutes">Wandel-, auto- en eigen routes</span>
+        </div>
+      </a>
+    </section>
 
-    <div class="section-label" data-i18n="locsLabel">Locaties – tik om uit te klappen</div>
+    <!-- Interactive clickable Kos island map -->
+    <section class="sat-card">
+      <div class="sat-top">
+        <span class="sat-title" data-i18n="mapTitle">Kaart van Kos</span>
+        <span class="sat-sub" data-i18n="mapSub">Tik op een plaats om te openen</span>
+      </div>
+      <div class="island-map">
+        <svg id="kosMapSvg" viewBox="36 -48 1140 738" role="img" aria-labelledby="mapTitleSvg">
+          <title id="mapTitleSvg">Kos</title>
+          <defs>
+            <linearGradient id="seaGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#5cb8e4"/>
+              <stop offset="100%" stop-color="#2f85b8"/>
+            </linearGradient>
+          </defs>
+          <rect x="36" y="-48" width="1140" height="738" fill="url(#seaGrad)"/>
+          <path fill="#e7d9b8" stroke="#b39a68" stroke-width="6" stroke-linejoin="round" d="M450.9,407.1 L459.7,402.6 L458.3,402.2 L459.6,402.1 L459.8,400.3 L472.8,390.6 L495.8,368.3 L497.7,368.1 L498.3,365.8 L501.2,365.0 L500.7,363.9 L505.9,358.1 L508.9,358.8 L513.5,353.3 L508.9,358.1 L506.8,356.2 L510.0,352.6 L511.3,353.6 L510.2,352.5 L519.5,340.3 L521.4,335.0 L536.8,316.8 L543.9,304.9 L549.8,299.1 L560.4,293.0 L581.6,283.1 L593.2,282.4 L620.2,266.8 L630.6,265.5 L633.2,266.4 L637.4,261.0 L643.8,258.5 L648.4,258.5 L657.4,253.9 L666.0,252.2 L669.2,253.7 L675.3,248.7 L721.5,238.6 L740.8,238.6 L742.2,236.6 L749.2,234.0 L759.1,232.9 L769.1,227.9 L778.9,225.1 L780.8,221.7 L788.1,218.1 L811.5,216.3 L819.5,213.8 L832.6,206.1 L853.9,203.0 L886.5,185.9 L891.3,181.1 L901.8,176.3 L903.3,173.6 L914.5,170.5 L911.5,164.9 L906.7,132.4 L905.4,132.8 L903.2,130.0 L896.7,114.5 L887.5,100.3 L882.1,94.7 L879.6,94.3 L865.9,105.1 L857.3,108.7 L827.5,105.3 L815.7,100.3 L814.5,95.7 L812.5,95.9 L808.4,90.7 L809.2,88.9 L808.1,90.7 L804.5,90.9 L796.3,88.7 L791.1,83.3 L788.3,77.6 L791.9,77.6 L788.3,75.1 L785.7,79.6 L787.6,84.1 L783.6,85.0 L780.9,81.3 L784.5,78.5 L785.0,76.0 L782.7,75.8 L780.8,73.2 L778.5,59.1 L773.0,43.8 L772.1,36.5 L770.5,34.9 L765.8,34.6 L761.6,36.1 L751.2,44.6 L746.2,46.3 L714.6,69.1 L682.8,85.4 L672.2,88.1 L662.0,89.0 L660.7,87.9 L640.7,94.4 L617.0,96.6 L590.4,96.9 L574.5,92.6 L561.3,93.8 L514.3,117.8 L507.7,119.3 L493.2,132.8 L466.9,151.2 L458.9,158.3 L431.9,175.0 L413.8,183.4 L405.9,185.5 L396.4,185.4 L386.7,191.3 L376.6,190.6 L376.5,187.7 L378.6,185.9 L376.0,187.1 L369.5,202.8 L364.6,210.2 L360.3,213.8 L355.8,213.2 L351.7,214.6 L345.6,221.2 L332.5,239.5 L326.6,244.0 L310.7,268.7 L304.0,272.4 L300.7,271.6 L292.0,282.3 L286.4,282.7 L276.0,304.3 L268.2,313.8 L265.6,319.8 L236.2,362.4 L225.2,376.1 L216.1,383.6 L210.2,385.7 L200.5,380.0 L198.5,381.3 L195.5,380.8 L187.4,377.0 L184.4,378.2 L180.1,376.7 L160.7,376.5 L159.1,373.0 L162.3,372.6 L163.4,374.6 L164.5,372.7 L159.3,371.7 L155.9,372.8 L155.6,374.7 L154.6,373.0 L151.8,373.2 L143.8,380.2 L138.2,380.7 L135.6,384.5 L132.0,386.3 L131.7,388.5 L130.3,385.9 L126.0,385.6 L123.0,391.2 L121.5,389.7 L118.7,390.5 L113.7,395.0 L112.0,392.0 L105.5,389.0 L99.4,389.3 L97.1,392.9 L94.5,392.6 L94.9,395.8 L88.8,404.2 L80.5,398.4 L81.7,407.0 L80.1,410.5 L79.7,420.3 L73.2,430.0 L72.6,434.1 L78.1,439.8 L78.0,444.0 L80.9,443.5 L80.6,447.3 L83.1,447.2 L84.6,451.9 L82.9,459.6 L80.2,462.3 L80.7,470.4 L75.6,493.3 L71.7,500.0 L71.7,508.7 L80.1,518.5 L81.1,533.7 L85.2,537.5 L86.1,542.1 L94.9,546.5 L96.7,549.9 L103.8,555.2 L109.7,563.9 L111.3,570.2 L114.3,573.4 L117.3,582.4 L119.7,585.2 L129.9,588.3 L140.1,596.4 L143.3,600.5 L141.0,606.4 L143.1,609.3 L149.3,607.7 L150.6,605.6 L152.7,606.1 L156.6,612.7 L163.0,615.9 L168.5,616.7 L172.8,620.1 L175.5,617.7 L178.9,618.4 L181.5,616.7 L167.0,593.6 L166.8,589.3 L169.7,583.8 L170.3,578.0 L166.4,570.8 L169.1,557.8 L167.2,550.8 L168.4,541.7 L166.9,539.0 L171.6,532.4 L174.2,531.3 L176.8,523.7 L183.0,522.8 L183.2,520.4 L187.2,519.4 L191.9,514.9 L198.2,517.7 L200.9,512.1 L197.7,508.2 L199.6,506.9 L199.1,503.0 L200.6,501.5 L198.3,500.6 L197.9,494.5 L193.0,483.8 L186.0,475.8 L177.7,470.7 L176.9,466.2 L179.2,463.8 L175.8,466.0 L173.4,462.2 L175.1,450.2 L179.3,442.7 L185.7,436.0 L196.6,429.1 L210.5,426.1 L210.5,424.0 L215.5,420.6 L218.1,421.6 L224.7,418.0 L227.5,420.0 L229.4,417.2 L235.7,414.9 L245.2,417.5 L240.6,414.2 L242.9,408.5 L260.6,398.7 L282.0,393.0 L303.4,389.8 L324.8,388.6 L347.3,390.3 L357.3,394.9 L363.9,395.3 L380.7,401.4 L392.8,404.1 L398.5,407.5 L401.5,407.2 L425.7,416.6 L439.8,413.1 L446.7,414.2 Z"/>
+        <g class="map-hit" data-target="acc-kos" role="button" tabindex="0">
+          <circle class="map-pulse" cx="809.2" cy="88.9" r="18" style="animation-delay:0.00s"/>
+          <circle class="hit" cx="809.2" cy="88.9" r="66"/>
+          <circle class="dot" cx="809.2" cy="88.9" r="17"/>
+          <text x="790" y="54" text-anchor="end" font-size="28" fill="#ffffff" stroke="#0f3a57" stroke-width="6" paint-order="stroke fill" font-weight="800" font-family="Manrope, system-ui, sans-serif" data-i18n="grpKos">Kos-stad</text>
+        </g>
+        <g class="map-hit" data-target="acc-psalidi" role="button" tabindex="0">
+          <circle class="map-pulse" cx="887.5" cy="100.3" r="18" style="animation-delay:0.18s"/>
+          <circle class="hit" cx="887.5" cy="100.3" r="66"/>
+          <circle class="dot" cx="887.5" cy="100.3" r="17"/>
+          <text x="916" y="110" text-anchor="start" font-size="28" fill="#ffffff" stroke="#0f3a57" stroke-width="6" paint-order="stroke fill" font-weight="800" font-family="Manrope, system-ui, sans-serif">Psalidi</text>
+        </g>
+        <g class="map-hit" data-target="acc-platani" role="button" tabindex="0">
+          <circle class="map-pulse" cx="730" cy="152" r="18" style="animation-delay:0.36s"/>
+          <circle class="hit" cx="730" cy="152" r="66"/>
+          <circle class="dot" cx="730" cy="152" r="17"/>
+          <text x="758" y="196" text-anchor="start" font-size="28" fill="#ffffff" stroke="#0f3a57" stroke-width="6" paint-order="stroke fill" font-weight="800" font-family="Manrope, system-ui, sans-serif">Platani</text>
+        </g>
+        <g class="map-hit" data-target="acc-antimachia" role="button" tabindex="0">
+          <circle class="map-pulse" cx="432" cy="304" r="18" style="animation-delay:0.54s"/>
+          <circle class="hit" cx="432" cy="304" r="66"/>
+          <circle class="dot" cx="432" cy="304" r="17"/>
+          <text x="402" y="312" text-anchor="end" font-size="28" fill="#ffffff" stroke="#0f3a57" stroke-width="6" paint-order="stroke fill" font-weight="800" font-family="Manrope, system-ui, sans-serif">Antimachia</text>
+        </g>
+        <g class="map-hit" data-target="acc-zia" role="button" tabindex="0">
+          <circle class="map-pulse" cx="642" cy="204" r="18" style="animation-delay:0.72s"/>
+          <circle class="hit" cx="642" cy="204" r="66"/>
+          <circle class="dot" cx="642" cy="204" r="17"/>
+          <text x="668" y="244" text-anchor="start" font-size="28" fill="#ffffff" stroke="#0f3a57" stroke-width="6" paint-order="stroke fill" font-weight="800" font-family="Manrope, system-ui, sans-serif">Zia</text>
+        </g>
+        <g class="map-hit" data-target="acc-pyli" role="button" tabindex="0">
+          <circle class="map-pulse" cx="588" cy="218" r="18" style="animation-delay:0.90s"/>
+          <circle class="hit" cx="588" cy="218" r="66"/>
+          <circle class="dot" cx="588" cy="218" r="17"/>
+          <text x="558" y="226" text-anchor="end" font-size="28" fill="#ffffff" stroke="#0f3a57" stroke-width="6" paint-order="stroke fill" font-weight="800" font-family="Manrope, system-ui, sans-serif">Pyli</text>
+        </g>
+        <g class="map-hit" data-target="acc-tigaki" role="button" tabindex="0">
+          <circle class="map-pulse" cx="583.8" cy="95.1" r="18" style="animation-delay:1.08s"/>
+          <circle class="hit" cx="583.8" cy="95.1" r="66"/>
+          <circle class="dot" cx="583.8" cy="95.1" r="17"/>
+          <text x="598" y="60" text-anchor="middle" font-size="28" fill="#ffffff" stroke="#0f3a57" stroke-width="6" paint-order="stroke fill" font-weight="800" font-family="Manrope, system-ui, sans-serif">Tigaki</text>
+        </g>
+        <g class="map-hit" data-target="acc-marmari" role="button" tabindex="0">
+          <circle class="map-pulse" cx="504.9" cy="122" r="18" style="animation-delay:1.26s"/>
+          <circle class="hit" cx="504.9" cy="122" r="66"/>
+          <circle class="dot" cx="504.9" cy="122" r="17"/>
+          <text x="480" y="92" text-anchor="end" font-size="28" fill="#ffffff" stroke="#0f3a57" stroke-width="6" paint-order="stroke fill" font-weight="800" font-family="Manrope, system-ui, sans-serif">Marmari</text>
+        </g>
+        <g class="map-hit" data-target="acc-mastichari" role="button" tabindex="0">
+          <circle class="map-pulse" cx="377.5" cy="193.6" r="18" style="animation-delay:1.44s"/>
+          <circle class="hit" cx="377.5" cy="193.6" r="66"/>
+          <circle class="dot" cx="377.5" cy="193.6" r="17"/>
+          <text x="348" y="198" text-anchor="end" font-size="28" fill="#ffffff" stroke="#0f3a57" stroke-width="6" paint-order="stroke fill" font-weight="800" font-family="Manrope, system-ui, sans-serif">Mastichari</text>
+        </g>
+        <g class="map-hit" data-target="acc-kefalos" role="button" tabindex="0">
+          <circle class="map-pulse" cx="171.3" cy="456.7" r="18" style="animation-delay:1.62s"/>
+          <circle class="hit" cx="171.3" cy="456.7" r="66"/>
+          <circle class="dot" cx="171.3" cy="456.7" r="17"/>
+          <text x="202" y="468" text-anchor="start" font-size="28" fill="#ffffff" stroke="#0f3a57" stroke-width="6" paint-order="stroke fill" font-weight="800" font-family="Manrope, system-ui, sans-serif">Kefalos</text>
+        </g>
+        <g class="map-hit" data-target="acc-kardamena" role="button" tabindex="0">
+          <circle class="map-pulse" cx="506" cy="354.3" r="18" style="animation-delay:1.80s"/>
+          <circle class="hit" cx="506" cy="354.3" r="66"/>
+          <circle class="dot" cx="506" cy="354.3" r="17"/>
+          <text x="536" y="365" text-anchor="start" font-size="28" fill="#ffffff" stroke="#0f3a57" stroke-width="6" paint-order="stroke fill" font-weight="800" font-family="Manrope, system-ui, sans-serif">Kardamena</text>
+        </g>
+        <g class="map-hit" data-target="acc-limnionas" role="button" tabindex="0">
+          <circle class="map-pulse" cx="159.9" cy="374.7" r="18" style="animation-delay:1.98s"/>
+          <circle class="hit" cx="159.9" cy="374.7" r="66"/>
+          <circle class="dot" cx="159.9" cy="374.7" r="17"/>
+          <text x="160" y="340" text-anchor="middle" font-size="28" fill="#ffffff" stroke="#0f3a57" stroke-width="6" paint-order="stroke fill" font-weight="800" font-family="Manrope, system-ui, sans-serif">Limnionas</text>
+        </g>
+        </svg>
+      </div>
+    </section>
 
-    <div class="acc open">
-      <button type="button" class="acc-btn" onclick="this.parentElement.classList.toggle('open')">
-        <span data-i18n="grpKos">Kos-stad</span>
-        <span style="display:flex;align-items:center;gap:8px"><span class="count" data-i18n="n28">28 plekken</span><span class="chevron">▼</span></span>
+    <!-- Controls bar: Dichtbij mij + Filter -->
+    <div class="ctrl-bar">
+      <button type="button" class="near-btn" id="nearBtn" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm8.94 3A9 9 0 0 0 13 3.06V1h-2v2.06A9 9 0 0 0 3.06 11H1v2h2.06A9 9 0 0 0 11 20.94V23h2v-2.06A9 9 0 0 0 20.94 13H23v-2h-2.06zM12 19a7 7 0 1 1 0-14 7 7 0 0 1 0 14z"/></svg>
+        <span id="nearLabel" data-i18n="near">Dichtbij mij</span>
       </button>
-      <div class="acc-panel"><div class="grid">
-        <a class="card" href="sight-witte-trappen.html"><img src="img/hk/sight-witte-trappen-card.jpg" alt="Witte trappen" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1613395877344-13d4a8e0d49e?w=400&h=400&fit=crop&q=80'"><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-witte-trappen">Witte trappen</span><span class="card-meta" data-i18n="tag-free">Gratis</span></span></div></a>
-        <a class="card" href="sight-agora.html"><img src="img/hk/sight-agora-card.jpg" alt="Agora oude markt" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1601581875309-fafbf2d3ed3a?w=400&h=400&fit=crop&q=80'"><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-agora">Agora oude markt</span><span class="card-meta" data-i18n="tag-free">Gratis</span></span></div></a>
-        <a class="card" href="sight-albergo-gelsomino.html"><img src="img/hk/sight-albergo-gelsomino-card.jpg" alt="Albergo Gelsamino" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1566073771259-6a8506099945?w=400&h=400&fit=crop&q=80'"><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-albergo-gelsomino">Albergo Gelsamino</span><span class="card-meta" data-i18n="tag-free">Gratis</span></span></div></a>
-        <a class="card" href="sight-altaar-dionysos.html"><img src="img/hk/sight-altaar-dionysos-card.jpg" alt="Altaar Dionysos" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1552832230-c0197dd311b5?w=400&h=400&fit=crop&q=80'"><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-altaar-dionysos">Altaar Dionysos</span><span class="card-meta" data-i18n="tag-free">Gratis</span></span></div></a>
-        <a class="card" href="sight-archeologisch-museum.html"><img src="img/hk/sight-archeologisch-museum-card.jpg" alt="Archeologisch museum" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1566127444979-b3d2b654e3d7?w=400&h=400&fit=crop&q=80'"><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-archeologisch-museum">Archeologisch museum</span><span class="card-meta" data-i18n="tag-entry">Entree</span></span></div></a>
-        <a class="card" href="sight-belastingpoort.html"><img src="img/hk/sight-belastingpoort-card.jpg" alt="Belastingpoort" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1601581875309-fafbf2d3ed3a?w=400&h=400&fit=crop&q=80'"><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-belastingpoort">Belastingpoort</span><span class="card-meta" data-i18n="tag-free">Gratis</span></span></div></a>
-        <a class="card" href="sight-boom-hippocrates.html"><img src="img/hk/sight-boom-hippocrates-card.jpg" alt="Boom Hippocrates" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1502082553048-f009c37129b9?w=400&h=400&fit=crop&q=80'"><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-boom-hippocrates">Boom Hippocrates</span><span class="card-meta" data-i18n="tag-free">Gratis</span></span></div></a>
-        <a class="card" href="sight-casa-del-fascio.html"><img src="img/hk/sight-casa-del-fascio-card.jpg" alt="Casa del Fascio" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1523906834658-6e24ef2386f9?w=400&h=400&fit=crop&q=80'"><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-casa-del-fascio">Casa del Fascio</span><span class="card-meta" data-i18n="tag-free">Gratis</span></span></div></a>
-        <a class="card" href="sight-casa-romana.html"><img src="img/hk/sight-casa-romana-card.jpg" alt="Casa Romana" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1552832230-c0197dd311b5?w=400&h=400&fit=crop&q=80'"><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-casa-romana">Casa Romana</span><span class="card-meta" data-i18n="tag-entry">Entree</span></span></div></a>
-        <a class="card" href="sight-defterdar.html"><img src="bezienswaardigheden.jpg" alt="Defterdar moskee" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1564769625905-50e93615e769?w=400&h=400&fit=crop&q=80'"><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-defterdar">Defterdar moskee</span><span class="card-meta" data-i18n="tag-free">Gratis</span></span></div></a>
-        <a class="card" href="sight-eski-tzami.html"><img src="img/hk/sight-eski-tzami-card.jpg" alt="Eskitzami moskee" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1564769625905-50e93615e769?w=400&h=400&fit=crop&q=80'"><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-eski-tzami">Eskitzami moskee</span><span class="card-meta" data-i18n="tag-free">Gratis</span></span></div></a>
-        <a class="card" href="sight-i-love-kos.html"><img src="img/hk/sight-i-love-kos-card.jpg" alt="I love Kos" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?w=400&h=400&fit=crop&q=80'"><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-i-love-kos">I love Kos</span><span class="card-meta" data-i18n="tag-free">Gratis</span></span></div></a>
-        <a class="card" href="sight-katholieke-kerk.html"><img src="img/hk/sight-katholieke-kerk-card.jpg" alt="Katholieke kerk" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1548013146-72479768bada?w=400&h=400&fit=crop&q=80'"><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-katholieke-kerk">Katholieke kerk</span><span class="card-meta" data-i18n="tag-free">Gratis</span></span></div></a>
-        <a class="card" href="sight-neratzia.html"><img src="img/hk/sight-neratzia-card.jpg" alt="Kasteel Neratzia" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1555881400-74d7acaacd8b?w=400&h=400&fit=crop&q=80'"><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-neratzia">Kasteel Neratzia</span><span class="card-meta" data-i18n="tag-free">Gratis</span></span></div></a>
-        <a class="card" href="sight-kathedraal.html"><img src="img/hk/sight-kathedraal.jpg" alt="Kathedraal" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1548013146-72479768bada?w=400&h=400&fit=crop&q=80'"><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-kathedraal">Kathedraal</span><span class="card-meta" data-i18n="tag-free">Gratis</span></span></div></a>
-        <a class="card" href="sight-paraskevi.html"><img src="img/hk/sight-paraskevi.jpg" alt="St. Paraskevi" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1548013146-72479768bada?w=400&h=400&fit=crop&q=80'"><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-paraskevi">St. Paraskevi</span><span class="card-meta" data-i18n="tag-free">Gratis</span></span></div></a>
-        <a class="card" href="sight-markthal.html"><img src="img/hk/sight-markthal-card.jpg" alt="Markthal" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1488459716781-31db52582fe9?w=400&h=400&fit=crop&q=80'"><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-markthal">Markthal</span><span class="card-meta" data-i18n="tag-free">Gratis</span></span></div></a>
-        <a class="card" href="sight-old-town.html"><img src="img/hk/sight-old-town-card.jpg" alt="Old Town" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1601581875309-fafbf2d3ed3a?w=400&h=400&fit=crop&q=80'"><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-old-town">Old Town</span><span class="card-meta" data-i18n="tag-free">Gratis</span></span></div></a>
-        <a class="card" href="sight-palazzo-giustizia.html"><img src="img/hk/sight-palazzo-giustizia-card.jpg" alt="Palazzo di Giustizia" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1523906834658-6e24ef2386f9?w=400&h=400&fit=crop&q=80'"><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-palazzo-giustizia">Palazzo di Giustizia</span><span class="card-meta" data-i18n="tag-free">Gratis</span></span></div></a>
-        <a class="card" href="sight-palm-tree-lane.html"><img src="img/hk/sight-palm-tree-lane-card.jpg" alt="Palm tree lane" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=400&h=400&fit=crop&q=80'"><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-palm-tree-lane">Palm tree lane</span><span class="card-meta" data-i18n="tag-free">Gratis</span></span></div></a>
-        <a class="card" href="sight-turks-badhuis.html"><img src="img/hk/sight-turks-badhuis-card.jpg" alt="Turks badhuis" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1540555700478-4be289fbecef?w=400&h=400&fit=crop&q=80'"><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-turks-badhuis">Turks badhuis</span><span class="card-meta" data-i18n="tag-free">Gratis</span></span></div></a>
-        <a class="card" href="sight-westelijke-opgraving.html"><img src="img/hk/sight-westelijke-opgraving-card.jpg" alt="Westelijke opgraving" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1552832230-c0197dd311b5?w=400&h=400&fit=crop&q=80'"><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-westelijke-opgraving">Westelijke opgraving</span><span class="card-meta" data-i18n="tag-free">Gratis</span></span></div></a>
-        <a class="card" href="sight-gazi-hasan.html"><img src="img/hk/sight-gazi-hasan-card.jpg" alt="Gazi Hasan moskee" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1564769625905-50e93615e769?w=400&h=400&fit=crop&q=80'"><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-gazi-hasan">Gazi Hasan moskee</span><span class="card-meta" data-i18n="tag-free">Gratis</span></span></div></a>
-        <a class="card" href="sight-hatzi-pasha.html"><img src="img/hk/sight-hatzi-pasha-card.jpg" alt="Hatzi Pasha mausoleum" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1564769625905-50e93615e769?w=400&h=400&fit=crop&q=80'"><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-hatzi-pasha">Hatzi Pasha mausoleum</span><span class="card-meta" data-i18n="tag-free">Gratis</span></span></div></a>
-        <a class="card" href="sight-morouk.html"><img src="img/hk/sight-morouk-card.jpg" alt="Morouk moskee" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1564769625905-50e93615e769?w=400&h=400&fit=crop&q=80'"><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-morouk">Morouk moskee</span><span class="card-meta" data-i18n="tag-free">Gratis</span></span></div></a>
-        <a class="card" href="sight-odeon.html"><img src="img/hk/sight-odeon-card.jpg" alt="Odeon" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1516483638261-f4dbaf036963?w=400&h=400&fit=crop&q=80'"><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-odeon">Odeon</span><span class="card-meta" data-i18n="tag-free">Gratis</span></span></div></a>
-        <a class="card" href="vlag-hijsen.html"><img src="wjd-vlag-ceremonie.jpg" alt="Hijsen van de vlag" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1525874680703-f9e3c0c4a0a0?w=400&h=400&fit=crop&q=80'"><div class="card-overlay"><span class="card-title"><span data-i18n="nm-vlag-hijsen">Hijsen van de vlag</span><span class="card-meta" data-i18n="tag-sunday">Zondag</span></span></div></a>
-        <a class="card" href="sight-aquaduct-linopotas.html"><img src="img/hk/sight-aquaduct-linopotas-card.jpg" alt="Aquaduct Linopotas" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1539650116574-75c0c6d73f6e?w=400&h=400&fit=crop&q=80'"><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-aquaduct-linopotas">Aquaduct Linopotas</span><span class="card-meta" data-i18n="tag-free">Gratis</span></span></div></a>
-      </div></div>
+      <div class="filter-pills" role="group" aria-label="Filter">
+        <button type="button" class="fpill active" data-filter="all" data-i18n="fltAll">Alles</button>
+        <button type="button" class="fpill" data-filter="free" data-i18n="fltFree">Gratis</button>
+        <button type="button" class="fpill" data-filter="entry" data-i18n="fltEntry">Entree</button>
+      </div>
     </div>
 
-    <div class="acc">
-      <button type="button" class="acc-btn" onclick="this.parentElement.classList.toggle('open')">
-        <span>Psalidi</span>
-        <span style="display:flex;align-items:center;gap:8px"><span class="count" data-i18n="n1">1 plek</span><span class="chevron">▼</span></span>
-      </button>
-      <div class="acc-panel"><div class="grid">
-        <a class="card" href="sight-therma.html"><img src="img/hk/sight-therma.jpg" alt="Therma Hot Springs" loading="lazy"><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-therma">Therma Hot Springs</span><span class="card-meta" data-i18n="tag-psalidi">Psalidi</span></span></div></a>
-      </div></div>
-    </div>
+    <p class="gps-msg" id="gpsMsg" role="status" aria-live="polite" hidden></p>
 
-    <div class="acc">
-      <button type="button" class="acc-btn" onclick="this.parentElement.classList.toggle('open')">
-        <span>Platani</span>
-        <span style="display:flex;align-items:center;gap:8px"><span class="count" data-i18n="n5">5 plekken</span><span class="chevron">▼</span></span>
-      </button>
-      <div class="acc-panel"><div class="grid">
-        <a class="card" href="sight-platani.html"><img src="img/hk/sight-platani.jpg" alt="Platani" loading="lazy"><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-platani">Platani</span><span class="card-meta" data-i18n="tag-village">Dorp</span></span></div></a>
-        <a class="card" href="sight-waterval-platani.html"><img src="img/hk/sight-waterval-platani.jpg" alt="Waterval Platani" loading="lazy"><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-waterval-platani">Waterval Platani</span><span class="card-meta" data-i18n="tag-free">Gratis</span></span></div></a>
-        <a class="card" href="sight-hippocratic-foundation.html"><img src="img/hk/sight-hippocratic-foundation-card.jpg" alt="Hippocratic Foundation" loading="lazy"><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-hippocratic-foundation">Hippocratic Foundation</span><span class="card-meta" data-i18n="tag-platani">Platani</span></span></div></a>
-        <a class="card" href="sight-asklepion.html"><img src="img/hk/sight-asklepion.jpg" alt="Asklepion" loading="lazy"><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-asklepion">Asklepion</span><span class="card-meta" data-i18n="tag-entry">Entree</span></span></div></a>
-        <a class="card" href="sight-haihoutes.html"><img src="img/hk/sight-haihoutes-card.jpg" alt="Haihoutes" loading="lazy"><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-haihoutes">Haihoutes</span><span class="card-meta" data-i18n="tag-mountain">Bergdorp</span></span></div></a>
-      </div></div>
-    </div>
+    <section class="near-panel" id="nearPanel" hidden>
+      <div class="near-head">
+        <span class="near-head-title" data-i18n="nearHead">Dichtstbijzijnde plekken</span>
+        <button type="button" class="near-close" id="nearClose" aria-label="Sluiten">×</button>
+      </div>
+      <div class="near-list" id="nearList"></div>
+    </section>
 
-    <div class="acc">
-      <button type="button" class="acc-btn" onclick="this.parentElement.classList.toggle('open')">
-        <span>Antimachia</span>
-        <span style="display:flex;align-items:center;gap:8px"><span class="count" data-i18n="n4">4 plekken</span><span class="chevron">▼</span></span>
-      </button>
-      <div class="acc-panel"><div class="grid">
-        <a class="card" href="sight-kasteel-antimachia.html"><img src="img/hk/sight-kasteel-antimachia-card.jpg" alt="Kasteel Antimachia" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1555881400-74d7acaacd8b?w=400&h=400&fit=crop&q=80'"><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-kasteel-antimachia">Kasteel Antimachia</span><span class="card-meta" data-i18n="tag-free">Gratis</span></span></div></a>
-        <a class="card" href="sight-molen-antimachia.html"><img src="img/hk/sight-molen-antimachia-card.jpg" alt="Molen Antimachia" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=400&h=400&fit=crop&q=80'"><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-molen-antimachia">Molen Antimachia</span><span class="card-meta" data-i18n="tag-free">Gratis</span></span></div></a>
-        <a class="card" href="sight-traditioneel-huis-antimachia.html"><img src="img/hk/sight-traditioneel-huis-antimachia-card.jpg" alt="Traditioneel huis" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1601581875309-fafbf2d3ed3a?w=400&h=400&fit=crop&q=80'"><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-traditioneel-huis-antimachia">Traditioneel huis</span><span class="card-meta" data-i18n="tag-entry">Entree</span></span></div></a>
-        <a class="card" href="sight-plaka.html"><img src="img/hk/sight-plaka.jpg" alt="Plaka pauwenbos" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1452570053594-10cdae1a4a7a?w=400&h=400&fit=crop&q=80'"><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-plaka">Plaka pauwenbos</span><span class="card-meta" data-i18n="tag-free">Gratis</span></span></div></a>
-      </div></div>
-    </div>
+    <h2 class="sec-h" data-i18n="locsHead">Plekken per plaats</h2>
 
-    <div class="acc">
-      <button type="button" class="acc-btn" onclick="this.parentElement.classList.toggle('open')">
-        <span>Zia</span>
-        <span style="display:flex;align-items:center;gap:8px"><span class="count" data-i18n="n2">2 plekken</span><span class="chevron">▼</span></span>
-      </button>
-      <div class="acc-panel"><div class="grid">
-        <a class="card" href="sight-zia.html"><img src="img/hk/sight-zia.jpg" alt="Zia" loading="lazy"><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-zia">Zia</span><span class="card-meta" data-i18n="tag-village">Dorp</span></span></div></a>
-        <a class="card" href="sight-natuurpark-zia.html"><img src="img/hk/sight-natuurpark-zia.jpg" alt="Natuurpark Zia" loading="lazy"><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-natuurpark-zia">Natuurpark Zia</span><span class="card-meta" data-i18n="tag-entry">Entree</span></span></div></a>
-      </div></div>
-    </div>
+    <div id="accList">
+      <details class="club-fold" id="acc-kos" data-total="29">
+        <summary>
+          <img class="fold-thumb" src="img/hk/sight-witte-trappen-card.jpg" alt="" loading="lazy">
+          <div class="fold-meta">
+            <span class="fold-name" data-i18n="grpKos">Kos-stad</span>
+            <span class="fold-count" data-count="28">28</span>
+            <span class="fold-hint hint-open" data-i18n="tap">tik om te openen</span>
+            <span class="fold-hint hint-close" data-i18n="tapClose">tik om te sluiten</span>
+          </div>
+        </summary>
+        <div class="acc-body">
+          <div class="grid">
+          <a class="card" href="sight-witte-trappen.html" data-kind="free"><img src="img/hk/sight-witte-trappen-card.jpg" alt="Witte trappen" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1613395877344-13d4a8e0d49e?w=400&h=400&fit=crop&q=80'"><span class="kind-pill" data-i18n="tag-free">Gratis</span><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-witte-trappen">Witte trappen</span></span></div></a>
+          <a class="card" href="sight-agora.html" data-kind="free"><img src="img/hk/sight-agora-card.jpg" alt="Agora oude markt" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1601581875309-fafbf2d3ed3a?w=400&h=400&fit=crop&q=80'"><span class="kind-pill" data-i18n="tag-free">Gratis</span><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-agora">Agora oude markt</span></span></div></a>
+          <a class="card" href="sight-albergo-gelsomino.html" data-kind="free"><img src="img/hk/sight-albergo-gelsomino-card.jpg" alt="Albergo Gelsamino" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1566073771259-6a8506099945?w=400&h=400&fit=crop&q=80'"><span class="kind-pill" data-i18n="tag-free">Gratis</span><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-albergo-gelsomino">Albergo Gelsamino</span></span></div></a>
+          <a class="card" href="sight-altaar-dionysos.html" data-kind="free"><img src="img/hk/sight-altaar-dionysos-card.jpg" alt="Altaar Dionysos" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1552832230-c0197dd311b5?w=400&h=400&fit=crop&q=80'"><span class="kind-pill" data-i18n="tag-free">Gratis</span><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-altaar-dionysos">Altaar Dionysos</span></span></div></a>
+          <a class="card" href="sight-archeologisch-museum.html" data-kind="entry"><img src="img/hk/sight-archeologisch-museum-card.jpg" alt="Archeologisch museum" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1566127444979-b3d2b654e3d7?w=400&h=400&fit=crop&q=80'"><span class="kind-pill kp-entry" data-i18n="tag-entry">Entree</span><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-archeologisch-museum">Archeologisch museum</span></span></div></a>
+          <a class="card" href="sight-belastingpoort.html" data-kind="free"><img src="img/hk/sight-belastingpoort-card.jpg" alt="Belastingpoort" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1601581875309-fafbf2d3ed3a?w=400&h=400&fit=crop&q=80'"><span class="kind-pill" data-i18n="tag-free">Gratis</span><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-belastingpoort">Belastingpoort</span></span></div></a>
+          <a class="card" href="sight-boom-hippocrates.html" data-kind="free"><img src="img/hk/sight-boom-hippocrates-card.jpg" alt="Boom Hippocrates" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1502082553048-f009c37129b9?w=400&h=400&fit=crop&q=80'"><span class="kind-pill" data-i18n="tag-free">Gratis</span><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-boom-hippocrates">Boom Hippocrates</span></span></div></a>
+          <a class="card" href="sight-casa-del-fascio.html" data-kind="free"><img src="img/hk/sight-casa-del-fascio-card.jpg" alt="Casa del Fascio" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1523906834658-6e24ef2386f9?w=400&h=400&fit=crop&q=80'"><span class="kind-pill" data-i18n="tag-free">Gratis</span><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-casa-del-fascio">Casa del Fascio</span></span></div></a>
+          <a class="card" href="sight-casa-romana.html" data-kind="entry"><img src="img/hk/sight-casa-romana-card.jpg" alt="Casa Romana" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1552832230-c0197dd311b5?w=400&h=400&fit=crop&q=80'"><span class="kind-pill kp-entry" data-i18n="tag-entry">Entree</span><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-casa-romana">Casa Romana</span></span></div></a>
+          <a class="card" href="sight-defterdar.html" data-kind="free"><img src="img/hk/sight-defterdar-card.svg" alt="Defterdar moskee" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1564769625905-50e93615e769?w=400&h=400&fit=crop&q=80'"><span class="kind-pill" data-i18n="tag-free">Gratis</span><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-defterdar">Defterdar moskee</span></span></div></a>
+          <a class="card" href="sight-eski-tzami.html" data-kind="free"><img src="img/hk/sight-eski-tzami-card.jpg" alt="Eskitzami moskee" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1564769625905-50e93615e769?w=400&h=400&fit=crop&q=80'"><span class="kind-pill" data-i18n="tag-free">Gratis</span><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-eski-tzami">Eskitzami moskee</span></span></div></a>
+          <a class="card" href="sight-i-love-kos.html" data-kind="free"><img src="img/hk/sight-i-love-kos-card.jpg" alt="I love Kos" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?w=400&h=400&fit=crop&q=80'"><span class="kind-pill" data-i18n="tag-free">Gratis</span><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-i-love-kos">I love Kos</span></span></div></a>
+          <a class="card" href="sight-katholieke-kerk.html" data-kind="free"><img src="img/hk/sight-katholieke-kerk-card.jpg" alt="Katholieke kerk" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1548013146-72479768bada?w=400&h=400&fit=crop&q=80'"><span class="kind-pill" data-i18n="tag-free">Gratis</span><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-katholieke-kerk">Katholieke kerk</span></span></div></a>
+          <a class="card" href="sight-neratzia.html" data-kind="free"><img src="img/hk/sight-neratzia-card.jpg" alt="Kasteel Neratzia" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1555881400-74d7acaacd8b?w=400&h=400&fit=crop&q=80'"><span class="kind-pill" data-i18n="tag-free">Gratis</span><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-neratzia">Kasteel Neratzia</span></span></div></a>
+          <a class="card" href="sight-kathedraal.html" data-kind="free"><img src="img/hk/sight-kathedraal.jpg" alt="Kathedraal" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1548013146-72479768bada?w=400&h=400&fit=crop&q=80'"><span class="kind-pill" data-i18n="tag-free">Gratis</span><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-kathedraal">Kathedraal</span></span></div></a>
+          <a class="card" href="sight-paraskevi.html" data-kind="free"><img src="img/hk/sight-paraskevi.jpg" alt="St. Paraskevi" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1548013146-72479768bada?w=400&h=400&fit=crop&q=80'"><span class="kind-pill" data-i18n="tag-free">Gratis</span><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-paraskevi">St. Paraskevi</span></span></div></a>
+          <a class="card" href="sight-markthal.html" data-kind="free"><img src="img/hk/sight-markthal-card.jpg" alt="Markthal" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1488459716781-31db52582fe9?w=400&h=400&fit=crop&q=80'"><span class="kind-pill" data-i18n="tag-free">Gratis</span><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-markthal">Markthal</span></span></div></a>
+          <a class="card" href="sight-old-town.html" data-kind="free"><img src="img/hk/sight-old-town-card.jpg" alt="Old Town" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1601581875309-fafbf2d3ed3a?w=400&h=400&fit=crop&q=80'"><span class="kind-pill" data-i18n="tag-free">Gratis</span><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-old-town">Old Town</span></span></div></a>
+          <a class="card" href="sight-palazzo-giustizia.html" data-kind="free"><img src="img/hk/sight-palazzo-giustizia-card.jpg" alt="Palazzo di Giustizia" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1523906834658-6e24ef2386f9?w=400&h=400&fit=crop&q=80'"><span class="kind-pill" data-i18n="tag-free">Gratis</span><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-palazzo-giustizia">Palazzo di Giustizia</span></span></div></a>
+          <a class="card" href="sight-palm-tree-lane.html" data-kind="free"><img src="img/hk/sight-palm-tree-lane-card.jpg" alt="Palm tree lane" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=400&h=400&fit=crop&q=80'"><span class="kind-pill" data-i18n="tag-free">Gratis</span><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-palm-tree-lane">Palm tree lane</span></span></div></a>
+          <a class="card" href="sight-turks-badhuis.html" data-kind="free"><img src="img/hk/sight-turks-badhuis-card.jpg" alt="Turks badhuis" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1540555700478-4be289fbecef?w=400&h=400&fit=crop&q=80'"><span class="kind-pill" data-i18n="tag-free">Gratis</span><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-turks-badhuis">Turks badhuis</span></span></div></a>
+          <a class="card" href="sight-westelijke-opgraving.html" data-kind="free"><img src="img/hk/sight-westelijke-opgraving-card.jpg" alt="Westelijke opgraving" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1552832230-c0197dd311b5?w=400&h=400&fit=crop&q=80'"><span class="kind-pill" data-i18n="tag-free">Gratis</span><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-westelijke-opgraving">Westelijke opgraving</span></span></div></a>
+          <a class="card" href="sight-gazi-hasan.html" data-kind="free"><img src="img/hk/sight-gazi-hasan-card.jpg" alt="Gazi Hasan moskee" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1564769625905-50e93615e769?w=400&h=400&fit=crop&q=80'"><span class="kind-pill" data-i18n="tag-free">Gratis</span><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-gazi-hasan">Gazi Hasan moskee</span></span></div></a>
+          <a class="card" href="sight-hatzi-pasha.html" data-kind="free"><img src="img/hk/sight-hatzi-pasha-card.jpg" alt="Hatzi Pasha mausoleum" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1564769625905-50e93615e769?w=400&h=400&fit=crop&q=80'"><span class="kind-pill" data-i18n="tag-free">Gratis</span><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-hatzi-pasha">Hatzi Pasha mausoleum</span></span></div></a>
+          <a class="card" href="sight-morouk.html" data-kind="free"><img src="img/hk/sight-morouk-card.jpg" alt="Morouk moskee" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1564769625905-50e93615e769?w=400&h=400&fit=crop&q=80'"><span class="kind-pill" data-i18n="tag-free">Gratis</span><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-morouk">Morouk moskee</span></span></div></a>
+          <a class="card" href="sight-odeon.html" data-kind="free"><img src="img/hk/sight-odeon-card.jpg" alt="Odeon" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1516483638261-f4dbaf036963?w=400&h=400&fit=crop&q=80'"><span class="kind-pill" data-i18n="tag-free">Gratis</span><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-odeon">Odeon</span></span></div></a>
+          <a class="card" href="vlag-hijsen.html" data-kind="free"><img src="wjd-vlag-ceremonie.jpg" alt="Hijsen van de vlag" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1525874680703-f9e3c0c4a0a0?w=400&h=400&fit=crop&q=80'"><span class="kind-pill" data-i18n="tag-sunday">Zondag</span><div class="card-overlay"><span class="card-title"><span data-i18n="nm-vlag-hijsen">Hijsen van de vlag</span></span></div></a>
+          <div class="card card-soon" data-kind="free" data-place="sight-kahal-shalom"><img src="img/hk/sight-kahal-shalom-card.svg" alt="" loading="lazy"><span class="kind-pill" data-i18n="tag-free">Gratis</span><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-kahal-shalom">Kahal Shalom-synagoge</span></span></div></div>
+          <div class="card card-soon" data-kind="free" data-place="sight-agios-nektarios"><img src="img/hk/sight-agios-nektarios-card.svg" alt="" loading="lazy"><span class="kind-pill" data-i18n="tag-free">Gratis</span><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-agios-nektarios">Klooster Agios Nektarios</span></span></div></div>
+          </div>
+        </div>
+      </details>
 
-    <div class="acc">
-      <button type="button" class="acc-btn" onclick="this.parentElement.classList.toggle('open')">
-        <span>Pyli</span>
-        <span style="display:flex;align-items:center;gap:8px"><span class="count" data-i18n="n2">2 plekken</span><span class="chevron">▼</span></span>
-      </button>
-      <div class="acc-panel"><div class="grid">
-        <a class="card" href="sight-palio-pyli.html"><img src="img/hk/sight-palio-pyli-card.jpg" alt="Palio Pyli spookdorp" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1601581875309-fafbf2d3ed3a?w=400&h=400&fit=crop&q=80'"><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-palio-pyli">Palio Pyli spookdorp</span><span class="card-meta" data-i18n="tag-climb">Gratis · klim</span></span></div></a>
-        <a class="card" href="sight-kasteel-palio-pyli.html"><img src="img/hk/sight-kasteel-palio-pyli-card.jpg" alt="Kasteel Palio Pyli" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1555881400-74d7acaacd8b?w=400&h=400&fit=crop&q=80'"><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-kasteel-palio-pyli">Kasteel Palio Pyli</span><span class="card-meta" data-i18n="tag-climb">Gratis · klim</span></span></div></a>
-      </div></div>
-    </div>
+      <details class="club-fold" id="acc-psalidi" data-total="1">
+        <summary>
+          <img class="fold-thumb" src="img/hk/sight-therma.jpg" alt="" loading="lazy">
+          <div class="fold-meta">
+            <span class="fold-name">Psalidi</span>
+            <span class="fold-count" data-count="1">1</span>
+            <span class="fold-hint hint-open" data-i18n="tap">tik om te openen</span>
+            <span class="fold-hint hint-close" data-i18n="tapClose">tik om te sluiten</span>
+          </div>
+        </summary>
+        <div class="acc-body">
+          <div class="grid">
+          <a class="card" href="sight-therma.html" data-kind="free"><img src="img/hk/sight-therma.jpg" alt="Therma Hot Springs" loading="lazy"><span class="kind-pill" data-i18n="tag-psalidi">Psalidi</span><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-therma">Therma Hot Springs</span></span></div></a>
+          </div>
+        </div>
+      </details>
 
-    <div class="acc">
-      <button type="button" class="acc-btn" onclick="this.parentElement.classList.toggle('open')">
-        <span>Tigaki</span>
-        <span style="display:flex;align-items:center;gap:8px"><span class="count" data-i18n="n2">2 plekken</span><span class="chevron">▼</span></span>
-      </button>
-      <div class="acc-panel"><div class="grid">
-        <a class="card" href="sight-tigaki.html"><img src="img/hk/sight-tigaki.jpg" alt="Tigaki" loading="lazy"><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-tigaki">Tigaki</span><span class="card-meta" data-i18n="tag-beach">Strand</span></span></div></a>
-        <a class="card" href="sight-zoutmeer-tigaki.html"><img src="img/hk/sight-zoutmeer-tigaki-card.jpg" alt="Zoutmeer" loading="lazy"><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-zoutmeer-tigaki">Zoutmeer Alikes</span><span class="card-meta" data-i18n="tag-flamingos">Flamingo’s</span></span></div></a>
-      </div></div>
-    </div>
+      <details class="club-fold" id="acc-platani" data-total="5">
+        <summary>
+          <img class="fold-thumb" src="img/hk/sight-platani.jpg" alt="" loading="lazy">
+          <div class="fold-meta">
+            <span class="fold-name">Platani</span>
+            <span class="fold-count" data-count="5">5</span>
+            <span class="fold-hint hint-open" data-i18n="tap">tik om te openen</span>
+            <span class="fold-hint hint-close" data-i18n="tapClose">tik om te sluiten</span>
+          </div>
+        </summary>
+        <div class="acc-body">
+          <div class="grid">
+          <a class="card" href="sight-platani.html" data-kind="free"><img src="img/hk/sight-platani.jpg" alt="Platani" loading="lazy"><span class="kind-pill" data-i18n="tag-village">Dorp</span><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-platani">Platani</span></span></div></a>
+          <a class="card" href="sight-waterval-platani.html" data-kind="free"><img src="img/hk/sight-waterval-platani.jpg" alt="Waterval Platani" loading="lazy"><span class="kind-pill" data-i18n="tag-free">Gratis</span><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-waterval-platani">Waterval Platani</span></span></div></a>
+          <a class="card" href="sight-hippocratic-foundation.html" data-kind="entry"><img src="img/hk/sight-hippocratic-foundation-card.jpg" alt="Hippocratic Foundation" loading="lazy"><span class="kind-pill kp-entry" data-i18n="tag-platani">Platani</span><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-hippocratic-foundation">Hippocratic Foundation</span></span></div></a>
+          <a class="card" href="sight-asklepion.html" data-kind="entry"><img src="img/hk/sight-asklepion-card.svg" alt="Asklepion" loading="lazy"><span class="kind-pill kp-entry" data-i18n="tag-entry">Entree</span><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-asklepion">Asklepion</span></span></div></a>
+          <a class="card" href="sight-haihoutes.html" data-kind="free"><img src="img/hk/sight-haihoutes-card.jpg" alt="Haihoutes" loading="lazy"><span class="kind-pill" data-i18n="tag-mountain">Bergdorp</span><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-haihoutes">Haihoutes</span></span></div></a>
+          </div>
+        </div>
+      </details>
 
-    <div class="acc">
-      <button type="button" class="acc-btn" onclick="this.parentElement.classList.toggle('open')">
-        <span>Marmari</span>
-        <span style="display:flex;align-items:center;gap:8px"><span class="count" data-i18n="n1">1 plek</span><span class="chevron">▼</span></span>
-      </button>
-      <div class="acc-panel"><div class="grid">
-        <a class="card" href="sight-marmari.html"><img src="img/hk/sight-marmari.jpg" alt="Marmari" loading="lazy"><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-marmari">Marmari</span><span class="card-meta" data-i18n="tag-coast">Kust</span></span></div></a>
-      </div></div>
-    </div>
+      <details class="club-fold" id="acc-antimachia" data-total="4">
+        <summary>
+          <img class="fold-thumb" src="img/hk/sight-kasteel-antimachia-card.jpg" alt="" loading="lazy">
+          <div class="fold-meta">
+            <span class="fold-name">Antimachia</span>
+            <span class="fold-count" data-count="4">4</span>
+            <span class="fold-hint hint-open" data-i18n="tap">tik om te openen</span>
+            <span class="fold-hint hint-close" data-i18n="tapClose">tik om te sluiten</span>
+          </div>
+        </summary>
+        <div class="acc-body">
+          <div class="grid">
+          <a class="card" href="sight-kasteel-antimachia.html" data-kind="free"><img src="img/hk/sight-kasteel-antimachia-card.jpg" alt="Kasteel Antimachia" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1555881400-74d7acaacd8b?w=400&h=400&fit=crop&q=80'"><span class="kind-pill" data-i18n="tag-free">Gratis</span><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-kasteel-antimachia">Kasteel Antimachia</span></span></div></a>
+          <a class="card" href="sight-molen-antimachia.html" data-kind="entry"><img src="img/hk/sight-molen-antimachia-card.jpg" alt="Molen Antimachia" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=400&h=400&fit=crop&q=80'"><span class="kind-pill kp-entry" data-i18n="tag-entry">Entree</span><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-molen-antimachia">Molen Antimachia</span></span></div></a>
+          <a class="card" href="sight-traditioneel-huis-antimachia.html" data-kind="entry"><img src="img/hk/sight-traditioneel-huis-antimachia-card.jpg" alt="Traditioneel huis" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1601581875309-fafbf2d3ed3a?w=400&h=400&fit=crop&q=80'"><span class="kind-pill kp-entry" data-i18n="tag-entry">Entree</span><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-traditioneel-huis-antimachia">Traditioneel huis</span></span></div></a>
+          <a class="card" href="sight-plaka.html" data-kind="free"><img src="img/hk/sight-plaka.jpg" alt="Plaka pauwenbos" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1452570053594-10cdae1a4a7a?w=400&h=400&fit=crop&q=80'"><span class="kind-pill" data-i18n="tag-free">Gratis</span><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-plaka">Plaka pauwenbos</span></span></div></a>
+          </div>
+        </div>
+      </details>
 
-    <div class="acc">
-      <button type="button" class="acc-btn" onclick="this.parentElement.classList.toggle('open')">
-        <span>Mastichari</span>
-        <span style="display:flex;align-items:center;gap:8px"><span class="count" data-i18n="n2">2 plekken</span><span class="chevron">▼</span></span>
-      </button>
-      <div class="acc-panel"><div class="grid">
-        <a class="card" href="sight-mastichari.html"><img src="img/hk/sight-mastichari.jpg" alt="Mastichari" loading="lazy"><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-mastichari">Mastichari</span><span class="card-meta" data-i18n="tag-village">Dorp</span></span></div></a>
-        <a class="card" href="sight-hippocrates-garden.html"><img src="img/hk/sight-hippocrates-garden-card.jpg" alt="Hippocrates Garden" loading="lazy"><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-hippocrates-garden">Hippocrates Garden</span><span class="card-meta" data-i18n="tag-entry">Entree</span></span></div></a>
-      </div></div>
-    </div>
+      <details class="club-fold" id="acc-zia" data-total="3">
+        <summary>
+          <img class="fold-thumb" src="img/hk/sight-zia.jpg" alt="" loading="lazy">
+          <div class="fold-meta">
+            <span class="fold-name">Zia</span>
+            <span class="fold-count" data-count="2">2</span>
+            <span class="fold-hint hint-open" data-i18n="tap">tik om te openen</span>
+            <span class="fold-hint hint-close" data-i18n="tapClose">tik om te sluiten</span>
+          </div>
+        </summary>
+        <div class="acc-body">
+          <div class="grid">
+          <a class="card" href="sight-zia.html" data-kind="free"><img src="img/hk/sight-zia.jpg" alt="Zia" loading="lazy"><span class="kind-pill" data-i18n="tag-village">Dorp</span><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-zia">Zia</span></span></div></a>
+          <a class="card" href="sight-natuurpark-zia.html" data-kind="entry"><img src="img/hk/sight-natuurpark-zia.jpg" alt="Natuurpark Zia" loading="lazy"><span class="kind-pill kp-entry" data-i18n="tag-entry">Entree</span><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-natuurpark-zia">Natuurpark Zia</span></span></div></a>
+          <div class="card card-soon" data-kind="free" data-place="sight-dikaios-christos"><img src="img/hk/sight-dikaios-christos-card.svg" alt="" loading="lazy"><span class="kind-pill" data-i18n="tag-free">Gratis</span><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-dikaios-christos">Dikaíos-berg & Christos-kapel</span></span></div></div>
+          </div>
+        </div>
+      </details>
 
-    <div class="acc">
-      <button type="button" class="acc-btn" onclick="this.parentElement.classList.toggle('open')">
-        <span>Kefalos</span>
-        <span style="display:flex;align-items:center;gap:8px"><span class="count" data-i18n="n3">3 plekken</span><span class="chevron">▼</span></span>
-      </button>
-      <div class="acc-panel"><div class="grid">
-        <a class="card" href="sight-agios-stefanos-kefalos.html"><img src="img/hk/sight-agios-stefanos-kefalos-card.jpg" alt="Agios Stefanos" loading="lazy"><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-agios-stefanos-kefalos">Agios Stefanos</span><span class="card-meta" data-i18n="tag-kefalos">Kefalos</span></span></div></a>
-        <a class="card" href="sight-kapel-agios-nikolaos.html"><img src="img/hk/sight-kapel-agios-nikolaos-card.jpg" alt="Kastri / Agios Nikolaos" loading="lazy"><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-kapel-agios-nikolaos">Kastri / Agios Nikolaos</span><span class="card-meta" data-i18n="tag-kefalos">Kefalos</span></span></div></a>
-        <a class="card" href="sight-cavo-paradiso.html"><img src="img/hk/sight-cavo-paradiso.jpg" alt="Cavo Paradiso" loading="lazy"><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-cavo-paradiso">Cavo Paradiso</span><span class="card-meta" data-i18n="tag-kefalos">Kefalos</span></span></div></a>
-      </div></div>
-    </div>
+      <details class="club-fold" id="acc-pyli" data-total="4">
+        <summary>
+          <img class="fold-thumb" src="img/hk/sight-palio-pyli-card.jpg" alt="" loading="lazy">
+          <div class="fold-meta">
+            <span class="fold-name">Pyli</span>
+            <span class="fold-count" data-count="2">2</span>
+            <span class="fold-hint hint-open" data-i18n="tap">tik om te openen</span>
+            <span class="fold-hint hint-close" data-i18n="tapClose">tik om te sluiten</span>
+          </div>
+        </summary>
+        <div class="acc-body">
+          <div class="grid">
+          <a class="card" href="sight-palio-pyli.html" data-kind="free"><img src="img/hk/sight-palio-pyli-card.jpg" alt="Palio Pyli spookdorp" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1601581875309-fafbf2d3ed3a?w=400&h=400&fit=crop&q=80'"><span class="kind-pill" data-i18n="tag-climb">Gratis · klim</span><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-palio-pyli">Palio Pyli spookdorp</span></span></div></a>
+          <a class="card" href="sight-kasteel-palio-pyli.html" data-kind="free"><img src="img/hk/sight-kasteel-palio-pyli-card.jpg" alt="Kasteel Palio Pyli" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1555881400-74d7acaacd8b?w=400&h=400&fit=crop&q=80'"><span class="kind-pill" data-i18n="tag-climb">Gratis · klim</span><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-kasteel-palio-pyli">Kasteel Palio Pyli</span></span></div></a>
+          <a class="card" href="sight-toilet-pyli.html" data-kind="free"><img src="wjd-toilet-pyli.jpg" alt="De beroemde wc" loading="lazy"><span class="kind-pill" data-i18n="tag-free">Gratis</span><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-toilet-pyli">De beroemde wc</span></span></div></a>
+          <div class="card card-soon" data-kind="free" data-place="sight-graf-charmylos"><img src="img/hk/sight-charmylos-card.svg" alt="" loading="lazy"><span class="kind-pill" data-i18n="tag-free">Gratis</span><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-graf-charmylos">Graf van Charmylos</span></span></div></div>
+          </div>
+        </div>
+      </details>
 
-    <div class="acc">
-      <button type="button" class="acc-btn" onclick="this.parentElement.classList.toggle('open')">
-        <span>Kardamena</span>
-        <span style="display:flex;align-items:center;gap:8px"><span class="count" data-i18n="n1">1 plek</span><span class="chevron">▼</span></span>
-      </button>
-      <div class="acc-panel"><div class="grid">
-        <a class="card" href="sight-kardamena.html"><img src="img/hk/sight-kardamena.jpg" alt="Kardamena" loading="lazy"><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-kardamena">Kardamena</span><span class="card-meta" data-i18n="tag-resort">Badplaats</span></span></div></a>
-      </div></div>
-    </div>
+      <details class="club-fold" id="acc-tigaki" data-total="3">
+        <summary>
+          <img class="fold-thumb" src="img/hk/sight-tigaki.jpg" alt="" loading="lazy">
+          <div class="fold-meta">
+            <span class="fold-name">Tigaki</span>
+            <span class="fold-count" data-count="2">2</span>
+            <span class="fold-hint hint-open" data-i18n="tap">tik om te openen</span>
+            <span class="fold-hint hint-close" data-i18n="tapClose">tik om te sluiten</span>
+          </div>
+        </summary>
+        <div class="acc-body">
+          <div class="grid">
+          <a class="card" href="sight-tigaki.html" data-kind="free"><img src="img/hk/sight-tigaki.jpg" alt="Tigaki" loading="lazy"><span class="kind-pill" data-i18n="tag-beach">Strand</span><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-tigaki">Tigaki</span></span></div></a>
+          <a class="card" href="sight-zoutmeer-tigaki.html" data-kind="free"><img src="img/hk/sight-zoutmeer-tigaki-card.jpg" alt="Zoutmeer" loading="lazy"><span class="kind-pill" data-i18n="tag-flamingos">Flamingo’s</span><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-zoutmeer-tigaki">Zoutmeer Alikes</span></span></div></a>
+          <a class="card" href="sight-aquaduct-linopotas.html" data-kind="free"><img src="img/hk/sight-aquaduct-linopotas-card.jpg" alt="Aquaduct Linopotas" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1539650116574-75c0c6d73f6e?w=400&h=400&fit=crop&q=80'"><span class="kind-pill" data-i18n="tag-free">Gratis</span><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-aquaduct-linopotas">Aquaduct Linopotas</span></span></div></a>
+          </div>
+        </div>
+      </details>
 
-    <div class="acc">
-      <button type="button" class="acc-btn" onclick="this.parentElement.classList.toggle('open')">
-        <span>Limnionas</span>
-        <span style="display:flex;align-items:center;gap:8px"><span class="count" data-i18n="n1">1 plek</span><span class="chevron">▼</span></span>
-      </button>
-      <div class="acc-panel"><div class="grid">
-        <a class="card" href="sight-limnionas.html"><img src="img/hk/sight-limnionas.jpg" alt="Limnionas" loading="lazy"><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-limnionas">Limnionas</span><span class="card-meta" data-i18n="tag-bay">Baai</span></span></div></a>
-      </div></div>
+      <details class="club-fold" id="acc-marmari" data-total="1">
+        <summary>
+          <img class="fold-thumb" src="img/hk/sight-marmari.jpg" alt="" loading="lazy">
+          <div class="fold-meta">
+            <span class="fold-name">Marmari</span>
+            <span class="fold-count" data-count="1">1</span>
+            <span class="fold-hint hint-open" data-i18n="tap">tik om te openen</span>
+            <span class="fold-hint hint-close" data-i18n="tapClose">tik om te sluiten</span>
+          </div>
+        </summary>
+        <div class="acc-body">
+          <div class="grid">
+          <a class="card" href="sight-marmari.html" data-kind="free"><img src="img/hk/sight-marmari.jpg" alt="Marmari" loading="lazy"><span class="kind-pill" data-i18n="tag-coast">Kust</span><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-marmari">Marmari</span></span></div></a>
+          </div>
+        </div>
+      </details>
+
+      <details class="club-fold" id="acc-mastichari" data-total="2">
+        <summary>
+          <img class="fold-thumb" src="img/hk/sight-mastichari.jpg" alt="" loading="lazy">
+          <div class="fold-meta">
+            <span class="fold-name">Mastichari</span>
+            <span class="fold-count" data-count="2">2</span>
+            <span class="fold-hint hint-open" data-i18n="tap">tik om te openen</span>
+            <span class="fold-hint hint-close" data-i18n="tapClose">tik om te sluiten</span>
+          </div>
+        </summary>
+        <div class="acc-body">
+          <div class="grid">
+          <a class="card" href="sight-mastichari.html" data-kind="free"><img src="img/hk/sight-mastichari.jpg" alt="Mastichari" loading="lazy"><span class="kind-pill" data-i18n="tag-village">Dorp</span><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-mastichari">Mastichari</span></span></div></a>
+          <a class="card" href="sight-hippocrates-garden.html" data-kind="entry"><img src="img/hk/sight-hippocrates-garden-card.jpg" alt="Hippocrates Garden" loading="lazy"><span class="kind-pill kp-entry" data-i18n="tag-entry">Entree</span><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-hippocrates-garden">Hippocrates Garden</span></span></div></a>
+          </div>
+        </div>
+      </details>
+
+      <details class="club-fold" id="acc-kefalos" data-total="8">
+        <summary>
+          <img class="fold-thumb" src="img/hk/sight-agios-stefanos-kefalos-card.jpg" alt="" loading="lazy">
+          <div class="fold-meta">
+            <span class="fold-name">Kefalos</span>
+            <span class="fold-count" data-count="3">3</span>
+            <span class="fold-hint hint-open" data-i18n="tap">tik om te openen</span>
+            <span class="fold-hint hint-close" data-i18n="tapClose">tik om te sluiten</span>
+          </div>
+        </summary>
+        <div class="acc-body">
+          <div class="grid">
+          <a class="card" href="sight-agios-stefanos-kefalos.html" data-kind="free"><img src="img/hk/sight-agios-stefanos-kefalos-card.jpg" alt="Agios Stefanos" loading="lazy"><span class="kind-pill" data-i18n="tag-kefalos">Kefalos</span><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-agios-stefanos-kefalos">Agios Stefanos</span></span></div></a>
+          <a class="card" href="sight-kapel-agios-nikolaos.html" data-kind="free"><img src="img/hk/sight-kapel-agios-nikolaos-card.jpg" alt="Kastri / Agios Nikolaos" loading="lazy"><span class="kind-pill" data-i18n="tag-kefalos">Kefalos</span><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-kapel-agios-nikolaos">Kastri / Agios Nikolaos</span></span></div></a>
+          <a class="card" href="sight-cavo-paradiso.html" data-kind="free"><img src="img/hk/sight-cavo-paradiso.jpg" alt="Cavo Paradiso" loading="lazy"><span class="kind-pill" data-i18n="tag-kefalos">Kefalos</span><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-cavo-paradiso">Cavo Paradiso</span></span></div></a>
+          <a class="card" href="sight-mylotopi.html" data-kind="free"><img src="img/hk/sight-mylotopi-card.svg" alt="Mylotopi" loading="lazy"><span class="kind-pill" data-i18n="tag-free">Gratis</span><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-mylotopi">Mylotopi</span></span></div></a>
+          <div class="card card-soon" data-kind="free" data-place="sight-kasteel-kefalos"><img src="img/hk/sight-kasteel-kefalos-card.svg" alt="" loading="lazy"><span class="kind-pill" data-i18n="tag-free">Gratis</span><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-kasteel-kefalos">Kasteel van Kefalos</span></span></div></div>
+          <div class="card card-soon" data-kind="free" data-place="sight-aspri-petra"><img src="img/hk/sight-aspri-petra-card.svg" alt="" loading="lazy"><span class="kind-pill" data-i18n="tag-free">Gratis</span><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-aspri-petra">Aspri Petra</span></span></div></div>
+          <div class="card card-soon" data-kind="free" data-place="sight-agios-mamas"><img src="img/hk/sight-agios-mamas-card.svg" alt="" loading="lazy"><span class="kind-pill" data-i18n="tag-free">Gratis</span><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-agios-mamas">Kapel Agios Mamas</span></span></div></div>
+          <div class="card card-soon" data-kind="free" data-place="sight-agios-ioannis-thymianos"><img src="img/hk/sight-agios-ioannis-thymianos-card.svg" alt="" loading="lazy"><span class="kind-pill" data-i18n="tag-free">Gratis</span><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-agios-ioannis-thymianos">Klooster Agios Ioannis Thymianos</span></span></div></div>
+          </div>
+        </div>
+      </details>
+
+      <details class="club-fold" id="acc-kardamena" data-total="1">
+        <summary>
+          <img class="fold-thumb" src="img/hk/sight-kardamena.jpg" alt="" loading="lazy">
+          <div class="fold-meta">
+            <span class="fold-name">Kardamena</span>
+            <span class="fold-count" data-count="1">1</span>
+            <span class="fold-hint hint-open" data-i18n="tap">tik om te openen</span>
+            <span class="fold-hint hint-close" data-i18n="tapClose">tik om te sluiten</span>
+          </div>
+        </summary>
+        <div class="acc-body">
+          <div class="grid">
+          <a class="card" href="sight-kardamena.html" data-kind="free"><img src="img/hk/sight-kardamena.jpg" alt="Kardamena" loading="lazy"><span class="kind-pill" data-i18n="tag-resort">Badplaats</span><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-kardamena">Kardamena</span></span></div></a>
+          </div>
+        </div>
+      </details>
+
+      <details class="club-fold" id="acc-limnionas" data-total="1">
+        <summary>
+          <img class="fold-thumb" src="img/hk/sight-limnionas.jpg" alt="" loading="lazy">
+          <div class="fold-meta">
+            <span class="fold-name">Limnionas</span>
+            <span class="fold-count" data-count="1">1</span>
+            <span class="fold-hint hint-open" data-i18n="tap">tik om te openen</span>
+            <span class="fold-hint hint-close" data-i18n="tapClose">tik om te sluiten</span>
+          </div>
+        </summary>
+        <div class="acc-body">
+          <div class="grid">
+          <a class="card" href="sight-limnionas.html" data-kind="free"><img src="img/hk/sight-limnionas.jpg" alt="Limnionas" loading="lazy"><span class="kind-pill" data-i18n="tag-bay">Baai</span><div class="card-overlay"><span class="card-title"><span data-i18n="nm-sight-limnionas">Limnionas</span></span></div></a>
+          </div>
+        </div>
+      </details>
     </div>
   </main>
+</div>
 
-  <footer class="footer">
-    <div class="footer-logo">Hello Kos</div>
-    <p><a href="mailto:info@hellokos.com">info@hellokos.com</a></p>
-  </footer>
+<nav class="dock">
+  <a href="index.html"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1v-9.5z"/></svg></span><span data-i18n="navHome">Home</span></a>
+  <a href="account.html"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4zm0 2c-4.2 0-7 2.1-7 4.2V20h14v-1.8C19 16.1 16.2 14 12 14z"/></svg></span><span data-i18n="navAcc">Account</span></a>
+  <a href="verlanglijst.html"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 4.6-7 9-7 9z"/></svg></span><span data-i18n="navFav">Favorieten</span></a>
+  <button type="button" id="homeSettings"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm9 4-2.1.6a7.7 7.7 0 0 1-.8 1.9l1.2 1.8-1.8 1.8-1.8-1.2a7.7 7.7 0 0 1-1.9.8L12 21l-.6-2.1a7.7 7.7 0 0 1-1.9-.8l-1.8 1.2-1.8-1.8 1.2-1.8a7.7 7.7 0 0 1-.8-1.9L3 12l2.1-.6a7.7 7.7 0 0 1 .8-1.9L4.7 7.7l1.8-1.8 1.8 1.2a7.7 7.7 0 0 1 1.9-.8L12 3l.6 2.1c.7.1 1.3.4 1.9.8l1.8-1.2 1.8 1.8-1.2 1.8c.4.6.7 1.2.8 1.9L21 12z"/></svg></span><span data-i18n="navSet">Instellingen</span></button>
+  <button type="button" id="langBtn" aria-haspopup="true" aria-expanded="false"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 12h16M12 4c2.8 2.4 2.8 13.6 0 16M12 4c-2.8 2.4-2.8 13.6 0 16" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span><span><span id="flag">🇳🇱</span> <span data-i18n="navLang">Taal</span></span></button>
+</nav>
+<div class="lang-menu" id="langMenu">
+  <button class="lang-option" data-lang="nl" data-flag="🇳🇱" type="button">🇳🇱 Nederlands</button>
+  <button class="lang-option" data-lang="de" data-flag="🇩🇪" type="button">🇩🇪 Deutsch</button>
+  <button class="lang-option" data-lang="en" data-flag="🇬🇧" type="button">🇬🇧 English</button>
+  <button class="lang-option" data-lang="it" data-flag="🇮🇹" type="button">🇮🇹 Italiano</button>
+  <button class="lang-option" data-lang="tr" data-flag="🇹🇷" type="button">🇹🇷 Türkçe</button>
+  <button class="lang-option" data-lang="es" data-flag="🇪🇸" type="button">🇪🇸 Español</button>
+</div>
 
+<script src="home-dict.js?v=67"></script>
 <script src="hello-kos-names.js?v=20261123g"></script>
+<script src="hello-kos-places.js"></script>
 <script>
-(function(){
-  var I18N = {
-    nl: { title: "Bezienswaardigheden & routes", sub: "Audiogidsen · gratis of met entree", locsLabel: "Locaties – tik om uit te klappen", tileRadar: "Wandelradar", tileRoute: "Route", tileWish: "Mijn verlanglijst", grpKos: "Kos-stad", n1: "1 plek", n2: "2 plekken", n3: "3 plekken", n4: "4 plekken", n5: "5 plekken", n28: "28 plekken" },
-    en: { title: "Sights & routes", sub: "Audio guides · free or with entrance", locsLabel: "Locations – tap to expand", tileRadar: "Walking radar", tileRoute: "Route", tileWish: "My wishlist", grpKos: "Kos town", n1: "1 place", n2: "2 places", n3: "3 places", n4: "4 places", n5: "5 places", n28: "28 places" },
-    de: { title: "Sehenswürdigkeiten & Routen", sub: "Audioguides · kostenlos oder mit Eintritt", locsLabel: "Orte – tippen zum Aufklappen", tileRadar: "Wanderradar", tileRoute: "Route", tileWish: "Meine Merkliste", grpKos: "Kos-Stadt", n1: "1 Ort", n2: "2 Orte", n3: "3 Orte", n4: "4 Orte", n5: "5 Orte", n28: "28 Orte" },
-    it: { title: "Attrazioni & percorsi", sub: "Audioguide · gratis o a pagamento", locsLabel: "Luoghi – tocca per espandere", tileRadar: "Radar a piedi", tileRoute: "Percorso", tileWish: "La mia lista", grpKos: "Città di Kos", n1: "1 luogo", n2: "2 luoghi", n3: "3 luoghi", n4: "4 luoghi", n5: "5 luoghi", n28: "28 luoghi" },
-    tr: { title: "Gezilecek yerler & rotalar", sub: "Sesli rehberler · ücretsiz veya giriş ücretli", locsLabel: "Yerler – açmak için dokunun", tileRadar: "Yürüyüş radarı", tileRoute: "Rota", tileWish: "Listem", grpKos: "Kos kenti", n1: "1 yer", n2: "2 yer", n3: "3 yer", n4: "4 yer", n5: "5 yer", n28: "28 yer" },
-    es: { title: "Lugares de interés y rutas", sub: "Audioguías · gratis o con entrada", locsLabel: "Lugares – toca para desplegar", tileRadar: "Radar a pie", tileRoute: "Ruta", tileWish: "Mi lista", grpKos: "Ciudad de Kos", n1: "1 lugar", n2: "2 lugares", n3: "3 lugares", n4: "4 lugares", n5: "5 lugares", n28: "28 lugares" }
+(function () {
+  var extra = {
+    nl: {
+      tagline: "Kos in je broekzak",
+      "nm-sight-kahal-shalom": "Kahal Shalom-synagoge",
+      "nm-sight-agios-nektarios": "Klooster Agios Nektarios",
+      "nm-sight-dikaios-christos": "Dikaíos-berg & Christos-kapel",
+      "nm-sight-graf-charmylos": "Graf van Charmylos",
+      "nm-sight-kasteel-kefalos": "Kasteel van Kefalos",
+      "nm-sight-aspri-petra": "Aspri Petra",
+      "nm-sight-agios-mamas": "Kapel Agios Mamas",
+      "nm-sight-agios-ioannis-thymianos": "Klooster Agios Ioannis Thymianos",
+      "nm-sight-mylotopi": "Mylotopi",
+      "nm-sight-toilet-pyli": "De beroemde wc",
+      navAcc: "Account",
+      title: "Bezienswaardigheden & routes",
+      sub: "Audiogidsen",
+      tileRadar: "Wandelradar",
+      descRadar: "Loop vrij rond en ontdek wat vlakbij is",
+      tileRoutes: "Routes",
+      descRoutes: "Wandel-, auto- en eigen routes",
+      mapTitle: "Kaart van Kos",
+      mapSub: "Tik op een plaats om te openen",
+      near: "Dichtbij mij",
+      nearLoading: "Zoeken…",
+      nearHead: "Dichtstbijzijnde plekken",
+      fltAll: "Alles",
+      fltFree: "Gratis",
+      fltEntry: "Entree",
+      locsHead: "Plekken per plaats",
+      grpKos: "Kos-stad",
+      tap: "tik om te openen",
+      tapClose: "tik om te sluiten",
+      onePlace: "1 plek",
+      manyPlaces: "{n} plekken",
+      gpsDenied: "Locatie is geweigerd. Sta locatie toe in je browser, of tik op een plaats op de kaart.",
+      gpsUnavail: "Je locatie kon niet worden bepaald. Tik op een plaats op de kaart.",
+      gpsTimeout: "Het zoeken naar je locatie duurde te lang. Probeer het opnieuw.",
+      gpsNone: "Deze browser kan je locatie niet bepalen. Tik op een plaats op de kaart."
+    },
+    de: {
+      tagline: "Kos in der Hosentasche",
+      "nm-sight-kahal-shalom": "Synagoge Kahal Shalom",
+      "nm-sight-agios-nektarios": "Kloster Agios Nektarios",
+      "nm-sight-dikaios-christos": "Berg Dikaios & Christos-Kapelle",
+      "nm-sight-graf-charmylos": "Grab des Charmylos",
+      "nm-sight-kasteel-kefalos": "Burg von Kefalos",
+      "nm-sight-aspri-petra": "Aspri Petra",
+      "nm-sight-agios-mamas": "Kapelle Agios Mamas",
+      "nm-sight-agios-ioannis-thymianos": "Kloster Agios Ioannis Thymianos",
+      "nm-sight-mylotopi": "Mylotopi",
+      "nm-sight-toilet-pyli": "Die berühmte Toilette",
+      navAcc: "Konto",
+      title: "Sehenswürdigkeiten & Routen",
+      sub: "Audioguides",
+      tileRadar: "Spazierradar",
+      descRadar: "Frei herumlaufen und entdecken, was in der Nähe liegt",
+      tileRoutes: "Routen",
+      descRoutes: "Spazier-, Auto- und eigene Routen",
+      mapTitle: "Karte von Kos",
+      mapSub: "Tippe auf einen Ort zum Öffnen",
+      near: "In meiner Nähe",
+      nearLoading: "Suche…",
+      nearHead: "Nächste Orte",
+      fltAll: "Alle",
+      fltFree: "Kostenlos",
+      fltEntry: "Eintritt",
+      locsHead: "Orte nach Region",
+      grpKos: "Kos-Stadt",
+      tap: "tippen zum Öffnen",
+      tapClose: "tippen zum Schließen",
+      onePlace: "1 Ort",
+      manyPlaces: "{n} Orte",
+      gpsDenied: "Standort wurde abgelehnt. Erlaube den Standort im Browser oder tippe auf einen Ort auf der Karte.",
+      gpsUnavail: "Dein Standort konnte nicht ermittelt werden. Tippe auf einen Ort auf der Karte.",
+      gpsTimeout: "Die Standortsuche hat zu lange gedauert. Versuche es erneut.",
+      gpsNone: "Dieser Browser kann deinen Standort nicht bestimmen. Tippe auf einen Ort auf der Karte."
+    },
+    en: {
+      tagline: "Kos in your pocket",
+      "nm-sight-kahal-shalom": "Kahal Shalom Synagogue",
+      "nm-sight-agios-nektarios": "Agios Nektarios Monastery",
+      "nm-sight-dikaios-christos": "Mount Dikaios & Christos chapel",
+      "nm-sight-graf-charmylos": "Tomb of Charmylos",
+      "nm-sight-kasteel-kefalos": "Kefalos Castle",
+      "nm-sight-aspri-petra": "Aspri Petra",
+      "nm-sight-agios-mamas": "Agios Mamas chapel",
+      "nm-sight-agios-ioannis-thymianos": "Agios Ioannis Thymianos Monastery",
+      "nm-sight-mylotopi": "Mylotopi",
+      "nm-sight-toilet-pyli": "The famous toilet",
+      navAcc: "Account",
+      title: "Sights & routes",
+      sub: "Audio guides",
+      tileRadar: "Walk radar",
+      descRadar: "Walk around freely and see what is nearby",
+      tileRoutes: "Routes",
+      descRoutes: "Walking, driving and custom routes",
+      mapTitle: "Map of Kos",
+      mapSub: "Tap a place to open it",
+      near: "Near me",
+      nearLoading: "Locating…",
+      nearHead: "Nearest places",
+      fltAll: "All",
+      fltFree: "Free",
+      fltEntry: "Ticket",
+      locsHead: "Places by village",
+      grpKos: "Kos Town",
+      tap: "tap to open",
+      tapClose: "tap to close",
+      onePlace: "1 place",
+      manyPlaces: "{n} places",
+      gpsDenied: "Location access was denied. Allow location in your browser, or tap a place on the map.",
+      gpsUnavail: "Your location could not be found. Tap a place on the map.",
+      gpsTimeout: "Finding your location took too long. Please try again.",
+      gpsNone: "This browser cannot determine your location. Tap a place on the map."
+    },
+    it: {
+      tagline: "Kos in tasca",
+      "nm-sight-kahal-shalom": "Sinagoga Kahal Shalom",
+      "nm-sight-agios-nektarios": "Monastero di Agios Nektarios",
+      "nm-sight-dikaios-christos": "Monte Dikaios e cappella di Christos",
+      "nm-sight-graf-charmylos": "Tomba di Charmylos",
+      "nm-sight-kasteel-kefalos": "Castello di Kefalos",
+      "nm-sight-aspri-petra": "Aspri Petra",
+      "nm-sight-agios-mamas": "Cappella di Agios Mamas",
+      "nm-sight-agios-ioannis-thymianos": "Monastero di Agios Ioannis Thymianos",
+      "nm-sight-mylotopi": "Mylotopi",
+      "nm-sight-toilet-pyli": "Il famoso bagno",
+      navAcc: "Account",
+      title: "Luoghi e itinerari",
+      sub: "Audioguide",
+      tileRadar: "Radar a piedi",
+      descRadar: "Cammina libero e scopri cosa c'è vicino",
+      tileRoutes: "Itinerari",
+      descRoutes: "Percorsi a piedi, in auto e personali",
+      mapTitle: "Mappa di Kos",
+      mapSub: "Tocca un luogo per aprire",
+      near: "Vicino a me",
+      nearLoading: "Ricerca…",
+      nearHead: "Luoghi più vicini",
+      fltAll: "Tutti",
+      fltFree: "Gratis",
+      fltEntry: "Ingresso",
+      locsHead: "Luoghi per località",
+      grpKos: "Kos città",
+      tap: "tocca per aprire",
+      tapClose: "tocca per chiudere",
+      onePlace: "1 luogo",
+      manyPlaces: "{n} luoghi",
+      gpsDenied: "Posizione negata. Consenti la posizione nel browser o tocca un luogo sulla mappa.",
+      gpsUnavail: "Impossibile rilevare la posizione. Tocca un luogo sulla mappa.",
+      gpsTimeout: "La ricerca della posizione ha impiegato troppo tempo. Riprova.",
+      gpsNone: "Questo browser non può rilevare la posizione. Tocca un luogo sulla mappa."
+    },
+    tr: {
+      tagline: "Kos cebinizde",
+      "nm-sight-kahal-shalom": "Kahal Shalom Sinagogu",
+      "nm-sight-agios-nektarios": "Agios Nektarios Manastırı",
+      "nm-sight-dikaios-christos": "Dikaios Dağı ve Christos şapeli",
+      "nm-sight-graf-charmylos": "Charmylos Mezarı",
+      "nm-sight-kasteel-kefalos": "Kefalos Kalesi",
+      "nm-sight-aspri-petra": "Aspri Petra",
+      "nm-sight-agios-mamas": "Agios Mamas şapeli",
+      "nm-sight-agios-ioannis-thymianos": "Agios Ioannis Thymianos Manastırı",
+      "nm-sight-mylotopi": "Mylotopi",
+      "nm-sight-toilet-pyli": "Ünlü tuvalet",
+      navAcc: "Hesap",
+      title: "Gezilecek yerler ve rotalar",
+      sub: "Sesli rehberler",
+      tileRadar: "Yürüyüş radarı",
+      descRadar: "Serbestçe dolaş ve yakındakileri keşfet",
+      tileRoutes: "Rotalar",
+      descRoutes: "Yürüyüş, araba ve kendi rotaların",
+      mapTitle: "Kos haritası",
+      mapSub: "Açmak için bir yere dokun",
+      near: "Yakınımda",
+      nearLoading: "Aranıyor…",
+      nearHead: "En yakın yerler",
+      fltAll: "Tümü",
+      fltFree: "Ücretsiz",
+      fltEntry: "Giriş",
+      locsHead: "Bölgeye göre yerler",
+      grpKos: "Kos Merkez",
+      tap: "açmak için dokun",
+      tapClose: "kapatmak için dokun",
+      onePlace: "1 yer",
+      manyPlaces: "{n} yer",
+      gpsDenied: "Konum izni reddedildi. Tarayıcıdan konum izni ver veya haritada bir yere dokun.",
+      gpsUnavail: "Konumun belirlenemedi. Haritada bir yere dokun.",
+      gpsTimeout: "Konum arama çok uzun sürdü. Tekrar dene.",
+      gpsNone: "Bu tarayıcı konumunu belirleyemiyor. Haritada bir yere dokun."
+    },
+    es: {
+      tagline: "Kos en tu bolsillo",
+      "nm-sight-kahal-shalom": "Sinagoga Kahal Shalom",
+      "nm-sight-agios-nektarios": "Monasterio de Agios Nektarios",
+      "nm-sight-dikaios-christos": "Monte Dikaios y capilla de Christos",
+      "nm-sight-graf-charmylos": "Tumba de Charmylos",
+      "nm-sight-kasteel-kefalos": "Castillo de Kefalos",
+      "nm-sight-aspri-petra": "Aspri Petra",
+      "nm-sight-agios-mamas": "Capilla de Agios Mamas",
+      "nm-sight-agios-ioannis-thymianos": "Monasterio de Agios Ioannis Thymianos",
+      "nm-sight-mylotopi": "Mylotopi",
+      "nm-sight-toilet-pyli": "El famoso aseo",
+      navAcc: "Cuenta",
+      title: "Lugares y rutas",
+      sub: "Audioguías",
+      tileRadar: "Radar a pie",
+      descRadar: "Camina libremente y descubre qué hay cerca",
+      tileRoutes: "Rutas",
+      descRoutes: "Rutas a pie, en coche y propias",
+      mapTitle: "Mapa de Kos",
+      mapSub: "Toca un lugar para abrir",
+      near: "Cerca de mí",
+      nearLoading: "Buscando…",
+      nearHead: "Lugares más cercanos",
+      fltAll: "Todos",
+      fltFree: "Gratis",
+      fltEntry: "Entrada",
+      locsHead: "Lugares por localidad",
+      grpKos: "Kos ciudad",
+      tap: "toca para abrir",
+      tapClose: "toca para cerrar",
+      onePlace: "1 lugar",
+      manyPlaces: "{n} lugares",
+      gpsDenied: "Ubicación denegada. Permite la ubicación en tu navegador o toca un lugar en el mapa.",
+      gpsUnavail: "No se pudo determinar tu ubicación. Toca un lugar en el mapa.",
+      gpsTimeout: "La búsqueda de tu ubicación tardó demasiado. Inténtalo de nuevo.",
+      gpsNone: "Tu navegador no puede determinar tu ubicación. Toca un lugar en el mapa."
+    }
   };
 
-  function setLang(l) {
-    if (!I18N[l]) l = 'nl';
-    localStorage.setItem('hk-lang', l);
-    document.documentElement.lang = l;
-    function text(k) {
-      if (I18N[l] && I18N[l][k]) return I18N[l][k];
-      if (k.indexOf("nm-") === 0 && window.HK_NAMES && HK_NAMES[l]) return HK_NAMES[l][k.slice(3)] || "";
-      if (k.indexOf("tag-") === 0 && window.HK_TAGS && HK_TAGS[l]) return HK_TAGS[l][k.slice(4)] || "";
-      return "";
-    }
-    document.querySelectorAll('[data-i18n]').forEach(function(el){
-      var value = text(el.getAttribute('data-i18n'));
-      if (value) el.textContent = value;
+  if (window.HK_DICT) {
+    Object.keys(extra).forEach(function (l) {
+      if (!window.HK_DICT[l]) window.HK_DICT[l] = {};
+      Object.assign(window.HK_DICT[l], extra[l]);
+      if (window.HK_NAMES && window.HK_NAMES[l]) {
+        Object.keys(window.HK_NAMES[l]).forEach(function (k) {
+          window.HK_DICT[l]["nm-" + k] = window.HK_NAMES[l][k];
+        });
+      }
+      if (window.HK_TAGS && window.HK_TAGS[l]) {
+        Object.keys(window.HK_TAGS[l]).forEach(function (k) {
+          window.HK_DICT[l]["tag-" + k] = window.HK_TAGS[l][k];
+        });
+      }
     });
-    var opt = document.querySelector('.lang-option[data-lang="'+l+'"]');
-    if (opt) {
-      document.getElementById('flag').textContent = opt.getAttribute('data-flag');
-      document.getElementById('code').textContent = l.toUpperCase();
-    }
-    document.querySelectorAll('.lang-option').forEach(function(o){
-      o.classList.toggle('active', o.getAttribute('data-lang') === l);
-    });
-    closeMenu();
-    document.dispatchEvent(new CustomEvent('hk-lang', { detail: l }));
   }
-
-  var langBtn = document.getElementById('langBtn');
-  var langMenu = document.getElementById('langMenu');
-  function openMenu(){ langMenu.classList.add('open'); }
-  function closeMenu(){ langMenu.classList.remove('open'); }
-  langBtn.addEventListener('click', function(e){
-    e.stopPropagation();
-    langMenu.classList.contains('open') ? closeMenu() : openMenu();
-  });
-  document.addEventListener('click', function(){ closeMenu(); });
-  document.querySelectorAll('.lang-option').forEach(function(btn){
-    btn.addEventListener('click', function(){ setLang(btn.getAttribute('data-lang')); });
-  });
-
-  var saved = localStorage.getItem('hk-lang') || 'nl';
-  setLang(saved);
+  window.HK_BEZ_EXTRA = extra;
 })();
 </script>
 <script src="hello-kos-i18n.js?v=20261208a"></script>
-<script src="hello-kos-places.js"></script>
+<script src="home.js?v=67"></script>
 <script src="hello-kos-fav.js"></script>
+<script>
+(function () {
+  var FALLBACK_COORDS = {
+    "sight-natuurpark-zia": { lat: 36.8442, lon: 27.2063 },
+    "sight-limnionas": { lat: 36.7745, lon: 26.9554 }
+  };
+
+  var EXTRA_PLACES = [
+    { id: "sight-mylotopi", name: "Mylotopi", link: "sight-mylotopi.html", photo: "img/hk/sight-mylotopi-card.svg", lat: 36.7429, lon: 26.9609 },
+    { id: "sight-toilet-pyli", name: "De beroemde wc", link: "sight-toilet-pyli.html", photo: "wjd-toilet-pyli.jpg", lat: 36.8420, lon: 27.1570 }
+,
+    { id: "sight-kahal-shalom", name: "Kahal Shalom-synagoge", link: "", photo: "img/hk/sight-kahal-shalom-card.svg", lat: 36.8936, lon: 27.2877 },
+    { id: "sight-agios-nektarios", name: "Klooster Agios Nektarios", link: "", photo: "img/hk/sight-agios-nektarios-card.svg", lat: 36.8758, lon: 27.2695 },
+    { id: "sight-dikaios-christos", name: "Dikaíos-berg & Christos-kapel", link: "", photo: "img/hk/sight-dikaios-christos-card.svg", lat: 36.8358, lon: 27.2116 },
+    { id: "sight-graf-charmylos", name: "Graf van Charmylos", link: "", photo: "img/hk/sight-charmylos-card.svg", lat: 36.8468, lon: 27.1574 },
+    { id: "sight-kasteel-kefalos", name: "Kasteel van Kefalos", link: "", photo: "img/hk/sight-kasteel-kefalos-card.svg", lat: 36.746, lon: 26.9593 },
+    { id: "sight-aspri-petra", name: "Aspri Petra", link: "", photo: "img/hk/sight-aspri-petra-card.svg", lat: 36.7279, lon: 26.9438 },
+    { id: "sight-agios-mamas", name: "Kapel Agios Mamas", link: "", photo: "img/hk/sight-agios-mamas-card.svg", lat: 36.7166, lon: 26.9596 },
+    { id: "sight-agios-ioannis-thymianos", name: "Klooster Agios Ioannis Thymianos", link: "", photo: "img/hk/sight-agios-ioannis-thymianos-card.svg", lat: 36.7097, lon: 26.9554 }
+  ];
+  var activeFilter = "all";
+  var lastCoords = null;
+
+  function lang() {
+    var l = (document.documentElement.lang || localStorage.getItem("hk-lang") || "nl").slice(0, 2);
+    return (window.HK_BEZ_EXTRA && window.HK_BEZ_EXTRA[l]) ? l : "nl";
+  }
+
+  function tx(k) {
+    var d = window.HK_BEZ_EXTRA || {};
+    var l = lang();
+    return (d[l] && d[l][k]) || (d.nl && d.nl[k]) || k;
+  }
+
+  function sightName(id, fallback) {
+    var l = lang();
+    if (window.HK_NAMES && window.HK_NAMES[l] && window.HK_NAMES[l][id]) {
+      return window.HK_NAMES[l][id];
+    }
+    var ex = window.HK_BEZ_EXTRA && window.HK_BEZ_EXTRA[l] && window.HK_BEZ_EXTRA[l]["nm-" + id];
+    if (ex) return ex;
+    return fallback || id;
+  }
+
+  function fmtCount(n) {
+    if (n === 1) return tx("onePlace");
+    return tx("manyPlaces").replace("{n}", String(n));
+  }
+
+  function fmtDist(meters) {
+    if (meters < 1000) return Math.round(meters / 10) * 10 + " m";
+    var km = (meters / 1000).toFixed(1);
+    return (lang() === "en" ? km : km.replace(".", ",")) + " km";
+  }
+
+  function haversine(lat1, lon1, lat2, lon2) {
+    var R = 6371000;
+    var toRad = Math.PI / 180;
+    var dLat = (lat2 - lat1) * toRad;
+    var dLon = (lon2 - lon1) * toRad;
+    var a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+            Math.cos(lat1 * toRad) * Math.cos(lat2 * toRad) *
+            Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  }
+
+
+  // Filter: Alles / Gratis / Entree
+  var pills = [].slice.call(document.querySelectorAll(".fpill"));
+  var folds = [].slice.call(document.querySelectorAll("#accList details.club-fold"));
+
+  function applyFilter(mode) {
+    activeFilter = mode;
+    pills.forEach(function (b) {
+      b.classList.toggle("active", b.getAttribute("data-filter") === mode);
+    });
+    folds.forEach(function (fold) {
+      var cards = [].slice.call(fold.querySelectorAll(".card"));
+      var visible = 0;
+      cards.forEach(function (c) {
+        var match = (mode === "all") || (c.getAttribute("data-kind") === mode);
+        var slot = c.parentElement && c.parentElement.classList.contains("card-slot") ? c.parentElement : c;
+        slot.hidden = !match;
+        c.hidden = !match;
+        if (match) visible++;
+      });
+      var badge = fold.querySelector(".fold-count");
+      if (badge) {
+        badge.setAttribute("data-count", String(visible));
+        badge.textContent = fmtCount(visible);
+      }
+      fold.hidden = (visible === 0);
+      if (visible === 0) fold.open = false;
+    });
+  }
+
+  pills.forEach(function (b) {
+    b.addEventListener("click", function () {
+      applyFilter(b.getAttribute("data-filter") || "all");
+    });
+  });
+
+  // Interactive Kos map dots -> highlight, open & scroll to accordion
+  var mapHits = [].slice.call(document.querySelectorAll(".island-map .map-hit"));
+  mapHits.forEach(function (hit) {
+    function go() {
+      var id = hit.getAttribute("data-target");
+      var el = id && document.getElementById(id);
+      if (!el) return;
+      if (el.hidden) applyFilter("all");
+      mapHits.forEach(function (h) { h.classList.remove("is-active"); });
+      hit.classList.add("is-active");
+      setTimeout(function () { hit.classList.remove("is-active"); }, 1200);
+      el.open = true;
+      try { el.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) { el.scrollIntoView(); }
+    }
+    hit.addEventListener("click", go);
+    hit.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); }
+    });
+  });
+
+  // Dichtbij mij
+  var nearBtn = document.getElementById("nearBtn");
+  var nearLabel = document.getElementById("nearLabel");
+  var gpsMsg = document.getElementById("gpsMsg");
+  var nearPanel = document.getElementById("nearPanel");
+  var nearList = document.getElementById("nearList");
+  var nearClose = document.getElementById("nearClose");
+
+  function showGpsMsg(msg) {
+    if (!gpsMsg) return;
+    gpsMsg.textContent = msg;
+    gpsMsg.hidden = !msg;
+  }
+
+  function renderNearby(lat, lon) {
+    var all = (window.HK_PLACES || []).concat(EXTRA_PLACES).map(function (p) {
+      var fb = FALLBACK_COORDS[p.id];
+      var plat = (typeof p.lat === "number" && isFinite(p.lat)) ? p.lat : (fb ? fb.lat : null);
+      var plon = (typeof p.lon === "number" && isFinite(p.lon)) ? p.lon : (fb ? fb.lon : null);
+      if (plat === null || plon === null) return null;
+      return {
+        id: p.id,
+        name: sightName(p.id, p.name),
+        photo: p.id === "sight-asklepion" ? "img/hk/sight-asklepion-card.svg" : p.photo,
+        link: p.link,
+        dist: haversine(lat, lon, plat, plon)
+      };
+    }).filter(Boolean).sort(function (a, b) { return a.dist - b.dist; }).slice(0, 5);
+
+    nearList.innerHTML = "";
+    all.forEach(function (item) {
+      var a = document.createElement(item.link ? "a" : "div");
+      a.className = "near-row" + (item.link ? "" : " no-link");
+      if (item.link) a.href = item.link;
+      var img;
+      if (item.photo) { img = document.createElement("img"); img.src = item.photo; img.alt = ""; img.loading = "lazy"; }
+      else { img = document.createElement("span"); img.className = "near-ph"; }
+      var nm = document.createElement("span");
+      nm.className = "near-row-name";
+      nm.textContent = item.name;
+      var d = document.createElement("span");
+      d.className = "near-dist";
+      d.textContent = fmtDist(item.dist);
+      a.appendChild(img);
+      a.appendChild(nm);
+      a.appendChild(d);
+      nearList.appendChild(a);
+    });
+    nearPanel.hidden = false;
+    nearBtn.setAttribute("aria-pressed", "true");
+    showGpsMsg("");
+  }
+
+  if (nearClose) {
+    nearClose.addEventListener("click", function () {
+      nearPanel.hidden = true;
+      nearBtn.setAttribute("aria-pressed", "false");
+    });
+  }
+
+  if (nearBtn) {
+    nearBtn.addEventListener("click", function () {
+      if (!nearPanel.hidden) {
+        nearPanel.hidden = true;
+        nearBtn.setAttribute("aria-pressed", "false");
+        return;
+      }
+      if (!navigator.geolocation) {
+        showGpsMsg(tx("gpsNone"));
+        return;
+      }
+      nearLabel.textContent = tx("nearLoading");
+      showGpsMsg("");
+      navigator.geolocation.getCurrentPosition(
+        function (pos) {
+          nearLabel.textContent = tx("near");
+          lastCoords = { lat: pos.coords.latitude, lon: pos.coords.longitude };
+          renderNearby(lastCoords.lat, lastCoords.lon);
+        },
+        function (err) {
+          nearLabel.textContent = tx("near");
+          if (err && err.code === 1) showGpsMsg(tx("gpsDenied"));
+          else if (err && err.code === 3) showGpsMsg(tx("gpsTimeout"));
+          else showGpsMsg(tx("gpsUnavail"));
+        },
+        { enableHighAccuracy: false, timeout: 10000, maximumAge: 120000 }
+      );
+    });
+  }
+
+  function refreshDynamic() {
+    applyFilter(activeFilter);
+    if (lastCoords && !nearPanel.hidden) {
+      renderNearby(lastCoords.lat, lastCoords.lon);
+    }
+  }
+
+  document.addEventListener("hk-lang", refreshDynamic);
+  refreshDynamic();
+})();
+</script>
 <script src="hk-click.js?v=2" defer></script>
 </body>
 </html>
