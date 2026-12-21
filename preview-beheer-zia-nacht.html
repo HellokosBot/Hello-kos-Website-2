@@ -123,6 +123,10 @@ h2 { font-size: 1.05rem; margin: 16px 0 8px; color: var(--gold); }
 }
 .dep-sub-actions { display: inline-flex; align-items: center; gap: 10px; }
 
+.free-pill { display: inline-flex; align-self: start; padding: 4px 10px; border-radius: 999px; background: #2e7d32; color: #fff; font-size: .78rem; font-weight: 800; }
+.free-pill[hidden] { display: none; }
+.child-tier { display: grid; gap: 8px; padding: 10px 12px; border: 1px dashed var(--border); border-radius: 12px; }
+.child-price { display: grid; gap: 8px; }
 .flex-days-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 
 .modal-bg {
@@ -257,6 +261,16 @@ h2 { font-size: 1.05rem; margin: 16px 0 8px; color: var(--gold); }
         </div>
       </div>
 
+      <div class="sub" id="childSection">
+        <h2 style="margin-top:0;">Kinderprijzen</h2>
+        <label class="check"><input type="checkbox" id="fChildOn"> Kinderprijzen toevoegen (optioneel)</label>
+        <span class="hint" style="margin-top:-4px;">Leeg of 0 = Gratis. Vul je een bedrag in, dan kun je er provisie bij zetten.</span>
+        <div id="childEditor" hidden style="display:grid;gap:10px;">
+          <div id="childTiers" style="display:grid;gap:10px;"></div>
+          <button type="button" class="btn quiet" id="btnAddChild" style="margin-top:0;">+ Kinderleeftijd toevoegen</button>
+        </div>
+      </div>
+
       <div class="sub">
         <h2 style="margin-top:0;">Tijden &amp; dagen</h2>
         <div class="choice-row">
@@ -311,7 +325,7 @@ h2 { font-size: 1.05rem; margin: 16px 0 8px; color: var(--gold); }
   </div>
 </div>
 
-<script src="preview-zia-nacht-data.js?v=3"></script>
+<script src="preview-zia-nacht-data.js?v=4"></script>
 <script>
 (function () {
   var DAYS = [
@@ -524,6 +538,45 @@ h2 { font-size: 1.05rem; margin: 16px 0 8px; color: var(--gold); }
     if (provSng) provSng.addEventListener("input", function (e) { slot.provSingle = e.target.value === "" ? "" : Number(e.target.value); onAnyChange(); });
   }
 
+  function isFreeVal(x) { return x === "" || x === null || x === undefined || isNaN(Number(x)) || Number(x) === 0; }
+  function buildChildPriceControls(container, slot, title, hasSingle) {
+    var isPct = slot.provType === "percent", sym = isPct ? "%" : "€";
+    container.className = "child-price";
+    container.innerHTML =
+      '<span class="hint" style="margin:0;font-weight:700;">' + esc(title) + '</span>'
+      + '<div class="age-row-2">'
+      + '<label>Retour (€)<input type="number" step="0.5" min="0" class="c-ret" value="' + esc(slot.retour) + '" placeholder="0 = Gratis"></label>'
+      + (hasSingle ? '<label>Enkele rit (€)<input type="number" step="0.5" min="0" class="c-sng" value="' + esc(slot.single) + '" placeholder="0 = Gratis"></label>' : '<div></div>')
+      + '</div>'
+      + '<span class="free-pill">Gratis</span>'
+      + '<div class="exc-prov-block">'
+      + '<span class="exc-prov-title">Provisie kinderprijs</span>'
+      + '<select class="c-prov-type"><option value=""' + (!slot.provType ? ' selected' : '') + '>Geen provisie</option><option value="percent"' + (slot.provType === "percent" ? ' selected' : '') + '>Percentage (%)</option><option value="fixed"' + (slot.provType === "fixed" ? ' selected' : '') + '>Vast bedrag (€)</option></select>'
+      + '<div class="age-row-2 c-prov-vals"' + (slot.provType ? '' : ' hidden') + '>'
+      + '<label>Provisie retour<span class="euro-wrap' + (isPct ? ' end' : '') + '"><span class="sym">' + sym + '</span><input type="number" step="0.5" min="0" class="c-prov-ret" value="' + esc(slot.provRetour) + '"></span></label>'
+      + (hasSingle ? '<label>Provisie enkele rit<span class="euro-wrap' + (isPct ? ' end' : '') + '"><span class="sym">' + sym + '</span><input type="number" step="0.5" min="0" class="c-prov-sng" value="' + esc(slot.provSingle) + '"></span></label>' : '<div></div>')
+      + '</div></div>';
+    var pill = container.querySelector(".free-pill"), prov = container.querySelector(".exc-prov-block"), vals = container.querySelector(".c-prov-vals");
+    function sync() {
+      var free = isFreeVal(slot.retour) && (!hasSingle || isFreeVal(slot.single));
+      pill.hidden = !free;
+      prov.hidden = free;
+    }
+    sync();
+    container.querySelector(".c-ret").addEventListener("input", function (e) { slot.retour = e.target.value === "" ? "" : Number(e.target.value); sync(); save(); });
+    var s = container.querySelector(".c-sng");
+    if (s) s.addEventListener("input", function (e) { slot.single = e.target.value === "" ? "" : Number(e.target.value); sync(); save(); });
+    container.querySelector(".c-prov-type").addEventListener("change", function (e) {
+      slot.provType = e.target.value; vals.hidden = !slot.provType;
+      var pct = slot.provType === "percent";
+      container.querySelectorAll(".euro-wrap").forEach(function (w) { w.classList.toggle("end", pct); w.querySelector(".sym").textContent = pct ? "%" : "€"; });
+      save();
+    });
+    container.querySelector(".c-prov-ret").addEventListener("input", function (e) { slot.provRetour = e.target.value === "" ? "" : Number(e.target.value); save(); });
+    var ps = container.querySelector(".c-prov-sng");
+    if (ps) ps.addEventListener("input", function (e) { slot.provSingle = e.target.value === "" ? "" : Number(e.target.value); save(); });
+  }
+
   /* View 3: Vervoersoptie bewerken */
   function renderOptionForm() {
     var opt = getOption(currentOptionId);
@@ -669,6 +722,56 @@ h2 { font-size: 1.05rem; margin: 16px 0 8px; color: var(--gold); }
       });
     }
     renderPricingBlocks();
+
+    function renderChildSection() {
+      var sec = document.getElementById("childSection");
+      sec.hidden = opt.pricingMode !== "per_person";
+      sec.style.display = opt.pricingMode !== "per_person" ? "none" : "grid";
+      var cb = document.getElementById("fChildOn");
+      cb.checked = !!opt.childPricingEnabled;
+      var ed = document.getElementById("childEditor");
+      ed.hidden = !opt.childPricingEnabled;
+      ed.style.display = opt.childPricingEnabled ? "grid" : "none";
+      var wrap = document.getElementById("childTiers");
+      wrap.innerHTML = "";
+      opt.childTiers.forEach(function (ct, idx) {
+        var box = document.createElement("div");
+        box.className = "child-tier";
+        box.innerHTML = '<div class="head-row"><span style="font-weight:800;color:var(--gold);">Kinderleeftijd ' + (idx + 1) + '</span><button type="button" class="linkish rm-ct">Verwijder</button></div>'
+          + '<label>Leeftijd<input class="ct-label" value="' + esc(ct.label) + '" placeholder="bijv. t/m 4 jaar of 5–11 jaar"></label>';
+        box.querySelector(".ct-label").addEventListener("input", function (e) { ct.label = e.target.value; save(); });
+        box.querySelector(".rm-ct").addEventListener("click", function () { opt.childTiers.splice(idx, 1); save(); renderChildSection(); });
+        if (opt.coverageMode === "all") {
+          var c = document.createElement("div");
+          buildChildPriceControls(c, ct.all, "Heel Kos", opt.hasSinglePrice);
+          box.appendChild(c);
+        } else {
+          data.locations.forEach(function (loc) {
+            var ts = opt.townPrices[loc.id];
+            if (!ts || !ts.on) return;
+            var c = document.createElement("div");
+            buildChildPriceControls(c, window.HK_ZIA_STORE.getChildPrice(opt, ct, loc.id), loc.name, opt.hasSinglePrice);
+            box.appendChild(c);
+          });
+        }
+        wrap.appendChild(box);
+      });
+    }
+    renderChildSection();
+    document.getElementById("fChildOn").onchange = function (e) {
+      opt.childPricingEnabled = e.target.checked;
+      if (opt.childPricingEnabled && !opt.childTiers.length) opt.childTiers.push({ id: "ct-" + Date.now(), label: "", all: window.HK_ZIA_STORE.makeAllPrice("", ""), towns: {} });
+      save(); renderChildSection();
+    };
+    document.getElementById("btnAddChild").onclick = function () {
+      opt.childTiers.push({ id: "ct-" + Date.now(), label: "", all: window.HK_ZIA_STORE.makeAllPrice("", ""), towns: {} });
+      save(); renderChildSection();
+    };
+    var _rpb = renderPricingBlocks;
+    renderPricingBlocks = function () { _rpb(); renderChildSection(); };
+    var _spm = syncPricingMode;
+    document.getElementById("modePerPerson").addEventListener("click", renderChildSection);
+    document.getElementById("modePerGroup").addEventListener("click", renderChildSection);
     document.getElementById("covAll").onclick = function () { opt.coverageMode = "all"; save(); renderPricingBlocks(); };
     document.getElementById("covPerTown").onclick = function () { opt.coverageMode = "per_town"; save(); renderPricingBlocks(); };
 
