@@ -1,9 +1,10 @@
-/* Shared default data & storage helpers for Hello Kos Ferry Turkije preview + Beheer (v4).
+/* Shared default data & storage helpers for Hello Kos Ferry Turkije (excursie-bodrum.html) + Beheer.
  * Pre-filled from hellokos.nl: all 7 listed boats active; real prices & times for Sea Star & Apollon 2,
  * blank placeholders (no fabricated prices) for the other 5.
  */
 (function (global) {
-  var STORAGE_KEY = "hk-preview-ferry-turkije-v4";
+  var STORAGE_KEY = "hk-ferry-turkije-v1";
+  var LEGACY_KEYS = ["hk-preview-ferry-turkije-v4"];
 
   var DEFAULT_DATA = {
     version: 4,
@@ -183,6 +184,12 @@
   function loadData() {
     try {
       var raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) {
+        for (var i = 0; i < LEGACY_KEYS.length; i++) {
+          var legacy = localStorage.getItem(LEGACY_KEYS[i]);
+          if (legacy) { raw = legacy; try { localStorage.setItem(STORAGE_KEY, legacy); } catch (e) {} break; }
+        }
+      }
       if (raw) {
         var parsed = JSON.parse(raw);
         if (parsed && Array.isArray(parsed.operators) && Array.isArray(parsed.boats)) return parsed;
