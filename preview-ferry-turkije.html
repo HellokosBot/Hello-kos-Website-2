@@ -47,7 +47,7 @@ html, body { background: #fff; color-scheme: light; font-family: "Manrope", "Seg
   transform: scaleY(-1); filter: blur(20px) saturate(1.12); pointer-events: none;
 }
 
-/* Swipe Deck: ONLY the active card is shown (display: none for inactive = ZERO peeking or overlap) */
+/* Swipe Deck: ONLY active card visible = ZERO peeking or overlap */
 .ferry-deck-wrap { position: relative; margin: 0; }
 .ferry-stage { position: relative; width: 100%; touch-action: pan-y; }
 .ferry-card {
@@ -86,18 +86,20 @@ html, body { background: #fff; color-scheme: light; font-family: "Manrope", "Seg
   background: linear-gradient(180deg, rgba(0,0,0,.3) 0%, rgba(0,0,0,0) 45%, rgba(0,0,0,.15) 100%);
 }
 
-/* Havenbelasting badge: linksboven op de foto */
+/* Clickable Havenbelasting badge: linksboven op de foto */
 .tax-badge {
-  position: absolute; top: 9px; left: 9px; z-index: 5;
+  position: absolute; top: 9px; left: 9px; z-index: 6;
   display: inline-flex; align-items: center; gap: 5px;
   padding: 5px 10px; border-radius: 999px;
-  font-size: .73rem; font-weight: 800; line-height: 1.1;
+  font: inherit; font-size: .73rem; font-weight: 800; line-height: 1.1;
   box-shadow: 0 2px 8px rgba(0,0,0,.28);
-  pointer-events: none; max-width: calc(100% - 62px);
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+  max-width: calc(100% - 62px);
 }
 .tax-badge.incl { background: rgba(15, 118, 62, .94); color: #fff; border: 1px solid rgba(255,255,255,.35); }
 .tax-badge.excl { background: rgba(185, 58, 22, .95); color: #fff; border: 1px solid rgba(255,255,255,.35); }
-.tax-badge svg { width: 13px; height: 13px; flex: 0 0 13px; display: block; }
+.tax-badge:active { transform: scale(.96); }
+.tax-badge svg { width: 14px; height: 14px; flex: 0 0 14px; display: block; }
 
 /* Favorite heart button: rechtsboven op de foto */
 .card-fav-btn {
@@ -131,63 +133,64 @@ html, body { background: #fff; color-scheme: light; font-family: "Manrope", "Seg
 }
 .port-line svg { width: 13px; height: 13px; flex: 0 0 13px; }
 
-/* Strict 2-column layout: Left = pixel-aligned 3-col prices, Right = full stacked day names */
+/* 2-column card body: Left = stacked RETOUR & ENKELE REIS, Right = full stacked day names */
 .card-cols {
   display: grid;
-  grid-template-columns: 1fr 1.04fr;
+  grid-template-columns: .94fr 1.06fr;
   gap: 7px;
   margin-bottom: 9px;
   align-items: stretch;
 }
-.col-box { border-radius: 12px; padding: 7px 8px; min-width: 0; }
-.col-prices { background: #fbf3dc; border: 1px solid #ded2b5; }
+.col-box { border-radius: 12px; padding: 7px 9px; min-width: 0; }
+.col-prices { background: #fbf3dc; border: 1px solid #ded2b5; display: flex; flex-direction: column; gap: 6px; }
 .col-times { background: #f5f2ea; border: 1px solid #dfd7c5; }
 
-/* Strict 3-column grid for BOTH price header and every age row -> pixel-straight alignment */
-.p-head, .p-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 48px 48px;
-  gap: 4px;
-  align-items: center;
-}
-.p-head {
-  padding-bottom: 4px; margin-bottom: 4px;
+/* Stacked price sections (RETOUR on top, ENKELE REIS below) with visible age labels & LEFT-aligned € amounts */
+.p-sec-h {
+  padding-bottom: 3px; margin-bottom: 3px;
   border-bottom: 1px solid rgba(18, 57, 59, .14);
-  font-size: .64rem; font-weight: 800; color: #5a5340;
-  text-transform: uppercase; letter-spacing: .02em;
+  font-size: .65rem; font-weight: 800; color: #12393b;
+  text-transform: uppercase; letter-spacing: .03em;
 }
-.p-head .h-ret { color: #12393b; text-align: right; white-space: nowrap; }
-.p-head .h-sng { text-align: right; white-space: nowrap; }
-.p-row { padding: 3px 0; font-size: .77rem; line-height: 1.2; }
+.p-sec.is-single .p-sec-h { color: #5a5340; }
+.p-row {
+  display: grid;
+  grid-template-columns: 60px minmax(0, 1fr);
+  gap: 6px;
+  align-items: center;
+  padding: 2px 0;
+  font-size: .78rem;
+  line-height: 1.22;
+}
 .p-age {
-  display: inline-flex; align-items: center; gap: 3px;
-  font-weight: 700; color: #2a261c; white-space: nowrap; overflow: hidden;
+  display: inline-flex; align-items: center; gap: 4px;
+  font-weight: 700; color: #2a261c; white-space: nowrap;
 }
-.p-age svg { width: 12px; height: 12px; color: #7a6b50; flex: 0 0 12px; }
-.p-ret {
-  font-weight: 800; font-size: .82rem; color: #12393b;
-  text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap;
+.p-age svg { width: 13px; height: 13px; color: #7a6b50; flex: 0 0 13px; }
+.p-age-txt { display: inline-block; white-space: nowrap; }
+.p-amt {
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  font-weight: 800;
+  font-size: .84rem;
+  color: #12393b;
 }
-.p-sng {
-  font-weight: 700; font-size: .74rem; color: #5a5340;
-  text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap;
-}
+.p-sec.is-single .p-amt { font-weight: 700; font-size: .8rem; color: #4a4332; }
 
 /* Full stacked day names with times aligned right */
 .t-head {
-  padding-bottom: 4px; margin-bottom: 4px;
+  padding-bottom: 3px; margin-bottom: 4px;
   border-bottom: 1px solid rgba(18, 57, 59, .14);
-  font-size: .64rem; font-weight: 800; color: #12393b;
-  text-transform: uppercase; letter-spacing: .02em;
+  font-size: .65rem; font-weight: 800; color: #12393b;
+  text-transform: uppercase; letter-spacing: .03em;
 }
 .t-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
 .t-row {
   display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px; align-items: baseline;
   font-size: .7rem; line-height: 1.24; padding: 1px 3px; border-radius: 5px;
 }
-.t-row.is-extra {
-  background: #fff1c2; border-left: 2.5px solid #d98d0b; padding-left: 4px;
-}
+.t-row.is-extra { background: #fff1c2; border-left: 2.5px solid #d98d0b; padding-left: 4px; }
 .t-day { font-weight: 700; color: #2a261c; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .t-row.is-extra .t-day { color: #8c5200; font-weight: 800; }
 .t-hrs { font-weight: 800; color: #12393b; font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
@@ -225,17 +228,18 @@ html, body { background: #fff; color-scheme: light; font-family: "Manrope", "Seg
 .deck-dot { width: 7px; height: 7px; border-radius: 50%; border: 0; padding: 0; background: #d5cebe; cursor: pointer; }
 .deck-dot.active { background: #12393b; transform: scale(1.25); }
 
-.book-modal {
-  position: fixed; inset: 0; z-index: 90; background: rgba(0,0,0,.48);
+/* Modals (Booking + Port tax info pop-up) */
+.hk-modal {
+  position: fixed; inset: 0; z-index: 95; background: rgba(0,0,0,.48);
   display: flex; align-items: center; justify-content: center; padding: 16px;
 }
-.book-modal[hidden] { display: none; }
-.book-box {
+.hk-modal[hidden] { display: none; }
+.hk-modal-box {
   width: 100%; max-width: 340px; background: #fff; border-radius: 18px;
   border: 1.5px solid #c9b592; padding: 16px; box-shadow: 0 12px 32px rgba(0,0,0,.25);
 }
-.book-box h3 { margin: 0 0 6px; font-size: 1.05rem; color: #12393b; }
-.book-box p { margin: 0 0 12px; font-size: .88rem; color: #3b3626; line-height: 1.4; }
+.hk-modal-box h3 { margin: 0 0 8px; font-size: 1.02rem; font-weight: 800; color: #12393b; }
+.hk-modal-box p { margin: 0 0 14px; font-size: .88rem; color: #2b271e; line-height: 1.48; }
 .empty-deck {
   padding: 24px 16px; text-align: center; background: #fbf3dc;
   border: 1px solid #c2bba9; border-radius: 18px; color: #3b3626; font-weight: 700;
@@ -273,11 +277,19 @@ html, body { background: #fff; color-scheme: light; font-family: "Manrope", "Seg
   </div>
 </div>
 
-<div class="book-modal" id="bookModal" hidden role="dialog" aria-modal="true">
-  <div class="book-box">
+<div class="hk-modal" id="bookModal" hidden role="dialog" aria-modal="true">
+  <div class="hk-modal-box">
     <h3 id="bookTitle">Reserveren</h3>
     <p id="bookMsg"></p>
     <button type="button" class="book-btn" id="bookClose" data-i18n="close">Sluiten</button>
+  </div>
+</div>
+
+<div class="hk-modal" id="taxModal" hidden role="dialog" aria-modal="true">
+  <div class="hk-modal-box">
+    <h3 id="taxModalTitle">Havenbelasting (€5 per persoon)</h3>
+    <p id="taxModalBody"></p>
+    <button type="button" class="book-btn" id="taxClose" data-i18n="close">Sluiten</button>
   </div>
 </div>
 
@@ -303,8 +315,11 @@ window.HK_PAGE = {
   nl: {
     title: "Dagtrip Turkije – Ferry", prev: "Vorige", next: "Volgende",
     taxIncl: "Incl. €5 havenbelasting", taxExcl: "Excl. €5 havenbelasting",
+    taxPopupTitle: "Havenbelasting (€5 per persoon)",
+    taxPopupExcl: "Bij deze overtocht is de havenbelasting van €5 per persoon niet inbegrepen in de ticketprijs. Deze betaal je apart in de haven bij het inchecken of de douane.",
+    taxPopupIncl: "Bij deze overtocht is de havenbelasting van €5 per persoon al inbegrepen in de ticketprijs. Je betaalt deze niet nog een keer in de haven.",
     portLabel: "Aankomst Bodrum", portCentrum: "Centrum", portNieuweHaven: "Nieuwe haven",
-    retourCol: "Retour", singleCol: "Enkel", freeWord: "Gratis",
+    retourCol: "Retour", singleCol: "Enkele reis", freeWord: "Gratis",
     sailTimes: "Vaartijden", book: "Reserveren",
     bookNote: "Het bestelscherm (met havenlocatie en betaling) wordt hier gekoppeld.",
     close: "Sluiten", empty: "Er staan nog geen actieve ferryboten ingesteld.", favAdd: "Bewaar als favoriet",
@@ -313,8 +328,11 @@ window.HK_PAGE = {
   de: {
     title: "Tagesausflug Türkei – Fähre", prev: "Zurück", next: "Weiter",
     taxIncl: "Inkl. 5 € Hafengebühr", taxExcl: "Exkl. 5 € Hafengebühr",
+    taxPopupTitle: "Hafengebühr (5 € pro Person)",
+    taxPopupExcl: "Bei dieser Überfahrt ist die Hafengebühr von 5 € pro Person nicht im Ticketpreis enthalten. Du zahlst sie separat im Hafen beim Check-in oder am Zoll.",
+    taxPopupIncl: "Bei dieser Überfahrt ist die Hafengebühr von 5 € pro Person bereits im Ticketpreis enthalten. Im Hafen fällt sie nicht noch einmal an.",
     portLabel: "Ankunft Bodrum", portCentrum: "Zentrum", portNieuweHaven: "Neuer Hafen",
-    retourCol: "Retour", singleCol: "Einfach", freeWord: "Gratis",
+    retourCol: "Hin & zurück", singleCol: "Einfache Fahrt", freeWord: "Gratis",
     sailTimes: "Abfahrtszeiten", book: "Reservieren",
     bookNote: "Die Buchungsseite (mit Hafenstandort und Zahlung) wird hier verknüpft.",
     close: "Schließen", empty: "Es sind noch keine aktiven Fähren hinterlegt.", favAdd: "Als Favorit speichern",
@@ -323,6 +341,9 @@ window.HK_PAGE = {
   en: {
     title: "Day trip Turkey – Ferry", prev: "Prev", next: "Next",
     taxIncl: "Incl. €5 port tax", taxExcl: "Excl. €5 port tax",
+    taxPopupTitle: "Port tax (€5 per person)",
+    taxPopupExcl: "For this crossing, the €5 port tax per person is not included in the ticket price. You pay it separately at the harbour during check-in or customs.",
+    taxPopupIncl: "For this crossing, the €5 port tax per person is already included in the ticket price. You do not pay it again at the harbour.",
     portLabel: "Arrival Bodrum", portCentrum: "Centre", portNieuweHaven: "New harbour",
     retourCol: "Return", singleCol: "One-way", freeWord: "Free",
     sailTimes: "Sailing times", book: "Book now",
@@ -333,8 +354,11 @@ window.HK_PAGE = {
   it: {
     title: "Gita in Turchia – Traghetto", prev: "Indietro", next: "Avanti",
     taxIncl: "Incl. €5 tassa portuale", taxExcl: "Escl. €5 tassa portuale",
+    taxPopupTitle: "Tassa portuale (€5 a persona)",
+    taxPopupExcl: "Per questa traversata la tassa portuale di €5 a persona non è inclusa nel biglietto. Si paga separatamente al porto al check-in o alla dogana.",
+    taxPopupIncl: "Per questa traversata la tassa portuale di €5 a persona è già inclusa nel prezzo del biglietto.",
     portLabel: "Arrivo Bodrum", portCentrum: "Centro", portNieuweHaven: "Nuovo porto",
-    retourCol: "A/R", singleCol: "Andata", freeWord: "Gratis",
+    retourCol: "Andata e ritorno", singleCol: "Solo andata", freeWord: "Gratis",
     sailTimes: "Orari", book: "Prenota",
     bookNote: "La schermata di prenotazione (con posizione del porto e pagamento) si apre qui.",
     close: "Chiudi", empty: "Nessun traghetto attivo configurato.", favAdd: "Salva nei preferiti",
@@ -343,8 +367,11 @@ window.HK_PAGE = {
   tr: {
     title: "Türkiye Günübirlik – Feribot", prev: "Önceki", next: "Sonraki",
     taxIncl: "€5 liman vergisi dahil", taxExcl: "€5 liman vergisi hariç",
+    taxPopupTitle: "Liman vergisi (kişi başı €5)",
+    taxPopupExcl: "Bu seferde kişi başı €5 liman vergisi bilet fiyatına dahil değildir. Limanda check-in veya gümrük sırasında ayrı ödenir.",
+    taxPopupIncl: "Bu seferde kişi başı €5 liman vergisi bilet fiyatına dahildir. Limanda tekrar ödenmez.",
     portLabel: "Bodrum varış", portCentrum: "Merkez", portNieuweHaven: "Yeni liman",
-    retourCol: "Gidiş-D.", singleCol: "Tek yön", freeWord: "Ücretsiz",
+    retourCol: "Gidiş-Dönüş", singleCol: "Tek yön", freeWord: "Ücretsiz",
     sailTimes: "Sefer saatleri", book: "Rezervasyon",
     bookNote: "Rezervasyon adımı (liman konumu ve ödeme ile) burada açılır.",
     close: "Kapat", empty: "Henüz aktif feribot tanımlanmadı.", favAdd: "Favorilere kaydet",
@@ -353,8 +380,11 @@ window.HK_PAGE = {
   es: {
     title: "Excursión a Turquía – Ferry", prev: "Anterior", next: "Siguiente",
     taxIncl: "Incl. 5 € tasa portuaria", taxExcl: "Excl. 5 € tasa portuaria",
+    taxPopupTitle: "Tasa portuaria (5 € por persona)",
+    taxPopupExcl: "En esta travesía la tasa portuaria de 5 € por persona no está incluida en el billete. Se paga aparte en el puerto al facturar o en la aduana.",
+    taxPopupIncl: "En esta travesía la tasa portuaria de 5 € por persona ya está incluida en el precio del billete.",
     portLabel: "Llegada Bodrum", portCentrum: "Centro", portNieuweHaven: "Puerto nuevo",
-    retourCol: "Ida/v.", singleCol: "Ida", freeWord: "Gratis",
+    retourCol: "Ida y vuelta", singleCol: "Solo ida", freeWord: "Gratis",
     sailTimes: "Horarios", book: "Reservar",
     bookNote: "El paso de reserva (con ubicación del puerto y pago) se abre aquí.",
     close: "Cerrar", empty: "Todavía no hay ferris activos configurados.", favAdd: "Guardar como favorito",
@@ -367,7 +397,7 @@ window.HK_PAGE = {
 <script src="hello-kos-i18n.js?v=20261208a"></script>
 <script src="hk-hero.js?v=1"></script>
 <script src="home.js?v=67"></script>
-<script src="preview-ferry-turkije-data.js?v=3"></script>
+<script src="preview-ferry-turkije-data.js?v=4"></script>
 <script>
 (function () {
   var FAV_KEY = "hk-favorites";
@@ -393,7 +423,6 @@ window.HK_PAGE = {
       .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
 
-  /* Favorites */
   function favList() {
     try { var raw = JSON.parse(localStorage.getItem(FAV_KEY) || "[]"); return Array.isArray(raw) ? raw : []; } catch (e) { return []; }
   }
@@ -426,12 +455,8 @@ window.HK_PAGE = {
     return '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="3.1" r="1.6" fill="currentColor"/><path d="M8 5.1v4.4M4.4 7.4h7.2M8 9.5l-2.2 5M8 9.5l2.2 5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   }
 
-  /* Build full stacked day rows (including same-day extra departures & extra sailing days) */
   function buildDayRows(boat) {
-    var t = T(), sch = boat.schedule || {}, ex = boat.extraDays || {};
-    var exDays = (ex.active && Array.isArray(ex.days)) ? ex.days : [];
-    var exTime = (ex.active && ex.dep) ? (ex.ret ? (ex.dep + "–" + ex.ret) : ex.dep) : "";
-    var rows = [];
+    var t = T(), sch = boat.schedule || {}, rows = [];
     DAY_KEYS.forEach(function (dk) {
       var dayLabel = (t.daysFull && t.daysFull[dk]) || dk;
       var d = sch[dk];
@@ -439,14 +464,18 @@ window.HK_PAGE = {
         d.departures.forEach(function (slot, idx) {
           if (!slot || !slot.dep) return;
           var txt = slot.ret ? (slot.dep + "–" + slot.ret) : slot.dep;
-          rows.push({ day: dayLabel, time: txt, extra: idx > 0 });
+          rows.push({ day: dayLabel, time: txt, extra: !!(slot.extra || idx > 0) });
         });
-      }
-      if (exTime && exDays.indexOf(dk) !== -1) {
-        rows.push({ day: dayLabel, time: exTime, extra: true });
       }
     });
     return rows;
+  }
+
+  function openTaxPopup(included) {
+    var t = T();
+    document.getElementById("taxModalTitle").textContent = t.taxPopupTitle;
+    document.getElementById("taxModalBody").textContent = included ? t.taxPopupIncl : t.taxPopupExcl;
+    document.getElementById("taxModal").hidden = false;
   }
 
   function stopHint() {
@@ -550,6 +579,21 @@ window.HK_PAGE = {
     card.addEventListener("pointercancel", finish);
   }
 
+  function renderPriceSection(title, rows, field, extraCls) {
+    var html = '<div class="p-sec' + (extraCls ? ' ' + extraCls : '') + '">'
+      + '<div class="p-sec-h">' + esc(title) + '</div>';
+    rows.forEach(function (p) {
+      var range = (p.from !== "" && p.from != null)
+        ? (p.to === 99 ? (p.from + "+") : (p.from + "–" + p.to))
+        : "";
+      html += '<div class="p-row">'
+        + '<span class="p-age">' + ageIconSvg(p.band) + '<span class="p-age-txt">' + esc(range) + '</span></span>'
+        + '<span class="p-amt">' + esc(fmtMoney(p[field])) + '</span>'
+        + '</div>';
+    });
+    return html + '</div>';
+  }
+
   function renderDeck() {
     var t = T();
     var stage = document.getElementById("ferryStage");
@@ -572,11 +616,10 @@ window.HK_PAGE = {
       card.dataset.boatId = boat.id;
 
       var activePrices = (boat.prices || []).filter(function (p) { return p && p.on; });
-
       var taxCls = boat.portTaxIncluded ? "incl" : "excl";
       var taxIcon = boat.portTaxIncluded
         ? '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.2L6.3 11.4L13 4.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'
-        : '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="#fff" stroke-width="1.8"/><path d="M8 5v3.5M8 11v.5" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>';
+        : '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="#fff" stroke-width="1.8"/><path d="M8 7v4M8 4.6v.4" stroke="#fff" stroke-width="1.9" stroke-linecap="round"/></svg>';
       var taxText = boat.portTaxIncluded ? t.taxIncl : t.taxExcl;
 
       var durationHtml = boat.crossingTime
@@ -589,16 +632,8 @@ window.HK_PAGE = {
           + '</span></div>'
         : '';
 
-      var priceRowsHtml = activePrices.map(function (p) {
-        var range = (p.from !== "" && p.from != null)
-          ? (p.to === 99 ? (p.from + "+") : (p.from + "–" + p.to))
-          : "";
-        return '<div class="p-row">'
-          + '<span class="p-age">' + ageIconSvg(p.band) + '<span>' + esc(range) + '</span></span>'
-          + '<span class="p-ret">' + esc(fmtMoney(p.retour)) + '</span>'
-          + '<span class="p-sng">' + esc(fmtMoney(p.single)) + '</span>'
-          + '</div>';
-      }).join("");
+      var pricesHtml = renderPriceSection(t.retourCol, activePrices, "retour", "is-retour")
+        + renderPriceSection(t.singleCol, activePrices, "single", "is-single");
 
       var dayRows = buildDayRows(boat);
       var schHtml = dayRows.length
@@ -610,7 +645,7 @@ window.HK_PAGE = {
       card.innerHTML =
         '<div class="card-photo">'
           + '<img src="' + esc(boat.photo || "img/hk/exc-bodrum.jpg") + '" alt="' + esc(boat.name) + '" draggable="false">'
-          + '<span class="tax-badge ' + taxCls + '">' + taxIcon + '<span>' + esc(taxText) + '</span></span>'
+          + '<button type="button" class="tax-badge ' + taxCls + '" data-no-swipe="1" aria-haspopup="dialog">' + taxIcon + '<span>' + esc(taxText) + '</span></button>'
           + '<button type="button" class="card-fav-btn' + (isFav(boat.id) ? ' on' : '') + '" data-fav="' + esc(boat.id) + '" data-no-swipe="1" aria-pressed="' + (isFav(boat.id) ? 'true' : 'false') + '" aria-label="' + esc(t.favAdd) + '">'
             + '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.7-9.4-9.3C1.2 8.3 3.4 5 6.8 5c2 0 3.5 1.1 4.2 2.6h2C13.7 6.1 15.2 5 17.2 5c3.4 0 5.6 3.3 4.2 6.7C19.5 16.3 12 21 12 21z"/></svg>'
           + '</button>'
@@ -622,10 +657,7 @@ window.HK_PAGE = {
           + '</div>'
           + portHtml
           + '<div class="card-cols">'
-            + '<div class="col-box col-prices">'
-              + '<div class="p-head"><span></span><span class="h-ret">' + esc(t.retourCol) + '</span><span class="h-sng">' + esc(t.singleCol) + '</span></div>'
-              + priceRowsHtml
-            + '</div>'
+            + '<div class="col-box col-prices">' + pricesHtml + '</div>'
             + '<div class="col-box col-times">'
               + '<div class="t-head">' + esc(t.sailTimes) + '</div>'
               + schHtml
@@ -634,6 +666,10 @@ window.HK_PAGE = {
           + '<button type="button" class="book-btn" data-no-swipe="1">' + esc(t.book) + '</button>'
         + '</div>';
 
+      card.querySelector(".tax-badge").addEventListener("click", function (ev) {
+        ev.preventDefault(); ev.stopPropagation();
+        openTaxPopup(!!boat.portTaxIncluded);
+      });
       card.querySelector(".card-fav-btn").addEventListener("click", function (ev) {
         ev.preventDefault(); ev.stopPropagation(); toggleFav(boat);
       });
@@ -672,6 +708,8 @@ window.HK_PAGE = {
   document.getElementById("deckNext").addEventListener("click", function () { step(-1); });
   document.getElementById("bookClose").addEventListener("click", function () { document.getElementById("bookModal").hidden = true; });
   document.getElementById("bookModal").addEventListener("click", function (e) { if (e.target === e.currentTarget) e.currentTarget.hidden = true; });
+  document.getElementById("taxClose").addEventListener("click", function () { document.getElementById("taxModal").hidden = true; });
+  document.getElementById("taxModal").addEventListener("click", function (e) { if (e.target === e.currentTarget) e.currentTarget.hidden = true; });
   document.addEventListener("hk-lang", renderDeck);
   document.addEventListener("hk-fav", syncFavButtons);
   window.addEventListener("storage", function (e) {
