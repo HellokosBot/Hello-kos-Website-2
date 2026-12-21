@@ -44,11 +44,14 @@ h2 { font-size: 1.05rem; margin: 16px 0 8px; color: var(--gold); }
 .folder .count, .bike .meta { color: var(--text-soft); font-size: .8rem; font-weight: 600; }
 .on { color: #9ccc9c; font-weight: 700; }
 .off { color: #ef9a9a; font-weight: 700; }
-.preview { width: 100%; aspect-ratio: 4 / 3; max-height: 320px; object-fit: cover; border-radius: 16px; background: #1a2525; display: block; }
-.photo-chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.photo-chips .btn-mini.is-on { background: var(--petrol); border-color: var(--petrol); color: #0d1a1a; }
 
-/* Choice rows matching beheer-shared.css */
+/* Real photo upload matching beheer.html */
+.photo-pick { display: grid; gap: 10px; }
+.preview { width: 100%; aspect-ratio: 4 / 3; max-height: 320px; object-fit: cover; border-radius: 16px; background: #1a2525; display: block; }
+.preview[hidden] { display: none; }
+.file-input { display: none; }
+
+/* Choice buttons */
 .choice-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .choice-btn {
   min-height: 46px; padding: 10px 12px; border-radius: 12px;
@@ -59,11 +62,20 @@ h2 { font-size: 1.05rem; margin: 16px 0 8px; color: var(--gold); }
 .choice-btn.is-green { background: #2e7d32; border-color: #2e7d32; color: #fff; }
 .choice-btn.is-red { background: #b3261e; border-color: #b3261e; color: #fff; }
 
-/* Age price slot matching beheer.html .age-slot */
+/* Age price slot + Provisie block (matching beheer.html #bikeForm.exc-mode .exc-prov-block) */
 .age-slot.is-off { opacity: .55; }
 .age-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.exc-prov-block {
+  display: grid; gap: 8px; padding: 10px 12px; border-radius: 14px;
+  background: rgba(224, 176, 64, 0.14);
+  border: 1px solid rgba(224, 176, 64, 0.5);
+}
+.exc-prov-block[hidden] { display: none; }
+.exc-prov-block label,
+.exc-prov-block select { color: var(--gold); font-weight: 800; }
+.exc-prov-block select option { color: #1a1404; background: #fff; font-weight: 700; }
 
-/* Sail day row matching beheer.html .sail-day + grouped same-day extra departure */
+/* Unified Ma-Zo sail day rows with same-day extra departures */
 .sail-day {
   display: grid; gap: 8px; padding: 10px 12px;
   border: 1px solid var(--border); border-radius: 12px; background: rgba(0, 0, 0, 0.14);
@@ -76,11 +88,10 @@ h2 { font-size: 1.05rem; margin: 16px 0 8px; color: var(--gold); }
   background: rgba(224, 176, 64, 0.06);
 }
 .dep-sub-head {
-  grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
   font-size: .78rem; font-weight: 800; color: var(--gold);
 }
-.extra-day-grid { display: flex; flex-wrap: wrap; gap: 6px; }
-.extra-day-grid .btn-mini.is-on { background: var(--gold); border-color: var(--gold); color: #1a1404; }
+.dep-sub-actions { display: inline-flex; align-items: center; gap: 10px; }
 .modal-bg {
   position: fixed; inset: 0; z-index: 300; background: rgba(0,0,0,.68);
   display: flex; align-items: center; justify-content: center; padding: 16px;
@@ -103,7 +114,7 @@ h2 { font-size: 1.05rem; margin: 16px 0 8px; color: var(--gold); }
 </header>
 
 <main class="main">
-  <!-- View 1: Klanten / rederijen (exact same folder grid as beheer.html #view-folders) -->
+  <!-- View 1: Klanten -->
   <section class="panel" id="view-folders">
     <a class="btn-wide" href="beheer.html">Terug naar Beheerpagina</a>
     <h2>Dagtrip Turkije – Ferry · Klanten</h2>
@@ -111,7 +122,7 @@ h2 { font-size: 1.05rem; margin: 16px 0 8px; color: var(--gold); }
     <p class="msg ok" id="folderMsg" hidden></p>
   </section>
 
-  <!-- View 2: Boten van één klant (exact same bike grid as beheer.html #view-bikes) -->
+  <!-- View 2: Boten van één klant -->
   <section class="panel" id="view-bikes" hidden>
     <button class="linkish" type="button" id="backFolders">← Terug naar klanten</button>
     <div class="head-row">
@@ -121,7 +132,7 @@ h2 { font-size: 1.05rem; margin: 16px 0 8px; color: var(--gold); }
     <div class="folders" id="bikeGrid" style="margin-top:10px;"></div>
   </section>
 
-  <!-- View 3: Boot bewerken (exact same card-block + sub layout as beheer.html #view-bike / Drie Eilanden) -->
+  <!-- View 3: Boot bewerken (1-op-1 beheer.html stijl) -->
   <section class="panel" id="view-bike" hidden>
     <button class="linkish" type="button" id="backBikes">← Terug naar boten</button>
     <p class="msg ok" id="bikeMsg" hidden></p>
@@ -129,18 +140,17 @@ h2 { font-size: 1.05rem; margin: 16px 0 8px; color: var(--gold); }
       <button class="btn-wide save" type="submit">Opslaan</button>
       <a class="btn-wide" href="preview-ferry-turkije.html">Bekijk bezoekerspagina</a>
 
-      <div class="card-block">
+      <div class="card-block plain">
+        <div class="photo-pick">
+          <img class="preview" id="b-preview" src="" alt="" hidden>
+          <button type="button" class="btn" id="pickPhoto">Foto kiezen</button>
+          <input class="file-input" id="b-file" type="file" accept="image/*,.heic,.heif">
+          <p class="local-msg ok" id="photoMsg" hidden></p>
+        </div>
         <label class="check-lg"><input type="checkbox" id="fActive"> Zichtbaar op de website</label>
         <label>Klant / rederij<select id="fOperator"></select></label>
         <label>Naam van de boot<input id="fName" required></label>
         <label>Vaarduurtijd naar Bodrum<span class="hint">Staat rechts naast de bootnaam op de swipekaart (bijv. 30 min).</span><input id="fCrossingTime" placeholder="30 min"></label>
-      </div>
-
-      <div class="card-block plain">
-        <h3>Foto</h3>
-        <img class="preview" id="fPhotoPreview" src="img/hk/exc-bodrum.jpg" alt="">
-        <label>Foto pad of URL<input id="fPhoto"></label>
-        <div class="photo-chips" id="photoChips"></div>
       </div>
 
       <div class="card-block blue">
@@ -158,31 +168,17 @@ h2 { font-size: 1.05rem; margin: 16px 0 8px; color: var(--gold); }
       </div>
 
       <div class="sub">
-        <h2 style="margin-top:0;">Prijzen</h2>
-        <span class="hint" style="margin-top:-6px;">Uitgaande van retourprijzen; enkele reis optioneel per leeftijdsgroep.</span>
-        <div id="ageSlots" style="display:grid;gap:8px;"></div>
+        <h2 style="margin-top:0;">Prijzen &amp; provisie</h2>
+        <span class="hint" style="margin-top:-6px;">Per leeftijdsgroep: retour + enkele reis, met eigen provisie (% of vast bedrag).</span>
+        <div id="ageSlots" style="display:grid;gap:10px;"></div>
 
-        <div class="head-row" style="margin-top:8px;">
+        <div class="head-row" style="margin-top:10px;">
           <h2>Vaardagen</h2>
           <button type="button" class="btn-round" id="btnRepeatH" title="Kopieer eerste ingevulde dag naar alle dagen">H</button>
         </div>
         <p class="hint" style="margin:0;">H = herhaal: zet de tijden van de eerste ingevulde dag bij alle dagen. Vink een dag aan om rechts een extra afvaart op dezelfde dag toe te voegen.</p>
         <p class="local-msg ok" id="sailMsg" hidden></p>
         <div id="sailDays" style="display:grid;gap:8px;"></div>
-      </div>
-
-      <div class="card-block gold">
-        <div class="head-row">
-          <h3>Extra reisdagen</h3>
-          <label class="check"><input type="checkbox" id="fExtraActive"> Aan</label>
-        </div>
-        <div id="extraFields" hidden style="display:grid;gap:10px;">
-          <div class="extra-day-grid" id="extraPicks"></div>
-          <div class="age-row-2">
-            <label>Extra heen<input type="time" id="fExtraDep"></label>
-            <label>Extra terug<input type="time" id="fExtraRet"></label>
-          </div>
-        </div>
       </div>
 
       <button class="btn-wide save" type="submit">Opslaan</button>
@@ -202,7 +198,7 @@ h2 { font-size: 1.05rem; margin: 16px 0 8px; color: var(--gold); }
   </div>
 </div>
 
-<script src="preview-ferry-turkije-data.js?v=3"></script>
+<script src="preview-ferry-turkije-data.js?v=4"></script>
 <script>
 (function () {
   var DAYS = [
@@ -223,9 +219,7 @@ h2 { font-size: 1.05rem; margin: 16px 0 8px; color: var(--gold); }
   }
   function save() { window.HK_FERRY_STORE.save(data); }
   function showView(id) {
-    ["view-folders", "view-bikes", "view-bike"].forEach(function (v) {
-      document.getElementById(v).hidden = v !== id;
-    });
+    ["view-folders", "view-bikes", "view-bike"].forEach(function (v) { document.getElementById(v).hidden = v !== id; });
     window.scrollTo(0, 0);
   }
   function flash(id, text) {
@@ -236,6 +230,25 @@ h2 { font-size: 1.05rem; margin: 16px 0 8px; color: var(--gold); }
   }
   function getBoat(id) { return data.boats.find(function (b) { return b.id === id; }) || null; }
   function getOp(id) { return data.operators.find(function (o) { return o.id === id; }) || null; }
+
+  /* Compress uploaded photo to JPEG data URL for immediate localStorage preview */
+  function compressFileToDataUrl(file, cb) {
+    var reader = new FileReader();
+    reader.onload = function () {
+      var img = new Image();
+      img.onload = function () {
+        var maxW = 900, w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+        if (w > maxW) { h = Math.round(h * maxW / w); w = maxW; }
+        var canvas = document.createElement("canvas");
+        canvas.width = w; canvas.height = h;
+        canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+        try { cb(canvas.toDataURL("image/jpeg", 0.82)); } catch (e) { cb(reader.result); }
+      };
+      img.onerror = function () { cb(reader.result); };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  }
 
   /* View 1: Klanten */
   function renderFolders() {
@@ -295,21 +308,20 @@ h2 { font-size: 1.05rem; margin: 16px 0 8px; color: var(--gold); }
       var id = "ferry-" + Date.now();
       data.boats.push({
         id: id, operatorId: currentOpId, active: true, name: "Nieuwe boot",
-        crossingTime: "30 min", bodrumPort: "centrum", photo: "img/hk/exc-bodrum.jpg",
+        crossingTime: "30 min", bodrumPort: "centrum", photo: "",
         portTaxIncluded: true,
         prices: [
-          { on: true, band: "adult", from: 16, to: 99, retour: "", single: "" },
-          { on: true, band: "child", from: 6, to: 15, retour: "", single: "" },
-          { on: true, band: "baby", from: 0, to: 5, retour: "", single: "" },
-          { on: false, band: "child", from: "", to: "", retour: "", single: "" }
+          { on: true, band: "adult", from: 16, to: 99, retour: "", single: "", provType: "", provRetour: "", provSingle: "" },
+          { on: true, band: "child", from: 6, to: 15, retour: "", single: "", provType: "", provRetour: "", provSingle: "" },
+          { on: true, band: "baby", from: 0, to: 5, retour: "", single: "", provType: "", provRetour: "", provSingle: "" },
+          { on: false, band: "child", from: "", to: "", retour: "", single: "", provType: "", provRetour: "", provSingle: "" }
         ],
         schedule: {
           mon: { active: false, departures: [] }, tue: { active: false, departures: [] },
           wed: { active: false, departures: [] }, thu: { active: false, departures: [] },
           fri: { active: false, departures: [] }, sat: { active: false, departures: [] },
           sun: { active: false, departures: [] }
-        },
-        extraDays: { active: false, days: [], dep: "", ret: "" }
+        }
       });
       save();
       currentBoatId = id;
@@ -323,10 +335,28 @@ h2 { font-size: 1.05rem; margin: 16px 0 8px; color: var(--gold); }
   function renderBoatForm() {
     var boat = getBoat(currentBoatId);
     if (!boat) return;
-    while (boat.prices.length < 4) boat.prices.push({ on: false, band: "child", from: "", to: "", retour: "", single: "" });
+    while (boat.prices.length < 4) boat.prices.push({ on: false, band: "child", from: "", to: "", retour: "", single: "", provType: "", provRetour: "", provSingle: "" });
     if (!boat.schedule) boat.schedule = {};
     DAYS.forEach(function (d) { if (!boat.schedule[d.key]) boat.schedule[d.key] = { active: false, departures: [] }; });
-    if (!boat.extraDays) boat.extraDays = { active: false, days: [], dep: "", ret: "" };
+
+    // Photo preview & real upload button (NO presets!)
+    var preview = document.getElementById("b-preview");
+    if (boat.photo) { preview.src = boat.photo; preview.hidden = false; }
+    else { preview.src = ""; preview.hidden = true; }
+    var fileIn = document.getElementById("b-file");
+    fileIn.value = "";
+    document.getElementById("pickPhoto").onclick = function () { fileIn.click(); };
+    fileIn.onchange = function () {
+      var file = fileIn.files && fileIn.files[0];
+      if (!file) return;
+      compressFileToDataUrl(file, function (dataUrl) {
+        boat.photo = dataUrl;
+        preview.src = dataUrl;
+        preview.hidden = false;
+        save();
+        flash("photoMsg", "Foto geüpload en opgeslagen.");
+      });
+    };
 
     document.getElementById("fActive").checked = !!boat.active;
     var opSel = document.getElementById("fOperator");
@@ -335,25 +365,6 @@ h2 { font-size: 1.05rem; margin: 16px 0 8px; color: var(--gold); }
     }).join("");
     document.getElementById("fName").value = boat.name || "";
     document.getElementById("fCrossingTime").value = boat.crossingTime || "";
-    document.getElementById("fPhoto").value = boat.photo || "";
-    document.getElementById("fPhotoPreview").src = boat.photo || "img/hk/exc-bodrum.jpg";
-
-    var chips = document.getElementById("photoChips");
-    chips.innerHTML = "";
-    window.HK_FERRY_STORE.PHOTO_PRESETS.forEach(function (p) {
-      var b = document.createElement("button");
-      b.type = "button";
-      b.className = "btn-mini" + (boat.photo === p.src ? " is-on" : "");
-      b.textContent = p.label;
-      b.addEventListener("click", function () {
-        boat.photo = p.src;
-        document.getElementById("fPhoto").value = p.src;
-        document.getElementById("fPhotoPreview").src = p.src;
-        chips.querySelectorAll(".btn-mini").forEach(function (x) { x.classList.toggle("is-on", x === b); });
-        save();
-      });
-      chips.appendChild(b);
-    });
 
     function syncPort() {
       document.getElementById("portCentrum").className = "choice-btn" + (boat.bodrumPort === "centrum" ? " is-gold" : "");
@@ -369,13 +380,21 @@ h2 { font-size: 1.05rem; margin: 16px 0 8px; color: var(--gold); }
     document.getElementById("taxIncl").onclick = function () { boat.portTaxIncluded = true; syncTax(); save(); };
     document.getElementById("taxExcl").onclick = function () { boat.portTaxIncluded = false; syncTax(); save(); };
 
-    // Age price slots (with .in-prefix € just like beheer.html!)
+    // Age price slots + Provisie (% or €) for BOTH Retour and Enkele reis
     var ageWrap = document.getElementById("ageSlots");
     ageWrap.innerHTML = "";
     boat.prices.forEach(function (slot, idx) {
+      if (slot.provType == null) slot.provType = "";
+      if (slot.provRetour == null) slot.provRetour = "";
+      if (slot.provSingle == null) slot.provSingle = "";
+
       var div = document.createElement("div");
       div.className = "sub age-slot" + (slot.on ? "" : " is-off");
       var tagCls = slot.band === "baby" ? "tag baby" : slot.band === "child" ? "tag child" : "tag";
+      var isPct = slot.provType === "percent";
+      var sym = isPct ? "%" : "€";
+      var endCls = isPct ? " end" : "";
+
       div.innerHTML =
         '<label class="check"><input type="checkbox" class="p-on"' + (slot.on ? ' checked' : '') + '> Leeftijdsgroep ' + (idx + 1) + ' <span class="' + tagCls + '">' + esc(BAND_LABEL[slot.band] || "Volwassene") + '</span></label>'
         + '<div class="age-row-2">'
@@ -385,16 +404,51 @@ h2 { font-size: 1.05rem; margin: 16px 0 8px; color: var(--gold); }
         + '<div class="age-row-2">'
           + '<label>Retour<div class="in-prefix"><span class="sym">€</span><input type="number" step="0.5" min="0" class="p-ret" value="' + esc(slot.retour) + '"></div></label>'
           + '<label>Enkele reis<div class="in-prefix"><span class="sym">€</span><input type="number" step="0.5" min="0" class="p-sng" value="' + esc(slot.single) + '"></div></label>'
+        + '</div>'
+        + '<div class="exc-prov-block"' + (slot.on ? '' : ' hidden') + '>'
+          + '<label>Provisie<select class="p-prov-type">'
+            + '<option value=""' + (slot.provType === "" ? ' selected' : '') + '>Geen provisie</option>'
+            + '<option value="percent"' + (slot.provType === "percent" ? ' selected' : '') + '>Percentage (%)</option>'
+            + '<option value="fixed"' + (slot.provType === "fixed" ? ' selected' : '') + '>Vast bedrag (€)</option>'
+          + '</select></label>'
+          + '<div class="age-row-2 p-prov-vals"' + (slot.provType ? '' : ' hidden') + '>'
+            + '<label>Provisie retour<div class="in-prefix p-pref-ret' + endCls + '"><span class="sym">' + sym + '</span><input type="number" step="0.5" min="0" class="p-prov-ret" value="' + esc(slot.provRetour) + '"></div></label>'
+            + '<label>Provisie enkele reis<div class="in-prefix p-pref-sng' + endCls + '"><span class="sym">' + sym + '</span><input type="number" step="0.5" min="0" class="p-prov-sng" value="' + esc(slot.provSingle) + '"></div></label>'
+          + '</div>'
         + '</div>';
-      div.querySelector(".p-on").addEventListener("change", function (e) { slot.on = e.target.checked; div.classList.toggle("is-off", !slot.on); save(); });
+
+      var provBlock = div.querySelector(".exc-prov-block");
+      var provVals = div.querySelector(".p-prov-vals");
+      var prefRet = div.querySelector(".p-pref-ret");
+      var prefSng = div.querySelector(".p-pref-sng");
+
+      div.querySelector(".p-on").addEventListener("change", function (e) {
+        slot.on = e.target.checked;
+        div.classList.toggle("is-off", !slot.on);
+        provBlock.hidden = !slot.on;
+        save();
+      });
       div.querySelector(".p-from").addEventListener("input", function (e) { slot.from = e.target.value === "" ? "" : Number(e.target.value); save(); });
       div.querySelector(".p-to").addEventListener("input", function (e) { slot.to = e.target.value === "" ? "" : Number(e.target.value); save(); });
       div.querySelector(".p-ret").addEventListener("input", function (e) { slot.retour = e.target.value === "" ? "" : Number(e.target.value); save(); });
       div.querySelector(".p-sng").addEventListener("input", function (e) { slot.single = e.target.value === "" ? "" : Number(e.target.value); save(); });
+
+      div.querySelector(".p-prov-type").addEventListener("change", function (e) {
+        slot.provType = e.target.value;
+        provVals.hidden = !slot.provType;
+        var pct = slot.provType === "percent";
+        [prefRet, prefSng].forEach(function (wrap) {
+          wrap.classList.toggle("end", pct);
+          wrap.querySelector(".sym").textContent = pct ? "%" : "€";
+        });
+        save();
+      });
+      div.querySelector(".p-prov-ret").addEventListener("input", function (e) { slot.provRetour = e.target.value === "" ? "" : Number(e.target.value); save(); });
+      div.querySelector(".p-prov-sng").addEventListener("input", function (e) { slot.provSingle = e.target.value === "" ? "" : Number(e.target.value); save(); });
       ageWrap.appendChild(div);
     });
 
-    // Sail days with right-side "+ Extra afvaart (zelfde dag)" button
+    // ONE unified Ma-Zo schedule block (no duplicate Extra reisdagen block!)
     function renderDays() {
       var wrap = document.getElementById("sailDays");
       wrap.innerHTML = "";
@@ -413,7 +467,7 @@ h2 { font-size: 1.05rem; margin: 16px 0 8px; color: var(--gold); }
           addBtn.className = "btn-mini";
           addBtn.textContent = "+ Extra afvaart (zelfde dag)";
           addBtn.addEventListener("click", function () {
-            dayObj.departures.push({ dep: "", ret: "" });
+            dayObj.departures.push({ dep: "", ret: "", extra: true });
             save(); renderDays();
           });
           head.appendChild(addBtn);
@@ -422,21 +476,29 @@ h2 { font-size: 1.05rem; margin: 16px 0 8px; color: var(--gold); }
 
         head.querySelector(".d-on").addEventListener("change", function (e) {
           dayObj.active = e.target.checked;
-          if (dayObj.active && !dayObj.departures.length) dayObj.departures.push({ dep: "09:30", ret: "16:00" });
+          if (dayObj.active && !dayObj.departures.length) dayObj.departures.push({ dep: "09:30", ret: "16:00", extra: false });
           save(); renderDays();
         });
 
         if (dayObj.active) {
-          if (!dayObj.departures.length) dayObj.departures.push({ dep: "", ret: "" });
+          if (!dayObj.departures.length) dayObj.departures.push({ dep: "", ret: "", extra: false });
           dayObj.departures.forEach(function (slot, sIdx) {
             var block = document.createElement("div");
             block.className = "dep-block" + (sIdx > 0 ? " same-day-extra" : "");
             block.innerHTML =
-              (sIdx > 0 ? '<div class="dep-sub-head"><span>' + esc(d.label) + ' — Afvaart ' + (sIdx + 1) + ' (zelfde dag)</span><button type="button" class="btn-mini t-del">Weg</button></div>' : '')
+              (sIdx > 0
+                ? '<div class="dep-sub-head"><span>' + esc(d.label) + ' — Afvaart ' + (sIdx + 1) + ' (zelfde dag)</span>'
+                  + '<span class="dep-sub-actions">'
+                    + '<label class="check" style="font-size:.76rem;"><input type="checkbox" class="t-extra"' + (slot.extra !== false ? ' checked' : '') + '> Extra afvaart</label>'
+                    + '<button type="button" class="btn-mini t-del">Weg</button>'
+                  + '</span></div>'
+                : '')
               + '<label>Vertrek<input type="time" class="t-dep" value="' + esc(slot.dep || "") + '"></label>'
               + '<label>Terug<input type="time" class="t-ret" value="' + esc(slot.ret || "") + '"></label>';
             block.querySelector(".t-dep").addEventListener("input", function (e) { slot.dep = e.target.value; save(); });
             block.querySelector(".t-ret").addEventListener("input", function (e) { slot.ret = e.target.value; save(); });
+            var exChk = block.querySelector(".t-extra");
+            if (exChk) exChk.addEventListener("change", function (e) { slot.extra = e.target.checked; save(); });
             var del = block.querySelector(".t-del");
             if (del) del.addEventListener("click", function () { dayObj.departures.splice(sIdx, 1); save(); renderDays(); });
             row.appendChild(block);
@@ -459,45 +521,10 @@ h2 { font-size: 1.05rem; margin: 16px 0 8px; color: var(--gold); }
       flash("sailMsg", "Tijden bij alle dagen ingevuld.");
     };
 
-    // Extra sailing days
-    var exChk = document.getElementById("fExtraActive");
-    var exWrap = document.getElementById("extraFields");
-    exChk.checked = !!boat.extraDays.active;
-    exWrap.hidden = !boat.extraDays.active;
-    exChk.onchange = function () { boat.extraDays.active = exChk.checked; exWrap.hidden = !exChk.checked; save(); };
-    var exPicks = document.getElementById("extraPicks");
-    exPicks.innerHTML = "";
-    DAYS.forEach(function (d) {
-      var btn = document.createElement("button");
-      btn.type = "button";
-      var on = (boat.extraDays.days || []).indexOf(d.key) !== -1;
-      btn.className = "btn-mini" + (on ? " is-on" : "");
-      btn.textContent = d.label;
-      btn.addEventListener("click", function () {
-        var arr = boat.extraDays.days || [];
-        var i = arr.indexOf(d.key);
-        if (i === -1) arr.push(d.key); else arr.splice(i, 1);
-        boat.extraDays.days = arr;
-        btn.classList.toggle("is-on", i === -1);
-        save();
-      });
-      exPicks.appendChild(btn);
-    });
-    document.getElementById("fExtraDep").value = boat.extraDays.dep || "";
-    document.getElementById("fExtraRet").value = boat.extraDays.ret || "";
-    document.getElementById("fExtraDep").oninput = function (e) { boat.extraDays.dep = e.target.value; save(); };
-    document.getElementById("fExtraRet").oninput = function (e) { boat.extraDays.ret = e.target.value; save(); };
-
-    // Live field bindings
     document.getElementById("fActive").onchange = function (e) { boat.active = e.target.checked; save(); };
     document.getElementById("fOperator").onchange = function (e) { boat.operatorId = e.target.value; currentOpId = boat.operatorId; save(); };
     document.getElementById("fName").oninput = function (e) { boat.name = e.target.value; save(); };
     document.getElementById("fCrossingTime").oninput = function (e) { boat.crossingTime = e.target.value.trim(); save(); };
-    document.getElementById("fPhoto").oninput = function (e) {
-      boat.photo = e.target.value.trim();
-      document.getElementById("fPhotoPreview").src = boat.photo || "img/hk/exc-bodrum.jpg";
-      save();
-    };
 
     document.getElementById("btnDeleteBoat").onclick = function () {
       if (data.boats.length <= 1) { flash("bikeMsg", "Minstens één boot nodig."); return; }
@@ -527,12 +554,8 @@ h2 { font-size: 1.05rem; margin: 16px 0 8px; color: var(--gold); }
   document.getElementById("opSave").addEventListener("click", function () {
     var name = document.getElementById("opName").value.trim();
     if (!name) return;
-    if (editingOpId) {
-      var op = getOp(editingOpId);
-      if (op) op.name = name;
-    } else {
-      data.operators.push({ id: "op-" + Date.now(), name: name });
-    }
+    if (editingOpId) { var op = getOp(editingOpId); if (op) op.name = name; }
+    else { data.operators.push({ id: "op-" + Date.now(), name: name }); }
     save();
     document.getElementById("opModal").hidden = true;
     renderFolders();
