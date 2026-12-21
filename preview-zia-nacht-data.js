@@ -5,7 +5,7 @@
  *   1-4 pers. €90 retour / €45 enkel, 5-8 pers. €130 / €65, 9-13 pers. €160 / €80; zelf tijden bepalen)
  */
 (function (global) {
-  var STORAGE_KEY = "hk-preview-zia-nacht-v3";
+  var STORAGE_KEY = "hk-preview-zia-nacht-v4";
 
   var DEFAULT_LOCATIONS = [
     { id: "kos-stad", name: "Kos-stad" },
@@ -61,7 +61,7 @@
   }
 
   var DEFAULT_DATA = {
-    version: 3,
+    version: 4,
     locations: DEFAULT_LOCATIONS.map(function (l) { return { id: l.id, name: l.name }; }),
     partners: [
       { id: "partner-adris", name: "Adris Nissia Travel" },
@@ -176,6 +176,12 @@
   function ensureOptionIntegrity(opt, locations) {
     if (!opt.coverageMode) opt.coverageMode = "per_town";
     if (!opt.pickupMode) opt.pickupMode = "hotel";
+    if (opt.childPricingEnabled === undefined) opt.childPricingEnabled = false;
+    if (!Array.isArray(opt.childTiers)) opt.childTiers = [];
+    opt.childTiers.forEach(function (ct) {
+      if (!ct.all) ct.all = makeAllPrice("", "");
+      if (!ct.towns) ct.towns = {};
+    });
     if (!opt.allPrice || typeof opt.allPrice !== "object") {
       opt.allPrice = makeAllPrice("", "");
     }
@@ -211,12 +217,19 @@
     return (tp && tp.on) ? tp : null;
   }
 
+  function getChildPrice(opt, tier, locId) {
+    if (opt.coverageMode === "all") return tier.all || makeAllPrice("", "");
+    if (!tier.towns) tier.towns = {};
+    if (!tier.towns[locId]) tier.towns[locId] = makeAllPrice("", "");
+    return tier.towns[locId];
+  }
+
   function load() {
     try {
       var raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         var parsed = JSON.parse(raw);
-        if (parsed && parsed.version === 3 && Array.isArray(parsed.options) && Array.isArray(parsed.partners) && Array.isArray(parsed.locations)) {
+        if (parsed && parsed.version === 4 && Array.isArray(parsed.options) && Array.isArray(parsed.partners) && Array.isArray(parsed.locations)) {
           parsed.options.forEach(function (o) { ensureOptionIntegrity(o, parsed.locations); });
           return parsed;
         }
@@ -227,7 +240,7 @@
 
   function save(data) {
     try {
-      data.version = 3;
+      data.version = 4;
       localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
       return true;
     } catch (e) {
@@ -244,6 +257,7 @@
     makeTownSlot: makeTownSlot,
     makeAllPrice: makeAllPrice,
     ensureOptionIntegrity: ensureOptionIntegrity,
-    getPriceForLocation: getPriceForLocation
+    getPriceForLocation: getPriceForLocation,
+    getChildPrice: getChildPrice
   };
 })(window);
