@@ -1,11 +1,23 @@
-/* Shared default data & storage helpers for Hello Kos Zia in de nacht preview + Beheer (v1).
- * Pre-filled with real data from hellokos.nl:
+/* Shared default data & storage helpers for Hello Kos Zia in de nacht preview + Beheer (v2).
+ * Real data from hellokos.nl:
  * - Adris Nissia Travel (Touringcar, per persoon: Kos-stad €15, Lambi €15, Psalidi €18; ma/wo/vr 18:00-21:30)
- * - Prive Transfer Kos (3 transport options = 3 swipe cards under 1 partner:
+ * - Prive Transfer Kos (3 transport options = 3 swipe cards under 1 partner, Heel Kos coverage by default:
  *   1-4 pers. €90 retour / €45 enkel, 5-8 pers. €130 / €65, 9-13 pers. €160 / €80; zelf tijden bepalen)
  */
 (function (global) {
-  var STORAGE_KEY = "hk-preview-zia-nacht-v1";
+  var STORAGE_KEY = "hk-preview-zia-nacht-v2";
+
+  var DEFAULT_LOCATIONS = [
+    { id: "kos-stad", name: "Kos-stad" },
+    { id: "lambi", name: "Lambi" },
+    { id: "psalidi", name: "Psalidi" },
+    { id: "agios-fokas", name: "Agios Fokas" },
+    { id: "tigaki", name: "Tigaki" },
+    { id: "marmari", name: "Marmari" },
+    { id: "mastichari", name: "Mastichari" },
+    { id: "kardamena", name: "Kardamena" },
+    { id: "kefalos", name: "Kefalos" }
+  ];
 
   function makeEmptySchedule() {
     return {
@@ -30,13 +42,27 @@
     };
   }
 
+  function makeAllPrice(retour, single) {
+    return {
+      retour: retour === undefined ? "" : retour,
+      single: single === undefined ? "" : single,
+      provType: "",
+      provRetour: "",
+      provSingle: ""
+    };
+  }
+
+  function makeTownMapForAll(retour, single) {
+    var map = {};
+    DEFAULT_LOCATIONS.forEach(function (loc) {
+      map[loc.id] = makeTownSlot(true, retour, single);
+    });
+    return map;
+  }
+
   var DEFAULT_DATA = {
-    version: 1,
-    locations: [
-      { id: "kos-stad", name: "Kos-stad" },
-      { id: "lambi", name: "Lambi" },
-      { id: "psalidi", name: "Psalidi" }
-    ],
+    version: 2,
+    locations: DEFAULT_LOCATIONS.map(function (l) { return { id: l.id, name: l.name }; }),
     partners: [
       { id: "partner-adris", name: "Adris Nissia Travel" },
       { id: "partner-prive-transfer", name: "Privé Transfer Kos" }
@@ -52,10 +78,19 @@
         groupSize: 1,
         hasSinglePrice: false,
         paymentNote: "office",
+        depositAmount: "",
+        coverageMode: "per_town",
+        allPrice: makeAllPrice(15, ""),
         townPrices: {
           "kos-stad": makeTownSlot(true, 15, ""),
           "lambi": makeTownSlot(true, 15, ""),
-          "psalidi": makeTownSlot(true, 18, "")
+          "psalidi": makeTownSlot(true, 18, ""),
+          "agios-fokas": makeTownSlot(false, "", ""),
+          "tigaki": makeTownSlot(false, "", ""),
+          "marmari": makeTownSlot(false, "", ""),
+          "mastichari": makeTownSlot(false, "", ""),
+          "kardamena": makeTownSlot(false, "", ""),
+          "kefalos": makeTownSlot(false, "", "")
         },
         timeMode: "fixed",
         schedule: {
@@ -80,11 +115,10 @@
         groupSize: 4,
         hasSinglePrice: true,
         paymentNote: "driver",
-        townPrices: {
-          "kos-stad": makeTownSlot(true, 90, 45),
-          "lambi": makeTownSlot(true, 90, 45),
-          "psalidi": makeTownSlot(false, "", "")
-        },
+        depositAmount: "",
+        coverageMode: "all",
+        allPrice: makeAllPrice(90, 45),
+        townPrices: makeTownMapForAll(90, 45),
         timeMode: "flexible",
         schedule: makeEmptySchedule(),
         flexDays: { mon: true, tue: true, wed: true, thu: true, fri: true, sat: true, sun: true },
@@ -100,11 +134,10 @@
         groupSize: 8,
         hasSinglePrice: true,
         paymentNote: "driver",
-        townPrices: {
-          "kos-stad": makeTownSlot(true, 130, 65),
-          "lambi": makeTownSlot(true, 130, 65),
-          "psalidi": makeTownSlot(false, "", "")
-        },
+        depositAmount: "",
+        coverageMode: "all",
+        allPrice: makeAllPrice(130, 65),
+        townPrices: makeTownMapForAll(130, 65),
         timeMode: "flexible",
         schedule: makeEmptySchedule(),
         flexDays: { mon: true, tue: true, wed: true, thu: true, fri: true, sat: true, sun: true },
@@ -120,11 +153,10 @@
         groupSize: 13,
         hasSinglePrice: true,
         paymentNote: "driver",
-        townPrices: {
-          "kos-stad": makeTownSlot(true, 160, 80),
-          "lambi": makeTownSlot(true, 160, 80),
-          "psalidi": makeTownSlot(false, "", "")
-        },
+        depositAmount: "",
+        coverageMode: "all",
+        allPrice: makeAllPrice(160, 80),
+        townPrices: makeTownMapForAll(160, 80),
         timeMode: "flexible",
         schedule: makeEmptySchedule(),
         flexDays: { mon: true, tue: true, wed: true, thu: true, fri: true, sat: true, sun: true },
@@ -138,6 +170,10 @@
   }
 
   function ensureOptionIntegrity(opt, locations) {
+    if (!opt.coverageMode) opt.coverageMode = "per_town";
+    if (!opt.allPrice || typeof opt.allPrice !== "object") {
+      opt.allPrice = makeAllPrice("", "");
+    }
     if (!opt.townPrices || typeof opt.townPrices !== "object") opt.townPrices = {};
     (locations || []).forEach(function (loc) {
       if (!opt.townPrices[loc.id]) {
@@ -158,6 +194,16 @@
     if (!opt.groupSize || opt.groupSize < 1) opt.groupSize = opt.pricingMode === "per_group" ? 4 : 1;
     if (!opt.timeMode) opt.timeMode = "fixed";
     if (!opt.paymentNote) opt.paymentNote = "driver";
+    if (opt.depositAmount === undefined || opt.depositAmount === null) opt.depositAmount = "";
+  }
+
+  function getPriceForLocation(opt, locId) {
+    if (!opt || !opt.active) return null;
+    if (opt.coverageMode === "all") {
+      return opt.allPrice || makeAllPrice("", "");
+    }
+    var tp = opt.townPrices && opt.townPrices[locId];
+    return (tp && tp.on) ? tp : null;
   }
 
   function load() {
@@ -165,7 +211,7 @@
       var raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         var parsed = JSON.parse(raw);
-        if (parsed && parsed.version === 1 && Array.isArray(parsed.options) && Array.isArray(parsed.partners) && Array.isArray(parsed.locations)) {
+        if (parsed && parsed.version === 2 && Array.isArray(parsed.options) && Array.isArray(parsed.partners) && Array.isArray(parsed.locations)) {
           parsed.options.forEach(function (o) { ensureOptionIntegrity(o, parsed.locations); });
           return parsed;
         }
@@ -176,7 +222,7 @@
 
   function save(data) {
     try {
-      data.version = 1;
+      data.version = 2;
       localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
       return true;
     } catch (e) {
@@ -191,6 +237,8 @@
     save: save,
     makeEmptySchedule: makeEmptySchedule,
     makeTownSlot: makeTownSlot,
-    ensureOptionIntegrity: ensureOptionIntegrity
+    makeAllPrice: makeAllPrice,
+    ensureOptionIntegrity: ensureOptionIntegrity,
+    getPriceForLocation: getPriceForLocation
   };
 })(window);
