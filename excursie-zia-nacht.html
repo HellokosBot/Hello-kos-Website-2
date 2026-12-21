@@ -3,51 +3,997 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#0D1A1A">
-<title>Zia in de avond – Hello Kos</title>
-<link rel="stylesheet" href="hello-kos.css">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffffff">
+<title>Zia in de nacht – Hello Kos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="home.css?v=68">
+<link rel="stylesheet" href="hk-hero.css?v=1">
+<link rel="stylesheet" href="hk-phone-deck.css?v=7">
+<style>
+html, body { background: #fff; color-scheme: light; font-family: "Manrope", "Segoe UI", sans-serif; }
+.phone.lb-page .banner.banner-tn { aspect-ratio: auto !important; height: 108px !important; }
+.phone.lb-page .banner.banner-tn > img {
+  height: 100%; object-position: center 45%;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 80%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 80%, transparent 100%);
+}
+.phone.lb-page .banner.banner-tn .brand {
+  left: 3.5%; right: auto; transform: none; top: 2px; width: 41%;
+  filter: drop-shadow(0 0 5px rgba(255,255,255,.9)) drop-shadow(0 0 2px rgba(255,255,255,.95));
+}
+.phone.lb-page .banner.banner-tn .hk-brand-tagline text { fill: #111 !important; }
+.phone.lb-page .banner.banner-tn .hero-title {
+  position: absolute; left: 14px; right: 14px; bottom: 8px; top: auto; z-index: 4; margin: 0;
+  text-align: left; color: #fff; font-family: "Manrope", "Segoe UI", sans-serif;
+  font-size: 1.2rem; font-weight: 800; line-height: 1.15;
+  text-shadow: 0 2px 10px rgba(0,0,0,.85), 0 1px 4px rgba(0,0,0,.8);
+}
+.phone.tn-page.lb-page > .sheet { margin-top: -8px !important; padding-top: 0; background: transparent; }
+.phone.lb-page .tn { padding: 0 12px 74px !important; }
+.phone.lb-page .tn-bleed,
+.phone.lb-page .tn-bleed.hk-hero-bleed {
+  position: absolute; left: 0; right: 0; top: 86px; height: 330px; z-index: 0;
+  background: none !important; overflow: hidden; pointer-events: none;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 45%, rgba(0,0,0,.55) 72%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 45%, rgba(0,0,0,.55) 72%, transparent 100%);
+}
+.phone.lb-page .tn-bleed::before { display: none; }
+.phone.lb-page .tn-bleed .ext {
+  position: absolute; left: -10%; width: 120%; top: -10px; height: 350px;
+  object-fit: cover; object-position: center 45%;
+  transform: scaleY(-1); filter: blur(24px) saturate(1.2); opacity: .95; pointer-events: none;
+}
+
+/* Pickup location dropdown button */
+.zia-deck-wrap, .loc-dd { position: relative; z-index: 2; }
+.loc-dd { position: relative; z-index: 20; margin: 0 0 9px; }
+.loc-btn {
+  width: 100%; display: flex; align-items: center; gap: 8px;
+  padding: 8px 12px; border-radius: 14px; border: 1.5px solid #12393b;
+  background: #fffdf8; color: #12393b; font: inherit; cursor: pointer; text-align: left;
+  box-shadow: 0 3px 10px rgba(45, 36, 18, .10); -webkit-tap-highlight-color: transparent;
+}
+.loc-btn svg.pin { width: 18px; height: 18px; flex: 0 0 18px; }
+.loc-btn-txt { display: flex; flex-direction: column; min-width: 0; flex: 1; line-height: 1.15; }
+.loc-btn-lbl { font-size: .68rem; font-weight: 800; color: #6e5f44; text-transform: uppercase; letter-spacing: .03em; }
+.loc-btn-val { font-size: .98rem; font-weight: 800; color: #12393b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.loc-chev { font-size: 1.1rem; font-weight: 800; transition: transform .18s ease; }
+.loc-dd.open .loc-chev { transform: rotate(180deg); }
+.loc-menu {
+  position: absolute; left: 0; right: 0; top: calc(100% + 6px);
+  background: #fff; border: 1.5px solid #c9b592; border-radius: 14px;
+  box-shadow: 0 12px 28px rgba(0,0,0,.22); padding: 6px; display: grid; gap: 2px;
+  max-height: 60vh; overflow-y: auto;
+}
+.loc-menu[hidden] { display: none; }
+.loc-item {
+  display: grid; grid-template-columns: 20px 1fr auto; align-items: center; gap: 8px;
+  padding: 10px 10px; border: 0; border-radius: 10px; background: transparent;
+  font: inherit; font-size: .92rem; font-weight: 700; color: #2a261c; text-align: left; cursor: pointer;
+}
+.loc-item.active { background: #edf5f5; color: #12393b; font-weight: 800; }
+.loc-item .ck { width: 18px; height: 18px; color: #12393b; visibility: hidden; }
+.loc-item.active .ck { visibility: visible; }
+.loc-item .cnt { font-size: .72rem; font-weight: 800; color: #6e5f44; white-space: nowrap; }
+
+/* Swipe Deck: ONLY active card visible = ZERO peeking or overlap */
+.zia-deck-wrap { position: relative; margin: 0; }
+.zia-stage { position: relative; width: 100%; touch-action: pan-y; }
+.zia-card {
+  display: none;
+  position: relative;
+  width: 100%;
+  background: #fff;
+  border: 1.5px solid #c9b592;
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 12px 28px rgba(20, 30, 30, .22), 0 2px 6px rgba(0,0,0,.08);
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  cursor: grab;
+  will-change: transform;
+}
+.zia-card.is-active { display: block; }
+.zia-card.is-dragging { cursor: grabbing; }
+
+.card-photo {
+  position: relative;
+  width: 100%;
+  height: 158px;
+  background: #e9e2d2;
+  overflow: hidden;
+  touch-action: pan-y;
+}
+.card-photo > img {
+  width: 100%; height: 100%; object-fit: cover; display: block;
+  pointer-events: none; -webkit-user-drag: none;
+}
+.card-photo::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, rgba(0,0,0,.32) 0%, rgba(0,0,0,0) 45%, rgba(0,0,0,.18) 100%);
+}
+
+/* Pricing unit badge top-left on photo */
+.unit-badge {
+  position: absolute; top: 9px; left: 9px; z-index: 6;
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 5px 10px; border-radius: 999px;
+  font-size: .73rem; font-weight: 800; line-height: 1.1;
+  box-shadow: 0 2px 8px rgba(0,0,0,.28);
+  max-width: calc(100% - 62px);
+}
+.unit-badge.is-person { background: rgba(18, 57, 59, .93); color: #fff; border: 1px solid rgba(255,255,255,.35); }
+.unit-badge.is-group { background: rgba(154, 102, 10, .95); color: #fff; border: 1px solid rgba(255,255,255,.35); }
+.unit-badge svg { width: 14px; height: 14px; flex: 0 0 14px; display: block; }
+
+/* Favorite heart button: top-right on photo */
+.card-fav-btn {
+  position: absolute; top: 9px; right: 9px; z-index: 6;
+  width: 36px; height: 36px; border: 0; padding: 0; border-radius: 50%;
+  background: rgba(255,255,255,.94);
+  box-shadow: 0 2px 8px rgba(0,0,0,.28);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.card-fav-btn svg { width: 20px; height: 20px; display: block; pointer-events: none; }
+.card-fav-btn path { fill: none; stroke: #c81e4f; stroke-width: 2.2; }
+.card-fav-btn.on path { fill: #e0245e; stroke: #e0245e; }
+.card-fav-btn:active { transform: scale(.9); }
+
+/* Compact swipeable info block below photo */
+.card-info { padding: 10px 11px 11px; background: #fffdf8; touch-action: pan-y; }
+.card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 5px; }
+.card-title { margin: 0; font-size: 1.06rem; font-weight: 800; color: #111; line-height: 1.2; min-width: 0; overflow-wrap: anywhere; }
+.mode-pill {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 9px; border-radius: 999px; background: #12393b; color: #fff;
+  font-size: .72rem; font-weight: 800; white-space: nowrap; flex: 0 0 auto;
+}
+.mode-pill.is-flex { background: #1a6646; }
+.mode-pill svg { width: 13px; height: 13px; flex: 0 0 13px; }
+
+.meta-line {
+  display: inline-flex; align-items: center; gap: 5px;
+  margin: 0 0 8px; padding: 3px 8px; border-radius: 8px;
+  background: #edf5f5; border: 1px solid #c5dfdf; color: #12393b;
+  font: inherit; font-size: .73rem; font-weight: 800; line-height: 1.2;
+}
+.meta-line svg { width: 13px; height: 13px; flex: 0 0 13px; }
+.meta-row { display: flex; flex-wrap: wrap; gap: 5px; margin: 0 0 8px; }
+.meta-row .meta-line { margin: 0; }
+.meta-line.is-pickup { background: #eef6ee; border-color: #c3dcc3; color: #1a5a35; }
+.meta-line.is-deposit {
+  background: #fff5dc; border: 1px solid #e0b965; color: #7a4b00;
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.meta-line.is-deposit:active { transform: scale(.98); }
+
+/* 2-column card body: Left = stacked RETOUR & ENKELE RIT, Right = times/days */
+.card-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr);
+  gap: 6px;
+  margin-bottom: 9px;
+  align-items: stretch;
+}
+.col-box { border-radius: 12px; padding: 7px 8px; min-width: 0; overflow: hidden; }
+.col-prices { background: #fbf3dc; border: 1px solid #ded2b5; display: flex; flex-direction: column; gap: 6px; }
+.col-times { background: #f5f2ea; border: 1px solid #dfd7c5; display: flex; flex-direction: column; }
+
+.p-sec-h {
+  padding-bottom: 3px; margin-bottom: 3px;
+  border-bottom: 1px solid rgba(18, 57, 59, .14);
+  font-size: .65rem; font-weight: 800; color: #12393b;
+  text-transform: uppercase; letter-spacing: .03em;
+}
+.p-sec.is-single .p-sec-h { color: #5a5340; }
+.p-row {
+  display: grid;
+  grid-template-columns: 78px minmax(0, 1fr);
+  gap: 5px;
+  align-items: center;
+  padding: 2px 0;
+  font-size: .75rem;
+  line-height: 1.22;
+}
+.p-unit {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-weight: 700; color: #2a261c; white-space: nowrap;
+}
+.p-unit svg { width: 13px; height: 13px; color: #7a6b50; flex: 0 0 13px; }
+.p-unit-txt { display: inline-block; white-space: nowrap; }
+.p-row.is-child .p-unit { font-weight: 600; color: #4a4332; font-size: .74rem; }
+.p-row.is-child .p-amt { font-size: .8rem; }
+.p-amt.is-free { color: #1a6646; }
+.p-amt {
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  font-weight: 800;
+  font-size: .84rem;
+  color: #12393b;
+}
+@media (max-width: 375px) {
+  .p-row { grid-template-columns: 72px minmax(0, 1fr); gap: 4px; font-size: .72rem; }
+  .p-unit svg { width: 12px; height: 12px; flex: 0 0 12px; }
+  .p-amt { font-size: .8rem; }
+  .p-sec.is-single .p-amt { font-size: .76rem; }
+  .p-row.is-child .p-unit { font-size: .7rem; }
+  .p-row.is-child .p-amt { font-size: .76rem; }
+}
+.p-sec.is-single .p-amt { font-weight: 700; font-size: .82rem; color: #4a4332; }
+
+/* Fixed schedule vs Flexible times */
+.t-head {
+  padding-bottom: 3px; margin-bottom: 4px;
+  border-bottom: 1px solid rgba(18, 57, 59, .14);
+  font-size: .65rem; font-weight: 800; color: #12393b;
+  text-transform: uppercase; letter-spacing: .03em;
+}
+.t-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.t-row {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px; align-items: baseline;
+  font-size: .7rem; line-height: 1.24; padding: 1px 3px; border-radius: 5px;
+}
+.t-row.is-extra { background: #fff1c2; border-left: 2.5px solid #d98d0b; padding-left: 4px; }
+.t-day { font-weight: 700; color: #2a261c; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.t-row.is-extra .t-day { color: #8c5200; font-weight: 800; }
+.t-hrs { font-weight: 800; color: #12393b; font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
+
+.t-flex-box { display: flex; flex-direction: column; gap: 4px; padding-top: 2px; }
+.t-flex-main { font-size: .8rem; font-weight: 800; color: #1a6646; line-height: 1.25; }
+.t-flex-days { font-size: .72rem; font-weight: 700; color: #3a3426; line-height: 1.3; }
+.t-flex-note { font-size: .7rem; font-weight: 600; color: #635943; line-height: 1.25; }
+
+.book-btn {
+  width: 100%; display: flex; align-items: center; justify-content: center;
+  padding: 10px 14px; border-radius: 13px; border: 0;
+  background: #12393b; color: #fff; font: inherit; font-weight: 800; font-size: .92rem;
+  box-shadow: 0 3px 0 #092122; cursor: pointer;
+}
+.book-btn:active { transform: translateY(1px); box-shadow: 0 1px 0 #092122; }
+
+/* Deck controls cleanly below active card */
+.deck-nav {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  margin-top: 9px; position: relative; z-index: 2;
+}
+.deck-arrow {
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 7px 12px; border-radius: 12px;
+  background: #fbf3dc; border: 1px solid #c2bba9; color: #12393b;
+  font: inherit; font-weight: 800; font-size: .82rem;
+  box-shadow: 0 2px 0 #b7b09a; cursor: pointer; white-space: nowrap;
+}
+.deck-arrow:active { transform: translateY(1px); }
+.deck-mid { display: flex; align-items: center; justify-content: center; gap: 7px; flex: 1; min-width: 0; }
+.zia-counter {
+  display: inline-flex; align-items: center; justify-content: center;
+  white-space: nowrap; min-width: 48px; height: 26px; padding: 0 10px;
+  background: #fbf3dc; border: 1px solid #c9b592; color: #12393b;
+  border-radius: 999px; font-weight: 800; font-size: .78rem; line-height: 1; flex: 0 0 auto;
+}
+.deck-dots { display: flex; align-items: center; gap: 5px; }
+.deck-dot { width: 7px; height: 7px; border-radius: 50%; border: 0; padding: 0; background: #d5cebe; cursor: pointer; }
+.deck-dot.active { background: #12393b; transform: scale(1.25); }
+
+/* Modals (Booking + Reserveringskosten info) */
+.hk-modal {
+  position: fixed; inset: 0; z-index: 95; background: rgba(0,0,0,.48);
+  display: flex; align-items: center; justify-content: center; padding: 16px;
+}
+.hk-modal[hidden] { display: none; }
+.hk-modal-box {
+  width: 100%; max-width: 340px; background: #fff; border-radius: 18px;
+  border: 1.5px solid #c9b592; padding: 16px; box-shadow: 0 12px 32px rgba(0,0,0,.25);
+}
+.hk-modal-box h3 { margin: 0 0 8px; font-size: 1.02rem; font-weight: 800; color: #12393b; }
+.hk-modal-box p { margin: 0 0 14px; font-size: .88rem; color: #2b271e; line-height: 1.48; }
+.empty-deck {
+  padding: 24px 16px; text-align: center; background: #fbf3dc;
+  border: 1px solid #c2bba9; border-radius: 18px; color: #3b3626; font-weight: 700;
+}
+</style>
 <link rel="stylesheet" href="hk-click.css?v=2">
 </head>
-<body class="hk-page">
-<header class="app-header">
-  <div class="nav-btns">
-    <a class="nav-btn" href="index.html" title="Home">🏠</a>
-    <a class="nav-btn" href="javascript:history.back()" title="Terug">←</a>
-  </div>
-  <a class="logo" href="index.html"><span class="logo-icon">🔅</span><span class="logo-text">Hello <span>Kos</span></span></a>
-  <div class="lang-wrap">
-    <button class="lang-btn" id="langBtn" type="button" aria-haspopup="true" aria-expanded="false"><span id="flag">🇳🇱</span> <span id="code">NL</span></button>
-    <div class="lang-menu" id="langMenu">
-      <button class="lang-option" data-lang="nl" data-flag="🇳🇱" type="button">🇳🇱 Nederlands</button>
-      <button class="lang-option" data-lang="de" data-flag="🇩🇪" type="button">🇩🇪 Deutsch</button>
-      <button class="lang-option" data-lang="en" data-flag="🇬🇧" type="button">🇬🇧 English</button>
-      <button class="lang-option" data-lang="it" data-flag="🇮🇹" type="button">🇮🇹 Italiano</button>
-      <button class="lang-option" data-lang="tr" data-flag="🇹🇷" type="button">🇹🇷 Türkçe</button>
-      <button class="lang-option" data-lang="es" data-flag="🇪🇸" type="button">🇪🇸 Español</button>
+<body>
+<div class="phone tn-page lb-page hk-hero-host">
+  <header class="banner banner-tn">
+    <img src="img/hk/zia-nacht-hero.svg" alt="">
+    <div class="banner-shade"></div>
+    <div class="brand brand--tl">
+      <img src="img/hk/logo-header-darksun.svg" data-hk-logo="1" width="977" height="418" alt="Hello Kos">
+      <svg class="brand-tagline hk-brand-tagline" viewBox="0 0 977 418" aria-hidden="true" focusable="false"><text data-i18n="tagline" x="524" y="374" text-anchor="middle" dominant-baseline="central">Kos in je broekzak</text></svg>
     </div>
+    <h1 class="hero-title" data-i18n="title">Zia in de nacht</h1>
+  </header>
+  <div class="tn-bleed hk-hero-bleed" aria-hidden="true"><img class="ext" src="img/hk/zia-nacht-hero.svg" alt=""></div>
+
+  <div class="sheet">
+    <main class="tn">
+      <div class="loc-dd" id="locDd">
+        <button type="button" class="loc-btn" id="locBtn" aria-haspopup="listbox" aria-expanded="false">
+          <svg class="pin" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg>
+          <span class="loc-btn-txt"><span class="loc-btn-lbl" data-i18n="pickupFrom">Kies opstaplocatie</span><span class="loc-btn-val" id="locBtnVal"></span></span>
+          <span class="loc-chev" aria-hidden="true">▾</span>
+        </button>
+        <div class="loc-menu" id="locMenu" role="listbox" hidden></div>
+      </div>
+
+      <section class="zia-deck-wrap" aria-label="Zia in de nacht overzicht">
+        <div class="zia-stage" id="ziaStage"></div>
+        <div class="deck-nav" id="deckNav">
+          <button type="button" class="deck-arrow" id="deckPrev" data-i18n="prev">Vorige</button>
+          <div class="deck-mid">
+            <span class="zia-counter" id="deckCounter">1 / 4</span>
+            <div class="deck-dots" id="deckDots" role="tablist"></div>
+          </div>
+          <button type="button" class="deck-arrow" id="deckNext" data-i18n="next">Volgende</button>
+        </div>
+      </section>
+    </main>
   </div>
-</header>
+</div>
+
+<div class="hk-modal" id="bookModal" hidden role="dialog" aria-modal="true">
+  <div class="hk-modal-box">
+    <h3 id="bookTitle">Reserveren</h3>
+    <p id="bookMsg"></p>
+    <button type="button" class="book-btn" id="bookClose" data-i18n="close">Sluiten</button>
+  </div>
+</div>
+
+<div class="hk-modal" id="feeModal" hidden role="dialog" aria-modal="true">
+  <div class="hk-modal-box">
+    <h3 id="feeModalTitle">Aanbetaling / reserveringskosten</h3>
+    <p id="feeModalBody"></p>
+    <button type="button" class="book-btn" id="feeClose" data-i18n="close">Sluiten</button>
+  </div>
+</div>
+
+<nav class="dock">
+  <a href="index.html"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1v-9.5z"/></svg></span><span data-i18n="navHome">Home</span></a>
+  <a href="account.html"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4zm0 2c-4.2 0-7 2.1-7 4.2V20h14v-1.8C19 16.1 16.2 14 12 14z"/></svg></span><span data-i18n="navAccount">Mijn account</span></a>
+  <a href="verlanglijst.html"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 4.6-7 9-7 9z"/></svg></span><span data-i18n="navFav">Favorieten</span></a>
+  <button type="button" id="homeSettings"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm9 4-2.1.6a7.7 7.7 0 0 1-.8 1.9l1.2 1.8-1.8 1.8-1.8-1.2a7.7 7.7 0 0 1-1.9.8L12 21l-.6-2.1a7.7 7.7 0 0 1-1.9-.8l-1.8 1.2-1.8-1.8 1.2-1.8a7.7 7.7 0 0 1-.8-1.9L3 12l2.1-.6a7.7 7.7 0 0 1 .8-1.9L4.7 7.7 6.5 5.9l1.8 1.2a7.7 7.7 0 0 1 1.9-.8L12 3l.6 2.1c.7.1 1.3.4 1.9.8l1.8-1.2 1.8 1.8-1.2 1.8c.4.6.7 1.2.8 1.9L21 12z"/></svg></span><span data-i18n="navSet">Instellingen</span></button>
+  <button type="button" id="langBtn" aria-haspopup="true" aria-expanded="false"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 12h16M12 4c2.5 2.4 2.5 13.6 0 16M12 4c-2.5 2.4-2.5 13.6 0 16" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span><span><span id="flag">🇳🇱</span> <span data-i18n="navLang">Taal</span></span></button>
+</nav>
 <div class="overlay" id="overlay"></div>
-<main class="main">
-  <div class="hero-wrap"><img src="excursies.jpg" alt=""></div>
-  <p class="parent-link"><a href="excursies.html" data-i18n="back">← Excursies</a></p>
-  <h1 data-i18n="title">Zia in de avond</h1>
-  <p class="lead" data-i18n="lead">Rit naar Zia voor de zonsondergang, zonder het grote diner van de Griekse avond. De gids noemde gedeelde ritten van 18:00 tot 21:30: €15 per persoon vanuit een deel van het eiland en €18 vanuit Psalidi. Privé vanuit Kos-stad: €90 voor 4 personen en €130 voor 8, op een zelfgekozen tijd.</p>
-  <div class="badges"><span class="badge" data-i18n="b0">Prijs ter plaatse</span></div>
-  <div class="actions">
-    <button type="button" class="btn btn-audio" id="btnPlay" data-i18n="read">Voorlezen</button>
-    <button type="button" class="btn btn-stop" id="btnStop" data-i18n="stop">Stop</button>
-    <a class="btn btn-map" href="https://www.google.com/maps/search/?api=1&query=Zia%20Kos%20sunset" target="_blank" rel="noopener">Google Maps</a><a class="btn btn-map" href="https://maps.apple.com/?q=Zia%20Kos%20sunset" target="_blank" rel="noopener">Apple Maps</a>
-  </div>
-  <p class="status" id="ttsStatus"></p>
-  <div id="readText">
-    <article class="card"><h2 data-i18n="h0">Druk</h2><p data-i18n="p0">De weg is rond zonsondergang vol.</p></article>
-    <div class="placeholder"><strong data-i18n="fill">Nog aan te vullen.</strong> <span data-i18n="note">Prijzen en openingstijden staan hier niet vast: die veranderen. Vraag het ter plaatse.</span></div>
-  </div>
-</main>
-<footer class="hk-footer"><div>Hello Kos</div><p><a href="mailto:info@hellokos.com">info@hellokos.com</a></p></footer>
-<script>window.HK_DICT = {"nl": {"title": "Zia in de avond", "lead": "Rit naar Zia voor de zonsondergang, zonder het grote diner van de Griekse avond. De gids noemde gedeelde ritten van 18:00 tot 21:30: €15 per persoon vanuit een deel van het eiland en €18 vanuit Psalidi. Privé vanuit Kos-stad: €90 voor 4 personen en €130 voor 8, op een zelfgekozen tijd.", "back": "← Excursies", "note": "Prijzen en openingstijden staan hier niet vast: die veranderen. Vraag het ter plaatse.", "h0": "Druk", "p0": "De weg is rond zonsondergang vol.", "b0": "Prijs ter plaatse"}, "de": {"title": "Zia am Abend", "lead": "Fahrt nach Zia zum Sonnenuntergang, ohne das große Essen des griechischen Abends. Der Guide nannte geteilte Fahrten von 18:00 bis 21:30: €15 pro Person aus einem Teil der Insel und €18 aus Psalidi. Privat ab Kos-Stadt: €90 für 4 Personen und €130 für 8, zur selbst gewählten Zeit.", "back": "← Ausflüge", "note": "Preise und Öffnungszeiten stehen hier nicht fest, sie ändern sich. Frag vor Ort nach.", "h0": "Voll", "p0": "Die Straße ist zum Sonnenuntergang voll.", "b0": "Preis vor Ort"}, "en": {"title": "Zia in the evening", "lead": "A ride to Zia for the sunset, without the big dinner of the Greek evening. The guide listed shared rides from 18:00 to 21:30: €15 per person from part of the island and €18 from Psalidi. Private from Kos town: €90 for 4 people and €130 for 8, at a time you choose.", "back": "← Excursions", "note": "Prices and opening hours are not fixed here: they change. Ask on the spot.", "h0": "Busy", "p0": "The road is full around sunset.", "b0": "Price on site"}, "it": {"title": "Zia di sera", "lead": "Corsa per Zia al tramonto, senza la grande cena della serata greca. La guida indicava corse condivise dalle 18:00 alle 21:30: €15 a persona da una parte dell’isola e €18 da Psalidi. Privato da Kos città: €90 per 4 persone e €130 per 8, all’ora che scegli.", "back": "← Escursioni", "note": "Prezzi e orari non sono fissi: cambiano. Chiedi sul posto.", "h0": "Pieno", "p0": "La strada è piena al tramonto.", "b0": "Prezzo sul posto"}, "tr": {"title": "Akşam Zia", "lead": "Yunan gecesinin büyük yemeği olmadan, gün batımı için Zia’ya gidiş. Rehber 18:00–21:30 paylaşımlı sefer yazdı: adanın bir kısmından kişi başı €15, Psalidi’den €18. Kos şehrinden özel: 4 kişi €90, 8 kişi €130, seçtiğin saatte.", "back": "← Turlar", "note": "Fiyat ve açılış saatleri burada sabit değil, değişir. Yerinde sorun.", "h0": "Kalabalık", "p0": "Yol gün batımında dolar.", "b0": "Fiyat yerinde"}, "es": {"title": "Zia por la tarde", "lead": "Trayecto a Zia para el atardecer, sin la gran cena de la noche griega. La guía citaba viajes compartidos de 18:00 a 21:30: 15 € por persona desde una parte de la isla y 18 € desde Psalidi. Privado desde la ciudad: 90 € para 4 personas y 130 € para 8, a la hora que elijas.", "back": "← Excursiones", "note": "Los precios y horarios no están fijos: cambian. Pregunta en el sitio.", "h0": "Lleno", "p0": "La carretera se llena al atardecer.", "b0": "Precio en el sitio"}};</script>
+<div class="lang-menu" id="langMenu">
+  <button class="lang-option" data-lang="nl" data-flag="🇳🇱" type="button">🇳🇱 Nederlands</button>
+  <button class="lang-option" data-lang="de" data-flag="🇩🇪" type="button">🇩🇪 Deutsch</button>
+  <button class="lang-option" data-lang="en" data-flag="🇬🇧" type="button">🇬🇧 English</button>
+  <button class="lang-option" data-lang="it" data-flag="🇮🇹" type="button">🇮🇹 Italiano</button>
+  <button class="lang-option" data-lang="tr" data-flag="🇹🇷" type="button">🇹🇷 Türkçe</button>
+  <button class="lang-option" data-lang="es" data-flag="🇪🇸" type="button">🇪🇸 Español</button>
+</div>
+
+<script>
+window.HK_PAGE = {
+  nl: {
+    freeWord: "Gratis",
+    title: "Zia in de nacht", pickupFrom: "Kies opstaplocatie", pickHotel: "Ophalen bij je hotel", pickFixed: "Vaste opstapplaats in de buurt", pickBoth: "Hotel of vaste opstapplaats", optWord: "opties",
+    retour: "Retour", single: "Enkele rit", times: "Tijden",
+    perPerson: "Per persoon", perPersonShort: "Per pers.",
+    perGroup: "Per {n} personen", perGroupShort: "Per {n} pers.",
+    fixedShort: "Vaste tijden", flexShort: "Zelf tijden",
+    flexTitle: "Zelf tijden bepalen", everyDay: "Elke dag beschikbaar",
+    payOffice: "Betaling vooraf op kantoor haven Kos-stad",
+    payDriver: "Betaling aan de chauffeur",
+    payDepositAmt: "Aanbetaling {amt} (verplicht)",
+    payDepositNoAmt: "Verplichte aanbetaling",
+    feePopupTitle: "Verplichte aanbetaling",
+    feePopupBody: "Om je plek direct vast te leggen betaal je bij het reserveren de verplichte reserveringskosten. De rest betaal je later.",
+    book: "Informatie & boeken", prev: "Vorige", next: "Volgende", close: "Sluiten",
+    favAdd: "Bewaar als favoriet", favRemove: "Verwijder uit favorieten",
+    noOptions: "Geen vervoersopties beschikbaar vanaf deze plaats.",
+    bookNote: "Je aanvraag voor {option} vanaf {town} wordt doorgestuurd. Neem contact op via het boekingsformulier om je reservering af te ronden.",
+    days: { mon: "Maandag", tue: "Dinsdag", wed: "Woensdag", thu: "Donderdag", fri: "Vrijdag", sat: "Zaterdag", sun: "Zondag" }
+  },
+  de: {
+    freeWord: "Kostenlos",
+    title: "Zia bei Nacht", pickupFrom: "Abholort wählen", pickHotel: "Abholung am Hotel", pickFixed: "Fester Treffpunkt in der Nähe", pickBoth: "Hotel oder fester Treffpunkt", optWord: "Optionen",
+    retour: "Hin & zurück", single: "Einfache Fahrt", times: "Zeiten",
+    perPerson: "Pro Person", perPersonShort: "Pro Pers.",
+    perGroup: "Pro {n} Personen", perGroupShort: "Pro {n} Pers.",
+    fixedShort: "Feste Zeiten", flexShort: "Freie Zeiten",
+    flexTitle: "Zeiten selbst bestimmen", everyDay: "Täglich verfügbar",
+    payOffice: "Vorabzahlung im Büro Hafen Kos-Stadt",
+    payDriver: "Zahlung beim Fahrer",
+    payDepositAmt: "Anzahlung {amt} (erforderlich)",
+    payDepositNoAmt: "Verbindliche Anzahlung",
+    feePopupTitle: "Verbindliche Anzahlung",
+    feePopupBody: "Um deinen Platz direkt zu sichern, zahlst du bei der Buchung die verbindliche Reservierungsgebühr. Den Rest zahlst du später.",
+    book: "Infos & Buchen", prev: "Zurück", next: "Weiter", close: "Schließen",
+    favAdd: "Als Favorit speichern", favRemove: "Aus Favoriten entfernen",
+    noOptions: "Keine Transportoptionen ab diesem Ort verfügbar.",
+    bookNote: "Deine Anfrage für {option} ab {town} wird weitergeleitet. Die Bestätigung erfolgt direkt über den Anbieter.",
+    days: { mon: "Montag", tue: "Dienstag", wed: "Mittwoch", thu: "Donnerstag", fri: "Freitag", sat: "Samstag", sun: "Sonntag" }
+  },
+  en: {
+    freeWord: "Free",
+    title: "Zia by Night", pickupFrom: "Choose pickup location", pickHotel: "Hotel pickup", pickFixed: "Fixed pickup point nearby", pickBoth: "Hotel or fixed pickup point", optWord: "options",
+    retour: "Return", single: "One-way", times: "Times",
+    perPerson: "Per person", perPersonShort: "Per pers.",
+    perGroup: "Per {n} persons", perGroupShort: "Per {n} pers.",
+    fixedShort: "Fixed times", flexShort: "Flexible times",
+    flexTitle: "Choose your own times", everyDay: "Available every day",
+    payOffice: "Pay in advance at Kos Town port office",
+    payDriver: "Pay the driver",
+    payDepositAmt: "Deposit {amt} (required)",
+    payDepositNoAmt: "Booking deposit required",
+    feePopupTitle: "Required booking deposit",
+    feePopupBody: "To secure your seat right away, you pay the required booking fee when reserving. You pay the remaining balance later.",
+    book: "Info & Booking", prev: "Previous", next: "Next", close: "Close",
+    favAdd: "Save as favourite", favRemove: "Remove from favourites",
+    noOptions: "No transport options available from this town.",
+    bookNote: "Your request for {option} from {town} is sent to the operator. Confirmation follows directly from the operator.",
+    days: { mon: "Monday", tue: "Tuesday", wed: "Wednesday", thu: "Thursday", fri: "Friday", sat: "Saturday", sun: "Sunday" }
+  },
+  it: {
+    freeWord: "Gratis",
+    title: "Zia di notte", pickupFrom: "Scegli il punto di partenza", pickHotel: "Prelievo in hotel", pickFixed: "Punto di ritrovo fisso vicino", pickBoth: "Hotel o punto di ritrovo fisso", optWord: "opzioni",
+    retour: "Andata e ritorno", single: "Solo andata", times: "Orari",
+    perPerson: "A persona", perPersonShort: "A pers.",
+    perGroup: "Per {n} persone", perGroupShort: "Per {n} pers.",
+    fixedShort: "Orari fissi", flexShort: "Orari liberi",
+    flexTitle: "Scegli i tuoi orari", everyDay: "Disponibile ogni giorno",
+    payOffice: "Pagamento anticipato in ufficio porto Kos",
+    payDriver: "Pagamento all'autista",
+    payDepositAmt: "Acconto {amt} (obbligatorio)",
+    payDepositNoAmt: "Acconto obbligatorio",
+    feePopupTitle: "Acconto obbligatorio",
+    feePopupBody: "Per confermare subito il tuo posto, paghi la quota di prenotazione obbligatoria al momento della riserva. Il saldo lo paghi dopo.",
+    book: "Info e prenotazione", prev: "Precedente", next: "Successivo", close: "Chiudi",
+    favAdd: "Salva nei preferiti", favRemove: "Rimuovi dai preferiti",
+    noOptions: "Nessuna opzione disponibile da questa località.",
+    bookNote: "La richiesta per {option} da {town} verrà inoltrata. La conferma arriverà direttamente dal trasportatore.",
+    days: { mon: "Lunedì", tue: "Martedì", wed: "Mercoledì", thu: "Giovedì", fri: "Venerdì", sat: "Sabato", sun: "Domenica" }
+  },
+  tr: {
+    freeWord: "Ücretsiz",
+    title: "Gece Zia", pickupFrom: "Alış noktası seçin", pickHotel: "Otelden alış", pickFixed: "Yakında sabit buluşma noktası", pickBoth: "Otel veya sabit buluşma noktası", optWord: "seçenek",
+    retour: "Gidiş-dönüş", single: "Tek yön", times: "Saatler",
+    perPerson: "Kişi başı", perPersonShort: "Kişi başı",
+    perGroup: "{n} kişi için", perGroupShort: "{n} kişi",
+    fixedShort: "Sabit saatler", flexShort: "Esnek saat",
+    flexTitle: "Saatleri kendiniz belirleyin", everyDay: "Her gün mevcut",
+    payOffice: "Ödeme önceden Kos liman ofisinde",
+    payDriver: "Ödeme şoföre",
+    payDepositAmt: "{amt} ön ödeme (zorunlu)",
+    payDepositNoAmt: "Zorunlu ön ödeme",
+    feePopupTitle: "Zorunlu rezervasyon ücreti",
+    feePopupBody: "Yerinizi hemen kesinleştirmek için rezervasyon sırasında zorunlu ön ödemeyi yaparsınız. Kalan tutarı daha sonra ödersiniz.",
+    book: "Bilgi ve rezervasyon", prev: "Önceki", next: "Sonraki", close: "Kapat",
+    favAdd: "Favorilere ekle", favRemove: "Favorilerden çıkar",
+    noOptions: "Bu bölgeden ulaşım seçeneği bulunmuyor.",
+    bookNote: "{town} çıkışlı {option} talebiniz iletilir. Onay doğrudan operatör tarafından iletilir.",
+    days: { mon: "Pazartesi", tue: "Salı", wed: "Çarşamba", thu: "Perşembe", fri: "Cuma", sat: "Cumartesi", sun: "Pazar" }
+  },
+  es: {
+    freeWord: "Gratis",
+    title: "Zia de noche", pickupFrom: "Elige punto de recogida", pickHotel: "Recogida en tu hotel", pickFixed: "Punto de recogida fijo cercano", pickBoth: "Hotel o punto de recogida fijo", optWord: "opciones",
+    retour: "Ida y vuelta", single: "Solo ida", times: "Horarios",
+    perPerson: "Por persona", perPersonShort: "Por pers.",
+    perGroup: "Por {n} personas", perGroupShort: "Por {n} pers.",
+    fixedShort: "Horarios fijos", flexShort: "Horario libre",
+    flexTitle: "Elige tus propios horarios", everyDay: "Disponible todos los días",
+    payOffice: "Pago anticipado en oficina del puerto de Kos",
+    payDriver: "Pago al conductor",
+    payDepositAmt: "Señal {amt} (obligatoria)",
+    payDepositNoAmt: "Señal obligatoria",
+    feePopupTitle: "Señal de reserva obligatoria",
+    feePopupBody: "Para asegurar tu plaza al instante, pagas la señal de reserva obligatoria al reservar. El resto lo pagas después.",
+    book: "Info y reserva", prev: "Anterior", next: "Siguiente", close: "Cerrar",
+    favAdd: "Guardar en favoritos", favRemove: "Quitar de favoritos",
+    noOptions: "No hay opciones de transporte desde esta localidad.",
+    bookNote: "Tu solicitud para {option} desde {town} se enviará. La confirmación llegará directamente del operador.",
+    days: { mon: "Lunes", tue: "Martes", wed: "Miércoles", thu: "Jueves", fri: "Viernes", sat: "Sábado", sun: "Domingo" }
+  }
+};
+</script>
+<script src="home-dict.js?v=67"></script>
+<script>Object.keys(window.HK_PAGE).forEach(function (l) { window.HK_DICT[l] = Object.assign(window.HK_DICT[l] || {}, window.HK_PAGE[l]); });</script>
 <script src="hello-kos-i18n.js?v=20261208a"></script>
+<script src="hk-hero.js?v=1"></script>
+<script src="home.js?v=67"></script>
+<script src="zia-nacht-data.js?v=1"></script>
+<script>
+(function () {
+  var DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
+  var FAV_KEY = "hk-favorites";
+
+  var ICONS = {
+    person: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="3.5" fill="currentColor"/><path fill="currentColor" d="M5 20c0-3.8 3.1-6.5 7-6.5s7 2.7 7 6.5z"/></svg>',
+    group: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3" fill="currentColor"/><circle cx="16.5" cy="9" r="2.5" fill="currentColor"/><path fill="currentColor" d="M3 19.5c0-3 2.5-5 6-5s6 2 6 5zm11.5 0c0-2.1 1.4-3.7 3.5-4.1 1.8.4 3 1.8 3 4.1z"/></svg>',
+    clock: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"/><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M12 7v5l3.2 2"/></svg>',
+    wallet: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2h-5a3 3 0 0 0 0 6h5v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6zm11 4a1 1 0 1 0 0 2h5v-2h-5z"/></svg>',
+    info: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="8" r="1.25" fill="currentColor"/><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M12 11.5v5"/></svg>',
+    heart: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.4s-7.5-4.9-9.5-9.2C1.2 8.2 3 5 6.2 5c2 0 3.5 1.1 4.3 2.5L12 9.4l1.5-1.9C14.3 6.1 15.8 5 17.8 5 21 5 22.8 8.2 21.5 11.2 19.5 15.5 12 20.4 12 20.4z"/></svg>'
+  };
+
+  var state = {
+    data: null,
+    selectedLocId: null,
+    options: [],
+    index: 0,
+    busy: false,
+    hintTimer: null,
+    hintDone: false
+  };
+
+  function currentLang() {
+    var l = "nl";
+    try { l = localStorage.getItem("hk-lang") || document.documentElement.lang || "nl"; } catch (e) {}
+    return window.HK_PAGE && window.HK_PAGE[l] ? l : "nl";
+  }
+  function T() { return window.HK_PAGE[currentLang()] || window.HK_PAGE.nl; }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  function fmtEuro(v) {
+    if (v === "" || v === null || v === undefined || isNaN(Number(v))) return "—";
+    var n = Number(v);
+    var locCode = currentLang() === "en" ? "en-GB" : currentLang();
+    return "€" + n.toLocaleString(locCode, { minimumFractionDigits: n % 1 === 0 ? 0 : 2, maximumFractionDigits: 2 });
+  }
+  function getLocationName(locId) {
+    var l = (state.data.locations || []).find(function (x) { return x.id === locId; });
+    return l ? l.name : "";
+  }
+
+  /* Favorites */
+  function readFavs() {
+    try { var a = JSON.parse(localStorage.getItem(FAV_KEY) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+  }
+  function isFav(id) { return readFavs().some(function (x) { return x && x.id === id; }); }
+  function toggleFav(item) {
+    var list = readFavs();
+    var i = list.findIndex(function (x) { return x && x.id === item.id; });
+    if (i >= 0) list.splice(i, 1); else list.unshift(item);
+    try { localStorage.setItem(FAV_KEY, JSON.stringify(list)); } catch (e) {}
+    document.dispatchEvent(new CustomEvent("hk-fav", { detail: { id: item.id, saved: i < 0 } }));
+    return i < 0;
+  }
+  function syncFavButtons() {
+    var t = T();
+    document.querySelectorAll(".card-fav-btn").forEach(function (btn) {
+      var saved = isFav(btn.dataset.favId);
+      btn.classList.toggle("on", saved);
+      btn.setAttribute("aria-pressed", saved ? "true" : "false");
+      btn.setAttribute("aria-label", saved ? t.favRemove : t.favAdd);
+    });
+  }
+
+  function countFor(locId) {
+    return (state.data.options || []).filter(function (o) { return !!window.HK_ZIA_STORE.getPriceForLocation(o, locId); }).length;
+  }
+  function closeLocMenu() {
+    document.getElementById("locMenu").hidden = true;
+    document.getElementById("locDd").classList.remove("open");
+    document.getElementById("locBtn").setAttribute("aria-expanded", "false");
+  }
+  function renderLocationChips() {
+    var locs = state.data.locations || [];
+    if (!state.selectedLocId || !locs.some(function (l) { return l.id === state.selectedLocId; })) {
+      state.selectedLocId = locs.length ? locs[0].id : null;
+    }
+    document.getElementById("locBtnVal").textContent = getLocationName(state.selectedLocId);
+    var menu = document.getElementById("locMenu");
+    menu.innerHTML = "";
+    var t = T();
+    locs.forEach(function (loc) {
+      var n = countFor(loc.id);
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "loc-item" + (loc.id === state.selectedLocId ? " active" : "");
+      btn.setAttribute("role", "option");
+      btn.setAttribute("aria-selected", loc.id === state.selectedLocId ? "true" : "false");
+      btn.dataset.locId = loc.id;
+      btn.innerHTML = '<svg class="ck" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5"/></svg>'
+        + '<span>' + esc(loc.name) + '</span><span class="cnt">' + n + ' ' + esc(t.optWord) + '</span>';
+      btn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        closeLocMenu();
+        if (state.selectedLocId === loc.id) return;
+        state.selectedLocId = loc.id;
+        state.index = 0;
+        filterOptions();
+        renderLocationChips();
+        renderDeck();
+      });
+      menu.appendChild(btn);
+    });
+  }
+  document.getElementById("locBtn").addEventListener("click", function (e) {
+    e.stopPropagation();
+    var menu = document.getElementById("locMenu");
+    var open = menu.hidden;
+    menu.hidden = !open;
+    document.getElementById("locDd").classList.toggle("open", open);
+    this.setAttribute("aria-expanded", open ? "true" : "false");
+  });
+  document.addEventListener("click", function (e) { if (!e.target.closest("#locDd")) closeLocMenu(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeLocMenu(); });
+
+  function filterOptions() {
+    var locId = state.selectedLocId;
+    state.options = (state.data.options || []).filter(function (opt) {
+      return !!window.HK_ZIA_STORE.getPriceForLocation(opt, locId);
+    });
+  }
+
+  function isFreeVal(x) { return x === "" || x === null || x === undefined || isNaN(Number(x)) || Number(x) === 0; }
+  function childRows(opt, key, unitIcon) {
+    var t = T();
+    if (opt.pricingMode !== "per_person" || !opt.childPricingEnabled || !Array.isArray(opt.childTiers)) return "";
+    return opt.childTiers.map(function (ct) {
+      var cp = window.HK_ZIA_STORE.getChildPrice(opt, ct, state.selectedLocId);
+      var val = cp[key];
+      var free = isFreeVal(val);
+      return '<div class="p-row is-child"><span class="p-unit"><span class="p-unit-txt">' + esc(ct.label || "") + '</span></span>'
+        + '<span class="p-amt' + (free ? ' is-free' : '') + '">' + esc(free ? t.freeWord : fmtEuro(val)) + '</span></div>';
+    }).join("");
+  }
+  function buildPricesHtml(opt, priceSlot) {
+    var t = T();
+    var isGroup = opt.pricingMode === "per_group";
+    var unitIcon = isGroup ? ICONS.group : ICONS.person;
+    var unitShort = isGroup ? t.perGroupShort.replace("{n}", String(opt.groupSize || 4)) : t.perPersonShort;
+
+    var html = '<div class="p-sec is-retour">'
+      + '<div class="p-sec-h">' + esc(t.retour) + '</div>'
+      + '<div class="p-row">'
+      + '<span class="p-unit">' + unitIcon + '<span class="p-unit-txt">' + esc(unitShort) + '</span></span>'
+      + '<span class="p-amt">' + esc(fmtEuro(priceSlot.retour)) + '</span>'
+      + '</div>' + childRows(opt, "retour", unitIcon) + '</div>';
+
+    if (opt.hasSinglePrice && priceSlot.single !== "" && priceSlot.single !== null && priceSlot.single !== undefined) {
+      html += '<div class="p-sec is-single">'
+        + '<div class="p-sec-h">' + esc(t.single) + '</div>'
+        + '<div class="p-row">'
+        + '<span class="p-unit">' + unitIcon + '<span class="p-unit-txt">' + esc(unitShort) + '</span></span>'
+        + '<span class="p-amt">' + esc(fmtEuro(priceSlot.single)) + '</span>'
+        + '</div>' + childRows(opt, "single", unitIcon) + '</div>';
+    }
+    return html;
+  }
+
+  function buildTimesHtml(opt) {
+    var t = T();
+    if (opt.timeMode === "flexible") {
+      var activeDays = DAYS.filter(function (d) { return opt.flexDays && opt.flexDays[d]; });
+      var dayText = activeDays.length === 7
+        ? t.everyDay
+        : activeDays.map(function (d) { return t.days[d]; }).join(", ");
+      return '<div class="t-head">' + esc(t.times) + '</div>'
+        + '<div class="t-flex-box">'
+        + '<div class="t-flex-main">' + esc(t.flexTitle) + '</div>'
+        + (dayText ? '<div class="t-flex-days">' + esc(dayText) + '</div>' : '')
+        + (opt.flexNote ? '<div class="t-flex-note">' + esc(opt.flexNote) + '</div>' : '')
+        + '</div>';
+    }
+
+    var rows = [];
+    DAYS.forEach(function (d) {
+      var dayObj = opt.schedule && opt.schedule[d];
+      if (!dayObj || !dayObj.active) return;
+      var deps = (dayObj.departures || []).filter(function (x) { return x && (x.dep || x.ret); });
+      if (!deps.length) {
+        rows.push('<li class="t-row"><span class="t-day">' + esc(t.days[d]) + '</span><span class="t-hrs">—</span></li>');
+      } else {
+        deps.forEach(function (x, i) {
+          var hrs = (x.dep && x.ret) ? (x.dep + "–" + x.ret) : (x.dep || x.ret);
+          var extra = i > 0 || x.extra;
+          rows.push('<li class="t-row' + (extra ? ' is-extra' : '') + '"><span class="t-day">' + esc(t.days[d]) + '</span><span class="t-hrs">' + esc(hrs) + '</span></li>');
+        });
+      }
+    });
+    return '<div class="t-head">' + esc(t.times) + '</div>'
+      + '<ul class="t-list">' + (rows.length ? rows.join("") : '<li class="t-row"><span class="t-day">—</span><span class="t-hrs"></span></li>') + '</ul>';
+  }
+
+  function buildPickupHtml(opt) {
+    var t = T();
+    var txt = opt.pickupMode === "fixed_point" ? t.pickFixed : (opt.pickupMode === "both" ? t.pickBoth : t.pickHotel);
+    var icon = opt.pickupMode === "fixed_point"
+      ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg>'
+      : '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v4h2a2 2 0 0 1 2 2v10h-6v-4h-4v4H4zm4-14v2h2V7H8zm4 0v2h2V7h-2zm-4 4v2h2v-2H8zm4 0v2h2v-2h-2z"/></svg>';
+    return '<div class="meta-line is-pickup">' + icon + '<span>' + esc(txt) + '</span></div>';
+  }
+
+  function buildPaymentMetaHtml(opt) {
+    var t = T();
+    if (opt.paymentNote === "deposit") {
+      var hasAmt = opt.depositAmount !== "" && opt.depositAmount !== null && opt.depositAmount !== undefined && !isNaN(Number(opt.depositAmount)) && Number(opt.depositAmount) > 0;
+      var label = hasAmt
+        ? t.payDepositAmt.replace("{amt}", fmtEuro(opt.depositAmount))
+        : t.payDepositNoAmt;
+      return '<button type="button" class="meta-line is-deposit" data-no-swipe="1" data-fee-btn="1">' + ICONS.info + '<span>' + esc(label) + '</span></button>';
+    }
+    var txt = opt.paymentNote === "office" ? t.payOffice : t.payDriver;
+    return '<div class="meta-line">' + ICONS.wallet + '<span>' + esc(txt) + '</span></div>';
+  }
+
+  function stopHint() {
+    if (state.hintTimer) { clearTimeout(state.hintTimer); state.hintTimer = null; }
+    state.hintDone = true;
+    var active = document.querySelector(".zia-card.is-active");
+    if (active) { active.style.transition = ""; active.style.transform = ""; }
+  }
+
+  function playHint() {
+    if (state.hintDone || state.options.length <= 1) return;
+    state.hintTimer = setTimeout(function () {
+      var card = document.querySelector(".zia-card.is-active");
+      if (!card || state.hintDone) return;
+      card.style.transition = "transform .38s cubic-bezier(.32,.72,0,1)";
+      card.style.transform = "translate3d(-18px,0,0) rotate(-1.2deg)";
+      state.hintTimer = setTimeout(function () {
+        if (state.hintDone) return;
+        card.style.transform = "translate3d(14px,0,0) rotate(.9deg)";
+        state.hintTimer = setTimeout(function () {
+          if (state.hintDone) return;
+          card.style.transform = "translate3d(0,0,0) rotate(0deg)";
+          state.hintTimer = setTimeout(function () { card.style.transition = ""; state.hintDone = true; }, 400);
+        }, 380);
+      }, 400);
+    }, 600);
+  }
+
+  function placeCards() {
+    var cards = Array.from(document.querySelectorAll(".zia-card"));
+    var n = cards.length;
+    cards.forEach(function (card, idx) {
+      var on = idx === state.index;
+      card.classList.toggle("is-active", on);
+      card.style.transition = "";
+      card.style.transform = "";
+      card.style.opacity = "";
+      card.setAttribute("aria-hidden", on ? "false" : "true");
+    });
+    document.getElementById("deckCounter").textContent = n ? (state.index + 1) + " / " + n : "0 / 0";
+    document.querySelectorAll(".deck-dot").forEach(function (d, i) { d.classList.toggle("active", i === state.index); });
+  }
+
+  var audioCtx = null;
+  function ctx() {
+    try {
+      if (!audioCtx) { var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; audioCtx = new AC(); }
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      return audioCtx;
+    } catch (e) { return null; }
+  }
+  function whoosh() {
+    window.__hkWhooshCount = (window.__hkWhooshCount || 0) + 1;
+    var c = ctx();
+    if (!c) return;
+    try {
+      var t = c.currentTime;
+      var length = Math.floor(c.sampleRate * 0.22);
+      var buffer = c.createBuffer(1, length, c.sampleRate);
+      var data = buffer.getChannelData(0);
+      for (var i = 0; i < length; i++) {
+        var fade = 1 - i / length;
+        data[i] = (Math.random() * 2 - 1) * fade * fade;
+      }
+      var source = c.createBufferSource();
+      source.buffer = buffer;
+      var filter = c.createBiquadFilter();
+      filter.type = "bandpass";
+      filter.Q.value = 0.6;
+      filter.frequency.setValueAtTime(420, t);
+      filter.frequency.exponentialRampToValueAtTime(1600, t + 0.07);
+      filter.frequency.exponentialRampToValueAtTime(280, t + 0.2);
+      var gain = c.createGain();
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.exponentialRampToValueAtTime(0.06, t + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.2);
+      source.connect(filter);
+      filter.connect(gain);
+      gain.connect(c.destination);
+      source.start(t);
+      source.stop(t + 0.21);
+    } catch (e) {}
+  }
+
+  function step(dir) {
+    var n = state.options.length;
+    if (state.busy || n <= 1) return;
+    stopHint();
+    whoosh();
+    var current = document.querySelector(".zia-card.is-active");
+    if (!current) return;
+    state.busy = true;
+    var exitX = dir < 0 ? -(current.offsetWidth + 30) : (current.offsetWidth + 30);
+    current.style.transition = "transform .24s cubic-bezier(.22,.61,.36,1), opacity .22s ease";
+    current.style.transform = "translate3d(" + exitX + "px,0,0) rotate(" + (dir < 0 ? -5 : 5) + "deg)";
+    current.style.opacity = "0";
+    setTimeout(function () {
+      state.index = (state.index + (dir < 0 ? 1 : -1) + n) % n;
+      placeCards();
+      var next = document.querySelector(".zia-card.is-active");
+      if (next) {
+        next.style.transition = "none";
+        next.style.transform = "translate3d(" + (dir < 0 ? 22 : -22) + "px,0,0)";
+        next.style.opacity = "0.25";
+        void next.offsetWidth;
+        next.style.transition = "transform .22s cubic-bezier(.22,.61,.36,1), opacity .22s ease";
+        next.style.transform = "translate3d(0,0,0)";
+        next.style.opacity = "1";
+      }
+      setTimeout(function () {
+        if (next) { next.style.transition = ""; next.style.transform = ""; next.style.opacity = ""; }
+        state.busy = false;
+      }, 230);
+    }, 220);
+  }
+
+  function attachSwipe(card) {
+    var pid = null, sx = 0, sy = 0, dx = 0, locked = null;
+    card.addEventListener("pointerdown", function (e) {
+      if (state.busy || state.options.length <= 1) return;
+      if (e.target.closest("button, a, [data-no-swipe]")) return;
+      stopHint();
+      pid = e.pointerId; sx = e.clientX; sy = e.clientY; dx = 0; locked = null;
+      card.setPointerCapture(pid);
+      card.classList.add("is-dragging");
+      card.style.transition = "none";
+    });
+    card.addEventListener("pointermove", function (e) {
+      if (e.pointerId !== pid) return;
+      var mx = e.clientX - sx, my = e.clientY - sy;
+      if (locked === null && (Math.abs(mx) > 7 || Math.abs(my) > 7)) locked = Math.abs(mx) >= Math.abs(my) ? "h" : "v";
+      if (locked !== "h") return;
+      dx = mx;
+      card.style.transform = "translate3d(" + dx + "px,0,0) rotate(" + (dx * 0.025).toFixed(2) + "deg)";
+    });
+    function end(e) {
+      if (e.pointerId !== pid) return;
+      try { card.releasePointerCapture(pid); } catch (err) {}
+      pid = null;
+      card.classList.remove("is-dragging");
+      if (locked === "h" && Math.abs(dx) > 64) {
+        step(dx < 0 ? -1 : 1);
+      } else {
+        card.style.transition = "transform .24s cubic-bezier(.22,.61,.36,1)";
+        card.style.transform = "translate3d(0,0,0)";
+      }
+      dx = 0; locked = null;
+    }
+    card.addEventListener("pointerup", end);
+    card.addEventListener("pointercancel", end);
+  }
+
+  function renderDeck() {
+    var stage = document.getElementById("ziaStage");
+    var dots = document.getElementById("deckDots");
+    var nav = document.getElementById("deckNav");
+    var t = T();
+    stage.innerHTML = "";
+    dots.innerHTML = "";
+
+    if (!state.options.length) {
+      stage.innerHTML = '<div class="empty-deck">' + esc(t.noOptions) + '</div>';
+      nav.style.display = "none";
+      return;
+    }
+    nav.style.display = state.options.length > 1 ? "" : "none";
+    if (state.index >= state.options.length) state.index = 0;
+
+    var townName = getLocationName(state.selectedLocId);
+
+    state.options.forEach(function (opt, idx) {
+      var priceSlot = window.HK_ZIA_STORE.getPriceForLocation(opt, state.selectedLocId) || {};
+      var isGroup = opt.pricingMode === "per_group";
+      var unitBadgeText = isGroup
+        ? t.perGroup.replace("{n}", String(opt.groupSize || 4))
+        : t.perPerson;
+      var modePillText = opt.timeMode === "flexible" ? t.flexShort : t.fixedShort;
+      var favId = "zia-nacht:" + opt.id;
+      var saved = isFav(favId);
+
+      var card = document.createElement("article");
+      card.className = "zia-card" + (idx === state.index ? " is-active" : "");
+      card.dataset.id = opt.id;
+      card.innerHTML =
+        '<div class="card-photo">'
+        + '<img src="' + esc(opt.photo || "img/hk/exc-zia-nacht.jpg") + '" alt="' + esc(opt.transportLabel) + '">'
+        + '<span class="unit-badge ' + (isGroup ? 'is-group' : 'is-person') + '">' + (isGroup ? ICONS.group : ICONS.person) + '<span>' + esc(unitBadgeText) + '</span></span>'
+        + '<button type="button" class="card-fav-btn' + (saved ? ' on' : '') + '" data-fav-id="' + esc(favId) + '" aria-pressed="' + (saved ? 'true' : 'false') + '" aria-label="' + esc(saved ? t.favRemove : t.favAdd) + '">' + ICONS.heart + '</button>'
+        + '</div>'
+        + '<div class="card-info">'
+        + '<div class="card-head">'
+        + '<h2 class="card-title">' + esc(opt.transportLabel) + '</h2>'
+        + '</div>'
+        + '<div class="meta-row">' + buildPickupHtml(opt) + buildPaymentMetaHtml(opt) + '</div>'
+        + '<div class="card-cols">'
+        + '<div class="col-box col-prices">' + buildPricesHtml(opt, priceSlot) + '</div>'
+        + '<div class="col-box col-times">' + buildTimesHtml(opt) + '</div>'
+        + '</div>'
+        + '<button type="button" class="book-btn">' + esc(t.book) + '</button>'
+        + '</div>';
+
+      card.querySelector(".card-fav-btn").addEventListener("click", function (e) {
+        e.stopPropagation();
+        toggleFav({
+          id: favId,
+          name: opt.transportLabel,
+          photo: opt.photo || "img/hk/exc-zia-nacht.jpg",
+          link: "excursie-zia-nacht.html"
+        });
+        syncFavButtons();
+      });
+
+      var feeBtn = card.querySelector("[data-fee-btn]");
+      if (feeBtn) {
+        feeBtn.addEventListener("click", function (e) {
+          e.stopPropagation();
+          var tx = T();
+          var hasAmt = opt.depositAmount !== "" && opt.depositAmount !== null && opt.depositAmount !== undefined && !isNaN(Number(opt.depositAmount)) && Number(opt.depositAmount) > 0;
+          document.getElementById("feeModalTitle").textContent = hasAmt
+            ? tx.payDepositAmt.replace("{amt}", fmtEuro(opt.depositAmount))
+            : tx.feePopupTitle;
+          document.getElementById("feeModalBody").textContent = tx.feePopupBody;
+          document.getElementById("feeModal").hidden = false;
+        });
+      }
+
+      card.querySelector(".book-btn").addEventListener("click", function (e) {
+        e.stopPropagation();
+        document.getElementById("bookTitle").textContent = opt.transportLabel;
+        document.getElementById("bookMsg").textContent = T().bookNote
+          .replace("{option}", opt.transportLabel)
+          .replace("{town}", townName);
+        document.getElementById("bookModal").hidden = false;
+      });
+
+      attachSwipe(card);
+      stage.appendChild(card);
+
+      var dot = document.createElement("button");
+      dot.type = "button";
+      dot.className = "deck-dot" + (idx === state.index ? " active" : "");
+      dot.setAttribute("aria-label", opt.transportLabel);
+      dot.addEventListener("click", function () {
+        if (state.busy || idx === state.index) return;
+        stopHint(); state.index = idx; placeCards();
+      });
+      dots.appendChild(dot);
+    });
+
+    placeCards();
+    playHint();
+  }
+
+  function loadAndRender() {
+    state.data = window.HK_ZIA_STORE.load();
+    renderLocationChips();
+    filterOptions();
+    renderDeck();
+  }
+
+  document.getElementById("deckPrev").addEventListener("click", function () { step(1); });
+  document.getElementById("deckNext").addEventListener("click", function () { step(-1); });
+  document.getElementById("bookClose").addEventListener("click", function () { document.getElementById("bookModal").hidden = true; });
+  document.getElementById("bookModal").addEventListener("click", function (e) { if (e.target === e.currentTarget) e.currentTarget.hidden = true; });
+  document.getElementById("feeClose").addEventListener("click", function () { document.getElementById("feeModal").hidden = true; });
+  document.getElementById("feeModal").addEventListener("click", function (e) { if (e.target === e.currentTarget) e.currentTarget.hidden = true; });
+  document.addEventListener("hk-lang", function () { renderLocationChips(); renderDeck(); });
+  document.addEventListener("hk-fav", syncFavButtons);
+  window.addEventListener("storage", function (e) {
+    if (e.key === window.HK_ZIA_STORE.KEY) loadAndRender();
+    if (e.key === FAV_KEY) syncFavButtons();
+  });
+
+  loadAndRender();
+})();
+</script>
 <script src="hk-click.js?v=2" defer></script>
 </body>
 </html>

@@ -1,11 +1,12 @@
-/* Shared default data & storage helpers for Hello Kos Zia in de nacht preview + Beheer (v2).
+/* Shared default data & storage helpers for Hello Kos Zia in de nacht (live).
  * Real data from hellokos.nl:
  * - Adris Nissia Travel (Touringcar, per persoon: Kos-stad €15, Lambi €15, Psalidi €18; ma/wo/vr 18:00-21:30)
- * - Prive Transfer Kos (3 transport options = 3 swipe cards under 1 partner, Heel Kos coverage by default:
+ * - Prive Transfer Kos (3 transport options = 3 swipe cards under 1 partner, Heel Kos coverage:
  *   1-4 pers. €90 retour / €45 enkel, 5-8 pers. €130 / €65, 9-13 pers. €160 / €80; zelf tijden bepalen)
  */
 (function (global) {
-  var STORAGE_KEY = "hk-preview-zia-nacht-v4";
+  var STORAGE_KEY = "hk-zia-nacht-v1";
+  var LEGACY_KEY = "hk-preview-zia-nacht-v4";
 
   var DEFAULT_LOCATIONS = [
     { id: "kos-stad", name: "Kos-stad" },
@@ -226,10 +227,10 @@
 
   function load() {
     try {
-      var raw = localStorage.getItem(STORAGE_KEY);
+      var raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_KEY);
       if (raw) {
         var parsed = JSON.parse(raw);
-        if (parsed && parsed.version === 4 && Array.isArray(parsed.options) && Array.isArray(parsed.partners) && Array.isArray(parsed.locations)) {
+        if (parsed && (parsed.version === 4 || parsed.version === 1) && Array.isArray(parsed.options) && Array.isArray(parsed.partners) && Array.isArray(parsed.locations)) {
           parsed.options.forEach(function (o) { ensureOptionIntegrity(o, parsed.locations); });
           return parsed;
         }
