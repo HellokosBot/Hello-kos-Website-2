@@ -5,7 +5,7 @@
  *   1-4 pers. €90 retour / €45 enkel, 5-8 pers. €130 / €65, 9-13 pers. €160 / €80; zelf tijden bepalen)
  */
 (function (global) {
-  var STORAGE_KEY = "hk-preview-zia-nacht-v2";
+  var STORAGE_KEY = "hk-preview-zia-nacht-v3";
 
   var DEFAULT_LOCATIONS = [
     { id: "kos-stad", name: "Kos-stad" },
@@ -61,7 +61,7 @@
   }
 
   var DEFAULT_DATA = {
-    version: 2,
+    version: 3,
     locations: DEFAULT_LOCATIONS.map(function (l) { return { id: l.id, name: l.name }; }),
     partners: [
       { id: "partner-adris", name: "Adris Nissia Travel" },
@@ -73,6 +73,7 @@
         partnerId: "partner-adris",
         active: true,
         transportLabel: "Touringcar (groepsvervoer)",
+        pickupMode: "fixed_point",
         photo: "img/hk/exc-zia-nacht.jpg",
         pricingMode: "per_person",
         groupSize: 1,
@@ -110,6 +111,7 @@
         partnerId: "partner-prive-transfer",
         active: true,
         transportLabel: "Privé auto (1–4 pers.)",
+        pickupMode: "hotel",
         photo: "img/hk/sight-zia.jpg",
         pricingMode: "per_group",
         groupSize: 4,
@@ -129,6 +131,7 @@
         partnerId: "partner-prive-transfer",
         active: true,
         transportLabel: "Privé minibus (5–8 pers.)",
+        pickupMode: "hotel",
         photo: "img/gids/sight-zia-01.jpg",
         pricingMode: "per_group",
         groupSize: 8,
@@ -148,6 +151,7 @@
         partnerId: "partner-prive-transfer",
         active: true,
         transportLabel: "Privé minibus (9–13 pers.)",
+        pickupMode: "hotel",
         photo: "img/gids/sight-zia-02.jpg",
         pricingMode: "per_group",
         groupSize: 13,
@@ -171,6 +175,7 @@
 
   function ensureOptionIntegrity(opt, locations) {
     if (!opt.coverageMode) opt.coverageMode = "per_town";
+    if (!opt.pickupMode) opt.pickupMode = "hotel";
     if (!opt.allPrice || typeof opt.allPrice !== "object") {
       opt.allPrice = makeAllPrice("", "");
     }
@@ -211,7 +216,7 @@
       var raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         var parsed = JSON.parse(raw);
-        if (parsed && parsed.version === 2 && Array.isArray(parsed.options) && Array.isArray(parsed.partners) && Array.isArray(parsed.locations)) {
+        if (parsed && parsed.version === 3 && Array.isArray(parsed.options) && Array.isArray(parsed.partners) && Array.isArray(parsed.locations)) {
           parsed.options.forEach(function (o) { ensureOptionIntegrity(o, parsed.locations); });
           return parsed;
         }
@@ -222,7 +227,7 @@
 
   function save(data) {
     try {
-      data.version = 2;
+      data.version = 3;
       localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
       return true;
     } catch (e) {

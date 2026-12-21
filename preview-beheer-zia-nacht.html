@@ -195,6 +195,14 @@ h2 { font-size: 1.05rem; margin: 16px 0 8px; color: var(--gold); }
         <label>Klant / aanbieder (intern)<select id="fPartner"></select></label>
         <label>Vervoersoptie (titel op swipe-kaart)<span class="hint">Bijv. Touringcar, Privé auto (1–4 pers.) of Privé minibus (5–8 pers.).</span><input id="fTransportLabel" required></label>
         <div>
+          <span style="font-size:.86rem;font-weight:700;display:block;margin-bottom:6px;">Ophalen</span>
+          <div class="choice-row">
+            <button type="button" class="choice-btn" id="pickHotel">Ophalen bij hotel</button>
+            <button type="button" class="choice-btn" id="pickFixed">Vaste opstapplaats in de buurt</button>
+            <button type="button" class="choice-btn span-2" id="pickBoth">Hotel of vaste opstapplaats</button>
+          </div>
+        </div>
+        <div>
           <span style="font-size:.86rem;font-weight:700;display:block;margin-bottom:6px;">Betaling</span>
           <div class="choice-row cols-3">
             <button type="button" class="choice-btn" id="payOffice">Op kantoor</button>
@@ -303,7 +311,7 @@ h2 { font-size: 1.05rem; margin: 16px 0 8px; color: var(--gold); }
   </div>
 </div>
 
-<script src="preview-zia-nacht-data.js?v=2"></script>
+<script src="preview-zia-nacht-data.js?v=3"></script>
 <script>
 (function () {
   var DAYS = [
@@ -451,6 +459,7 @@ h2 { font-size: 1.05rem; margin: 16px 0 8px; color: var(--gold); }
         groupSize: 4,
         hasSinglePrice: false,
         paymentNote: "driver",
+        pickupMode: "hotel",
         depositAmount: "",
         coverageMode: "all",
         allPrice: window.HK_ZIA_STORE.makeAllPrice("", ""),
@@ -560,6 +569,16 @@ h2 { font-size: 1.05rem; margin: 16px 0 8px; color: var(--gold); }
 
     document.getElementById("fTransportLabel").value = opt.transportLabel || "";
     document.getElementById("fTransportLabel").oninput = function (e) { opt.transportLabel = e.target.value; save(); };
+
+    function syncPickBtns() {
+      document.getElementById("pickHotel").className = "choice-btn" + (opt.pickupMode === "hotel" ? " is-gold" : "");
+      document.getElementById("pickFixed").className = "choice-btn" + (opt.pickupMode === "fixed_point" ? " is-gold" : "");
+      document.getElementById("pickBoth").className = "choice-btn span-2" + (opt.pickupMode === "both" ? " is-gold" : "");
+    }
+    syncPickBtns();
+    document.getElementById("pickHotel").onclick = function () { opt.pickupMode = "hotel"; syncPickBtns(); save(); };
+    document.getElementById("pickFixed").onclick = function () { opt.pickupMode = "fixed_point"; syncPickBtns(); save(); };
+    document.getElementById("pickBoth").onclick = function () { opt.pickupMode = "both"; syncPickBtns(); save(); };
 
     // Payment note buttons (Op kantoor / Aan chauffeur / Reserveringskosten verplicht)
     var depWrap = document.getElementById("depositWrap");
