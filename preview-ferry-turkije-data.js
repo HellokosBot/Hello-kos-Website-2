@@ -86,6 +86,7 @@
           es: "Travesía directa desde el puerto de Kos ciudad al centro de Bodrum."
         },
         photo: "img/hk/ferry-sea-star.svg",
+        crossingTime: "30 min",
         bodrumPort: "centrum",
         portTaxIncluded: true,
         prices: [
@@ -149,6 +150,7 @@
           es: "Travesía diaria desde el puerto de Kos ciudad directamente al centro de Bodrum."
         },
         photo: "img/hk/ferry-apollon-2.svg",
+        crossingTime: "30 min",
         bodrumPort: "centrum",
         portTaxIncluded: true,
         prices: [
@@ -191,6 +193,7 @@
         vesselType: { nl: "Ferry Kos – Bodrum" },
         description: { nl: "" },
         photo: "img/hk/ferry-asim-kaptan.svg",
+        crossingTime: "",
         bodrumPort: "",
         portTaxIncluded: false,
         prices: [
@@ -219,6 +222,7 @@
         vesselType: { nl: "Ferry Kos – Bodrum" },
         description: { nl: "" },
         photo: "img/hk/ferry-bodrum-express.svg",
+        crossingTime: "",
         bodrumPort: "",
         portTaxIncluded: false,
         prices: [
@@ -247,6 +251,7 @@
         vesselType: { nl: "Ferry Kos – Bodrum" },
         description: { nl: "" },
         photo: "img/hk/ferry-yesil-marmaris.svg",
+        crossingTime: "",
         bodrumPort: "",
         portTaxIncluded: false,
         prices: [
@@ -275,6 +280,7 @@
         vesselType: { nl: "Ferry Kos – Bodrum" },
         description: { nl: "" },
         photo: "img/hk/exc-bodrum.jpg",
+        crossingTime: "",
         bodrumPort: "",
         portTaxIncluded: false,
         prices: [
@@ -303,6 +309,7 @@
         vesselType: { nl: "Ferry Kos – Bodrum" },
         description: { nl: "" },
         photo: "img/hk/exc-bodrum.jpg",
+        crossingTime: "",
         bodrumPort: "",
         portTaxIncluded: false,
         prices: [
