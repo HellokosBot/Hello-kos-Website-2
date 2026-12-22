@@ -116,18 +116,8 @@ window.HK_PLACES = [
     "link": "sight-agora.html",
     "photo": "img/hk/sight-agora-card.jpg",
     "order": 12,
-    "lat": 36.8931649,
-    "lon": 27.2899855
-  },
-  {
-    "id": "sight-kahal-shalom",
-    "name": "Kahal Shalom synagoge",
-    "group": "kos",
-    "link": "sight-kahal-shalom.html",
-    "photo": "img/hk/sight-kahal-shalom-hero.svg",
-    "order": 13,
-    "lat": 36.893987,
-    "lon": 27.289359
+    "lat": 36.892962,
+    "lon": 27.290266
   },
   {
     "id": "sight-belastingpoort",
@@ -138,6 +128,16 @@ window.HK_PLACES = [
     "order": 13,
     "lat": 36.8935704,
     "lon": 27.289111
+  },
+  {
+    "id": "sight-kahal-shalom",
+    "name": "Kahal Shalom synagoge",
+    "group": "kos",
+    "link": "sight-kahal-shalom.html",
+    "photo": "img/hk/sight-kahal-shalom-hero.svg",
+    "order": 14,
+    "lat": 36.893987,
+    "lon": 27.289359
   },
   {
     "id": "sight-archeologisch-museum",
