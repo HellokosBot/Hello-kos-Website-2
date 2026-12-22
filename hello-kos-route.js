@@ -2,7 +2,7 @@
 (function () {
   var PICK_KEY = "hk-route-picks";
   /* Fixed app order. The wishlist follows these lists and never sorts by distance. */
-  var WALKL = ["sight-witte-trappen","sight-i-love-kos","sight-palm-tree-lane","vlag-hijsen","sight-palazzo-giustizia","sight-turks-badhuis","sight-boom-hippocrates","sight-gazi-hasan","sight-neratzia","sight-albergo-gelsomino","sight-kathedraal","sight-hatzi-pasha","sight-agora","sight-kahal-shalom","sight-belastingpoort","sight-archeologisch-museum","sight-casa-del-fascio","sight-defterdar","sight-markthal","sight-paraskevi","sight-old-town","sight-morouk","sight-eski-tzami","sight-katholieke-kerk","sight-odeon","sight-westelijke-opgraving","sight-casa-romana","sight-altaar-dionysos"];
+  var WALKL = ["sight-witte-trappen","sight-i-love-kos","sight-palm-tree-lane","vlag-hijsen","sight-palazzo-giustizia","sight-turks-badhuis","sight-boom-hippocrates","sight-gazi-hasan","sight-neratzia","sight-albergo-gelsomino","sight-kathedraal","sight-hatzi-pasha","sight-agora","sight-belastingpoort","sight-kahal-shalom","sight-archeologisch-museum","sight-casa-del-fascio","sight-defterdar","sight-markthal","sight-paraskevi","sight-old-town","sight-morouk","sight-eski-tzami","sight-katholieke-kerk","sight-odeon","sight-westelijke-opgraving","sight-casa-romana","sight-altaar-dionysos"];
   var WALKS = ["sight-witte-trappen","sight-i-love-kos","sight-palm-tree-lane","sight-palazzo-giustizia","sight-turks-badhuis","sight-boom-hippocrates","sight-gazi-hasan","sight-neratzia"];
   var DRIVES = ["sight-therma","sight-asklepion","sight-zia","sight-zoutmeer-tigaki","sight-kasteel-antimachia","sight-molen-antimachia","sight-agios-stefanos-kefalos","sight-limnionas"];
   var DRIVEL = ["sight-therma","sight-agios-nektarios","sight-platani","sight-hippocratic-foundation","sight-asklepion","sight-waterval-platani","sight-haihoutes","sight-zia","sight-palio-pyli","sight-kasteel-palio-pyli","sight-tigaki","sight-zoutmeer-tigaki","sight-aquaduct-linopotas","sight-marmari","sight-mastichari","sight-kasteel-antimachia","sight-kardamena","sight-traditioneel-huis-antimachia","sight-molen-antimachia","sight-hippocrates-garden","sight-plaka","sight-kapel-agios-nikolaos","sight-agios-stefanos-kefalos","sight-cavo-paradiso","sight-limnionas"];
@@ -10,6 +10,9 @@
   var DRIVE_OPT = { "sight-agios-nektarios": 1, "sight-hippocratic-foundation": 1, "sight-waterval-platani": 1, "sight-haihoutes": 1, "sight-aquaduct-linopotas": 1, "sight-kardamena": 1, "sight-cavo-paradiso": 1 };
   var ZIA_CPS = [{ lat: "36.8750770", lon: "27.2480940" }, { lat: "36.8631110", lon: "27.2376780" }, { lat: "36.8505510", lon: "27.2132630" }];
   var ZIA_KEY = "hk-zia-open";
+  var AGORA_OUT = { lat: "36.893712", lon: "27.289859" };
+  var AGORA_DETOUR = { lat: "36.893262", lon: "27.289047" };
+  var AGORA_KEY = "hk-agora-closed";
   try { localStorage.removeItem("hk-zia-via"); } catch (e) {}
   var GROUPS = ["kos","psalidi","platani","zia","pyli","tigaki","marmari","mastichari","antimachia","kefalos","limnionas"];
   var mode = null;
@@ -115,6 +118,34 @@
     html += "</section>";
     return html;
   }
+  function agoraClosed() {
+    try { return localStorage.getItem(AGORA_KEY) === "1"; } catch (e) { return false; }
+  }
+  function toggleAgora() {
+    try { localStorage.setItem(AGORA_KEY, agoraClosed() ? "0" : "1"); } catch (e) {}
+  }
+  function hasStop(stops, id) {
+    for (var i = 0; i < stops.length; i++) if (stops[i] && stops[i].id === id) return true;
+    return false;
+  }
+  function agoraAfter(n, hasSyn) {
+    var closed = agoraClosed();
+    var pt = closed ? AGORA_DETOUR : AGORA_OUT;
+    var title = T(closed ? "agoraDetourTitle" : "agoraExitTitle");
+    var text = T(closed ? "agoraDetourText" : "agoraExitText");
+    var fake = { lat: pt.lat, lon: pt.lon, name: title };
+    var html = '<section class="agora-group" data-agora-group="1" data-agora-state="' + (closed ? "closed" : "open") + '">';
+    html += '<p class="agora-label">' + esc(T(closed ? "agoraClosedLabel" : "agoraOpenLabel")) + "</p>";
+    html += '<article class="stop" data-agora-point="1">';
+    html += "<h2>" + esc(n + "a") + ". " + esc(title) + "</h2>";
+    html += '<div class="body"><p>' + esc(text) + "</p>";
+    if (closed && hasSyn) html += "<p>" + esc(T("agoraSynNote")) + "</p>";
+    html += buttons(fake);
+    html += "</div></article>";
+    html += '<button type="button" class="open-btn agora-act" data-agora="toggle">' + esc(T(closed ? "agoraSwitchOpen" : "agoraSwitchClosed")) + "</button>";
+    html += "</section>";
+    return html;
+  }
   function T(key) {
     var pack = (window.HK_DICT && window.HK_DICT[lang()]) || {};
     if (pack[key]) return pack[key];
@@ -178,6 +209,7 @@
       html += openBtn(p);
       html += buttons(p);
       html += "</div></article>";
+      if (tm === "walk" && p.id === "sight-agora") html += agoraAfter(n, hasStop(stops, "sight-kahal-shalom"));
     });
     var view = document.getElementById("routeView");
     view.innerHTML = html;
@@ -373,6 +405,7 @@
       html += openBtn(p);
       html += buttons(p);
       html += "</div></article>";
+      if (town && p.id === "sight-agora") html += agoraAfter(n, hasStop(stops, "sight-kahal-shalom"));
     });
     view.innerHTML = html;
     view.setAttribute("data-stops", String(stops.length));
@@ -412,7 +445,16 @@
   }
 
   var page = document.body.getAttribute("data-route") || "";
-  if (page === "walk") renderWalk();
+  if (page === "walk") {
+    var walkView = document.getElementById("routeView");
+    if (walkView) walkView.addEventListener("click", function (e) {
+      var ag = e.target.closest("[data-agora]");
+      if (!ag) return;
+      toggleAgora();
+      renderWalk();
+    });
+    renderWalk();
+  }
   if (page === "drive") {
     mode = "drive";
     len = document.body.getAttribute("data-len");
@@ -442,6 +484,12 @@
         if (act === "fold") eigenZia = eigenZia === "open" ? "shut" : "open";
         else if (act === "add") eigenZia = "in";
         else if (act === "remove") eigenZia = "shut";
+        renderWish();
+        return;
+      }
+      var ag = e.target.closest("[data-agora]");
+      if (ag) {
+        toggleAgora();
         renderWish();
         return;
       }
