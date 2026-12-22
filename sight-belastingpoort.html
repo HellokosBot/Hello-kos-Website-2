@@ -95,6 +95,12 @@ html, body { background: #fff; color-scheme: light; }
 .phone.lb-page .audio-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #a89f88; }
 .phone.lb-page .audio-btn .spk { width: 20px; height: 20px; display: block; flex: 0 0 20px; }
 .phone.lb-page .audio-btn .spk path { fill: #12393b; }
+.phone.lb-page .audio-btn.tour-btn { margin-top: 0; }
+.phone.lb-page .audio-btn .tour-time { font-weight: 600; font-size: .8rem; color: #5a5340; font-variant-numeric: tabular-nums; }
+.phone.lb-page .audio-btn .tour-time:empty { display: none; }
+.phone.lb-page .tour-bar { height: 4px; margin: -6px 0 12px; border-radius: 4px; background: #e7dcc6; overflow: hidden; }
+.phone.lb-page .tour-bar[hidden] { display: none; }
+.phone.lb-page .tour-bar span { display: block; height: 100%; width: 0; background: #12393b; transition: width .25s linear; }
 .phone.lb-page #ttsStatus { margin: -6px 0 10px; font-size: .8rem; font-weight: 600; color: #5a5340; min-height: 0; }
 .phone.lb-page #ttsStatus:empty { display: none; }
 .phone.lb-page .story-photo { margin: 12px 0; border-radius: 14px; overflow: hidden; border: 1px solid #d5cebe; background: #fff; }
@@ -139,6 +145,9 @@ html, body { background: #fff; color-scheme: light; }
         <h2 data-i18n="hStory">Het verhaal</h2>
         <button type="button" class="audio-btn" id="btnPlay" data-i18n="read">Voorlezen</button>
         <p class="status" id="ttsStatus" aria-live="polite"></p>
+        <button type="button" class="audio-btn tour-btn" id="btnTour" aria-pressed="false"><svg class="spk" viewBox="0 0 24 24" aria-hidden="true"><path id="tourIco" d="M12 3a9 9 0 0 0-9 9v6a3 3 0 0 0 3 3h1a1 1 0 0 0 1-1v-6a1 1 0 0 0-1-1H5v-1a7 7 0 0 1 14 0v1h-2a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h1a3 3 0 0 0 3-3v-6a9 9 0 0 0-9-9z"/></svg><span>Test immersive audiotour</span><span class="tour-time" id="tourTime"></span></button>
+        <div class="tour-bar" id="tourBar" hidden><span id="tourBarFill"></span></div>
+        <audio id="tourAudio" preload="none"></audio>
         <div id="readText">
           <p data-i18n="s1">De Belastingpoort is een middeleeuwse stadspoort uit het eind van de 14e eeuw, gebouwd door de Ridders van de Orde van Sint-Jan.</p>
           <figure class="story-photo"><img src="img/gids/sight-belastingpoort-01.jpg" class="hk-zoom" data-alt="alt1" alt="Oude zwart-witfoto van de Belastingpoort met marktkramen ervoor" loading="lazy"></figure>
@@ -502,6 +511,40 @@ window.HK_PAGE = {
   }
   syncAlts();
   new MutationObserver(syncAlts).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
+})();
+</script>
+<script>
+(function () {
+  /* Test immersive audiotour: laadt de audio pas bij de eerste klik */
+  var btn = document.getElementById("btnTour"), a = document.getElementById("tourAudio");
+  var t = document.getElementById("tourTime"), bar = document.getElementById("tourBar"), fill = document.getElementById("tourBarFill"), ico = document.getElementById("tourIco");
+  var HEAD = ico.getAttribute("d"), PAUSE = "M7 5h3.5v14H7zM13.5 5H17v14h-3.5z", loading = false;
+  function fmt(x) { x = Math.max(0, Math.floor(x || 0)); return Math.floor(x / 60) + ":" + ("0" + (x % 60)).slice(-2); }
+  function ui() {
+    var on = !a.paused && !a.ended;
+    ico.setAttribute("d", on ? PAUSE : HEAD); btn.setAttribute("aria-pressed", on ? "true" : "false");
+    var started = a.currentTime > 0 && !a.ended;
+    bar.hidden = !started && !on;
+    t.textContent = started || on ? fmt(a.currentTime) + " / " + fmt(a.duration) : "";
+    fill.style.width = a.duration ? (a.currentTime / a.duration * 100) + "%" : "0";
+  }
+  function stopTts() { try { if (window.speechSynthesis && (speechSynthesis.speaking || speechSynthesis.pending)) speechSynthesis.cancel(); } catch (e) {} }
+  function play() { stopTts(); var p = a.play(); if (p && p.catch) p.catch(function () {}); }
+  function load(cb) {
+    if (a.src) return cb();
+    if (window.HK_BELASTINGPOORT_TOUR_AUDIO) { a.src = window.HK_BELASTINGPOORT_TOUR_AUDIO; return cb(); }
+    if (loading) return; loading = true; t.textContent = "...";
+    var sc = document.createElement("script"); sc.src = "audio/belastingpoort-immersive-test.js?v=1";
+    sc.onload = function () { loading = false; if (window.HK_BELASTINGPOORT_TOUR_AUDIO) { a.src = window.HK_BELASTINGPOORT_TOUR_AUDIO; cb(); } else ui(); };
+    sc.onerror = function () { loading = false; ui(); };
+    document.head.appendChild(sc);
+  }
+  btn.addEventListener("click", function () { if (!a.paused && !a.ended) { a.pause(); return; } load(play); });
+  ["play", "pause", "timeupdate", "loadedmetadata"].forEach(function (ev) { a.addEventListener(ev, ui); });
+  a.addEventListener("ended", function () { a.currentTime = 0; a.pause(); ui(); t.textContent = ""; bar.hidden = true; });
+  /* Voorlezen pauzeert de audiotour, zodat ze nooit door elkaar praten */
+  var rb = document.getElementById("btnPlay");
+  if (rb) rb.addEventListener("click", function () { if (!a.paused) a.pause(); }, true);
 })();
 </script>
 <script src="hk-click.js?v=2" defer></script>
