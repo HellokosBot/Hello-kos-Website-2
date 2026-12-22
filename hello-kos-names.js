@@ -3,7 +3,7 @@ window.HK_NAMES = {
   nl: {
     "sight-witte-trappen": "Witte trappen",
     "sight-i-love-kos": "I love Kos",
-    "sight-palm-tree-lane": "Palmenlaan",
+    "sight-palm-tree-lane": "Palm Tree Lane",
     "sight-palazzo-giustizia": "Palazzo di Giustizia",
     "sight-turks-badhuis": "Turks badhuis",
     "sight-boom-hippocrates": "Boom van Hippocrates",
@@ -57,7 +57,7 @@ window.HK_NAMES = {
   de: {
     "sight-witte-trappen": "Weiße Treppen",
     "sight-i-love-kos": "I love Kos",
-    "sight-palm-tree-lane": "Palmenallee",
+    "sight-palm-tree-lane": "Palm Tree Lane",
     "sight-palazzo-giustizia": "Palazzo di Giustizia",
     "sight-turks-badhuis": "Türkisches Bad",
     "sight-boom-hippocrates": "Baum des Hippokrates",
@@ -111,7 +111,7 @@ window.HK_NAMES = {
   en: {
     "sight-witte-trappen": "White stairs",
     "sight-i-love-kos": "I love Kos",
-    "sight-palm-tree-lane": "Palm tree lane",
+    "sight-palm-tree-lane": "Palm Tree Lane",
     "sight-palazzo-giustizia": "Palazzo di Giustizia",
     "sight-turks-badhuis": "Turkish bath",
     "sight-boom-hippocrates": "Tree of Hippocrates",
@@ -165,7 +165,7 @@ window.HK_NAMES = {
   it: {
     "sight-witte-trappen": "Scale bianche",
     "sight-i-love-kos": "I love Kos",
-    "sight-palm-tree-lane": "Viale delle palme",
+    "sight-palm-tree-lane": "Palm Tree Lane",
     "sight-palazzo-giustizia": "Palazzo di Giustizia",
     "sight-turks-badhuis": "Bagno turco",
     "sight-boom-hippocrates": "Albero di Ippocrate",
@@ -219,7 +219,7 @@ window.HK_NAMES = {
   tr: {
     "sight-witte-trappen": "Beyaz merdivenler",
     "sight-i-love-kos": "I love Kos",
-    "sight-palm-tree-lane": "Palmiye yolu",
+    "sight-palm-tree-lane": "Palm Tree Lane",
     "sight-palazzo-giustizia": "Palazzo di Giustizia",
     "sight-turks-badhuis": "Türk hamamı",
     "sight-boom-hippocrates": "Hippokrates ağacı",
@@ -273,7 +273,7 @@ window.HK_NAMES = {
   es: {
     "sight-witte-trappen": "Escaleras blancas",
     "sight-i-love-kos": "I love Kos",
-    "sight-palm-tree-lane": "Paseo de las palmeras",
+    "sight-palm-tree-lane": "Palm Tree Lane",
     "sight-palazzo-giustizia": "Palazzo di Giustizia",
     "sight-turks-badhuis": "Baño turco",
     "sight-boom-hippocrates": "Árbol de Hipócrates",
