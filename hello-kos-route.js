@@ -2,11 +2,12 @@
 (function () {
   var PICK_KEY = "hk-route-picks";
   /* Fixed app order. The wishlist follows these lists and never sorts by distance. */
-  var WALKL = ["sight-witte-trappen","sight-i-love-kos","sight-palm-tree-lane","vlag-hijsen","sight-palazzo-giustizia","sight-turks-badhuis","sight-boom-hippocrates","sight-gazi-hasan","sight-neratzia","sight-albergo-gelsomino","sight-kathedraal","sight-hatzi-pasha","sight-agora","sight-belastingpoort","sight-archeologisch-museum","sight-casa-del-fascio","sight-defterdar","sight-markthal","sight-paraskevi","sight-old-town","sight-morouk","sight-eski-tzami","sight-katholieke-kerk","sight-odeon","sight-westelijke-opgraving","sight-casa-romana","sight-altaar-dionysos"];
+  var WALKL = ["sight-witte-trappen","sight-i-love-kos","sight-palm-tree-lane","vlag-hijsen","sight-palazzo-giustizia","sight-turks-badhuis","sight-boom-hippocrates","sight-gazi-hasan","sight-neratzia","sight-albergo-gelsomino","sight-kathedraal","sight-hatzi-pasha","sight-agora","sight-kahal-shalom","sight-belastingpoort","sight-archeologisch-museum","sight-casa-del-fascio","sight-defterdar","sight-markthal","sight-paraskevi","sight-old-town","sight-morouk","sight-eski-tzami","sight-katholieke-kerk","sight-odeon","sight-westelijke-opgraving","sight-casa-romana","sight-altaar-dionysos"];
   var WALKS = ["sight-witte-trappen","sight-i-love-kos","sight-palm-tree-lane","sight-palazzo-giustizia","sight-turks-badhuis","sight-boom-hippocrates","sight-gazi-hasan","sight-neratzia"];
   var DRIVES = ["sight-therma","sight-asklepion","sight-zia","sight-zoutmeer-tigaki","sight-kasteel-antimachia","sight-molen-antimachia","sight-agios-stefanos-kefalos","sight-limnionas"];
-  var DRIVEL = ["sight-therma","sight-platani","sight-hippocratic-foundation","sight-asklepion","sight-waterval-platani","sight-haihoutes","sight-zia","sight-palio-pyli","sight-kasteel-palio-pyli","sight-tigaki","sight-zoutmeer-tigaki","sight-aquaduct-linopotas","sight-marmari","sight-mastichari","sight-kasteel-antimachia","sight-kardamena","sight-traditioneel-huis-antimachia","sight-molen-antimachia","sight-hippocrates-garden","sight-plaka","sight-kapel-agios-nikolaos","sight-agios-stefanos-kefalos","sight-cavo-paradiso","sight-limnionas"];
-  var DRIVE_OPT = { "sight-hippocratic-foundation": 1, "sight-waterval-platani": 1, "sight-haihoutes": 1, "sight-aquaduct-linopotas": 1, "sight-kardamena": 1, "sight-cavo-paradiso": 1 };
+  var DRIVEL = ["sight-therma","sight-agios-nektarios","sight-platani","sight-hippocratic-foundation","sight-asklepion","sight-waterval-platani","sight-haihoutes","sight-zia","sight-palio-pyli","sight-kasteel-palio-pyli","sight-tigaki","sight-zoutmeer-tigaki","sight-aquaduct-linopotas","sight-marmari","sight-mastichari","sight-kasteel-antimachia","sight-kardamena","sight-traditioneel-huis-antimachia","sight-molen-antimachia","sight-hippocrates-garden","sight-plaka","sight-kapel-agios-nikolaos","sight-agios-stefanos-kefalos","sight-cavo-paradiso","sight-limnionas"];
+  var WALK_OPT = { "sight-kahal-shalom": 1 };
+  var DRIVE_OPT = { "sight-agios-nektarios": 1, "sight-hippocratic-foundation": 1, "sight-waterval-platani": 1, "sight-haihoutes": 1, "sight-aquaduct-linopotas": 1, "sight-kardamena": 1, "sight-cavo-paradiso": 1 };
   var ZIA_CPS = [{ lat: "36.8750770", lon: "27.2480940" }, { lat: "36.8631110", lon: "27.2376780" }, { lat: "36.8505510", lon: "27.2132630" }];
   var ZIA_KEY = "hk-zia-open";
   try { localStorage.removeItem("hk-zia-via"); } catch (e) {}
@@ -25,6 +26,9 @@
     var pack = (window.HK_NAMES && HK_NAMES[lang()]) || {};
     return (p && pack[p.id]) || (p && p.name) || "";
   }
+  function walkLongIds() {
+    return WALKL.filter(function (id) { return !WALK_OPT[id]; });
+  }
   function driveLongIds() {
     return DRIVEL.filter(function (id) { return !DRIVE_OPT[id]; });
   }
@@ -35,6 +39,20 @@
     if (!Array.isArray(favs)) favs = [];
     favs.forEach(function (f) { if (f && f.id) set[f.id] = true; });
     return set;
+  }
+  function walkIds(which) {
+    var base = which === "short" ? WALKS : walkLongIds();
+    var want = {};
+    base.forEach(function (id) { want[id] = true; });
+    var saved = savedIds();
+    Object.keys(WALK_OPT).forEach(function (id) {
+      if (saved[id]) want[id] = true;
+    });
+    var ordered = [];
+    WALKL.forEach(function (id) {
+      if (want[id]) ordered.push(id);
+    });
+    return ordered;
   }
   function driveIds(which) {
     var base = which === "short" ? DRIVES : driveLongIds();
@@ -142,7 +160,7 @@
     return '<a class="open-btn" href="' + esc(p.link) + '">' + BOOK + "<span>" + esc(T("open")) + "</span></a>";
   }
   function renderWalk() {
-    showRoute(WALKL, "walkOnlyNote", "walk");
+    showRoute(walkIds("long"), "walkOnlyNote", "walk");
   }
   function showRoute(ids, noteKey, tm) {
     var custom = document.getElementById("customView");
@@ -251,7 +269,7 @@
   }
   function applyPreset() {
     if (!mode || mode === "custom" || !len) return;
-    var ids = mode === "walk" ? (len === "short" ? WALKS : WALKL) : driveIds(len);
+    var ids = mode === "walk" ? walkIds(len) : driveIds(len);
     var note = mode === "walk" ? (len === "short" ? "walkShortNote" : "walkLongNote") : (len === "short" ? "driveShortNote" : "driveLongNote");
     showRoute(ids, note, mode === "drive" ? "drive" : "walk");
   }

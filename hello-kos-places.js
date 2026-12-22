@@ -104,7 +104,7 @@ window.HK_PLACES = [
     "name": "Hatzi Pasha mausoleum",
     "group": "kos",
     "link": "sight-hatzi-pasha.html",
-    "photo": "img/hk/sight-hatzi-pasha-card.jpg",
+    "photo": "img/hk/sight-hatzi-pasha-hero.svg?v=2",
     "order": 11,
     "lat": 36.892766,
     "lon": 27.291118
@@ -118,6 +118,16 @@ window.HK_PLACES = [
     "order": 12,
     "lat": 36.8931649,
     "lon": 27.2899855
+  },
+  {
+    "id": "sight-kahal-shalom",
+    "name": "Kahal Shalom synagoge",
+    "group": "kos",
+    "link": "sight-kahal-shalom.html",
+    "photo": "img/hk/sight-kahal-shalom-hero.svg",
+    "order": 13,
+    "lat": 36.893987,
+    "lon": 27.289359
   },
   {
     "id": "sight-belastingpoort",
@@ -288,6 +298,16 @@ window.HK_PLACES = [
     "order": 1,
     "lat": 36.8452839,
     "lon": 27.3195524
+  },
+  {
+    "id": "sight-agios-nektarios",
+    "name": "Klooster Agios Nektarios",
+    "group": "platani",
+    "link": "sight-agios-nektarios.html",
+    "photo": "img/hk/sight-agios-nektarios-hero.svg",
+    "order": 1,
+    "lat": 36.87635,
+    "lon": 27.28918
   },
   {
     "id": "sight-platani",
