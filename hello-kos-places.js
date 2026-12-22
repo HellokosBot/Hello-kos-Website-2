@@ -324,7 +324,7 @@ window.HK_PLACES = [
     "name": "Waterval Platani",
     "group": "platani",
     "link": "sight-waterval-platani.html",
-    "photo": "img/hk/sight-waterval-platani.jpg",
+    "photo": "img/hk/sight-waterval-platani-hero.svg",
     "order": 2,
     "lat": 36.8533873,
     "lon": 27.2289296
@@ -334,7 +334,7 @@ window.HK_PLACES = [
     "name": "Asklepion",
     "group": "platani",
     "link": "sight-asklepion.html",
-    "photo": "img/hk/sight-asklepion.jpg",
+    "photo": "img/gids/sight-asklepion-07.jpg",
     "order": 3,
     "lat": 36.8763106,
     "lon": 27.2592862
