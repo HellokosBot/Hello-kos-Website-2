@@ -41,7 +41,9 @@ html,body{background:#efe2c6 !important;color-scheme:light}
 .agora-toggle:active{background:#9c6b45;color:#fff}
 .agora-detour{margin:4px 0 0;padding:12px 12px 2px;border-top:1px solid #d8c9a6}
 .stop h3.agora-h{margin:0 0 6px;font-size:1rem;font-weight:800;line-height:1.3;color:#111}
-.agora-detour .map-row{margin:0 0 10px}
+.agora-next{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;box-sizing:border-box;min-height:48px;margin:2px 0 10px;padding:12px 14px;border-radius:14px;background:#e6a825;color:#1c1b18;border:1px solid #c98f14;box-shadow:0 3px 0 #a8760f;font:800 .98rem "Manrope","Segoe UI",sans-serif;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.agora-next .agora-down{width:22px;height:22px;flex:0 0 22px}
+.agora-next:active{background:#c98f14;transform:translateY(2px);box-shadow:0 1px 0 #a8760f}
 [hidden]{display:none !important}
 </style>
 <link rel="stylesheet" href="hk-click.css?v=2">
@@ -216,13 +218,10 @@ html,body{background:#efe2c6 !important;color-scheme:light}
           </div>
           <div class="agora-detour" id="agoraClosedPart" hidden>
             <h3 class="agora-h">Omlooproute langs de Agora (gesloten)</h3>
-            <p>Op dinsdag en na 19:30 is het hek van de Agora dicht. Loop via dit punt om de Agora heen naar de Belastingpoort.</p>
+            <p>Op dinsdag en na 19:30 is het hek van de Agora dicht. Sla de Agora over en loop om de Agora heen naar de Belastingpoort (de volgende stop hieronder).</p>
             <p id="agoraSyn" hidden>Wil je ook de Kahal Shalom synagoge bekijken? Loop dan onder de Belastingpoort door naar de synagoge en daarna weer terug naar de Belastingpoort.</p>
             <button type="button" class="agora-toggle" id="agoraOpenBtn">Agora is open — terug naar normale route</button>
-            <div class="map-row">
-              <a class="map-btn" href="https://www.google.com/maps/search/?api=1&amp;query=36.8935704%2C27.289111" target="_blank" rel="noopener"><img class="map-logo" src="img/icons/google-maps.png" alt="" width="24" height="24"><span>Google</span></a>
-              <a class="map-btn" href="https://maps.apple.com/?ll=36.8935704,27.289111&amp;q=Belastingpoort" target="_blank" rel="noopener"><img class="map-logo" src="img/icons/apple-maps.png" alt="" width="24" height="24"><span>Apple</span></a>
-            </div>
+            <button type="button" class="agora-next" id="agoraNextBtn"><span>Ga door naar de volgende locatie (Belastingpoort)</span><svg class="agora-down" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v14M5.5 12.5 12 19l6.5-6.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
           </div>
         </div>
       </article>
@@ -429,16 +428,13 @@ html,body{background:#efe2c6 !important;color-scheme:light}
 <script src="home.js?v=67"></script>
 <script>
 (function () {
-  var AGORA_KEY = "hk-agora-closed";
+  var agoraClosed = false;
   var kahal = document.querySelector('.stop[data-opt="1"]');
   function savedKahal() {
     var favs = [];
     try { favs = JSON.parse(localStorage.getItem("hk-favorites") || "[]"); } catch (e) { favs = []; }
     if (!Array.isArray(favs)) favs = [];
     return favs.some(function (f) { return f && f.id === "sight-kahal-shalom"; });
-  }
-  function closed() {
-    try { return localStorage.getItem(AGORA_KEY) === "1"; } catch (e) { return false; }
   }
   function renumber() {
     var show = savedKahal();
@@ -452,17 +448,23 @@ html,body{background:#efe2c6 !important;color-scheme:light}
     renderAgora(show);
   }
   function renderAgora(showKahal) {
-    var c = closed();
+    var c = agoraClosed;
     document.getElementById("agoraOpenPart").hidden = c;
     document.getElementById("agoraClosedPart").hidden = !c;
     document.getElementById("agoraSyn").hidden = !(c && showKahal);
   }
   function setClosed(v) {
-    try { localStorage.setItem(AGORA_KEY, v ? "1" : "0"); } catch (e) {}
+    agoraClosed = !!v;
     renderAgora(savedKahal());
   }
   document.getElementById("agoraCloseBtn").addEventListener("click", function () { setClosed(true); });
   document.getElementById("agoraOpenBtn").addEventListener("click", function () { setClosed(false); });
+  document.getElementById("agoraNextBtn").addEventListener("click", function () {
+    var target = document.querySelector('.stop[data-id="sight-belastingpoort"]');
+    if (!target) return;
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    target.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+  });
   document.addEventListener("hk-fav", renumber);
   window.addEventListener("storage", function (e) { if (e.key === "hk-favorites") renumber(); });
   renumber();
