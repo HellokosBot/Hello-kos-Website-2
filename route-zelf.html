@@ -1,383 +1,538 @@
 <!DOCTYPE html>
-<html lang="nl" data-hk-own="1">
+<html lang="nl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1">
-  <meta name="theme-color" content="#0D1F1F">
-  <title>Route zelf samenstellen – Hello Kos</title>
-  <style>
-    :root {
-      --petrol: #3A9A9A; --petrol-dark: #2A7A7A; --petrol-deep: #1A4A4A;
-      --bg: #0D1A1A; --bg-card: #152525; --bg-header: rgba(13, 26, 26, 0.92);
-      --bg-note: #1E2E1E; --text: #E8EDE8; --text-soft: #A0B0A0;
-      --border: rgba(58, 154, 154, 0.18); --gold: #E0B040; --gold-dark: #C4920F;
-      --safe-top: env(safe-area-inset-top, 0px); --safe-bottom: env(safe-area-inset-bottom, 0px);
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      color: var(--text); -webkit-font-smoothing: antialiased;
-      padding-top: var(--safe-top); padding-bottom: calc(88px + env(safe-area-inset-bottom, 0));
-      background: var(--bg); min-height: 100vh; line-height: 1.45;
-    }
-    .app-header {
-      position: sticky; top: 0; z-index: 100;
-      display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
-      padding: 14px 16px; background: var(--bg-header);
-      backdrop-filter: blur(18px); border-bottom: 1px solid var(--border);
-    }
-    .back-btn { grid-column: 1; justify-self: start; color: var(--petrol); font-size: 0.9rem; font-weight: 600; text-decoration: none; padding: 6px 8px; }
-    .logo { grid-column: 2; justify-self: center; display: flex; align-items: center; gap: 8px; text-decoration: none; }
-    .logo-icon { width: 36px; height: 36px; background: linear-gradient(145deg, #F0C040, #D4A017); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #FFFDF5; font-size: 20px; }
-    .logo-text { font-size: 1.25rem; font-weight: 700; color: var(--gold); font-family: Georgia, serif; }
-    .logo-text span { color: var(--gold-dark); font-style: italic; }
-    .lang-wrap { grid-column: 3; justify-self: end; position: relative; }
-    .lang-btn { display: flex; align-items: center; gap: 6px; background: rgba(58,154,154,0.15); border: 1px solid var(--border); color: var(--text); font-weight: 700; font-size: 0.85rem; padding: 6px 10px; border-radius: 20px; cursor: pointer; }
-    .lang-menu { display: none; position: absolute; right: 0; top: 44px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; min-width: 140px; box-shadow: 0 8px 24px rgba(0,0,0,0.4); z-index: 200; overflow: hidden; }
-    .lang-menu.open { display: block; }
-    .lang-option { display: flex; align-items: center; gap: 8px; width: 100%; padding: 10px 14px; background: none; border: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
-    .lang-option:hover, .lang-option.active { background: rgba(58,154,154,0.18); }
-    .main { max-width: 480px; margin: 0 auto; padding: 14px 14px 20px; }
-    h1 { font-size: 1.25rem; font-weight: 800; color: var(--text); margin-bottom: 4px; }
-    .lead { font-size: 0.88rem; color: var(--text-soft); margin-bottom: 12px; }
-    .tabs { display: flex; gap: 6px; margin-bottom: 12px; }
-    .tabs button { flex: 1; padding: 10px; border-radius: 12px; border: 2px solid var(--border); background: var(--bg-card); font-weight: 700; font-size: 0.82rem; cursor: pointer; font-family: inherit; color: var(--text); }
-    .tabs button.on { background: var(--petrol); color: #fff; border-color: var(--petrol); }
-    .section { font-size: 0.75rem; font-weight: 800; color: var(--petrol); text-transform: uppercase; letter-spacing: 0.04em; margin: 12px 0 8px; }
-    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .tile { position: relative; aspect-ratio: 1; border-radius: 16px; overflow: hidden; background: #1a2525 center/cover no-repeat; border: 3px solid transparent; cursor: pointer; box-shadow: 0 2px 10px rgba(0,0,0,0.25); padding: 0; }
-    .tile.on { border-color: var(--petrol); box-shadow: 0 0 0 2px rgba(58,154,154,0.4); }
-    .tile .ov { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; padding: 10px; background: linear-gradient(to top, rgba(0,0,0,0.75), transparent 50%); }
-    .tile .t { color: #fff; font-size: 0.82rem; font-weight: 700; line-height: 1.2; text-align: left; }
-    .tile .check { position: absolute; top: 8px; right: 8px; width: 26px; height: 26px; border-radius: 50%; background: rgba(255,255,255,0.9); display: flex; align-items: center; justify-content: center; font-size: 0.85rem; font-weight: 800; color: transparent; }
-    .tile.on .check { background: var(--petrol); color: #fff; }
-    .mode { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
-    .mode label { font-size: 0.78rem; font-weight: 700; padding: 8px 12px; border-radius: 999px; background: var(--bg-card); border: 1.5px solid var(--border); cursor: pointer; color: var(--text); }
-    .mode input { margin-right: 4px; }
-    .bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 200; background: rgba(13,26,26,0.97); backdrop-filter: blur(12px); padding: 12px 14px calc(12px + env(safe-area-inset-bottom,0)); color: #fff; border-top: 1px solid var(--border); }
-    .bar-inner { max-width: 480px; margin: 0 auto; display: flex; align-items: center; gap: 10px; }
-    .bar .count { font-weight: 800; font-size: 0.95rem; min-width: 70px; }
-    .bar button { flex: 1; padding: 12px; border: none; border-radius: 12px; background: var(--gold); color: #1A1A1A; font-weight: 800; font-size: 0.9rem; cursor: pointer; font-family: inherit; }
-    .bar button:disabled { opacity: 0.4; cursor: not-allowed; }
-    .bar .clear { background: transparent; color: #99f6e4; border: 1px solid rgba(153,246,228,0.4); flex: 0; padding: 12px 14px; }
-    .panel { display: none; position: fixed; inset: 0; z-index: 300; background: rgba(0,0,0,0.6); align-items: flex-end; justify-content: center; }
-    .panel.show { display: flex; }
-    .sheet { background: var(--bg); border-radius: 20px 20px 0 0; width: 100%; max-width: 480px; max-height: 85vh; overflow: auto; padding: 16px 14px calc(20px + env(safe-area-inset-bottom,0)); border-top: 1px solid var(--border); }
-    .sheet h2 { font-size: 1.1rem; color: var(--text); margin-bottom: 6px; }
-    .sheet .hint { font-size: 0.82rem; color: var(--text-soft); margin-bottom: 12px; }
-    .order-item { display: grid; grid-template-columns: 40px 56px 1fr; gap: 10px; align-items: center; background: var(--bg-card); border-radius: 12px; padding: 8px; margin-bottom: 8px; box-shadow: 0 1px 6px rgba(0,0,0,0.2); border: 1px solid var(--border); }
-    .order-item .n { width: 32px; height: 32px; border-radius: 50%; background: var(--petrol); color: #fff; font-weight: 800; display: flex; align-items: center; justify-content: center; font-size: 0.85rem; }
-    .order-item .ph { width: 56px; height: 56px; border-radius: 10px; background: #1a2525 center/cover; }
-    .order-item .nm { font-weight: 700; font-size: 0.9rem; color: var(--text); }
-    .sheet .actions { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
-    .sheet a.btn, .sheet button.btn { display: flex; align-items: center; justify-content: center; padding: 14px; border-radius: 14px; font-weight: 800; font-size: 0.95rem; text-decoration: none; border: none; cursor: pointer; font-family: inherit; }
-    .btn-go { background: var(--petrol); color: #fff; }
-    .btn-close { background: var(--bg-card); color: var(--text); border: 2px solid var(--petrol) !important; }
-  </style>
-<link rel="stylesheet" href="hello-kos.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#efe2c6">
+<title>Route zelf samenstellen – Hello Kos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="home.css?v=68">
+<link rel="stylesheet" href="hk-phone-deck.css?v=7">
+<style>
+html,body{background:#efe2c6 !important;color-scheme:light}
+.phone.rz-page{background:#efe2c6 !important;position:relative;isolation:isolate;min-height:100dvh;font-family:"Manrope","Segoe UI",sans-serif;color:#1c1b18}
+.rz-top{display:flex;flex-direction:column;align-items:center;text-align:center;padding:calc(18px + env(safe-area-inset-top,0px)) 16px 6px}
+.rz-brand{display:block;width:118px}
+.rz-brand img{display:block;width:100%;height:auto}
+.rz-title-h{margin:12px 0 0;font-size:clamp(1.45rem,6.6vw,1.8rem);font-weight:800;line-height:1.15;color:#1c1b18;letter-spacing:-.01em}
+.rz-main{position:relative;z-index:2;padding:14px 12px calc(110px + env(safe-area-inset-bottom,0px))}
+.rz-main.rz-built{padding-bottom:calc(100dvh - 60px)}
+.rz-intro{margin:0 0 14px;padding:16px 14px;background:#fbf3dc;border:1px solid #1a1a1a;border-radius:18px;box-shadow:0 2px 8px rgba(68,50,20,.10)}
+.rz-lead{margin:0 0 14px;font-size:.98rem;font-weight:500;line-height:1.5;text-align:center;color:#1b1b1b}
+
+/* Keuze Looproute Kos-stad / Rijroute */
+.rz-mode{display:flex;gap:8px;margin:0}
+.rz-mode button{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:62px;padding:8px 10px;border-radius:16px;background:#fbf3dc;border:2px solid #c2bba9;color:#1c1b18;font:800 .98rem "Manrope","Segoe UI",sans-serif;line-height:1.2;text-align:center;cursor:pointer;box-shadow:0 2px 6px rgba(68,50,20,.08)}
+.rz-mode button .cnt{font-size:.82rem;font-weight:700;color:#5a3a22}
+.rz-mode button.on{background:#e6a825;border-color:#c98f14;box-shadow:0 3px 0 #a8760f}
+.rz-mode button.on .cnt{color:#1c1b18}
+.rz-mode button:focus-visible{outline:2px solid #9c6b45;outline-offset:2px}
+
+/* Jouw route */
+.rz-intro h2.rz-rh{margin:14px 0 4px;font-size:1.35rem;font-weight:800;text-align:center;color:#1c1b18}
+.rz-hint{margin:0;font-size:.92rem;font-weight:500;line-height:1.45;text-align:center;color:#1b1b1b}
+.rz-note{margin:0 0 14px;padding:12px 14px;background:#fbf3dc;border:1px solid #1a1a1a;border-radius:16px;font-size:.92rem;font-weight:500;line-height:1.45;color:#1b1b1b}
+.rz-empty{margin:4px 0 0;padding:20px 16px 18px;background:#fbf3dc;border:1px solid #1a1a1a;border-radius:18px;box-shadow:0 2px 8px rgba(68,50,20,.10);text-align:center}
+.rz-empty .rz-empty-heart{display:block;width:44px;height:44px;margin:0 auto 10px;color:#d7263d}
+.rz-empty h2{margin:0 0 8px;font-size:1.15rem;font-weight:800;color:#111}
+.rz-empty p{margin:0 0 14px;font-size:.96rem;font-weight:500;line-height:1.5;color:#1b1b1b}
+.rz-go{display:flex;align-items:center;justify-content:center;width:100%;box-sizing:border-box;min-height:48px;padding:12px 16px;border-radius:14px;background:#e6a825;color:#1c1b18;font:800 1rem "Manrope","Segoe UI",sans-serif;text-decoration:none;border:1px solid #c98f14;box-shadow:0 3px 0 #a8760f}
+.rz-go:active{background:#c98f14;transform:translateY(2px);box-shadow:0 1px 0 #a8760f}
+
+/* Stoptegels (zelfde als Wandelroute Kos-stad) */
+.stop{margin:0 0 14px;background:#fbf3dc;border:1px solid #1a1a1a;border-radius:18px;overflow:hidden;box-shadow:0 2px 8px rgba(68,50,20,.10);color:#1b1b1b;scroll-margin-top:10px}
+.stop-img{display:block;width:100%;height:170px;object-fit:cover;background:#e8dcc0}
+.stop-img.stop-img-full{height:auto;aspect-ratio:1633/2449;object-fit:contain}
+.stop-img.stop-img-neratzia{height:auto;aspect-ratio:3/4;object-fit:contain}
+.stop-body{padding:12px 14px 14px}
+.stop h2{display:flex;align-items:center;gap:10px;margin:0 0 6px;font-size:1.08rem;font-weight:800;line-height:1.25;color:#111}
+.stop .num{flex:0 0 auto;min-width:30px;height:30px;padding:0 7px;border-radius:999px;background:#1c1b18;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:.86rem;font-weight:800;box-sizing:border-box}
+.stop p{margin:0 0 10px;font-size:.95rem;font-weight:500;line-height:1.5;color:#1b1b1b}
+.open-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;box-sizing:border-box;min-height:44px;margin:0 0 10px;padding:11px 16px;border-radius:14px;background:#e6a825;color:#1c1b18;font:800 1rem "Manrope","Segoe UI",sans-serif;text-decoration:none;border:1px solid #c98f14;box-shadow:0 3px 0 #a8760f;cursor:pointer}
+.open-btn .book{width:20px;height:20px;flex:0 0 20px}
+.open-btn:active{background:#c98f14;transform:translateY(2px);box-shadow:0 1px 0 #a8760f}
+.map-row{display:flex;flex-direction:row;flex-wrap:nowrap;gap:8px;margin:0}
+.map-btn{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 8px;background:#c2bba9;color:#12393b;border:1px solid #b7b09a;border-radius:14px;font-weight:800;font-size:.95rem;text-decoration:none;box-shadow:0 3px 0 #a89f88}
+.map-btn:active{background:#7a6b50;color:#fff;transform:translateY(2px);box-shadow:inset 0 2px 5px rgba(0,0,0,.16)}
+.map-logo{width:24px;height:24px;flex:0 0 24px;display:block;object-fit:contain}
+.stop-remove{display:flex;align-items:center;justify-content:center;gap:7px;margin:10px auto 0;padding:6px 12px;background:none;border:0;color:#6b5a3e;font:700 .86rem "Manrope","Segoe UI",sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.stop-remove svg{width:17px;height:17px;flex:0 0 17px}
+.skip-toggle{display:flex;align-items:center;justify-content:center;width:100%;box-sizing:border-box;min-height:44px;margin:0 0 10px;padding:10px 16px;border-radius:999px;background:#f3e7cb;color:#5a3a22;border:2px solid #9c6b45;font:800 .95rem "Manrope","Segoe UI",sans-serif;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.skip-toggle:active{background:#9c6b45;color:#fff}
+.skip-part{margin:4px 0 0;padding:12px 12px 2px;border-top:1px solid #d8c9a6}
+.stop h3.skip-h{margin:0 0 6px;font-size:1rem;font-weight:800;line-height:1.3;color:#111}
+.skip-next{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;box-sizing:border-box;min-height:48px;margin:2px 0 10px;padding:12px 14px;border-radius:14px;background:#e6a825;color:#1c1b18;border:1px solid #c98f14;box-shadow:0 3px 0 #a8760f;font:800 .98rem "Manrope","Segoe UI",sans-serif;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.skip-next .skip-down{width:22px;height:22px;flex:0 0 22px}
+.skip-next:active{background:#c98f14;transform:translateY(2px);box-shadow:0 1px 0 #a8760f}
+.stop.scroll-hl{box-shadow:0 0 0 3px #e6a825,0 2px 8px rgba(68,50,20,.10)}
+[hidden]{display:none !important}
+</style>
 <link rel="stylesheet" href="hk-click.css?v=2">
 </head>
-<body>
-  <header class="app-header">
-  <div class="nav-btns">
-    <a class="nav-btn" href="index.html" title="Home">🏠</a>
-    <a class="nav-btn" href="javascript:history.back()" title="Terug">←</a>
-  </div>
-  <a class="logo" href="index.html"><span class="logo-icon">🔅</span><span class="logo-text">Hello <span>Kos</span></span></a>
-  <div class="lang-wrap">
-    <button class="lang-btn" id="langBtn" type="button" aria-haspopup="true" aria-expanded="false"><span id="flag">🇳🇱</span> <span id="code">NL</span></button>
-    <div class="lang-menu" id="langMenu">
-      <button class="lang-option" data-lang="nl" data-flag="🇳🇱" type="button">🇳🇱 Nederlands</button>
-      <button class="lang-option" data-lang="de" data-flag="🇩🇪" type="button">🇩🇪 Deutsch</button>
-      <button class="lang-option" data-lang="en" data-flag="🇬🇧" type="button">🇬🇧 English</button>
-      <button class="lang-option" data-lang="it" data-flag="🇮🇹" type="button">🇮🇹 Italiano</button>
-      <button class="lang-option" data-lang="tr" data-flag="🇹🇷" type="button">🇹🇷 Türkçe</button>
-      <button class="lang-option" data-lang="es" data-flag="🇪🇸" type="button">🇪🇸 Español</button>
+<body data-page="route-zelf">
+<div class="phone rz-page">
+  <header class="rz-top">
+    <a class="rz-brand" href="index.html"><img src="img/hk/logo-header-darksun.svg" data-hk-logo="1" width="977" height="418" alt="Hello Kos"></a>
+    <h1 class="rz-title-h" data-i18n="rzTitle">Route zelf samenstellen</h1>
+  </header>
+
+  <main class="rz-main" id="rzMain">
+    <section class="rz-intro" id="introCard">
+    <p class="rz-lead" data-i18n="rzLead">Geef bij Bezienswaardigheden een hartje aan de plekken die je wilt zien. Hier maken we daar vanzelf je route van.</p>
+
+    <div class="rz-mode" role="group" aria-label="Kies je route" id="modeGroup">
+      <button type="button" id="modeWalk" data-mode="walk" aria-pressed="true"><span data-i18n="modeWalk">Looproute Kos-stad</span><span class="cnt" id="cntWalk">(0)</span></button>
+      <button type="button" id="modeDrive" data-mode="drive" aria-pressed="false"><span data-i18n="modeDrive">Rijroute</span><span class="cnt" id="cntDrive">(0)</span></button>
     </div>
-  </div>
-</header>
-<div class="overlay" id="overlay"></div>
+      <div id="routeHead"></div>
+    </section>
 
-  <main class="main">
-    <h1 data-i18n="title">Route zelf samenstellen</h1>
-    <p class="lead" data-i18n="lead">Tik de plekken aan die je wilt bezoeken. Wij zetten ze in een slimme volgorde met controlepunten voor Google Maps.</p>
-
-    <div class="mode">
-      <label><input type="radio" name="mode" value="drive" checked> <span data-i18n="modeDrive">Rijroute (auto en scooter)</span></label>
-      <label><input type="radio" name="mode" value="walk"> <span data-i18n="modeWalk">Lopen (Kos-stad)</span></label>
-    </div>
-
-    <div class="tabs">
-      <button type="button" class="on" data-f="all" data-i18n="tabAll">Alles</button>
-      <button type="button" data-f="Kos-stad" data-i18n="tabCity">Kos-stad</button>
-      <button type="button" data-f="Eiland" data-i18n="tabIsland">Eiland</button>
-    </div>
-
-    <div id="grids"></div>
+    <section class="rz-result" id="result">
+      <div id="routeStops"></div>
+      <div id="routeNote"></div>
+    </section>
   </main>
+</div>
 
-  <div class="bar">
-    <div class="bar-inner">
-      <span class="count" id="count">0 gekozen</span>
-      <button type="button" class="clear" id="clearBtn" data-i18n="clear">Wis</button>
-      <button type="button" id="buildBtn" disabled data-i18n="build">Maak route →</button>
-    </div>
-  </div>
+<nav class="dock">
+  <a href="index.html"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1v-9.5z"/></svg></span><span data-i18n="navHome">Home</span></a>
+  <a href="account.html"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4zm0 2c-4.2 0-7 2.1-7 4.2V20h14v-1.8C19 16.1 16.2 14 12 14z"/></svg></span><span data-i18n="navAcc">Account</span></a>
+  <a href="verlanglijst.html"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 4.6-7 9-7 9z"/></svg></span><span data-i18n="navFav">Favorieten</span></a>
+  <button type="button" id="homeSettings"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm9 4-2.1.6a7.7 7.7 0 0 1-.8 1.9l1.2 1.8-1.8 1.8-1.8-1.2a7.7 7.7 0 0 1-1.9.8L12 21l-.6-2.1a7.7 7.7 0 0 1-1.9-.8l-1.8 1.2-1.8-1.8 1.2-1.8a7.7 7.7 0 0 1-.8-1.9L3 12l2.1-.6a7.7 7.7 0 0 1 .8-1.9L4.7 7.7l1.8-1.8 1.8 1.2a7.7 7.7 0 0 1 1.9-.8L12 3l.6 2.1c.7.1 1.3.4 1.9.8l1.8-1.2 1.8 1.8-1.2 1.8c.4.6.7 1.2.8 1.9L21 12z"/></svg></span><span data-i18n="navSet">Instellingen</span></button>
+  <button type="button" id="langBtn" aria-haspopup="true" aria-expanded="false"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 12h16M12 4c2.8 2.4 2.8 13.6 0 16M12 4c-2.8 2.4-2.8 13.6 0 16" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span><span><span id="flag">🇳🇱</span> <span data-i18n="navLang">Taal</span></span></button>
+</nav>
+<div class="lang-menu" id="langMenu">
+  <button class="lang-option" data-lang="nl" data-flag="🇳🇱" type="button">🇳🇱 Nederlands</button>
+  <button class="lang-option" data-lang="de" data-flag="🇩🇪" type="button">🇩🇪 Deutsch</button>
+  <button class="lang-option" data-lang="en" data-flag="🇬🇧" type="button">🇬🇧 English</button>
+  <button class="lang-option" data-lang="it" data-flag="🇮🇹" type="button">🇮🇹 Italiano</button>
+  <button class="lang-option" data-lang="tr" data-flag="🇹🇷" type="button">🇹🇷 Türkçe</button>
+  <button class="lang-option" data-lang="es" data-flag="🇪🇸" type="button">🇪🇸 Español</button>
+</div>
 
-  <div class="panel" id="panel">
-    <div class="sheet">
-      <h2 data-i18n="sheetTitle">Jouw route</h2>
-      <p class="hint" id="orderHint" data-i18n="hint">Volgorde geoptimaliseerd zodat je niet heen-en-weer rijdt. Gebruik deze volgorde als controlepunten in Maps.</p>
-      <div id="orderList"></div>
-      <div class="actions">
-        <a class="btn btn-go" id="mapsBtn" href="#" target="_blank" rel="noopener" data-i18n="mapsBtn">▶ Open in Google Maps</a>
-        <button type="button" class="btn btn-close" id="closePanel" data-i18n="close">Sluiten</button>
-      </div>
-    </div>
-  </div>
 
+<script src="home-dict.js?v=67"></script>
 <script>
-(function(){
-  var I18N = {
-    nl: {
-      title: "Route zelf samenstellen",
-      lead: "Tik de plekken aan die je wilt bezoeken. Wij zetten ze in een slimme volgorde met controlepunten voor Google Maps.",
-      modeDrive: "Rijroute (auto en scooter)", modeWalk: "Wandelroute",
-      tabAll: "Alles", tabCity: "Kos-stad", tabIsland: "Eiland",
-      clear: "Wis", build: "Maak route →",
-      sheetTitle: "Jouw route",
-      hint: "Volgorde geoptimaliseerd zodat je niet heen-en-weer rijdt. Gebruik deze volgorde als controlepunten in Maps.",
-      mapsBtn: "▶ Open in Google Maps", close: "Sluiten",
-      count: "0 gekozen"
-    },
-    en: {
-      title: "Build your own route",
-      lead: "Tap the places you want to visit. We put them in a smart order with checkpoints for Google Maps.",
-      modeDrive: "Driving route (car and scooter)", modeWalk: "Walking route",
-      tabAll: "All", tabCity: "Kos town", tabIsland: "Island",
-      clear: "Clear", build: "Create route →",
-      sheetTitle: "Your route",
-      hint: "Order optimised so you don’t drive back and forth. Use this order as checkpoints in Maps.",
-      mapsBtn: "▶ Open in Google Maps", close: "Close",
-      count: "0 selected"
-    },
-    de: {
-      title: "Route selbst zusammenstellen",
-      lead: "Tippe die Orte an, die du besuchen möchtest. Wir ordnen sie intelligent mit Kontrollpunkten für Google Maps.",
-      modeDrive: "Fahrroute (Auto und Roller)", modeWalk: "Wanderroute",
-      tabAll: "Alles", tabCity: "Kos-Stadt", tabIsland: "Insel",
-      clear: "Löschen", build: "Route erstellen →",
-      sheetTitle: "Deine Route",
-      hint: "Reihenfolge optimiert, damit du nicht hin und her fährst. Nutze diese Reihenfolge als Kontrollpunkte in Maps.",
-      mapsBtn: "▶ In Google Maps öffnen", close: "Schließen",
-      count: "0 ausgewählt"
-    },
-    it: {
-      title: "Componi da solo il percorso",
-      lead: "Tocca i luoghi che vuoi visitare. Li mettiamo in un ordine intelligente con punti di controllo per Google Maps.",
-      modeDrive: "Percorso in auto e scooter", modeWalk: "Percorso a piedi",
-      tabAll: "Tutto", tabCity: "Città di Kos", tabIsland: "Isola",
-      clear: "Cancella", build: "Crea itinerario →",
-      sheetTitle: "Il tuo itinerario",
-      hint: "Ordine ottimizzato per non andare avanti e indietro. Usa questo ordine come punti di controllo in Maps.",
-      mapsBtn: "▶ Apri in Google Maps", close: "Chiudi",
-      count: "0 selezionati"
-    },
-    tr: {
-      title: "Rotayı kendin oluştur",
-      lead: "Ziyaret etmek istediğin yerlere dokun. Google Maps için akıllı sırayla kontrol noktalarıyla sıralıyoruz.",
-      modeDrive: "Araç rotası (araba ve scooter)", modeWalk: "Yürüyüş rotası",
-      tabAll: "Hepsi", tabCity: "Kos şehri", tabIsland: "Ada",
-      clear: "Temizle", build: "Rota oluştur →",
-      sheetTitle: "Rotan",
-      hint: "İleri geri gitmemek için sıra optimize edildi. Bu sırayı Maps’te kontrol noktaları olarak kullan.",
-      mapsBtn: "▶ Google Maps’te aç", close: "Kapat",
-      count: "0 seçildi"
-    },
-    es: {
-      title: "Crear tu propia ruta",
-      lead: "Toca los lugares que quieres visitar. Los ponemos en un orden inteligente con puntos de control para Google Maps.",
-      modeDrive: "Ruta en coche y scooter", modeWalk: "Ruta a pie",
-      tabAll: "Todo", tabCity: "Ciudad de Kos", tabIsland: "Isla",
-      clear: "Borrar", build: "Crear ruta →",
-      sheetTitle: "Tu ruta",
-      hint: "Orden optimizado para no ir de un lado a otro. Usa este orden como puntos de control en Maps.",
-      mapsBtn: "▶ Abrir en Google Maps", close: "Cerrar",
-      count: "0 seleccionados"
-    }
-  };
-
-  function setLang(l) {
-    if (!I18N[l]) l = 'nl';
-    localStorage.setItem('hk-lang', l);
-    document.documentElement.lang = l;
-    var d = I18N[l];
-    document.querySelectorAll('[data-i18n]').forEach(function(el){
-      var k = el.getAttribute('data-i18n');
-      if (d[k]) el.textContent = d[k];
-    });
-    var opt = document.querySelector('.lang-option[data-lang="'+l+'"]');
-    if (opt) {
-      document.getElementById('flag').textContent = opt.getAttribute('data-flag');
-      document.getElementById('code').textContent = l.toUpperCase();
-    }
-    document.querySelectorAll('.lang-option').forEach(function(o){
-      o.classList.toggle('active', o.getAttribute('data-lang') === l);
-    });
-    closeMenu();
-    if (typeof LOCS !== 'undefined') render();
-    updateCount();
+(function () {
+  var D = {
+  "nl": {
+    "rzTitle": "Route zelf samenstellen",
+    "rzLead": "Geef bij Bezienswaardigheden een hartje aan de plekken die je wilt zien. Hier maken we daar vanzelf je route van.",
+    "modeWalk": "Looproute Kos-stad",
+    "modeDrive": "Rijroute",
+    "modeAria": "Kies je route",
+    "headWalk": "Jouw looproute Kos-stad",
+    "headDrive": "Jouw rijroute",
+    "hintWalkOne": " plek met een hartje, in een volgorde zodat je een logische route volgt en niet omloopt.",
+    "hintWalkMany": " plekken met een hartje, in een volgorde zodat je een logische route volgt en niet omloopt.",
+    "hintDriveOne": " plek met een hartje, in een volgorde zodat je een logische route volgt en niet omrijdt.",
+    "hintDriveMany": " plekken met een hartje, in een volgorde zodat je een logische route volgt en niet omrijdt.",
+    "emptyTitle": "Nog geen hartjes",
+    "emptyWalk": "Je hebt nog geen hartje gegeven aan een plek in Kos-stad. Ga naar Bezienswaardigheden en tik op het hartje bij de plekken in Kos-stad die je wilt zien.",
+    "emptyDrive": "Je hebt nog geen hartje gegeven aan een plek buiten Kos-stad. Ga naar Bezienswaardigheden en tik op het hartje bij de plekken op het eiland die je wilt zien.",
+    "emptyGo": "Naar Bezienswaardigheden",
+    "nisyros": "Nisyros ligt op een ander eiland en bereik je alleen met de boot. Daarom staat Nisyros niet in je rijroute.",
+    "view": "Bekijk de pagina",
+    "remove": "Hartje weghalen",
+    "next": "Ga door naar de volgende locatie",
+    "agoraToggle": "Agora gesloten? (dinsdag / na 19:30)",
+    "agoraHeading": "Agora gesloten",
+    "agoraText": "Op dinsdag en na 19:30 is het hek van de Agora dicht. Sla de Agora over en ga door naar je volgende stop.",
+    "agoraBack": "Agora is open — terug naar normale route",
+    "flagToggle": "Geen vlaghijsing vandaag? (alleen zondag 08:00)",
+    "flagHeading": "Geen vlaghijsing vandaag",
+    "flagText": "Het hijsen van de vlag is alleen op zondagochtend om 08:00. Sla deze stop over en ga door naar je volgende stop.",
+    "flagBack": "Toch wel bekijken — terug naar normale route"
+  },
+  "de": {
+    "rzTitle": "Route selbst zusammenstellen",
+    "rzLead": "Gib bei den Sehenswürdigkeiten den Orten ein Herz, die du sehen möchtest. Hier machen wir daraus von selbst deine Route.",
+    "modeWalk": "Laufroute Kos-Stadt",
+    "modeDrive": "Fahrroute",
+    "modeAria": "Wähle deine Route",
+    "headWalk": "Deine Laufroute Kos-Stadt",
+    "headDrive": "Deine Fahrroute",
+    "hintWalkOne": " Ort mit einem Herz, in einer Reihenfolge, sodass du einer logischen Route folgst und nicht umläufst.",
+    "hintWalkMany": " Orte mit einem Herz, in einer Reihenfolge, sodass du einer logischen Route folgst und nicht umläufst.",
+    "hintDriveOne": " Ort mit einem Herz, in einer Reihenfolge, sodass du einer logischen Route folgst und nicht umfährst.",
+    "hintDriveMany": " Orte mit einem Herz, in einer Reihenfolge, sodass du einer logischen Route folgst und nicht umfährst.",
+    "emptyTitle": "Noch keine Herzen",
+    "emptyWalk": "Du hast noch keinem Ort in Kos-Stadt ein Herz gegeben. Geh zu den Sehenswürdigkeiten und tippe auf das Herz bei den Orten in Kos-Stadt, die du sehen möchtest.",
+    "emptyDrive": "Du hast noch keinem Ort außerhalb von Kos-Stadt ein Herz gegeben. Geh zu den Sehenswürdigkeiten und tippe auf das Herz bei den Orten auf der Insel, die du sehen möchtest.",
+    "emptyGo": "Zu den Sehenswürdigkeiten",
+    "nisyros": "Nisyros liegt auf einer anderen Insel und ist nur mit dem Boot erreichbar. Deshalb steht Nisyros nicht in deiner Fahrroute.",
+    "view": "Seite ansehen",
+    "remove": "Herz entfernen",
+    "next": "Weiter zum nächsten Ort",
+    "agoraToggle": "Agora geschlossen? (Dienstag / nach 19:30)",
+    "agoraHeading": "Agora geschlossen",
+    "agoraText": "Dienstags und nach 19:30 ist das Tor der Agora zu. Überspringe die Agora und geh weiter zu deinem nächsten Halt.",
+    "agoraBack": "Agora ist geöffnet — zurück zur normalen Route",
+    "flagToggle": "Heute keine Flaggenhissung? (nur Sonntag 08:00)",
+    "flagHeading": "Heute keine Flaggenhissung",
+    "flagText": "Die Flagge wird nur am Sonntagmorgen um 08:00 gehisst. Überspringe diesen Halt und geh weiter zu deinem nächsten Halt.",
+    "flagBack": "Doch ansehen — zurück zur normalen Route"
+  },
+  "en": {
+    "rzTitle": "Build your own route",
+    "rzLead": "On the Sights page, give a heart to the places you want to see. Here we automatically turn them into your route.",
+    "modeWalk": "Walking route Kos Town",
+    "modeDrive": "Driving route",
+    "modeAria": "Choose your route",
+    "headWalk": "Your walking route Kos Town",
+    "headDrive": "Your driving route",
+    "hintWalkOne": " place with a heart, in an order so that you follow a logical route and do not walk out of your way.",
+    "hintWalkMany": " places with a heart, in an order so that you follow a logical route and do not walk out of your way.",
+    "hintDriveOne": " place with a heart, in an order so that you follow a logical route and do not drive out of your way.",
+    "hintDriveMany": " places with a heart, in an order so that you follow a logical route and do not drive out of your way.",
+    "emptyTitle": "No hearts yet",
+    "emptyWalk": "You have not yet given a heart to a place in Kos Town. Go to Sights and tap the heart on the places in Kos Town you want to see.",
+    "emptyDrive": "You have not yet given a heart to a place outside Kos Town. Go to Sights and tap the heart on the places on the island you want to see.",
+    "emptyGo": "Go to Sights",
+    "nisyros": "Nisyros is on another island and can only be reached by boat. That is why Nisyros is not in your driving route.",
+    "view": "View the page",
+    "remove": "Remove heart",
+    "next": "Continue to the next location",
+    "agoraToggle": "Agora closed? (Tuesday / after 19:30)",
+    "agoraHeading": "Agora closed",
+    "agoraText": "On Tuesdays and after 19:30 the gate of the Agora is closed. Skip the Agora and continue to your next stop.",
+    "agoraBack": "Agora is open — back to the normal route",
+    "flagToggle": "No flag raising today? (only Sunday 08:00)",
+    "flagHeading": "No flag raising today",
+    "flagText": "The flag is raised only on Sunday morning at 08:00. Skip this stop and continue to your next stop.",
+    "flagBack": "View it anyway — back to the normal route"
+  },
+  "it": {
+    "rzTitle": "Componi da solo il percorso",
+    "rzLead": "Nella pagina Attrazioni, metti un cuore ai luoghi che vuoi vedere. Qui ne ricaviamo da soli il tuo percorso.",
+    "modeWalk": "Percorso a piedi Città di Kos",
+    "modeDrive": "Percorso in auto",
+    "modeAria": "Scegli il tuo percorso",
+    "headWalk": "Il tuo percorso a piedi Città di Kos",
+    "headDrive": "Il tuo percorso in auto",
+    "hintWalkOne": " luogo con un cuore, in un ordine così che segui un percorso logico e non fai giri a piedi.",
+    "hintWalkMany": " luoghi con un cuore, in un ordine così che segui un percorso logico e non fai giri a piedi.",
+    "hintDriveOne": " luogo con un cuore, in un ordine così che segui un percorso logico e non fai giri in auto.",
+    "hintDriveMany": " luoghi con un cuore, in un ordine così che segui un percorso logico e non fai giri in auto.",
+    "emptyTitle": "Ancora nessun cuore",
+    "emptyWalk": "Non hai ancora messo un cuore a un luogo nella città di Kos. Vai alle Attrazioni e tocca il cuore sui luoghi della città di Kos che vuoi vedere.",
+    "emptyDrive": "Non hai ancora messo un cuore a un luogo fuori dalla città di Kos. Vai alle Attrazioni e tocca il cuore sui luoghi dell’isola che vuoi vedere.",
+    "emptyGo": "Vai alle attrazioni",
+    "nisyros": "Nisyros si trova su un’altra isola e si raggiunge solo in barca. Per questo Nisyros non è nel tuo percorso in auto.",
+    "view": "Vedi la pagina",
+    "remove": "Togli il cuore",
+    "next": "Continua verso il luogo successivo",
+    "agoraToggle": "Agorà chiusa? (martedì / dopo le 19:30)",
+    "agoraHeading": "Agorà chiusa",
+    "agoraText": "Il martedì e dopo le 19:30 il cancello dell’Agorà è chiuso. Salta l’Agorà e prosegui verso la tappa successiva.",
+    "agoraBack": "L’Agorà è aperta — torna al percorso normale",
+    "flagToggle": "Oggi non si issa la bandiera? (solo domenica 08:00)",
+    "flagHeading": "Oggi non si issa la bandiera",
+    "flagText": "La bandiera viene issata solo la domenica mattina alle 08:00. Salta questa tappa e prosegui verso la tappa successiva.",
+    "flagBack": "Guardala comunque — torna al percorso normale"
+  },
+  "tr": {
+    "rzTitle": "Rotayı kendin oluştur",
+    "rzLead": "Gezilecek yerler sayfasında görmek istediğin yerlere kalp ver. Burada bunlardan kendiliğinden rotanı oluştururuz.",
+    "modeWalk": "Yürüyüş rotası Kos şehri",
+    "modeDrive": "Araç rotası",
+    "modeAria": "Rotanı seç",
+    "headWalk": "Kos şehri yürüyüş rotan",
+    "headDrive": "Araç rotan",
+    "hintWalkOne": " yer için kalp verilmiş. Sıralama, mantıklı bir rotayı izlemen ve boşuna dolaşarak yürümemen içindir.",
+    "hintWalkMany": " yer için kalp verilmiş. Sıralama, mantıklı bir rotayı izlemen ve boşuna dolaşarak yürümemen içindir.",
+    "hintDriveOne": " yer için kalp verilmiş. Sıralama, mantıklı bir rotayı izlemen ve boşuna dolaşarak sürmemen içindir.",
+    "hintDriveMany": " yer için kalp verilmiş. Sıralama, mantıklı bir rotayı izlemen ve boşuna dolaşarak sürmemen içindir.",
+    "emptyTitle": "Henüz kalp yok",
+    "emptyWalk": "Kos şehrinde bir yere henüz kalp vermedin. Gezilecek yerlere git ve Kos şehrinde görmek istediğin yerlerdeki kalbe dokun.",
+    "emptyDrive": "Kos şehri dışında bir yere henüz kalp vermedin. Gezilecek yerlere git ve adada görmek istediğin yerlerdeki kalbe dokun.",
+    "emptyGo": "Gezilecek yerlere git",
+    "nisyros": "Nisyros başka bir adadadır ve oraya yalnızca tekneyle gidilir. Bu yüzden Nisyros araç rotanda yer almaz.",
+    "view": "Sayfayı aç",
+    "remove": "Kalbi kaldır",
+    "next": "Sonraki yere devam et",
+    "agoraToggle": "Agora kapalı mı? (Salı / 19:30 sonrası)",
+    "agoraHeading": "Agora kapalı",
+    "agoraText": "Salı günleri ve 19:30’dan sonra Agora’nın kapısı kapalıdır. Agora’yı atla ve sonraki durağına devam et.",
+    "agoraBack": "Agora açık — normal rotaya dön",
+    "flagToggle": "Bugün bayrak çekilmiyor mu? (yalnızca pazar 08:00)",
+    "flagHeading": "Bugün bayrak çekilmiyor",
+    "flagText": "Bayrak yalnızca pazar sabahı saat 08:00’de çekilir. Bu durağı atla ve sonraki durağına devam et.",
+    "flagBack": "Yine de bak — normal rotaya dön"
+  },
+  "es": {
+    "rzTitle": "Crear tu propia ruta",
+    "rzLead": "En Lugares de interés, pon un corazón a los sitios que quieres ver. Aquí hacemos con ellos tu ruta automáticamente.",
+    "modeWalk": "Ruta a pie Ciudad de Kos",
+    "modeDrive": "Ruta en coche",
+    "modeAria": "Elige tu ruta",
+    "headWalk": "Tu ruta a pie por la Ciudad de Kos",
+    "headDrive": "Tu ruta en coche",
+    "hintWalkOne": " lugar con un corazón, en un orden para que sigas una ruta lógica y no des rodeos a pie.",
+    "hintWalkMany": " lugares con un corazón, en un orden para que sigas una ruta lógica y no des rodeos a pie.",
+    "hintDriveOne": " lugar con un corazón, en un orden para que sigas una ruta lógica y no des rodeos en coche.",
+    "hintDriveMany": " lugares con un corazón, en un orden para que sigas una ruta lógica y no des rodeos en coche.",
+    "emptyTitle": "Aún no hay corazones",
+    "emptyWalk": "Todavía no has puesto un corazón a un lugar de la ciudad de Kos. Ve a Lugares de interés y toca el corazón de los sitios de la ciudad de Kos que quieres ver.",
+    "emptyDrive": "Todavía no has puesto un corazón a un lugar fuera de la ciudad de Kos. Ve a Lugares de interés y toca el corazón de los sitios de la isla que quieres ver.",
+    "emptyGo": "Ir a los lugares de interés",
+    "nisyros": "Nisyros está en otra isla y solo se llega en barco. Por eso Nisyros no está en tu ruta en coche.",
+    "view": "Ver la página",
+    "remove": "Quitar el corazón",
+    "next": "Seguir hasta el siguiente lugar",
+    "agoraToggle": "¿Ágora cerrada? (martes / después de las 19:30)",
+    "agoraHeading": "Ágora cerrada",
+    "agoraText": "Los martes y después de las 19:30 la verja del Ágora está cerrada. Sáltate el Ágora y sigue hasta tu siguiente parada.",
+    "agoraBack": "El Ágora está abierta — volver a la ruta normal",
+    "flagToggle": "¿Hoy no se iza la bandera? (solo domingo 08:00)",
+    "flagHeading": "Hoy no se iza la bandera",
+    "flagText": "La bandera solo se iza el domingo por la mañana a las 08:00. Sáltate esta parada y sigue hasta tu siguiente parada.",
+    "flagBack": "Verla de todos modos — volver a la ruta normal"
   }
-
-  var langBtn = document.getElementById('langBtn');
-  var langMenu = document.getElementById('langMenu');
-  function openMenu(){ langMenu.classList.add('open'); }
-  function closeMenu(){ langMenu.classList.remove('open'); }
-  langBtn.addEventListener('click', function(e){
-    e.stopPropagation();
-    langMenu.classList.contains('open') ? closeMenu() : openMenu();
+};
+  window.HK_DICT = window.HK_DICT || {};
+  Object.keys(D).forEach(function (l) {
+    window.HK_DICT[l] = window.HK_DICT[l] || {};
+    Object.keys(D[l]).forEach(function (k) { window.HK_DICT[l][k] = D[l][k]; });
   });
-  document.addEventListener('click', function(){ closeMenu(); });
-  document.querySelectorAll('.lang-option').forEach(function(btn){
-    btn.addEventListener('click', function(){ setLang(btn.getAttribute('data-lang')); });
-  });
-
-  var saved = localStorage.getItem('hk-lang') || 'nl';
-  setLang(saved);
-
-  /* Route builder logic */
-  var LOCS = [{"name":"Witte trappen","lat":36.8918,"lng":27.2885,"href":"sight-witte-trappen.html","region":"Kos-stad","img":"img/jwwb/872a33fb4c-caption-2-high.jpg"},{"name":"I Love Kos","lat":36.8935,"lng":27.2902,"href":"sight-i-love-kos.html","region":"Kos-stad","img":"img/jwwb/77aa42f347-565151116_1552661852852838_1840308219660787866_n-high.jpg"},{"name":"Palm Tree Lane","lat":36.8939,"lng":27.2908,"href":"sight-palm-tree-lane.html","region":"Kos-stad","img":"img/jwwb/21ae2867a6-biking_by_the_famous_bridge_in_the_avenue_of_palm_.jpg"},{"name":"Palazzo di Giustizia","lat":36.8932,"lng":27.288,"href":"sight-palazzo-giustizia.html","region":"Kos-stad","img":"img/jwwb/ec2f162347-kos-stadt-palazzo-di-giustizia-standard.jpg"},{"name":"Turks badhuis","lat":36.8928,"lng":27.2875,"href":"sight-turks-badhuis.html","region":"Kos-stad","img":"img/jwwb/0b2b4d8b72-inside-turkish-bath-house-1-high.jpg"},{"name":"Boom van Hippocrates","lat":36.893,"lng":27.2895,"href":"sight-boom-hippocrates.html","region":"Kos-stad","img":"img/jwwb/fb36883589-plane-tree-of-hippocrates-5-high.jpg"},{"name":"Gazi Hasan-moskee","lat":36.8931,"lng":27.2893,"href":"sight-gazi-hasan.html","region":"Kos-stad","img":"img/jwwb/443dffc406-750xhaci-hasan-mosque-4416-high.jpg"},{"name":"Kasteel van Neratzia","lat":36.8945,"lng":27.2905,"href":"sight-neratzia.html","region":"Kos-stad","img":"img/jwwb/ec4f9ab2d3-neratziakasteel2-standard.jpg"},{"name":"Albergo Gelsomino","lat":36.8942,"lng":27.2912,"href":"sight-albergo.html","region":"Kos-stad","img":"img/jwwb/8006ada073-albergo_gelsomino_cover-high.jpg"},{"name":"Kathedraal","lat":36.8925,"lng":27.287,"href":"sight-kathedraal.html","region":"Kos-stad","img":"img/jwwb/6c9760548d-kos-cathedral_-metropolis-_of_kos_and_nisyros-01asd-high-4cng8t.jpg"},{"name":"Hatzi Pasha","lat":36.8922,"lng":27.2878,"href":"sight-hatzi-pasha.html","region":"Kos-stad","img":"img/jwwb/bf28e9a569-schermopname_7-3-2026_115330_www-google-com-standard.jpg"},{"name":"Agora","lat":36.8915,"lng":27.2888,"href":"sight-agora.html","region":"Kos-stad","img":"img/jwwb/165be352ac-untitled_snapshot_02-22-2026_17_33_32-high.jpg"},{"name":"Belastingpoort","lat":36.8919,"lng":27.2892,"href":"sight-belastingpoort.html","region":"Kos-stad","img":"img/jwwb/109a58a7f2-5975597a203fa-high.jpg"},{"name":"Museum","lat":36.892,"lng":27.2872,"href":"sight-museum.html","region":"Kos-stad","img":"img/jwwb/f915e93754-kos-archaeological-museum-gallery-10-480-standard.jpg"},{"name":"Casa del Fascio","lat":36.8926,"lng":27.2865,"href":"sight-casa-del-fascio.html","region":"Kos-stad","img":"img/jwwb/1b4f1221e9-kos-eleftherias_square_-piazza-orfeas_-former_casa.jpg"},{"name":"Defterdar-moskee","lat":36.8924,"lng":27.2876,"href":"sight-defterdar.html","region":"Kos-stad","img":"img/defterdar/koepel.jpg"},{"name":"Markthal","lat":36.8927,"lng":27.2879,"href":"sight-markthal.html","region":"Kos-stad","img":"img/jwwb/593adc8aaa-kos-stad-winkels-agora-markt-high-4neznf.jpg"},{"name":"Agia Paraskevi","lat":36.8912,"lng":27.2868,"href":"sight-paraskevi.html","region":"Kos-stad","img":"img/jwwb/1212826770-483964717_9339979962706454_4357688743527501014_n-high-m7oum1.jpg"},{"name":"Old Town","lat":36.891,"lng":27.2862,"href":"sight-old-town.html","region":"Kos-stad","img":"img/jwwb/b49a0b3dc0-kos-shopping-tipps-einkaufsmeile-old-town-high.jpg"},{"name":"Morouk-moskee","lat":36.8908,"lng":27.286,"href":"sight-morouk.html","region":"Kos-stad","img":"img/jwwb/270b776a98-morouk-tzami-03-standard.jpg"},{"name":"Eski Tzami","lat":36.8923,"lng":27.2882,"href":"sight-eski-tzami.html","region":"Kos-stad","img":"img/jwwb/2126044505-493287811_9619227934781654_7184517507473617472_n-high.jpg"},{"name":"Odeon","lat":36.8914,"lng":27.2855,"href":"sight-odeon.html","region":"Kos-stad","img":"img/jwwb/7c0e0ff4d1-caption-29-standard.jpg"},{"name":"Westelijke opgraving","lat":36.891,"lng":27.285,"href":"sight-westelijke-opgraving.html","region":"Kos-stad","img":"img/jwwb/9f87d4da2a-caption-18-standard.jpg"},{"name":"Casa Romana","lat":36.8905,"lng":27.2848,"href":"sight-casa-romana.html","region":"Kos-stad","img":"img/jwwb/d2127b14fd-yxnzzxrzl2ltywdlcy9wywdlcy9tb251bwvudhmvy2fzyxjvbw.jpg"},{"name":"Altaar Dionysos","lat":36.8907,"lng":27.2852,"href":"sight-altaar-dionysos.html","region":"Kos-stad","img":"img/jwwb/1ac278de48-schermopname_2-3-2026_232540_kos-gr-high.jpg"},{"name":"Therma","lat":36.876,"lng":27.295,"href":"sight-therma.html","region":"Eiland","img":"img/jwwb/402103bdcf-bros-therma-1-standard.jpg"},{"name":"Asklepion","lat":36.8765,"lng":27.257,"href":"sight-asklepion.html","region":"Eiland","img":"img/jwwb/41ad9b6f7b-image-60-standard.jpg"},{"name":"Hippocratic Foundation","lat":36.878,"lng":27.255,"href":"sight-hippocratic-foundation.html","region":"Eiland","img":"img/jwwb/7f7def8855-yxnzzxrzl2ltywdlcy9wywdlcy9tb251bwvudhmvzglpay9esk.jpg"},{"name":"Hippocrates Garden","lat":36.8775,"lng":27.2545,"href":"sight-hippocrates-garden.html","region":"Eiland","img":"img/jwwb/dbdf848b35-replica-of-old-greek-standard.jpg"},{"name":"Zia","lat":36.847,"lng":27.208,"href":"sight-zia.html","region":"Eiland","img":"img/jwwb/d08bf0f7e1-zia-kos-sehenswuerdigkeiten-tipps-ausflug-standard-n0yut8.jpg"},{"name":"Dikaíos-berg & Christos-kapel","names":{"nl":"Dikaíos-berg & Christos-kapel","de":"Berg Dikaíos & Christos-Kapelle","en":"Mount Dikaíos & Christos Chapel","it":"Monte Dikaíos e Cappella di Christos","tr":"Dikaíos Dağı & Christos Şapeli","es":"Monte Dikaíos y Capilla de Christos"},"lat":36.834464,"lng":27.20717,"href":"sight-dikaios-christos.html","region":"Eiland","img":"img/hk/sight-dikaios-christos-card.svg"},{"name":"Palio Pyli","lat":36.84,"lng":27.155,"href":"sight-palio-pyli.html","region":"Eiland","img":"img/jwwb/218b8402a3-palio-pyli3-high.jpg"},{"name":"Kasteel Palio Pyli","lat":36.841,"lng":27.154,"href":"sight-kasteel-palio-pyli.html","region":"Eiland","img":"img/jwwb/e9b481eecb-schermopname_12-3-2026_0841_kos-gr-standard.jpg"},{"name":"Graf van Charmylos","names":{"nl":"Graf van Charmylos","de":"Grab des Charmylos","en":"Tomb of Charmylos","it":"Tomba di Charmylos","tr":"Charmylos Mezarı","es":"Tumba de Charmylos"},"lat":36.842447,"lng":27.162041,"href":"sight-graf-charmylos.html","region":"Eiland","img":"img/hk/sight-charmylos-card.svg"},{"name":"Zoutmeer & flamingo’s","lat":36.89,"lng":27.185,"href":"sight-zoutmeer.html","region":"Eiland","img":"img/jwwb/c3329fa715-schermopname_12-3-2026_03240_kos-gr-standard.jpg"},{"name":"Marmari","lat":36.885,"lng":27.145,"href":"sight-marmari.html","region":"Eiland","img":"img/jwwb/df57ac2402-marmari-beach-2-standard-2crvoc.jpg"},{"name":"Mastichari","lat":36.852,"lng":27.075,"href":"sight-mastichari.html","region":"Eiland","img":"img/jwwb/737b305d64-mastichari-beach-standard-aejz7n.jpg"},{"name":"Kasteel Antimachia","lat":36.807,"lng":27.098,"href":"sight-kasteel-antimachia.html","region":"Eiland","img":"img/jwwb/dd7bc0b2da-yxnzzxrzl2ltywdlcy9wywdlcy9tb251bwvudhmvyw50aw1hy2.jpg"},{"name":"Molen Antimachia","lat":36.8105,"lng":27.103,"href":"sight-molen-antimachia.html","region":"Eiland","img":"img/jwwb/34f4aacb73-traditional-mill-antimachia-2-standard.jpg"},{"name":"Huis Antimachia","lat":36.8095,"lng":27.102,"href":"sight-huis-antimachia.html","region":"Eiland","img":"img/jwwb/cc725e53c5-traditional_house_of_antimachia_kos_001-standard.jpg"},{"name":"Haihoutes","lat":36.82,"lng":27.12,"href":"sight-haihoutes.html","region":"Eiland","img":"img/jwwb/d854284ccc-yxnzzxrzl2ltywdlcy9wywdlcy9zzxr0bgvtzw50cy9oywlob3.jpg"},{"name":"Agios Stefanos","lat":36.745,"lng":26.963,"href":"sight-agios-stefanos.html","region":"Eiland","img":"img/jwwb/7168fd1972-agios-stefanos-high.jpg"},{"name":"Kasteel van Kefalos","names":{"nl":"Kasteel van Kefalos","de":"Burg von Kefalos","en":"Castle of Kefalos","it":"Castello di Kefalos","tr":"Kefalos Kalesi","es":"Castillo de Kefalos"},"lat":36.744777,"lng":26.96231,"href":"sight-kasteel-kefalos.html","region":"Eiland","img":"img/hk/sight-kasteel-kefalos-card.svg"},{"name":"Aspri Petra","names":{"nl":"Aspri Petra","de":"Aspri Petra","en":"Aspri Petra","it":"Aspri Petra","tr":"Aspri Petra","es":"Aspri Petra"},"lat":36.71868,"lng":26.97423,"href":"sight-aspri-petra.html","region":"Eiland","img":"img/hk/sight-aspri-petra-card.svg"},{"name":"Kapel Agios Mamas","names":{"nl":"Kapel Agios Mamas","de":"Kapelle Agios Mamas","en":"Agios Mamas Chapel","it":"Cappella di Agios Mamas","tr":"Agios Mamas Şapeli","es":"Capilla de Agios Mamas"},"lat":36.67822,"lng":26.96756,"href":"sight-agios-mamas.html","region":"Eiland","img":"img/hk/sight-agios-mamas-card.svg"},{"name":"Klooster Agios Ioannis Thymianos","names":{"nl":"Klooster Agios Ioannis Thymianos","de":"Kloster Agios Ioannis Thymianos","en":"Agios Ioannis Thymianos Monastery","it":"Monastero di Agios Ioannis Thymianos","tr":"Agios Ioannis Thymianos Manastırı","es":"Monasterio de Agios Ioannis Thymianos"},"lat":36.70305,"lng":26.94687,"href":"sight-agios-ioannis-thymianos.html","region":"Eiland","img":"img/hk/sight-agios-ioannis-thymianos-card.svg"},{"name":"Limnionas","lat":36.7738561,"lng":26.9626012,"href":"sight-limnionas.html","region":"Eiland","img":"img/jwwb/651c147aee-limnionas-beach-standard-gptzjn.jpg"},{"name":"Aquaduct Linopotas","lat":36.86,"lng":27.24,"href":"sight-aquaduct.html","region":"Eiland","img":"img/jwwb/5ae435b866-img_3394-standard.jpg"},{"name":"Tigaki","lat":36.892,"lng":27.18,"href":"sight-tigaki.html","region":"Eiland","img":"img/jwwb/03390331f7-schermopname_8-3-2026_53029_kos-gr-standard-2yfj3d.jpg"},{"name":"Kardamena","lat":36.78,"lng":27.14,"href":"sight-kardamena.html","region":"Eiland","img":"img/jwwb/d6388be310-yxnzzxrzl2ltywdlcy9wywdlcy9zzxr0bgvtzw50cy9ryxjkyw.jpg"}];
-
-  var selected = {};
-  var filter = 'all';
-
-  function locName(l){
-    var lang = localStorage.getItem('hk-lang') || 'nl';
-    return (l.names && l.names[lang]) || l.name;
-  }
-
-  function render(){
-    var by = {'Kos-stad':[], 'Eiland':[]};
-    LOCS.forEach(function(l,i){
-      if(filter!=='all' && l.region!==filter) return;
-      by[l.region].push({l:l,i:i});
-    });
-    var html='';
-    ['Kos-stad','Eiland'].forEach(function(reg){
-      if(!by[reg].length) return;
-      html+='<div class="section">'+reg+'</div><div class="grid">';
-      by[reg].forEach(function(item){
-        var l=item.l, i=item.i;
-        var on = selected[i] ? ' on' : '';
-        var bg = l.img ? 'style="background-image:url(\''+l.img+'\')"' : '';
-        html+='<button type="button" class="tile'+on+'" data-i="'+i+'" '+bg+'>'+
-          '<span class="check">✓</span>'+
-          '<span class="ov"><span class="t">'+locName(l)+'</span></span></button>';
-      });
-      html+='</div>';
-    });
-    document.getElementById('grids').innerHTML = html;
-    document.querySelectorAll('.tile').forEach(function(btn){
-      btn.addEventListener('click', function(){
-        var i = parseInt(btn.getAttribute('data-i'),10);
-        if(selected[i]) delete selected[i]; else selected[i]=true;
-        btn.classList.toggle('on');
-        updateCount();
-      });
-    });
-  }
-
-  function updateCount(){
-    var n = Object.keys(selected).length;
-    var lang = localStorage.getItem('hk-lang') || 'nl';
-    var label = (I18N[lang] && I18N[lang].count) ? I18N[lang].count.replace('0', n) : n+' gekozen';
-    document.getElementById('count').textContent = label;
-    document.getElementById('buildBtn').disabled = n<1;
-  }
-
-  document.querySelectorAll('.tabs button').forEach(function(b){
-    b.addEventListener('click', function(){
-      document.querySelectorAll('.tabs button').forEach(function(x){x.classList.remove('on')});
-      b.classList.add('on');
-      filter = b.getAttribute('data-f');
-      render();
-    });
-  });
-
-  document.getElementById('clearBtn').addEventListener('click', function(){
-    selected={};
-    render();
-    updateCount();
-  });
-
-  function orderStops(indices){
-    var pts = indices.map(function(i){ return {i:i, lat:LOCS[i].lat, lng:LOCS[i].lng}; });
-    if(pts.length<=1) return indices;
-    pts.sort(function(a,b){ return b.lat-a.lat; });
-    var ordered = [pts[0]];
-    var left = pts.slice(1);
-    while(left.length){
-      var last = ordered[ordered.length-1];
-      var best=0, bestD=1e18;
-      for(var k=0;k<left.length;k++){
-        var d = Math.pow(left[k].lat-last.lat,2)+Math.pow(left[k].lng-last.lng,2);
-        if(d<bestD){ bestD=d; best=k; }
-      }
-      ordered.push(left[best]);
-      left.splice(best,1);
-    }
-    return ordered.map(function(p){ return p.i; });
-  }
-
-  function haversine(a,b){
-    var R=6371, toR=Math.PI/180;
-    var dLat=(b.lat-a.lat)*toR, dLon=(b.lng-a.lng)*toR;
-    var x=Math.sin(dLat/2)**2+Math.cos(a.lat*toR)*Math.cos(b.lat*toR)*Math.sin(dLon/2)**2;
-    return R*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));
-  }
-
-  document.getElementById('buildBtn').addEventListener('click', function(){
-    var idxs = Object.keys(selected).map(Number);
-    if(!idxs.length) return;
-    var mode = document.querySelector('input[name=mode]:checked').value;
-    var ordered = orderStops(idxs);
-    var list = document.getElementById('orderList');
-    list.innerHTML='';
-    var totalKm=0;
-    ordered.forEach(function(i, n){
-      var l=LOCS[i];
-      if(n>0) totalKm += haversine(LOCS[ordered[n-1]], l);
-      var bg = l.img ? 'style="background-image:url(\''+l.img+'\')"' : '';
-      list.innerHTML += '<div class="order-item"><div class="n">'+(n+1)+'</div><div class="ph" '+bg+'></div><div class="nm">'+locName(l)+'</div></div>';
-    });
-    var lang = localStorage.getItem('hk-lang') || 'nl';
-    var hintBase = (I18N[lang] && I18N[lang].hint) ? I18N[lang].hint : 'Volgorde geoptimaliseerd.';
-    document.getElementById('orderHint').textContent = hintBase + ' (~'+totalKm.toFixed(1)+' km)';
-
-    var modeTravel = mode==='walk' ? 'walking' : 'driving';
-    var origin = LOCS[ordered[0]].lat+','+LOCS[ordered[0]].lng;
-    var dest = LOCS[ordered[ordered.length-1]].lat+','+LOCS[ordered[ordered.length-1]].lng;
-    var url = 'https://www.google.com/maps/dir/?api=1&origin='+origin+'&destination='+dest+'&travelmode='+modeTravel;
-    if(ordered.length>2){
-      var wps = ordered.slice(1,-1).map(function(i){ return LOCS[i].lat+','+LOCS[i].lng; }).join('|');
-      url += '&waypoints='+encodeURIComponent(wps);
-    }
-    document.getElementById('mapsBtn').href = url;
-    document.getElementById('panel').classList.add('show');
-  });
-
-  document.getElementById('closePanel').addEventListener('click', function(){
-    document.getElementById('panel').classList.remove('show');
-  });
-  document.getElementById('panel').addEventListener('click', function(e){
-    if(e.target===this) this.classList.remove('show');
-  });
-
-  render();
-  updateCount();
 })();
 </script>
 <script src="hello-kos-i18n.js?v=20261208a"></script>
+<script src="home.js?v=67"></script>
+<script>
+(function () {
+  /* Alle plekken van Bezienswaardigheden die een hartje kunnen krijgen.
+     grp "walk" = Looproute Kos-stad, grp "drive" = Rijroute (alles buiten Kos-stad, plus Klooster Agios Nektarios).
+     Vaste volgorde: de route volgt deze lijst en rekent nooit op afstand. */
+  var PLACES = [{"id": "sight-witte-trappen", "grp": "walk", "name": "Witte trappen", "href": "sight-witte-trappen.html", "img": "img/hk/sight-witte-trappen-card.jpg", "text": "Witte trappen met blauwe accenten. Ze leiden naar een vis-taverne en zijn een fotoplek.", "lat": 36.8942411, "lng": 27.2873933}, {"id": "sight-i-love-kos", "grp": "walk", "name": "I Love Kos", "href": "sight-i-love-kos.html", "img": "img/gids/sight-i-love-kos-06.jpg", "text": "De letters I LOVE KOS.", "lat": 36.894614, "lng": 27.289224}, {"id": "sight-palm-tree-lane", "grp": "walk", "name": "Palm Tree Lane", "href": "sight-palm-tree-lane.html", "img": "img/hk/sight-palm-tree-lane-card.jpg", "text": "Palmen onder de stenen brug. Die brug lag over de gracht van het ridderkasteel.", "lat": 36.8949551, "lng": 27.2904592}, {"id": "vlag-hijsen", "grp": "walk", "name": "Hijsen van de vlag", "href": "vlag-hijsen.html", "img": "wjd-vlag-ceremonie.jpg", "text": "Elke zondagochtend om 08:00 hijsen soldaten de Griekse vlag bij het Palazzo del Governo in Kos-stad.", "lat": 36.8933, "lng": 27.2899}, {"id": "sight-palazzo-giustizia", "grp": "walk", "name": "Palazzo di Giustizia", "href": "sight-palazzo-giustizia.html", "img": "img/hk/sight-palazzo-giustizia-card.jpg", "text": "Palazzo di Giustizia uit 1928, uit de Italiaanse tijd. Nu rechtbank en politie.", "lat": 36.8946829, "lng": 27.2917818}, {"id": "sight-turks-badhuis", "grp": "walk", "name": "Turks badhuis", "href": "sight-turks-badhuis.html", "img": "img/gids/sight-turks-badhuis-04.jpg", "text": "Turkse hamam uit de Ottomaanse tijd (gebouwd tussen 1600 en 1650), ook zoutmagazijn genoemd. Tot 1948 een vrouwenbad.", "lat": 36.8944349, "lng": 27.2917443}, {"id": "sight-boom-hippocrates", "grp": "walk", "name": "Boom van Hippocrates", "href": "sight-boom-hippocrates.html", "img": "img/hk/sight-boom-hippocrates-card.jpg", "text": "Plataan van ongeveer 500 jaar, een nazaat van de boom uit de tijd van Hippocrates (circa 460–370 v.Chr.).", "lat": 36.8947229, "lng": 27.2909721}, {"id": "sight-gazi-hasan", "grp": "walk", "name": "Gazi Hasan-moskee", "href": "sight-gazi-hasan.html", "img": "img/hk/sight-gazi-hasan-card.jpg", "text": "Ottomaanse moskee uit 1786, met minaret. Er is oude steen en marmer in hergebruikt.", "lat": 36.8946022, "lng": 27.2908903}, {"id": "sight-neratzia", "grp": "walk", "name": "Kasteel van Neratzia", "href": "sight-neratzia.html", "img": "img/hk/sight-kasteel-neratzia-entree.svg", "text": "Kasteel Neratzia van de ridders, 1436–1514. Het beschermde de haven. De toegang gaat via de oude brug.", "imgClass": "stop-img-neratzia", "lat": 36.8962997, "lng": 27.2903831}, {"id": "sight-albergo-gelsomino", "grp": "walk", "name": "Albergo Gelsomino", "href": "sight-albergo-gelsomino.html", "img": "img/hk/sight-albergo-gelsomino-card.jpg", "text": "Albergo Gelsomino, 1927–1928, ontwerp van Rodolfo Petracco. Vroeger een gastenverblijf aan de boulevard.", "imgClass": "stop-img-full", "lat": 36.8937479, "lng": 27.2930417}, {"id": "sight-kathedraal", "grp": "walk", "name": "Kathedraal", "href": "sight-kathedraal.html", "img": "img/gids/sight-kathedraal-04.jpg", "text": "Kathedraal van Kos en Nisyros, Italiaans, 1928–1929. Eerst een katholieke kathedraal. Na de renovatie van 2009–2010 de zetel van de metropool.", "lat": 36.8930511, "lng": 27.2930376}, {"id": "sight-hatzi-pasha", "grp": "walk", "name": "Hatzi Pasha", "href": "sight-hatzi-pasha.html", "img": "img/hk/sight-hatzi-pasha-hero.svg?v=2", "text": "Mausoleum van Hatzi Pasha uit 1527. Een Ottomaanse ambtenaar, omgekomen bij een piratenaanval.", "lat": 36.892766, "lng": 27.291118}, {"id": "sight-agora", "grp": "walk", "name": "Agora", "href": "sight-agora.html", "img": "img/hk/sight-agora-card.jpg", "text": "Opgraving van de agora, de markt en het centrum van het oude Kos. Gratis. Zuilen, baden en tempels van Aphrodite en Herakles.", "lat": 36.892962, "lng": 27.290266}, {"id": "sight-belastingpoort", "grp": "walk", "name": "Belastingpoort", "href": "sight-belastingpoort.html", "img": "img/hk/sight-belastingpoort-card.jpg", "text": "Belastingpoort uit 1396, van de Ridders van Sint-Jan. Een tol- en belastingpoort.", "lat": 36.8935704, "lng": 27.289111}, {"id": "sight-kahal-shalom", "grp": "walk", "name": "Kahal Shalom-synagoge", "href": "sight-kahal-shalom.html", "img": "img/hk/sight-kahal-shalom-hero.svg", "text": "De enige synagoge op Kos, gebouwd in 1935 na de aardbeving van 1933. Nu een cultureel centrum en plek van herinnering, van buitenaf gratis te bekijken.", "lat": 36.893987, "lng": 27.289359}, {"id": "sight-archeologisch-museum", "grp": "walk", "name": "Archeologisch museum", "href": "sight-archeologisch-museum.html", "img": "img/gids/sight-archeologisch-museum-01.jpg", "text": "Archeologisch museum uit 1935.", "lat": 36.8935929, "lng": 27.2886041}, {"id": "sight-casa-del-fascio", "grp": "walk", "name": "Casa del Fascio", "href": "sight-casa-del-fascio.html", "img": "img/hk/sight-casa-del-fascio-card.jpg", "text": "Casa del Fascio uit 1935, hoofdkwartier en propagandabioscoop, met een balkon voor toespraken.", "lat": 36.8931859, "lng": 27.288244}, {"id": "sight-defterdar", "grp": "walk", "name": "Defterdar-moskee", "href": "sight-defterdar.html", "img": "img/gids/sight-defterdar-07.jpg", "text": "Defterdar-moskee uit 1786, van Ibrahim Efendi. Beschadigd bij de aardbeving van 2017.", "lat": 36.8933213, "lng": 27.2888746}, {"id": "sight-markthal", "grp": "walk", "name": "Markthal", "href": "sight-markthal.html", "img": "img/hk/sight-markthal-card.jpg", "text": "Markthal uit 1934, Italiaanse stijl met Arabische elementen, aan het Eleftherias-plein.", "lat": 36.8928987, "lng": 27.2886799}, {"id": "sight-paraskevi", "grp": "walk", "name": "Agia Paraskevi", "href": "sight-paraskevi.html", "img": "img/hk/sight-paraskevi.jpg", "text": "Agia Paraskevi, gebouwd in 1932 onder Italiaans bestuur.", "lat": 36.8926486, "lng": 27.2882625}, {"id": "sight-old-town", "grp": "walk", "name": "Old Town", "href": "sight-old-town.html", "img": "img/hk/sight-old-town-card.jpg", "text": "Old Town, een winkelstraat in de stijl van een bazaar.", "lat": 36.892982, "lng": 27.288004}, {"id": "sight-morouk", "grp": "walk", "name": "Morouk-moskee", "href": "sight-morouk.html", "img": "img/hk/sight-morouk-card.jpg", "text": "Morouk-moskee uit 1892, uit de tijd van sultan Abdul Hamid II, zonder minaret.", "lat": 36.892808, "lng": 27.287592}, {"id": "sight-eski-tzami", "grp": "walk", "name": "Eski Tzami", "href": "sight-eski-tzami.html", "img": "img/hk/sight-eski-tzami-card.jpg", "text": "Eski Tzami. Alleen de toren staat er nog.", "lat": 36.8911518, "lng": 27.28612}, {"id": "sight-katholieke-kerk", "grp": "walk", "name": "Katholieke kerk", "href": "sight-katholieke-kerk.html", "img": "img/hk/sight-katholieke-kerk-card.jpg", "text": "De enige katholieke kerk op Kos, het Heilige Kruis. Hij ligt verscholen tussen de bomen, vlak bij de katholieke begraafplaats.", "lat": 36.8883072, "lng": 27.2857191}, {"id": "sight-odeon", "grp": "walk", "name": "Odeon", "href": "sight-odeon.html", "img": "img/hk/sight-odeon-card.jpg", "text": "Odeon, een klein overdekt theater.", "lat": 36.8895778, "lng": 27.2847775}, {"id": "sight-westelijke-opgraving", "grp": "walk", "name": "Westelijke opgraving", "href": "sight-westelijke-opgraving.html", "img": "img/hk/sight-westelijke-opgraving-card.jpg", "text": "Westelijke opgravingen. Een middeleeuwse wijk met Romeinse straten, baden en mozaïeken.", "lat": 36.890291, "lng": 27.284461}, {"id": "sight-casa-romana", "grp": "walk", "name": "Casa Romana", "href": "sight-casa-romana.html", "img": "img/hk/sight-casa-romana-card.jpg", "text": "Casa Romana, de best bewaarde Romeinse huizen. Opgegraven in 1933, gerestaureerd in 1940.", "lat": 36.8899234, "lng": 27.288418}, {"id": "sight-altaar-dionysos", "grp": "walk", "name": "Altaar Dionysos", "href": "sight-altaar-dionysos.html", "img": "img/hk/sight-altaar-dionysos-card.jpg", "text": "Altaar van Dionysos uit de hellenistische tijd, de god van wijn en feest.", "lat": 36.8907246, "lng": 27.289403}, {"id": "sight-therma", "grp": "drive", "name": "Therma", "href": "sight-therma.html", "img": "img/gids/sight-therma-01.jpg", "text": "Natuurlijke hete bron aan zee, bij Psalidi. De plek heet ook Embros Thermes.", "lat": 36.8452839, "lng": 27.3195524}, {"id": "sight-agios-nektarios", "grp": "drive", "name": "Klooster Agios Nektarios", "href": "sight-agios-nektarios.html", "img": "img/hk/sight-agios-nektarios-hero.svg", "text": "Het enige actieve vrouwenklooster op Kos, gesticht in 1968 net buiten Kos-stad. In de zomer rijdt er een zomerbus naartoe.", "lat": 36.87635, "lng": 27.28918}, {"id": "sight-platani", "grp": "drive", "name": "Platani", "href": "sight-platani.html", "img": "img/hk/sight-platani.jpg", "text": "Dorp Platani, ongeveer 3 km van Kos-stad, op weg naar het Asklepion. Vroeger heette het Kermentes.", "lat": 36.8533873, "lng": 27.2289296}, {"id": "sight-waterval-platani", "grp": "drive", "name": "Waterval Platani", "href": "sight-waterval-platani.html", "img": "img/hk/sight-waterval-platani-hero.svg", "text": "Kleine, kunstmatig aangelegde waterval in een groene vallei bij Platani. Hij is niet meer toegankelijk, omdat de klim over losse, gladde rotsen gevaarlijk is."}, {"id": "sight-hippocratic-foundation", "grp": "drive", "name": "Hippocratic Foundation", "href": "sight-hippocratic-foundation.html", "img": "img/hk/sight-hippocratic-foundation-card.jpg", "text": "International Hippocratic Foundation, een museum bij het Asklepion in Platani.", "lat": 36.8746295, "lng": 27.2665516}, {"id": "sight-asklepion", "grp": "drive", "name": "Asklepion", "href": "sight-asklepion.html", "img": "img/gids/sight-asklepion-07.jpg", "text": "Asklepion, de archeologische site die met Hippocrates verbonden is, bij Platani.", "lat": 36.8763106, "lng": 27.2592862}, {"id": "sight-haihoutes", "grp": "drive", "name": "Haihoutes", "href": "sight-haihoutes.html", "img": "img/hk/sight-haihoutes-card.jpg", "text": "Haihoutes, ook wel Agios Dimitrios genoemd, een klein voormalig bergdorpje.", "lat": 36.8533873, "lng": 27.2289296}, {"id": "sight-natuurpark-zia", "grp": "drive", "name": "Natuurpark Zia", "href": "sight-natuurpark-zia.html", "img": "img/gids/sight-natuurpark-zia-02.jpg", "text": "Klein dierenpark met boerderijsfeer, net buiten het bergdorp Zia aan de voet van de Dikaíos-berg.", "lat": 36.84716, "lng": 27.20779}, {"id": "sight-zia", "grp": "drive", "name": "Zia", "href": "sight-zia.html", "img": "img/hk/sight-zia.jpg", "text": "Bergdorp Zia.", "lat": 36.846113, "lng": 27.204109}, {"id": "sight-dikaios-christos", "grp": "drive", "name": "Dikaíos-berg & Christos-kapel", "href": "sight-dikaios-christos.html", "img": "img/hk/sight-dikaios-christos-card.svg", "text": "De Dikaíos-berg is met 846 meter de hoogste berg van Kos. Bovenop staat de kleine Christos-kapel.", "lat": 36.834464, "lng": 27.20717}, {"id": "sight-palio-pyli", "grp": "drive", "name": "Palio Pyli", "href": "sight-palio-pyli.html", "img": "img/hk/sight-palio-pyli-card.jpg", "text": "Het spookdorp Palio Pyli, een verlaten dorp met een kasteel. Alleen te voet via een klim bereikbaar.", "lat": 36.8383825, "lng": 27.1851318}, {"id": "sight-kasteel-palio-pyli", "grp": "drive", "name": "Kasteel Palio Pyli", "href": "sight-kasteel-palio-pyli.html", "img": "img/hk/sight-kasteel-palio-pyli-card.jpg", "text": "Het kasteel boven het verlaten dorp Palio Pyli. Alleen te voet via een klim bereikbaar.", "lat": 36.8383825, "lng": 27.1851318}, {"id": "sight-toilet-pyli", "grp": "drive", "name": "De beroemde wc", "href": "sight-toilet-pyli.html", "img": "wjd-toilet-pyli.jpg", "text": "De bekendste wc van Kos: het openluchttoilet van Taverna Oria, een klein bergcafé bij het wandelpad naar het spookdorp Palio Pyli.", "lat": 36.837093, "lng": 27.187678}, {"id": "sight-graf-charmylos", "grp": "drive", "name": "Graf van Charmylos", "href": "sight-graf-charmylos.html", "img": "img/hk/sight-charmylos-card.svg", "text": "Grafmonument van de familie van Charmylos bij Pyli, uit ongeveer 300 v.Chr.", "lat": 36.842447, "lng": 27.162041}, {"id": "sight-tigaki", "grp": "drive", "name": "Tigaki", "href": "sight-tigaki.html", "img": "img/hk/sight-tigaki.jpg", "text": "Badplaats Tigaki, bekend om zijn lange zandstrand en de vele palmbomen.", "lat": 36.889274, "lng": 27.183299}, {"id": "sight-zoutmeer-tigaki", "grp": "drive", "name": "Zoutmeer Alikes & flamingo's", "href": "sight-zoutmeer-tigaki.html", "img": "img/hk/sight-zoutmeer-tigaki-card.jpg", "text": "Zoutpannen van Tigaki, met flamingo’s. Niet met de auto het zout op.", "lat": 36.8888846, "lng": 27.1748298}, {"id": "sight-aquaduct-linopotas", "grp": "drive", "name": "Aquaduct Linopotas", "href": "sight-aquaduct-linopotas.html", "img": "img/hk/sight-aquaduct-linopotas-card.jpg", "text": "Resten van het oude aquaduct van Linopotas.", "lat": 36.868747, "lng": 27.171514}, {"id": "sight-marmari", "grp": "drive", "name": "Marmari", "href": "sight-marmari.html", "img": "img/hk/sight-marmari.jpg", "text": "Marmari, een klein dorp aan de kust met een lang zandstrand.", "lat": 36.879402, "lng": 27.1434928}, {"id": "sight-mastichari", "grp": "drive", "name": "Mastichari", "href": "sight-mastichari.html", "img": "img/hk/sight-mastichari.jpg", "text": "Mastichari, vissersdorp met een lang strand en een veerboot naar Kalymnos.", "lat": 36.8479163, "lng": 27.0741794}, {"id": "sight-kasteel-antimachia", "grp": "drive", "name": "Kasteel Antimachia", "href": "sight-kasteel-antimachia.html", "img": "img/hk/sight-kasteel-antimachia-card.jpg", "text": "Kasteel van Antimachia, een fort van de johannieters.", "lat": 36.8028654, "lng": 27.1280434}, {"id": "sight-kardamena", "grp": "drive", "name": "Kardamena", "href": "sight-kardamena.html", "img": "img/hk/sight-kardamena.jpg", "text": "Kardamena, een van de populairste badplaatsen van Kos, met een lang zandstrand.", "lat": 36.783135, "lng": 27.142865}, {"id": "sight-traditioneel-huis-antimachia", "grp": "drive", "name": "Traditioneel huis Antimachia", "href": "sight-traditioneel-huis-antimachia.html", "img": "img/hk/sight-traditioneel-huis-antimachia-card.jpg", "text": "Traditioneel huis van Antimachia, nu een museum over het oude boerenleven.", "lat": 36.8084185, "lng": 27.095753}, {"id": "sight-molen-antimachia", "grp": "drive", "name": "Molen Antimachia", "href": "sight-molen-antimachia.html", "img": "img/hk/sight-molen-antimachia-card.jpg", "text": "Molen van Antimachia, de laatste windmolen, nu een museum.", "lat": 36.8078671, "lng": 27.0960394}, {"id": "sight-hippocrates-garden", "grp": "drive", "name": "Hippocrates Garden", "href": "sight-hippocrates-garden.html", "img": "img/hk/sight-hippocrates-garden-card.jpg", "text": "Cultureel en educatief park bij Mastichari over het leven en de ideeën van Hippocrates.", "lat": 36.8108172, "lng": 27.0557816}, {"id": "sight-plaka", "grp": "drive", "name": "Plaka pauwenbos", "href": "sight-plaka.html", "img": "img/hk/sight-plaka.jpg", "text": "Plaka Forest, het Pauwenbos: een van de weinige echte dennenbossen op Kos, met tientallen pauwen en schildpadden.", "lat": 36.7892304, "lng": 27.0672551}, {"id": "sight-kapel-agios-nikolaos", "grp": "drive", "name": "Kastri / Agios Nikolaos", "href": "sight-kapel-agios-nikolaos.html", "img": "img/hk/sight-kapel-agios-nikolaos-card.jpg", "text": "Het witte kerkje van Agios Nikolaos met blauwe koepel op het kleine rotseilandje Kastri, in de baai van Kefalos.", "lat": 36.7502611, "lng": 26.9877853}, {"id": "sight-agios-stefanos-kefalos", "grp": "drive", "name": "Agios Stefanos", "href": "sight-agios-stefanos-kefalos.html", "img": "img/hk/sight-agios-stefanos-kefalos-card.jpg", "text": "Agios Stefanos bij Kefalos: een basiliek bij het strand, met het eilandje Kastri erbij.", "lat": 36.7525814, "lng": 26.9887865}, {"id": "sight-mylotopi", "grp": "drive", "name": "Mylotopi", "href": "sight-mylotopi.html", "img": "img/hk/sight-mylotopi-card.svg", "text": "Mylotopi, een gerestaureerde windmolen uit de jaren 1800, midden in het dorp Kefalos vlak bij de resten van het oude kasteel.", "lat": 36.7470663, "lng": 26.9602035}, {"id": "sight-kasteel-kefalos", "grp": "drive", "name": "Kasteel van Kefalos", "href": "sight-kasteel-kefalos.html", "img": "img/hk/sight-kasteel-kefalos-card.svg", "text": "De verweerde resten van het Kasteel van Kefalos, aan de rand van het dorp Kefalos.", "lat": 36.744777, "lng": 26.96231}, {"id": "sight-aspri-petra", "grp": "drive", "name": "Aspri Petra", "href": "sight-aspri-petra.html", "img": "img/hk/sight-aspri-petra-card.svg", "text": "Aspri Petra, de 'Witte Rots': een lichtgrijze kalksteenrots met een groot natuurlijk gat, vlak bij Kefalos.", "lat": 36.71868, "lng": 26.97423}, {"id": "sight-agios-ioannis-thymianos", "grp": "drive", "name": "Klooster Agios Ioannis Thymianos", "href": "sight-agios-ioannis-thymianos.html", "img": "img/hk/sight-agios-ioannis-thymianos-card.svg", "text": "Het witgekalkte klooster Agios Ioannis Thymianos, op een groene heuvel op het schiereiland Kefalos.", "lat": 36.70305, "lng": 26.94687}, {"id": "sight-agios-mamas", "grp": "drive", "name": "Kapel Agios Mamas", "href": "sight-agios-mamas.html", "img": "img/hk/sight-agios-mamas-card.svg", "text": "Het kleine witgekalkte kapelletje Agios Mamas met blauw dak, op het schiereiland Kefalos.", "lat": 36.67822, "lng": 26.96756}, {"id": "sight-cavo-paradiso", "grp": "drive", "name": "Cavo Paradiso", "href": "sight-cavo-paradiso.html", "img": "img/hk/sight-cavo-paradiso.jpg", "text": "Cavo Paradiso, een rustig, natuurlijk strand in een afgelegen baai voorbij Kefalos. Niet te verwarren met het drukkere Paradise Beach.", "lat": 36.6839132, "lng": 26.949015}, {"id": "sight-limnionas", "grp": "drive", "name": "Limnionas", "href": "sight-limnionas.html", "img": "img/hk/sight-limnionas.jpg", "text": "Limnionas, een baai. Je kunt er met de auto komen.", "lat": 36.7738561, "lng": 26.9626012}];
+  /* Nisyros ligt op een ander eiland (alleen per boot): niet in de rijroute. */
+  var NISYROS = ["sight-nisyros", "sight-nisyros-nikia", "sight-nisyros-mandraki", "sight-nisyros-vulkaan", "sight-nisyros-panagia-spiliani", "sight-nisyros-paleokastro"];
+
+  var BOOK = '<svg class="book" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 6.1c-1.5-.9-3.3-1.4-5.3-1.4H4.3A1.3 1.3 0 0 0 3 6v11.1c0 .7.6 1.3 1.3 1.3h2.5c1.7 0 3.3.4 5.2 1.4 1.9-1 3.5-1.4 5.2-1.4h2.5c.7 0 1.3-.6 1.3-1.3V6c0-.7-.6-1.3-1.3-1.3h-2.4c-2 0-3.8.5-5.3 1.4zM5 7.1h1.6c1.4 0 2.8.3 4 1v8.4c-1.1-.5-2.5-.8-4-.8H5V7.1zm14 8.6h-1.4c-1.5 0-2.9.3-4 .8V8.1c1.2-.7 2.6-1 4-1H19v8.6z"/></svg>';
+  var DOWN = '<svg class="skip-down" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v14M5.5 12.5 12 19l6.5-6.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var HEART = '<svg class="rz-empty-heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.9c0 5.4-7.5 10-7.5 10z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
+  var HEART_SMALL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.9c0 5.4-7.5 10-7.5 10z" fill="currentColor"/></svg>';
+
+  var SKIP = {
+    "sight-agora": { toggle: "agoraToggle", heading: "agoraHeading", text: "agoraText", back: "agoraBack" },
+    "vlag-hijsen": { toggle: "flagToggle", heading: "flagHeading", text: "flagText", back: "flagBack" }
+  };
+
+
+  var UI = {"nl": {"rzTitle": "Route zelf samenstellen", "rzLead": "Geef bij Bezienswaardigheden een hartje aan de plekken die je wilt zien. Hier maken we daar vanzelf je route van.", "modeWalk": "Looproute Kos-stad", "modeDrive": "Rijroute", "modeAria": "Kies je route", "headWalk": "Jouw looproute Kos-stad", "headDrive": "Jouw rijroute", "hintWalkOne": " plek met een hartje, in een volgorde zodat je een logische route volgt en niet omloopt.", "hintWalkMany": " plekken met een hartje, in een volgorde zodat je een logische route volgt en niet omloopt.", "hintDriveOne": " plek met een hartje, in een volgorde zodat je een logische route volgt en niet omrijdt.", "hintDriveMany": " plekken met een hartje, in een volgorde zodat je een logische route volgt en niet omrijdt.", "emptyTitle": "Nog geen hartjes", "emptyWalk": "Je hebt nog geen hartje gegeven aan een plek in Kos-stad. Ga naar Bezienswaardigheden en tik op het hartje bij de plekken in Kos-stad die je wilt zien.", "emptyDrive": "Je hebt nog geen hartje gegeven aan een plek buiten Kos-stad. Ga naar Bezienswaardigheden en tik op het hartje bij de plekken op het eiland die je wilt zien.", "emptyGo": "Naar Bezienswaardigheden", "nisyros": "Nisyros ligt op een ander eiland en bereik je alleen met de boot. Daarom staat Nisyros niet in je rijroute.", "view": "Bekijk de pagina", "remove": "Hartje weghalen", "next": "Ga door naar de volgende locatie", "agoraToggle": "Agora gesloten? (dinsdag / na 19:30)", "agoraHeading": "Agora gesloten", "agoraText": "Op dinsdag en na 19:30 is het hek van de Agora dicht. Sla de Agora over en ga door naar je volgende stop.", "agoraBack": "Agora is open — terug naar normale route", "flagToggle": "Geen vlaghijsing vandaag? (alleen zondag 08:00)", "flagHeading": "Geen vlaghijsing vandaag", "flagText": "Het hijsen van de vlag is alleen op zondagochtend om 08:00. Sla deze stop over en ga door naar je volgende stop.", "flagBack": "Toch wel bekijken — terug naar normale route"}, "de": {"rzTitle": "Route selbst zusammenstellen", "rzLead": "Gib bei den Sehenswürdigkeiten den Orten ein Herz, die du sehen möchtest. Hier machen wir daraus von selbst deine Route.", "modeWalk": "Laufroute Kos-Stadt", "modeDrive": "Fahrroute", "modeAria": "Wähle deine Route", "headWalk": "Deine Laufroute Kos-Stadt", "headDrive": "Deine Fahrroute", "hintWalkOne": " Ort mit einem Herz, in einer Reihenfolge, sodass du einer logischen Route folgst und nicht umläufst.", "hintWalkMany": " Orte mit einem Herz, in einer Reihenfolge, sodass du einer logischen Route folgst und nicht umläufst.", "hintDriveOne": " Ort mit einem Herz, in einer Reihenfolge, sodass du einer logischen Route folgst und nicht umfährst.", "hintDriveMany": " Orte mit einem Herz, in einer Reihenfolge, sodass du einer logischen Route folgst und nicht umfährst.", "emptyTitle": "Noch keine Herzen", "emptyWalk": "Du hast noch keinem Ort in Kos-Stadt ein Herz gegeben. Geh zu den Sehenswürdigkeiten und tippe auf das Herz bei den Orten in Kos-Stadt, die du sehen möchtest.", "emptyDrive": "Du hast noch keinem Ort außerhalb von Kos-Stadt ein Herz gegeben. Geh zu den Sehenswürdigkeiten und tippe auf das Herz bei den Orten auf der Insel, die du sehen möchtest.", "emptyGo": "Zu den Sehenswürdigkeiten", "nisyros": "Nisyros liegt auf einer anderen Insel und ist nur mit dem Boot erreichbar. Deshalb steht Nisyros nicht in deiner Fahrroute.", "view": "Seite ansehen", "remove": "Herz entfernen", "next": "Weiter zum nächsten Ort", "agoraToggle": "Agora geschlossen? (Dienstag / nach 19:30)", "agoraHeading": "Agora geschlossen", "agoraText": "Dienstags und nach 19:30 ist das Tor der Agora zu. Überspringe die Agora und geh weiter zu deinem nächsten Halt.", "agoraBack": "Agora ist geöffnet — zurück zur normalen Route", "flagToggle": "Heute keine Flaggenhissung? (nur Sonntag 08:00)", "flagHeading": "Heute keine Flaggenhissung", "flagText": "Die Flagge wird nur am Sonntagmorgen um 08:00 gehisst. Überspringe diesen Halt und geh weiter zu deinem nächsten Halt.", "flagBack": "Doch ansehen — zurück zur normalen Route"}, "en": {"rzTitle": "Build your own route", "rzLead": "On the Sights page, give a heart to the places you want to see. Here we automatically turn them into your route.", "modeWalk": "Walking route Kos Town", "modeDrive": "Driving route", "modeAria": "Choose your route", "headWalk": "Your walking route Kos Town", "headDrive": "Your driving route", "hintWalkOne": " place with a heart, in an order so that you follow a logical route and do not walk out of your way.", "hintWalkMany": " places with a heart, in an order so that you follow a logical route and do not walk out of your way.", "hintDriveOne": " place with a heart, in an order so that you follow a logical route and do not drive out of your way.", "hintDriveMany": " places with a heart, in an order so that you follow a logical route and do not drive out of your way.", "emptyTitle": "No hearts yet", "emptyWalk": "You have not yet given a heart to a place in Kos Town. Go to Sights and tap the heart on the places in Kos Town you want to see.", "emptyDrive": "You have not yet given a heart to a place outside Kos Town. Go to Sights and tap the heart on the places on the island you want to see.", "emptyGo": "Go to Sights", "nisyros": "Nisyros is on another island and can only be reached by boat. That is why Nisyros is not in your driving route.", "view": "View the page", "remove": "Remove heart", "next": "Continue to the next location", "agoraToggle": "Agora closed? (Tuesday / after 19:30)", "agoraHeading": "Agora closed", "agoraText": "On Tuesdays and after 19:30 the gate of the Agora is closed. Skip the Agora and continue to your next stop.", "agoraBack": "Agora is open — back to the normal route", "flagToggle": "No flag raising today? (only Sunday 08:00)", "flagHeading": "No flag raising today", "flagText": "The flag is raised only on Sunday morning at 08:00. Skip this stop and continue to your next stop.", "flagBack": "View it anyway — back to the normal route"}, "it": {"rzTitle": "Componi da solo il percorso", "rzLead": "Nella pagina Attrazioni, metti un cuore ai luoghi che vuoi vedere. Qui ne ricaviamo da soli il tuo percorso.", "modeWalk": "Percorso a piedi Città di Kos", "modeDrive": "Percorso in auto", "modeAria": "Scegli il tuo percorso", "headWalk": "Il tuo percorso a piedi Città di Kos", "headDrive": "Il tuo percorso in auto", "hintWalkOne": " luogo con un cuore, in un ordine così che segui un percorso logico e non fai giri a piedi.", "hintWalkMany": " luoghi con un cuore, in un ordine così che segui un percorso logico e non fai giri a piedi.", "hintDriveOne": " luogo con un cuore, in un ordine così che segui un percorso logico e non fai giri in auto.", "hintDriveMany": " luoghi con un cuore, in un ordine così che segui un percorso logico e non fai giri in auto.", "emptyTitle": "Ancora nessun cuore", "emptyWalk": "Non hai ancora messo un cuore a un luogo nella città di Kos. Vai alle Attrazioni e tocca il cuore sui luoghi della città di Kos che vuoi vedere.", "emptyDrive": "Non hai ancora messo un cuore a un luogo fuori dalla città di Kos. Vai alle Attrazioni e tocca il cuore sui luoghi dell’isola che vuoi vedere.", "emptyGo": "Vai alle attrazioni", "nisyros": "Nisyros si trova su un’altra isola e si raggiunge solo in barca. Per questo Nisyros non è nel tuo percorso in auto.", "view": "Vedi la pagina", "remove": "Togli il cuore", "next": "Continua verso il luogo successivo", "agoraToggle": "Agorà chiusa? (martedì / dopo le 19:30)", "agoraHeading": "Agorà chiusa", "agoraText": "Il martedì e dopo le 19:30 il cancello dell’Agorà è chiuso. Salta l’Agorà e prosegui verso la tappa successiva.", "agoraBack": "L’Agorà è aperta — torna al percorso normale", "flagToggle": "Oggi non si issa la bandiera? (solo domenica 08:00)", "flagHeading": "Oggi non si issa la bandiera", "flagText": "La bandiera viene issata solo la domenica mattina alle 08:00. Salta questa tappa e prosegui verso la tappa successiva.", "flagBack": "Guardala comunque — torna al percorso normale"}, "tr": {"rzTitle": "Rotayı kendin oluştur", "rzLead": "Gezilecek yerler sayfasında görmek istediğin yerlere kalp ver. Burada bunlardan kendiliğinden rotanı oluştururuz.", "modeWalk": "Yürüyüş rotası Kos şehri", "modeDrive": "Araç rotası", "modeAria": "Rotanı seç", "headWalk": "Kos şehri yürüyüş rotan", "headDrive": "Araç rotan", "hintWalkOne": " yer için kalp verilmiş. Sıralama, mantıklı bir rotayı izlemen ve boşuna dolaşarak yürümemen içindir.", "hintWalkMany": " yer için kalp verilmiş. Sıralama, mantıklı bir rotayı izlemen ve boşuna dolaşarak yürümemen içindir.", "hintDriveOne": " yer için kalp verilmiş. Sıralama, mantıklı bir rotayı izlemen ve boşuna dolaşarak sürmemen içindir.", "hintDriveMany": " yer için kalp verilmiş. Sıralama, mantıklı bir rotayı izlemen ve boşuna dolaşarak sürmemen içindir.", "emptyTitle": "Henüz kalp yok", "emptyWalk": "Kos şehrinde bir yere henüz kalp vermedin. Gezilecek yerlere git ve Kos şehrinde görmek istediğin yerlerdeki kalbe dokun.", "emptyDrive": "Kos şehri dışında bir yere henüz kalp vermedin. Gezilecek yerlere git ve adada görmek istediğin yerlerdeki kalbe dokun.", "emptyGo": "Gezilecek yerlere git", "nisyros": "Nisyros başka bir adadadır ve oraya yalnızca tekneyle gidilir. Bu yüzden Nisyros araç rotanda yer almaz.", "view": "Sayfayı aç", "remove": "Kalbi kaldır", "next": "Sonraki yere devam et", "agoraToggle": "Agora kapalı mı? (Salı / 19:30 sonrası)", "agoraHeading": "Agora kapalı", "agoraText": "Salı günleri ve 19:30’dan sonra Agora’nın kapısı kapalıdır. Agora’yı atla ve sonraki durağına devam et.", "agoraBack": "Agora açık — normal rotaya dön", "flagToggle": "Bugün bayrak çekilmiyor mu? (yalnızca pazar 08:00)", "flagHeading": "Bugün bayrak çekilmiyor", "flagText": "Bayrak yalnızca pazar sabahı saat 08:00’de çekilir. Bu durağı atla ve sonraki durağına devam et.", "flagBack": "Yine de bak — normal rotaya dön"}, "es": {"rzTitle": "Crear tu propia ruta", "rzLead": "En Lugares de interés, pon un corazón a los sitios que quieres ver. Aquí hacemos con ellos tu ruta automáticamente.", "modeWalk": "Ruta a pie Ciudad de Kos", "modeDrive": "Ruta en coche", "modeAria": "Elige tu ruta", "headWalk": "Tu ruta a pie por la Ciudad de Kos", "headDrive": "Tu ruta en coche", "hintWalkOne": " lugar con un corazón, en un orden para que sigas una ruta lógica y no des rodeos a pie.", "hintWalkMany": " lugares con un corazón, en un orden para que sigas una ruta lógica y no des rodeos a pie.", "hintDriveOne": " lugar con un corazón, en un orden para que sigas una ruta lógica y no des rodeos en coche.", "hintDriveMany": " lugares con un corazón, en un orden para que sigas una ruta lógica y no des rodeos en coche.", "emptyTitle": "Aún no hay corazones", "emptyWalk": "Todavía no has puesto un corazón a un lugar de la ciudad de Kos. Ve a Lugares de interés y toca el corazón de los sitios de la ciudad de Kos que quieres ver.", "emptyDrive": "Todavía no has puesto un corazón a un lugar fuera de la ciudad de Kos. Ve a Lugares de interés y toca el corazón de los sitios de la isla que quieres ver.", "emptyGo": "Ir a los lugares de interés", "nisyros": "Nisyros está en otra isla y solo se llega en barco. Por eso Nisyros no está en tu ruta en coche.", "view": "Ver la página", "remove": "Quitar el corazón", "next": "Seguir hasta el siguiente lugar", "agoraToggle": "¿Ágora cerrada? (martes / después de las 19:30)", "agoraHeading": "Ágora cerrada", "agoraText": "Los martes y después de las 19:30 la verja del Ágora está cerrada. Sáltate el Ágora y sigue hasta tu siguiente parada.", "agoraBack": "El Ágora está abierta — volver a la ruta normal", "flagToggle": "¿Hoy no se iza la bandera? (solo domingo 08:00)", "flagHeading": "Hoy no se iza la bandera", "flagText": "La bandera solo se iza el domingo por la mañana a las 08:00. Sáltate esta parada y sigue hasta tu siguiente parada.", "flagBack": "Verla de todos modos — volver a la ruta normal"}};
+  var PN = {"de": {"sight-witte-trappen": "Weiße Treppen", "sight-i-love-kos": "I Love Kos", "sight-palm-tree-lane": "Palm Tree Lane", "vlag-hijsen": "Flaggenhissung", "sight-palazzo-giustizia": "Palazzo di Giustizia", "sight-turks-badhuis": "Türkisches Bad", "sight-boom-hippocrates": "Baum des Hippokrates", "sight-gazi-hasan": "Gazi-Hasan-Moschee", "sight-neratzia": "Burg Neratzia", "sight-albergo-gelsomino": "Albergo Gelsomino", "sight-kathedraal": "Kathedrale", "sight-hatzi-pasha": "Mausoleum Hatzi Pasha", "sight-agora": "Agora, alter Markt", "sight-belastingpoort": "Zolltor", "sight-kahal-shalom": "Synagoge Kahal Shalom", "sight-archeologisch-museum": "Archäologisches Museum", "sight-casa-del-fascio": "Casa del Fascio", "sight-defterdar": "Defterdar-Moschee", "sight-markthal": "Markthalle", "sight-paraskevi": "Agia Paraskevi", "sight-old-town": "Altstadt", "sight-morouk": "Morouk-Moschee", "sight-eski-tzami": "Eski Tzami", "sight-katholieke-kerk": "Katholische Kirche", "sight-odeon": "Odeon", "sight-westelijke-opgraving": "Westliche Ausgrabung", "sight-casa-romana": "Casa Romana", "sight-altaar-dionysos": "Altar des Dionysos", "sight-therma": "Therma, heiße Quelle", "sight-agios-nektarios": "Kloster Agios Nektarios", "sight-platani": "Platani", "sight-waterval-platani": "Wasserfall Platani", "sight-hippocratic-foundation": "Hippocratic Foundation", "sight-asklepion": "Asklepion", "sight-haihoutes": "Haihoutes", "sight-natuurpark-zia": "Naturpark Zia", "sight-zia": "Zia", "sight-dikaios-christos": "Berg Dikaíos & Christos-Kapelle", "sight-palio-pyli": "Palio Pyli, Geisterdorf", "sight-kasteel-palio-pyli": "Burg Palio Pyli", "sight-toilet-pyli": "Die berühmte Toilette", "sight-graf-charmylos": "Grab des Charmylos", "sight-tigaki": "Tigaki", "sight-zoutmeer-tigaki": "Salzsee Alikes", "sight-aquaduct-linopotas": "Aquädukt Linopotas", "sight-marmari": "Marmari", "sight-mastichari": "Mastichari", "sight-kasteel-antimachia": "Burg Antimachia", "sight-kardamena": "Kardamena", "sight-traditioneel-huis-antimachia": "Traditionelles Haus", "sight-molen-antimachia": "Mühle Antimachia", "sight-hippocrates-garden": "Garten des Hippokrates", "sight-plaka": "Plaka, Pfauenwald", "sight-kapel-agios-nikolaos": "Kastri / Agios Nikolaos", "sight-agios-stefanos-kefalos": "Agios Stefanos", "sight-mylotopi": "Mylotopi", "sight-kasteel-kefalos": "Burg von Kefalos", "sight-aspri-petra": "Aspri Petra", "sight-agios-ioannis-thymianos": "Kloster Agios Ioannis Thymianos", "sight-agios-mamas": "Kapelle Agios Mamas", "sight-cavo-paradiso": "Cavo Paradiso", "sight-limnionas": "Limnionas"}, "en": {"sight-witte-trappen": "White stairs", "sight-i-love-kos": "I Love Kos", "sight-palm-tree-lane": "Palm Tree Lane", "vlag-hijsen": "Raising the flag", "sight-palazzo-giustizia": "Palazzo di Giustizia", "sight-turks-badhuis": "Turkish bath", "sight-boom-hippocrates": "Tree of Hippocrates", "sight-gazi-hasan": "Gazi Hasan mosque", "sight-neratzia": "Neratzia castle", "sight-albergo-gelsomino": "Albergo Gelsomino", "sight-kathedraal": "Cathedral", "sight-hatzi-pasha": "Hatzi Pasha mausoleum", "sight-agora": "Agora, old market", "sight-belastingpoort": "Tax gate", "sight-kahal-shalom": "Kahal Shalom Synagogue", "sight-archeologisch-museum": "Archaeological museum", "sight-casa-del-fascio": "Casa del Fascio", "sight-defterdar": "Defterdar mosque", "sight-markthal": "Market hall", "sight-paraskevi": "Agia Paraskevi", "sight-old-town": "Old town", "sight-morouk": "Morouk mosque", "sight-eski-tzami": "Eski Tzami", "sight-katholieke-kerk": "Catholic church", "sight-odeon": "Odeon", "sight-westelijke-opgraving": "Western excavation", "sight-casa-romana": "Casa Romana", "sight-altaar-dionysos": "Altar of Dionysus", "sight-therma": "Therma hot spring", "sight-agios-nektarios": "Agios Nektarios Monastery", "sight-platani": "Platani", "sight-waterval-platani": "Platani waterfall", "sight-hippocratic-foundation": "Hippocratic Foundation", "sight-asklepion": "Asklepion", "sight-haihoutes": "Haihoutes", "sight-natuurpark-zia": "Zia nature park", "sight-zia": "Zia", "sight-dikaios-christos": "Mount Dikaíos & Christos Chapel", "sight-palio-pyli": "Palio Pyli, ghost village", "sight-kasteel-palio-pyli": "Palio Pyli castle", "sight-toilet-pyli": "The famous toilet", "sight-graf-charmylos": "Tomb of Charmylos", "sight-tigaki": "Tigaki", "sight-zoutmeer-tigaki": "Alikes salt lake", "sight-aquaduct-linopotas": "Linopotas aqueduct", "sight-marmari": "Marmari", "sight-mastichari": "Mastichari", "sight-kasteel-antimachia": "Antimachia castle", "sight-kardamena": "Kardamena", "sight-traditioneel-huis-antimachia": "Traditional house", "sight-molen-antimachia": "Antimachia windmill", "sight-hippocrates-garden": "Hippocrates garden", "sight-plaka": "Plaka peacock forest", "sight-kapel-agios-nikolaos": "Kastri / Agios Nikolaos", "sight-agios-stefanos-kefalos": "Agios Stefanos", "sight-mylotopi": "Mylotopi", "sight-kasteel-kefalos": "Castle of Kefalos", "sight-aspri-petra": "Aspri Petra", "sight-agios-ioannis-thymianos": "Agios Ioannis Thymianos Monastery", "sight-agios-mamas": "Agios Mamas Chapel", "sight-cavo-paradiso": "Cavo Paradiso", "sight-limnionas": "Limnionas"}, "it": {"sight-witte-trappen": "Scale bianche", "sight-i-love-kos": "I Love Kos", "sight-palm-tree-lane": "Palm Tree Lane", "vlag-hijsen": "Alzabandiera", "sight-palazzo-giustizia": "Palazzo di Giustizia", "sight-turks-badhuis": "Bagno turco", "sight-boom-hippocrates": "Albero di Ippocrate", "sight-gazi-hasan": "Moschea di Gazi Hasan", "sight-neratzia": "Castello di Neratzia", "sight-albergo-gelsomino": "Albergo Gelsomino", "sight-kathedraal": "Cattedrale", "sight-hatzi-pasha": "Mausoleo di Hatzi Pasha", "sight-agora": "Agorà, mercato antico", "sight-belastingpoort": "Porta del dazio", "sight-kahal-shalom": "Sinagoga Kahal Shalom", "sight-archeologisch-museum": "Museo archeologico", "sight-casa-del-fascio": "Casa del Fascio", "sight-defterdar": "Moschea Defterdar", "sight-markthal": "Mercato coperto", "sight-paraskevi": "Agia Paraskevi", "sight-old-town": "Città vecchia", "sight-morouk": "Moschea Morouk", "sight-eski-tzami": "Eski Tzami", "sight-katholieke-kerk": "Chiesa cattolica", "sight-odeon": "Odeon", "sight-westelijke-opgraving": "Scavo occidentale", "sight-casa-romana": "Casa Romana", "sight-altaar-dionysos": "Altare di Dioniso", "sight-therma": "Therma, sorgente calda", "sight-agios-nektarios": "Monastero di Agios Nektarios", "sight-platani": "Platani", "sight-waterval-platani": "Cascata di Platani", "sight-hippocratic-foundation": "Hippocratic Foundation", "sight-asklepion": "Asklepion", "sight-haihoutes": "Haihoutes", "sight-natuurpark-zia": "Parco naturale di Zia", "sight-zia": "Zia", "sight-dikaios-christos": "Monte Dikaíos e Cappella di Christos", "sight-palio-pyli": "Palio Pyli, villaggio fantasma", "sight-kasteel-palio-pyli": "Castello di Palio Pyli", "sight-toilet-pyli": "Il famoso bagno", "sight-graf-charmylos": "Tomba di Charmylos", "sight-tigaki": "Tigaki", "sight-zoutmeer-tigaki": "Lago salato di Alikes", "sight-aquaduct-linopotas": "Acquedotto di Linopotas", "sight-marmari": "Marmari", "sight-mastichari": "Mastichari", "sight-kasteel-antimachia": "Castello di Antimachia", "sight-kardamena": "Kardamena", "sight-traditioneel-huis-antimachia": "Casa tradizionale", "sight-molen-antimachia": "Mulino di Antimachia", "sight-hippocrates-garden": "Giardino di Ippocrate", "sight-plaka": "Plaka, bosco dei pavoni", "sight-kapel-agios-nikolaos": "Kastri / Agios Nikolaos", "sight-agios-stefanos-kefalos": "Agios Stefanos", "sight-mylotopi": "Mylotopi", "sight-kasteel-kefalos": "Castello di Kefalos", "sight-aspri-petra": "Aspri Petra", "sight-agios-ioannis-thymianos": "Monastero di Agios Ioannis Thymianos", "sight-agios-mamas": "Cappella di Agios Mamas", "sight-cavo-paradiso": "Cavo Paradiso", "sight-limnionas": "Limnionas"}, "tr": {"sight-witte-trappen": "Beyaz merdivenler", "sight-i-love-kos": "I Love Kos", "sight-palm-tree-lane": "Palm Tree Lane", "vlag-hijsen": "Bayrak çekme", "sight-palazzo-giustizia": "Palazzo di Giustizia", "sight-turks-badhuis": "Türk hamamı", "sight-boom-hippocrates": "Hippokrates ağacı", "sight-gazi-hasan": "Gazi Hasan camii", "sight-neratzia": "Neratzia kalesi", "sight-albergo-gelsomino": "Albergo Gelsomino", "sight-kathedraal": "Katedral", "sight-hatzi-pasha": "Hatzi Paşa türbesi", "sight-agora": "Agora, eski pazar", "sight-belastingpoort": "Vergi kapısı", "sight-kahal-shalom": "Kahal Shalom Sinagogu", "sight-archeologisch-museum": "Arkeoloji müzesi", "sight-casa-del-fascio": "Casa del Fascio", "sight-defterdar": "Defterdar camii", "sight-markthal": "Kapalı çarşı", "sight-paraskevi": "Agia Paraskevi", "sight-old-town": "Eski şehir", "sight-morouk": "Morouk camii", "sight-eski-tzami": "Eski Cami", "sight-katholieke-kerk": "Katolik kilisesi", "sight-odeon": "Odeon", "sight-westelijke-opgraving": "Batı kazısı", "sight-casa-romana": "Casa Romana", "sight-altaar-dionysos": "Dionysos sunağı", "sight-therma": "Therma sıcak kaynak", "sight-agios-nektarios": "Agios Nektarios Manastırı", "sight-platani": "Platani", "sight-waterval-platani": "Platani şelalesi", "sight-hippocratic-foundation": "Hippocratic Foundation", "sight-asklepion": "Asklepion", "sight-haihoutes": "Haihoutes", "sight-natuurpark-zia": "Zia doğa parkı", "sight-zia": "Zia", "sight-dikaios-christos": "Dikaíos Dağı & Christos Şapeli", "sight-palio-pyli": "Palio Pyli, hayalet köy", "sight-kasteel-palio-pyli": "Palio Pyli kalesi", "sight-toilet-pyli": "Ünlü tuvalet", "sight-graf-charmylos": "Charmylos Mezarı", "sight-tigaki": "Tigaki", "sight-zoutmeer-tigaki": "Alikes tuz gölü", "sight-aquaduct-linopotas": "Linopotas su kemeri", "sight-marmari": "Marmari", "sight-mastichari": "Mastichari", "sight-kasteel-antimachia": "Antimachia kalesi", "sight-kardamena": "Kardamena", "sight-traditioneel-huis-antimachia": "Geleneksel ev", "sight-molen-antimachia": "Antimachia değirmeni", "sight-hippocrates-garden": "Hippokrates bahçesi", "sight-plaka": "Plaka tavus ormanı", "sight-kapel-agios-nikolaos": "Kastri / Agios Nikolaos", "sight-agios-stefanos-kefalos": "Agios Stefanos", "sight-mylotopi": "Mylotopi", "sight-kasteel-kefalos": "Kefalos Kalesi", "sight-aspri-petra": "Aspri Petra", "sight-agios-ioannis-thymianos": "Agios Ioannis Thymianos Manastırı", "sight-agios-mamas": "Agios Mamas Şapeli", "sight-cavo-paradiso": "Cavo Paradiso", "sight-limnionas": "Limnionas"}, "es": {"sight-witte-trappen": "Escaleras blancas", "sight-i-love-kos": "I Love Kos", "sight-palm-tree-lane": "Palm Tree Lane", "vlag-hijsen": "Izado de la bandera", "sight-palazzo-giustizia": "Palazzo di Giustizia", "sight-turks-badhuis": "Baño turco", "sight-boom-hippocrates": "Árbol de Hipócrates", "sight-gazi-hasan": "Mezquita de Gazi Hasan", "sight-neratzia": "Castillo de Neratzia", "sight-albergo-gelsomino": "Albergo Gelsomino", "sight-kathedraal": "Catedral", "sight-hatzi-pasha": "Mausoleo de Hatzi Pasha", "sight-agora": "Ágora, mercado antiguo", "sight-belastingpoort": "Puerta del impuesto", "sight-kahal-shalom": "Sinagoga Kahal Shalom", "sight-archeologisch-museum": "Museo arqueológico", "sight-casa-del-fascio": "Casa del Fascio", "sight-defterdar": "Mezquita Defterdar", "sight-markthal": "Mercado cubierto", "sight-paraskevi": "Agia Paraskevi", "sight-old-town": "Casco antiguo", "sight-morouk": "Mezquita Morouk", "sight-eski-tzami": "Eski Tzami", "sight-katholieke-kerk": "Iglesia católica", "sight-odeon": "Odeón", "sight-westelijke-opgraving": "Excavación occidental", "sight-casa-romana": "Casa Romana", "sight-altaar-dionysos": "Altar de Dioniso", "sight-therma": "Therma, fuente termal", "sight-agios-nektarios": "Monasterio de Agios Nektarios", "sight-platani": "Platani", "sight-waterval-platani": "Cascada de Platani", "sight-hippocratic-foundation": "Hippocratic Foundation", "sight-asklepion": "Asklepion", "sight-haihoutes": "Haihoutes", "sight-natuurpark-zia": "Parque natural de Zia", "sight-zia": "Zia", "sight-dikaios-christos": "Monte Dikaíos y Capilla de Christos", "sight-palio-pyli": "Palio Pyli, pueblo fantasma", "sight-kasteel-palio-pyli": "Castillo de Palio Pyli", "sight-toilet-pyli": "El famoso aseo", "sight-graf-charmylos": "Tumba de Charmylos", "sight-tigaki": "Tigaki", "sight-zoutmeer-tigaki": "Lago salado de Alikes", "sight-aquaduct-linopotas": "Acueducto de Linopotas", "sight-marmari": "Marmari", "sight-mastichari": "Mastichari", "sight-kasteel-antimachia": "Castillo de Antimachia", "sight-kardamena": "Kardamena", "sight-traditioneel-huis-antimachia": "Casa tradicional", "sight-molen-antimachia": "Molino de Antimachia", "sight-hippocrates-garden": "Jardín de Hipócrates", "sight-plaka": "Plaka, bosque de pavos reales", "sight-kapel-agios-nikolaos": "Kastri / Agios Nikolaos", "sight-agios-stefanos-kefalos": "Agios Stefanos", "sight-mylotopi": "Mylotopi", "sight-kasteel-kefalos": "Castillo de Kefalos", "sight-aspri-petra": "Aspri Petra", "sight-agios-ioannis-thymianos": "Monasterio de Agios Ioannis Thymianos", "sight-agios-mamas": "Capilla de Agios Mamas", "sight-cavo-paradiso": "Cavo Paradiso", "sight-limnionas": "Limnionas"}};
+  var PT = {"de": {"sight-witte-trappen": "Weiße Treppe mit blauen Akzenten. Sie führt zu einer Fischtaverne und ist ein Fotostopp.", "sight-i-love-kos": "Die Buchstaben I LOVE KOS.", "sight-palm-tree-lane": "Palmen unter der Steinbrücke. Die Brücke führte über den Graben der Ritterburg.", "vlag-hijsen": "Jeden Sonntagmorgen um 08:00 hissen Soldaten die griechische Flagge beim Palazzo del Governo in Kos-Stadt.", "sight-palazzo-giustizia": "Palazzo di Giustizia von 1928, aus der italienischen Zeit. Heute Gericht und Polizei.", "sight-turks-badhuis": "Türkisches Hamam aus der osmanischen Zeit (gebaut zwischen 1600 und 1650), auch Salzlager genannt. Bis 1948 ein Frauenbad.", "sight-boom-hippocrates": "Platane von etwa 500 Jahren, ein Nachkomme des Baums aus der Zeit von Hippokrates (etwa 460–370 v. Chr.).", "sight-gazi-hasan": "Osmanische Moschee von 1786, mit Minarett. Darin sind alter Stein und Marmor wiederverwendet.", "sight-neratzia": "Burg Neratzia der Ritter, 1436–1514. Sie schützte den Hafen. Der Zugang führt über die alte Brücke.", "sight-albergo-gelsomino": "Albergo Gelsomino, 1927–1928, Entwurf von Rodolfo Petracco. Früher ein Gästehaus an der Uferstraße.", "sight-kathedraal": "Kathedrale von Kos und Nisyros, italienisch, 1928–1929. Zuerst eine katholische Kathedrale. Nach der Renovierung 2009–2010 Sitz der Metropolie.", "sight-hatzi-pasha": "Mausoleum von Hatzi Pasha von 1527. Ein osmanischer Beamter, der bei einem Piratenangriff starb.", "sight-agora": "Ausgrabung der Agora, Markt und Zentrum des alten Kos. Kostenlos. Säulen, Bäder und Tempel der Aphrodite und des Herakles.", "sight-belastingpoort": "Steuertor von 1396, der Ritter des Heiligen Johannes. Ein Zoll- und Steuertor.", "sight-kahal-shalom": "Die einzige Synagoge auf Kos, 1935 nach dem Erdbeben von 1933 erbaut. Heute ein Kulturzentrum und Gedenkort, kostenlos von außen zu besichtigen.", "sight-archeologisch-museum": "Archäologisches Museum von 1935.", "sight-casa-del-fascio": "Casa del Fascio von 1935, Hauptquartier und Propagandakino, mit einem Balkon für Reden.", "sight-defterdar": "Defterdar-Moschee von 1786, von Ibrahim Efendi. Beim Erdbeben 2017 beschädigt.", "sight-markthal": "Markthalle von 1934, italienischer Stil mit arabischen Elementen, am Eleftherias-Platz.", "sight-paraskevi": "Agia Paraskevi, 1932 unter italienischer Verwaltung gebaut.", "sight-old-town": "Old Town, eine Einkaufsstraße im Stil eines Basars.", "sight-morouk": "Morouk-Moschee von 1892, aus der Zeit von Sultan Abdul Hamid II., ohne Minarett.", "sight-eski-tzami": "Eski Tzami. Nur der Turm steht noch.", "sight-katholieke-kerk": "Die einzige katholische Kirche auf Kos, das Heilige Kreuz. Sie liegt versteckt zwischen den Bäumen, gleich bei dem katholischen Friedhof.", "sight-odeon": "Odeon, ein kleines überdachtes Theater.", "sight-westelijke-opgraving": "Westliche Ausgrabungen. Ein mittelalterliches Viertel mit römischen Straßen, Bädern und Mosaiken.", "sight-casa-romana": "Casa Romana, die am besten erhaltenen römischen Häuser. Ausgegraben 1933, restauriert 1940.", "sight-altaar-dionysos": "Altar des Dionysos aus hellenistischer Zeit, des Gottes von Wein und Fest.", "sight-therma": "Natürliche heiße Quelle am Meer, bei Psalidi. Der Ort heißt auch Embros Thermes.", "sight-agios-nektarios": "Das einzige aktive Frauenkloster auf Kos, 1968 knapp außerhalb von Kos-Stadt gegründet. Im Sommer fährt ein Sommerbus dorthin.", "sight-platani": "Dorf Platani, etwa 3 km von Kos-Stadt, auf dem Weg zum Asklepion. Früher hieß es Kermentes.", "sight-waterval-platani": "Kleiner, künstlich angelegter Wasserfall in einem grünen Tal bei Platani. Er ist nicht mehr zugänglich, weil der Aufstieg über lose, glatte Felsen gefährlich ist.", "sight-hippocratic-foundation": "International Hippocratic Foundation, ein Museum beim Asklepion in Platani.", "sight-asklepion": "Asklepion, die archäologische Stätte, die mit Hippokrates verbunden ist, bei Platani.", "sight-haihoutes": "Haihoutes, auch Agios Dimitrios genannt, ein kleines ehemaliges Bergdorf.", "sight-natuurpark-zia": "Kleiner Tierpark mit Bauernhofatmosphäre, knapp außerhalb des Bergdorfs Zia am Fuß des Dikaíos-Berges.", "sight-zia": "Bergdorf Zia.", "sight-dikaios-christos": "Der Dikaíos-Berg ist mit 846 Metern der höchste Berg von Kos. Oben steht die kleine Christos-Kapelle.", "sight-palio-pyli": "Das Geisterdorf Palio Pyli, ein verlassenes Dorf mit einer Burg. Nur zu Fuß über einen Aufstieg erreichbar.", "sight-kasteel-palio-pyli": "Die Burg über dem verlassenen Dorf Palio Pyli. Nur zu Fuß über einen Aufstieg erreichbar.", "sight-toilet-pyli": "Die bekannteste Toilette von Kos: die Freilufttoilette der Taverna Oria, ein kleines Bergcafé am Wanderweg zum Geisterdorf Palio Pyli.", "sight-graf-charmylos": "Grabmonument der Familie des Charmylos bei Pyli, aus etwa 300 v. Chr.", "sight-tigaki": "Badeort Tigaki, bekannt für seinen langen Sandstrand und die vielen Palmen.", "sight-zoutmeer-tigaki": "Salzpfannen von Tigaki, mit Flamingos. Nicht mit dem Auto auf das Salz.", "sight-aquaduct-linopotas": "Reste des alten Aquädukts von Linopotas.", "sight-marmari": "Marmari, ein kleines Dorf an der Küste mit einem langen Sandstrand.", "sight-mastichari": "Mastichari, Fischerdorf mit langem Strand und einer Fähre nach Kalymnos.", "sight-kasteel-antimachia": "Burg von Antimachia, ein Fort der Johanniter.", "sight-kardamena": "Kardamena, einer der beliebtesten Badeorte von Kos, mit einem langen Sandstrand.", "sight-traditioneel-huis-antimachia": "Traditionelles Haus von Antimachia, heute ein Museum über das alte Bauernleben.", "sight-molen-antimachia": "Mühle von Antimachia, die letzte Windmühle, heute ein Museum.", "sight-hippocrates-garden": "Kultur- und Bildungspark bei Mastichari über das Leben und die Ideen von Hippokrates.", "sight-plaka": "Plaka Forest, der Pfauenwald: einer der wenigen echten Kiefernwälder auf Kos, mit Dutzenden Pfauen und Schildkröten.", "sight-kapel-agios-nikolaos": "Die weiße Kirche Agios Nikolaos mit blauer Kuppel auf der kleinen Felseninsel Kastri, in der Bucht von Kefalos.", "sight-agios-stefanos-kefalos": "Agios Stefanos bei Kefalos: eine Basilika am Strand, mit der kleinen Insel Kastri.", "sight-mylotopi": "Mylotopi, eine restaurierte Windmühle aus den Jahren 1800, mitten im Dorf Kefalos, gleich bei den Resten der alten Burg.", "sight-kasteel-kefalos": "Die verwitterten Reste der Burg von Kefalos, am Rand des Dorfes Kefalos.", "sight-aspri-petra": "Aspri Petra, der „Weiße Felsen“: ein hellgrauer Kalksteinfelsen mit einem großen natürlichen Loch, ganz bei Kefalos.", "sight-agios-ioannis-thymianos": "Das weiß gekalkte Kloster Agios Ioannis Thymianos, auf einem grünen Hügel auf der Halbinsel Kefalos.", "sight-agios-mamas": "Die kleine weiß gekalkte Kapelle Agios Mamas mit blauem Dach, auf der Halbinsel Kefalos.", "sight-cavo-paradiso": "Cavo Paradiso, ein ruhiger, natürlicher Strand in einer abgelegenen Bucht hinter Kefalos. Nicht zu verwechseln mit dem belebteren Paradise Beach.", "sight-limnionas": "Limnionas, eine Bucht. Du kannst mit dem Auto hinkommen."}, "en": {"sight-witte-trappen": "White steps with blue accents. They lead to a fish taverna and are a photo stop.", "sight-i-love-kos": "The I LOVE KOS letters.", "sight-palm-tree-lane": "Palms under the stone bridge. The bridge crossed the moat of the knights’ castle.", "vlag-hijsen": "Every Sunday morning at 08:00, soldiers raise the Greek flag at the Palazzo del Governo in Kos Town.", "sight-palazzo-giustizia": "Palazzo di Giustizia from 1928, from the Italian period. Now the court and the police.", "sight-turks-badhuis": "Turkish hammam from the Ottoman period (built between 1600 and 1650), also called the salt store. A women’s bath until 1948.", "sight-boom-hippocrates": "A plane tree about 500 years old, a descendant of the tree from the time of Hippocrates (about 460–370 BC).", "sight-gazi-hasan": "Ottoman mosque from 1786, with a minaret. Old stone and marble were reused in it.", "sight-neratzia": "Neratzia castle of the knights, 1436–1514. It protected the harbour. The entrance is across the old bridge.", "sight-albergo-gelsomino": "Albergo Gelsomino, 1927–1928, designed by Rodolfo Petracco. Once a guesthouse on the boulevard.", "sight-kathedraal": "Cathedral of Kos and Nisyros, Italian, 1928–1929. First a Catholic cathedral. After the 2009–2010 renovation, the seat of the metropolis.", "sight-hatzi-pasha": "Mausoleum of Hatzi Pasha from 1527. An Ottoman official killed in a pirate attack.", "sight-agora": "Excavation of the agora, the market and centre of ancient Kos. Free. Columns, baths and temples of Aphrodite and Herakles.", "sight-belastingpoort": "Tax gate from 1396, of the Knights of St John. A toll and tax gate.", "sight-kahal-shalom": "The only synagogue on Kos, built in 1935 after the 1933 earthquake. Now a cultural centre and place of remembrance, free to view from outside.", "sight-archeologisch-museum": "Archaeological museum from 1935.", "sight-casa-del-fascio": "Casa del Fascio from 1935, headquarters and propaganda cinema, with a balcony for speeches.", "sight-defterdar": "Defterdar mosque from 1786, of Ibrahim Efendi. Damaged in the 2017 earthquake.", "sight-markthal": "Market hall from 1934, Italian style with Arab elements, on Eleftherias square.", "sight-paraskevi": "Agia Paraskevi, built in 1932 under Italian rule.", "sight-old-town": "Old Town, a shopping street in the style of a bazaar.", "sight-morouk": "Morouk mosque from 1892, from the time of Sultan Abdul Hamid II, with no minaret.", "sight-eski-tzami": "Eski Tzami. Only the tower is still standing.", "sight-katholieke-kerk": "The only Catholic church on Kos, the Holy Cross. It lies hidden among the trees, close to the Catholic cemetery.", "sight-odeon": "Odeon, a small covered theatre.", "sight-westelijke-opgraving": "Western excavations. A medieval quarter with Roman streets, baths and mosaics.", "sight-casa-romana": "Casa Romana, the best preserved Roman houses. Excavated in 1933, restored in 1940.", "sight-altaar-dionysos": "Altar of Dionysos from the Hellenistic period, the god of wine and feasting.", "sight-therma": "Natural hot spring by the sea, at Psalidi. The place is also called Embros Thermes.", "sight-agios-nektarios": "The only active convent on Kos, founded in 1968 just outside Kos Town. In summer a summer bus goes there.", "sight-platani": "The village of Platani, about 3 km from Kos Town, on the way to the Asklepion. It used to be called Kermentes.", "sight-waterval-platani": "A small, man-made waterfall in a green valley near Platani. It is no longer accessible, because the climb over loose, slippery rocks is dangerous.", "sight-hippocratic-foundation": "International Hippocratic Foundation, a museum by the Asklepion in Platani.", "sight-asklepion": "Asklepion, the archaeological site linked with Hippocrates, at Platani.", "sight-haihoutes": "Haihoutes, also called Agios Dimitrios, a small former mountain village.", "sight-natuurpark-zia": "A small animal park with a farm feel, just outside the mountain village of Zia at the foot of Mount Dikaíos.", "sight-zia": "The mountain village of Zia.", "sight-dikaios-christos": "Mount Dikaíos is, at 846 metres, the highest mountain on Kos. At the top stands the small Christos chapel.", "sight-palio-pyli": "The ghost village of Palio Pyli, an abandoned village with a castle. Only reachable on foot by a climb.", "sight-kasteel-palio-pyli": "The castle above the abandoned village of Palio Pyli. Only reachable on foot by a climb.", "sight-toilet-pyli": "The best-known toilet on Kos: the open-air toilet of Taverna Oria, a small mountain café by the path to the ghost village of Palio Pyli.", "sight-graf-charmylos": "Tomb monument of the family of Charmylos near Pyli, from about 300 BC.", "sight-tigaki": "The resort of Tigaki, known for its long sandy beach and many palm trees.", "sight-zoutmeer-tigaki": "Tigaki salt pans, with flamingos. Do not drive onto the salt.", "sight-aquaduct-linopotas": "Remains of the old aqueduct of Linopotas.", "sight-marmari": "Marmari, a small village on the coast with a long sandy beach.", "sight-mastichari": "Mastichari, a fishing village with a long beach and a ferry to Kalymnos.", "sight-kasteel-antimachia": "Antimachia castle, a fortress of the Knights Hospitaller.", "sight-kardamena": "Kardamena, one of the most popular resorts on Kos, with a long sandy beach.", "sight-traditioneel-huis-antimachia": "Traditional house of Antimachia, now a museum about old farm life.", "sight-molen-antimachia": "Antimachia windmill, the last windmill, now a museum.", "sight-hippocrates-garden": "A cultural and educational park near Mastichari about the life and ideas of Hippocrates.", "sight-plaka": "Plaka Forest, the Peacock Forest: one of the few real pine forests on Kos, with dozens of peacocks and tortoises.", "sight-kapel-agios-nikolaos": "The white church of Agios Nikolaos with a blue dome on the small rocky islet of Kastri, in the bay of Kefalos.", "sight-agios-stefanos-kefalos": "Agios Stefanos near Kefalos: a basilica by the beach, with the islet of Kastri.", "sight-mylotopi": "Mylotopi, a restored windmill from the 1800s, in the middle of the village of Kefalos, close to the remains of the old castle.", "sight-kasteel-kefalos": "The weathered remains of the Castle of Kefalos, at the edge of the village of Kefalos.", "sight-aspri-petra": "Aspri Petra, the ‘White Rock’: a light-grey limestone rock with a large natural hole, close to Kefalos.", "sight-agios-ioannis-thymianos": "The whitewashed monastery of Agios Ioannis Thymianos, on a green hill on the Kefalos peninsula.", "sight-agios-mamas": "The small whitewashed chapel of Agios Mamas with a blue roof, on the Kefalos peninsula.", "sight-cavo-paradiso": "Cavo Paradiso, a quiet, natural beach in a remote bay beyond Kefalos. Not to be confused with the busier Paradise Beach.", "sight-limnionas": "Limnionas, a bay. You can get there by car."}, "it": {"sight-witte-trappen": "Scale bianche con dettagli blu. Portano a una taverna di pesce e sono una tappa foto.", "sight-i-love-kos": "Le lettere I LOVE KOS.", "sight-palm-tree-lane": "Palme sotto il ponte di pietra. Il ponte passava sul fossato del castello dei cavalieri.", "vlag-hijsen": "Ogni domenica mattina alle 08:00 i soldati issano la bandiera greca presso il Palazzo del Governo nella città di Kos.", "sight-palazzo-giustizia": "Palazzo di Giustizia del 1928, del periodo italiano. Oggi tribunale e polizia.", "sight-turks-badhuis": "Hammam turco del periodo ottomano (costruito tra il 1600 e il 1650), detto anche deposito del sale. Bagno delle donne fino al 1948.", "sight-boom-hippocrates": "Platano di circa 500 anni, discendente dell’albero dell’epoca di Ippocrate (circa 460–370 a.C.).", "sight-gazi-hasan": "Moschea ottomana del 1786, con minareto. Vi sono riutilizzati pietra antica e marmo.", "sight-neratzia": "Castello di Neratzia dei cavalieri, 1436–1514. Proteggeva il porto. L’ingresso passa dal vecchio ponte.", "sight-albergo-gelsomino": "Albergo Gelsomino, 1927–1928, progetto di Rodolfo Petracco. Un tempo foresteria sul lungomare.", "sight-kathedraal": "Cattedrale di Kos e Nisyros, italiana, 1928–1929. Prima cattedrale cattolica. Dopo il restauro del 2009–2010 sede della metropoli.", "sight-hatzi-pasha": "Mausoleo di Hatzi Pasha del 1527. Un funzionario ottomano, morto in un attacco di pirati.", "sight-agora": "Scavo dell’agorà, mercato e centro dell’antica Kos. Gratis. Colonne, terme e templi di Afrodite e di Eracle.", "sight-belastingpoort": "Porta della tassa del 1396, dei Cavalieri di San Giovanni. Porta di pedaggio e tassa.", "sight-kahal-shalom": "L’unica sinagoga di Kos, costruita nel 1935 dopo il terremoto del 1933. Oggi centro culturale e luogo di memoria, visibile gratuitamente dall’esterno.", "sight-archeologisch-museum": "Museo archeologico del 1935.", "sight-casa-del-fascio": "Casa del Fascio del 1935, sede e cinema di propaganda, con un balcone per i discorsi.", "sight-defterdar": "Moschea Defterdar del 1786, di Ibrahim Efendi. Danneggiata nel terremoto del 2017.", "sight-markthal": "Mercato coperto del 1934, stile italiano con elementi arabi, in piazza Eleftherias.", "sight-paraskevi": "Agia Paraskevi, costruita nel 1932 sotto l’amministrazione italiana.", "sight-old-town": "Old Town, una via di negozi in stile bazar.", "sight-morouk": "Moschea Morouk del 1892, dell’epoca del sultano Abdul Hamid II, senza minareto.", "sight-eski-tzami": "Eski Tzami. Resta solo la torre.", "sight-katholieke-kerk": "L’unica chiesa cattolica di Kos, la Santa Croce. È nascosta tra gli alberi, vicino al cimitero cattolico.", "sight-odeon": "Odeon, un piccolo teatro coperto.", "sight-westelijke-opgraving": "Scavi occidentali. Un quartiere medievale con strade romane, terme e mosaici.", "sight-casa-romana": "Casa Romana, le case romane meglio conservate. Scavate nel 1933, restaurate nel 1940.", "sight-altaar-dionysos": "Altare di Dioniso di epoca ellenistica, il dio del vino e della festa.", "sight-therma": "Sorgente calda naturale sul mare, a Psalidi. Il luogo si chiama anche Embros Thermes.", "sight-agios-nektarios": "L’unico monastero femminile attivo di Kos, fondato nel 1968 appena fuori dalla città di Kos. In estate ci arriva un autobus estivo.", "sight-platani": "Il villaggio di Platani, a circa 3 km dalla città di Kos, sulla strada per l’Asklepion. Un tempo si chiamava Kermentes.", "sight-waterval-platani": "Piccola cascata artificiale in una valle verde vicino a Platani. Non è più accessibile, perché la salita su rocce mobili e scivolose è pericolosa.", "sight-hippocratic-foundation": "International Hippocratic Foundation, un museo presso l’Asklepion a Platani.", "sight-asklepion": "Asklepion, il sito archeologico legato a Ippocrate, a Platani.", "sight-haihoutes": "Haihoutes, detto anche Agios Dimitrios, un piccolo ex villaggio di montagna.", "sight-natuurpark-zia": "Piccolo parco di animali con atmosfera di fattoria, appena fuori dal villaggio di montagna di Zia, ai piedi del monte Dikaíos.", "sight-zia": "Il villaggio di montagna di Zia.", "sight-dikaios-christos": "Il monte Dikaíos, con 846 metri, è la montagna più alta di Kos. In cima c’è la piccola cappella di Christos.", "sight-palio-pyli": "Il villaggio fantasma di Palio Pyli, un villaggio abbandonato con un castello. Raggiungibile solo a piedi con una salita.", "sight-kasteel-palio-pyli": "Il castello sopra il villaggio abbandonato di Palio Pyli. Raggiungibile solo a piedi con una salita.", "sight-toilet-pyli": "Il bagno più famoso di Kos: il bagno all’aperto della Taverna Oria, un piccolo caffè di montagna lungo il sentiero per il villaggio fantasma di Palio Pyli.", "sight-graf-charmylos": "Monumento funebre della famiglia di Charmylos presso Pyli, di circa il 300 a.C.", "sight-tigaki": "La località balneare di Tigaki, nota per la lunga spiaggia di sabbia e le molte palme.", "sight-zoutmeer-tigaki": "Saline di Tigaki, con fenicotteri. Non andare in auto sul sale.", "sight-aquaduct-linopotas": "Resti dell’antico acquedotto di Linopotas.", "sight-marmari": "Marmari, un piccolo villaggio sulla costa con una lunga spiaggia di sabbia.", "sight-mastichari": "Mastichari, villaggio di pescatori con una lunga spiaggia e un traghetto per Kalymnos.", "sight-kasteel-antimachia": "Castello di Antimachia, una fortezza degli Ospitalieri.", "sight-kardamena": "Kardamena, una delle località balneari più popolari di Kos, con una lunga spiaggia di sabbia.", "sight-traditioneel-huis-antimachia": "Casa tradizionale di Antimachia, oggi un museo sulla vecchia vita contadina.", "sight-molen-antimachia": "Mulino di Antimachia, l’ultimo mulino a vento, oggi un museo.", "sight-hippocrates-garden": "Parco culturale ed educativo presso Mastichari sulla vita e le idee di Ippocrate.", "sight-plaka": "Plaka Forest, il bosco dei pavoni: uno dei pochi veri boschi di pini di Kos, con decine di pavoni e tartarughe.", "sight-kapel-agios-nikolaos": "La chiesetta bianca di Agios Nikolaos con cupola blu sulla piccola isola rocciosa di Kastri, nella baia di Kefalos.", "sight-agios-stefanos-kefalos": "Agios Stefanos presso Kefalos: una basilica sulla spiaggia, con l’isoletta Kastri.", "sight-mylotopi": "Mylotopi, un mulino a vento restaurato degli anni 1800, nel centro del villaggio di Kefalos, vicino ai resti del vecchio castello.", "sight-kasteel-kefalos": "I resti consumati del castello di Kefalos, ai margini del villaggio di Kefalos.", "sight-aspri-petra": "Aspri Petra, la ‘Roccia Bianca’: una roccia calcarea grigio chiaro con un grande foro naturale, vicino a Kefalos.", "sight-agios-ioannis-thymianos": "Il monastero imbiancato di Agios Ioannis Thymianos, su una collina verde nella penisola di Kefalos.", "sight-agios-mamas": "La piccola cappella imbiancata di Agios Mamas con tetto blu, nella penisola di Kefalos.", "sight-cavo-paradiso": "Cavo Paradiso, una spiaggia tranquilla e naturale in una baia appartata oltre Kefalos. Da non confondere con la più affollata Paradise Beach.", "sight-limnionas": "Limnionas, una baia. Ci arrivi in auto."}, "tr": {"sight-witte-trappen": "Mavi ayrıntılı beyaz merdivenler. Bir balık tavernasına çıkar ve fotoğraf yeridir.", "sight-i-love-kos": "I LOVE KOS harfleri.", "sight-palm-tree-lane": "Taş köprünün altındaki palmiyeler. Köprü, şövalye kalesinin hendeğini aşıyordu.", "vlag-hijsen": "Her pazar sabahı saat 08:00’de askerler, Kos şehrindeki Palazzo del Governo önünde Yunan bayrağını çeker.", "sight-palazzo-giustizia": "1928 tarihli Palazzo di Giustizia, İtalyan döneminden. Şimdi adliye ve polis.", "sight-turks-badhuis": "Osmanlı döneminden Türk hamamı (1600 ile 1650 arasında yapılmış), tuz deposu da denir. 1948’e kadar kadın hamamı.", "sight-boom-hippocrates": "Yaklaşık 500 yıllık çınar, Hipokrat dönemindeki ağacın (yaklaşık MÖ 460–370) devamı.", "sight-gazi-hasan": "1786 tarihli Osmanlı camisi, minareli. Eski taş ve mermer yeniden kullanılmıştır.", "sight-neratzia": "Şövalyelerin Neratzia kalesi, 1436–1514. Limanı korurdu. Giriş eski köprüden.", "sight-albergo-gelsomino": "Albergo Gelsomino, 1927–1928, Rodolfo Petracco tasarımı. Eskiden sahil yolunda bir konukevi.", "sight-kathedraal": "Kos ve Nisyros katedrali, İtalyan, 1928–1929. Önce Katolik katedrali. 2009–2010 onarımından sonra metropolitlik merkezi.", "sight-hatzi-pasha": "1527 tarihli Hatzi Pasha türbesi. Bir korsan saldırısında ölen Osmanlı görevlisi.", "sight-agora": "Agora kazısı, antik Kos’un pazarı ve merkezi. Ücretsiz. Sütunlar, hamamlar ve Aphrodite ile Herakles tapınakları.", "sight-belastingpoort": "1396 tarihli vergi kapısı, Aziz Yahya şövalyelerinden. Gümrük ve vergi kapısı.", "sight-kahal-shalom": "Kos’taki tek sinagog, 1933 depreminin ardından 1935’te yapıldı. Şimdi bir kültür merkezi ve anma yeri, dışarıdan ücretsiz görülebilir.", "sight-archeologisch-museum": "1935 tarihli arkeoloji müzesi.", "sight-casa-del-fascio": "1935 tarihli Casa del Fascio, karargâh ve propaganda sineması, konuşma balkonuyla.", "sight-defterdar": "1786 tarihli Defterdar camisi, Ibrahim Efendi’den. 2017 depreminde hasar gördü.", "sight-markthal": "1934 tarihli pazar hali, Arap öğeli İtalyan üslubu, Eleftherias meydanında.", "sight-paraskevi": "Agia Paraskevi, 1932’de İtalyan yönetimi sırasında yapıldı.", "sight-old-town": "Old Town, çarşı tarzında bir alışveriş sokağı.", "sight-morouk": "1892 tarihli Morouk camisi, sultan II. Abdülhamid döneminden, minaresiz.", "sight-eski-tzami": "Eski Tzami. Yalnızca kule ayakta.", "sight-katholieke-kerk": "Kos’taki tek Katolik kilisesi, Kutsal Haç. Ağaçların arasında gizlidir, Katolik mezarlığının hemen yanındadır.", "sight-odeon": "Odeon, küçük üstü kapalı bir tiyatro.", "sight-westelijke-opgraving": "Batı kazıları. Roma sokakları, hamamlar ve mozaikler olan bir orta çağ mahallesi.", "sight-casa-romana": "Casa Romana, en iyi korunan Roma evleri. 1933’te kazıldı, 1940’ta onarıldı.", "sight-altaar-dionysos": "Helenistik dönemden Dionysos sunağı, şarap ve şölen tanrısı.", "sight-therma": "Psalidi’de deniz kenarında doğal sıcak su. Yerin adı Embros Thermes olarak da geçer.", "sight-agios-nektarios": "Kos’taki tek aktif kadın manastırı, 1968’de Kos şehrinin hemen dışında kuruldu. Yazın oraya bir yaz otobüsü gider.", "sight-platani": "Platani köyü, Kos şehrine yaklaşık 3 km, Asklepion yolunda. Eskiden adı Kermentes idi.", "sight-waterval-platani": "Platani yakınında yeşil bir vadide küçük, yapay bir şelale. Gevşek ve kaygan kayalar üzerinden tırmanmak tehlikeli olduğu için artık girilemiyor.", "sight-hippocratic-foundation": "International Hippocratic Foundation, Platani’de Asklepion yanındaki müze.", "sight-asklepion": "Asklepion, Hipokrat ile bağlantılı arkeolojik alan, Platani’de.", "sight-haihoutes": "Haihoutes, Agios Dimitrios olarak da bilinir, küçük eski bir dağ köyü.", "sight-natuurpark-zia": "Zia dağ köyünün hemen dışında, Dikaíos Dağı’nın eteğinde, çiftlik havasında küçük bir hayvan parkı.", "sight-zia": "Dağ köyü Zia.", "sight-dikaios-christos": "Dikaíos Dağı, 846 metreyle Kos’un en yüksek dağıdır. Tepesinde küçük Christos şapeli vardır.", "sight-palio-pyli": "Hayalet köy Palio Pyli, kalesi olan terk edilmiş bir köy. Yalnızca yürüyerek, bir tırmanışla ulaşılır.", "sight-kasteel-palio-pyli": "Terk edilmiş Palio Pyli köyünün üstündeki kale. Yalnızca yürüyerek, bir tırmanışla ulaşılır.", "sight-toilet-pyli": "Kos’un en bilinen tuvaleti: Taverna Oria’nın açık hava tuvaleti, hayalet köy Palio Pyli yolundaki küçük bir dağ kafesi.", "sight-graf-charmylos": "Pyli yakınında Charmylos ailesinin mezar anıtı, yaklaşık MÖ 300.", "sight-tigaki": "Tigaki tatil yeri, uzun kumsalı ve çok sayıdaki palmiyesiyle bilinir.", "sight-zoutmeer-tigaki": "Tigaki tuzlaları, flamingolarla. Tuzun üstüne arabayla çıkma.", "sight-aquaduct-linopotas": "Linopotas’ın eski su kemerinin kalıntıları.", "sight-marmari": "Marmari, uzun bir kumsala sahip, kıyıda küçük bir köy.", "sight-mastichari": "Mastichari, uzun plajı ve Kalymnos feribotu olan balıkçı köyü.", "sight-kasteel-antimachia": "Antimachia kalesi, Hospitalier şövalyelerinin kalesi.", "sight-kardamena": "Kardamena, Kos’un en sevilen tatil yerlerinden biri, uzun bir kumsala sahip.", "sight-traditioneel-huis-antimachia": "Antimachia’nın geleneksel evi, şimdi eski çiftçi yaşamını anlatan bir müze.", "sight-molen-antimachia": "Antimachia değirmeni, son yel değirmeni, şimdi müze.", "sight-hippocrates-garden": "Mastichari yakınında, Hipokrat’ın yaşamı ve düşünceleri üzerine kültürel ve eğitici bir park.", "sight-plaka": "Plaka Forest, Tavus Ormanı: Kos’taki az sayıdaki gerçek çam ormanından biri, onlarca tavus kuşu ve kaplumbağa ile.", "sight-kapel-agios-nikolaos": "Kefalos koyundaki küçük kayalık Kastri adacığında, mavi kubbeli beyaz Agios Nikolaos kilisesi.", "sight-agios-stefanos-kefalos": "Kefalos’ta Agios Stefanos: plaj kenarında bir bazilika, yanında Kastri adacığı.", "sight-mylotopi": "Mylotopi, 1800’lü yıllardan kalma restore edilmiş bir yel değirmeni, Kefalos köyünün ortasında, eski kalenin kalıntılarının hemen yanında.", "sight-kasteel-kefalos": "Kefalos köyünün kenarında, Kefalos Kalesi’nin yıpranmış kalıntıları.", "sight-aspri-petra": "Aspri Petra, ‘Beyaz Kaya’: Kefalos’un hemen yakınında, büyük doğal bir deliği olan açık gri bir kireçtaşı kaya.", "sight-agios-ioannis-thymianos": "Kefalos yarımadasında yeşil bir tepedeki beyaz badanalı Agios Ioannis Thymianos manastırı.", "sight-agios-mamas": "Kefalos yarımadasında, mavi çatılı küçük beyaz badanalı Agios Mamas şapeli.", "sight-cavo-paradiso": "Cavo Paradiso, Kefalos’un ötesinde ıssız bir koyda sakin, doğal bir plaj. Daha kalabalık Paradise Beach ile karıştırılmamalı.", "sight-limnionas": "Limnionas, bir koy. Arabayla gidebilirsin."}, "es": {"sight-witte-trappen": "Escaleras blancas con detalles azules. Llevan a una taberna de pescado y son una parada para fotos.", "sight-i-love-kos": "Las letras I LOVE KOS.", "sight-palm-tree-lane": "Palmeras bajo el puente de piedra. El puente cruzaba el foso del castillo de los caballeros.", "vlag-hijsen": "Cada domingo por la mañana a las 08:00, los soldados izan la bandera griega junto al Palazzo del Governo en la ciudad de Kos.", "sight-palazzo-giustizia": "Palazzo di Giustizia de 1928, de la época italiana. Ahora juzgado y policía.", "sight-turks-badhuis": "Hammam turco de la época otomana (construido entre 1600 y 1650), también llamado almacén de sal. Baño de mujeres hasta 1948.", "sight-boom-hippocrates": "Plátano de unos 500 años, descendiente del árbol de la época de Hipócrates (hacia 460–370 a. C.).", "sight-gazi-hasan": "Mezquita otomana de 1786, con minarete. Reutiliza piedra antigua y mármol.", "sight-neratzia": "Castillo de Neratzia de los caballeros, 1436–1514. Protegía el puerto. La entrada cruza el puente antiguo.", "sight-albergo-gelsomino": "Albergo Gelsomino, 1927–1928, diseño de Rodolfo Petracco. Antes una casa de huéspedes en el paseo.", "sight-kathedraal": "Catedral de Kos y Nísiros, italiana, 1928–1929. Primero catedral católica. Tras la reforma de 2009–2010, sede de la metrópoli.", "sight-hatzi-pasha": "Mausoleo de Hatzi Pasha de 1527. Un funcionario otomano muerto en un ataque pirata.", "sight-agora": "Excavación del ágora, mercado y centro de la Kos antigua. Gratis. Columnas, baños y templos de Afrodita y Heracles.", "sight-belastingpoort": "Puerta del impuesto de 1396, de los Caballeros de San Juan. Puerta de peaje e impuesto.", "sight-kahal-shalom": "La única sinagoga de Kos, construida en 1935 tras el terremoto de 1933. Ahora un centro cultural y lugar de memoria, que se puede ver gratis desde fuera.", "sight-archeologisch-museum": "Museo arqueológico de 1935.", "sight-casa-del-fascio": "Casa del Fascio de 1935, sede y cine de propaganda, con un balcón para discursos.", "sight-defterdar": "Mezquita Defterdar de 1786, de Ibrahim Efendi. Dañada en el terremoto de 2017.", "sight-markthal": "Mercado cubierto de 1934, estilo italiano con elementos árabes, en la plaza Eleftherias.", "sight-paraskevi": "Agia Paraskevi, construida en 1932 bajo la administración italiana.", "sight-old-town": "Old Town, una calle de tiendas al estilo de un bazar.", "sight-morouk": "Mezquita Morouk de 1892, de la época del sultán Abdul Hamid II, sin minarete.", "sight-eski-tzami": "Eski Tzami. Solo queda la torre.", "sight-katholieke-kerk": "La única iglesia católica de Kos, la Santa Cruz. Está escondida entre los árboles, junto al cementerio católico.", "sight-odeon": "Odeón, un teatro pequeño y cubierto.", "sight-westelijke-opgraving": "Excavaciones del oeste. Un barrio medieval con calles romanas, baños y mosaicos.", "sight-casa-romana": "Casa Romana, las casas romanas mejor conservadas. Excavadas en 1933, restauradas en 1940.", "sight-altaar-dionysos": "Altar de Dioniso de época helenística, el dios del vino y de la fiesta.", "sight-therma": "Fuente caliente natural junto al mar, en Psalidi. El lugar también se llama Embros Thermes.", "sight-agios-nektarios": "El único monasterio femenino activo de Kos, fundado en 1968 a las afueras de la ciudad de Kos. En verano llega hasta allí un autobús de verano.", "sight-platani": "El pueblo de Platani, a unos 3 km de la ciudad de Kos, camino del Asklepion. Antes se llamaba Kermentes.", "sight-waterval-platani": "Pequeña cascada artificial en un valle verde cerca de Platani. Ya no es accesible, porque la subida por rocas sueltas y resbaladizas es peligrosa.", "sight-hippocratic-foundation": "International Hippocratic Foundation, un museo junto al Asklepion en Platani.", "sight-asklepion": "Asklepion, el sitio arqueológico ligado a Hipócrates, en Platani.", "sight-haihoutes": "Haihoutes, también llamado Agios Dimitrios, un pequeño antiguo pueblo de montaña.", "sight-natuurpark-zia": "Pequeño parque de animales con ambiente de granja, justo fuera del pueblo de montaña de Zia, al pie del monte Dikaíos.", "sight-zia": "El pueblo de montaña de Zia.", "sight-dikaios-christos": "El monte Dikaíos, con 846 metros, es la montaña más alta de Kos. Arriba está la pequeña capilla de Christos.", "sight-palio-pyli": "El pueblo fantasma de Palio Pyli, un pueblo abandonado con un castillo. Solo se llega a pie, subiendo.", "sight-kasteel-palio-pyli": "El castillo sobre el pueblo abandonado de Palio Pyli. Solo se llega a pie, subiendo.", "sight-toilet-pyli": "El aseo más conocido de Kos: el aseo al aire libre de la Taverna Oria, un pequeño café de montaña junto al sendero al pueblo fantasma de Palio Pyli.", "sight-graf-charmylos": "Monumento funerario de la familia de Charmylos cerca de Pyli, de hacia el 300 a. C.", "sight-tigaki": "El centro turístico de Tigaki, conocido por su larga playa de arena y sus muchas palmeras.", "sight-zoutmeer-tigaki": "Salinas de Tigaki, con flamencos. No entres con el coche en la sal.", "sight-aquaduct-linopotas": "Restos del antiguo acueducto de Linopotas.", "sight-marmari": "Marmari, un pequeño pueblo en la costa con una larga playa de arena.", "sight-mastichari": "Mastichari, pueblo pesquero con una playa larga y un ferry a Kalymnos.", "sight-kasteel-antimachia": "Castillo de Antimachia, una fortaleza de los hospitalarios.", "sight-kardamena": "Kardamena, uno de los centros turísticos más populares de Kos, con una larga playa de arena.", "sight-traditioneel-huis-antimachia": "Casa tradicional de Antimachia, ahora un museo sobre la antigua vida campesina.", "sight-molen-antimachia": "Molino de Antimachia, el último molino de viento, ahora un museo.", "sight-hippocrates-garden": "Parque cultural y educativo cerca de Mastichari sobre la vida y las ideas de Hipócrates.", "sight-plaka": "Plaka Forest, el bosque de los pavos reales: uno de los pocos bosques de pinos de verdad de Kos, con decenas de pavos reales y tortugas.", "sight-kapel-agios-nikolaos": "La pequeña iglesia blanca de Agios Nikolaos con cúpula azul en el pequeño islote rocoso de Kastri, en la bahía de Kefalos.", "sight-agios-stefanos-kefalos": "Agios Stefanos junto a Kefalos: una basílica en la playa, con el islote Kastri.", "sight-mylotopi": "Mylotopi, un molino de viento restaurado de los años 1800, en el centro del pueblo de Kefalos, junto a los restos del antiguo castillo.", "sight-kasteel-kefalos": "Los restos desgastados del castillo de Kefalos, en el borde del pueblo de Kefalos.", "sight-aspri-petra": "Aspri Petra, la ‘Roca Blanca’: una roca de caliza gris clara con un gran agujero natural, muy cerca de Kefalos.", "sight-agios-ioannis-thymianos": "El monasterio encalado de Agios Ioannis Thymianos, en una colina verde de la península de Kefalos.", "sight-agios-mamas": "La pequeña capilla encalada de Agios Mamas con tejado azul, en la península de Kefalos.", "sight-cavo-paradiso": "Cavo Paradiso, una playa tranquila y natural en una bahía apartada más allá de Kefalos. No hay que confundirla con la más concurrida Paradise Beach.", "sight-limnionas": "Limnionas, una bahía. Se llega en coche."}};
+
+  function lang() {
+    var l = "nl";
+    try { l = localStorage.getItem("hk-lang") || "nl"; } catch (e) { l = "nl"; }
+    return UI[l] ? l : "nl";
+  }
+  function t(key) {
+    var l = lang();
+    var v = UI[l] && UI[l][key];
+    if (v == null || v === "") v = UI.nl[key];
+    return v == null ? "" : v;
+  }
+  function placeName(p) {
+    var l = lang();
+    return (PN[l] && PN[l][p.id]) || p.name;
+  }
+  function placeText(p) {
+    var l = lang();
+    return (PT[l] && PT[l][p.id]) || p.text || "";
+  }
+
+  var mode = null;      /* "walk" of "drive" */
+  var skipped = {};     /* alleen in het geheugen: elke keer begint gewoon op 'open' */
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+  }
+  function norm(id) {
+    return String(id || "").split("/").pop().split("?")[0].split("#")[0].replace(/\.html$/, "");
+  }
+  /* Zelfde opslag als Bezienswaardigheden en de plekpagina's: localStorage "hk-favorites", lijst van {id, name, photo, link}. */
+  function favSet() {
+    var list = [];
+    try { list = JSON.parse(localStorage.getItem("hk-favorites") || "[]"); } catch (e) { list = []; }
+    if (!Array.isArray(list)) list = [];
+    var set = {};
+    list.forEach(function (f) {
+      if (!f) return;
+      if (typeof f === "string") { set[norm(f)] = true; return; }
+      if (f.id) set[norm(f.id)] = true;
+      if (f.link) set[norm(f.link)] = true;
+    });
+    return set;
+  }
+  function removeFav(id) {
+    var list = [];
+    try { list = JSON.parse(localStorage.getItem("hk-favorites") || "[]"); } catch (e) { list = []; }
+    if (!Array.isArray(list)) list = [];
+    list = list.filter(function (f) {
+      if (!f) return false;
+      if (typeof f === "string") return norm(f) !== id;
+      return norm(f.id) !== id && norm(f.link) !== id;
+    });
+    try { localStorage.setItem("hk-favorites", JSON.stringify(list)); } catch (e) {}
+    try { document.dispatchEvent(new CustomEvent("hk-fav")); } catch (e) {}
+  }
+  function stopsFor(grp, favs) {
+    return PLACES.filter(function (p) { return p.grp === grp && favs[p.id]; });
+  }
+  function hasCoord(p) { return typeof p.lat === "number" && typeof p.lng === "number"; }
+
+  function gPoint(p) { return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(p.lat + "," + p.lng); }
+  function aPoint(p) { return "https://maps.apple.com/?ll=" + p.lat + "," + p.lng + "&q=" + encodeURIComponent(placeName(p)); }
+
+  function mapRow(p) {
+    if (!hasCoord(p)) return "";
+    return '<div class="map-row">' +
+      '<a class="map-btn" href="' + esc(gPoint(p)) + '" target="_blank" rel="noopener"><img class="map-logo" src="img/icons/google-maps.png" alt="" width="24" height="24"><span>Google</span></a>' +
+      '<a class="map-btn" href="' + esc(aPoint(p)) + '" target="_blank" rel="noopener"><img class="map-logo" src="img/icons/apple-maps.png" alt="" width="24" height="24"><span>Apple</span></a>' +
+      "</div>";
+  }
+  function removeBtn(p) {
+    return '<button type="button" class="stop-remove" data-remove="' + esc(p.id) + '">' + HEART_SMALL + '<span>' + esc(t("remove")) + '</span></button>';
+  }
+
+  function stopHtml(p, n) {
+    var cls = "stop-img" + (p.imgClass ? " " + p.imgClass : "");
+    var html = '<article class="stop" data-id="' + esc(p.id) + '">';
+    html += '<img class="' + cls + '" src="' + esc(p.img) + '" alt="' + esc(placeName(p)) + '" loading="lazy">';
+    html += '<div class="stop-body">';
+    html += '<h2><span class="num">' + n + '</span><span>' + esc(placeName(p)) + '</span></h2>';
+    if (placeText(p)) html += "<p>" + esc(placeText(p)) + "</p>";
+    var sk = SKIP[p.id];
+    if (sk) {
+      html += '<div class="normal-part">';
+      html += '<button type="button" class="skip-toggle" data-skip="on">' + esc(t(sk.toggle)) + "</button>";
+      html += '<a class="open-btn" href="' + esc(p.href) + '">' + BOOK + "<span>" + esc(t("view")) + "</span></a>";
+      html += mapRow(p);
+      html += "</div>";
+      html += '<div class="skip-part" hidden>';
+      html += '<h3 class="skip-h">' + esc(t(sk.heading)) + "</h3>";
+      html += "<p>" + esc(t(sk.text)) + "</p>";
+      html += '<button type="button" class="skip-toggle" data-skip="off">' + esc(t(sk.back)) + "</button>";
+      html += '<button type="button" class="skip-next" data-next="1"><span>' + esc(t("next")) + '</span>' + DOWN + "</button>";
+      html += "</div>";
+    } else {
+      html += '<a class="open-btn" href="' + esc(p.href) + '">' + BOOK + "<span>" + esc(t("view")) + "</span></a>";
+      html += mapRow(p);
+    }
+    html += removeBtn(p);
+    html += "</div></article>";
+    return html;
+  }
+
+  function visibleStops() {
+    return Array.prototype.filter.call(document.querySelectorAll("#routeStops .stop"), function (s) { return !s.hidden; });
+  }
+  function nextStop(card) {
+    var all = visibleStops();
+    var idx = all.indexOf(card);
+    return idx >= 0 && idx + 1 < all.length ? all[idx + 1] : null;
+  }
+  function applySkip(card) {
+    var np = card.querySelector(".normal-part"), sp = card.querySelector(".skip-part");
+    if (!np || !sp) return;
+    var c = !!skipped[card.getAttribute("data-id")];
+    np.hidden = c;
+    sp.hidden = !c;
+    var nx = sp.querySelector(".skip-next");
+    if (nx) nx.hidden = !nextStop(card);
+  }
+  function renumber() {
+    var n = 0;
+    visibleStops().forEach(function (s) {
+      n += 1;
+      s.querySelector(".num").textContent = String(n);
+    });
+    visibleStops().forEach(applySkip);
+  }
+
+  function emptyHtml(town) {
+    var txt = town ? t("emptyWalk") : t("emptyDrive");
+    return '<div class="rz-empty">' + HEART + '<h2>' + esc(t("emptyTitle")) + '</h2><p>' + esc(txt) + '</p><a class="rz-go" href="bezienswaardigheden.html">' + esc(t("emptyGo")) + '</a></div>';
+  }
+
+  function render(resetSkip) {
+    if (resetSkip) skipped = {};
+    var group = document.getElementById("modeGroup");
+    if (group) group.setAttribute("aria-label", t("modeAria"));
+    var favs = favSet();
+    var walk = stopsFor("walk", favs), drive = stopsFor("drive", favs);
+    document.getElementById("cntWalk").textContent = "(" + walk.length + ")";
+    document.getElementById("cntDrive").textContent = "(" + drive.length + ")";
+    if (!mode) mode = (walk.length === 0 && drive.length > 0) ? "drive" : "walk";
+    var town = mode === "walk";
+    document.getElementById("modeWalk").classList.toggle("on", town);
+    document.getElementById("modeDrive").classList.toggle("on", !town);
+    document.getElementById("modeWalk").setAttribute("aria-pressed", town ? "true" : "false");
+    document.getElementById("modeDrive").setAttribute("aria-pressed", town ? "false" : "true");
+
+    var stops = town ? walk : drive;
+    var head = document.getElementById("routeHead");
+    var list = document.getElementById("routeStops");
+    var note = document.getElementById("routeNote");
+    note.innerHTML = "";
+    if (!stops.length) {
+      head.innerHTML = "";
+      list.innerHTML = emptyHtml(town);
+      document.getElementById("rzMain").classList.remove("rz-built");
+    } else {
+      var hintKey = town ? (stops.length === 1 ? "hintWalkOne" : "hintWalkMany") : (stops.length === 1 ? "hintDriveOne" : "hintDriveMany");
+      head.innerHTML = '<h2 class="rz-rh">' + esc(town ? t("headWalk") : t("headDrive")) + '</h2>' +
+        '<p class="rz-hint">' + stops.length + esc(t(hintKey)) + '</p>';
+      list.innerHTML = stops.map(function (p, i) { return stopHtml(p, i + 1); }).join("");
+      document.getElementById("rzMain").classList.toggle("rz-built", stops.length > 1);
+    }
+    if (!town) {
+      var nis = NISYROS.filter(function (id) { return favs[id]; }).length;
+      if (nis) note.innerHTML = '<p class="rz-note">' + esc(t("nisyros")) + '</p>';
+    }
+    renumber();
+  }
+
+  document.getElementById("modeWalk").addEventListener("click", function () { mode = "walk"; render(true); });
+  document.getElementById("modeDrive").addEventListener("click", function () { mode = "drive"; render(true); });
+
+  document.getElementById("routeStops").addEventListener("click", function (e) {
+    var rm = e.target.closest("[data-remove]");
+    if (rm) {
+      removeFav(rm.getAttribute("data-remove"));
+      render(false);
+      return;
+    }
+    var t = e.target.closest("[data-skip],[data-next]");
+    if (!t) return;
+    var card = t.closest(".stop");
+    if (!card) return;
+    if (t.hasAttribute("data-skip")) {
+      skipped[card.getAttribute("data-id")] = t.getAttribute("data-skip") === "on";
+      applySkip(card);
+      return;
+    }
+    var target = nextStop(card);
+    if (!target) return;
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    target.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+    target.classList.add("scroll-hl");
+    setTimeout(function () { target.classList.remove("scroll-hl"); }, 1800);
+  });
+
+  window.addEventListener("storage", function (e) { if (e.key === "hk-favorites") render(false); });
+  window.addEventListener("pageshow", function () { render(false); });
+
+  document.addEventListener("hk-lang", function () { render(false); });
+
+  render(true);
+})();
+</script>
 <script src="hk-click.js?v=2" defer></script>
 </body>
 </html>
