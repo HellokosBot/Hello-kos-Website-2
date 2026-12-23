@@ -33,7 +33,6 @@ html,body{background:#efe2c6 !important;color-scheme:light}
 /* Jouw route */
 .rz-result h2.rz-rh{margin:0 0 6px;font-size:1.35rem;font-weight:800;text-align:center;color:#1c1b18}
 .rz-hint{margin:0 0 12px;font-size:.92rem;font-weight:500;line-height:1.45;text-align:center;color:#1b1b1b}
-.rz-whole{margin:0 0 16px}
 .rz-note{margin:0 0 14px;padding:12px 14px;background:#fbf3dc;border:1px solid #c2bba9;border-radius:16px;font-size:.92rem;font-weight:500;line-height:1.45;color:#1b1b1b}
 .rz-empty{margin:4px 0 0;padding:20px 16px 18px;background:#fbf3dc;border:1px solid #c2bba9;border-radius:18px;box-shadow:0 2px 8px rgba(68,50,20,.10);text-align:center}
 .rz-empty .rz-empty-heart{display:block;width:44px;height:44px;margin:0 auto 10px;color:#d7263d}
@@ -89,7 +88,6 @@ html,body{background:#efe2c6 !important;color-scheme:light}
 
     <section class="rz-result" id="result">
       <div id="routeHead"></div>
-      <div class="rz-whole" id="wholeRow" hidden></div>
       <div id="routeStops"></div>
       <div id="routeNote"></div>
     </section>
@@ -261,21 +259,6 @@ html,body{background:#efe2c6 !important;color-scheme:light}
     return '<div class="rz-empty">' + HEART + '<h2>Nog geen hartjes</h2><p>' + esc(txt) + '</p><a class="rz-go" href="bezienswaardigheden.html">Naar Bezienswaardigheden</a></div>';
   }
 
-  function wholeRoute(stops, town) {
-    var pts = stops.filter(hasCoord);
-    var row = document.getElementById("wholeRow");
-    if (pts.length < 2) { row.innerHTML = ""; row.hidden = true; return; }
-    var first = pts[0], last = pts[pts.length - 1], mid = pts.slice(1, -1);
-    var g = "https://www.google.com/maps/dir/?api=1&origin=" + first.lat + "," + first.lng + "&destination=" + last.lat + "," + last.lng + "&travelmode=" + (town ? "walking" : "driving");
-    if (mid.length) g += "&waypoints=" + encodeURIComponent(mid.map(function (p) { return p.lat + "," + p.lng; }).join("|"));
-    var a = "https://maps.apple.com/?saddr=" + first.lat + "," + first.lng + "&daddr=" + pts.slice(1).map(function (p) { return p.lat + "," + p.lng; }).join("+to:") + "&dirflg=" + (town ? "w" : "d");
-    row.innerHTML = '<div class="map-row">' +
-      '<a class="map-btn" id="mapsBtn" href="' + esc(g) + '" target="_blank" rel="noopener"><img class="map-logo" src="img/icons/google-maps.png" alt="" width="24" height="24"><span>Hele route</span></a>' +
-      '<a class="map-btn" id="appleRouteBtn" href="' + esc(a) + '" target="_blank" rel="noopener"><img class="map-logo" src="img/icons/apple-maps.png" alt="" width="24" height="24"><span>Hele route</span></a>' +
-      "</div>";
-    row.hidden = false;
-  }
-
   function render(resetSkip) {
     if (resetSkip) skipped = {};
     var favs = favSet();
@@ -297,13 +280,11 @@ html,body{background:#efe2c6 !important;color-scheme:light}
     if (!stops.length) {
       head.innerHTML = "";
       list.innerHTML = emptyHtml(town);
-      wholeRoute([], town);
       document.getElementById("rzMain").classList.remove("rz-built");
     } else {
       head.innerHTML = '<h2 class="rz-rh">' + (town ? "Jouw looproute Kos-stad" : "Jouw rijroute") + '</h2>' +
         '<p class="rz-hint">' + stops.length + (stops.length === 1 ? " plek" : " plekken") + ' met een hartje, in een volgorde zodat je niet heen en weer ' + (town ? "loopt" : "rijdt") + '.</p>';
       list.innerHTML = stops.map(function (p, i) { return stopHtml(p, i + 1); }).join("");
-      wholeRoute(stops, town);
       document.getElementById("rzMain").classList.toggle("rz-built", stops.length > 1);
     }
     if (!town) {
