@@ -14,7 +14,7 @@ window.HK_PLACES = [
     "name": "I love Kos",
     "group": "kos",
     "link": "sight-i-love-kos.html",
-    "photo": "img/hk/sight-i-love-kos-card.jpg",
+    "photo": "img/gids/sight-i-love-kos-06.jpg",
     "order": 2,
     "lat": 36.894614,
     "lon": 27.289224
@@ -44,7 +44,7 @@ window.HK_PLACES = [
     "name": "Turks badhuis",
     "group": "kos",
     "link": "sight-turks-badhuis.html",
-    "photo": "img/hk/sight-turks-badhuis-card.jpg",
+    "photo": "img/gids/sight-turks-badhuis-04.jpg",
     "order": 5,
     "lat": 36.8944349,
     "lon": 27.2917443
@@ -294,7 +294,7 @@ window.HK_PLACES = [
     "name": "Therma",
     "group": "psalidi",
     "link": "sight-therma.html",
-    "photo": "img/hk/sight-therma.jpg",
+    "photo": "img/gids/sight-therma-01.jpg",
     "order": 1,
     "lat": 36.8452839,
     "lon": 27.3195524
