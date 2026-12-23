@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#f6efe0">
+<title>Wandelradar – Hello Kos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="home.css?v=68">
+<link rel="stylesheet" href="hk-phone-deck.css?v=7">
+<style>
+html,body{background:#fff;color-scheme:light}
+.wr{background:#fff;position:relative;isolation:isolate;padding-bottom:96px;font-family:"Manrope","Segoe UI",sans-serif;color:#1c1b18}
+.wr::before{content:"";position:absolute;left:0;right:0;top:0;height:420px;z-index:-1;pointer-events:none;background:linear-gradient(180deg,#f6efe0 0%,#f7f1e5 52%,#fbf8f2 82%,#fff 100%)}
+.wr-top{padding:12px 14px 4px}
+.wr-brand{display:block;width:138px;text-decoration:none}.wr-brand img{display:block;width:100%;height:auto}
+.wr-head{padding:6px 14px 12px}
+.wr-title{margin:0 0 4px;font-size:1.42rem;font-weight:800;line-height:1.18;color:#1c1b18}
+.wr-sub{margin:0;font-size:.88rem;font-weight:600;color:#5e574a;line-height:1.4}
+.wr-main{padding:0 12px 16px}
+.card{background:#fbf3dc;border:1.5px solid #cbb994;border-radius:18px;box-shadow:0 2px 8px rgba(68,50,20,.09);padding:14px;margin:0 0 14px}
+.card h2{margin:0 0 10px;font-size:.95rem;font-weight:800;color:#1c1b18}
+.status{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #e3d6b8;border-radius:999px;padding:7px 12px;font-size:.8rem;font-weight:700;color:#3a3328;margin:0 0 12px;width:fit-content;max-width:100%}
+.dot{width:10px;height:10px;border-radius:50%;background:#b9ae98;flex-shrink:0}
+.dot.on{background:#e0242b;box-shadow:0 0 0 0 rgba(224,36,43,.55);animation:live 1.6s ease-out infinite}
+.dot.warn{background:#e0a020}.dot.err{background:#8a1a1a}
+@keyframes live{0%{box-shadow:0 0 0 0 rgba(224,36,43,.55)}100%{box-shadow:0 0 0 10px rgba(224,36,43,0)}}
+.alert-banner{display:none;background:#e0242b;color:#fff;border-radius:14px;padding:12px 14px;margin:0 0 12px;font-weight:800;font-size:.92rem;text-align:center;animation:pulse .9s ease-in-out infinite}
+.alert-banner.show{display:block}
+.radar-wrap{position:relative;width:100%;max-width:300px;margin:4px auto 8px;aspect-ratio:1}
+.radar{width:100%;height:100%;border-radius:50%;position:relative;overflow:hidden;background:radial-gradient(circle,#fff 0,#fff 31%,#f6ecd2 31.5%,#fff 32.5%,#fff 64%,#f1e4c4 64.5%,#fff 65.5%,#fffaf0 97%,#e6d5ae 97.5%);border:1.5px solid #cbb994;box-shadow:inset 0 0 0 6px #fff}
+.radar::before,.radar::after{content:"";position:absolute;background:rgba(160,135,85,.22)}
+.radar::before{left:50%;top:0;bottom:0;width:1px}.radar::after{top:50%;left:0;right:0;height:1px}
+.sweep{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,transparent 0deg,rgba(58,154,154,.28) 40deg,transparent 52deg);animation:sweep 3s linear infinite}
+@keyframes sweep{to{transform:rotate(360deg)}}
+.you{position:absolute;left:50%;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:#1c1b18;border:3px solid #fff;box-shadow:0 0 0 2px #1c1b18;z-index:5}
+.blip{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#3a9a9a;border:2px solid #fff;z-index:4;transition:left .4s,top .4s}
+.blip.near{background:#e0a020;animation:pulse 1s ease-in-out infinite}
+.blip.alert{background:#e0242b;animation:pulse .5s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.35)}}
+.range-label{position:absolute;font-size:.62rem;color:#8a7a58;font-weight:700}
+.range-label.r1{bottom:52%;right:34%}.range-label.r2{bottom:52%;right:18%}.range-label.r3{bottom:52%;right:3%}
+.radar-cap{text-align:center;font-size:.76rem;font-weight:600;color:#6b6250;margin:0 0 12px}
+.start-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:15px;border-radius:999px;border:none;background:#1c1b18;color:#fff;font:800 1rem "Manrope",sans-serif;cursor:pointer}
+.start-btn::before{content:"";width:14px;height:14px;background:#fff;clip-path:polygon(0 0,100% 50%,0 100%)}
+.start-btn.stop{background:#e0242b}.start-btn.stop::before{clip-path:none;border-radius:2px;width:12px;height:12px}
+.lbl{font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;color:#8a7a58;font-weight:800}
+.name{font-size:1.25rem;font-weight:800;color:#1c1b18;margin:4px 0 2px}
+.dist{font-size:1.6rem;font-weight:800;color:#2a7a7a}.dist span{font-size:.85rem;font-weight:700;color:#6b6250}
+.story{font-size:.9rem;color:#3a3328;margin:8px 0 0;line-height:1.45}
+.btns{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.btn-primary{display:flex;align-items:center;justify-content:center;gap:8px;padding:12px;border-radius:999px;background:#1c1b18;color:#fff;font-weight:800;font-size:.9rem;text-decoration:none}
+.map-row{display:flex;gap:8px}
+.map-btn{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:6px;padding:11px 8px;border-radius:999px;background:#fff;border:1.5px solid #cbb994;color:#1c1b18;font-weight:800;font-size:.84rem;text-decoration:none}
+.btn-primary svg,.map-btn svg{width:17px;height:17px;flex:0 0 17px}
+.pocket-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:13px;border-radius:999px;border:1.5px solid #1c1b18;background:#fff;color:#1c1b18;font:800 .95rem "Manrope",sans-serif;cursor:pointer}
+.pocket-btn svg{width:18px;height:18px}
+.hint{font-size:.78rem;color:#6b6250;margin:8px 0 0;line-height:1.4;font-weight:600}.hint.warn{color:#a3191f}
+.row{margin-bottom:14px}.row:last-child{margin-bottom:0}
+.row>label{display:block;font-size:.78rem;color:#5e574a;margin-bottom:6px;font-weight:800}
+.pills{display:flex;gap:6px;flex-wrap:wrap}
+.pill{padding:8px 15px;border-radius:999px;border:1.5px solid #cbb994;background:#fff;color:#1c1b18;font:800 .82rem "Manrope",sans-serif;cursor:pointer}
+.pill.on{background:#1c1b18;color:#fff;border-color:#1c1b18}
+select{width:100%;padding:11px 12px;border-radius:12px;border:1.5px solid #cbb994;background:#fff;color:#1c1b18;font:600 .9rem "Manrope",sans-serif}
+.switch{position:relative;display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer;color:#1c1b18;font-weight:800;font-size:.9rem}
+.switch input{position:absolute;opacity:0;width:48px;height:28px;margin:0}
+.switch .knob{width:48px;height:28px;border-radius:999px;background:#e6dcc6;position:relative;flex:0 0 48px;transition:background .15s}
+.switch .knob::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:transform .15s}
+.switch input:checked+.knob{background:#1c1b18}.switch input:checked+.knob::after{transform:translateX(20px)}
+input[type=range]{width:100%;accent-color:#1c1b18}
+.test-btn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;padding:11px;border-radius:999px;background:#fff;border:1.5px solid #cbb994;color:#1c1b18;font:800 .88rem "Manrope",sans-serif;cursor:pointer}
+.test-btn::before{content:"";width:11px;height:11px;background:#1c1b18;clip-path:polygon(0 0,100% 50%,0 100%)}
+.list-title{font-size:.95rem;font-weight:800;margin:4px 2px 8px}
+.loc{display:flex;align-items:center;gap:10px;background:#fbf3dc;border:1.5px solid #cbb994;border-radius:14px;padding:12px;margin-bottom:8px;text-decoration:none;color:#1c1b18}
+.loc.hot{border-color:#e0242b;background:#fff1ee}
+.loc .m{font-weight:800;color:#2a7a7a;min-width:62px;font-size:.9rem}
+.loc .n{flex:1;font-weight:700;font-size:.9rem}
+.loc .chev{width:18px;height:18px;color:#8a7a58}
+.foot{text-align:center;padding:8px 16px 16px;font-size:.78rem;color:#6b6250;font-weight:600}
+.pocket{position:fixed;inset:0;z-index:5000;background:#000;color:#d8d8d8;display:flex;align-items:center;justify-content:center;text-align:center;padding:28px 22px;touch-action:none;user-select:none}
+.pocket[hidden]{display:none!important}
+.pocket-hold{position:relative;width:200px;height:200px;margin:0 auto 18px}
+.pocket .ring{width:200px;height:200px;display:block;transform:rotate(-90deg)}
+.ring-bg{fill:none;stroke:#2a2a2a;stroke-width:8}
+.ring-fg{fill:none;stroke:#d0d0d0;stroke-width:8;stroke-linecap:round;stroke-dasharray:326.73;stroke-dashoffset:326.73}
+.finger{position:absolute;left:50%;top:52%;width:78px;height:96px;transform:translate(-50%,-50%);color:#e6e6e6}
+.pocket-hint{font-size:1.35rem;font-weight:700;line-height:1.35;color:#e4e4e4;max-width:18rem;margin:0 auto}
+.pocket-live{margin:18px 0 0;color:#8d8d8d;font-size:.95rem;display:flex;align-items:center;justify-content:center;gap:8px}
+.pulse{width:10px;height:10px;border-radius:50%;background:#e0242b;display:inline-block;animation:live 1.6s ease-out infinite}
+.pocket .hint{color:#8d8d8d}
+@media (prefers-reduced-motion:reduce){.pulse,.dot.on,.sweep{animation:none}}
+</style>
+<link rel="stylesheet" href="hk-click.css?v=2">
+</head>
+<body data-page="wandelradar">
+<div class="phone wr">
+  <header class="wr-top">
+    <a class="wr-brand" href="index.html"><img src="img/hk/logo-header-darksun.svg" data-hk-logo="1" width="977" height="418" alt="Hello Kos"></a>
+  </header>
+  <div class="wr-head">
+    <h1 class="wr-title" data-i18n="wr_title">Wandelradar</h1>
+    <p class="wr-sub" data-i18n="wr_sub">Loop vrij door Kos-stad. Kom je dicht bij een bezienswaardigheid, dan krijg je een signaal en het verhaal.</p>
+  </div>
+  <main class="wr-main">
+    <section class="card">
+      <div class="status" id="statusBar"><span class="dot" id="gpsDot"></span><span id="statusText" data-i18n="wr_statusIdle">GPS nog niet gestart</span></div>
+      <div class="alert-banner" id="alertBanner">Je bent dicht bij een bezienswaardigheid!</div>
+      <div class="radar-wrap">
+        <div class="radar" id="radar">
+          <div class="sweep" id="sweep"></div>
+          <div class="you" title="Jij"></div>
+          <span class="range-label r1">50 m</span><span class="range-label r2">100 m</span><span class="range-label r3">150 m</span>
+        </div>
+      </div>
+      <p class="radar-cap" data-i18n="wr_radarRange">Tot 150 m om je heen</p>
+      <button type="button" class="start-btn" id="startBtn" data-i18n="wr_start">Start radar</button>
+    </section>
+
+    <section class="card" id="nearest">
+      <div class="lbl" data-i18n="wr_nearestLbl">Dichtstbijzijnde locatie</div>
+      <div class="name" id="nearName">—</div>
+      <div class="dist" id="nearDist">— <span data-i18n="wr_meter">meter</span></div>
+      <p class="story" id="nearStory" data-i18n="wr_storyIdle">Start de radar om te zien wat het dichtst bij je is.</p>
+      <div class="btns">
+        <a class="btn-primary" id="nearLink" href="sight-witte-trappen.html" style="display:none"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 4h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H5zm14 0h-4a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h4z"/></svg><span data-i18n="wr_openStory">Open verhaal</span></a>
+        <div class="map-row">
+          <a class="map-btn" id="nearMaps" href="https://www.google.com/maps" target="_blank" rel="noopener" style="display:none"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg><span data-i18n="wr_navigate">Google Maps</span></a>
+          <a class="map-btn" id="nearApple" href="https://maps.apple.com/" target="_blank" rel="noopener" style="display:none"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg><span data-i18n="wr_apple">Apple Maps</span></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <button type="button" class="pocket-btn" id="pocketBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><span data-i18n="wr_pocketBtn">Broekzakmodus</span></button>
+      <p class="hint" data-i18n="wr_pocketExplain">Het scherm blijft aan, maar zwart en vergrendeld. Druk niet op de aan/uit-knop, want dan stopt de radar.</p>
+    </section>
+
+    <section class="card">
+      <h2 data-i18n="wr_settingsTitle">Waarschuwing instellen</h2>
+      <div class="row">
+        <label data-i18n="wr_radiusLbl">Signaal bij afstand</label>
+        <div class="pills" id="radiusPills">
+          <button type="button" class="pill" data-r="5">5 m</button>
+          <button type="button" class="pill on" data-r="10">10 m</button>
+          <button type="button" class="pill" data-r="20">20 m</button>
+          <button type="button" class="pill" data-r="50">50 m</button>
+        </div>
+      </div>
+      <div class="row">
+        <label for="soundSelect" data-i18n="wr_soundLbl">Geluid</label>
+        <select id="soundSelect">
+          <option value="beep" data-i18n="wr_soundBeep">Korte piep</option>
+          <option value="chime" data-i18n="wr_soundChime">Bel / chime</option>
+          <option value="soft" data-i18n="wr_soundSoft">Zachte toon</option>
+          <option value="double" data-i18n="wr_soundDouble">Dubbele piep</option>
+          <option value="off" data-i18n="wr_soundOff">Geen geluid (alleen trillen)</option>
+        </select>
+      </div>
+      <div class="row">
+        <label class="switch"><input type="checkbox" id="vibeToggle" checked><span class="knob"></span><span id="vibeState" data-i18n="wr_vibeLbl">Trillen aan</span></label>
+        <p class="hint" id="vibeIos" data-i18n="wr_vibeIos" hidden>Trillen werkt niet op iPhone in de browser. Gebruik geluid.</p>
+        <p class="hint warn" id="vibeBlocked" data-i18n="wr_vibeBlocked" hidden>Trillen geblokkeerd: controleer of trillen aan staat in je telefooninstellingen en of niet-storen uit staat.</p>
+      </div>
+      <div class="row">
+        <label for="volSlider" data-i18n="wr_volLbl">Volume</label>
+        <input id="volSlider" type="range" min="0" max="100" value="90">
+        <p class="hint" data-i18n="wr_volHint">Zet ook het telefoonvolume omhoog. Op iPhone moet de stille schakelaar uit.</p>
+      </div>
+      <div class="row">
+        <label data-i18n="wr_testLbl">Test geluid en trillen</label>
+        <button type="button" class="test-btn" id="testSound" data-i18n="wr_testBtn">Test</button>
+      </div>
+    </section>
+
+    <div class="list-title" data-i18n="wr_nearbyTitle">In de buurt</div>
+    <div id="nearbyList"></div>
+    <p class="foot" data-i18n="wr_footerGps">GPS werkt het best buiten, met locatietoestemming aan.</p>
+  </main>
+</div>
+
+<div id="pocket" class="pocket" hidden>
+  <div>
+    <div class="pocket-hold" id="pocketHold">
+      <svg class="ring" viewBox="0 0 120 120" aria-hidden="true"><circle class="ring-bg" cx="60" cy="60" r="52"></circle><circle class="ring-fg" id="pocketRing" cx="60" cy="60" r="52"></circle></svg>
+      <svg class="finger" viewBox="0 0 64 80" aria-hidden="true"><ellipse cx="32" cy="74" rx="16" ry="4" fill="currentColor" opacity="0.35"></ellipse><path fill="currentColor" d="M24 8h16c6 0 10 4 10 10v34c0 8-6 14-14 14h-8c-8 0-14-6-14-14V18c0-6 4-10 10-10z"></path><rect x="30" y="16" width="6" height="16" rx="3" fill="#000" opacity="0.2"></rect></svg>
+    </div>
+    <p class="pocket-hint" data-i18n="wr_pocketHold">Houd 2 seconden ingedrukt om te ontgrendelen</p>
+    <p class="pocket-live"><span class="pulse"></span><span data-i18n="wr_pocketLive">Radar actief</span></p>
+    <p class="hint" id="pocketNoWake" data-i18n="wr_pocketNoWake" hidden>Deze browser houdt het scherm niet vanzelf aan. Druk niet op de aan/uit-knop.</p>
+  </div>
+</div>
+
+<nav class="dock">
+  <a href="index.html"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1v-9.5z"/></svg></span><span data-i18n="navHome">Home</span></a>
+  <a href="account.html"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4zm0 2c-4.2 0-7 2.1-7 4.2V20h14v-1.8C19 16.1 16.2 14 12 14z"/></svg></span><span data-i18n="navAcc">Account</span></a>
+  <a href="verlanglijst.html"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 4.6-7 9-7 9z"/></svg></span><span data-i18n="navFav">Favorieten</span></a>
+  <button type="button" id="homeSettings"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm9 4-2.1.6a7.7 7.7 0 0 1-.8 1.9l1.2 1.8-1.8 1.8-1.8-1.2a7.7 7.7 0 0 1-1.9.8L12 21l-.6-2.1a7.7 7.7 0 0 1-1.9-.8l-1.8 1.2-1.8-1.8 1.2-1.8a7.7 7.7 0 0 1-.8-1.9L3 12l2.1-.6a7.7 7.7 0 0 1 .8-1.9L4.7 7.7l1.8-1.8 1.8 1.2a7.7 7.7 0 0 1 1.9-.8L12 3l.6 2.1c.7.1 1.3.4 1.9.8l1.8-1.2 1.8 1.8-1.2 1.8c.4.6.7 1.2.8 1.9L21 12z"/></svg></span><span data-i18n="navSet">Instellingen</span></button>
+  <button type="button" id="langBtn" aria-haspopup="true" aria-expanded="false"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 12h16M12 4c2.8 2.4 2.8 13.6 0 16M12 4c-2.8 2.4-2.8 13.6 0 16" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span><span><span id="flag">🇳🇱</span> <span data-i18n="navLang">Taal</span></span></button>
+</nav>
+<div class="lang-menu" id="langMenu">
+  <button class="lang-option" data-lang="nl" data-flag="🇳🇱" type="button">🇳🇱 Nederlands</button>
+  <button class="lang-option" data-lang="de" data-flag="🇩🇪" type="button">🇩🇪 Deutsch</button>
+  <button class="lang-option" data-lang="en" data-flag="🇬🇧" type="button">🇬🇧 English</button>
+  <button class="lang-option" data-lang="it" data-flag="🇮🇹" type="button">🇮🇹 Italiano</button>
+  <button class="lang-option" data-lang="tr" data-flag="🇹🇷" type="button">🇹🇷 Türkçe</button>
+  <button class="lang-option" data-lang="es" data-flag="🇪🇸" type="button">🇪🇸 Español</button>
+</div>
+
+<script src="home-dict.js?v=67"></script>
+<script src="hello-kos-names.js?v=20261123g"></script>
+<script src="hello-kos-route-text.js?v=20261123o"></script>
+<script>
+(function () {
+  var I18N = {
+    nl: {
+      title: "Wandelradar",
+      sub: "Loop vrij door Kos-stad. Kom je dicht bij een bezienswaardigheid, dan krijg je een signaal en het verhaal.",
+      statusIdle: "GPS nog niet gestart",
+      statusGetting: "GPS ophalen…",
+      statusActive: "LIVE",
+      inRange: "in bereik",
+      statusDenied: "Locatie geweigerd – zet toestemming aan",
+      statusError: "GPS-fout",
+      statusUnsupported: "GPS niet ondersteund op dit apparaat",
+      nearestLbl: "Dichtstbijzijnde locatie",
+      meter: "meter",
+      storyIdle: "Start de radar om te zien wat het dichtst bij je is.",
+      openStory: "Open verhaal",
+      navigate: "Google Maps",
+      start: "Start radar",
+      stop: "Stop radar",
+      settingsTitle: "Waarschuwing instellen",
+      radiusLbl: "Signaal bij afstand",
+      soundLbl: "Geluid",
+      soundBeep: "Korte piep",
+      soundChime: "Bel / chime",
+      soundSoft: "Zachte toon",
+      soundDouble: "Dubbele piep",
+      soundOff: "Geen geluid (alleen trillen)",
+      testLbl: "Test geluid en trillen",
+      testBtn: "Test",
+      vibeLbl: "Trillen aan",
+      vibeOff: "Trillen uit",
+      vibeIos: "Trillen werkt niet op iPhone in de browser. Gebruik geluid.",
+      vibeBlocked: "Trillen geblokkeerd: controleer of trillen aan staat in je telefooninstellingen en of niet-storen uit staat.",
+      volLbl: "Volume",
+      volHint: "Zet ook het telefoonvolume omhoog. Op iPhone moet de stille schakelaar uit.",
+      pocketBtn: "Broekzakmodus",
+      pocketExplain: "Het scherm blijft aan, maar zwart en vergrendeld. Druk niet op de aan/uit-knop, want dan stopt de radar.",
+      pocketHold: "Houd 2 seconden ingedrukt om te ontgrendelen",
+      pocketLive: "Radar actief",
+      pocketNoWake: "Deze browser houdt het scherm niet vanzelf aan. Druk niet op de aan/uit-knop.",
+      nearbyTitle: "In de buurt",
+      footerTitle: "Hello Kos Radar",
+      footerGps: "GPS werkt het best buiten, met locatietoestemming aan.",
+      alertNear: "Je bent dicht bij een bezienswaardigheid!",
+      alertDist: "Je bent {d} m van {n}!",
+      apple: "Apple Maps",
+      radarTitle: "Radar",
+      radarRange: "Tot 150 m om je heen"
+    }
+  };
+  window.HK_DICT = window.HK_DICT || {};
+  window.HK_DICT.nl = window.HK_DICT.nl || {};
+  Object.keys(I18N.nl).forEach(function (k) { window.HK_DICT.nl['wr_' + k] = I18N.nl[k]; });
+
+  function getLang() { try { return localStorage.getItem('hk-lang') || 'nl'; } catch (e) { return 'nl'; } }
+
+  /* Ververs de dynamische teksten (trillen-label, startknop, live-gegevens). */
+  function setLang() {
+    var d = I18N[getLang()] || I18N.nl;
+    var vt = document.getElementById('vibeToggle');
+    var vs = document.getElementById('vibeState');
+    if (vt && vs) {
+      var key = vt.checked ? 'vibeLbl' : 'vibeOff';
+      vs.setAttribute('data-i18n', 'wr_' + key);
+      vs.textContent = d[key];
+    }
+    var sb = document.getElementById('startBtn');
+    if (sb) sb.textContent = sb.classList.contains('stop') ? d.stop : d.start;
+    if (lastFix) updateUI(lastFix.lat, lastFix.lng, lastFix.accuracy);
+  }
+  document.addEventListener('hk-lang', function () { setLang(); });
+
+  /* === RADAR LOGIC (unchanged) === */
+  var lastFix = null;
+  function locName(loc) {
+    var pack = (window.HK_NAMES && HK_NAMES[getLang()]) || {};
+    return (loc.id && pack[loc.id]) || loc.name;
+  }
+  function locStory(loc) {
+    var all = window.HK_ROUTE_TEXT || {};
+    var pack = all[getLang()] || all.nl || {};
+    return (loc.id && pack[loc.id]) || loc.story;
+  }
+  var LOCATIONS = [
+    { id: 'sight-witte-trappen', name: 'Witte trappen', lat: 36.8942411, lng: 27.2873933, href: 'sight-witte-trappen.html', story: 'Meest fotogenieke trappetjes van Kos-stad – blauwe accenten, richting de vis-taverne.' },
+    { id: 'sight-i-love-kos', name: 'I Love Kos', lat: 36.894614, lng: 27.289224, href: 'sight-i-love-kos.html', story: 'Populaire fotospot met de letters bij de haven.' },
+    { id: 'sight-palm-tree-lane', name: 'Palm Tree Lane', lat: 36.8949551, lng: 27.2904592, href: 'sight-palm-tree-lane.html', story: 'Palmenlaan onder de stenen brug van het ridderkasteel.' },
+    { id: 'sight-palazzo-giustizia', name: 'Palazzo di Giustizia', lat: 36.8946829, lng: 27.2917818, href: 'sight-palazzo-giustizia.html', story: 'Gerechtshof uit 1928 – nu rechtbank en politie.' },
+    { id: 'sight-turks-badhuis', name: 'Turks badhuis', lat: 36.8944349, lng: 27.2917443, href: 'sight-turks-badhuis.html', story: 'Ottomaanse hamam (± 1650), later zoutmagazijn.' },
+    { id: 'sight-boom-hippocrates', name: 'Boom van Hippocrates', lat: 36.8947229, lng: 27.2909721, href: 'sight-boom-hippocrates.html', story: 'Plataan ± 500 jaar – nazaat uit de tijd van Hippocrates.' },
+    { id: 'sight-gazi-hasan', name: 'Gazi Hasan-moskee', lat: 36.8946022, lng: 27.2908903, href: 'sight-gazi-hasan.html', story: 'Moskee 1786 van de Leeuwenpasha, bij de plataan.' },
+    { id: 'sight-neratzia', name: 'Kasteel van Neratzia', lat: 36.8962997, lng: 27.2903831, href: 'sight-neratzia.html', story: 'Johannieter-kasteel aan de haven – dubbele muren en brug.' },
+    { id: 'sight-albergo-gelsomino', name: 'Albergo Gelsomino', lat: 36.8942, lng: 27.2912, href: 'sight-albergo-gelsomino.html', story: 'Iconisch gastenverblijf 1927–28 aan de boulevard.' },
+    { id: 'sight-kathedraal', name: 'Kathedraal', lat: 36.8930511, lng: 27.2930376, href: 'sight-kathedraal.html', story: 'Zetel van de Metropolis van Kos en Nisyros.' },
+    { id: 'sight-hatzi-pasha', name: 'Hatzi Pasha', lat: 36.892766, lng: 27.291118, href: 'sight-hatzi-pasha.html', story: 'Klein Ottomaans graf (1527) – piratenaanval.' },
+    { id: 'sight-agora', name: 'Agora', lat: 36.8931649, lng: 27.2899855, href: 'sight-agora.html', story: 'Oude markt – zuilen, baden, tempelresten (gratis).' },
+    { id: 'sight-belastingpoort', name: 'Belastingpoort', lat: 36.8935704, lng: 27.289111, href: 'sight-belastingpoort.html', story: 'Poort uit 1396 van de Ridders van Sint-Jan.' },
+    { id: 'sight-archeologisch-museum', name: 'Museum', lat: 36.8920, lng: 27.2872, href: 'sight-archeologisch-museum.html', story: 'Archeologisch museum 1935 – mozaïeken en beelden.' },
+    { id: 'sight-casa-del-fascio', name: 'Casa del Fascio', lat: 36.8931859, lng: 27.288244, href: 'sight-casa-del-fascio.html', story: 'Italiaans partijgebouw 1935 / propagandacinema.' },
+    { id: 'sight-defterdar', name: 'Defterdar-moskee', lat: 36.8933213, lng: 27.2888746, href: 'sight-defterdar.html', story: 'Moskee 1786 – weer te bezoeken.' },
+    { id: 'sight-markthal', name: 'Markthal', lat: 36.8928987, lng: 27.2886799, href: 'sight-markthal.html', story: 'Markthal 1934 aan Eleftherias-plein.' },
+    { id: 'sight-paraskevi', name: 'Agia Paraskevi', lat: 36.8926486, lng: 27.2882625, href: 'sight-paraskevi.html', story: 'Grote orthodoxe parochiekerk.' },
+    { id: 'sight-old-town', name: 'Old Town', lat: 36.892982, lng: 27.288004, href: 'sight-old-town.html', story: 'Smalle autovrije winkelstraatjes.' },
+    { id: 'sight-morouk', name: 'Morouk-moskee', lat: 36.892808, lng: 27.287592, href: 'sight-morouk.html', story: 'Zonder minaret – antieke sarcofaag als wasbak.' },
+    { id: 'sight-eski-tzami', name: 'Eski Tzami', lat: 36.8911518, lng: 27.28612, href: 'sight-eski-tzami.html', story: 'Vooral de minaret blijft overeind.' },
+    { id: 'sight-odeon', name: 'Odeon', lat: 36.8895778, lng: 27.2847775, href: 'sight-odeon.html', story: 'Klein overdekt Romeins theater.' },
+    { id: 'sight-westelijke-opgraving', name: 'Westelijke opgraving', lat: 36.890291, lng: 27.284461, href: 'sight-westelijke-opgraving.html', story: 'Gymnasium, thermen, forica, Huis van Europa.' },
+    { id: 'sight-casa-romana', name: 'Casa Romana', lat: 36.8899234, lng: 27.288418, href: 'sight-casa-romana.html', story: 'Best bewaarde Romeinse huizen.' },
+    { id: 'sight-altaar-dionysos', name: 'Altaar Dionysos', lat: 36.8907246, lng: 27.289403, href: 'sight-altaar-dionysos.html', story: 'Altaar 2e eeuw v.Chr. – god van wijn en feest.' }
+  ];
+
+  var RADAR_RANGE = 150;
+  var alertRadius = 10;
+  var soundType = 'beep';
+  var vibeOn = true;
+  var volume = 90;
+  var userActivated = false;
+  var watching = false;
+  var watchId = null;
+  var lastAlertId = null;
+  var lastAlertAt = 0;
+  var audioCtx = null;
+  var master = null;
+  var compressor = null;
+  var pocketOn = false;
+  var holding = false;
+  var holdStart = 0;
+  var holdRaf = 0;
+  var holdTimer = 0;
+  var wakeSentinel = null;
+  var VIBE = [400, 200, 400, 200, 400];
+  var HOLD_MS = 2000;
+  var RING_LEN = 2 * Math.PI * 52;
+
+  var gpsDot = document.getElementById('gpsDot');
+  var statusText = document.getElementById('statusText');
+  var startBtn = document.getElementById('startBtn');
+  var nearName = document.getElementById('nearName');
+  var nearDist = document.getElementById('nearDist');
+  var nearStory = document.getElementById('nearStory');
+  var nearLink = document.getElementById('nearLink');
+  var nearMaps = document.getElementById('nearMaps');
+  var nearApple = document.getElementById('nearApple');
+  var alertBanner = document.getElementById('alertBanner');
+  var radar = document.getElementById('radar');
+  var nearbyList = document.getElementById('nearbyList');
+
+  document.querySelectorAll('#radiusPills .pill').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      document.querySelectorAll('#radiusPills .pill').forEach(function (b) { b.classList.remove('on'); });
+      btn.classList.add('on');
+      alertRadius = parseInt(btn.getAttribute('data-r'), 10);
+      try { localStorage.setItem('hk-radar-radius', String(alertRadius)); } catch (e) {}
+    });
+  });
+  document.getElementById('soundSelect').addEventListener('change', function () {
+    soundType = this.value;
+    try { localStorage.setItem('hk-radar-sound', soundType); } catch (e) {}
+  });
+  document.getElementById('vibeToggle').addEventListener('change', function () {
+    vibeOn = this.checked;
+    try { localStorage.setItem('hk-radar-vibe', vibeOn ? '1' : '0'); } catch (e) {}
+    setLang(getLang());
+  });
+  document.getElementById('volSlider').addEventListener('input', function () {
+    volume = parseInt(this.value, 10);
+    if (isNaN(volume)) volume = 90;
+    try { localStorage.setItem('hk-radar-volume', String(volume)); } catch (e) {}
+    if (master && audioCtx) master.gain.setValueAtTime(sliderToGain(volume), audioCtx.currentTime);
+  });
+  document.getElementById('testSound').addEventListener('click', function () {
+    userActivated = true;
+    var vibeResult = fireVibrate();
+    ensureAudio();
+    noteVibrate(vibeResult);
+    if (soundType !== 'off') playLoud();
+  });
+
+  try {
+    var r = localStorage.getItem('hk-radar-radius');
+    if (r) {
+      alertRadius = parseInt(r, 10);
+      document.querySelectorAll('#radiusPills .pill').forEach(function (b) {
+        b.classList.toggle('on', parseInt(b.getAttribute('data-r'), 10) === alertRadius);
+      });
+    }
+    var s = localStorage.getItem('hk-radar-sound');
+    if (s) {
+      soundType = s;
+      document.getElementById('soundSelect').value = s;
+    }
+    var vb = localStorage.getItem('hk-radar-vibe');
+    if (vb === '0' || vb === '1') {
+      vibeOn = vb === '1';
+      document.getElementById('vibeToggle').checked = vibeOn;
+    }
+    var volSaved = localStorage.getItem('hk-radar-volume');
+    if (volSaved != null && volSaved !== '') {
+      var parsed = parseInt(volSaved, 10);
+      if (!isNaN(parsed)) {
+        volume = Math.max(0, Math.min(100, parsed));
+        document.getElementById('volSlider').value = String(volume);
+      }
+    }
+  } catch (e) {}
+  setLang(getLang());
+  if (vibrateMissing()) document.getElementById('vibeIos').hidden = false;
+
+  function haversine(lat1, lon1, lat2, lon2) {
+    var R = 6371000;
+    var toRad = Math.PI / 180;
+    var dLat = (lat2 - lat1) * toRad;
+    var dLon = (lon2 - lon1) * toRad;
+    var a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(lat1 * toRad) * Math.cos(lat2 * toRad) *
+      Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  }
+
+  function bearing(lat1, lon1, lat2, lon2) {
+    var toRad = Math.PI / 180;
+    var dLon = (lon2 - lon1) * toRad;
+    var y = Math.sin(dLon) * Math.cos(lat2 * toRad);
+    var x = Math.cos(lat1 * toRad) * Math.sin(lat2 * toRad) -
+      Math.sin(lat1 * toRad) * Math.cos(lat2 * toRad) * Math.cos(dLon);
+    return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
+  }
+
+  function vibrateMissing() {
+    var ua = navigator.userAgent || '';
+    var iOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    return iOS || typeof navigator.vibrate !== 'function';
+  }
+
+  function sliderToGain(v) {
+    return Math.max(0.0001, (v / 100) * 2.4);
+  }
+
+  function dict() {
+    return (window.HK_DICT && window.HK_DICT[getLang()]) || window.HK_DICT.nl;
+  }
+
+  function fireVibrate() {
+    if (!vibeOn || typeof navigator.vibrate !== 'function') return null;
+    try { return navigator.vibrate(VIBE); } catch (e) { return false; }
+  }
+
+  function noteVibrate(result) {
+    var el = document.getElementById('vibeBlocked');
+    if (!el) return;
+    if (result === false) {
+      el.hidden = false;
+      el.textContent = dict().vibeBlocked;
+    } else if (result === true) {
+      el.hidden = true;
+    }
+  }
+
+  function ensureAudio() {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!audioCtx && AC) {
+      audioCtx = new AC();
+      master = audioCtx.createGain();
+      compressor = audioCtx.createDynamicsCompressor();
+      compressor.threshold.setValueAtTime(-14, audioCtx.currentTime);
+      compressor.knee.setValueAtTime(8, audioCtx.currentTime);
+      compressor.ratio.setValueAtTime(12, audioCtx.currentTime);
+      compressor.attack.setValueAtTime(0.003, audioCtx.currentTime);
+      compressor.release.setValueAtTime(0.18, audioCtx.currentTime);
+      master.connect(compressor);
+      compressor.connect(audioCtx.destination);
+    }
+    if (master && audioCtx) master.gain.setValueAtTime(sliderToGain(volume), audioCtx.currentTime);
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+  }
+
+  function scheduleBurst(t0, scale) {
+    var mix = soundType === 'chime'
+      ? [{ type: 'square', freq: 988 }, { type: 'sawtooth', freq: 1568 }]
+      : [{ type: 'square', freq: 1400 }, { type: 'sawtooth', freq: 1800 }];
+    mix.forEach(function (part) {
+      var o = audioCtx.createOscillator();
+      var g = audioCtx.createGain();
+      o.type = part.type;
+      o.frequency.setValueAtTime(part.freq, t0);
+      var peak = Math.max(0.0001, 0.55 * scale);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(peak, t0 + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.2);
+      o.connect(g);
+      g.connect(master);
+      o.start(t0);
+      o.stop(t0 + 0.22);
+    });
+  }
+
+  function playLoud() {
+    ensureAudio();
+    if (!audioCtx || !master || soundType === 'off') return;
+    var scale = soundType === 'soft' ? 0.55 : 1;
+    var now = audioCtx.currentTime;
+    scheduleBurst(now, scale);
+    scheduleBurst(now + 0.34, scale);
+    scheduleBurst(now + 0.68, scale);
+  }
+
+  function playAlert() {
+    if (userActivated) noteVibrate(fireVibrate());
+    if (soundType !== 'off') playLoud();
+  }
+
+  function setStatus(ok, text, kind) {
+    gpsDot.className = 'dot' + (ok ? ' on' : (kind === 'err' ? ' err' : (kind === 'warn' ? ' warn' : '')));
+    statusText.textContent = text;
+  }
+
+  function updateUI(lat, lng, accuracy) {
+    var lang = getLang();
+    var d = I18N[lang] || I18N.nl;
+    lastFix = { lat: lat, lng: lng, accuracy: accuracy };
+
+    var ranked = LOCATIONS.map(function (loc) {
+      var dist = haversine(lat, lng, loc.lat, loc.lng);
+      return { loc: loc, d: dist, brg: bearing(lat, lng, loc.lat, loc.lng) };
+    }).sort(function (a, b) { return a.d - b.d; });
+
+    var nearest = ranked[0];
+    nearName.textContent = locName(nearest.loc);
+    nearDist.innerHTML = Math.round(nearest.d) + ' <span>' + d.meter + '</span>';
+    nearStory.textContent = locStory(nearest.loc);
+    nearLink.href = nearest.loc.href;
+    nearLink.style.display = 'inline-flex';
+    nearMaps.href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(nearest.loc.lat + ',' + nearest.loc.lng);
+    nearMaps.style.display = 'inline-flex';
+    nearApple.href = 'https://maps.apple.com/?daddr=' + encodeURIComponent(nearest.loc.lat + ',' + nearest.loc.lng) + '&dirflg=w';
+    nearApple.style.display = 'inline-flex';
+
+    if (nearest.d <= alertRadius) {
+      alertBanner.classList.add('show');
+      alertBanner.textContent = (d.alertDist || 'Je bent {d} m van {n}!').replace('{d}', Math.round(nearest.d)).replace('{n}', locName(nearest.loc));
+      var now = Date.now();
+      if (lastAlertId !== nearest.loc.name || now - lastAlertAt > 45000) {
+        lastAlertId = nearest.loc.name;
+        lastAlertAt = now;
+        playAlert();
+      }
+    } else {
+      alertBanner.classList.remove('show');
+      if (nearest.d > alertRadius + 15) lastAlertId = null;
+    }
+
+    radar.querySelectorAll('.blip').forEach(function (el) { el.remove(); });
+    ranked.forEach(function (item) {
+      if (item.d > RADAR_RANGE) return;
+      var ratio = Math.min(item.d / RADAR_RANGE, 1);
+      var rad = (item.brg - 90) * Math.PI / 180;
+      var x = 50 + Math.cos(rad) * ratio * 46;
+      var y = 50 + Math.sin(rad) * ratio * 46;
+      var blip = document.createElement('div');
+      blip.className = 'blip' + (item.d <= alertRadius ? ' alert' : (item.d <= 40 ? ' near' : ''));
+      blip.style.left = x + '%';
+      blip.style.top = y + '%';
+      blip.title = locName(item.loc) + ' · ' + Math.round(item.d) + ' m';
+      radar.appendChild(blip);
+    });
+
+    nearbyList.innerHTML = '';
+    ranked.slice(0, 8).forEach(function (item) {
+      var a = document.createElement('a');
+      a.className = 'loc' + (item.d <= alertRadius ? ' hot' : '');
+      a.href = item.loc.href;
+      a.innerHTML = '<span class="m">' + Math.round(item.d) + ' m</span><span class="n"></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      a.querySelector('.n').textContent = locName(item.loc);
+      nearbyList.appendChild(a);
+    });
+
+    var acc = accuracy ? ' (±' + Math.round(accuracy) + ' m)' : '';
+    setStatus(true, (d.statusActive || 'GPS actief') + acc + ' · ' + ranked.filter(function (x) { return x.d <= RADAR_RANGE; }).length + ' ' + (d.inRange || 'in bereik'), 'on');
+  }
+
+  function onPos(pos) {
+    updateUI(pos.coords.latitude, pos.coords.longitude, pos.coords.accuracy);
+  }
+  function onErr(err) {
+    var lang = getLang();
+    var d = I18N[lang] || I18N.nl;
+    setStatus(false, err.code === 1 ? (d.statusDenied || 'Locatie geweigerd') : (d.statusError || 'GPS-fout'), 'err');
+    stopWatch();
+  }
+
+  function startWatch() {
+    var lang = getLang();
+    var d = I18N[lang] || I18N.nl;
+    if (!navigator.geolocation) {
+      setStatus(false, d.statusUnsupported || 'GPS niet ondersteund', 'err');
+      return;
+    }
+    ensureAudio();
+    watching = true;
+    startBtn.textContent = d.stop || 'Stop radar';
+    startBtn.classList.add('stop');
+    setStatus(false, d.statusGetting || 'GPS ophalen…', 'warn');
+    watchId = navigator.geolocation.watchPosition(onPos, onErr, {
+      enableHighAccuracy: true,
+      maximumAge: 2000,
+      timeout: 15000
+    });
+  }
+  function stopWatch() {
+    var lang = getLang();
+    var d = I18N[lang] || I18N.nl;
+    watching = false;
+    if (watchId != null && navigator.geolocation) {
+      navigator.geolocation.clearWatch(watchId);
+      watchId = null;
+    }
+    startBtn.textContent = d.start || 'Start radar';
+    startBtn.classList.remove('stop');
+  }
+
+  startBtn.addEventListener('click', function () {
+    userActivated = true;
+    if (watching) stopWatch();
+    else startWatch();
+  });
+
+  document.addEventListener('pointerdown', function () {
+    userActivated = true;
+    ensureAudio();
+  }, true);
+
+  var pocketEl = document.getElementById('pocket');
+  var pocketRing = document.getElementById('pocketRing');
+
+  function setRing(p) {
+    pocketRing.style.strokeDasharray = String(RING_LEN);
+    pocketRing.style.strokeDashoffset = String(RING_LEN * (1 - p));
+  }
+
+  function askWake() {
+    var note = document.getElementById('pocketNoWake');
+    if (!navigator.wakeLock || !navigator.wakeLock.request) {
+      if (note) note.hidden = false;
+      return;
+    }
+    navigator.wakeLock.request('screen').then(function (sentinel) {
+      wakeSentinel = sentinel;
+      if (note) note.hidden = true;
+    }).catch(function () {
+      if (note) note.hidden = false;
+    });
+  }
+
+  function enterPocket() {
+    pocketOn = true;
+    pocketEl.hidden = false;
+    setRing(0);
+    askWake();
+  }
+
+  function exitPocket() {
+    holding = false;
+    clearTimeout(holdTimer);
+    cancelAnimationFrame(holdRaf);
+    pocketOn = false;
+    pocketEl.hidden = true;
+    setRing(0);
+    if (wakeSentinel && wakeSentinel.release) {
+      var sentinel = wakeSentinel;
+      wakeSentinel = null;
+      sentinel.release().catch(function () {});
+    }
+  }
+
+  function tickHold() {
+    if (!holding) return;
+    var p = Math.min(1, (performance.now() - holdStart) / HOLD_MS);
+    setRing(p);
+    if (p >= 1) { exitPocket(); return; }
+    holdRaf = requestAnimationFrame(tickHold);
+  }
+
+  function startHold(e) {
+    if (!pocketOn) return;
+    if (e.cancelable) e.preventDefault();
+    holding = true;
+    holdStart = performance.now();
+    if (e.pointerId != null && pocketEl.setPointerCapture) {
+      try { pocketEl.setPointerCapture(e.pointerId); } catch (err) {}
+    }
+    clearTimeout(holdTimer);
+    holdTimer = setTimeout(function () { if (holding) exitPocket(); }, HOLD_MS);
+    tickHold();
+  }
+
+  function cancelHold() {
+    if (!holding) return;
+    holding = false;
+    clearTimeout(holdTimer);
+    cancelAnimationFrame(holdRaf);
+    setRing(0);
+  }
+
+  document.getElementById('pocketBtn').addEventListener('click', enterPocket);
+  pocketEl.addEventListener('pointerdown', startHold);
+  pocketEl.addEventListener('pointerup', cancelHold);
+  pocketEl.addEventListener('pointercancel', cancelHold);
+  pocketEl.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  document.addEventListener('visibilitychange', function () {
+    if (pocketOn && document.visibilityState === 'visible') askWake();
+  });
+
+  setLang();
+})();
+</script>
+<script src="hello-kos-i18n.js?v=20261208a"></script>
+<script src="home.js?v=67"></script>
+<script src="hk-click.js?v=2" defer></script>
+</body>
+</html>
