@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#efe2c6">
+<title>Route zelf samenstellen (proefpagina) – Hello Kos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="home.css?v=68">
+<link rel="stylesheet" href="hk-phone-deck.css?v=7">
+<style>
+html,body{background:#efe2c6 !important;color-scheme:light}
+.phone.rz-page{background:#efe2c6 !important;position:relative;isolation:isolate;min-height:100dvh;font-family:"Manrope","Segoe UI",sans-serif;color:#1c1b18}
+.rz-top{display:flex;flex-direction:column;align-items:center;text-align:center;padding:calc(18px + env(safe-area-inset-top,0px)) 16px 6px}
+.rz-brand{display:block;width:118px}
+.rz-brand img{display:block;width:100%;height:auto}
+.rz-title-h{margin:12px 0 0;font-size:clamp(1.45rem,6.6vw,1.8rem);font-weight:800;line-height:1.15;color:#1c1b18;letter-spacing:-.01em}
+.rz-main{position:relative;z-index:2;padding:14px 12px calc(170px + env(safe-area-inset-bottom,0px))}
+.rz-main.rz-built{padding-bottom:calc(100dvh - 60px)}
+.rz-lead{margin:0 0 14px;font-size:.98rem;font-weight:500;line-height:1.5;text-align:center;color:#1b1b1b}
+
+/* Keuze rijden / lopen */
+.rz-mode{display:flex;gap:8px;margin:0 0 12px}
+.rz-mode label{flex:1 1 0;min-width:0;position:relative;display:flex;align-items:center;justify-content:center;text-align:center;min-height:48px;padding:8px 10px;border-radius:14px;background:#fbf3dc;border:2px solid #c2bba9;color:#1c1b18;font-weight:800;font-size:.9rem;line-height:1.2;cursor:pointer;box-shadow:0 2px 6px rgba(68,50,20,.08)}
+.rz-mode input{position:absolute;opacity:0;width:1px;height:1px}
+.rz-mode label.on{background:#e6a825;border-color:#c98f14;box-shadow:0 3px 0 #a8760f}
+.rz-mode label:focus-within{outline:2px solid #9c6b45;outline-offset:2px}
+
+/* Filter Alles / Kos-stad / Eiland */
+.rz-tabs{display:flex;gap:8px;margin:0 0 6px}
+.rz-tabs button{flex:1 1 0;min-height:42px;padding:8px 6px;border-radius:999px;border:2px solid #9c6b45;background:#f3e7cb;color:#5a3a22;font:800 .92rem "Manrope","Segoe UI",sans-serif;cursor:pointer}
+.rz-tabs button.on{background:#9c6b45;color:#fff}
+
+.rz-section{font-size:.8rem;font-weight:800;color:#5a3a22;text-transform:uppercase;letter-spacing:.05em;margin:14px 2px 8px}
+.rz-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.rz-tile{position:relative;aspect-ratio:1;border-radius:16px;overflow:hidden;background:#e8dcc0 center/cover no-repeat;border:3px solid #c2bba9;cursor:pointer;box-shadow:0 2px 8px rgba(68,50,20,.14);padding:0;font-family:inherit}
+.rz-tile.on{border-color:#e6a825;box-shadow:0 0 0 3px rgba(230,168,37,.45)}
+.rz-tile .ov{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:10px;background:linear-gradient(to top,rgba(0,0,0,.78),transparent 55%)}
+.rz-tile .t{color:#fff;font-size:.86rem;font-weight:800;line-height:1.2;text-align:left;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.rz-tile .check{position:absolute;top:8px;right:8px;width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.92);display:flex;align-items:center;justify-content:center;color:transparent;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.rz-tile .check svg{width:17px;height:17px}
+.rz-tile.on .check{background:#e6a825;color:#1c1b18}
+.rz-tile .heart{position:absolute;top:8px;left:8px;width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.92);display:flex;align-items:center;justify-content:center;color:#d7263d;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.rz-tile .heart svg{width:16px;height:16px}
+
+/* Vaste balk boven de dock */
+.rz-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(62px + env(safe-area-inset-bottom,0px));width:min(480px,100%);z-index:29;background:rgba(251,243,220,.97);border-top:1px solid #cbb994;padding:10px 12px;box-sizing:border-box}
+.rz-bar-inner{display:flex;align-items:center;gap:8px}
+.rz-bar .count{font-weight:800;font-size:.95rem;min-width:78px;color:#1c1b18}
+.rz-bar button{flex:1;min-height:46px;padding:10px;border-radius:14px;background:#e6a825;color:#1c1b18;border:1px solid #c98f14;box-shadow:0 3px 0 #a8760f;font:800 .98rem "Manrope","Segoe UI",sans-serif;cursor:pointer}
+.rz-bar button:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+.rz-bar .clear{flex:0 0 auto;background:#f3e7cb;color:#5a3a22;border:2px solid #9c6b45;box-shadow:none;padding:10px 16px}
+
+/* Jouw route */
+.rz-result{margin:22px 0 0;padding:16px 0 0;border-top:2px solid #cbb994;scroll-margin-top:10px}
+.rz-result h2.rz-rh{margin:0 0 6px;font-size:1.35rem;font-weight:800;text-align:center;color:#1c1b18}
+.rz-hint{margin:0 0 12px;font-size:.92rem;font-weight:500;line-height:1.45;text-align:center;color:#1b1b1b}
+.rz-whole{margin:0 0 16px}
+.rz-change{display:flex;align-items:center;justify-content:center;width:100%;box-sizing:border-box;min-height:44px;margin:4px 0 0;padding:10px 16px;border-radius:999px;background:#f3e7cb;color:#5a3a22;border:2px solid #9c6b45;font:800 .95rem "Manrope","Segoe UI",sans-serif;cursor:pointer}
+
+/* Stoptegels (zelfde als Wandelroute Kos-stad) */
+.stop{margin:0 0 14px;background:#fbf3dc;border:1px solid #c2bba9;border-radius:18px;overflow:hidden;box-shadow:0 2px 8px rgba(68,50,20,.10);color:#1b1b1b;scroll-margin-top:10px}
+.stop-img{display:block;width:100%;height:170px;object-fit:cover;background:#e8dcc0}
+.stop-img.stop-img-full{height:auto;aspect-ratio:1633/2449;object-fit:contain}
+.stop-img.stop-img-neratzia{height:auto;aspect-ratio:3/4;object-fit:contain}
+.stop-body{padding:12px 14px 14px}
+.stop h2{display:flex;align-items:center;gap:10px;margin:0 0 6px;font-size:1.08rem;font-weight:800;line-height:1.25;color:#111}
+.stop .num{flex:0 0 auto;min-width:30px;height:30px;padding:0 7px;border-radius:999px;background:#1c1b18;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:.86rem;font-weight:800;box-sizing:border-box}
+.stop p{margin:0 0 10px;font-size:.95rem;font-weight:500;line-height:1.5;color:#1b1b1b}
+.open-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;box-sizing:border-box;min-height:44px;margin:0 0 10px;padding:11px 16px;border-radius:14px;background:#e6a825;color:#1c1b18;font:800 1rem "Manrope","Segoe UI",sans-serif;text-decoration:none;border:1px solid #c98f14;box-shadow:0 3px 0 #a8760f;cursor:pointer}
+.open-btn .book{width:20px;height:20px;flex:0 0 20px}
+.open-btn:active{background:#c98f14;transform:translateY(2px);box-shadow:0 1px 0 #a8760f}
+.map-row{display:flex;flex-direction:row;flex-wrap:nowrap;gap:8px;margin:0}
+.map-btn{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 8px;background:#c2bba9;color:#12393b;border:1px solid #b7b09a;border-radius:14px;font-weight:800;font-size:.95rem;text-decoration:none;box-shadow:0 3px 0 #a89f88}
+.map-btn:active{background:#7a6b50;color:#fff;transform:translateY(2px);box-shadow:inset 0 2px 5px rgba(0,0,0,.16)}
+.map-logo{width:24px;height:24px;flex:0 0 24px;display:block;object-fit:contain}
+.skip-toggle{display:flex;align-items:center;justify-content:center;width:100%;box-sizing:border-box;min-height:44px;margin:0 0 10px;padding:10px 16px;border-radius:999px;background:#f3e7cb;color:#5a3a22;border:2px solid #9c6b45;font:800 .95rem "Manrope","Segoe UI",sans-serif;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.skip-toggle:active{background:#9c6b45;color:#fff}
+.skip-part{margin:4px 0 0;padding:12px 12px 2px;border-top:1px solid #d8c9a6}
+.stop h3.skip-h{margin:0 0 6px;font-size:1rem;font-weight:800;line-height:1.3;color:#111}
+.skip-next{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;box-sizing:border-box;min-height:48px;margin:2px 0 10px;padding:12px 14px;border-radius:14px;background:#e6a825;color:#1c1b18;border:1px solid #c98f14;box-shadow:0 3px 0 #a8760f;font:800 .98rem "Manrope","Segoe UI",sans-serif;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.skip-next .skip-down{width:22px;height:22px;flex:0 0 22px}
+.skip-next:active{background:#c98f14;transform:translateY(2px);box-shadow:0 1px 0 #a8760f}
+.stop.scroll-hl{box-shadow:0 0 0 3px #e6a825,0 2px 8px rgba(68,50,20,.10)}
+[hidden]{display:none !important}
+</style>
+<link rel="stylesheet" href="hk-click.css?v=2">
+</head>
+<body data-page="route-zelf">
+<div class="phone rz-page">
+  <header class="rz-top">
+    <a class="rz-brand" href="index.html"><img src="img/hk/logo-header-darksun.svg" data-hk-logo="1" width="977" height="418" alt="Hello Kos"></a>
+    <h1 class="rz-title-h">Route zelf samenstellen</h1>
+  </header>
+
+  <main class="rz-main">
+    <section id="picker">
+      <p class="rz-lead">Tik de plekken aan die je wilt bezoeken. Wij zetten ze in een slimme volgorde zodat je niet heen en weer rijdt.</p>
+
+      <div class="rz-mode" role="radiogroup" aria-label="Manier van reizen">
+        <label class="on"><input type="radio" name="mode" value="drive" checked> <span>Rijroute (auto en scooter)</span></label>
+        <label><input type="radio" name="mode" value="walk"> <span>Lopen (Kos-stad)</span></label>
+      </div>
+
+      <div class="rz-tabs">
+        <button type="button" class="on" data-f="all">Alles</button>
+        <button type="button" data-f="Kos-stad">Kos-stad</button>
+        <button type="button" data-f="Eiland">Eiland</button>
+      </div>
+
+      <div id="grids"></div>
+    </section>
+
+    <section class="rz-result" id="result" hidden>
+      <h2 class="rz-rh">Jouw route</h2>
+      <p class="rz-hint" id="orderHint"></p>
+      <div class="rz-whole" id="wholeRow"></div>
+      <div id="routeStops"></div>
+      <button type="button" class="rz-change" id="changeBtn">Plekken aanpassen</button>
+    </section>
+  </main>
+</div>
+
+<div class="rz-bar" id="bar">
+  <div class="rz-bar-inner">
+    <span class="count" id="count">0 gekozen</span>
+    <button type="button" class="clear" id="clearBtn">Wis</button>
+    <button type="button" id="buildBtn" disabled>Maak route</button>
+  </div>
+</div>
+
+<nav class="dock">
+  <a href="index.html"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1v-9.5z"/></svg></span><span data-i18n="navHome">Home</span></a>
+  <a href="account.html"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4zm0 2c-4.2 0-7 2.1-7 4.2V20h14v-1.8C19 16.1 16.2 14 12 14z"/></svg></span><span data-i18n="navAcc">Account</span></a>
+  <a href="verlanglijst.html"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 4.6-7 9-7 9z"/></svg></span><span data-i18n="navFav">Favorieten</span></a>
+  <button type="button" id="homeSettings"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm9 4-2.1.6a7.7 7.7 0 0 1-.8 1.9l1.2 1.8-1.8 1.8-1.8-1.2a7.7 7.7 0 0 1-1.9.8L12 21l-.6-2.1a7.7 7.7 0 0 1-1.9-.8l-1.8 1.2-1.8-1.8 1.2-1.8a7.7 7.7 0 0 1-.8-1.9L3 12l2.1-.6a7.7 7.7 0 0 1 .8-1.9L4.7 7.7l1.8-1.8 1.8 1.2a7.7 7.7 0 0 1 1.9-.8L12 3l.6 2.1c.7.1 1.3.4 1.9.8l1.8-1.2 1.8 1.8-1.2 1.8c.4.6.7 1.2.8 1.9L21 12z"/></svg></span><span data-i18n="navSet">Instellingen</span></button>
+  <button type="button" id="langBtn" aria-haspopup="true" aria-expanded="false"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 12h16M12 4c2.8 2.4 2.8 13.6 0 16M12 4c-2.8 2.4-2.8 13.6 0 16" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span><span><span id="flag">🇳🇱</span> <span data-i18n="navLang">Taal</span></span></button>
+</nav>
+<div class="lang-menu" id="langMenu">
+  <button class="lang-option" data-lang="nl" data-flag="🇳🇱" type="button">🇳🇱 Nederlands</button>
+  <button class="lang-option" data-lang="de" data-flag="🇩🇪" type="button">🇩🇪 Deutsch</button>
+  <button class="lang-option" data-lang="en" data-flag="🇬🇧" type="button">🇬🇧 English</button>
+  <button class="lang-option" data-lang="it" data-flag="🇮🇹" type="button">🇮🇹 Italiano</button>
+  <button class="lang-option" data-lang="tr" data-flag="🇹🇷" type="button">🇹🇷 Türkçe</button>
+  <button class="lang-option" data-lang="es" data-flag="🇪🇸" type="button">🇪🇸 Español</button>
+</div>
+
+<script src="home-dict.js?v=67"></script>
+<script src="hello-kos-i18n.js?v=20261208a"></script>
+<script src="home.js?v=67"></script>
+<script>
+(function () {
+  var LOCS = [{"id": "sight-witte-trappen", "name": "Witte trappen", "lat": 36.8918, "lng": 27.2885, "href": "sight-witte-trappen.html", "region": "Kos-stad", "img": "img/hk/sight-witte-trappen-card.jpg", "text": "Witte trappen met blauwe accenten. Ze leiden naar een vis-taverne en zijn een fotoplek."}, {"id": "sight-i-love-kos", "name": "I Love Kos", "lat": 36.8935, "lng": 27.2902, "href": "sight-i-love-kos.html", "region": "Kos-stad", "img": "img/hk/sight-i-love-kos-card.jpg", "text": "De letters I LOVE KOS."}, {"id": "sight-palm-tree-lane", "name": "Palm Tree Lane", "lat": 36.8939, "lng": 27.2908, "href": "sight-palm-tree-lane.html", "region": "Kos-stad", "img": "img/hk/sight-palm-tree-lane-card.jpg", "text": "Palmen onder de stenen brug. Die brug lag over de gracht van het ridderkasteel."}, {"id": "vlag-hijsen", "name": "Hijsen van de vlag", "lat": 36.8948481, "lng": 27.2916055, "href": "vlag-hijsen.html", "region": "Kos-stad", "img": "wjd-vlag-ceremonie.jpg", "text": "Elke zondagochtend om 08:00 hijsen soldaten de Griekse vlag bij het Palazzo del Governo in Kos-stad."}, {"id": "sight-palazzo-giustizia", "name": "Palazzo di Giustizia", "lat": 36.8932, "lng": 27.288, "href": "sight-palazzo-giustizia.html", "region": "Kos-stad", "img": "img/hk/sight-palazzo-giustizia-card.jpg", "text": "Palazzo di Giustizia uit 1928, uit de Italiaanse tijd. Nu rechtbank en politie."}, {"id": "sight-turks-badhuis", "name": "Turks badhuis", "lat": 36.8928, "lng": 27.2875, "href": "sight-turks-badhuis.html", "region": "Kos-stad", "img": "img/gids/sight-turks-badhuis-04.jpg", "text": "Turkse hamam uit de Ottomaanse tijd (gebouwd tussen 1600 en 1650), ook zoutmagazijn genoemd. Tot 1948 een vrouwenbad."}, {"id": "sight-boom-hippocrates", "name": "Boom van Hippocrates", "lat": 36.893, "lng": 27.2895, "href": "sight-boom-hippocrates.html", "region": "Kos-stad", "img": "img/hk/sight-boom-hippocrates-card.jpg", "text": "Plataan van ongeveer 500 jaar, een nazaat van de boom uit de tijd van Hippocrates (circa 460–370 v.Chr.)."}, {"id": "sight-gazi-hasan", "name": "Gazi Hasan-moskee", "lat": 36.8931, "lng": 27.2893, "href": "sight-gazi-hasan.html", "region": "Kos-stad", "img": "img/hk/sight-gazi-hasan-card.jpg", "text": "Ottomaanse moskee uit 1786, met minaret. Er is oude steen en marmer in hergebruikt."}, {"id": "sight-neratzia", "name": "Kasteel van Neratzia", "lat": 36.8945, "lng": 27.2905, "href": "sight-neratzia.html", "region": "Kos-stad", "img": "img/hk/sight-kasteel-neratzia-entree.svg", "imgClass": "stop-img-neratzia", "text": "Kasteel Neratzia van de ridders, 1436–1514. Het beschermde de haven. De toegang gaat via de oude brug."}, {"id": "sight-albergo-gelsomino", "name": "Albergo Gelsomino", "lat": 36.8942, "lng": 27.2912, "href": "sight-albergo-gelsomino.html", "region": "Kos-stad", "oldhref": "sight-albergo.html", "img": "img/hk/sight-albergo-gelsomino-card.jpg", "imgClass": "stop-img-full", "text": "Albergo Gelsomino, 1927–1928, ontwerp van Rodolfo Petracco. Vroeger een gastenverblijf aan de boulevard."}, {"id": "sight-kathedraal", "name": "Kathedraal", "lat": 36.8925, "lng": 27.287, "href": "sight-kathedraal.html", "region": "Kos-stad", "img": "img/gids/sight-kathedraal-04.jpg", "text": "Kathedraal van Kos en Nisyros, Italiaans, 1928–1929. Eerst een katholieke kathedraal. Na de renovatie van 2009–2010 de zetel van de metropool."}, {"id": "sight-hatzi-pasha", "name": "Hatzi Pasha", "lat": 36.8922, "lng": 27.2878, "href": "sight-hatzi-pasha.html", "region": "Kos-stad", "img": "img/hk/sight-hatzi-pasha-hero.svg?v=2", "text": "Mausoleum van Hatzi Pasha uit 1527. Een Ottomaanse ambtenaar, omgekomen bij een piratenaanval."}, {"id": "sight-agora", "name": "Agora", "lat": 36.8915, "lng": 27.2888, "href": "sight-agora.html", "region": "Kos-stad", "img": "img/hk/sight-agora-card.jpg", "text": "Opgraving van de agora, de markt en het centrum van het oude Kos. Gratis. Zuilen, baden en tempels van Aphrodite en Herakles."}, {"id": "sight-belastingpoort", "name": "Belastingpoort", "lat": 36.8919, "lng": 27.2892, "href": "sight-belastingpoort.html", "region": "Kos-stad", "img": "img/hk/sight-belastingpoort-card.jpg", "text": "Belastingpoort uit 1396, van de Ridders van Sint-Jan. Een tol- en belastingpoort."}, {"id": "sight-archeologisch-museum", "name": "Museum", "lat": 36.892, "lng": 27.2872, "href": "sight-archeologisch-museum.html", "region": "Kos-stad", "oldhref": "sight-museum.html", "img": "img/gids/sight-archeologisch-museum-01.jpg", "text": "Archeologisch museum uit 1935."}, {"id": "sight-casa-del-fascio", "name": "Casa del Fascio", "lat": 36.8926, "lng": 27.2865, "href": "sight-casa-del-fascio.html", "region": "Kos-stad", "img": "img/hk/sight-casa-del-fascio-card.jpg", "text": "Casa del Fascio uit 1935, hoofdkwartier en propagandabioscoop, met een balkon voor toespraken."}, {"id": "sight-defterdar", "name": "Defterdar-moskee", "lat": 36.8924, "lng": 27.2876, "href": "sight-defterdar.html", "region": "Kos-stad", "img": "img/gids/sight-defterdar-07.jpg", "text": "Defterdar-moskee uit 1786, van Ibrahim Efendi. Beschadigd bij de aardbeving van 2017."}, {"id": "sight-markthal", "name": "Markthal", "lat": 36.8927, "lng": 27.2879, "href": "sight-markthal.html", "region": "Kos-stad", "img": "img/hk/sight-markthal-card.jpg", "text": "Markthal uit 1934, Italiaanse stijl met Arabische elementen, aan het Eleftherias-plein."}, {"id": "sight-paraskevi", "name": "Agia Paraskevi", "lat": 36.8912, "lng": 27.2868, "href": "sight-paraskevi.html", "region": "Kos-stad", "img": "img/hk/sight-paraskevi.jpg", "text": "Agia Paraskevi, gebouwd in 1932 onder Italiaans bestuur."}, {"id": "sight-old-town", "name": "Old Town", "lat": 36.891, "lng": 27.2862, "href": "sight-old-town.html", "region": "Kos-stad", "img": "img/hk/sight-old-town-card.jpg", "text": "Old Town, een winkelstraat in de stijl van een bazaar."}, {"id": "sight-morouk", "name": "Morouk-moskee", "lat": 36.8908, "lng": 27.286, "href": "sight-morouk.html", "region": "Kos-stad", "img": "img/hk/sight-morouk-card.jpg", "text": "Morouk-moskee uit 1892, uit de tijd van sultan Abdul Hamid II, zonder minaret."}, {"id": "sight-eski-tzami", "name": "Eski Tzami", "lat": 36.8923, "lng": 27.2882, "href": "sight-eski-tzami.html", "region": "Kos-stad", "img": "img/hk/sight-eski-tzami-card.jpg", "text": "Eski Tzami. Alleen de toren staat er nog."}, {"id": "sight-odeon", "name": "Odeon", "lat": 36.8914, "lng": 27.2855, "href": "sight-odeon.html", "region": "Kos-stad", "img": "img/hk/sight-odeon-card.jpg", "text": "Odeon, een klein overdekt theater."}, {"id": "sight-westelijke-opgraving", "name": "Westelijke opgraving", "lat": 36.891, "lng": 27.285, "href": "sight-westelijke-opgraving.html", "region": "Kos-stad", "img": "img/hk/sight-westelijke-opgraving-card.jpg", "text": "Westelijke opgravingen. Een middeleeuwse wijk met Romeinse straten, baden en mozaïeken."}, {"id": "sight-casa-romana", "name": "Casa Romana", "lat": 36.8905, "lng": 27.2848, "href": "sight-casa-romana.html", "region": "Kos-stad", "img": "img/hk/sight-casa-romana-card.jpg", "text": "Casa Romana, de best bewaarde Romeinse huizen. Opgegraven in 1933, gerestaureerd in 1940."}, {"id": "sight-altaar-dionysos", "name": "Altaar Dionysos", "lat": 36.8907, "lng": 27.2852, "href": "sight-altaar-dionysos.html", "region": "Kos-stad", "img": "img/hk/sight-altaar-dionysos-card.jpg", "text": "Altaar van Dionysos uit de hellenistische tijd, de god van wijn en feest."}, {"id": "sight-therma", "name": "Therma", "lat": 36.876, "lng": 27.295, "href": "sight-therma.html", "region": "Eiland", "img": "img/hk/sight-therma.jpg", "text": "Natuurlijke hete bron aan zee, bij Psalidi. De plek heet ook Embros Thermes."}, {"id": "sight-asklepion", "name": "Asklepion", "lat": 36.8765, "lng": 27.257, "href": "sight-asklepion.html", "region": "Eiland", "img": "img/gids/sight-asklepion-07.jpg", "text": "Asklepion, de archeologische site die met Hippocrates verbonden is, bij Platani."}, {"id": "sight-hippocratic-foundation", "name": "Hippocratic Foundation", "lat": 36.878, "lng": 27.255, "href": "sight-hippocratic-foundation.html", "region": "Eiland", "img": "img/hk/sight-hippocratic-foundation-card.jpg", "text": "International Hippocratic Foundation, een museum bij het Asklepion in Platani."}, {"id": "sight-hippocrates-garden", "name": "Hippocrates Garden", "lat": 36.8775, "lng": 27.2545, "href": "sight-hippocrates-garden.html", "region": "Eiland", "img": "img/hk/sight-hippocrates-garden-card.jpg", "text": "Cultureel en educatief park bij Mastichari over het leven en de ideeën van Hippocrates."}, {"id": "sight-zia", "name": "Zia", "lat": 36.847, "lng": 27.208, "href": "sight-zia.html", "region": "Eiland", "img": "img/hk/sight-zia.jpg", "text": "Bergdorp Zia."}, {"id": "sight-dikaios-christos", "name": "Dikaíos-berg & Christos-kapel", "lat": 36.834464, "lng": 27.20717, "href": "sight-dikaios-christos.html", "region": "Eiland", "img": "img/hk/sight-dikaios-christos-card.svg", "text": "De Dikaíos-berg is met 846 meter de hoogste berg van Kos. Bovenop staat de kleine Christos-kapel."}, {"id": "sight-palio-pyli", "name": "Palio Pyli", "lat": 36.84, "lng": 27.155, "href": "sight-palio-pyli.html", "region": "Eiland", "img": "img/hk/sight-palio-pyli-card.jpg", "text": "Het spookdorp Palio Pyli, een verlaten dorp met een kasteel. Alleen te voet via een klim bereikbaar."}, {"id": "sight-kasteel-palio-pyli", "name": "Kasteel Palio Pyli", "lat": 36.841, "lng": 27.154, "href": "sight-kasteel-palio-pyli.html", "region": "Eiland", "img": "img/hk/sight-kasteel-palio-pyli-card.jpg", "text": "Het kasteel boven het verlaten dorp Palio Pyli. Alleen te voet via een klim bereikbaar."}, {"id": "sight-graf-charmylos", "name": "Graf van Charmylos", "lat": 36.842447, "lng": 27.162041, "href": "sight-graf-charmylos.html", "region": "Eiland", "img": "img/hk/sight-charmylos-card.svg", "text": "Grafmonument van de familie van Charmylos bij Pyli, uit ongeveer 300 v.Chr."}, {"id": "sight-zoutmeer-tigaki", "name": "Zoutmeer & flamingo’s", "lat": 36.89, "lng": 27.185, "href": "sight-zoutmeer-tigaki.html", "region": "Eiland", "oldhref": "sight-zoutmeer.html", "img": "img/hk/sight-zoutmeer-tigaki-card.jpg", "text": "Zoutpannen van Tigaki, met flamingo’s. Niet met de auto het zout op."}, {"id": "sight-marmari", "name": "Marmari", "lat": 36.885, "lng": 27.145, "href": "sight-marmari.html", "region": "Eiland", "img": "img/hk/sight-marmari.jpg", "text": "Marmari, een klein dorp aan de kust met een lang zandstrand."}, {"id": "sight-mastichari", "name": "Mastichari", "lat": 36.852, "lng": 27.075, "href": "sight-mastichari.html", "region": "Eiland", "img": "img/hk/sight-mastichari.jpg", "text": "Mastichari, vissersdorp met een lang strand en een veerboot naar Kalymnos."}, {"id": "sight-kasteel-antimachia", "name": "Kasteel Antimachia", "lat": 36.807, "lng": 27.098, "href": "sight-kasteel-antimachia.html", "region": "Eiland", "img": "img/hk/sight-kasteel-antimachia-card.jpg", "text": "Kasteel van Antimachia, een fort van de johannieters."}, {"id": "sight-molen-antimachia", "name": "Molen Antimachia", "lat": 36.8105, "lng": 27.103, "href": "sight-molen-antimachia.html", "region": "Eiland", "img": "img/hk/sight-molen-antimachia-card.jpg", "text": "Molen van Antimachia, de laatste windmolen, nu een museum."}, {"id": "sight-traditioneel-huis-antimachia", "name": "Huis Antimachia", "lat": 36.8095, "lng": 27.102, "href": "sight-traditioneel-huis-antimachia.html", "region": "Eiland", "oldhref": "sight-huis-antimachia.html", "img": "img/hk/sight-traditioneel-huis-antimachia-card.jpg", "text": "Traditioneel huis van Antimachia, nu een museum over het oude boerenleven."}, {"id": "sight-haihoutes", "name": "Haihoutes", "lat": 36.82, "lng": 27.12, "href": "sight-haihoutes.html", "region": "Eiland", "img": "img/hk/sight-haihoutes-card.jpg", "text": "Haihoutes, ook wel Agios Dimitrios genoemd, een klein voormalig bergdorpje."}, {"id": "sight-agios-stefanos-kefalos", "name": "Agios Stefanos", "lat": 36.745, "lng": 26.963, "href": "sight-agios-stefanos-kefalos.html", "region": "Eiland", "oldhref": "sight-agios-stefanos.html", "img": "img/hk/sight-agios-stefanos-kefalos-card.jpg", "text": "Agios Stefanos bij Kefalos: een basiliek bij het strand, met het eilandje Kastri erbij."}, {"id": "sight-kasteel-kefalos", "name": "Kasteel van Kefalos", "lat": 36.744777, "lng": 26.96231, "href": "sight-kasteel-kefalos.html", "region": "Eiland", "img": "img/hk/sight-kasteel-kefalos-card.svg", "text": "De verweerde resten van het Kasteel van Kefalos, aan de rand van het dorp Kefalos."}, {"id": "sight-aspri-petra", "name": "Aspri Petra", "lat": 36.71868, "lng": 26.97423, "href": "sight-aspri-petra.html", "region": "Eiland", "img": "img/hk/sight-aspri-petra-card.svg", "text": "Aspri Petra, de 'Witte Rots': een lichtgrijze kalksteenrots met een groot natuurlijk gat, vlak bij Kefalos."}, {"id": "sight-agios-mamas", "name": "Kapel Agios Mamas", "lat": 36.67822, "lng": 26.96756, "href": "sight-agios-mamas.html", "region": "Eiland", "img": "img/hk/sight-agios-mamas-card.svg", "text": "Het kleine witgekalkte kapelletje Agios Mamas met blauw dak, op het schiereiland Kefalos."}, {"id": "sight-agios-ioannis-thymianos", "name": "Klooster Agios Ioannis Thymianos", "lat": 36.70305, "lng": 26.94687, "href": "sight-agios-ioannis-thymianos.html", "region": "Eiland", "img": "img/hk/sight-agios-ioannis-thymianos-card.svg", "text": "Het witgekalkte klooster Agios Ioannis Thymianos, op een groene heuvel op het schiereiland Kefalos."}, {"id": "sight-limnionas", "name": "Limnionas", "lat": 36.7738561, "lng": 26.9626012, "href": "sight-limnionas.html", "region": "Eiland", "img": "img/hk/sight-limnionas.jpg", "text": "Limnionas, een baai. Je kunt er met de auto komen."}, {"id": "sight-aquaduct-linopotas", "name": "Aquaduct Linopotas", "lat": 36.86, "lng": 27.24, "href": "sight-aquaduct-linopotas.html", "region": "Eiland", "oldhref": "sight-aquaduct.html", "img": "img/hk/sight-aquaduct-linopotas-card.jpg", "text": "Resten van het oude aquaduct van Linopotas."}, {"id": "sight-tigaki", "name": "Tigaki", "lat": 36.892, "lng": 27.18, "href": "sight-tigaki.html", "region": "Eiland", "img": "img/hk/sight-tigaki.jpg", "text": "Badplaats Tigaki, bekend om zijn lange zandstrand en de vele palmbomen."}, {"id": "sight-kardamena", "name": "Kardamena", "lat": 36.78, "lng": 27.14, "href": "sight-kardamena.html", "region": "Eiland", "img": "img/hk/sight-kardamena.jpg", "text": "Kardamena, een van de populairste badplaatsen van Kos, met een lang zandstrand."}];
+
+  var BOOK = '<svg class="book" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 6.1c-1.5-.9-3.3-1.4-5.3-1.4H4.3A1.3 1.3 0 0 0 3 6v11.1c0 .7.6 1.3 1.3 1.3h2.5c1.7 0 3.3.4 5.2 1.4 1.9-1 3.5-1.4 5.2-1.4h2.5c.7 0 1.3-.6 1.3-1.3V6c0-.7-.6-1.3-1.3-1.3h-2.4c-2 0-3.8.5-5.3 1.4zM5 7.1h1.6c1.4 0 2.8.3 4 1v8.4c-1.1-.5-2.5-.8-4-.8H5V7.1zm14 8.6h-1.4c-1.5 0-2.9.3-4 .8V8.1c1.2-.7 2.6-1 4-1H19v8.6z"/></svg>';
+  var CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 21s-7.5-4.6-9.3-9.2C1.5 8.6 3.4 5 6.8 5c2 0 3.4 1 4.2 2.3l1 1.5 1-1.5C13.8 6 15.2 5 17.2 5c3.4 0 5.3 3.6 4.1 6.8C19.5 16.4 12 21 12 21z"/></svg>';
+  var DOWN = '<svg class="skip-down" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v14M5.5 12.5 12 19l6.5-6.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+  var SKIP = {
+    "sight-agora": {
+      toggle: "Agora gesloten? (dinsdag / na 19:30)",
+      heading: "Agora gesloten",
+      text: "Op dinsdag en na 19:30 is het hek van de Agora dicht. Sla de Agora over en ga door naar je volgende stop.",
+      back: "Agora is open — terug naar normale route"
+    },
+    "vlag-hijsen": {
+      toggle: "Geen vlaghijsing vandaag? (alleen zondag 08:00)",
+      heading: "Geen vlaghijsing vandaag",
+      text: "Het hijsen van de vlag is alleen op zondagochtend om 08:00. Sla deze stop over en ga door naar je volgende stop.",
+      back: "Toch wel bekijken — terug naar normale route"
+    }
+  };
+
+  var selected = {};
+  var filter = "all";
+  var favs = {};
+  var skipped = {};   /* alleen in het geheugen: elke nieuwe route begint gewoon op 'open' */
+  var routeOrder = [];
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+  }
+  function readFavs() {
+    var list = [];
+    try { list = JSON.parse(localStorage.getItem("hk-favorites") || "[]"); } catch (e) { list = []; }
+    if (!Array.isArray(list)) list = [];
+    var set = {};
+    list.forEach(function (f) {
+      if (!f) return;
+      if (typeof f === "string") { set[f.replace(/\.html$/, "")] = true; return; }
+      if (f.id) set[String(f.id).replace(/\.html$/, "")] = true;
+      if (f.href) set[String(f.href).split("/").pop().replace(/\.html$/, "")] = true;
+    });
+    return set;
+  }
+  function isFav(l) {
+    return !!(favs[l.id] || (l.oldhref && favs[l.oldhref.replace(/\.html$/, "")]));
+  }
+
+  function render() {
+    var by = { "Kos-stad": [], "Eiland": [] };
+    LOCS.forEach(function (l, i) {
+      if (filter !== "all" && l.region !== filter) return;
+      by[l.region].push({ l: l, i: i });
+    });
+    var html = "";
+    ["Kos-stad", "Eiland"].forEach(function (reg) {
+      if (!by[reg].length) return;
+      html += '<div class="rz-section">' + reg + '</div><div class="rz-grid">';
+      by[reg].forEach(function (item) {
+        var l = item.l, i = item.i;
+        var on = selected[i] ? " on" : "";
+        html += '<button type="button" class="rz-tile' + on + '" data-i="' + i + '" data-id="' + esc(l.id) + '" aria-pressed="' + (selected[i] ? "true" : "false") + '" style="background-image:url(\'' + esc(l.img) + '\')">' +
+          (isFav(l) ? '<span class="heart" title="Staat bij je favorieten">' + HEART + '</span>' : '') +
+          '<span class="check">' + CHECK + '</span>' +
+          '<span class="ov"><span class="t">' + esc(l.name) + '</span></span></button>';
+      });
+      html += "</div>";
+    });
+    document.getElementById("grids").innerHTML = html;
+  }
+
+  function updateCount() {
+    var n = Object.keys(selected).length;
+    document.getElementById("count").textContent = n + " gekozen";
+    document.getElementById("buildBtn").disabled = n < 1;
+  }
+
+  document.getElementById("grids").addEventListener("click", function (e) {
+    var btn = e.target.closest(".rz-tile");
+    if (!btn) return;
+    var i = parseInt(btn.getAttribute("data-i"), 10);
+    if (selected[i]) delete selected[i]; else selected[i] = true;
+    btn.classList.toggle("on", !!selected[i]);
+    btn.setAttribute("aria-pressed", selected[i] ? "true" : "false");
+    updateCount();
+  });
+
+  document.querySelectorAll(".rz-tabs button").forEach(function (b) {
+    b.addEventListener("click", function () {
+      document.querySelectorAll(".rz-tabs button").forEach(function (x) { x.classList.remove("on"); });
+      b.classList.add("on");
+      filter = b.getAttribute("data-f");
+      render();
+    });
+  });
+
+  document.querySelectorAll('.rz-mode input').forEach(function (inp) {
+    inp.addEventListener("change", function () {
+      document.querySelectorAll(".rz-mode label").forEach(function (lb) {
+        lb.classList.toggle("on", lb.querySelector("input").checked);
+      });
+      if (!document.getElementById("result").hidden) buildRoute(false);
+    });
+  });
+
+  document.getElementById("clearBtn").addEventListener("click", function () {
+    selected = {};
+    render();
+    updateCount();
+    document.getElementById("result").hidden = true;
+    document.querySelector(".rz-main").classList.remove("rz-built");
+  });
+
+  /* Zelfde volgorde-berekening als route-zelf.html: begin bij de meest noordelijke plek, steeds naar de dichtstbijzijnde volgende. */
+  function orderStops(indices) {
+    var pts = indices.map(function (i) { return { i: i, lat: LOCS[i].lat, lng: LOCS[i].lng }; });
+    if (pts.length <= 1) return indices;
+    pts.sort(function (a, b) { return b.lat - a.lat; });
+    var ordered = [pts[0]];
+    var left = pts.slice(1);
+    while (left.length) {
+      var last = ordered[ordered.length - 1];
+      var best = 0, bestD = 1e18;
+      for (var k = 0; k < left.length; k++) {
+        var d = Math.pow(left[k].lat - last.lat, 2) + Math.pow(left[k].lng - last.lng, 2);
+        if (d < bestD) { bestD = d; best = k; }
+      }
+      ordered.push(left[best]);
+      left.splice(best, 1);
+    }
+    return ordered.map(function (p) { return p.i; });
+  }
+
+  function haversine(a, b) {
+    var R = 6371, toR = Math.PI / 180;
+    var dLat = (b.lat - a.lat) * toR, dLon = (b.lng - a.lng) * toR;
+    var x = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(a.lat * toR) * Math.cos(b.lat * toR) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    return R * 2 * Math.atan2(Math.sqrt(x), Math.sqrt(1 - x));
+  }
+
+  function gPoint(l) { return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(l.lat + "," + l.lng); }
+  function aPoint(l) { return "https://maps.apple.com/?ll=" + l.lat + "," + l.lng + "&q=" + encodeURIComponent(l.name); }
+
+  function mapRow(l) {
+    return '<div class="map-row">' +
+      '<a class="map-btn" href="' + esc(gPoint(l)) + '" target="_blank" rel="noopener"><img class="map-logo" src="img/icons/google-maps.png" alt="" width="24" height="24"><span>Google</span></a>' +
+      '<a class="map-btn" href="' + esc(aPoint(l)) + '" target="_blank" rel="noopener"><img class="map-logo" src="img/icons/apple-maps.png" alt="" width="24" height="24"><span>Apple</span></a>' +
+      "</div>";
+  }
+
+  function stopHtml(i, n) {
+    var l = LOCS[i];
+    var cls = "stop-img" + (l.imgClass ? " " + l.imgClass : "");
+    var html = '<article class="stop" data-id="' + esc(l.id) + '" data-pos="' + n + '">';
+    html += '<img class="' + cls + '" src="' + esc(l.img) + '" alt="' + esc(l.name) + '" loading="lazy">';
+    html += '<div class="stop-body">';
+    html += '<h2><span class="num">' + (n + 1) + '</span><span>' + esc(l.name) + '</span></h2>';
+    if (l.text) html += "<p>" + esc(l.text) + "</p>";
+    var sk = SKIP[l.id];
+    if (sk) {
+      html += '<div class="normal-part">';
+      html += '<button type="button" class="skip-toggle" data-skip="on">' + esc(sk.toggle) + "</button>";
+      html += '<a class="open-btn" href="' + esc(l.href) + '">' + BOOK + "<span>Bekijk de pagina</span></a>";
+      html += mapRow(l);
+      html += "</div>";
+      html += '<div class="skip-part" hidden>';
+      html += '<h3 class="skip-h">' + esc(sk.heading) + "</h3>";
+      html += "<p>" + esc(sk.text) + "</p>";
+      html += '<button type="button" class="skip-toggle" data-skip="off">' + esc(sk.back) + "</button>";
+      html += '<button type="button" class="skip-next" data-next="1"><span>Ga door naar de volgende locatie</span>' + DOWN + "</button>";
+      html += "</div>";
+    } else {
+      html += '<a class="open-btn" href="' + esc(l.href) + '">' + BOOK + "<span>Bekijk de pagina</span></a>";
+      html += mapRow(l);
+    }
+    html += "</div></article>";
+    return html;
+  }
+
+  function applySkip(card) {
+    var c = !!skipped[card.getAttribute("data-id")];
+    var np = card.querySelector(".normal-part"), sp = card.querySelector(".skip-part");
+    if (!np || !sp) return;
+    np.hidden = c;
+    sp.hidden = !c;
+    var nx = sp.querySelector(".skip-next");
+    if (nx) nx.hidden = !nextStop(card);
+  }
+
+  function nextStop(card) {
+    var all = Array.prototype.slice.call(document.querySelectorAll("#routeStops .stop"));
+    var idx = all.indexOf(card);
+    for (var k = idx + 1; k < all.length; k++) if (!all[k].hidden) return all[k];
+    return null;
+  }
+
+  function buildRoute(scroll) {
+    var idxs = Object.keys(selected).map(Number);
+    if (!idxs.length) { document.getElementById("result").hidden = true; return; }
+    var modeEl = document.querySelector("input[name=mode]:checked");
+    var mode = modeEl ? modeEl.value : "drive";
+    routeOrder = orderStops(idxs);
+    skipped = {};
+    var totalKm = 0, html = "";
+    routeOrder.forEach(function (i, n) {
+      if (n > 0) totalKm += haversine(LOCS[routeOrder[n - 1]], LOCS[i]);
+      html += stopHtml(i, n);
+    });
+    document.getElementById("routeStops").innerHTML = html;
+    document.getElementById("orderHint").textContent = "Volgorde zo gekozen dat je niet heen en weer " + (mode === "walk" ? "loopt" : "rijdt") + ". " + routeOrder.length + (routeOrder.length === 1 ? " stop" : " stops") + ", ongeveer " + totalKm.toFixed(1).replace(".", ",") + " km.";
+
+    var whole = document.getElementById("wholeRow");
+    if (routeOrder.length >= 2) {
+      var tm = mode === "walk" ? "walking" : "driving";
+      var first = LOCS[routeOrder[0]], last = LOCS[routeOrder[routeOrder.length - 1]];
+      var g = "https://www.google.com/maps/dir/?api=1&origin=" + first.lat + "," + first.lng + "&destination=" + last.lat + "," + last.lng + "&travelmode=" + tm;
+      var a = "https://maps.apple.com/?saddr=" + first.lat + "," + first.lng + "&daddr=" + last.lat + "," + last.lng + "&dirflg=" + (mode === "walk" ? "w" : "d");
+      if (routeOrder.length > 2) {
+        var mid = routeOrder.slice(1, -1);
+        g += "&waypoints=" + encodeURIComponent(mid.map(function (i) { return LOCS[i].lat + "," + LOCS[i].lng; }).join("|"));
+      }
+      /* Apple Kaarten: tussenstops en eindpunt achter elkaar met +to: */
+      a = "https://maps.apple.com/?saddr=" + first.lat + "," + first.lng + "&daddr=" + routeOrder.slice(1).map(function (i) { return LOCS[i].lat + "," + LOCS[i].lng; }).join("+to:") + "&dirflg=" + (mode === "walk" ? "w" : "d");
+      whole.innerHTML = '<div class="map-row">' +
+        '<a class="map-btn" id="mapsBtn" href="' + esc(g) + '" target="_blank" rel="noopener"><img class="map-logo" src="img/icons/google-maps.png" alt="" width="24" height="24"><span>Hele route</span></a>' +
+        '<a class="map-btn" id="appleRouteBtn" href="' + esc(a) + '" target="_blank" rel="noopener"><img class="map-logo" src="img/icons/apple-maps.png" alt="" width="24" height="24"><span>Hele route</span></a>' +
+        "</div>";
+      whole.hidden = false;
+    } else {
+      whole.innerHTML = "";
+      whole.hidden = true;
+    }
+    document.querySelectorAll("#routeStops .stop").forEach(applySkip);
+    var res = document.getElementById("result");
+    res.hidden = false;
+    document.getElementById("bar").hidden = true;
+    document.querySelector(".rz-main").classList.add("rz-built");
+    if (scroll) {
+      var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      res.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+    }
+  }
+
+  document.getElementById("buildBtn").addEventListener("click", function () { buildRoute(true); });
+  document.getElementById("changeBtn").addEventListener("click", function () {
+    document.getElementById("bar").hidden = false;
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    document.getElementById("picker").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+  });
+
+  document.getElementById("routeStops").addEventListener("click", function (e) {
+    var t = e.target.closest("[data-skip],[data-next]");
+    if (!t) return;
+    var card = t.closest(".stop");
+    if (!card) return;
+    if (t.hasAttribute("data-skip")) {
+      skipped[card.getAttribute("data-id")] = t.getAttribute("data-skip") === "on";
+      applySkip(card);
+      return;
+    }
+    var target = nextStop(card);
+    if (!target) return;
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    target.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+    target.classList.add("scroll-hl");
+    setTimeout(function () { target.classList.remove("scroll-hl"); }, 1800);
+  });
+
+  function refreshFavs() { favs = readFavs(); render(); }
+  document.addEventListener("hk-fav", refreshFavs);
+  window.addEventListener("storage", function (e) { if (e.key === "hk-favorites") refreshFavs(); });
+
+  favs = readFavs();
+  render();
+  updateCount();
+})();
+</script>
+<script src="hk-click.js?v=2" defer></script>
+</body>
+</html>
