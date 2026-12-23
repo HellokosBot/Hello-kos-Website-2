@@ -101,13 +101,19 @@ select{flex:1;min-width:0;width:100%;padding:9px 10px;border-radius:12px;border:
 .switch input:checked+.knob{background:#2a9d5c}.switch input:checked+.knob::after{transform:translateX(20px)}
 .switch input:focus-visible+.knob{outline:2px solid #1c1b18;outline-offset:2px}
 .vol-row{display:flex;align-items:center;gap:12px}
-.vol-row input{flex:1;min-width:0;height:32px}
+.vol-row input[type=range]{flex:1;min-width:0;width:100%;height:36px;margin:0;padding:0;background:transparent;cursor:pointer;accent-color:#1f1b16;-webkit-appearance:none;appearance:none;--fill:90%}
+.vol-row input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:999px;border:1px solid rgba(31,27,22,.16);background:linear-gradient(90deg,#1f1b16 0,#1f1b16 var(--fill),#d6cbb5 var(--fill),#d6cbb5 100%)}
+.vol-row input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:24px;height:24px;border-radius:50%;background:#1f1b16;border:3px solid #fffdf7;box-shadow:0 2px 6px rgba(0,0,0,.28);margin-top:-9px}
+.vol-row input[type=range]::-moz-range-track{height:8px;border-radius:999px;border:1px solid rgba(31,27,22,.16);background:#d6cbb5}
+.vol-row input[type=range]::-moz-range-progress{height:8px;border-radius:999px;background:#1f1b16}
+.vol-row input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#1f1b16;border:3px solid #fffdf7;box-shadow:0 2px 6px rgba(0,0,0,.28)}
 .vol-pct{flex:0 0 42px;text-align:right;font-weight:800;font-size:.85rem}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 6px}
 .seg-btn{display:flex;align-items:center;justify-content:center;gap:7px;min-width:0;padding:10px 8px;border-radius:14px;border:1.5px solid #cbb994;background:#fbf3dc;color:#1c1b18;font:800 .84rem "Manrope",sans-serif;cursor:pointer}
 .seg-btn svg{width:16px;height:16px;flex:0 0 16px}
 .seg-btn span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .seg-btn::after{content:"";width:7px;height:7px;flex:0 0 7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin-top:-3px;transition:transform .2s}
+.seg-act::after{display:none}
 .seg-btn[aria-expanded="true"]{background:#1c1b18;color:#fff;border-color:#1c1b18}
 .seg-btn[aria-expanded="true"]::after{transform:rotate(-135deg);margin-top:3px}
 .panel{background:#fbf3dc;border:1.5px solid #cbb994;border-radius:16px;padding:12px;margin:0 0 6px;animation:open .25s ease}
@@ -195,7 +201,7 @@ input[type=range]{width:100%;accent-color:#1c1b18}
 
     <div class="seg">
       <button type="button" class="seg-btn" id="segWarn" aria-expanded="false" aria-controls="panelWarn"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 22a2.5 2.5 0 0 0 2.4-2h-4.8A2.5 2.5 0 0 0 12 22zm7-6V11a7 7 0 0 0-5.5-6.8V3h-3v1.2A7 7 0 0 0 5 11v5l-2 2v1h18v-1z"/></svg><span data-i18n="wr_warnBtn">Waarschuwingen</span></button>
-      <button type="button" class="seg-btn" id="segPocket" aria-expanded="false" aria-controls="panelPocket"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><span data-i18n="wr_pocketBtn">Broekzakmodus</span></button>
+      <button type="button" class="seg-btn seg-act" id="pocketBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><span data-i18n="wr_pocketBtn">Broekzakmodus</span></button>
     </div>
     <div class="panel" id="panelWarn" hidden>
         <div class="row">
@@ -211,17 +217,16 @@ input[type=range]{width:100%;accent-color:#1c1b18}
           <label for="soundSelect" data-i18n="wr_soundLbl">Geluid</label>
           <div class="snd">
             <select id="soundSelect">
-          <option value="s01">Geluid 1 (5,1 s)</option>
-          <option value="s02">Geluid 2 (0,7 s)</option>
-          <option value="s03">Geluid 3 (1,0 s)</option>
-          <option value="s04">Geluid 4 (6,0 s)</option>
-          <option value="s05">Geluid 5 (3,3 s)</option>
-          <option value="s06">Geluid 6 (6,0 s)</option>
-          <option value="s07">Geluid 7 (6,0 s)</option>
-          <option value="s08">Geluid 8 (1,5 s)</option>
-          <option value="s09">Geluid 9 (1,1 s)</option>
-          <option value="s10">Geluid 10 (0,8 s)</option>
-          <option value="off" data-i18n="wr_soundOff">Geen geluid (alleen trillen)</option>
+          <option value="s01">Tikken tegen een glas (laag)</option>
+          <option value="s02">Tikken tegen een glas (hoog)</option>
+          <option value="s03">Attention!</option>
+          <option value="s04">Attentie</option>
+          <option value="s05">Feestalarm</option>
+          <option value="s07">Geluid 7</option>
+          <option value="s08">Winkelomroep</option>
+          <option value="s09">Piep</option>
+          <option value="s10">Snel piepen</option>
+          <option value="off" data-i18n="wr_soundOff">Geen geluid</option>
             </select>
             <button type="button" class="test-btn" id="testSound" data-i18n="wr_testBtn">Test</button>
           </div>
@@ -240,10 +245,7 @@ input[type=range]{width:100%;accent-color:#1c1b18}
           <p class="hint warn" id="vibeBlocked" data-i18n="wr_vibeBlocked" hidden>Trillen geblokkeerd: controleer of trillen aan staat in je telefooninstellingen en of niet-storen uit staat.</p>
         </div>
     </div>
-    <div class="panel" id="panelPocket" hidden>
-        <button type="button" class="pocket-btn" id="pocketBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><span data-i18n="wr_pocketStart">Zet broekzakmodus aan</span></button>
-        <p class="hint" data-i18n="wr_pocketExplain">Het scherm blijft aan, maar zwart en vergrendeld. Druk niet op de aan/uit-knop, want dan stopt de radar.</p>
-      </div>
+
 
     <details class="acc">
       <summary><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 6h2v2H4zm4 0h12v2H8zM4 11h2v2H4zm4 0h12v2H8zm-4 5h2v2H4zm4 0h12v2H8z"/></svg><span class="sp" data-i18n="wr_nearbyTitle">In de buurt</span><span class="badge" id="nearCount">0</span></summary>
@@ -313,7 +315,7 @@ input[type=range]{width:100%;accent-color:#1c1b18}
       soundChime: "Bel / chime",
       soundSoft: "Zachte toon",
       soundDouble: "Dubbele piep",
-      soundOff: "Geen geluid (alleen trillen)",
+      soundOff: "Geen geluid",
       testLbl: "Test geluid en trillen",
       testBtn: "Test",
       vibeLbl: "Aan",
@@ -465,6 +467,7 @@ input[type=range]{width:100%;accent-color:#1c1b18}
     try { localStorage.setItem('hk-radar-volume', String(volume)); } catch (e) {}
     if (master && audioCtx) master.gain.setValueAtTime(sliderToGain(volume), audioCtx.currentTime);
     var vp = document.getElementById('volPct'); if (vp) vp.textContent = volume + '%';
+    this.style.setProperty('--fill', volume + '%');
   });
   document.getElementById('testSound').addEventListener('click', function () {
     userActivated = true;
@@ -499,9 +502,11 @@ input[type=range]{width:100%;accent-color:#1c1b18}
         volume = Math.max(0, Math.min(100, parsed));
         document.getElementById('volSlider').value = String(volume);
         var vp0 = document.getElementById('volPct'); if (vp0) vp0.textContent = volume + '%';
+        document.getElementById('volSlider').style.setProperty('--fill', volume + '%');
       }
     }
   } catch (e) {}
+  document.getElementById('soundSelect').value = soundType;
   setLang(getLang());
   if (vibrateMissing()) document.getElementById('vibeIos').hidden = false;
 
@@ -556,7 +561,7 @@ input[type=range]{width:100%;accent-color:#1c1b18}
   }
 
   var SOUNDS = {};
-  ['01','02','03','04','05','06','07','08','09','10'].forEach(function (n) { SOUNDS['s' + n] = 'audio/radar-sound-' + n + '.js?v=1'; });
+  ['01','02','03','04','05','07','08','09','10'].forEach(function (n) { SOUNDS['s' + n] = 'audio/radar-sound-' + n + '.js?v=1'; });
   var dataUris = {};
   var scriptLoads = {};
   function loadData(key) {
@@ -717,7 +722,7 @@ input[type=range]{width:100%;accent-color:#1c1b18}
   updateRings();
 
   /* Waarschuwingen en Broekzakmodus: naast elkaar, er kan er maar een open zijn */
-  var SEG = [['segWarn', 'panelWarn'], ['segPocket', 'panelPocket']];
+  var SEG = [['segWarn', 'panelWarn']];
   SEG.forEach(function (pair) {
     var btn = document.getElementById(pair[0]);
     if (!btn) return;
