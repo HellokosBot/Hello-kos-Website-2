@@ -374,7 +374,7 @@ window.HK_PLACES = [
     "name": "Natuurpark Zia",
     "group": "zia",
     "link": "sight-natuurpark-zia.html",
-    "photo": "img/hk/sight-natuurpark-zia.jpg",
+    "photo": "img/gids/sight-natuurpark-zia-02.jpg",
     "order": 2
   },
   {
@@ -392,7 +392,7 @@ window.HK_PLACES = [
     "name": "Kasteel Palio Pyli",
     "group": "pyli",
     "link": "sight-kasteel-palio-pyli.html",
-    "photo": "img/hk/sight-kasteel-palio-pyli-card.jpg",
+    "photo": "img/gids/sight-kasteel-palio-pyli-01.jpg",
     "order": 2,
     "lat": 36.8383825,
     "lon": 27.1851318
@@ -409,10 +409,10 @@ window.HK_PLACES = [
   },
   {
     "id": "sight-zoutmeer-tigaki",
-    "name": "Zoutmeer Alikes",
+    "name": "Zoutmeer Alikes & flamingo's",
     "group": "tigaki",
     "link": "sight-zoutmeer-tigaki.html",
-    "photo": "img/hk/sight-zoutmeer-tigaki-card.jpg",
+    "photo": "img/hk/sight-zoutmeer-tigaki-flamingo-02.svg",
     "order": 2,
     "lat": 36.8888846,
     "lon": 27.1748298
@@ -462,7 +462,7 @@ window.HK_PLACES = [
     "name": "Molen Antimachia",
     "group": "antimachia",
     "link": "sight-molen-antimachia.html",
-    "photo": "img/hk/sight-molen-antimachia-card.jpg",
+    "photo": "img/hk/sight-molen-antimachia-hero.svg",
     "order": 2,
     "lat": 36.8078671,
     "lon": 27.0960394
