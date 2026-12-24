@@ -80,6 +80,17 @@ html, body { background: #efe2c6; color-scheme: light; }
 }
 .phone.bez-page .card-meta { font-size: .7rem; font-weight: 600; color: #f6e7c1; }
 .phone.bez-page .soon { margin: 4px 6px; font-size: .86rem; font-weight: 600; color: #3b3326; line-height: 1.4; }
+.phone.bez-page .card-slot { position: relative; }
+.phone.bez-page .fav-btn {
+  position: absolute; top: 6px; right: 6px; z-index: 3;
+  width: 34px; height: 34px; border: 0; padding: 0; border-radius: 50%;
+  background: rgba(255,255,255,.94); box-shadow: 0 2px 8px rgba(0,0,0,.26);
+  display: flex; align-items: center; justify-content: center; cursor: pointer;
+}
+.phone.bez-page .fav-btn svg { width: 18px; height: 18px; display: block; }
+.phone.bez-page .fav-btn path { fill: none; stroke: #c81e4f; stroke-width: 2.2; }
+.phone.bez-page .fav-btn.on path { fill: #e0245e; stroke: #e0245e; }
+.phone.bez-page .fav-btn:active { transform: scale(.9); }
 </style>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="hk-click.css?v=2">
@@ -135,6 +146,24 @@ html, body { background: #efe2c6; color-scheme: light; }
           <p class="soon">De restaurants van Platani volgen binnenkort.</p>
         </div>
       </details>
+      <details class="place" id="p-tigaki">
+        <summary class="row"><img src="img/hk/sight-tigaki.jpg" alt="" loading="lazy"><span class="txt"><strong>Tigaki</strong><em>Restaurants volgen binnenkort</em></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M9 6l6 6-6 6"/></svg></summary>
+        <div class="acc-body">
+          <p class="soon">De restaurants van Tigaki volgen binnenkort.</p>
+        </div>
+      </details>
+      <details class="place" id="p-mastichari">
+        <summary class="row"><img src="img/hk/sight-mastichari.jpg" alt="" loading="lazy"><span class="txt"><strong>Mastichari</strong><em>Restaurants volgen binnenkort</em></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M9 6l6 6-6 6"/></svg></summary>
+        <div class="acc-body">
+          <p class="soon">De restaurants van Mastichari volgen binnenkort.</p>
+        </div>
+      </details>
+      <details class="place" id="p-kefalos">
+        <summary class="row"><img src="img/hk/sight-agios-stefanos-kefalos-card.jpg" alt="" loading="lazy"><span class="txt"><strong>Kefalos</strong><em>Restaurants volgen binnenkort</em></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M9 6l6 6-6 6"/></svg></summary>
+        <div class="acc-body">
+          <p class="soon">De restaurants van Kefalos volgen binnenkort.</p>
+        </div>
+      </details>
       <details class="place" id="p-limnionas">
         <summary class="row"><img src="img/hk/limnionas-taverna.svg" alt="" loading="lazy"><span class="txt"><strong>Limnionas</strong><em>Restaurants volgen binnenkort</em></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M9 6l6 6-6 6"/></svg></summary>
         <div class="acc-body">
@@ -165,5 +194,58 @@ html, body { background: #efe2c6; color-scheme: light; }
 <script src="hello-kos-i18n.js?v=20261208a"></script>
 <script src="home.js?v=67"></script>
 <script src="hk-click.js?v=2" defer></script>
+<script src="hello-kos-places.js"></script>
+<script src="hello-kos-fav.js"></script>
+<script>
+/* Hartje op elke vierkante restauranttegel, zelfde hk-favorites-opslag als de bezienswaardigheden. */
+(function () {
+  var HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"></path></svg>';
+  var LBL = { nl: ["Bewaren", "Bewaard"], de: ["Merken", "Gemerkt"], en: ["Save", "Saved"], it: ["Salva", "Salvato"], tr: ["Kaydet", "Kayıtlı"], es: ["Guardar", "Guardado"] };
+  function lang() { var l = localStorage.getItem("hk-lang") || "nl"; return LBL[l] ? l : "nl"; }
+  function itemOf(a) {
+    var href = a.getAttribute("href") || "";
+    var t = a.querySelector(".card-title");
+    var n = t ? t.childNodes[0] : null;
+    var m = /url\(['"]?([^'")]+)['"]?\)/.exec(a.style.backgroundImage || "");
+    return { id: href.replace(/\.html$/, ""), name: (n ? n.textContent : "").replace(/\s+/g, " ").trim(), photo: m ? m[1] : "", link: href };
+  }
+  function paint() {
+    if (!window.HKFav) return;
+    document.querySelectorAll(".fav-btn[data-fav]").forEach(function (b) {
+      var on = !!HKFav.find(b.getAttribute("data-fav"));
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+      b.setAttribute("aria-label", LBL[lang()][on ? 1 : 0]);
+    });
+  }
+  function mount() {
+    document.querySelectorAll(".grid > a.card").forEach(function (a) {
+      if (a.dataset.favReady === "1") return;
+      a.dataset.favReady = "1";
+      var wrap = document.createElement("div");
+      wrap.className = "card-slot";
+      a.parentNode.insertBefore(wrap, a);
+      wrap.appendChild(a);
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "fav-btn";
+      btn.innerHTML = HEART;
+      btn.setAttribute("data-fav", itemOf(a).id);
+      wrap.appendChild(btn);
+      btn.addEventListener("click", function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        if (window.HKFav) HKFav.toggle(itemOf(a));
+        paint();
+      });
+    });
+    paint();
+  }
+  document.addEventListener("hk-fav", paint);
+  document.addEventListener("hk-lang", paint);
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount);
+  else mount();
+})();
+</script>
 </body>
 </html>
