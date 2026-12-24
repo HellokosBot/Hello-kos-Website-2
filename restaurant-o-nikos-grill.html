@@ -1,333 +1,542 @@
 <!DOCTYPE html>
-<html lang="nl" data-hk-own="1">
+<html lang="nl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1">
-  <meta name="theme-color" content="#0D1F1F">
-  <title>O Nikos Grill – Hello Kos</title>
-  <style>
-    :root {
-      --petrol: #3A9A9A; --petrol-dark: #2A7A7A; --petrol-deep: #1A4A4A;
-      --bg: #0D1A1A; --bg-card: #152525; --bg-header: rgba(13, 26, 26, 0.92);
-      --text: #E8EDE8; --text-soft: #A0B0A0;
-      --border: rgba(58, 154, 154, 0.18); --gold: #E0B040; --gold-dark: #C4920F;
-      --safe-top: env(safe-area-inset-top, 0px); --safe-bottom: env(safe-area-inset-bottom, 0px);
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: var(--bg); color: var(--text); line-height: 1.55;
-      padding-top: var(--safe-top); padding-bottom: var(--safe-bottom);
-    }
-    .app-header {
-      position: sticky; top: 0; z-index: 100;
-      display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
-      padding: 14px 16px; background: var(--bg-header);
-      backdrop-filter: blur(18px); border-bottom: 1px solid var(--border);
-    }
-    .back-btn { grid-column: 1; color: var(--petrol); font-weight: 600; text-decoration: none; font-size: 0.9rem; }
-    .logo { grid-column: 2; justify-self: center; display: flex; align-items: center; gap: 8px; text-decoration: none; }
-    .logo-icon { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(145deg, #F0C040, #D4A017); display: flex; align-items: center; justify-content: center; color: #FFFDF5; font-size: 20px; }
-    .logo-text { font-size: 1.2rem; font-weight: 700; color: var(--gold); font-family: Georgia, serif; }
-    .logo-text span { color: var(--gold-dark); font-style: italic; }
-    .lang-wrap { grid-column: 3; justify-self: end; position: relative; }
-    .lang-btn { display: flex; align-items: center; gap: 6px; background: rgba(58,154,154,0.15); border: 1px solid var(--border); color: var(--text); font-weight: 700; font-size: 0.85rem; padding: 6px 10px; border-radius: 20px; cursor: pointer; }
-    .lang-menu { display: none; position: absolute; right: 0; top: 44px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; min-width: 140px; box-shadow: 0 8px 24px rgba(0,0,0,0.4); z-index: 200; }
-    .lang-menu.open { display: block; }
-    .lang-option { display: flex; align-items: center; gap: 8px; width: 100%; padding: 10px 14px; background: none; border: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
-    .lang-option:hover, .lang-option.active { background: rgba(58,154,154,0.18); }
-    .main { max-width: 480px; margin: 0 auto; padding: 0 0 40px; }
-    .hero { position: relative; width: 100%; aspect-ratio: 16/11; overflow: hidden; background: #1a2525; }
-    .hero img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .hero-cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 28px 16px 14px; background: linear-gradient(to top, rgba(0,0,0,0.6), transparent); color: #fff; }
-    .hero-cap .area { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; opacity: 0.9; }
-    .hero-cap h1 { font-size: 1.5rem; font-weight: 800; margin-top: 2px; letter-spacing: -0.02em; }
-    .content { padding: 16px 16px 0; }
-    .badge-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
-    .badge { background: rgba(58,154,154,0.15); color: #99f6e4; font-size: 0.72rem; font-weight: 700; padding: 5px 11px; border-radius: 999px; border: 1px solid var(--border); }
-    .block { background: var(--bg-card); border-radius: 16px; padding: 15px 16px; margin-bottom: 12px; border: 1px solid var(--border); }
-    .block h2 { font-size: 1rem; color: var(--text); margin-bottom: 8px; }
-    .block p { font-size: 0.92rem; color: var(--text); margin-bottom: 0; }
-    .img-full { margin: 0 0 12px; border-radius: 16px; overflow: hidden; border: 1px solid var(--border); }
-    .img-full img { width: 100%; display: block; max-height: 210px; object-fit: cover; }
-    .img-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 12px; }
-    .img-pair img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; display: block; border: 1px solid var(--border); }
-    .actions { display: flex; flex-direction: column; gap: 8px; margin: 8px 0 12px; }
-    .btn { display: flex; align-items: center; justify-content: center; width: 100%; padding: 13px 16px; border-radius: 14px; font-weight: 700; font-size: 0.9rem; text-decoration: none; }
-    .btn-map { background: var(--bg-card); color: var(--text); border: 2px solid var(--petrol); }
-    .btn-call { background: var(--petrol); color: #fff; }
-    .footer { text-align: center; padding: 16px; font-size: 0.75rem; color: var(--text-soft); }
-      .h-row { display: flex; justify-content: space-between; gap: 8px; padding: 5px 0; border-bottom: 1px solid var(--border); font-size: 0.86rem; }
-    .btn-call { background: var(--petrol); color: #fff; margin-bottom: 8px; }
-    .map-row { display: flex; flex-direction: row; flex-wrap: nowrap; gap: 8px; width: 100%; margin: 8px 0 12px; }
-    .map-row .btn { flex: 1 1 0; width: 0; min-width: 0; gap: 6px; padding: 12px 8px; font-size: 0.82rem; }
-    .map-row .pin { flex: 0 0 16px; width: 16px; height: 16px; }
-      .btn svg { flex: 0 0 auto; }
-    .btn-wa, .btn-call { display: flex; align-items: center; justify-content: center; gap: 8px; }
-  
-    .act-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; margin: 4px 0 12px; max-width: 100%; }
-    .act-row .pill { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: auto; max-width: 100%; box-sizing: border-box; padding: 10px 16px; border-radius: 999px; font-weight: 700; font-size: 0.92rem; line-height: 1.15; text-decoration: none; }
-    .act-row .pill svg { width: 18px; height: 18px; flex: 0 0 18px; display: block; }
-    .act-row .pill-call, .act-row .pill-book { background: var(--petrol); color: #fff; }
-    .act-row .pill-wa { background: #25D366; color: #fff; }
-  
-    .photo-gallery { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 12px; }
-    .photo-gallery img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; display: block; border: 1px solid var(--border); }
-    .photo-gallery img.wide { grid-column: 1 / -1; aspect-ratio: 16/10; }
-  </style>
-<link rel="stylesheet" href="hello-kos.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#efe2c6">
+<title>O Nikos Grill – Hello Kos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="home.css?v=68">
+<link rel="stylesheet" href="hk-hero.css?v=1">
+<link rel="stylesheet" href="hk-phone-deck.css?v=7">
+<style>
+html, body { background: #efe2c6; color-scheme: light; }
+.phone.tn-page.lb-page { background: #efe2c6; }
+.phone.lb-page .banner.banner-tn > img {
+  object-position: center 50%;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 82%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 82%, transparent 100%);
+}
+.phone.lb-page .banner.banner-tn .brand { left: 4%; right: auto; transform: none; top: 0; width: 50%; filter: none; }
+.phone.lb-page .banner.banner-tn .hero-title {
+  position: absolute; left: 14px; right: auto; bottom: 14%; top: auto; z-index: 4; margin: 0; max-width: 65%;
+  text-align: left; color: #fff; font-family: "Manrope", "Segoe UI", sans-serif;
+  font-size: 1.45rem; font-weight: 700; line-height: 1.2;
+  text-shadow: 0 2px 12px rgba(0,0,0,.85), 0 1px 4px rgba(0,0,0,.8);
+}
+.phone.lb-page .tn h2 { font-size: 1.05rem; font-weight: 800; line-height: 1.3; color: #111; }
+.phone.lb-page .tn p { font-size: 0.96rem; font-weight: 500; line-height: 1.55; color: #1b1b1b; }
+.phone.tn-page.lb-page > .sheet { margin-top: -16px !important; padding-top: 0; background: transparent; } /* tegel ligt 16px over de zachte overgang foto → vage doorloop */
+.phone.lb-page .tn { padding-top: 0; }
+.phone.lb-page .tn-bleed,
+.phone.lb-page .tn-bleed.hk-hero-bleed {
+  /* begint precies op de onderrand van de scherpe foto (banner = 16:10 = 62.5cqw) */
+  position: absolute; left: 0; right: 0; top: 51.25cqw; height: calc(11.25cqw + 230px); z-index: 0;
+  background: none !important; overflow: hidden; pointer-events: none;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 35%, rgba(0,0,0,.45) 65%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 35%, rgba(0,0,0,.45) 65%, transparent 100%);
+}
+.phone.lb-page .tn-bleed::before { display: none; }
+.phone.lb-page .tn-bleed .ext {
+  /* spiegelbeeld van dezelfde uitsnede als de headerfoto: rij 0 hier = onderste rij van de foto */
+  position: absolute; left: -6%; width: 112%; top: 0; height: 62.5cqw;
+  object-fit: cover; object-position: center 50%;
+  transform: scaleY(-1); filter: blur(22px) saturate(1.15); pointer-events: none;
+}
+.phone.lb-page .map-row {
+  display: flex; flex-direction: row; flex-wrap: nowrap; gap: 8px; margin: 10px 0 0;
+}
+.phone.lb-page .map-btn {
+  flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 10px 8px; background: #c2bba9; color: #12393b; border: 1px solid #b7b09a; border-radius: 14px;
+  font-weight: 800; font-size: .95rem; text-decoration: none; box-shadow: 0 3px 0 #a89f88;
+}
+.phone.lb-page .map-btn:active, .phone.lb-page .map-btn.hk-pressed {
+  background: #7a6b50; color: #fff; transform: translateY(2px); box-shadow: inset 0 2px 5px rgba(0,0,0,.16);
+}
+.phone.lb-page .map-logo { width: 24px; height: 24px; flex: 0 0 24px; display: block; object-fit: contain; background: transparent; }
+
+.phone.lb-page .hero-tools { position: absolute; top: 10px; right: 10px; z-index: 6; display: flex; gap: 8px; }
+.phone.lb-page .fav-btn { width: 38px; height: 38px; border: 0; padding: 0; border-radius: 50%; background: rgba(255,255,255,.94); box-shadow: 0 2px 8px rgba(0,0,0,.28); display: flex; align-items: center; justify-content: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.phone.lb-page .fav-btn svg { width: 21px; height: 21px; display: block; }
+.phone.lb-page .fav-btn path { fill: none; stroke: #c81e4f; stroke-width: 2.2; }
+.phone.lb-page .fav-btn.on path { fill: #e0245e; stroke: #e0245e; }
+.phone.lb-page .fav-btn:active { transform: scale(.9); }
+.phone.lb-page .lb-intro { position: relative; margin: 0 0 14px; padding: 15px 16px; background: #fbf3dc; border: 1px solid #c2bba9; border-left: 5px solid #e6a825; border-radius: 18px; color: #1b1b1b; }
+.phone.lb-page .lb-intro h2 { margin: 0 0 2px; }
+.phone.lb-page .lb-intro h3, .phone.lb-page .tn-card h3 { margin: 10px 0 4px; font-size: .98rem; font-weight: 800; color: #111; }
+.phone.lb-page .lb-intro h3:first-of-type { margin-top: 4px; }
+.phone.lb-page .lb-intro p { margin: 0; }
+.phone.lb-page .facts { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.phone.lb-page .facts li { display: flex; gap: 10px; align-items: flex-start; font-size: .94rem; line-height: 1.4; color: #1b1b1b; }
+.phone.lb-page .facts li > span:last-child { display: flex; flex-direction: column; }
+.phone.lb-page .facts b { font-weight: 800; color: #111; }
+.phone.lb-page .f-ic { flex: 0 0 32px; width: 32px; height: 32px; border-radius: 10px; background: #f4efe3; border: 1px solid #e1d6bf; display: flex; align-items: center; justify-content: center; font-size: 1rem; }
+.phone.lb-page .photo-card { margin: 0 0 14px; border-radius: 16px; overflow: hidden; border: 1px solid #d5cebe; background: #fff; }
+.phone.lb-page .photo-card img { width: 100%; height: auto; display: block; cursor: zoom-in; }
+.phone.lb-page .intro-aerial { margin: 12px 0; }
+.phone.lb-page .intro-aerial img {
+  display: block; width: 100%; height: auto; max-height: 460px; object-fit: contain; margin: 0 auto;
+  border-radius: 12px; border: 1px solid #d5cebe; cursor: zoom-in; background: #0d3b5c;
+}
+.phone.lb-page .zone-legend { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.phone.lb-page .zone-pill { display: flex; align-items: flex-start; gap: 8px; padding: 8px 10px; border-radius: 12px; background: #fff; border: 1px solid #d5cebe; font-size: .8rem; line-height: 1.3; color: #3b3626; }
+.phone.lb-page .zone-pill b { display: block; font-size: .88rem; font-weight: 800; color: #111; }
+.phone.lb-page .zdot { flex: 0 0 12px; width: 12px; height: 12px; border-radius: 50%; margin-top: 3px; }
+.phone.lb-page .zdot.kos { background: #ff8a4c; } .phone.lb-page .zdot.lam { background: #38e1c6; }
+.phone.lb-page .vibe-lines { display: flex; flex-direction: column; gap: 4px; margin-top: 2px; }
+.phone.lb-page .vibe-lines > span { display: flex; align-items: flex-start; gap: 7px; }
+.phone.lb-page .vibe-lines .zdot { flex-basis: 10px; width: 10px; height: 10px; margin-top: 5px; }
+.phone.lb-page .vibe-lines b { margin-right: 3px; }
+.phone.lb-page .intro-aerial figcaption {
+  margin-top: 6px; font-size: .8rem; font-weight: 600; color: #5a5340; line-height: 1.35; text-align: center;
+}
+.phone.lb-page .bus-btn {
+  display: flex; align-items: center; gap: 12px; margin-top: 12px; padding: 12px 14px;
+  border-radius: 14px; text-decoration: none; color: #12393b;
+  background: linear-gradient(180deg, #f7f1e4 0%, #efe6d5 55%, #e7dcc6 100%);
+  border: 1.5px solid #c9b592; box-shadow: 0 3px 0 #c2ab83;
+}
+.phone.lb-page .bus-btn:active, .phone.lb-page .bus-btn.hk-pressed { transform: translateY(2px); box-shadow: 0 1px 0 #a89f88; }
+.phone.lb-page .bus-ic {
+  flex: 0 0 38px; width: 38px; height: 38px; border-radius: 11px; background: #1565c0; color: #fff;
+  display: flex; align-items: center; justify-content: center;
+}
+.phone.lb-page .bus-ic svg { width: 22px; height: 22px; display: block; }
+.phone.lb-page .bus-txt { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.phone.lb-page .bus-txt strong { font-size: .95rem; font-weight: 800; line-height: 1.2; color: #12393b; }
+.phone.lb-page .bus-txt small { font-size: .78rem; font-weight: 600; color: #5a5340; line-height: 1.25; }
+.phone.lb-page .bus-arr { margin-left: auto; font-size: 1.3rem; font-weight: 800; color: #7a6b50; }
+#lbLb {
+  position: fixed; inset: 0; z-index: 9999; background: rgba(0,0,0,.92);
+  display: flex; align-items: center; justify-content: center; padding: 16px;
+  touch-action: pinch-zoom pan-x pan-y;
+}
+#lbLb[hidden] { display: none; }
+#lbLb img { max-width: 100%; max-height: 92vh; border-radius: 10px; object-fit: contain; }
+#lbLbClose {
+  position: fixed; top: 14px; right: 14px; width: 42px; height: 42px; border-radius: 50%;
+  background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.35); color: #fff;
+  font-size: 1.3rem; font-weight: 800; cursor: pointer;
+}
+
+.phone.lb-page .lb-intro p + p { margin-top: 10px; }
+.phone.lb-page .story-photo { margin: 12px 0; border-radius: 14px; overflow: hidden; border: 1px solid #d5cebe; background: #fff; }
+.phone.lb-page .story-photo img { width: 100%; height: auto; display: block; cursor: zoom-in; }
+.phone.lb-page .banner.banner-tn .brand { filter: drop-shadow(0 0 5px rgba(255,255,255,.85)) drop-shadow(0 0 2px rgba(255,255,255,.9)); }
+.phone.lb-page .banner.banner-tn .hk-brand-tagline text { fill: #111 !important; }
+.phone.lb-page .f-ic svg { width: 18px; height: 18px; display: block; }
+/* Restaurantpagina: elk blok in een eigen beige tegel, los van de andere blokken */
+.phone.lb-page .tn-card { margin: 0 0 14px; padding: 15px 16px; background: #fbf3dc; border: 1px solid #c2bba9; border-radius: 18px; color: #1b1b1b; box-shadow: 0 2px 6px rgba(0,0,0,.06); }
+.phone.lb-page .tn-card h2 { margin: 0 0 6px; }
+.phone.lb-page .contact-row { display: flex; flex-direction: row; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; }
+.phone.lb-page .contact-row .map-btn { flex: 1 1 0; min-width: 120px; }
+.phone.lb-page .gal-hint { margin: 0 0 10px; font-size: .82rem; font-weight: 600; color: #5a5340; }
+.phone.lb-page .photo-gallery { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.phone.lb-page .photo-gallery img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; display: block; border: 1px solid #d5cebe; cursor: zoom-in; background: #fff; }
+.phone.lb-page .photo-gallery img.wide { grid-column: 1 / -1; aspect-ratio: 550 / 207; object-position: center 60%; }
+</style>
 <link rel="stylesheet" href="hk-click.css?v=2">
 </head>
 <body>
-  <header class="app-header">
-  <div class="nav-btns">
-    <a class="nav-btn" href="index.html" title="Home">🏠</a>
-    <a class="nav-btn" href="javascript:history.back()" title="Terug">←</a>
-  </div>
-  <a class="logo" href="index.html"><span class="logo-icon">🔅</span><span class="logo-text">Hello <span>Kos</span></span></a>
-  <div class="lang-wrap">
-    <button class="lang-btn" id="langBtn" type="button" aria-haspopup="true" aria-expanded="false"><span id="flag">🇳🇱</span> <span id="code">NL</span></button>
-    <div class="lang-menu" id="langMenu">
-      <button class="lang-option" data-lang="nl" data-flag="🇳🇱" type="button">🇳🇱 Nederlands</button>
-      <button class="lang-option" data-lang="de" data-flag="🇩🇪" type="button">🇩🇪 Deutsch</button>
-      <button class="lang-option" data-lang="en" data-flag="🇬🇧" type="button">🇬🇧 English</button>
-      <button class="lang-option" data-lang="it" data-flag="🇮🇹" type="button">🇮🇹 Italiano</button>
-      <button class="lang-option" data-lang="tr" data-flag="🇹🇷" type="button">🇹🇷 Türkçe</button>
-      <button class="lang-option" data-lang="es" data-flag="🇪🇸" type="button">🇪🇸 Español</button>
+<div class="phone tn-page lb-page hk-hero-host">
+  <header class="banner banner-tn">
+    <img src="img/hk/rest-nikos.jpg" class="hk-zoom" alt="O Nikos Grill in Kos-stad" data-alt="alt1">
+    <div class="banner-shade"></div>
+    <div class="brand brand--tl">
+      <img src="img/hk/logo-header-darksun.svg" data-hk-logo="1" width="977" height="418" alt="Hello Kos">
+      <svg class="brand-tagline hk-brand-tagline" viewBox="0 0 977 418" aria-hidden="true" focusable="false"><text data-i18n="tagline" x="524" y="374" text-anchor="middle" dominant-baseline="central">Kos in je broekzak</text></svg>
     </div>
-  </div>
-</header>
-<div class="overlay" id="overlay"></div>
-
-  <main class="main">
-    <div class="hero">
-      <img src="img/hk/rest-nikos.jpg" alt="O Nikos Grill" loading="eager">
-      <div class="hero-cap"><h1>O Nikos Grill</h1></div>
+    <div class="hero-tools">
+      <button type="button" class="fav-btn" id="favBtn" data-fav="restaurant-o-nikos-grill" aria-pressed="false" aria-label="Bewaar als favoriet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.7-9.4-9.3C1.2 8.3 3.4 5 6.8 5c2 0 3.5 1.1 4.2 2.6h2C13.7 6.1 15.2 5 17.2 5c3.4 0 5.6 3.3 4.2 6.7C19.5 16.3 12 21 12 21z"/></svg></button>
     </div>
-    <div class="content">
-      <div class="block"><h2 data-i18n="h1">Over dit restaurant</h2><p data-i18n="p1">O Nikos Grill is al jaren een van de populairste en meest geliefde gyros-plekken in Kos-stad. Het is een oude, traditionele zaak die al heel lang bestaat, en bekend bij mensen die als toerist al wat langer komen. Het ziet er misschien niet meteen heel uitnodigend uit door de eenvoud, maar dat is juist waarom veel locals en oudere gasten hier graag komen.</p></div>
-      <div class="img-full"><img src="img/hk/restaurant-o-nikos-grill-01.jpg" alt="" loading="lazy"></div>
-      <div class="block"><h2 data-i18n="h2">Sfeer & eten</h2><p data-i18n="p2">Als je zin hebt in een echte Griekse gyros, dan mag je dit adres niet overslaan. Veel locals en terugkerende bezoekers zien het als een van de beste gyros-plekken van het eiland. Dit is een eenvoudige, no-nonsense grill waar ze al jaren hetzelfde doen: verse gyros van goede kwaliteit tegen een eerlijke prijs.</p></div>
-      <div class="img-full"><img src="img/jwwb/2539f6d213-caption-2026-03-24t002515-700-high.jpg" alt="" loading="lazy"></div>
-      <div class="block"><h2 data-i18n="h3">Praktisch</h2><p data-i18n="p3">De gyros is sappig en goed gekruid. Je kunt kiezen voor varkensvlees of kip, en hij wordt geserveerd met verse groenten van Kos zelf. Ook de yoghurt voor de tzatziki komt van Kos. Veel mensen zeggen dat dit de lekkerste en meest genereuze gyros is die ze op Kos hebben gegeten. De tasting platter is ideaal met z’n tweeën of om meer specialiteiten te proberen: stifado, souvlaki, saganaki, keftedakia, gyros en nog meer gegrild vlees, tzatziki, pita en bijgerechten op één grote schaal. Je vindt O Nikos Grill in het centrum van Kos-stad, in de straat achter de haven. Handig voor de lunch, wanneer er ook pitta gyros is, of voor een vroege avondmaaltijd.</p></div>
-      <div class="img-full"><img src="img/hk/restaurant-o-nikos-grill-02.jpg" alt="" loading="lazy"></div>
-      <div class="block"><h2 data-i18n="hoursH">Openingstijden</h2>
-        <div class="hours">
-        <div class="h-row"><span data-i18n="d0">Maandag</span><span>12:00–23:00</span></div>
-        <div class="h-row"><span data-i18n="d1">Dinsdag</span><span>12:00–23:00</span></div>
-        <div class="h-row"><span data-i18n="d2">Woensdag</span><span>12:00–23:00</span></div>
-        <div class="h-row"><span data-i18n="d3">Donderdag</span><span>12:00–23:00</span></div>
-        <div class="h-row"><span data-i18n="d4">Vrijdag</span><span>12:00–23:00</span></div>
-        <div class="h-row"><span data-i18n="d5">Zaterdag</span><span>12:00–23:00</span></div>
-        <div class="h-row"><span data-i18n="d6">Zondag</span><span>12:00–23:00</span></div>
+    <h1 class="hero-title" data-i18n="title">O Nikos Grill</h1>
+  </header>
+  <div class="tn-bleed hk-hero-bleed" aria-hidden="true"><img class="ext" src="img/hk/rest-nikos.jpg" alt=""></div>
+  <div class="sheet">
+    <main class="tn">
+      <section class="lb-intro">
+        <h2 data-i18n="hStory">Het restaurant</h2>
+        <div id="readText">
+          <p data-i18n="s1">O Nikos Grill ligt midden in het centrum van Kos-stad, in de winkelstraat net achter de haven. Van buiten ziet de zaak er heel eenvoudig uit, bijna als een snackbar voor een snelle hap, dus je loopt er makkelijk zo voorbij.</p>
+          <figure class="story-photo"><img src="img/hk/restaurant-o-nikos-grill-03.jpg" class="hk-zoom" alt="Gegrilde gerechten bij O Nikos Grill" data-alt="alt2" loading="lazy"></figure>
+          <p data-i18n="s2">Toch is het vooral bekend bij de locals en bij mensen die al jaren naar Kos komen: zij weten hoe goed het hier is. Wat je niet mag overslaan, is de proeverij met 14 verschillende authentieke Griekse gerechten, van huisgemaakte stifado en gehaktballetjes in tomatensaus tot gyros.</p>
+          <figure class="story-photo"><img src="img/hk/restaurant-o-nikos-grill-07.jpg" class="hk-zoom" alt="Gyros en specialiteiten bij O Nikos Grill" data-alt="alt3" loading="lazy"></figure>
+          <p data-i18n="s3">Tussen de middag is een pita gyros een prima lunch. 's Avonds kies je een royale portie gyros, de proeverij of een van de vele andere gerechten.</p>
         </div>
-      </div>
-      <div class="act-row">
-        <a class="pill pill-call" href="tel:+302242049940"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1 11.4 11.4 0 0 0 .57 3.6 1 1 0 0 1-.25 1L6.6 10.8z"/></svg><span data-i18n="callBtn">Bellen</span></a>
-        <a class="pill pill-wa" href="https://wa.me/306944733657" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.7-1.2A9 9 0 1 0 12 3zm-2.1 4.3c.2 0 .4.1.5.3l.8 1.8c.1.2 0 .4-.1.5l-.4.4c-.1.1-.1.3 0 .4.3.5.8 1.1 1.2 1.5a5.7 5.7 0 0 0 1.7 1c.2.1.4 0 .5-.1.2-.1.7-.7.8-.9s.2 0 .5-.1 1.4.7 1.6.8.3.2.5.3.1.6-.1 1.1-.5 1-1.5 1-.7.1-2.7-.6c-2.3-.9-3.8-3.2-3.9-3.4s-.8-2-.9-2.3.6-1.6.8-1.9.4-.3.6-.3z"/></svg><span data-i18n="waBtn">Reserveren</span></a>
-      </div>
-      <div class="map-row">
-        <a class="btn btn-map" href="https://maps.app.goo.gl/kGq4Cd4rxP2pyPMe6" target="_blank" rel="noopener"><svg class="pin" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg><span data-i18n="gmaps">Google Maps</span></a>
-        <a class="btn btn-map" href="https://maps.apple.com/?q=O%20Nikos%20Grill%20Kos" target="_blank" rel="noopener"><svg class="pin" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg><span data-i18n="iphone">iPhone</span></a>
-      </div>
-      <div class="photo-gallery"><img src="img/jwwb/f2e8cecb64-caption-2026-03-24t002542-871-high.jpg" alt="" loading="lazy"><img src="img/jwwb/6ad2ec028c-caption-2026-03-24t002532-404-high.jpg" alt="" loading="lazy"><img src="img/jwwb/48f0b713c2-caption-2026-03-24t002515-700-high-p6ipmh.jpg" alt="" loading="lazy"><img src="img/jwwb/fb5b75f052-caption-2026-03-24t002502-015-high-j71wb8.jpg" alt="" loading="lazy"><img src="img/jwwb/749540a78a-caption-2026-03-24t002447-788-high.jpg" alt="" loading="lazy"><img src="img/hk/restaurant-o-nikos-grill-03.jpg" alt="" loading="lazy"><img src="img/hk/restaurant-o-nikos-grill-04.jpg" alt="" loading="lazy"><img src="img/hk/restaurant-o-nikos-grill-05.jpg" alt="" loading="lazy"><img src="img/hk/restaurant-o-nikos-grill-06.jpg" alt="" loading="lazy"><img src="img/hk/restaurant-o-nikos-grill-07.jpg" alt="" loading="lazy"><img src="img/hk/restaurant-o-nikos-grill-08.jpg" alt="" loading="lazy"><img src="img/hk/restaurant-o-nikos-grill-09.jpg" alt="" loading="lazy"><img src="img/hk/restaurant-o-nikos-grill-10.jpg" alt="" loading="lazy"><img src="img/hk/restaurant-o-nikos-grill-11.jpg" alt="" loading="lazy"></div>
-    </div>
-  </main>
-  <footer class="footer">Hello Kos</footer>
+      </section>
+
+      <section class="tn-card">
+        <h2 data-i18n="hFacts">In het kort</h2>
+        <ul class="facts">
+          <li><span class="f-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 3v7a2 2 0 0 0 4 0V3M9 10v11M16 3c-1.5 1.5-2 4-2 6.5 0 1.5.8 2.5 2 2.5v9" fill="none" stroke="#12393b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b data-i18n="f1T">Keuken</b><span data-i18n="f1">Griekse gyros, souvlaki en gegrild vlees</span></span></li>
+          <li><span class="f-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 19c0-8 5-13 14-14 0 9-5 14-14 14z" fill="none" stroke="#12393b" stroke-width="1.8" stroke-linejoin="round"/><path d="M5 19c3-4 6-7 10-9" fill="none" stroke="#12393b" stroke-width="1.8" stroke-linecap="round"/></svg></span><span><b data-i18n="f2T">Dieetwensen</b><span data-i18n="f2">Vegetarische en vegan opties mogelijk</span></span></li>
+          <li><span class="f-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 18h18M7 18a5 5 0 0 1 10 0M12 6v2M5.6 9.6l1.4 1.4M18.4 9.6 17 11" fill="none" stroke="#12393b" stroke-width="1.8" stroke-linecap="round"/></svg></span><span><b data-i18n="f3T">Sfeer</b><span data-i18n="f3">Eenvoudig en no-nonsense, in een straat achter de haven</span></span></li>
+          <li><span class="f-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="#12393b" stroke-width="1.8"/><path d="M12 7.5V12l3 2" fill="none" stroke="#12393b" stroke-width="1.8" stroke-linecap="round"/></svg></span><span><b data-i18n="f4T">Openingstijden</b><span data-i18n="f4">Ma t/m za 11:30 – 23:00, zo vanaf 18:00</span></span></li>
+          <li><span class="f-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2" fill="none" stroke="#12393b" stroke-width="1.8"/><path d="M4 10h16M8 3v4M16 3v4M8.5 15l2.5 2.5 4.5-4.5" fill="none" stroke="#12393b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b data-i18n="f5T">Reserveren</b><span data-i18n="f5">Niet nodig, je kunt gewoon binnenlopen</span></span></li>
+        </ul>
+        <div class="contact-row">
+          <a class="map-btn" href="tel:+302242049940"><span data-i18n="b1">Bellen</span></a>
+        </div>
+      </section>
+
+      <section class="tn-card">
+        <h2 data-i18n="hLoc">Locatie</h2>
+        <div class="map-row">
+          <a class="map-btn" href="https://www.google.com/maps/search/?api=1&amp;query=36.8939901%2C27.2829823" target="_blank" rel="noopener"><img class="map-logo" src="img/icons/google-maps.png" alt="" width="24" height="24"><span>Google</span></a>
+          <a class="map-btn" href="https://maps.apple.com/?ll=36.8939901,27.2829823&amp;q=O%20Nikos%20Grill" target="_blank" rel="noopener"><img class="map-logo" src="img/icons/apple-maps.png" alt="" width="24" height="24"><span>Apple</span></a>
+        </div>
+      </section>
+      <section class="tn-card">
+        <h2 data-i18n="hPhotos">Sfeer &amp; gerechten</h2>
+        <p class="gal-hint" data-i18n="hint">Tik op een foto om hem groter te bekijken</p>
+        <div class="photo-gallery">
+          <img src="img/hk/restaurant-o-nikos-grill-01.jpg" class="hk-zoom" alt="Sfeer en gerechten bij O Nikos Grill (1)" data-alt="alt4" loading="lazy">
+          <img src="img/hk/restaurant-o-nikos-grill-02.jpg" class="hk-zoom" alt="Sfeer en gerechten bij O Nikos Grill (2)" data-alt="alt5" loading="lazy">
+          <img src="img/hk/restaurant-o-nikos-grill-04.jpg" class="hk-zoom" alt="Sfeer en gerechten bij O Nikos Grill (3)" data-alt="alt6" loading="lazy">
+          <img src="img/hk/restaurant-o-nikos-grill-05.jpg" class="hk-zoom" alt="Sfeer en gerechten bij O Nikos Grill (4)" data-alt="alt7" loading="lazy">
+          <img src="img/hk/restaurant-o-nikos-grill-06.jpg" class="hk-zoom" alt="Sfeer en gerechten bij O Nikos Grill (5)" data-alt="alt8" loading="lazy">
+          <img src="img/hk/restaurant-o-nikos-grill-08.jpg" class="hk-zoom" alt="Sfeer en gerechten bij O Nikos Grill (6)" data-alt="alt9" loading="lazy">
+          <img src="img/hk/restaurant-o-nikos-grill-09.jpg" class="hk-zoom" alt="Sfeer en gerechten bij O Nikos Grill (7)" data-alt="alt10" loading="lazy">
+          <img src="img/hk/restaurant-o-nikos-grill-10.jpg" class="hk-zoom" alt="Sfeer en gerechten bij O Nikos Grill (8)" data-alt="alt11" loading="lazy">
+          <img src="img/hk/restaurant-o-nikos-grill-11.jpg" class="hk-zoom" alt="Sfeer en gerechten bij O Nikos Grill (9)" data-alt="alt12" loading="lazy">
+          <img src="img/jwwb/2539f6d213-caption-2026-03-24t002515-700-high.jpg" class="hk-zoom" alt="Sfeer en gerechten bij O Nikos Grill (10)" data-alt="alt13" loading="lazy">
+          <img src="img/jwwb/f2e8cecb64-caption-2026-03-24t002542-871-high.jpg" class="hk-zoom" alt="Sfeer en gerechten bij O Nikos Grill (11)" data-alt="alt14" loading="lazy">
+          <img src="img/jwwb/6ad2ec028c-caption-2026-03-24t002532-404-high.jpg" class="hk-zoom" alt="Sfeer en gerechten bij O Nikos Grill (12)" data-alt="alt15" loading="lazy">
+          <img src="img/jwwb/749540a78a-caption-2026-03-24t002447-788-high.jpg" class="hk-zoom" alt="Sfeer en gerechten bij O Nikos Grill (13)" data-alt="alt16" loading="lazy">
+          <img src="img/hk/gyros-o-nikos-01.jpg" class="hk-zoom" alt="Sfeer en gerechten bij O Nikos Grill (14)" data-alt="alt17" loading="lazy">
+          <img src="img/hk/gyros-o-nikos-02.jpg" class="hk-zoom" alt="Sfeer en gerechten bij O Nikos Grill (15)" data-alt="alt18" loading="lazy">
+          <img src="img/hk/gyros-o-nikos-03.jpg" class="hk-zoom" alt="Sfeer en gerechten bij O Nikos Grill (16)" data-alt="alt19" loading="lazy">
+          <img src="img/hk/gyros-o-nikos-04.jpg" class="hk-zoom" alt="Sfeer en gerechten bij O Nikos Grill (17)" data-alt="alt20" loading="lazy">
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div id="lbLb" hidden role="dialog" aria-modal="true">
+  <button type="button" id="lbLbClose" aria-label="Sluiten" data-close>✕</button>
+  <img id="lbLbImg" src="" alt="">
+</div>
+
+<nav class="dock">
+  <a href="index.html"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1v-9.5z"/></svg></span><span data-i18n="navHome">Home</span></a>
+  <a href="account.html"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4zm0 2c-4.2 0-7 2.1-7 4.2V20h14v-1.8C19 16.1 16.2 14 12 14z"/></svg></span><span data-i18n="navAccount">Mijn account</span></a>
+  <a href="verlanglijst.html"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 4.6-7 9-7 9z"/></svg></span><span data-i18n="navFav">Favorieten</span></a>
+  <button type="button" id="homeSettings"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm9 4-2.1.6a7.7 7.7 0 0 1-.8 1.9l1.2 1.8-1.8 1.8-1.8-1.2a7.7 7.7 0 0 1-1.9.8L12 21l-.6-2.1a7.7 7.7 0 0 1-1.9-.8l-1.8 1.2-1.8-1.8 1.2-1.8a7.7 7.7 0 0 1-.8-1.9L3 12l2.1-.6a7.7 7.7 0 0 1 .8-1.9L4.7 7.7 6.5 5.9l1.8 1.2a7.7 7.7 0 0 1 1.9-.8L12 3l.6 2.1c.7.1 1.3.4 1.9.8l1.8-1.2 1.8 1.8-1.2 1.8c.4.6.7 1.2.8 1.9L21 12z"/></svg></span><span data-i18n="navSet">Instellingen</span></button>
+  <button type="button" id="langBtn" aria-haspopup="true" aria-expanded="false"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 12h16M12 4c2.5 2.4 2.5 13.6 0 16M12 4c-2.5 2.4-2.5 13.6 0 16" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span><span><span id="flag">🇳🇱</span> <span data-i18n="navLang">Taal</span></span></button>
+</nav>
+<div class="overlay" id="overlay"></div>
+<div class="lang-menu" id="langMenu">
+  <button class="lang-option" data-lang="nl" data-flag="🇳🇱" type="button">🇳🇱 Nederlands</button>
+  <button class="lang-option" data-lang="de" data-flag="🇩🇪" type="button">🇩🇪 Deutsch</button>
+  <button class="lang-option" data-lang="en" data-flag="🇬🇧" type="button">🇬🇧 English</button>
+  <button class="lang-option" data-lang="it" data-flag="🇮🇹" type="button">🇮🇹 Italiano</button>
+  <button class="lang-option" data-lang="tr" data-flag="🇹🇷" type="button">🇹🇷 Türkçe</button>
+  <button class="lang-option" data-lang="es" data-flag="🇪🇸" type="button">🇪🇸 Español</button>
+</div>
 
 <script>
-(function(){
-  window.HK_DICT = {
-    nl: {
-      waBtn: "Reserveren",
-      hoursH: "Openingstijden",
-      closed: "Gesloten",
-      gmaps: "Google Maps",
-      iphone: "iPhone",
-      d0: "Maandag",
-      d1: "Dinsdag",
-      d2: "Woensdag",
-      d3: "Donderdag",
-      d4: "Vrijdag",
-      d5: "Zaterdag",
-      d6: "Zondag",
-      area: "Kos-stad",
-      badge1: "Kos-stad",
-      badge2: "Gyros & grill",
-      h1: "Over dit restaurant",
-      p1: "O Nikos Grill is al jaren een van de populairste en meest geliefde gyros-plekken in Kos-stad. Het is een oude, traditionele zaak die al heel lang bestaat, en bekend bij mensen die als toerist al wat langer komen. Het ziet er misschien niet meteen heel uitnodigend uit door de eenvoud, maar dat is juist waarom veel locals en oudere gasten hier graag komen.",
-      h2: "Sfeer & eten",
-      p2: "Als je zin hebt in een echte Griekse gyros, dan mag je dit adres niet overslaan. Veel locals en terugkerende bezoekers zien het als een van de beste gyros-plekken van het eiland. Dit is een eenvoudige, no-nonsense grill waar ze al jaren hetzelfde doen: verse gyros van goede kwaliteit tegen een eerlijke prijs.",
-      h3: "Praktisch",
-      p3: "De gyros is sappig en goed gekruid. Je kunt kiezen voor varkensvlees of kip, en hij wordt geserveerd met verse groenten van Kos zelf. Ook de yoghurt voor de tzatziki komt van Kos. Veel mensen zeggen dat dit de lekkerste en meest genereuze gyros is die ze op Kos hebben gegeten. De tasting platter is ideaal met z’n tweeën of om meer specialiteiten te proberen: stifado, souvlaki, saganaki, keftedakia, gyros en nog meer gegrild vlees, tzatziki, pita en bijgerechten op één grote schaal. Je vindt O Nikos Grill in het centrum van Kos-stad, in de straat achter de haven. Handig voor de lunch, wanneer er ook pitta gyros is, of voor een vroege avondmaaltijd.",
-      mapBtn: "Locatie op de kaart",
-      callBtn: "Bellen"
-    },
-    en: {
-      waBtn: "Book",
-      hoursH: "Opening hours",
-      closed: "Closed",
-      gmaps: "Google Maps",
-      iphone: "iPhone",
-      d0: "Monday",
-      d1: "Tuesday",
-      d2: "Wednesday",
-      d3: "Thursday",
-      d4: "Friday",
-      d5: "Saturday",
-      d6: "Sunday",
-      area: "Kos town",
-      badge1: "Kos town",
-      badge2: "Gyros & grill",
-      h1: "About this restaurant",
-      p1: "O Nikos Grill has for years been one of the most popular and best-loved gyros places in Kos town. It is an old, traditional place that has been here a long time, and known to people who have been coming as a tourist for a while. It may not look inviting at first because it is plain, and that is exactly why many locals and older guests like to come.",
-      h2: "Atmosphere & food",
-      p2: "If you want a real Greek gyros, do not skip this address. Many locals and returning visitors see it as one of the best gyros places on the island. It is a simple, no-nonsense grill that has done the same thing for years: fresh gyros of good quality at an honest price.",
-      h3: "Practical",
-      p3: "The gyros is juicy and well seasoned. You can choose pork or chicken, served with fresh vegetables from Kos itself. The yoghurt for the tzatziki also comes from Kos. Many people say this is the tastiest and most generous gyros they have eaten on Kos. The tasting platter is ideal for two, or if you want to try more specialities: stifado, souvlaki, saganaki, keftedakia, gyros and more grilled meat, tzatziki, pita and sides on one large platter. You find O Nikos Grill in the centre of Kos town, in the street behind the harbour. Handy for lunch, when there is also pitta gyros, or for an early evening meal.",
-      mapBtn: "Location on the map",
-      callBtn: "Call"
-    },
-    de: {
-      waBtn: "Reservieren",
-      hoursH: "Öffnungszeiten",
-      closed: "Geschlossen",
-      gmaps: "Google Maps",
-      iphone: "iPhone",
-      d0: "Montag",
-      d1: "Dienstag",
-      d2: "Mittwoch",
-      d3: "Donnerstag",
-      d4: "Freitag",
-      d5: "Samstag",
-      d6: "Sonntag",
-      area: "Kos-Stadt",
-      badge1: "Kos-Stadt",
-      badge2: "Gyros & Grill",
-      h1: "Über dieses Restaurant",
-      p1: "O Nikos Grill ist seit Jahren einer der beliebtesten Gyros-Orte in Kos-Stadt. Es ist eine alte, traditionelle Sache, die es schon sehr lange gibt, und bekannt bei Menschen, die als Tourist schon länger herkommen. Durch die Schlichtheit wirkt es vielleicht nicht sofort einladend, aber gerade deshalb kommen viele Locals und ältere Gäste gern her.",
-      h2: "Atmosphäre & Essen",
-      p2: "Wenn du Lust auf echten griechischen Gyros hast, darfst du diese Adresse nicht auslassen. Viele Locals und wiederkehrende Besucher sehen sie als einen der besten Gyros-Orte der Insel. Eine einfache, klare Grillstube, die seit Jahren dasselbe macht: frischen Gyros von guter Qualität zu einem ehrlichen Preis.",
-      h3: "Praktisch",
-      p3: "Der Gyros ist saftig und gut gewürzt. Du wählst Schwein oder Huhn, serviert mit frischem Gemüse von Kos. Auch der Joghurt fürs Tzatziki kommt von Kos. Viele sagen, das sei der leckerste und großzügigste Gyros, den sie auf Kos gegessen haben. Die Tasting Platter eignet sich zu zweit oder um mehr Spezialitäten zu probieren: Stifado, Souvlaki, Saganaki, Keftedakia, Gyros und noch mehr Grillfleisch, Tzatziki, Pita und Beilagen auf einer großen Platte. O Nikos Grill liegt im Zentrum von Kos-Stadt, in der Straße hinter dem Hafen. Praktisch zum Mittag, wenn es auch Pitta-Gyros gibt, oder für ein frühes Abendessen.",
-      mapBtn: "Standort auf der Karte",
-      callBtn: "Anrufen"
-    },
-    it: {
-      waBtn: "Prenota",
-      hoursH: "Orari",
-      closed: "Chiuso",
-      gmaps: "Google Maps",
-      iphone: "iPhone",
-      d0: "Lunedì",
-      d1: "Martedì",
-      d2: "Mercoledì",
-      d3: "Giovedì",
-      d4: "Venerdì",
-      d5: "Sabato",
-      d6: "Domenica",
-      area: "Città di Kos",
-      badge1: "Città di Kos",
-      badge2: "Gyros & grill",
-      h1: "Su questo ristorante",
-      p1: "O Nikos Grill è da anni uno dei posti di gyros più amati a Kos città. È un locale vecchio e tradizionale, che esiste da molto tempo, e noto a chi viene come turista da un po’. Forse non sembra subito invitante per la semplicità, ma è proprio per questo che molti del posto e ospiti più anziani vengono volentieri.",
-      h2: "Atmosfera & cibo",
-      p2: "Se hai voglia di un vero gyros greco, non saltare questo indirizzo. Molti del posto e visitatori che tornano lo vedono come uno dei migliori gyros dell’isola. È una grill semplice e diretta, che da anni fa la stessa cosa: gyros fresco di buona qualità a un prezzo onesto.",
-      h3: "Pratico",
-      p3: "Il gyros è succoso e ben speziato. Puoi scegliere maiale o pollo, servito con verdure fresche di Kos. Anche lo yogurt per lo tzatziki viene da Kos. Molti dicono che è il gyros più buono e generoso che hanno mangiato a Kos. Il tasting platter è ideale in due o per provare più specialità: stifado, souvlaki, saganaki, keftedakia, gyros e altra carne alla griglia, tzatziki, pita e contorni su un grande piatto. O Nikos Grill è in centro a Kos città, nella strada dietro il porto. Comodo a pranzo, quando c’è anche la pitta gyros, o per una cena presto.",
-      mapBtn: "Posizione sulla mappa",
-      callBtn: "Chiama"
-    },
-    tr: {
-      waBtn: "Rezerve et",
-      hoursH: "Çalışma saatleri",
-      closed: "Kapalı",
-      gmaps: "Google Maps",
-      iphone: "iPhone",
-      d0: "Pazartesi",
-      d1: "Salı",
-      d2: "Çarşamba",
-      d3: "Perşembe",
-      d4: "Cuma",
-      d5: "Cumartesi",
-      d6: "Pazar",
-      area: "Kos şehri",
-      badge1: "Kos şehri",
-      badge2: "Gyros & ızgara",
-      h1: "Bu restoran hakkında",
-      p1: "O Nikos Grill yıllardır Kos şehrinin en sevilen gyros yerlerinden biridir. Uzun zamandır duran eski, geleneksel bir yerdir ve turist olarak bir süredir gelenlerce bilinir. Sade olduğu için ilk bakışta davetkar görünmeyebilir; yerliler ve yaşça büyük konuklar tam da bu yüzden gelmeyi sever.",
-      h2: "Atmosfer & yemek",
-      p2: "Gerçek bir Yunan gyros’u istiyorsan bu adresi atlama. Birçok yerli ve geri gelen ziyaretçi burayı adanın en iyi gyros yerlerinden biri sayar. Yıllardır aynı işi yapan sade bir ızgaradır: iyi kalite taze gyros, dürüst bir fiyata.",
-      h3: "Pratik",
-      p3: "Gyros sulu ve iyi baharatlıdır. Domuz ya da tavuk seçersin, Kos’un kendi taze sebzeleriyle gelir. Tzatziki’nin yoğurdu da Kos’tandır. Birçok kişi bunun Kos’ta yedikleri en lezzetli ve en bol gyros olduğunu söyler. Tasting platter iki kişi için ya da daha çok spesiyal denemek için idealdir: stifado, souvlaki, saganaki, keftedakia, gyros ve daha çok ızgara et, tzatziki, pita ve yanlar tek büyük tabakta. O Nikos Grill Kos merkezinde, limanın arkasındaki sokaktadır. Öğle için, pitta gyros da varken, ya da erken akşam yemeği için uygundur.",
-      mapBtn: "Haritada konum",
-      callBtn: "Ara"
-    },
-    es: {
-      waBtn: "Reservar",
-      hoursH: "Horarios",
-      closed: "Cerrado",
-      gmaps: "Google Maps",
-      iphone: "iPhone",
-      d0: "Lunes",
-      d1: "Martes",
-      d2: "Miércoles",
-      d3: "Jueves",
-      d4: "Viernes",
-      d5: "Sábado",
-      d6: "Domingo",
-      area: "Ciudad de Kos",
-      badge1: "Ciudad de Kos",
-      badge2: "Gyros & parrilla",
-      h1: "Sobre este restaurante",
-      p1: "O Nikos Grill lleva años siendo uno de los sitios de gyros más queridos de la ciudad de Kos. Es un local viejo y tradicional, que existe desde hace mucho, y conocido por quien viene como turista desde hace tiempo. Quizá no parece acogedor a primera vista por lo sencillo, y justo por eso vienen muchos del lugar y huéspedes mayores.",
-      h2: "Ambiente & comida",
-      p2: "Si te apetece un gyros griego de verdad, no te saltes esta dirección. Muchos del lugar y visitantes que vuelven lo ven como uno de los mejores gyros de la isla. Es una parrilla simple y directa, que hace lo mismo desde hace años: gyros fresco de buena calidad a un precio honesto.",
-      h3: "Práctico",
-      p3: "El gyros es jugoso y bien sazonado. Puedes elegir cerdo o pollo, servido con verdura fresca de la propia Kos. El yogur del tzatziki también es de Kos. Muchos dicen que es el gyros más rico y generoso que han comido en Kos. La tasting platter va bien para dos o para probar más especialidades: stifado, souvlaki, saganaki, keftedakia, gyros y más carne a la brasa, tzatziki, pita y guarniciones en una bandeja grande. O Nikos Grill está en el centro de la ciudad de Kos, en la calle detrás del puerto. Cómodo para comer, cuando también hay pitta gyros, o para una cena temprano.",
-      mapBtn: "Ubicación en el mapa",
-      callBtn: "Llamar"
-    }
-  };
-
-  function setLang(l) {
-    if (!window.HK_DICT[l]) l = 'nl';
-    localStorage.setItem('hk-lang', l);
-    document.documentElement.lang = l;
-    var d = window.HK_DICT[l];
-    document.querySelectorAll('[data-i18n]').forEach(function(el){
-      var k = el.getAttribute('data-i18n');
-      if (d[k]) el.textContent = d[k];
-    });
-    var opt = document.querySelector('.lang-option[data-lang="'+l+'"]');
-    if (opt) {
-      document.getElementById('flag').textContent = opt.getAttribute('data-flag');
-      document.getElementById('code').textContent = l.toUpperCase();
-    }
-    document.querySelectorAll('.lang-option').forEach(function(o){
-      o.classList.toggle('active', o.getAttribute('data-lang') === l);
-    });
-    closeMenu();
+window.HK_PAGE = {
+  "nl": {
+    "title": "O Nikos Grill",
+    "hStory": "Het restaurant",
+    "s1": "O Nikos Grill ligt midden in het centrum van Kos-stad, in de winkelstraat net achter de haven. Van buiten ziet de zaak er heel eenvoudig uit, bijna als een snackbar voor een snelle hap, dus je loopt er makkelijk zo voorbij.",
+    "s2": "Toch is het vooral bekend bij de locals en bij mensen die al jaren naar Kos komen: zij weten hoe goed het hier is. Wat je niet mag overslaan, is de proeverij met 14 verschillende authentieke Griekse gerechten, van huisgemaakte stifado en gehaktballetjes in tomatensaus tot gyros.",
+    "s3": "Tussen de middag is een pita gyros een prima lunch. 's Avonds kies je een royale portie gyros, de proeverij of een van de vele andere gerechten.",
+    "hFacts": "In het kort",
+    "hLoc": "Locatie",
+    "hPhotos": "Sfeer & gerechten",
+    "f1T": "Keuken",
+    "f1": "Griekse gyros, souvlaki en gegrild vlees",
+    "f2T": "Dieetwensen",
+    "f2": "Vegetarische en vegan opties mogelijk",
+    "f3T": "Sfeer",
+    "f3": "Eenvoudig en no-nonsense, in een straat achter de haven",
+    "f4T": "Openingstijden",
+    "f4": "Ma t/m za 11:30 – 23:00, zo vanaf 18:00",
+    "f5T": "Reserveren",
+    "f5": "Niet nodig, je kunt gewoon binnenlopen",
+    "b1": "Bellen",
+    "hint": "Tik op een foto om hem groter te bekijken",
+    "alt1": "O Nikos Grill in Kos-stad",
+    "alt2": "Gegrilde gerechten bij O Nikos Grill",
+    "alt3": "Gyros en specialiteiten bij O Nikos Grill",
+    "alt4": "Sfeer en gerechten bij O Nikos Grill (1)",
+    "alt5": "Sfeer en gerechten bij O Nikos Grill (2)",
+    "alt6": "Sfeer en gerechten bij O Nikos Grill (3)",
+    "alt7": "Sfeer en gerechten bij O Nikos Grill (4)",
+    "alt8": "Sfeer en gerechten bij O Nikos Grill (5)",
+    "alt9": "Sfeer en gerechten bij O Nikos Grill (6)",
+    "alt10": "Sfeer en gerechten bij O Nikos Grill (7)",
+    "alt11": "Sfeer en gerechten bij O Nikos Grill (8)",
+    "alt12": "Sfeer en gerechten bij O Nikos Grill (9)",
+    "alt13": "Sfeer en gerechten bij O Nikos Grill (10)",
+    "alt14": "Sfeer en gerechten bij O Nikos Grill (11)",
+    "alt15": "Sfeer en gerechten bij O Nikos Grill (12)",
+    "alt16": "Sfeer en gerechten bij O Nikos Grill (13)",
+    "alt17": "Sfeer en gerechten bij O Nikos Grill (14)",
+    "alt18": "Sfeer en gerechten bij O Nikos Grill (15)",
+    "alt19": "Sfeer en gerechten bij O Nikos Grill (16)",
+    "alt20": "Sfeer en gerechten bij O Nikos Grill (17)"
+  },
+  "de": {
+    "title": "O Nikos Grill",
+    "hStory": "Das Restaurant",
+    "hFacts": "Kurz & knapp",
+    "hLoc": "Lage",
+    "hPhotos": "Ambiente & Gerichte",
+    "s1": "O Nikos Grill liegt mitten im Zentrum von Kos-Stadt, in der Einkaufsstraße direkt hinter dem Hafen. Von außen wirkt das Lokal sehr einfach, fast wie ein Imbiss für einen schnellen Happen, deshalb läuft man leicht daran vorbei.",
+    "s2": "Trotzdem ist es vor allem bei Einheimischen und bei Menschen bekannt, die schon seit Jahren nach Kos kommen: Sie wissen, wie gut es hier ist. Was du nicht verpassen solltest, ist die Probierplatte mit 14 verschiedenen authentischen griechischen Gerichten, von hausgemachtem Stifado und Hackbällchen in Tomatensoße bis zu Gyros.",
+    "s3": "Mittags ist ein Pita-Gyros ein gutes Mittagessen. Abends wählst du eine großzügige Portion Gyros, die Probierplatte oder eines der vielen anderen Gerichte.",
+    "f1T": "Küche",
+    "f1": "Griechisches Gyros, Souvlaki und gegrilltes Fleisch",
+    "f2T": "Ernährungswünsche",
+    "f2": "Vegetarische und vegane Optionen möglich",
+    "f3T": "Atmosphäre",
+    "f3": "Einfach und unkompliziert, in einer Straße hinter dem Hafen",
+    "f4T": "Öffnungszeiten",
+    "f4": "Mo bis Sa 11:30 – 23:00, So ab 18:00",
+    "f5T": "Reservieren",
+    "f5": "Nicht nötig, du kannst einfach hineingehen",
+    "b1": "Anrufen",
+    "hint": "Tippe auf ein Foto, um es größer zu sehen",
+    "alt1": "O Nikos Grill in Kos-Stadt",
+    "alt2": "Gegrillte Gerichte bei O Nikos Grill",
+    "alt3": "Gyros und Spezialitäten bei O Nikos Grill",
+    "alt4": "Ambiente und Gerichte bei O Nikos Grill (1)",
+    "alt5": "Ambiente und Gerichte bei O Nikos Grill (2)",
+    "alt6": "Ambiente und Gerichte bei O Nikos Grill (3)",
+    "alt7": "Ambiente und Gerichte bei O Nikos Grill (4)",
+    "alt8": "Ambiente und Gerichte bei O Nikos Grill (5)",
+    "alt9": "Ambiente und Gerichte bei O Nikos Grill (6)",
+    "alt10": "Ambiente und Gerichte bei O Nikos Grill (7)",
+    "alt11": "Ambiente und Gerichte bei O Nikos Grill (8)",
+    "alt12": "Ambiente und Gerichte bei O Nikos Grill (9)",
+    "alt13": "Ambiente und Gerichte bei O Nikos Grill (10)",
+    "alt14": "Ambiente und Gerichte bei O Nikos Grill (11)",
+    "alt15": "Ambiente und Gerichte bei O Nikos Grill (12)",
+    "alt16": "Ambiente und Gerichte bei O Nikos Grill (13)",
+    "alt17": "Ambiente und Gerichte bei O Nikos Grill (14)",
+    "alt18": "Ambiente und Gerichte bei O Nikos Grill (15)",
+    "alt19": "Ambiente und Gerichte bei O Nikos Grill (16)",
+    "alt20": "Ambiente und Gerichte bei O Nikos Grill (17)"
+  },
+  "en": {
+    "title": "O Nikos Grill",
+    "hStory": "The restaurant",
+    "hFacts": "In short",
+    "hLoc": "Location",
+    "hPhotos": "Atmosphere & dishes",
+    "s1": "O Nikos Grill is right in the centre of Kos Town, in the shopping street just behind the harbour. From the outside it looks very simple, almost like a snack bar for a quick bite, so you can easily walk straight past it.",
+    "s2": "Even so, it is mainly known among locals and people who have been coming to Kos for years: they know how good it is here. Something you shouldn't miss is the tasting platter with 14 different authentic Greek dishes, from homemade stifado and meatballs in tomato sauce to gyros.",
+    "s3": "At midday a pita gyros makes a good lunch. In the evening you choose a generous portion of gyros, the tasting platter or one of the many other dishes.",
+    "f1T": "Cuisine",
+    "f1": "Greek gyros, souvlaki and grilled meat",
+    "f2T": "Dietary needs",
+    "f2": "Vegetarian and vegan options available",
+    "f3T": "Atmosphere",
+    "f3": "Simple and no-nonsense, in a street behind the harbour",
+    "f4T": "Opening hours",
+    "f4": "Mon to Sat 11:30 – 23:00, Sun from 18:00",
+    "f5T": "Booking",
+    "f5": "Not needed, you can just walk in",
+    "b1": "Call",
+    "hint": "Tap a photo to view it larger",
+    "alt1": "O Nikos Grill in Kos Town",
+    "alt2": "Grilled dishes at O Nikos Grill",
+    "alt3": "Gyros and specialities at O Nikos Grill",
+    "alt4": "Atmosphere and dishes at O Nikos Grill (1)",
+    "alt5": "Atmosphere and dishes at O Nikos Grill (2)",
+    "alt6": "Atmosphere and dishes at O Nikos Grill (3)",
+    "alt7": "Atmosphere and dishes at O Nikos Grill (4)",
+    "alt8": "Atmosphere and dishes at O Nikos Grill (5)",
+    "alt9": "Atmosphere and dishes at O Nikos Grill (6)",
+    "alt10": "Atmosphere and dishes at O Nikos Grill (7)",
+    "alt11": "Atmosphere and dishes at O Nikos Grill (8)",
+    "alt12": "Atmosphere and dishes at O Nikos Grill (9)",
+    "alt13": "Atmosphere and dishes at O Nikos Grill (10)",
+    "alt14": "Atmosphere and dishes at O Nikos Grill (11)",
+    "alt15": "Atmosphere and dishes at O Nikos Grill (12)",
+    "alt16": "Atmosphere and dishes at O Nikos Grill (13)",
+    "alt17": "Atmosphere and dishes at O Nikos Grill (14)",
+    "alt18": "Atmosphere and dishes at O Nikos Grill (15)",
+    "alt19": "Atmosphere and dishes at O Nikos Grill (16)",
+    "alt20": "Atmosphere and dishes at O Nikos Grill (17)"
+  },
+  "it": {
+    "title": "O Nikos Grill",
+    "hStory": "Il ristorante",
+    "hFacts": "In breve",
+    "hLoc": "Posizione",
+    "hPhotos": "Atmosfera e piatti",
+    "s1": "O Nikos Grill si trova in pieno centro a Kos città, nella via dello shopping subito dietro il porto. Da fuori il locale sembra molto semplice, quasi uno snack bar per uno spuntino veloce, quindi è facile passarci davanti senza notarlo.",
+    "s2": "Eppure è conosciuto soprattutto dai locali e da chi viene a Kos da anni: loro sanno quanto si mangia bene qui. Da non perdere è l'assaggio con 14 diversi piatti greci autentici, dallo stifado fatto in casa e le polpette al sugo di pomodoro fino al gyros.",
+    "s3": "A mezzogiorno una pita gyros è un ottimo pranzo. La sera scegli una porzione abbondante di gyros, l'assaggio o uno dei tanti altri piatti.",
+    "f1T": "Cucina",
+    "f1": "Gyros greco, souvlaki e carne alla griglia",
+    "f2T": "Esigenze alimentari",
+    "f2": "Possibili opzioni vegetariane e vegane",
+    "f3T": "Atmosfera",
+    "f3": "Semplice e senza fronzoli, in una via dietro il porto",
+    "f4T": "Orari di apertura",
+    "f4": "Lun – sab 11:30 – 23:00, dom dalle 18:00",
+    "f5T": "Prenotazione",
+    "f5": "Non serve, puoi entrare direttamente",
+    "b1": "Chiama",
+    "hint": "Tocca una foto per ingrandirla",
+    "alt1": "O Nikos Grill a Kos città",
+    "alt2": "Piatti alla griglia da O Nikos Grill",
+    "alt3": "Gyros e specialità da O Nikos Grill",
+    "alt4": "Atmosfera e piatti da O Nikos Grill (1)",
+    "alt5": "Atmosfera e piatti da O Nikos Grill (2)",
+    "alt6": "Atmosfera e piatti da O Nikos Grill (3)",
+    "alt7": "Atmosfera e piatti da O Nikos Grill (4)",
+    "alt8": "Atmosfera e piatti da O Nikos Grill (5)",
+    "alt9": "Atmosfera e piatti da O Nikos Grill (6)",
+    "alt10": "Atmosfera e piatti da O Nikos Grill (7)",
+    "alt11": "Atmosfera e piatti da O Nikos Grill (8)",
+    "alt12": "Atmosfera e piatti da O Nikos Grill (9)",
+    "alt13": "Atmosfera e piatti da O Nikos Grill (10)",
+    "alt14": "Atmosfera e piatti da O Nikos Grill (11)",
+    "alt15": "Atmosfera e piatti da O Nikos Grill (12)",
+    "alt16": "Atmosfera e piatti da O Nikos Grill (13)",
+    "alt17": "Atmosfera e piatti da O Nikos Grill (14)",
+    "alt18": "Atmosfera e piatti da O Nikos Grill (15)",
+    "alt19": "Atmosfera e piatti da O Nikos Grill (16)",
+    "alt20": "Atmosfera e piatti da O Nikos Grill (17)"
+  },
+  "tr": {
+    "title": "O Nikos Grill",
+    "hStory": "Restoran",
+    "hFacts": "Kısaca",
+    "hLoc": "Konum",
+    "hPhotos": "Atmosfer ve yemekler",
+    "s1": "O Nikos Grill, Kos şehrinin tam merkezinde, limanın hemen arkasındaki alışveriş caddesinde yer alır. Dışarıdan çok sade görünür, neredeyse hızlı bir atıştırmalık için gidilen bir büfe gibi, bu yüzden fark etmeden önünden geçip gidebilirsiniz.",
+    "s2": "Yine de özellikle yerliler ve yıllardır Kos'a gelenler tarafından bilinir: buranın ne kadar iyi olduğunu onlar bilir. Kaçırmamanız gereken şey, ev yapımı stifado ve domates soslu köfteden gyrosa kadar 14 farklı otantik Yunan yemeğinden oluşan tadım tabağıdır.",
+    "s3": "Öğle saatlerinde bir pita gyros iyi bir öğle yemeğidir. Akşamları bol porsiyon gyros, tadım tabağı ya da diğer birçok yemekten birini seçersiniz.",
+    "f1T": "Mutfak",
+    "f1": "Yunan gyros, suvlaki ve ızgara et",
+    "f2T": "Beslenme tercihleri",
+    "f2": "Vejetaryen ve vegan seçenekler mümkün",
+    "f3T": "Atmosfer",
+    "f3": "Sade ve gösterişsiz, limanın arkasındaki bir sokakta",
+    "f4T": "Açılış saatleri",
+    "f4": "Pazartesi – cumartesi 11:30 – 23:00, pazar 18:00'den itibaren",
+    "f5T": "Rezervasyon",
+    "f5": "Gerek yok, doğrudan içeri girebilirsiniz",
+    "b1": "Ara",
+    "hint": "Büyütmek için bir fotoğrafa dokunun",
+    "alt1": "Kos şehrinde O Nikos Grill",
+    "alt2": "O Nikos Grill'de ızgara yemekler",
+    "alt3": "O Nikos Grill'de gyros ve spesiyaller",
+    "alt4": "O Nikos Grill'da ortam ve yemekler (1)",
+    "alt5": "O Nikos Grill'da ortam ve yemekler (2)",
+    "alt6": "O Nikos Grill'da ortam ve yemekler (3)",
+    "alt7": "O Nikos Grill'da ortam ve yemekler (4)",
+    "alt8": "O Nikos Grill'da ortam ve yemekler (5)",
+    "alt9": "O Nikos Grill'da ortam ve yemekler (6)",
+    "alt10": "O Nikos Grill'da ortam ve yemekler (7)",
+    "alt11": "O Nikos Grill'da ortam ve yemekler (8)",
+    "alt12": "O Nikos Grill'da ortam ve yemekler (9)",
+    "alt13": "O Nikos Grill'da ortam ve yemekler (10)",
+    "alt14": "O Nikos Grill'da ortam ve yemekler (11)",
+    "alt15": "O Nikos Grill'da ortam ve yemekler (12)",
+    "alt16": "O Nikos Grill'da ortam ve yemekler (13)",
+    "alt17": "O Nikos Grill'da ortam ve yemekler (14)",
+    "alt18": "O Nikos Grill'da ortam ve yemekler (15)",
+    "alt19": "O Nikos Grill'da ortam ve yemekler (16)",
+    "alt20": "O Nikos Grill'da ortam ve yemekler (17)"
+  },
+  "es": {
+    "title": "O Nikos Grill",
+    "hStory": "El restaurante",
+    "hFacts": "En resumen",
+    "hLoc": "Ubicación",
+    "hPhotos": "Ambiente y platos",
+    "s1": "O Nikos Grill está en pleno centro de la ciudad de Kos, en la calle comercial justo detrás del puerto. Por fuera el local parece muy sencillo, casi como un puesto de comida rápida, así que es fácil pasar de largo sin fijarse.",
+    "s2": "Aun así, es conocido sobre todo entre los locales y quienes llevan años viniendo a Kos: ellos saben lo bien que se come aquí. Lo que no debes perderte es la tabla de degustación con 14 platos griegos auténticos diferentes, desde stifado casero y albóndigas en salsa de tomate hasta gyros.",
+    "s3": "Al mediodía, una pita gyros es un buen almuerzo. Por la noche eliges una ración generosa de gyros, la tabla de degustación o uno de los muchos otros platos.",
+    "f1T": "Cocina",
+    "f1": "Gyros griego, souvlaki y carne a la parrilla",
+    "f2T": "Opciones dietéticas",
+    "f2": "Opciones vegetarianas y veganas posibles",
+    "f3T": "Ambiente",
+    "f3": "Sencillo y sin pretensiones, en una calle detrás del puerto",
+    "f4T": "Horario",
+    "f4": "Lunes a sábado 11:30 – 23:00, domingo desde las 18:00",
+    "f5T": "Reservas",
+    "f5": "No hace falta, puedes entrar sin más",
+    "b1": "Llamar",
+    "hint": "Toca una foto para verla más grande",
+    "alt1": "O Nikos Grill en la ciudad de Kos",
+    "alt2": "Platos a la parrilla en O Nikos Grill",
+    "alt3": "Gyros y especialidades en O Nikos Grill",
+    "alt4": "Ambiente y platos en O Nikos Grill (1)",
+    "alt5": "Ambiente y platos en O Nikos Grill (2)",
+    "alt6": "Ambiente y platos en O Nikos Grill (3)",
+    "alt7": "Ambiente y platos en O Nikos Grill (4)",
+    "alt8": "Ambiente y platos en O Nikos Grill (5)",
+    "alt9": "Ambiente y platos en O Nikos Grill (6)",
+    "alt10": "Ambiente y platos en O Nikos Grill (7)",
+    "alt11": "Ambiente y platos en O Nikos Grill (8)",
+    "alt12": "Ambiente y platos en O Nikos Grill (9)",
+    "alt13": "Ambiente y platos en O Nikos Grill (10)",
+    "alt14": "Ambiente y platos en O Nikos Grill (11)",
+    "alt15": "Ambiente y platos en O Nikos Grill (12)",
+    "alt16": "Ambiente y platos en O Nikos Grill (13)",
+    "alt17": "Ambiente y platos en O Nikos Grill (14)",
+    "alt18": "Ambiente y platos en O Nikos Grill (15)",
+    "alt19": "Ambiente y platos en O Nikos Grill (16)",
+    "alt20": "Ambiente y platos en O Nikos Grill (17)"
   }
-
-  var langBtn = document.getElementById('langBtn');
-  var langMenu = document.getElementById('langMenu');
-  function openMenu(){ langMenu.classList.add('open'); }
-  function closeMenu(){ langMenu.classList.remove('open'); }
-  langBtn.addEventListener('click', function(e){
-    e.stopPropagation();
-    langMenu.classList.contains('open') ? closeMenu() : openMenu();
+};
+</script>
+<script src="home-dict.js?v=67"></script>
+<script>Object.keys(window.HK_PAGE).forEach(function (l) { window.HK_DICT[l] = Object.assign(window.HK_DICT[l] || {}, window.HK_PAGE[l]); });</script>
+<script src="hello-kos-i18n.js?v=20261208a"></script>
+<script src="hk-hero.js?v=1"></script>
+<script src="home.js?v=67"></script>
+<script>
+(function () {
+  /* Favoriet: zelfde opslag als stranden.html en Account › Favorieten */
+  var KEY = "hk-favorites", ID = "restaurant-o-nikos-grill";
+  var ITEM = { id: ID, name: "O Nikos Grill", photo: "img/hk/rest-nikos.jpg", link: "restaurant-o-nikos-grill.html" };
+  var btn = document.getElementById("favBtn");
+  function list() { try { var r = JSON.parse(localStorage.getItem(KEY) || "[]"); return Array.isArray(r) ? r : []; } catch (e) { return []; } }
+  function has() { return list().some(function (x) { return x && x.id === ID; }); }
+  function label() { var d = window.HK_DICT, l = document.documentElement.lang || "nl"; return (d && d[l] && d[l].favAdd) || "Bewaar als favoriet"; }
+  function render() { var on = has(); btn.classList.toggle("on", on); btn.setAttribute("aria-pressed", on ? "true" : "false"); btn.setAttribute("aria-label", label()); }
+  btn.addEventListener("click", function (e) {
+    e.preventDefault(); e.stopPropagation();
+    var on = has(), items = list().filter(function (x) { return x && x.id !== ID; });
+    if (!on) items.push(ITEM);
+    try { localStorage.setItem(KEY, JSON.stringify(items)); } catch (err) {}
+    try { document.dispatchEvent(new CustomEvent("hk-fav")); } catch (err) {}
+    render();
   });
-  document.addEventListener('click', closeMenu);
-  document.querySelectorAll('.lang-option').forEach(function(btn){
-    btn.addEventListener('click', function(){ setLang(btn.getAttribute('data-lang')); });
-  });
-
-  var saved = localStorage.getItem('hk-lang') || 'nl';
-  setLang(saved);
+  document.addEventListener("hk-fav", render);
+  document.addEventListener("hk-lang", render);
+  window.addEventListener("storage", function (e) { if (e.key === KEY) render(); });
+  render();
+  /* Foto vergroten */
+  var lb = document.getElementById("lbLb"), lbImg = document.getElementById("lbLbImg");
+  document.querySelectorAll("img.hk-zoom").forEach(function (im) { im.addEventListener("click", function () { lbImg.src = im.src; lb.hidden = false; }); });
+  document.getElementById("lbLbClose").addEventListener("click", function () { lb.hidden = true; });
+  lb.addEventListener("click", function (e) { if (e.target === lb) lb.hidden = true; });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !lb.hidden) lb.hidden = true; });
 })();
 </script>
-<script src="hello-kos-i18n.js?v=20261208a"></script>
 <script src="hk-click.js?v=2" defer></script>
+<script>
+(function(){function setAlt(){var d=(window.HK_PAGE||{})[document.documentElement.lang]||window.HK_PAGE.nl;document.querySelectorAll("img[data-alt]").forEach(function(im){var v=d[im.getAttribute("data-alt")];if(v)im.alt=v;});}
+setAlt();new MutationObserver(setAlt).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});})();
+</script>
+<script>
+(function(){var c={nl:"Sluiten",de:"Schließen",en:"Close",it:"Chiudi",tr:"Kapat",es:"Cerrar"};function u(){var b=document.getElementById("lbLbClose");if(b)b.setAttribute("aria-label",c[document.documentElement.lang]||c.nl);}u();new MutationObserver(u).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});})();
+</script>
 </body>
 </html>

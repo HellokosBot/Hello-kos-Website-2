@@ -1,324 +1,444 @@
 <!DOCTYPE html>
-<html lang="nl" data-hk-own="1">
+<html lang="nl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1">
-  <meta name="theme-color" content="#0D1F1F">
-  <title>Exántas – Hello Kos</title>
-  <style>
-    :root {
-      --petrol: #3A9A9A; --petrol-dark: #2A7A7A; --petrol-deep: #1A4A4A;
-      --bg: #0D1A1A; --bg-card: #152525; --bg-header: rgba(13, 26, 26, 0.92);
-      --text: #E8EDE8; --text-soft: #A0B0A0;
-      --border: rgba(58, 154, 154, 0.18); --gold: #E0B040; --gold-dark: #C4920F;
-      --safe-top: env(safe-area-inset-top, 0px); --safe-bottom: env(safe-area-inset-bottom, 0px);
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: var(--bg); color: var(--text); line-height: 1.55;
-      padding-top: var(--safe-top); padding-bottom: var(--safe-bottom);
-    }
-    .app-header {
-      position: sticky; top: 0; z-index: 100;
-      display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
-      padding: 14px 16px; background: var(--bg-header);
-      backdrop-filter: blur(18px); border-bottom: 1px solid var(--border);
-    }
-    .back-btn { grid-column: 1; color: var(--petrol); font-weight: 600; text-decoration: none; font-size: 0.9rem; }
-    .logo { grid-column: 2; justify-self: center; display: flex; align-items: center; gap: 8px; text-decoration: none; }
-    .logo-icon { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(145deg, #F0C040, #D4A017); display: flex; align-items: center; justify-content: center; color: #FFFDF5; font-size: 20px; }
-    .logo-text { font-size: 1.2rem; font-weight: 700; color: var(--gold); font-family: Georgia, serif; }
-    .logo-text span { color: var(--gold-dark); font-style: italic; }
-    .lang-wrap { grid-column: 3; justify-self: end; position: relative; }
-    .lang-btn { display: flex; align-items: center; gap: 6px; background: rgba(58,154,154,0.15); border: 1px solid var(--border); color: var(--text); font-weight: 700; font-size: 0.85rem; padding: 6px 10px; border-radius: 20px; cursor: pointer; }
-    .lang-menu { display: none; position: absolute; right: 0; top: 44px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; min-width: 140px; box-shadow: 0 8px 24px rgba(0,0,0,0.4); z-index: 200; }
-    .lang-menu.open { display: block; }
-    .lang-option { display: flex; align-items: center; gap: 8px; width: 100%; padding: 10px 14px; background: none; border: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
-    .lang-option:hover, .lang-option.active { background: rgba(58,154,154,0.18); }
-    .main { max-width: 480px; margin: 0 auto; padding: 0 0 40px; }
-    .hero { position: relative; width: 100%; aspect-ratio: 16/11; overflow: hidden; background: #1a2525; }
-    .hero img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .hero-cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 28px 16px 14px; background: linear-gradient(to top, rgba(0,0,0,0.6), transparent); color: #fff; }
-    .hero-cap .area { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; opacity: 0.9; }
-    .hero-cap h1 { font-size: 1.5rem; font-weight: 800; margin-top: 2px; letter-spacing: -0.02em; }
-    .content { padding: 16px 16px 0; }
-    .badge-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
-    .badge { background: rgba(58,154,154,0.15); color: #99f6e4; font-size: 0.72rem; font-weight: 700; padding: 5px 11px; border-radius: 999px; border: 1px solid var(--border); }
-    .block { background: var(--bg-card); border-radius: 16px; padding: 15px 16px; margin-bottom: 12px; border: 1px solid var(--border); }
-    .block h2 { font-size: 1rem; color: var(--text); margin-bottom: 8px; }
-    .block p { font-size: 0.92rem; color: var(--text); margin-bottom: 0; }
-    .img-full { margin: 0 0 12px; border-radius: 16px; overflow: hidden; border: 1px solid var(--border); }
-    .img-full img { width: 100%; display: block; max-height: 210px; object-fit: cover; }
-    .img-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 12px; }
-    .img-pair img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; display: block; border: 1px solid var(--border); }
-    .actions { display: flex; flex-direction: column; gap: 8px; margin: 8px 0 12px; }
-    .btn { display: flex; align-items: center; justify-content: center; width: 100%; padding: 13px 16px; border-radius: 14px; font-weight: 700; font-size: 0.9rem; text-decoration: none; }
-    .btn-map { background: var(--bg-card); color: var(--text); border: 2px solid var(--petrol); }
-    .btn-call { background: var(--petrol); color: #fff; }
-    .footer { text-align: center; padding: 16px; font-size: 0.75rem; color: var(--text-soft); }
-      .h-row { display: flex; justify-content: space-between; gap: 8px; padding: 5px 0; border-bottom: 1px solid var(--border); font-size: 0.86rem; }
-    .btn-call { background: var(--petrol); color: #fff; margin-bottom: 8px; }
-    .map-row { display: flex; flex-direction: row; flex-wrap: nowrap; gap: 8px; width: 100%; margin: 8px 0 12px; }
-    .map-row .btn { flex: 1 1 0; width: 0; min-width: 0; gap: 6px; padding: 12px 8px; font-size: 0.82rem; }
-    .map-row .pin { flex: 0 0 16px; width: 16px; height: 16px; }
-  
-    .act-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; margin: 4px 0 12px; max-width: 100%; }
-    .act-row .pill { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: auto; max-width: 100%; box-sizing: border-box; padding: 10px 16px; border-radius: 999px; font-weight: 700; font-size: 0.92rem; line-height: 1.15; text-decoration: none; }
-    .act-row .pill svg { width: 18px; height: 18px; flex: 0 0 18px; display: block; }
-    .act-row .pill-call, .act-row .pill-book { background: var(--petrol); color: #fff; }
-    .act-row .pill-wa { background: #25D366; color: #fff; }
-  
-    .photo-gallery { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 12px; }
-    .photo-gallery img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; display: block; border: 1px solid var(--border); }
-    .photo-gallery img.wide { grid-column: 1 / -1; aspect-ratio: 16/10; }
-  </style>
-<link rel="stylesheet" href="hello-kos.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#efe2c6">
+<title>Exántas – Hello Kos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="home.css?v=68">
+<link rel="stylesheet" href="hk-hero.css?v=1">
+<link rel="stylesheet" href="hk-phone-deck.css?v=7">
+<style>
+html, body { background: #efe2c6; color-scheme: light; }
+.phone.tn-page.lb-page { background: #efe2c6; }
+.phone.lb-page .banner.banner-tn > img {
+  object-position: center 50%;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 82%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 82%, transparent 100%);
+}
+.phone.lb-page .banner.banner-tn .brand { left: 4%; right: auto; transform: none; top: 0; width: 50%; filter: none; }
+.phone.lb-page .banner.banner-tn .hero-title {
+  position: absolute; left: 14px; right: auto; bottom: 14%; top: auto; z-index: 4; margin: 0; max-width: 65%;
+  text-align: left; color: #fff; font-family: "Manrope", "Segoe UI", sans-serif;
+  font-size: 1.45rem; font-weight: 700; line-height: 1.2;
+  text-shadow: 0 2px 12px rgba(0,0,0,.85), 0 1px 4px rgba(0,0,0,.8);
+}
+.phone.lb-page .tn h2 { font-size: 1.05rem; font-weight: 800; line-height: 1.3; color: #111; }
+.phone.lb-page .tn p { font-size: 0.96rem; font-weight: 500; line-height: 1.55; color: #1b1b1b; }
+.phone.tn-page.lb-page > .sheet { margin-top: -16px !important; padding-top: 0; background: transparent; } /* tegel ligt 16px over de zachte overgang foto → vage doorloop */
+.phone.lb-page .tn { padding-top: 0; }
+.phone.lb-page .tn-bleed,
+.phone.lb-page .tn-bleed.hk-hero-bleed {
+  /* begint precies op de onderrand van de scherpe foto (banner = 16:10 = 62.5cqw) */
+  position: absolute; left: 0; right: 0; top: 51.25cqw; height: calc(11.25cqw + 230px); z-index: 0;
+  background: none !important; overflow: hidden; pointer-events: none;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 35%, rgba(0,0,0,.45) 65%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 35%, rgba(0,0,0,.45) 65%, transparent 100%);
+}
+.phone.lb-page .tn-bleed::before { display: none; }
+.phone.lb-page .tn-bleed .ext {
+  /* spiegelbeeld van dezelfde uitsnede als de headerfoto: rij 0 hier = onderste rij van de foto */
+  position: absolute; left: -6%; width: 112%; top: 0; height: 62.5cqw;
+  object-fit: cover; object-position: center 50%;
+  transform: scaleY(-1); filter: blur(22px) saturate(1.15); pointer-events: none;
+}
+.phone.lb-page .map-row {
+  display: flex; flex-direction: row; flex-wrap: nowrap; gap: 8px; margin: 10px 0 0;
+}
+.phone.lb-page .map-btn {
+  flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 10px 8px; background: #c2bba9; color: #12393b; border: 1px solid #b7b09a; border-radius: 14px;
+  font-weight: 800; font-size: .95rem; text-decoration: none; box-shadow: 0 3px 0 #a89f88;
+}
+.phone.lb-page .map-btn:active, .phone.lb-page .map-btn.hk-pressed {
+  background: #7a6b50; color: #fff; transform: translateY(2px); box-shadow: inset 0 2px 5px rgba(0,0,0,.16);
+}
+.phone.lb-page .map-logo { width: 24px; height: 24px; flex: 0 0 24px; display: block; object-fit: contain; background: transparent; }
+
+.phone.lb-page .hero-tools { position: absolute; top: 10px; right: 10px; z-index: 6; display: flex; gap: 8px; }
+.phone.lb-page .fav-btn { width: 38px; height: 38px; border: 0; padding: 0; border-radius: 50%; background: rgba(255,255,255,.94); box-shadow: 0 2px 8px rgba(0,0,0,.28); display: flex; align-items: center; justify-content: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.phone.lb-page .fav-btn svg { width: 21px; height: 21px; display: block; }
+.phone.lb-page .fav-btn path { fill: none; stroke: #c81e4f; stroke-width: 2.2; }
+.phone.lb-page .fav-btn.on path { fill: #e0245e; stroke: #e0245e; }
+.phone.lb-page .fav-btn:active { transform: scale(.9); }
+.phone.lb-page .lb-intro { position: relative; margin: 0 0 14px; padding: 15px 16px; background: #fbf3dc; border: 1px solid #c2bba9; border-left: 5px solid #e6a825; border-radius: 18px; color: #1b1b1b; }
+.phone.lb-page .lb-intro h2 { margin: 0 0 2px; }
+.phone.lb-page .lb-intro h3, .phone.lb-page .tn-card h3 { margin: 10px 0 4px; font-size: .98rem; font-weight: 800; color: #111; }
+.phone.lb-page .lb-intro h3:first-of-type { margin-top: 4px; }
+.phone.lb-page .lb-intro p { margin: 0; }
+.phone.lb-page .facts { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.phone.lb-page .facts li { display: flex; gap: 10px; align-items: flex-start; font-size: .94rem; line-height: 1.4; color: #1b1b1b; }
+.phone.lb-page .facts li > span:last-child { display: flex; flex-direction: column; }
+.phone.lb-page .facts b { font-weight: 800; color: #111; }
+.phone.lb-page .f-ic { flex: 0 0 32px; width: 32px; height: 32px; border-radius: 10px; background: #f4efe3; border: 1px solid #e1d6bf; display: flex; align-items: center; justify-content: center; font-size: 1rem; }
+.phone.lb-page .photo-card { margin: 0 0 14px; border-radius: 16px; overflow: hidden; border: 1px solid #d5cebe; background: #fff; }
+.phone.lb-page .photo-card img { width: 100%; height: auto; display: block; cursor: zoom-in; }
+.phone.lb-page .intro-aerial { margin: 12px 0; }
+.phone.lb-page .intro-aerial img {
+  display: block; width: 100%; height: auto; max-height: 460px; object-fit: contain; margin: 0 auto;
+  border-radius: 12px; border: 1px solid #d5cebe; cursor: zoom-in; background: #0d3b5c;
+}
+.phone.lb-page .zone-legend { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.phone.lb-page .zone-pill { display: flex; align-items: flex-start; gap: 8px; padding: 8px 10px; border-radius: 12px; background: #fff; border: 1px solid #d5cebe; font-size: .8rem; line-height: 1.3; color: #3b3626; }
+.phone.lb-page .zone-pill b { display: block; font-size: .88rem; font-weight: 800; color: #111; }
+.phone.lb-page .zdot { flex: 0 0 12px; width: 12px; height: 12px; border-radius: 50%; margin-top: 3px; }
+.phone.lb-page .zdot.kos { background: #ff8a4c; } .phone.lb-page .zdot.lam { background: #38e1c6; }
+.phone.lb-page .vibe-lines { display: flex; flex-direction: column; gap: 4px; margin-top: 2px; }
+.phone.lb-page .vibe-lines > span { display: flex; align-items: flex-start; gap: 7px; }
+.phone.lb-page .vibe-lines .zdot { flex-basis: 10px; width: 10px; height: 10px; margin-top: 5px; }
+.phone.lb-page .vibe-lines b { margin-right: 3px; }
+.phone.lb-page .intro-aerial figcaption {
+  margin-top: 6px; font-size: .8rem; font-weight: 600; color: #5a5340; line-height: 1.35; text-align: center;
+}
+.phone.lb-page .bus-btn {
+  display: flex; align-items: center; gap: 12px; margin-top: 12px; padding: 12px 14px;
+  border-radius: 14px; text-decoration: none; color: #12393b;
+  background: linear-gradient(180deg, #f7f1e4 0%, #efe6d5 55%, #e7dcc6 100%);
+  border: 1.5px solid #c9b592; box-shadow: 0 3px 0 #c2ab83;
+}
+.phone.lb-page .bus-btn:active, .phone.lb-page .bus-btn.hk-pressed { transform: translateY(2px); box-shadow: 0 1px 0 #a89f88; }
+.phone.lb-page .bus-ic {
+  flex: 0 0 38px; width: 38px; height: 38px; border-radius: 11px; background: #1565c0; color: #fff;
+  display: flex; align-items: center; justify-content: center;
+}
+.phone.lb-page .bus-ic svg { width: 22px; height: 22px; display: block; }
+.phone.lb-page .bus-txt { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.phone.lb-page .bus-txt strong { font-size: .95rem; font-weight: 800; line-height: 1.2; color: #12393b; }
+.phone.lb-page .bus-txt small { font-size: .78rem; font-weight: 600; color: #5a5340; line-height: 1.25; }
+.phone.lb-page .bus-arr { margin-left: auto; font-size: 1.3rem; font-weight: 800; color: #7a6b50; }
+#lbLb {
+  position: fixed; inset: 0; z-index: 9999; background: rgba(0,0,0,.92);
+  display: flex; align-items: center; justify-content: center; padding: 16px;
+  touch-action: pinch-zoom pan-x pan-y;
+}
+#lbLb[hidden] { display: none; }
+#lbLb img { max-width: 100%; max-height: 92vh; border-radius: 10px; object-fit: contain; }
+#lbLbClose {
+  position: fixed; top: 14px; right: 14px; width: 42px; height: 42px; border-radius: 50%;
+  background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.35); color: #fff;
+  font-size: 1.3rem; font-weight: 800; cursor: pointer;
+}
+
+.phone.lb-page .lb-intro p + p { margin-top: 10px; }
+.phone.lb-page .story-photo { margin: 12px 0; border-radius: 14px; overflow: hidden; border: 1px solid #d5cebe; background: #fff; }
+.phone.lb-page .story-photo img { width: 100%; height: auto; display: block; cursor: zoom-in; }
+.phone.lb-page .banner.banner-tn .brand { filter: drop-shadow(0 0 5px rgba(255,255,255,.85)) drop-shadow(0 0 2px rgba(255,255,255,.9)); }
+.phone.lb-page .banner.banner-tn .hk-brand-tagline text { fill: #111 !important; }
+.phone.lb-page .f-ic svg { width: 18px; height: 18px; display: block; }
+/* Restaurantpagina: elk blok in een eigen beige tegel, los van de andere blokken */
+.phone.lb-page .tn-card { margin: 0 0 14px; padding: 15px 16px; background: #fbf3dc; border: 1px solid #c2bba9; border-radius: 18px; color: #1b1b1b; box-shadow: 0 2px 6px rgba(0,0,0,.06); }
+.phone.lb-page .tn-card h2 { margin: 0 0 6px; }
+.phone.lb-page .contact-row { display: flex; flex-direction: row; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; }
+.phone.lb-page .contact-row .map-btn { flex: 1 1 0; min-width: 120px; }
+.phone.lb-page .gal-hint { margin: 0 0 10px; font-size: .82rem; font-weight: 600; color: #5a5340; }
+.phone.lb-page .photo-gallery { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.phone.lb-page .photo-gallery img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; display: block; border: 1px solid #d5cebe; cursor: zoom-in; background: #fff; }
+.phone.lb-page .photo-gallery img.wide { grid-column: 1 / -1; aspect-ratio: 550 / 207; object-position: center 60%; }
+</style>
 <link rel="stylesheet" href="hk-click.css?v=2">
 </head>
 <body>
-  <header class="app-header">
-  <div class="nav-btns">
-    <a class="nav-btn" href="index.html" title="Home">🏠</a>
-    <a class="nav-btn" href="javascript:history.back()" title="Terug">←</a>
-  </div>
-  <a class="logo" href="index.html"><span class="logo-icon">🔅</span><span class="logo-text">Hello <span>Kos</span></span></a>
-  <div class="lang-wrap">
-    <button class="lang-btn" id="langBtn" type="button" aria-haspopup="true" aria-expanded="false"><span id="flag">🇳🇱</span> <span id="code">NL</span></button>
-    <div class="lang-menu" id="langMenu">
-      <button class="lang-option" data-lang="nl" data-flag="🇳🇱" type="button">🇳🇱 Nederlands</button>
-      <button class="lang-option" data-lang="de" data-flag="🇩🇪" type="button">🇩🇪 Deutsch</button>
-      <button class="lang-option" data-lang="en" data-flag="🇬🇧" type="button">🇬🇧 English</button>
-      <button class="lang-option" data-lang="it" data-flag="🇮🇹" type="button">🇮🇹 Italiano</button>
-      <button class="lang-option" data-lang="tr" data-flag="🇹🇷" type="button">🇹🇷 Türkçe</button>
-      <button class="lang-option" data-lang="es" data-flag="🇪🇸" type="button">🇪🇸 Español</button>
+<div class="phone tn-page lb-page hk-hero-host">
+  <header class="banner banner-tn">
+    <img src="img/hk/rest-exantas.jpg" class="hk-zoom" alt="Exántas Ouzeri in Kos-stad" data-alt="alt1">
+    <div class="banner-shade"></div>
+    <div class="brand brand--tl">
+      <img src="img/hk/logo-header-darksun.svg" data-hk-logo="1" width="977" height="418" alt="Hello Kos">
+      <svg class="brand-tagline hk-brand-tagline" viewBox="0 0 977 418" aria-hidden="true" focusable="false"><text data-i18n="tagline" x="524" y="374" text-anchor="middle" dominant-baseline="central">Kos in je broekzak</text></svg>
     </div>
-  </div>
-</header>
-<div class="overlay" id="overlay"></div>
-
-  <main class="main">
-    <div class="hero">
-      <img src="img/hk/rest-exantas.jpg" alt="Exántas" loading="eager">
-      <div class="hero-cap"><h1>Exántas</h1></div>
+    <div class="hero-tools">
+      <button type="button" class="fav-btn" id="favBtn" data-fav="beste-exantas" aria-pressed="false" aria-label="Bewaar als favoriet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.7-9.4-9.3C1.2 8.3 3.4 5 6.8 5c2 0 3.5 1.1 4.2 2.6h2C13.7 6.1 15.2 5 17.2 5c3.4 0 5.6 3.3 4.2 6.7C19.5 16.3 12 21 12 21z"/></svg></button>
     </div>
-    <div class="content">
-      <div class="block"><h2 data-i18n="h1">Over dit restaurant</h2><p data-i18n="p1">Exántas is een authentieke ouzeri-kafeneío, een klassiek Grieks café en ouzeribar, in een rustige straat net buiten het drukke toeristische centrum. Hier proef je de lokale sfeer, waar de tijd even stil lijkt te staan. Je komt hier vooral voor de ouzo, tsipouro en een reeks kleine mezedákia.</p></div>
-      <div class="img-full"><img src="img/jwwb/37b38c1104-caption-2026-03-25t175631-967-high.jpg" alt="" loading="lazy"></div>
-      <div class="block"><h2 data-i18n="h2">Sfeer & eten</h2><p data-i18n="p2">Geniet van versgebakken octopus, gegrilde sardines, feta met honing, dolmadakia, gefrituurde courgetteballen, pastourma, diverse kazen en andere huisgemaakte Griekse lekkernijen. Daarnaast is er een uitstekende selectie vegetarische mezedákia. De schoteltjes zijn vers, smaakvol en genereus. Je kunt een complete maaltijd maken van alleen meze, goed te combineren met een glas ouzo of tsipouro.</p></div>
-      <div class="img-full"><img src="img/jwwb/fb8b43902d-caption-2026-03-25t175622-865-high.jpg" alt="" loading="lazy"></div>
-      <div class="block"><h2 data-i18n="h3">Praktisch</h2><p data-i18n="p3">Alles is eenvoudig, vers en precies zoals de Grieken het zelf waarderen bij een glas ouzo. De sfeer is warm, authentiek en ongedwongen, met houten tafels, trouwe lokale klanten, een vriendelijke bediening en een echte kafeneío-sfeer. Geen toeristische franje, maar puur en gezellig. Een ideale plek voor een ontspannen middag of avond met ouzo, heerlijke meze en een authentiek Grieks gevoel. Dit is een van de meest traditionele ouzeri’s in Kos-stad.</p></div>
-      <div class="img-full"><img src="img/jwwb/6eaf3e18d0-caption-2026-03-25t175631-967-standard-9pzc03.jpg" alt="" loading="lazy"></div>
-      <div class="block"><h2 data-i18n="hoursH">Openingstijden</h2>
-        <div class="hours">
-        <div class="h-row"><span data-i18n="d0">Maandag</span><span>10:00–00:00</span></div>
-        <div class="h-row"><span data-i18n="d1">Dinsdag</span><span><span data-i18n="closed">Gesloten</span></span></div>
-        <div class="h-row"><span data-i18n="d2">Woensdag</span><span>10:00–00:00</span></div>
-        <div class="h-row"><span data-i18n="d3">Donderdag</span><span>10:00–00:00</span></div>
-        <div class="h-row"><span data-i18n="d4">Vrijdag</span><span>10:00–00:00</span></div>
-        <div class="h-row"><span data-i18n="d5">Zaterdag</span><span>10:00–00:00</span></div>
-        <div class="h-row"><span data-i18n="d6">Zondag</span><span>10:00–00:00</span></div>
+    <h1 class="hero-title" data-i18n="title">Exántas</h1>
+  </header>
+  <div class="tn-bleed hk-hero-bleed" aria-hidden="true"><img class="ext" src="img/hk/rest-exantas.jpg" alt=""></div>
+  <div class="sheet">
+    <main class="tn">
+      <section class="lb-intro">
+        <h2 data-i18n="hStory">Het restaurant</h2>
+        <div id="readText">
+          <p data-i18n="s1">Exántas is een authentieke ouzeri-kafeneío in een rustige straat net buiten het drukke centrum van Kos-stad. Hier kom je voor een glas ouzo of tsipouro en een tafel vol kleine Griekse mezedákia.</p>
+          <figure class="story-photo"><img src="img/hk/cat-exantas-01.jpg" class="hk-zoom" alt="Mezedákia bij Exántas" data-alt="alt2" loading="lazy"></figure>
+          <p data-i18n="s2">Denk aan gebakken octopus, gegrilde sardines, feta met honing, dolmadakia, courgetteballetjes, pastourma en diverse kazen. De schoteltjes zijn vers en royaal, waardoor je makkelijk een complete maaltijd samenstelt uit verschillende meze.</p>
+          <figure class="story-photo"><img src="img/hk/cat-exantas-04.jpg" class="hk-zoom" alt="Griekse hapjes en sfeer bij Exántas" data-alt="alt3" loading="lazy"></figure>
+          <p data-i18n="s3">Met houten tafels, trouwe lokale gasten en geen toeristische franje is dit een pure, ongedwongen plek voor een ontspannen middag of avond.</p>
         </div>
-      </div>
-      <div class="act-row">
-        <a class="pill pill-call" href="tel:+302242023642"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1 11.4 11.4 0 0 0 .57 3.6 1 1 0 0 1-.25 1L6.6 10.8z"/></svg><span data-i18n="callBtn">Bellen</span></a>
-      </div>
-      <div class="map-row">
-        <a class="btn btn-map" href="https://maps.app.goo.gl/5a11ogN9DLM66ank7" target="_blank" rel="noopener"><svg class="pin" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg><span data-i18n="gmaps">Google Maps</span></a>
-        <a class="btn btn-map" href="https://maps.apple.com/?q=Exantas%20Ouzeri%20Kos" target="_blank" rel="noopener"><svg class="pin" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg><span data-i18n="iphone">iPhone</span></a>
-      </div>
-      <div class="photo-gallery"><img src="img/jwwb/4338d86ef7-caption-2026-03-25t175651-986-standard-fqq4qp.jpg" alt="" loading="lazy"><img src="img/jwwb/2c8d0f239e-caption-2026-03-25t175622-865-standard-1iyhoe.jpg" alt="" loading="lazy"><img src="img/jwwb/a684f64df2-476800604_580489168317462_7337032027792842929_n-high-wxs72o.jpg" alt="" loading="lazy"><img src="img/hk/beste-exantas-01.jpg" alt="" loading="lazy"></div>
-    </div>
-  </main>
-  <footer class="footer">Hello Kos</footer>
+      </section>
+
+      <section class="tn-card">
+        <h2 data-i18n="hFacts">In het kort</h2>
+        <ul class="facts">
+          <li><span class="f-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 3v7a2 2 0 0 0 4 0V3M9 10v11M16 3c-1.5 1.5-2 4-2 6.5 0 1.5.8 2.5 2 2.5v9" fill="none" stroke="#12393b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b data-i18n="f1T">Keuken</b><span data-i18n="f1">Traditionele Griekse mezedákia, ouzo en tsipouro</span></span></li>
+          <li><span class="f-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 19c0-8 5-13 14-14 0 9-5 14-14 14z" fill="none" stroke="#12393b" stroke-width="1.8" stroke-linejoin="round"/><path d="M5 19c3-4 6-7 10-9" fill="none" stroke="#12393b" stroke-width="1.8" stroke-linecap="round"/></svg></span><span><b data-i18n="f2T">Dieetwensen</b><span data-i18n="f2">Ruime keuze aan vegetarische en vegan meze</span></span></li>
+          <li><span class="f-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 18h18M7 18a5 5 0 0 1 10 0M12 6v2M5.6 9.6l1.4 1.4M18.4 9.6 17 11" fill="none" stroke="#12393b" stroke-width="1.8" stroke-linecap="round"/></svg></span><span><b data-i18n="f3T">Sfeer</b><span data-i18n="f3">Authentieke lokale ouzeri-kafeneío, rustig en ongedwongen</span></span></li>
+          <li><span class="f-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="#12393b" stroke-width="1.8"/><path d="M12 7.5V12l3 2" fill="none" stroke="#12393b" stroke-width="1.8" stroke-linecap="round"/></svg></span><span><b data-i18n="f4T">Openingstijden</b><span data-i18n="f4">Woensdag t/m maandag 10:00 – 24:00 (dinsdag gesloten)</span></span></li>
+          <li><span class="f-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2" fill="none" stroke="#12393b" stroke-width="1.8"/><path d="M4 10h16M8 3v4M16 3v4M8.5 15l2.5 2.5 4.5-4.5" fill="none" stroke="#12393b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b data-i18n="f5T">Reserveren</b><span data-i18n="f5">Meestal niet nodig, op drukke avonden even bellen</span></span></li>
+        </ul>
+        <div class="contact-row">
+          <a class="map-btn" href="tel:+302242023642"><span data-i18n="b1">Bellen</span></a>
+        </div>
+      </section>
+
+      <section class="tn-card">
+        <h2 data-i18n="hLoc">Locatie</h2>
+        <div class="map-row">
+          <a class="map-btn" href="https://www.google.com/maps/search/?api=1&amp;query=36.8922783%2C27.2938278" target="_blank" rel="noopener"><img class="map-logo" src="img/icons/google-maps.png" alt="" width="24" height="24"><span>Google</span></a>
+          <a class="map-btn" href="https://maps.apple.com/?ll=36.8922783,27.2938278&amp;q=Exantas%20Ouzeri" target="_blank" rel="noopener"><img class="map-logo" src="img/icons/apple-maps.png" alt="" width="24" height="24"><span>Apple</span></a>
+        </div>
+      </section>
+      <section class="tn-card">
+        <h2 data-i18n="hPhotos">Sfeer &amp; gerechten</h2>
+        <p class="gal-hint" data-i18n="hint">Tik op een foto om hem groter te bekijken</p>
+        <div class="photo-gallery">
+          <img src="img/hk/beste-exantas-01.jpg" class="hk-zoom" alt="Sfeer en gerechten bij Exántas (1)" data-alt="alt4" loading="lazy">
+          <img src="img/hk/cat-exantas-02.jpg" class="hk-zoom" alt="Sfeer en gerechten bij Exántas (2)" data-alt="alt5" loading="lazy">
+          <img src="img/hk/cat-exantas-03.jpg" class="hk-zoom" alt="Sfeer en gerechten bij Exántas (3)" data-alt="alt6" loading="lazy">
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div id="lbLb" hidden role="dialog" aria-modal="true">
+  <button type="button" id="lbLbClose" aria-label="Sluiten" data-close>✕</button>
+  <img id="lbLbImg" src="" alt="">
+</div>
+
+<nav class="dock">
+  <a href="index.html"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1v-9.5z"/></svg></span><span data-i18n="navHome">Home</span></a>
+  <a href="account.html"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4zm0 2c-4.2 0-7 2.1-7 4.2V20h14v-1.8C19 16.1 16.2 14 12 14z"/></svg></span><span data-i18n="navAccount">Mijn account</span></a>
+  <a href="verlanglijst.html"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 4.6-7 9-7 9z"/></svg></span><span data-i18n="navFav">Favorieten</span></a>
+  <button type="button" id="homeSettings"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm9 4-2.1.6a7.7 7.7 0 0 1-.8 1.9l1.2 1.8-1.8 1.8-1.8-1.2a7.7 7.7 0 0 1-1.9.8L12 21l-.6-2.1a7.7 7.7 0 0 1-1.9-.8l-1.8 1.2-1.8-1.8 1.2-1.8a7.7 7.7 0 0 1-.8-1.9L3 12l2.1-.6a7.7 7.7 0 0 1 .8-1.9L4.7 7.7 6.5 5.9l1.8 1.2a7.7 7.7 0 0 1 1.9-.8L12 3l.6 2.1c.7.1 1.3.4 1.9.8l1.8-1.2 1.8 1.8-1.2 1.8c.4.6.7 1.2.8 1.9L21 12z"/></svg></span><span data-i18n="navSet">Instellingen</span></button>
+  <button type="button" id="langBtn" aria-haspopup="true" aria-expanded="false"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 12h16M12 4c2.5 2.4 2.5 13.6 0 16M12 4c-2.5 2.4-2.5 13.6 0 16" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span><span><span id="flag">🇳🇱</span> <span data-i18n="navLang">Taal</span></span></button>
+</nav>
+<div class="overlay" id="overlay"></div>
+<div class="lang-menu" id="langMenu">
+  <button class="lang-option" data-lang="nl" data-flag="🇳🇱" type="button">🇳🇱 Nederlands</button>
+  <button class="lang-option" data-lang="de" data-flag="🇩🇪" type="button">🇩🇪 Deutsch</button>
+  <button class="lang-option" data-lang="en" data-flag="🇬🇧" type="button">🇬🇧 English</button>
+  <button class="lang-option" data-lang="it" data-flag="🇮🇹" type="button">🇮🇹 Italiano</button>
+  <button class="lang-option" data-lang="tr" data-flag="🇹🇷" type="button">🇹🇷 Türkçe</button>
+  <button class="lang-option" data-lang="es" data-flag="🇪🇸" type="button">🇪🇸 Español</button>
+</div>
 
 <script>
-(function(){
-  window.HK_DICT = {
-    nl: {
-      hoursH: "Openingstijden",
-      closed: "Gesloten",
-      gmaps: "Google Maps",
-      iphone: "iPhone",
-      d0: "Maandag",
-      d1: "Dinsdag",
-      d2: "Woensdag",
-      d3: "Donderdag",
-      d4: "Vrijdag",
-      d5: "Zaterdag",
-      d6: "Zondag",
-      area: "Kos-stad",
-      badge1: "Kos-stad",
-      badge2: "Ouzeri & meze",
-      h1: "Over dit restaurant",
-      p1: "Exántas is een authentieke ouzeri-kafeneío, een klassiek Grieks café en ouzeribar, in een rustige straat net buiten het drukke toeristische centrum. Hier proef je de lokale sfeer, waar de tijd even stil lijkt te staan. Je komt hier vooral voor de ouzo, tsipouro en een reeks kleine mezedákia.",
-      h2: "Sfeer & eten",
-      p2: "Geniet van versgebakken octopus, gegrilde sardines, feta met honing, dolmadakia, gefrituurde courgetteballen, pastourma, diverse kazen en andere huisgemaakte Griekse lekkernijen. Daarnaast is er een uitstekende selectie vegetarische mezedákia. De schoteltjes zijn vers, smaakvol en genereus. Je kunt een complete maaltijd maken van alleen meze, goed te combineren met een glas ouzo of tsipouro.",
-      h3: "Praktisch",
-      p3: "Alles is eenvoudig, vers en precies zoals de Grieken het zelf waarderen bij een glas ouzo. De sfeer is warm, authentiek en ongedwongen, met houten tafels, trouwe lokale klanten, een vriendelijke bediening en een echte kafeneío-sfeer. Geen toeristische franje, maar puur en gezellig. Een ideale plek voor een ontspannen middag of avond met ouzo, heerlijke meze en een authentiek Grieks gevoel. Dit is een van de meest traditionele ouzeri’s in Kos-stad.",
-      mapBtn: "Locatie op de kaart",
-      callBtn: "Bellen"
-    },
-    en: {
-      hoursH: "Opening hours",
-      closed: "Closed",
-      gmaps: "Google Maps",
-      iphone: "iPhone",
-      d0: "Monday",
-      d1: "Tuesday",
-      d2: "Wednesday",
-      d3: "Thursday",
-      d4: "Friday",
-      d5: "Saturday",
-      d6: "Sunday",
-      area: "Kos town",
-      badge1: "Kos town",
-      badge2: "Ouzeri & meze",
-      h1: "About this restaurant",
-      p1: "Exántas is an authentic ouzeri-kafeneío, a classic Greek café and ouzo bar, on a quiet street just outside the busy tourist centre. Here you taste the local mood, where time seems to stand still for a moment. You come mainly for the ouzo, tsipouro and a range of small mezedákia.",
-      h2: "Atmosphere & food",
-      p2: "Enjoy freshly cooked octopus, grilled sardines, feta with honey, dolmadakia, fried courgette balls, pastourma, various cheeses and other homemade Greek treats. There is also an excellent selection of vegetarian mezedákia. The little plates are fresh, tasty and generous. You can make a full meal from meze alone, easy to combine with a glass of ouzo or tsipouro.",
-      h3: "Practical",
-      p3: "Everything is simple, fresh and just as the Greeks themselves like it with a glass of ouzo. The mood is warm, authentic and easy-going, with wooden tables, loyal local guests, friendly service and a real kafeneío feel. No tourist frills, but plain and cosy. An ideal place for a relaxed afternoon or evening with ouzo, good meze and an authentic Greek feeling. This is one of the most traditional ouzeri in Kos town.",
-      mapBtn: "Location on the map",
-      callBtn: "Call"
-    },
-    de: {
-      hoursH: "Öffnungszeiten",
-      closed: "Geschlossen",
-      gmaps: "Google Maps",
-      iphone: "iPhone",
-      d0: "Montag",
-      d1: "Dienstag",
-      d2: "Mittwoch",
-      d3: "Donnerstag",
-      d4: "Freitag",
-      d5: "Samstag",
-      d6: "Sonntag",
-      area: "Kos-Stadt",
-      badge1: "Kos-Stadt",
-      badge2: "Ouzeri & Meze",
-      h1: "Über dieses Restaurant",
-      p1: "Exántas ist ein authentisches Ouzeri-Kafeneío, ein klassisches griechisches Café und eine Ouzo-Bar, in einer ruhigen Straße knapp außerhalb des belebten touristischen Zentrums. Hier spürst du die lokale Stimmung, wo die Zeit kurz stillzustehen scheint. Du kommst vor allem für Ouzo, Tsipouro und eine Reihe kleiner Mezedákia.",
-      h2: "Atmosphäre & Essen",
-      p2: "Frisch gebackener Oktopus, gegrillte Sardinen, Feta mit Honig, Dolmadakia, frittierte Zucchini-Bällchen, Pastourma, verschiedene Käse und andere hausgemachte griechische Leckereien. Dazu eine ausgezeichnete Auswahl vegetarischer Mezedákia. Die Schälchen sind frisch, geschmackvoll und großzügig. Du kannst eine ganze Mahlzeit nur aus Meze machen, gut zu einem Glas Ouzo oder Tsipouro.",
-      h3: "Praktisch",
-      p3: "Alles ist einfach, frisch und genau so, wie die Griechen es selbst zu einem Glas Ouzo schätzen. Die Stimmung ist warm, authentisch und ungezwungen, mit Holztischen, treuen lokalen Gästen, freundlichem Service und echter Kafeneío-Atmosphäre. Kein touristischer Schnickschnack, sondern echt und gemütlich. Ein idealer Ort für einen entspannten Nachmittag oder Abend mit Ouzo, gutem Meze und einem authentischen griechischen Gefühl. Eines der traditionellsten Ouzeria in Kos-Stadt.",
-      mapBtn: "Standort auf der Karte",
-      callBtn: "Anrufen"
-    },
-    it: {
-      hoursH: "Orari",
-      closed: "Chiuso",
-      gmaps: "Google Maps",
-      iphone: "iPhone",
-      d0: "Lunedì",
-      d1: "Martedì",
-      d2: "Mercoledì",
-      d3: "Giovedì",
-      d4: "Venerdì",
-      d5: "Sabato",
-      d6: "Domenica",
-      area: "Città di Kos",
-      badge1: "Città di Kos",
-      badge2: "Ouzeri & meze",
-      h1: "Su questo ristorante",
-      p1: "Exántas è un autentico ouzeri-kafeneío, un classico caffè greco e bar di ouzo, in una strada tranquilla appena fuori dal centro turistico affollato. Qui senti l’atmosfera locale, dove il tempo sembra fermarsi un attimo. Vieni soprattutto per ouzo, tsipouro e una serie di piccoli mezedákia.",
-      h2: "Atmosfera & cibo",
-      p2: "Polpo appena cotto, sardine alla griglia, feta con miele, dolmadakia, polpette di zucchina fritte, pastourma, formaggi vari e altre leccornie greche fatte in casa. C’è anche un’ottima scelta di mezedákia vegetariani. I piattini sono freschi, saporiti e generosi. Puoi fare un pasto intero solo di meze, facile da unire a un bicchiere di ouzo o tsipouro.",
-      h3: "Pratico",
-      p3: "Tutto è semplice, fresco e proprio come i greci lo apprezzano con un bicchiere di ouzo. L’atmosfera è calda, autentica e informale, con tavoli di legno, clienti locali fedeli, servizio gentile e una vera aria da kafeneío. Niente fronzoli da turisti, ma puro e accogliente. Un posto ideale per un pomeriggio o una sera rilassati con ouzo, buon meze e un sentimento greco autentico. Uno degli ouzeri più tradizionali di Kos città.",
-      mapBtn: "Posizione sulla mappa",
-      callBtn: "Chiama"
-    },
-    tr: {
-      hoursH: "Çalışma saatleri",
-      closed: "Kapalı",
-      gmaps: "Google Maps",
-      iphone: "iPhone",
-      d0: "Pazartesi",
-      d1: "Salı",
-      d2: "Çarşamba",
-      d3: "Perşembe",
-      d4: "Cuma",
-      d5: "Cumartesi",
-      d6: "Pazar",
-      area: "Kos şehri",
-      badge1: "Kos şehri",
-      badge2: "Ouzeri & meze",
-      h1: "Bu restoran hakkında",
-      p1: "Exántas otantik bir ouzeri-kafeneío’dur: klasik bir Yunan kafe ve uzo barı, kalabalık turistik merkezin hemen dışında sakin bir sokaktadır. Burada zamanın bir an durduğu yerel havayı tadarsın. Özellikle uzo, çipuro ve küçük mezedákia için gelirsin.",
-      h2: "Atmosfer & yemek",
-      p2: "Taze pişmiş ahtapot, ızgara sardalya, ballı feta, dolmadakia, kızarmış kabak köftesi, pastırma, çeşitli peynirler ve başka ev yapımı Yunan lezzetleri. Ayrıca çok iyi bir vejetaryen mezedákia seçkisi vardır. Küçük tabaklar taze, lezzetli ve boldur. Yalnızca mezeyle tam bir öğün kurabilirsin; bir kadeh uzo ya da çipuro ile iyi gider.",
-      h3: "Pratik",
-      p3: "Her şey sade, taze ve Yunanların bir kadeh uzo yanında kendilerinin değer verdiği gibidir. Ortam sıcak, otantik ve rahattır: ahşap masalar, sadık yerel müşteriler, güler yüzlü servis ve gerçek bir kafeneío havası. Turistik süs yok, sade ve samimi. Uzo, güzel meze ve otantik bir Yunan hissiyle rahat bir öğleden sonra ya da akşam için idealdir. Kos şehrinin en geleneksel ouzerilerinden biridir.",
-      mapBtn: "Haritada konum",
-      callBtn: "Ara"
-    },
-    es: {
-      hoursH: "Horarios",
-      closed: "Cerrado",
-      gmaps: "Google Maps",
-      iphone: "iPhone",
-      d0: "Lunes",
-      d1: "Martes",
-      d2: "Miércoles",
-      d3: "Jueves",
-      d4: "Viernes",
-      d5: "Sábado",
-      d6: "Domingo",
-      area: "Ciudad de Kos",
-      badge1: "Ciudad de Kos",
-      badge2: "Ouzeri & meze",
-      h1: "Sobre este restaurante",
-      p1: "Exántas es un auténtico ouzeri-kafeneío, un café griego clásico y un bar de ouzo, en una calle tranquila justo fuera del centro turístico concurrido. Aquí notas el ambiente local, donde el tiempo parece pararse un momento. Vienes sobre todo por el ouzo, el tsipouro y una serie de pequeños mezedákia.",
-      h2: "Ambiente & comida",
-      p2: "Pulpo recién hecho, sardinas a la parrilla, feta con miel, dolmadakia, bolitas de calabacín fritas, pastourma, quesos varios y otras delicias griegas caseras. También hay una excelente selección de mezedákia vegetarianos. Los platitos son frescos, sabrosos y generosos. Puedes hacer una comida entera solo de meze, fácil de combinar con un vaso de ouzo o tsipouro.",
-      h3: "Práctico",
-      p3: "Todo es sencillo, fresco y justo como los griegos lo valoran con un vaso de ouzo. El ambiente es cálido, auténtico e informal, con mesas de madera, clientes locales fieles, servicio amable y un aire de kafeneío de verdad. Sin adornos turísticos, sino puro y acogedor. Un sitio ideal para una tarde o una noche tranquilas con ouzo, buen meze y un sentimiento griego auténtico. Uno de los ouzeri más tradicionales de la ciudad de Kos.",
-      mapBtn: "Ubicación en el mapa",
-      callBtn: "Llamar"
-    }
-  };
-
-  function setLang(l) {
-    if (!window.HK_DICT[l]) l = 'nl';
-    localStorage.setItem('hk-lang', l);
-    document.documentElement.lang = l;
-    var d = window.HK_DICT[l];
-    document.querySelectorAll('[data-i18n]').forEach(function(el){
-      var k = el.getAttribute('data-i18n');
-      if (d[k]) el.textContent = d[k];
-    });
-    var opt = document.querySelector('.lang-option[data-lang="'+l+'"]');
-    if (opt) {
-      document.getElementById('flag').textContent = opt.getAttribute('data-flag');
-      document.getElementById('code').textContent = l.toUpperCase();
-    }
-    document.querySelectorAll('.lang-option').forEach(function(o){
-      o.classList.toggle('active', o.getAttribute('data-lang') === l);
-    });
-    closeMenu();
+window.HK_PAGE = {
+  "nl": {
+    "title": "Exántas",
+    "hStory": "Het restaurant",
+    "s1": "Exántas is een authentieke ouzeri-kafeneío in een rustige straat net buiten het drukke centrum van Kos-stad. Hier kom je voor een glas ouzo of tsipouro en een tafel vol kleine Griekse mezedákia.",
+    "s2": "Denk aan gebakken octopus, gegrilde sardines, feta met honing, dolmadakia, courgetteballetjes, pastourma en diverse kazen. De schoteltjes zijn vers en royaal, waardoor je makkelijk een complete maaltijd samenstelt uit verschillende meze.",
+    "s3": "Met houten tafels, trouwe lokale gasten en geen toeristische franje is dit een pure, ongedwongen plek voor een ontspannen middag of avond.",
+    "hFacts": "In het kort",
+    "hLoc": "Locatie",
+    "hPhotos": "Sfeer & gerechten",
+    "f1T": "Keuken",
+    "f1": "Traditionele Griekse mezedákia, ouzo en tsipouro",
+    "f2T": "Dieetwensen",
+    "f2": "Ruime keuze aan vegetarische en vegan meze",
+    "f3T": "Sfeer",
+    "f3": "Authentieke lokale ouzeri-kafeneío, rustig en ongedwongen",
+    "f4T": "Openingstijden",
+    "f4": "Woensdag t/m maandag 10:00 – 24:00 (dinsdag gesloten)",
+    "f5T": "Reserveren",
+    "f5": "Meestal niet nodig, op drukke avonden even bellen",
+    "b1": "Bellen",
+    "hint": "Tik op een foto om hem groter te bekijken",
+    "alt1": "Exántas Ouzeri in Kos-stad",
+    "alt2": "Mezedákia bij Exántas",
+    "alt3": "Griekse hapjes en sfeer bij Exántas",
+    "alt4": "Sfeer en gerechten bij Exántas (1)",
+    "alt5": "Sfeer en gerechten bij Exántas (2)",
+    "alt6": "Sfeer en gerechten bij Exántas (3)"
+  },
+  "de": {
+    "title": "Exántas",
+    "hStory": "Das Restaurant",
+    "hFacts": "Kurz & knapp",
+    "hLoc": "Lage",
+    "hPhotos": "Ambiente & Gerichte",
+    "s1": "Exántas ist eine authentische Ouzeri-Kafeneío in einer ruhigen Straße knapp außerhalb des belebten Zentrums von Kos-Stadt. Hier kommst du für ein Glas Ouzo oder Tsipouro und einen Tisch voller kleiner griechischer Mezedákia.",
+    "s2": "Denk an gebackenen Oktopus, gegrillte Sardinen, Feta mit Honig, Dolmadakia, Zucchinibällchen, Pastirma und verschiedene Käsesorten. Die Tellerchen sind frisch und großzügig, sodass du aus verschiedenen Meze leicht eine komplette Mahlzeit zusammenstellst.",
+    "s3": "Mit Holztischen, treuen einheimischen Gästen und ohne touristischen Schnickschnack ist dies ein purer, ungezwungener Ort für einen entspannten Nachmittag oder Abend.",
+    "f1T": "Küche",
+    "f1": "Traditionelle griechische Mezedákia, Ouzo und Tsipouro",
+    "f2T": "Ernährungswünsche",
+    "f2": "Große Auswahl an vegetarischen und veganen Meze",
+    "f3T": "Atmosphäre",
+    "f3": "Authentische lokale Ouzeri-Kafeneío, ruhig und ungezwungen",
+    "f4T": "Öffnungszeiten",
+    "f4": "Mittwoch bis Montag 10:00 – 24:00 (Dienstag geschlossen)",
+    "f5T": "Reservieren",
+    "f5": "Meistens nicht nötig, an vollen Abenden kurz anrufen",
+    "b1": "Anrufen",
+    "hint": "Tippe auf ein Foto, um es größer zu sehen",
+    "alt1": "Exántas Ouzeri in Kos-Stadt",
+    "alt2": "Mezedákia bei Exántas",
+    "alt3": "Griechische Häppchen und Atmosphäre bei Exántas",
+    "alt4": "Ambiente und Gerichte bei Exántas (1)",
+    "alt5": "Ambiente und Gerichte bei Exántas (2)",
+    "alt6": "Ambiente und Gerichte bei Exántas (3)"
+  },
+  "en": {
+    "title": "Exántas",
+    "hStory": "The restaurant",
+    "hFacts": "In short",
+    "hLoc": "Location",
+    "hPhotos": "Atmosphere & dishes",
+    "s1": "Exántas is an authentic ouzeri-kafeneío in a quiet street just outside the busy centre of Kos Town. This is the place for a glass of ouzo or tsipouro and a table full of small Greek mezedákia.",
+    "s2": "Think fried octopus, grilled sardines, feta with honey, dolmadakia, courgette balls, pastourma and various cheeses. The small plates are fresh and generous, so it's easy to put together a complete meal from different meze.",
+    "s3": "With wooden tables, loyal local guests and no tourist frills, this is a genuine, relaxed place for an easy-going afternoon or evening.",
+    "f1T": "Cuisine",
+    "f1": "Traditional Greek mezedákia, ouzo and tsipouro",
+    "f2T": "Dietary needs",
+    "f2": "Wide choice of vegetarian and vegan meze",
+    "f3T": "Atmosphere",
+    "f3": "Authentic local ouzeri-kafeneío, quiet and relaxed",
+    "f4T": "Opening hours",
+    "f4": "Wednesday to Monday 10:00 – 24:00 (closed on Tuesdays)",
+    "f5T": "Booking",
+    "f5": "Usually not needed, give them a call on busy evenings",
+    "b1": "Call",
+    "hint": "Tap a photo to view it larger",
+    "alt1": "Exántas Ouzeri in Kos Town",
+    "alt2": "Mezedákia at Exántas",
+    "alt3": "Greek bites and atmosphere at Exántas",
+    "alt4": "Atmosphere and dishes at Exántas (1)",
+    "alt5": "Atmosphere and dishes at Exántas (2)",
+    "alt6": "Atmosphere and dishes at Exántas (3)"
+  },
+  "it": {
+    "title": "Exántas",
+    "hStory": "Il ristorante",
+    "hFacts": "In breve",
+    "hLoc": "Posizione",
+    "hPhotos": "Atmosfera e piatti",
+    "s1": "Exántas è un'autentica ouzeri-kafeneío in una via tranquilla appena fuori dal centro affollato di Kos città. Qui si viene per un bicchiere di ouzo o tsipouro e un tavolo pieno di piccoli mezedákia greci.",
+    "s2": "Pensa al polpo fritto, alle sardine alla griglia, alla feta con miele, ai dolmadakia, alle polpette di zucchine, alla pastourma e a vari formaggi. I piattini sono freschi e abbondanti, così è facile comporre un pasto completo con diversi meze.",
+    "s3": "Con tavoli in legno, clienti locali affezionati e nessun fronzolo turistico, questo è un posto genuino e informale per un pomeriggio o una serata rilassati.",
+    "f1T": "Cucina",
+    "f1": "Mezedákia greci tradizionali, ouzo e tsipouro",
+    "f2T": "Esigenze alimentari",
+    "f2": "Ampia scelta di meze vegetariani e vegani",
+    "f3T": "Atmosfera",
+    "f3": "Autentica ouzeri-kafeneío locale, tranquilla e informale",
+    "f4T": "Orari di apertura",
+    "f4": "Mercoledì – lunedì 10:00 – 24:00 (chiuso il martedì)",
+    "f5T": "Prenotazione",
+    "f5": "Di solito non serve, nelle serate più affollate basta una telefonata",
+    "b1": "Chiama",
+    "hint": "Tocca una foto per ingrandirla",
+    "alt1": "Exántas Ouzeri a Kos città",
+    "alt2": "Mezedákia da Exántas",
+    "alt3": "Stuzzichini greci e atmosfera da Exántas",
+    "alt4": "Atmosfera e piatti da Exántas (1)",
+    "alt5": "Atmosfera e piatti da Exántas (2)",
+    "alt6": "Atmosfera e piatti da Exántas (3)"
+  },
+  "tr": {
+    "title": "Exántas",
+    "hStory": "Restoran",
+    "hFacts": "Kısaca",
+    "hLoc": "Konum",
+    "hPhotos": "Atmosfer ve yemekler",
+    "s1": "Exántas, Kos şehrinin kalabalık merkezinin hemen dışındaki sakin bir sokakta otantik bir uzeri-kafenío'dur. Buraya bir kadeh uzo ya da tsipouro ve küçük Yunan mezedákia ile dolu bir masa için gelinir.",
+    "s2": "Kızarmış ahtapot, ızgara sardalya, ballı beyaz peynir, dolmadakia, kabak köftesi, pastırma ve çeşitli peynirler gibi. Küçük tabaklar taze ve bol porsiyonlu, bu yüzden farklı mezelerden kolayca tam bir öğün oluşturursunuz.",
+    "s3": "Ahşap masaları, sadık yerel müşterileri ve turistik süsü olmadan, rahat bir öğleden sonra ya da akşam için sade ve samimi bir yer.",
+    "f1T": "Mutfak",
+    "f1": "Geleneksel Yunan mezedákia, uzo ve tsipouro",
+    "f2T": "Beslenme tercihleri",
+    "f2": "Geniş vejetaryen ve vegan meze seçeneği",
+    "f3T": "Atmosfer",
+    "f3": "Otantik yerel uzeri-kafenío, sakin ve samimi",
+    "f4T": "Açılış saatleri",
+    "f4": "Çarşamba – pazartesi 10:00 – 24:00 (salı kapalı)",
+    "f5T": "Rezervasyon",
+    "f5": "Genellikle gerek yok, yoğun akşamlarda bir telefon edin",
+    "b1": "Ara",
+    "hint": "Büyütmek için bir fotoğrafa dokunun",
+    "alt1": "Kos şehrinde Exántas Ouzeri",
+    "alt2": "Exántas'ta mezedákia",
+    "alt3": "Exántas'ta Yunan mezeleri ve ortam",
+    "alt4": "Exántas'da ortam ve yemekler (1)",
+    "alt5": "Exántas'da ortam ve yemekler (2)",
+    "alt6": "Exántas'da ortam ve yemekler (3)"
+  },
+  "es": {
+    "title": "Exántas",
+    "hStory": "El restaurante",
+    "hFacts": "En resumen",
+    "hLoc": "Ubicación",
+    "hPhotos": "Ambiente y platos",
+    "s1": "Exántas es una auténtica ouzeri-kafeneío en una calle tranquila justo fuera del concurrido centro de la ciudad de Kos. Aquí se viene a tomar un vaso de ouzo o tsipouro y a disfrutar de una mesa llena de pequeños mezedákia griegos.",
+    "s2": "Piensa en pulpo frito, sardinas a la parrilla, feta con miel, dolmadakia, buñuelos de calabacín, pastourma y varios quesos. Los platitos son frescos y generosos, así que es fácil componer una comida completa con diferentes meze.",
+    "s3": "Con mesas de madera, clientes locales fieles y sin adornos turísticos, es un lugar genuino e informal para una tarde o una noche tranquila.",
+    "f1T": "Cocina",
+    "f1": "Mezedákia griegos tradicionales, ouzo y tsipouro",
+    "f2T": "Opciones dietéticas",
+    "f2": "Amplia variedad de meze vegetarianos y veganos",
+    "f3T": "Ambiente",
+    "f3": "Auténtica ouzeri-kafeneío local, tranquila e informal",
+    "f4T": "Horario",
+    "f4": "Miércoles a lunes 10:00 – 24:00 (martes cerrado)",
+    "f5T": "Reservas",
+    "f5": "Normalmente no hace falta; en noches concurridas, llama antes",
+    "b1": "Llamar",
+    "hint": "Toca una foto para verla más grande",
+    "alt1": "Exántas Ouzeri en la ciudad de Kos",
+    "alt2": "Mezedákia en Exántas",
+    "alt3": "Tapas griegas y ambiente en Exántas",
+    "alt4": "Ambiente y platos en Exántas (1)",
+    "alt5": "Ambiente y platos en Exántas (2)",
+    "alt6": "Ambiente y platos en Exántas (3)"
   }
-
-  var langBtn = document.getElementById('langBtn');
-  var langMenu = document.getElementById('langMenu');
-  function openMenu(){ langMenu.classList.add('open'); }
-  function closeMenu(){ langMenu.classList.remove('open'); }
-  langBtn.addEventListener('click', function(e){
-    e.stopPropagation();
-    langMenu.classList.contains('open') ? closeMenu() : openMenu();
+};
+</script>
+<script src="home-dict.js?v=67"></script>
+<script>Object.keys(window.HK_PAGE).forEach(function (l) { window.HK_DICT[l] = Object.assign(window.HK_DICT[l] || {}, window.HK_PAGE[l]); });</script>
+<script src="hello-kos-i18n.js?v=20261208a"></script>
+<script src="hk-hero.js?v=1"></script>
+<script src="home.js?v=67"></script>
+<script>
+(function () {
+  /* Favoriet: zelfde opslag als stranden.html en Account › Favorieten */
+  var KEY = "hk-favorites", ID = "beste-exantas";
+  var ITEM = { id: ID, name: "Exántas", photo: "img/hk/rest-exantas.jpg", link: "beste-exantas.html" };
+  var btn = document.getElementById("favBtn");
+  function list() { try { var r = JSON.parse(localStorage.getItem(KEY) || "[]"); return Array.isArray(r) ? r : []; } catch (e) { return []; } }
+  function has() { return list().some(function (x) { return x && x.id === ID; }); }
+  function label() { var d = window.HK_DICT, l = document.documentElement.lang || "nl"; return (d && d[l] && d[l].favAdd) || "Bewaar als favoriet"; }
+  function render() { var on = has(); btn.classList.toggle("on", on); btn.setAttribute("aria-pressed", on ? "true" : "false"); btn.setAttribute("aria-label", label()); }
+  btn.addEventListener("click", function (e) {
+    e.preventDefault(); e.stopPropagation();
+    var on = has(), items = list().filter(function (x) { return x && x.id !== ID; });
+    if (!on) items.push(ITEM);
+    try { localStorage.setItem(KEY, JSON.stringify(items)); } catch (err) {}
+    try { document.dispatchEvent(new CustomEvent("hk-fav")); } catch (err) {}
+    render();
   });
-  document.addEventListener('click', closeMenu);
-  document.querySelectorAll('.lang-option').forEach(function(btn){
-    btn.addEventListener('click', function(){ setLang(btn.getAttribute('data-lang')); });
-  });
-
-  var saved = localStorage.getItem('hk-lang') || 'nl';
-  setLang(saved);
+  document.addEventListener("hk-fav", render);
+  document.addEventListener("hk-lang", render);
+  window.addEventListener("storage", function (e) { if (e.key === KEY) render(); });
+  render();
+  /* Foto vergroten */
+  var lb = document.getElementById("lbLb"), lbImg = document.getElementById("lbLbImg");
+  document.querySelectorAll("img.hk-zoom").forEach(function (im) { im.addEventListener("click", function () { lbImg.src = im.src; lb.hidden = false; }); });
+  document.getElementById("lbLbClose").addEventListener("click", function () { lb.hidden = true; });
+  lb.addEventListener("click", function (e) { if (e.target === lb) lb.hidden = true; });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !lb.hidden) lb.hidden = true; });
 })();
 </script>
-<script src="hello-kos-i18n.js?v=20261208a"></script>
 <script src="hk-click.js?v=2" defer></script>
+<script>
+(function(){function setAlt(){var d=(window.HK_PAGE||{})[document.documentElement.lang]||window.HK_PAGE.nl;document.querySelectorAll("img[data-alt]").forEach(function(im){var v=d[im.getAttribute("data-alt")];if(v)im.alt=v;});}
+setAlt();new MutationObserver(setAlt).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});})();
+</script>
+<script>
+(function(){var c={nl:"Sluiten",de:"Schließen",en:"Close",it:"Chiudi",tr:"Kapat",es:"Cerrar"};function u(){var b=document.getElementById("lbLbClose");if(b)b.setAttribute("aria-label",c[document.documentElement.lang]||c.nl);}u();new MutationObserver(u).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});})();
+</script>
 </body>
 </html>

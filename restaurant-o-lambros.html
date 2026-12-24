@@ -1,325 +1,522 @@
 <!DOCTYPE html>
-<html lang="nl" data-hk-own="1">
+<html lang="nl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1">
-  <meta name="theme-color" content="#0D1F1F">
-  <title>O Lambros – Hello Kos</title>
-  <style>
-    :root {
-      --petrol: #3A9A9A; --petrol-dark: #2A7A7A; --petrol-deep: #1A4A4A;
-      --bg: #0D1A1A; --bg-card: #152525; --bg-header: rgba(13, 26, 26, 0.92);
-      --text: #E8EDE8; --text-soft: #A0B0A0;
-      --border: rgba(58, 154, 154, 0.18); --gold: #E0B040; --gold-dark: #C4920F;
-      --safe-top: env(safe-area-inset-top, 0px); --safe-bottom: env(safe-area-inset-bottom, 0px);
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: var(--bg); color: var(--text); line-height: 1.55;
-      padding-top: var(--safe-top); padding-bottom: var(--safe-bottom);
-    }
-    .app-header {
-      position: sticky; top: 0; z-index: 100;
-      display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
-      padding: 14px 16px; background: var(--bg-header);
-      backdrop-filter: blur(18px); border-bottom: 1px solid var(--border);
-    }
-    .back-btn { grid-column: 1; color: var(--petrol); font-weight: 600; text-decoration: none; font-size: 0.9rem; }
-    .logo { grid-column: 2; justify-self: center; display: flex; align-items: center; gap: 8px; text-decoration: none; }
-    .logo-icon { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(145deg, #F0C040, #D4A017); display: flex; align-items: center; justify-content: center; color: #FFFDF5; font-size: 20px; }
-    .logo-text { font-size: 1.2rem; font-weight: 700; color: var(--gold); font-family: Georgia, serif; }
-    .logo-text span { color: var(--gold-dark); font-style: italic; }
-    .lang-wrap { grid-column: 3; justify-self: end; position: relative; }
-    .lang-btn { display: flex; align-items: center; gap: 6px; background: rgba(58,154,154,0.15); border: 1px solid var(--border); color: var(--text); font-weight: 700; font-size: 0.85rem; padding: 6px 10px; border-radius: 20px; cursor: pointer; }
-    .lang-menu { display: none; position: absolute; right: 0; top: 44px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; min-width: 140px; box-shadow: 0 8px 24px rgba(0,0,0,0.4); z-index: 200; }
-    .lang-menu.open { display: block; }
-    .lang-option { display: flex; align-items: center; gap: 8px; width: 100%; padding: 10px 14px; background: none; border: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
-    .lang-option:hover, .lang-option.active { background: rgba(58,154,154,0.18); }
-    .main { max-width: 480px; margin: 0 auto; padding: 0 0 40px; }
-    .hero { position: relative; width: 100%; aspect-ratio: 16/11; overflow: hidden; background: #1a2525; }
-    .hero img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .hero-cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 28px 16px 14px; background: linear-gradient(to top, rgba(0,0,0,0.6), transparent); color: #fff; }
-    .hero-cap .area { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; opacity: 0.9; }
-    .hero-cap h1 { font-size: 1.5rem; font-weight: 800; margin-top: 2px; letter-spacing: -0.02em; }
-    .content { padding: 16px 16px 0; }
-    .badge-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
-    .badge { background: rgba(58,154,154,0.15); color: #99f6e4; font-size: 0.72rem; font-weight: 700; padding: 5px 11px; border-radius: 999px; border: 1px solid var(--border); }
-    .block { background: var(--bg-card); border-radius: 16px; padding: 15px 16px; margin-bottom: 12px; border: 1px solid var(--border); }
-    .block h2 { font-size: 1rem; color: var(--text); margin-bottom: 8px; }
-    .block p { font-size: 0.92rem; color: var(--text); margin-bottom: 0; }
-    .img-full { margin: 0 0 12px; border-radius: 16px; overflow: hidden; border: 1px solid var(--border); }
-    .img-full img { width: 100%; display: block; max-height: 210px; object-fit: cover; }
-    .img-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 12px; }
-    .img-pair img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; display: block; border: 1px solid var(--border); }
-    .actions { display: flex; flex-direction: column; gap: 8px; margin: 8px 0 12px; }
-    .btn { display: flex; align-items: center; justify-content: center; width: 100%; padding: 13px 16px; border-radius: 14px; font-weight: 700; font-size: 0.9rem; text-decoration: none; }
-    .btn-map { background: var(--bg-card); color: var(--text); border: 2px solid var(--petrol); }
-    .footer { text-align: center; padding: 16px; font-size: 0.75rem; color: var(--text-soft); }
-      .h-row { display: flex; justify-content: space-between; gap: 8px; padding: 5px 0; border-bottom: 1px solid var(--border); font-size: 0.86rem; }
-    .btn-call { background: var(--petrol); color: #fff; margin-bottom: 8px; }
-    .map-row { display: flex; flex-direction: row; flex-wrap: nowrap; gap: 8px; width: 100%; margin: 8px 0 12px; }
-    .map-row .btn { flex: 1 1 0; width: 0; min-width: 0; gap: 6px; padding: 12px 8px; font-size: 0.82rem; }
-    .map-row .pin { flex: 0 0 16px; width: 16px; height: 16px; }
-      .btn svg { flex: 0 0 auto; }
-    .btn-book, .btn-wa { display: flex; align-items: center; justify-content: center; gap: 8px; }
-  
-    .act-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; margin: 4px 0 12px; max-width: 100%; }
-    .act-row .pill { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: auto; max-width: 100%; box-sizing: border-box; padding: 10px 16px; border-radius: 999px; font-weight: 700; font-size: 0.92rem; line-height: 1.15; text-decoration: none; }
-    .act-row .pill svg { width: 18px; height: 18px; flex: 0 0 18px; display: block; }
-    .act-row .pill-call, .act-row .pill-book { background: var(--petrol); color: #fff; }
-    .act-row .pill-wa { background: #25D366; color: #fff; }
-  
-    .photo-gallery { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 12px; }
-    .photo-gallery img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; display: block; border: 1px solid var(--border); }
-    .photo-gallery img.wide { grid-column: 1 / -1; aspect-ratio: 16/10; }
-  </style>
-<link rel="stylesheet" href="hello-kos.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#efe2c6">
+<title>O Lambros – Hello Kos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="home.css?v=68">
+<link rel="stylesheet" href="hk-hero.css?v=1">
+<link rel="stylesheet" href="hk-phone-deck.css?v=7">
+<style>
+html, body { background: #efe2c6; color-scheme: light; }
+.phone.tn-page.lb-page { background: #efe2c6; }
+.phone.lb-page .banner.banner-tn > img {
+  object-position: center 50%;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 82%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 82%, transparent 100%);
+}
+.phone.lb-page .banner.banner-tn .brand { left: 4%; right: auto; transform: none; top: 0; width: 50%; filter: none; }
+.phone.lb-page .banner.banner-tn .hero-title {
+  position: absolute; left: 14px; right: auto; bottom: 14%; top: auto; z-index: 4; margin: 0; max-width: 65%;
+  text-align: left; color: #fff; font-family: "Manrope", "Segoe UI", sans-serif;
+  font-size: 1.45rem; font-weight: 700; line-height: 1.2;
+  text-shadow: 0 2px 12px rgba(0,0,0,.85), 0 1px 4px rgba(0,0,0,.8);
+}
+.phone.lb-page .tn h2 { font-size: 1.05rem; font-weight: 800; line-height: 1.3; color: #111; }
+.phone.lb-page .tn p { font-size: 0.96rem; font-weight: 500; line-height: 1.55; color: #1b1b1b; }
+.phone.tn-page.lb-page > .sheet { margin-top: -16px !important; padding-top: 0; background: transparent; } /* tegel ligt 16px over de zachte overgang foto → vage doorloop */
+.phone.lb-page .tn { padding-top: 0; }
+.phone.lb-page .tn-bleed,
+.phone.lb-page .tn-bleed.hk-hero-bleed {
+  /* begint precies op de onderrand van de scherpe foto (banner = 16:10 = 62.5cqw) */
+  position: absolute; left: 0; right: 0; top: 51.25cqw; height: calc(11.25cqw + 230px); z-index: 0;
+  background: none !important; overflow: hidden; pointer-events: none;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 35%, rgba(0,0,0,.45) 65%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 35%, rgba(0,0,0,.45) 65%, transparent 100%);
+}
+.phone.lb-page .tn-bleed::before { display: none; }
+.phone.lb-page .tn-bleed .ext {
+  /* spiegelbeeld van dezelfde uitsnede als de headerfoto: rij 0 hier = onderste rij van de foto */
+  position: absolute; left: -6%; width: 112%; top: 0; height: 62.5cqw;
+  object-fit: cover; object-position: center 50%;
+  transform: scaleY(-1); filter: blur(22px) saturate(1.15); pointer-events: none;
+}
+.phone.lb-page .map-row {
+  display: flex; flex-direction: row; flex-wrap: nowrap; gap: 8px; margin: 10px 0 0;
+}
+.phone.lb-page .map-btn {
+  flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 10px 8px; background: #c2bba9; color: #12393b; border: 1px solid #b7b09a; border-radius: 14px;
+  font-weight: 800; font-size: .95rem; text-decoration: none; box-shadow: 0 3px 0 #a89f88;
+}
+.phone.lb-page .map-btn:active, .phone.lb-page .map-btn.hk-pressed {
+  background: #7a6b50; color: #fff; transform: translateY(2px); box-shadow: inset 0 2px 5px rgba(0,0,0,.16);
+}
+.phone.lb-page .map-logo { width: 24px; height: 24px; flex: 0 0 24px; display: block; object-fit: contain; background: transparent; }
+
+.phone.lb-page .hero-tools { position: absolute; top: 10px; right: 10px; z-index: 6; display: flex; gap: 8px; }
+.phone.lb-page .fav-btn { width: 38px; height: 38px; border: 0; padding: 0; border-radius: 50%; background: rgba(255,255,255,.94); box-shadow: 0 2px 8px rgba(0,0,0,.28); display: flex; align-items: center; justify-content: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.phone.lb-page .fav-btn svg { width: 21px; height: 21px; display: block; }
+.phone.lb-page .fav-btn path { fill: none; stroke: #c81e4f; stroke-width: 2.2; }
+.phone.lb-page .fav-btn.on path { fill: #e0245e; stroke: #e0245e; }
+.phone.lb-page .fav-btn:active { transform: scale(.9); }
+.phone.lb-page .lb-intro { position: relative; margin: 0 0 14px; padding: 15px 16px; background: #fbf3dc; border: 1px solid #c2bba9; border-left: 5px solid #e6a825; border-radius: 18px; color: #1b1b1b; }
+.phone.lb-page .lb-intro h2 { margin: 0 0 2px; }
+.phone.lb-page .lb-intro h3, .phone.lb-page .tn-card h3 { margin: 10px 0 4px; font-size: .98rem; font-weight: 800; color: #111; }
+.phone.lb-page .lb-intro h3:first-of-type { margin-top: 4px; }
+.phone.lb-page .lb-intro p { margin: 0; }
+.phone.lb-page .facts { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.phone.lb-page .facts li { display: flex; gap: 10px; align-items: flex-start; font-size: .94rem; line-height: 1.4; color: #1b1b1b; }
+.phone.lb-page .facts li > span:last-child { display: flex; flex-direction: column; }
+.phone.lb-page .facts b { font-weight: 800; color: #111; }
+.phone.lb-page .f-ic { flex: 0 0 32px; width: 32px; height: 32px; border-radius: 10px; background: #f4efe3; border: 1px solid #e1d6bf; display: flex; align-items: center; justify-content: center; font-size: 1rem; }
+.phone.lb-page .photo-card { margin: 0 0 14px; border-radius: 16px; overflow: hidden; border: 1px solid #d5cebe; background: #fff; }
+.phone.lb-page .photo-card img { width: 100%; height: auto; display: block; cursor: zoom-in; }
+.phone.lb-page .intro-aerial { margin: 12px 0; }
+.phone.lb-page .intro-aerial img {
+  display: block; width: 100%; height: auto; max-height: 460px; object-fit: contain; margin: 0 auto;
+  border-radius: 12px; border: 1px solid #d5cebe; cursor: zoom-in; background: #0d3b5c;
+}
+.phone.lb-page .zone-legend { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.phone.lb-page .zone-pill { display: flex; align-items: flex-start; gap: 8px; padding: 8px 10px; border-radius: 12px; background: #fff; border: 1px solid #d5cebe; font-size: .8rem; line-height: 1.3; color: #3b3626; }
+.phone.lb-page .zone-pill b { display: block; font-size: .88rem; font-weight: 800; color: #111; }
+.phone.lb-page .zdot { flex: 0 0 12px; width: 12px; height: 12px; border-radius: 50%; margin-top: 3px; }
+.phone.lb-page .zdot.kos { background: #ff8a4c; } .phone.lb-page .zdot.lam { background: #38e1c6; }
+.phone.lb-page .vibe-lines { display: flex; flex-direction: column; gap: 4px; margin-top: 2px; }
+.phone.lb-page .vibe-lines > span { display: flex; align-items: flex-start; gap: 7px; }
+.phone.lb-page .vibe-lines .zdot { flex-basis: 10px; width: 10px; height: 10px; margin-top: 5px; }
+.phone.lb-page .vibe-lines b { margin-right: 3px; }
+.phone.lb-page .intro-aerial figcaption {
+  margin-top: 6px; font-size: .8rem; font-weight: 600; color: #5a5340; line-height: 1.35; text-align: center;
+}
+.phone.lb-page .bus-btn {
+  display: flex; align-items: center; gap: 12px; margin-top: 12px; padding: 12px 14px;
+  border-radius: 14px; text-decoration: none; color: #12393b;
+  background: linear-gradient(180deg, #f7f1e4 0%, #efe6d5 55%, #e7dcc6 100%);
+  border: 1.5px solid #c9b592; box-shadow: 0 3px 0 #c2ab83;
+}
+.phone.lb-page .bus-btn:active, .phone.lb-page .bus-btn.hk-pressed { transform: translateY(2px); box-shadow: 0 1px 0 #a89f88; }
+.phone.lb-page .bus-ic {
+  flex: 0 0 38px; width: 38px; height: 38px; border-radius: 11px; background: #1565c0; color: #fff;
+  display: flex; align-items: center; justify-content: center;
+}
+.phone.lb-page .bus-ic svg { width: 22px; height: 22px; display: block; }
+.phone.lb-page .bus-txt { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.phone.lb-page .bus-txt strong { font-size: .95rem; font-weight: 800; line-height: 1.2; color: #12393b; }
+.phone.lb-page .bus-txt small { font-size: .78rem; font-weight: 600; color: #5a5340; line-height: 1.25; }
+.phone.lb-page .bus-arr { margin-left: auto; font-size: 1.3rem; font-weight: 800; color: #7a6b50; }
+#lbLb {
+  position: fixed; inset: 0; z-index: 9999; background: rgba(0,0,0,.92);
+  display: flex; align-items: center; justify-content: center; padding: 16px;
+  touch-action: pinch-zoom pan-x pan-y;
+}
+#lbLb[hidden] { display: none; }
+#lbLb img { max-width: 100%; max-height: 92vh; border-radius: 10px; object-fit: contain; }
+#lbLbClose {
+  position: fixed; top: 14px; right: 14px; width: 42px; height: 42px; border-radius: 50%;
+  background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.35); color: #fff;
+  font-size: 1.3rem; font-weight: 800; cursor: pointer;
+}
+
+.phone.lb-page .lb-intro p + p { margin-top: 10px; }
+.phone.lb-page .story-photo { margin: 12px 0; border-radius: 14px; overflow: hidden; border: 1px solid #d5cebe; background: #fff; }
+.phone.lb-page .story-photo img { width: 100%; height: auto; display: block; cursor: zoom-in; }
+.phone.lb-page .banner.banner-tn .brand { filter: drop-shadow(0 1px 5px rgba(0,0,0,.75)); }
+.phone.lb-page .banner.banner-tn .hk-brand-tagline text { fill: #fff !important; }
+.phone.lb-page .f-ic svg { width: 18px; height: 18px; display: block; }
+/* Restaurantpagina: elk blok in een eigen beige tegel, los van de andere blokken */
+.phone.lb-page .tn-card { margin: 0 0 14px; padding: 15px 16px; background: #fbf3dc; border: 1px solid #c2bba9; border-radius: 18px; color: #1b1b1b; box-shadow: 0 2px 6px rgba(0,0,0,.06); }
+.phone.lb-page .tn-card h2 { margin: 0 0 6px; }
+.phone.lb-page .contact-row { display: flex; flex-direction: row; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; }
+.phone.lb-page .contact-row .map-btn { flex: 1 1 0; min-width: 120px; }
+.phone.lb-page .gal-hint { margin: 0 0 10px; font-size: .82rem; font-weight: 600; color: #5a5340; }
+.phone.lb-page .photo-gallery { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.phone.lb-page .photo-gallery img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; display: block; border: 1px solid #d5cebe; cursor: zoom-in; background: #fff; }
+.phone.lb-page .photo-gallery img.wide { grid-column: 1 / -1; aspect-ratio: 550 / 207; object-position: center 60%; }
+</style>
 <link rel="stylesheet" href="hk-click.css?v=2">
 </head>
 <body>
-  <header class="app-header">
-  <div class="nav-btns">
-    <a class="nav-btn" href="index.html" title="Home">🏠</a>
-    <a class="nav-btn" href="javascript:history.back()" title="Terug">←</a>
-  </div>
-  <a class="logo" href="index.html"><span class="logo-icon">🔅</span><span class="logo-text">Hello <span>Kos</span></span></a>
-  <div class="lang-wrap">
-    <button class="lang-btn" id="langBtn" type="button" aria-haspopup="true" aria-expanded="false"><span id="flag">🇳🇱</span> <span id="code">NL</span></button>
-    <div class="lang-menu" id="langMenu">
-      <button class="lang-option" data-lang="nl" data-flag="🇳🇱" type="button">🇳🇱 Nederlands</button>
-      <button class="lang-option" data-lang="de" data-flag="🇩🇪" type="button">🇩🇪 Deutsch</button>
-      <button class="lang-option" data-lang="en" data-flag="🇬🇧" type="button">🇬🇧 English</button>
-      <button class="lang-option" data-lang="it" data-flag="🇮🇹" type="button">🇮🇹 Italiano</button>
-      <button class="lang-option" data-lang="tr" data-flag="🇹🇷" type="button">🇹🇷 Türkçe</button>
-      <button class="lang-option" data-lang="es" data-flag="🇪🇸" type="button">🇪🇸 Español</button>
+<div class="phone tn-page lb-page hk-hero-host">
+  <header class="banner banner-tn">
+    <img src="img/hk/rest-lambros.jpg" class="hk-zoom" alt="O Lambros Steakhouse in Kos-stad" data-alt="alt1">
+    <div class="banner-shade"></div>
+    <div class="brand brand--tl">
+      <img src="img/hk/logo-header-white.svg" data-hk-logo="1" width="977" height="418" alt="Hello Kos">
+      <svg class="brand-tagline hk-brand-tagline" viewBox="0 0 977 418" aria-hidden="true" focusable="false"><text data-i18n="tagline" x="524" y="374" text-anchor="middle" dominant-baseline="central">Kos in je broekzak</text></svg>
     </div>
-  </div>
-</header>
-<div class="overlay" id="overlay"></div>
-
-  <main class="main">
-    <div class="hero">
-      <img src="img/hk/rest-lambros.jpg" alt="O Lambros" loading="eager">
-      <div class="hero-cap"><h1>O Lambros</h1></div>
+    <div class="hero-tools">
+      <button type="button" class="fav-btn" id="favBtn" data-fav="restaurant-o-lambros" aria-pressed="false" aria-label="Bewaar als favoriet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.7-9.4-9.3C1.2 8.3 3.4 5 6.8 5c2 0 3.5 1.1 4.2 2.6h2C13.7 6.1 15.2 5 17.2 5c3.4 0 5.6 3.3 4.2 6.7C19.5 16.3 12 21 12 21z"/></svg></button>
     </div>
-    <div class="content">
-      <div class="block"><h2 data-i18n="h1">Over dit restaurant</h2><p data-i18n="p1">O Lambros Steakhouse is een begrip in Kos-stad dat al sinds 1935 bestaat. Oorspronkelijk begon het als een kleine, eenvoudige taverne met een paar tafeltjes buiten. In de loop der jaren is het uitgegroeid tot een echt restaurant.</p></div>
-      <div class="img-full"><img src="img/jwwb/05814c74d5-464463396_18003571016682328_5782360618452526602_n-high.jpg" alt="" loading="lazy"></div>
-      <div class="block"><h2 data-i18n="h2">Sfeer & eten</h2><p data-i18n="p2">Waarschijnlijk het enige restaurant in Kos dat qua uitstraling lijkt op wat je als toerist onder een gewoon goed restaurant verstaat. Het is nog steeds een familiebedrijf, maar met een nette inrichting, gedekte tafels en een volwaardig menu.</p></div>
-      <div class="img-full"><img src="img/jwwb/05937b031d-470221399_18007634399682328_6791689201725165260_n-high.jpg" alt="" loading="lazy"></div>
-      <div class="block"><h2 data-i18n="h3">Praktisch</h2><p data-i18n="p3">Je kunt kiezen uit uitstekende souvlaki van varkensvlees, kip of gehakt, lamb chops, mixed grill, T-bone steak, rib eye en andere specialiteiten van de houtskoolgrill. De porties zijn royaal, het vlees is goed van kwaliteit en de prijzen blijven redelijk. Kortom: van kleine taverne naar een degelijk Grieks restaurant, ideaal als je van vlees houdt en in Kos-stad een gewone restaurant-ervaring zoekt.</p></div>
-      <div class="img-full"><img src="img/jwwb/79ed64572f-531413252_18036048599682328_920911744209304589_n-high.jpg" alt="" loading="lazy"></div>
-      <div class="block"><h2 data-i18n="hoursH">Openingstijden</h2>
-        <div class="hours">
-        <div class="h-row"><span data-i18n="d0">Maandag</span><span>08:00–23:00</span></div>
-        <div class="h-row"><span data-i18n="d1">Dinsdag</span><span>08:00–23:00</span></div>
-        <div class="h-row"><span data-i18n="d2">Woensdag</span><span>08:00–23:00</span></div>
-        <div class="h-row"><span data-i18n="d3">Donderdag</span><span>08:00–23:00</span></div>
-        <div class="h-row"><span data-i18n="d4">Vrijdag</span><span>08:00–23:00</span></div>
-        <div class="h-row"><span data-i18n="d5">Zaterdag</span><span>08:00–23:00</span></div>
-        <div class="h-row"><span data-i18n="d6">Zondag</span><span>08:00–23:00</span></div>
+    <h1 class="hero-title" data-i18n="title">O Lambros</h1>
+  </header>
+  <div class="tn-bleed hk-hero-bleed" aria-hidden="true"><img class="ext" src="img/hk/rest-lambros.jpg" alt=""></div>
+  <div class="sheet">
+    <main class="tn">
+      <section class="lb-intro">
+        <h2 data-i18n="hStory">Het restaurant</h2>
+        <div id="readText">
+          <p data-i18n="s1">O Lambros is al sinds 1935 een begrip in Kos-stad. Wat ooit begon als een kleine taverne met een paar tafeltjes buiten, is nu een familie-steakhouse in een strak, vrij nieuw pand waar aan elk detail is gedacht. Alles ziet er schoon en verzorgd uit.</p>
+          <figure class="story-photo"><img src="img/hk/restaurant-o-lambros-08.jpg" class="hk-zoom" alt="Gegrild vlees bij O Lambros" data-alt="alt2" loading="lazy"></figure>
+          <p data-i18n="s2">Hier kom je voor grote steaks van de houtskoolgrill, zoals T-bone en ribeye. Het is zo'n beetje het enige echte steakhouse op Kos zoals de meeste mensen dat kennen. Daarnaast staan er souvlaki, lamskoteletten en mixed grill op de kaart. Je betaalt hier wel iets meer dan in een gemiddeld restaurant op Kos.</p>
+          <figure class="story-photo"><img src="img/hk/restaurant-o-lambros-10.jpg" class="hk-zoom" alt="Sfeer en tafels bij O Lambros" data-alt="alt3" loading="lazy"></figure>
+          <p data-i18n="s3">Een degelijk, prettig restaurant als je houdt van goed gegrild vlees en zin hebt in een rustige, verzorgde restaurantavond.</p>
         </div>
-      </div>
-      <div class="act-row">
-        <a class="pill pill-book" href="https://www.my-table.gr/reserve/maragos" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-1 17.93A8 8 0 0 1 4.06 13H9c.08 1.9.45 3.7 1.05 5.2.3.5.6 1 .95 1.73zM4.06 11A8 8 0 0 1 11 4.07c-.35.73-.65 1.23-.95 1.73C9.45 7.3 9.08 9.1 9 11H4.06zM12 4.2c.4.8.9 2.2 1.1 3.8h-2.2C11.1 6.4 11.6 5 12 4.2zM13.1 16c-.2 1.6-.7 3-1.1 3.8-.4-.8-.9-2.2-1.1-3.8h2.2zM14.95 18.2c.6-1.5.97-3.3 1.05-5.2h4.94A8 8 0 0 1 14.95 18.2zM15 11c-.08-1.9-.45-3.7-1.05-5.2A8 8 0 0 1 19.94 11H15z"/></svg><span data-i18n="bookBtn">Reserveren</span></a>
-      </div>
-      <div class="map-row">
-        <a class="btn btn-map" href="https://maps.app.goo.gl/mstteHGLakoY8VkB8" target="_blank" rel="noopener"><svg class="pin" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg><span data-i18n="gmaps">Google Maps</span></a>
-        <a class="btn btn-map" href="https://maps.apple.com/?q=O%20Lambros%20Steakhouse%20Kos" target="_blank" rel="noopener"><svg class="pin" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg><span data-i18n="iphone">iPhone</span></a>
-      </div>
-      <div class="photo-gallery"><img src="img/jwwb/ad47b7dd92-624570429_1433992395096082_1901405536449285130_n-high.jpg" alt="" loading="lazy"><img src="img/jwwb/315973800d-483050103_18017884625682328_7622883145365786249_n-high.jpg" alt="" loading="lazy"><img src="img/jwwb/fa2298ad74-543139427_1315972490231407_1317950817274891407_n-high.jpg" alt="" loading="lazy"><img src="img/hk/restaurant-o-lambros-01.jpg" alt="" loading="lazy"><img src="img/hk/restaurant-o-lambros-02.jpg" alt="" loading="lazy"><img src="img/hk/restaurant-o-lambros-03.jpg" alt="" loading="lazy"><img src="img/hk/restaurant-o-lambros-04.jpg" alt="" loading="lazy"><img src="img/hk/restaurant-o-lambros-05.jpg" alt="" loading="lazy"><img src="img/hk/restaurant-o-lambros-06.jpg" alt="" loading="lazy"><img src="img/hk/restaurant-o-lambros-07.jpg" alt="" loading="lazy"><img src="img/hk/restaurant-o-lambros-08.jpg" alt="" loading="lazy"><img src="img/hk/restaurant-o-lambros-09.jpg" alt="" loading="lazy"><img src="img/hk/restaurant-o-lambros-10.jpg" alt="" loading="lazy"><img src="img/hk/restaurant-o-lambros-11.jpg" alt="" loading="lazy"><img src="img/hk/restaurant-o-lambros-12.jpg" alt="" loading="lazy"><img src="img/hk/restaurant-o-lambros-13.jpg" alt="" loading="lazy"></div>
-    </div>
-  </main>
-  <footer class="footer">Hello Kos</footer>
+      </section>
+
+      <section class="tn-card">
+        <h2 data-i18n="hFacts">In het kort</h2>
+        <ul class="facts">
+          <li><span class="f-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 3v7a2 2 0 0 0 4 0V3M9 10v11M16 3c-1.5 1.5-2 4-2 6.5 0 1.5.8 2.5 2 2.5v9" fill="none" stroke="#12393b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b data-i18n="f1T">Keuken</b><span data-i18n="f1">Steakhouse en gerechten van de houtskoolgrill</span></span></li>
+          <li><span class="f-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 18h18M7 18a5 5 0 0 1 10 0M12 6v2M5.6 9.6l1.4 1.4M18.4 9.6 17 11" fill="none" stroke="#12393b" stroke-width="1.8" stroke-linecap="round"/></svg></span><span><b data-i18n="f2T">Sfeer</b><span data-i18n="f2">Strak, schoon en verzorgd, in een vrij nieuw pand</span></span></li>
+          <li><span class="f-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="#12393b" stroke-width="1.8"/><path d="M12 7.5V12l3 2" fill="none" stroke="#12393b" stroke-width="1.8" stroke-linecap="round"/></svg></span><span><b data-i18n="f3T">Openingstijden</b><span data-i18n="f3">Elke dag 08:00 – 23:00</span></span></li>
+          <li><span class="f-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2" fill="none" stroke="#12393b" stroke-width="1.8"/><path d="M4 10h16M8 3v4M16 3v4M8.5 15l2.5 2.5 4.5-4.5" fill="none" stroke="#12393b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b data-i18n="f4T">Reserveren</b><span data-i18n="f4">Vooraf reserveren is aan te raden</span></span></li>
+        </ul>
+        <div class="contact-row">
+          <a class="map-btn" href="https://www.my-table.gr/reserve/maragos" target="_blank" rel="noopener"><span data-i18n="b1">Reserveren</span></a>
+        </div>
+      </section>
+
+      <section class="tn-card">
+        <h2 data-i18n="hLoc">Locatie</h2>
+        <div class="map-row">
+          <a class="map-btn" href="https://www.google.com/maps/search/?api=1&amp;query=36.8962743%2C27.280828" target="_blank" rel="noopener"><img class="map-logo" src="img/icons/google-maps.png" alt="" width="24" height="24"><span>Google</span></a>
+          <a class="map-btn" href="https://maps.apple.com/?ll=36.8962743,27.280828&amp;q=O%20Lambros%20Steakhouse" target="_blank" rel="noopener"><img class="map-logo" src="img/icons/apple-maps.png" alt="" width="24" height="24"><span>Apple</span></a>
+        </div>
+      </section>
+      <section class="tn-card">
+        <h2 data-i18n="hPhotos">Sfeer &amp; gerechten</h2>
+        <p class="gal-hint" data-i18n="hint">Tik op een foto om hem groter te bekijken</p>
+        <div class="photo-gallery">
+          <img src="img/hk/restaurant-o-lambros-01.jpg" class="hk-zoom" alt="Sfeer en gerechten bij O Lambros (1)" data-alt="alt4" loading="lazy">
+          <img src="img/hk/restaurant-o-lambros-02.jpg" class="hk-zoom" alt="Sfeer en gerechten bij O Lambros (2)" data-alt="alt5" loading="lazy">
+          <img src="img/hk/restaurant-o-lambros-03.jpg" class="hk-zoom" alt="Sfeer en gerechten bij O Lambros (3)" data-alt="alt6" loading="lazy">
+          <img src="img/hk/restaurant-o-lambros-04.jpg" class="hk-zoom" alt="Sfeer en gerechten bij O Lambros (4)" data-alt="alt7" loading="lazy">
+          <img src="img/hk/restaurant-o-lambros-05.jpg" class="hk-zoom" alt="Sfeer en gerechten bij O Lambros (5)" data-alt="alt8" loading="lazy">
+          <img src="img/hk/restaurant-o-lambros-06.jpg" class="hk-zoom" alt="Sfeer en gerechten bij O Lambros (6)" data-alt="alt9" loading="lazy">
+          <img src="img/hk/restaurant-o-lambros-07.jpg" class="hk-zoom" alt="Sfeer en gerechten bij O Lambros (7)" data-alt="alt10" loading="lazy">
+          <img src="img/hk/restaurant-o-lambros-09.jpg" class="hk-zoom" alt="Sfeer en gerechten bij O Lambros (8)" data-alt="alt11" loading="lazy">
+          <img src="img/hk/restaurant-o-lambros-11.jpg" class="hk-zoom" alt="Sfeer en gerechten bij O Lambros (9)" data-alt="alt12" loading="lazy">
+          <img src="img/hk/restaurant-o-lambros-12.jpg" class="hk-zoom" alt="Sfeer en gerechten bij O Lambros (10)" data-alt="alt13" loading="lazy">
+          <img src="img/hk/restaurant-o-lambros-13.jpg" class="hk-zoom" alt="Sfeer en gerechten bij O Lambros (11)" data-alt="alt14" loading="lazy">
+          <img src="img/jwwb/05814c74d5-464463396_18003571016682328_5782360618452526602_n-high.jpg" class="hk-zoom" alt="Sfeer en gerechten bij O Lambros (12)" data-alt="alt15" loading="lazy">
+          <img src="img/jwwb/79ed64572f-531413252_18036048599682328_920911744209304589_n-high.jpg" class="hk-zoom" alt="Sfeer en gerechten bij O Lambros (13)" data-alt="alt16" loading="lazy">
+          <img src="img/jwwb/ad47b7dd92-624570429_1433992395096082_1901405536449285130_n-high.jpg" class="hk-zoom" alt="Sfeer en gerechten bij O Lambros (14)" data-alt="alt17" loading="lazy">
+          <img src="img/jwwb/315973800d-483050103_18017884625682328_7622883145365786249_n-high.jpg" class="hk-zoom" alt="Sfeer en gerechten bij O Lambros (15)" data-alt="alt18" loading="lazy">
+          <img src="img/jwwb/fa2298ad74-543139427_1315972490231407_1317950817274891407_n-high.jpg" class="hk-zoom" alt="Sfeer en gerechten bij O Lambros (16)" data-alt="alt19" loading="lazy">
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div id="lbLb" hidden role="dialog" aria-modal="true">
+  <button type="button" id="lbLbClose" aria-label="Sluiten" data-close>✕</button>
+  <img id="lbLbImg" src="" alt="">
+</div>
+
+<nav class="dock">
+  <a href="index.html"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1v-9.5z"/></svg></span><span data-i18n="navHome">Home</span></a>
+  <a href="account.html"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4zm0 2c-4.2 0-7 2.1-7 4.2V20h14v-1.8C19 16.1 16.2 14 12 14z"/></svg></span><span data-i18n="navAccount">Mijn account</span></a>
+  <a href="verlanglijst.html"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 4.6-7 9-7 9z"/></svg></span><span data-i18n="navFav">Favorieten</span></a>
+  <button type="button" id="homeSettings"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm9 4-2.1.6a7.7 7.7 0 0 1-.8 1.9l1.2 1.8-1.8 1.8-1.8-1.2a7.7 7.7 0 0 1-1.9.8L12 21l-.6-2.1a7.7 7.7 0 0 1-1.9-.8l-1.8 1.2-1.8-1.8 1.2-1.8a7.7 7.7 0 0 1-.8-1.9L3 12l2.1-.6a7.7 7.7 0 0 1 .8-1.9L4.7 7.7 6.5 5.9l1.8 1.2a7.7 7.7 0 0 1 1.9-.8L12 3l.6 2.1c.7.1 1.3.4 1.9.8l1.8-1.2 1.8 1.8-1.2 1.8c.4.6.7 1.2.8 1.9L21 12z"/></svg></span><span data-i18n="navSet">Instellingen</span></button>
+  <button type="button" id="langBtn" aria-haspopup="true" aria-expanded="false"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 12h16M12 4c2.5 2.4 2.5 13.6 0 16M12 4c-2.5 2.4-2.5 13.6 0 16" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span><span><span id="flag">🇳🇱</span> <span data-i18n="navLang">Taal</span></span></button>
+</nav>
+<div class="overlay" id="overlay"></div>
+<div class="lang-menu" id="langMenu">
+  <button class="lang-option" data-lang="nl" data-flag="🇳🇱" type="button">🇳🇱 Nederlands</button>
+  <button class="lang-option" data-lang="de" data-flag="🇩🇪" type="button">🇩🇪 Deutsch</button>
+  <button class="lang-option" data-lang="en" data-flag="🇬🇧" type="button">🇬🇧 English</button>
+  <button class="lang-option" data-lang="it" data-flag="🇮🇹" type="button">🇮🇹 Italiano</button>
+  <button class="lang-option" data-lang="tr" data-flag="🇹🇷" type="button">🇹🇷 Türkçe</button>
+  <button class="lang-option" data-lang="es" data-flag="🇪🇸" type="button">🇪🇸 Español</button>
+</div>
 
 <script>
-(function(){
-  window.HK_DICT = {
-    nl: {
-      bookBtn: "Reserveren",
-      hoursH: "Openingstijden",
-      closed: "Gesloten",
-      gmaps: "Google Maps",
-      iphone: "iPhone",
-      d0: "Maandag",
-      d1: "Dinsdag",
-      d2: "Woensdag",
-      d3: "Donderdag",
-      d4: "Vrijdag",
-      d5: "Zaterdag",
-      d6: "Zondag",
-      area: "Kos-stad",
-      badge1: "Kos-stad",
-      badge2: "Steakhouse · sinds 1935",
-      h1: "Over dit restaurant",
-      p1: "O Lambros Steakhouse is een begrip in Kos-stad dat al sinds 1935 bestaat. Oorspronkelijk begon het als een kleine, eenvoudige taverne met een paar tafeltjes buiten. In de loop der jaren is het uitgegroeid tot een echt restaurant.",
-      h2: "Sfeer & eten",
-      p2: "Waarschijnlijk het enige restaurant in Kos dat qua uitstraling lijkt op wat je als toerist onder een gewoon goed restaurant verstaat. Het is nog steeds een familiebedrijf, maar met een nette inrichting, gedekte tafels en een volwaardig menu.",
-      h3: "Praktisch",
-      p3: "Je kunt kiezen uit uitstekende souvlaki van varkensvlees, kip of gehakt, lamb chops, mixed grill, T-bone steak, rib eye en andere specialiteiten van de houtskoolgrill. De porties zijn royaal, het vlees is goed van kwaliteit en de prijzen blijven redelijk. Kortom: van kleine taverne naar een degelijk Grieks restaurant, ideaal als je van vlees houdt en in Kos-stad een gewone restaurant-ervaring zoekt.",
-      mapBtn: "Locatie op de kaart"
-    },
-    en: {
-      bookBtn: "Book",
-      hoursH: "Opening hours",
-      closed: "Closed",
-      gmaps: "Google Maps",
-      iphone: "iPhone",
-      d0: "Monday",
-      d1: "Tuesday",
-      d2: "Wednesday",
-      d3: "Thursday",
-      d4: "Friday",
-      d5: "Saturday",
-      d6: "Sunday",
-      area: "Kos town",
-      badge1: "Kos town",
-      badge2: "Steakhouse · since 1935",
-      h1: "About this restaurant",
-      p1: "O Lambros Steakhouse is a name in Kos town that has existed since 1935. It began as a small, simple taverna with a few tables outside. Over the years it grew into a real restaurant.",
-      h2: "Atmosphere & food",
-      p2: "Probably the only restaurant on Kos whose look is what you, as a tourist, would call an ordinary good restaurant. It is still a family business, but with a neat interior, laid tables and a full menu.",
-      h3: "Practical",
-      p3: "You can choose excellent souvlaki of pork, chicken or mince, lamb chops, mixed grill, T-bone steak, rib eye and other charcoal-grilled specialities. The portions are generous, the meat is good quality and the prices stay reasonable. In short: from a small taverna to a solid Greek restaurant, ideal if you like meat and want an ordinary restaurant experience in Kos town.",
-      mapBtn: "Location on the map"
-    },
-    de: {
-      bookBtn: "Reservieren",
-      hoursH: "Öffnungszeiten",
-      closed: "Geschlossen",
-      gmaps: "Google Maps",
-      iphone: "iPhone",
-      d0: "Montag",
-      d1: "Dienstag",
-      d2: "Mittwoch",
-      d3: "Donnerstag",
-      d4: "Freitag",
-      d5: "Samstag",
-      d6: "Sonntag",
-      area: "Kos-Stadt",
-      badge1: "Kos-Stadt",
-      badge2: "Steakhouse · seit 1935",
-      h1: "Über dieses Restaurant",
-      p1: "O Lambros Steakhouse ist ein Begriff in Kos-Stadt und gibt es seit 1935. Ursprünglich war es eine kleine, einfache Taverne mit ein paar Tischen draußen. Mit den Jahren ist daraus ein richtiges Restaurant geworden.",
-      h2: "Atmosphäre & Essen",
-      p2: "Wahrscheinlich das einzige Restaurant auf Kos, das in der Ausstrahlung dem entspricht, was du als Tourist unter einem ganz normalen guten Restaurant verstehst. Es ist noch immer ein Familienbetrieb, aber mit ordentlicher Einrichtung, gedeckten Tischen und einer vollständigen Karte.",
-      h3: "Praktisch",
-      p3: "Du kannst ausgezeichnetes Souvlaki von Schwein, Huhn oder Hack wählen, Lamb Chops, Mixed Grill, T-Bone-Steak, Rib Eye und andere Spezialitäten vom Holzkohlegrill. Die Portionen sind großzügig, das Fleisch ist von guter Qualität und die Preise bleiben vernünftig. Kurz: von der kleinen Taverne zu einem soliden griechischen Restaurant, ideal wenn du Fleisch magst und in Kos-Stadt ein normales Restaurant-Erlebnis suchst.",
-      mapBtn: "Standort auf der Karte"
-    },
-    it: {
-      bookBtn: "Prenota",
-      hoursH: "Orari",
-      closed: "Chiuso",
-      gmaps: "Google Maps",
-      iphone: "iPhone",
-      d0: "Lunedì",
-      d1: "Martedì",
-      d2: "Mercoledì",
-      d3: "Giovedì",
-      d4: "Venerdì",
-      d5: "Sabato",
-      d6: "Domenica",
-      area: "Città di Kos",
-      badge1: "Città di Kos",
-      badge2: "Steakhouse · dal 1935",
-      h1: "Su questo ristorante",
-      p1: "O Lambros Steakhouse è un nome a Kos città che esiste dal 1935. All’inizio era una piccola taverna semplice con pochi tavoli fuori. Negli anni è diventato un vero ristorante.",
-      h2: "Atmosfera & cibo",
-      p2: "Probabilmente l’unico ristorante a Kos che, nell’aspetto, è ciò che come turista intendi per un ristorante normale e buono. È ancora un’azienda di famiglia, ma con un arredo curato, tavoli apparecchiati e un menu completo.",
-      h3: "Pratico",
-      p3: "Puoi scegliere ottimo souvlaki di maiale, pollo o carne macinata, lamb chops, mixed grill, bistecca T-bone, rib eye e altre specialità alla brace. Le porzioni sono generose, la carne è di buona qualità e i prezzi restano ragionevoli. In breve: da piccola taverna a un ristorante greco solido, ideale se ti piace la carne e cerchi a Kos città un’esperienza da ristorante normale.",
-      mapBtn: "Posizione sulla mappa"
-    },
-    tr: {
-      bookBtn: "Rezerve et",
-      hoursH: "Çalışma saatleri",
-      closed: "Kapalı",
-      gmaps: "Google Maps",
-      iphone: "iPhone",
-      d0: "Pazartesi",
-      d1: "Salı",
-      d2: "Çarşamba",
-      d3: "Perşembe",
-      d4: "Cuma",
-      d5: "Cumartesi",
-      d6: "Pazar",
-      area: "Kos şehri",
-      badge1: "Kos şehri",
-      badge2: "Steakhouse · 1935’ten beri",
-      h1: "Bu restoran hakkında",
-      p1: "O Lambros Steakhouse, Kos şehrinde 1935’ten beri var olan bir isimdir. Başta dışarıda birkaç masalı küçük, sade bir taverna idi. Yıllar içinde gerçek bir restoran oldu.",
-      h2: "Atmosfer & yemek",
-      p2: "Muhtemelen Kos’ta, turist olarak sıradan iyi bir restorandan anladığın görünüme en yakın yerdir. Hâlâ bir aile işletmesidir, ama düzenli bir iç mekân, kurulu masalar ve tam bir menü vardır.",
-      h3: "Pratik",
-      p3: "Domuz, tavuk ya da kıymadan mükemmel souvlaki, lamb chops, mixed grill, T-bone bifte, rib eye ve kömür ızgarasında başka spesiyaller seçebilirsin. Porsiyonlar boldur, et kalitelidir ve fiyatlar makul kalır. Kısaca: küçük tavernadan sağlam bir Yunan restoranına. Eti seviyorsan ve Kos’ta sıradan bir restoran deneyimi arıyorsan idealdir.",
-      mapBtn: "Haritada konum"
-    },
-    es: {
-      bookBtn: "Reservar",
-      hoursH: "Horarios",
-      closed: "Cerrado",
-      gmaps: "Google Maps",
-      iphone: "iPhone",
-      d0: "Lunes",
-      d1: "Martes",
-      d2: "Miércoles",
-      d3: "Jueves",
-      d4: "Viernes",
-      d5: "Sábado",
-      d6: "Domingo",
-      area: "Ciudad de Kos",
-      badge1: "Ciudad de Kos",
-      badge2: "Steakhouse · desde 1935",
-      h1: "Sobre este restaurante",
-      p1: "O Lambros Steakhouse es un nombre en la ciudad de Kos que existe desde 1935. Empezó como una taberna pequeña y sencilla con unas mesas fuera. Con los años se convirtió en un restaurante de verdad.",
-      h2: "Ambiente & comida",
-      p2: "Probablemente el único restaurante de Kos cuyo aspecto es lo que, como turista, llamarías un restaurante normal y bueno. Sigue siendo un negocio familiar, pero con un interior cuidado, mesas puestas y una carta completa.",
-      h3: "Práctico",
-      p3: "Puedes elegir un excelente souvlaki de cerdo, pollo o carne picada, lamb chops, mixed grill, steak T-bone, rib eye y otras especialidades a la brasa. Las raciones son generosas, la carne es de buena calidad y los precios siguen siendo razonables. En resumen: de taberna pequeña a un restaurante griego sólido, ideal si te gusta la carne y buscas en la ciudad de Kos una experiencia de restaurante normal.",
-      mapBtn: "Ubicación en el mapa"
-    }
-  };
-
-  function setLang(l) {
-    if (!window.HK_DICT[l]) l = 'nl';
-    localStorage.setItem('hk-lang', l);
-    document.documentElement.lang = l;
-    var d = window.HK_DICT[l];
-    document.querySelectorAll('[data-i18n]').forEach(function(el){
-      var k = el.getAttribute('data-i18n');
-      if (d[k]) el.textContent = d[k];
-    });
-    var opt = document.querySelector('.lang-option[data-lang="'+l+'"]');
-    if (opt) {
-      document.getElementById('flag').textContent = opt.getAttribute('data-flag');
-      document.getElementById('code').textContent = l.toUpperCase();
-    }
-    document.querySelectorAll('.lang-option').forEach(function(o){
-      o.classList.toggle('active', o.getAttribute('data-lang') === l);
-    });
-    closeMenu();
+window.HK_PAGE = {
+  "nl": {
+    "title": "O Lambros",
+    "hStory": "Het restaurant",
+    "s1": "O Lambros is al sinds 1935 een begrip in Kos-stad. Wat ooit begon als een kleine taverne met een paar tafeltjes buiten, is nu een familie-steakhouse in een strak, vrij nieuw pand waar aan elk detail is gedacht. Alles ziet er schoon en verzorgd uit.",
+    "s2": "Hier kom je voor grote steaks van de houtskoolgrill, zoals T-bone en ribeye. Het is zo'n beetje het enige echte steakhouse op Kos zoals de meeste mensen dat kennen. Daarnaast staan er souvlaki, lamskoteletten en mixed grill op de kaart. Je betaalt hier wel iets meer dan in een gemiddeld restaurant op Kos.",
+    "s3": "Een degelijk, prettig restaurant als je houdt van goed gegrild vlees en zin hebt in een rustige, verzorgde restaurantavond.",
+    "hFacts": "In het kort",
+    "hLoc": "Locatie",
+    "hPhotos": "Sfeer & gerechten",
+    "f1T": "Keuken",
+    "f1": "Steakhouse en gerechten van de houtskoolgrill",
+    "f2T": "Sfeer",
+    "f2": "Strak, schoon en verzorgd, in een vrij nieuw pand",
+    "f3T": "Openingstijden",
+    "f3": "Elke dag 08:00 – 23:00",
+    "f4T": "Reserveren",
+    "f4": "Vooraf reserveren is aan te raden",
+    "b1": "Reserveren",
+    "hint": "Tik op een foto om hem groter te bekijken",
+    "alt1": "O Lambros Steakhouse in Kos-stad",
+    "alt2": "Gegrild vlees bij O Lambros",
+    "alt3": "Sfeer en tafels bij O Lambros",
+    "alt4": "Sfeer en gerechten bij O Lambros (1)",
+    "alt5": "Sfeer en gerechten bij O Lambros (2)",
+    "alt6": "Sfeer en gerechten bij O Lambros (3)",
+    "alt7": "Sfeer en gerechten bij O Lambros (4)",
+    "alt8": "Sfeer en gerechten bij O Lambros (5)",
+    "alt9": "Sfeer en gerechten bij O Lambros (6)",
+    "alt10": "Sfeer en gerechten bij O Lambros (7)",
+    "alt11": "Sfeer en gerechten bij O Lambros (8)",
+    "alt12": "Sfeer en gerechten bij O Lambros (9)",
+    "alt13": "Sfeer en gerechten bij O Lambros (10)",
+    "alt14": "Sfeer en gerechten bij O Lambros (11)",
+    "alt15": "Sfeer en gerechten bij O Lambros (12)",
+    "alt16": "Sfeer en gerechten bij O Lambros (13)",
+    "alt17": "Sfeer en gerechten bij O Lambros (14)",
+    "alt18": "Sfeer en gerechten bij O Lambros (15)",
+    "alt19": "Sfeer en gerechten bij O Lambros (16)"
+  },
+  "de": {
+    "title": "O Lambros",
+    "hStory": "Das Restaurant",
+    "hFacts": "Kurz & knapp",
+    "hLoc": "Lage",
+    "hPhotos": "Ambiente & Gerichte",
+    "s1": "O Lambros ist schon seit 1935 ein Begriff in Kos-Stadt. Was einst als kleine Taverne mit ein paar Tischchen draußen begann, ist heute ein Familien-Steakhaus in einem schicken, recht neuen Gebäude, in dem an jedes Detail gedacht ist. Alles sieht sauber und gepflegt aus.",
+    "s2": "Hier kommst du wegen der großen Steaks vom Holzkohlegrill, wie T-Bone und Ribeye. Es ist so ziemlich das einzige echte Steakhaus auf Kos, wie die meisten Menschen es kennen. Außerdem stehen Souvlaki, Lammkoteletts und Mixed Grill auf der Karte. Du zahlst hier allerdings etwas mehr als in einem durchschnittlichen Restaurant auf Kos.",
+    "s3": "Ein solides, angenehmes Restaurant, wenn du gutes gegrilltes Fleisch magst und Lust auf einen ruhigen, gepflegten Restaurantabend hast.",
+    "f1T": "Küche",
+    "f1": "Steakhaus und Gerichte vom Holzkohlegrill",
+    "f2T": "Atmosphäre",
+    "f2": "Schick, sauber und gepflegt, in einem recht neuen Gebäude",
+    "f3T": "Öffnungszeiten",
+    "f3": "Jeden Tag 08:00 – 23:00",
+    "f4T": "Reservieren",
+    "f4": "Eine Reservierung im Voraus ist ratsam",
+    "b1": "Reservieren",
+    "hint": "Tippe auf ein Foto, um es größer zu sehen",
+    "alt1": "O Lambros Steakhouse in Kos-Stadt",
+    "alt2": "Gegrilltes Fleisch bei O Lambros",
+    "alt3": "Atmosphäre und Tische bei O Lambros",
+    "alt4": "Ambiente und Gerichte bei O Lambros (1)",
+    "alt5": "Ambiente und Gerichte bei O Lambros (2)",
+    "alt6": "Ambiente und Gerichte bei O Lambros (3)",
+    "alt7": "Ambiente und Gerichte bei O Lambros (4)",
+    "alt8": "Ambiente und Gerichte bei O Lambros (5)",
+    "alt9": "Ambiente und Gerichte bei O Lambros (6)",
+    "alt10": "Ambiente und Gerichte bei O Lambros (7)",
+    "alt11": "Ambiente und Gerichte bei O Lambros (8)",
+    "alt12": "Ambiente und Gerichte bei O Lambros (9)",
+    "alt13": "Ambiente und Gerichte bei O Lambros (10)",
+    "alt14": "Ambiente und Gerichte bei O Lambros (11)",
+    "alt15": "Ambiente und Gerichte bei O Lambros (12)",
+    "alt16": "Ambiente und Gerichte bei O Lambros (13)",
+    "alt17": "Ambiente und Gerichte bei O Lambros (14)",
+    "alt18": "Ambiente und Gerichte bei O Lambros (15)",
+    "alt19": "Ambiente und Gerichte bei O Lambros (16)"
+  },
+  "en": {
+    "title": "O Lambros",
+    "hStory": "The restaurant",
+    "hFacts": "In short",
+    "hLoc": "Location",
+    "hPhotos": "Atmosphere & dishes",
+    "s1": "O Lambros has been a household name in Kos Town since 1935. What once started as a small taverna with a few tables outside is now a family steakhouse in a sleek, fairly new building where every detail has been thought of. Everything looks clean and well cared for.",
+    "s2": "This is the place for big steaks from the charcoal grill, such as T-bone and ribeye. It is pretty much the only real steakhouse on Kos as most people know it. The menu also includes souvlaki, lamb chops and mixed grill. You do pay a bit more here than in an average restaurant on Kos.",
+    "s3": "A solid, pleasant restaurant if you like good grilled meat and fancy a quiet, well-kept evening out.",
+    "f1T": "Cuisine",
+    "f1": "Steakhouse and charcoal-grilled dishes",
+    "f2T": "Atmosphere",
+    "f2": "Sleek, clean and well cared for, in a fairly new building",
+    "f3T": "Opening hours",
+    "f3": "Every day 08:00 – 23:00",
+    "f4T": "Booking",
+    "f4": "Booking ahead is recommended",
+    "b1": "Book a table",
+    "hint": "Tap a photo to view it larger",
+    "alt1": "O Lambros Steakhouse in Kos Town",
+    "alt2": "Grilled meat at O Lambros",
+    "alt3": "Atmosphere and tables at O Lambros",
+    "alt4": "Atmosphere and dishes at O Lambros (1)",
+    "alt5": "Atmosphere and dishes at O Lambros (2)",
+    "alt6": "Atmosphere and dishes at O Lambros (3)",
+    "alt7": "Atmosphere and dishes at O Lambros (4)",
+    "alt8": "Atmosphere and dishes at O Lambros (5)",
+    "alt9": "Atmosphere and dishes at O Lambros (6)",
+    "alt10": "Atmosphere and dishes at O Lambros (7)",
+    "alt11": "Atmosphere and dishes at O Lambros (8)",
+    "alt12": "Atmosphere and dishes at O Lambros (9)",
+    "alt13": "Atmosphere and dishes at O Lambros (10)",
+    "alt14": "Atmosphere and dishes at O Lambros (11)",
+    "alt15": "Atmosphere and dishes at O Lambros (12)",
+    "alt16": "Atmosphere and dishes at O Lambros (13)",
+    "alt17": "Atmosphere and dishes at O Lambros (14)",
+    "alt18": "Atmosphere and dishes at O Lambros (15)",
+    "alt19": "Atmosphere and dishes at O Lambros (16)"
+  },
+  "it": {
+    "title": "O Lambros",
+    "hStory": "Il ristorante",
+    "hFacts": "In breve",
+    "hLoc": "Posizione",
+    "hPhotos": "Atmosfera e piatti",
+    "s1": "O Lambros è un nome noto a Kos città fin dal 1935. Quella che un tempo era una piccola taverna con pochi tavolini fuori, oggi è una steakhouse familiare in un edificio elegante e abbastanza nuovo, dove ogni dettaglio è curato. Tutto appare pulito e ordinato.",
+    "s2": "Qui si viene per le grandi bistecche alla griglia a carbone, come la T-bone e la ribeye. È praticamente l'unica vera steakhouse di Kos come la conoscono i più. Nel menu ci sono anche souvlaki, costolette d'agnello e grigliata mista. Qui però si paga un po' di più rispetto a un ristorante medio di Kos.",
+    "s3": "Un ristorante solido e piacevole se ami la buona carne alla griglia e hai voglia di una serata tranquilla e curata al ristorante.",
+    "f1T": "Cucina",
+    "f1": "Steakhouse e piatti alla griglia a carbone",
+    "f2T": "Atmosfera",
+    "f2": "Elegante, pulita e curata, in un edificio abbastanza nuovo",
+    "f3T": "Orari di apertura",
+    "f3": "Ogni giorno 08:00 – 23:00",
+    "f4T": "Prenotazione",
+    "f4": "Si consiglia di prenotare in anticipo",
+    "b1": "Prenota",
+    "hint": "Tocca una foto per ingrandirla",
+    "alt1": "O Lambros Steakhouse a Kos città",
+    "alt2": "Carne alla griglia da O Lambros",
+    "alt3": "Atmosfera e tavoli da O Lambros",
+    "alt4": "Atmosfera e piatti da O Lambros (1)",
+    "alt5": "Atmosfera e piatti da O Lambros (2)",
+    "alt6": "Atmosfera e piatti da O Lambros (3)",
+    "alt7": "Atmosfera e piatti da O Lambros (4)",
+    "alt8": "Atmosfera e piatti da O Lambros (5)",
+    "alt9": "Atmosfera e piatti da O Lambros (6)",
+    "alt10": "Atmosfera e piatti da O Lambros (7)",
+    "alt11": "Atmosfera e piatti da O Lambros (8)",
+    "alt12": "Atmosfera e piatti da O Lambros (9)",
+    "alt13": "Atmosfera e piatti da O Lambros (10)",
+    "alt14": "Atmosfera e piatti da O Lambros (11)",
+    "alt15": "Atmosfera e piatti da O Lambros (12)",
+    "alt16": "Atmosfera e piatti da O Lambros (13)",
+    "alt17": "Atmosfera e piatti da O Lambros (14)",
+    "alt18": "Atmosfera e piatti da O Lambros (15)",
+    "alt19": "Atmosfera e piatti da O Lambros (16)"
+  },
+  "tr": {
+    "title": "O Lambros",
+    "hStory": "Restoran",
+    "hFacts": "Kısaca",
+    "hLoc": "Konum",
+    "hPhotos": "Atmosfer ve yemekler",
+    "s1": "O Lambros, 1935'ten beri Kos şehrinde bilinen bir yerdir. Bir zamanlar dışarıda birkaç masası olan küçük bir taverna olarak başlayan yer, bugün her ayrıntısı düşünülmüş, şık ve oldukça yeni bir binada aile işletmesi bir steakhouse. Her şey temiz ve bakımlı görünür.",
+    "s2": "Buraya T-bone ve ribeye gibi kömür ızgarasında pişen büyük biftekler için gelinir. Çoğu insanın bildiği anlamıyla Kos'taki neredeyse tek gerçek steakhouse burasıdır. Menüde ayrıca suvlaki, kuzu pirzola ve karışık ızgara da bulunur. Ancak burada Kos'taki ortalama bir restorana göre biraz daha fazla ödersiniz.",
+    "s3": "İyi ızgara et seviyorsanız ve sakin, özenli bir restoran akşamı istiyorsanız sağlam ve keyifli bir restoran.",
+    "f1T": "Mutfak",
+    "f1": "Steakhouse ve kömür ızgara yemekleri",
+    "f2T": "Atmosfer",
+    "f2": "Şık, temiz ve bakımlı, oldukça yeni bir binada",
+    "f3T": "Açılış saatleri",
+    "f3": "Her gün 08:00 – 23:00",
+    "f4T": "Rezervasyon",
+    "f4": "Önceden rezervasyon yapmanız önerilir",
+    "b1": "Rezervasyon yap",
+    "hint": "Büyütmek için bir fotoğrafa dokunun",
+    "alt1": "Kos şehrinde O Lambros Steakhouse",
+    "alt2": "O Lambros'ta ızgara et",
+    "alt3": "O Lambros'ta ortam ve masalar",
+    "alt4": "O Lambros'da ortam ve yemekler (1)",
+    "alt5": "O Lambros'da ortam ve yemekler (2)",
+    "alt6": "O Lambros'da ortam ve yemekler (3)",
+    "alt7": "O Lambros'da ortam ve yemekler (4)",
+    "alt8": "O Lambros'da ortam ve yemekler (5)",
+    "alt9": "O Lambros'da ortam ve yemekler (6)",
+    "alt10": "O Lambros'da ortam ve yemekler (7)",
+    "alt11": "O Lambros'da ortam ve yemekler (8)",
+    "alt12": "O Lambros'da ortam ve yemekler (9)",
+    "alt13": "O Lambros'da ortam ve yemekler (10)",
+    "alt14": "O Lambros'da ortam ve yemekler (11)",
+    "alt15": "O Lambros'da ortam ve yemekler (12)",
+    "alt16": "O Lambros'da ortam ve yemekler (13)",
+    "alt17": "O Lambros'da ortam ve yemekler (14)",
+    "alt18": "O Lambros'da ortam ve yemekler (15)",
+    "alt19": "O Lambros'da ortam ve yemekler (16)"
+  },
+  "es": {
+    "title": "O Lambros",
+    "hStory": "El restaurante",
+    "hFacts": "En resumen",
+    "hLoc": "Ubicación",
+    "hPhotos": "Ambiente y platos",
+    "s1": "O Lambros es todo un clásico en la ciudad de Kos desde 1935. Lo que empezó como una pequeña taberna con unas pocas mesas fuera es hoy un steakhouse familiar en un edificio elegante y bastante nuevo, donde se ha cuidado cada detalle. Todo se ve limpio y cuidado.",
+    "s2": "Aquí se viene por los grandes filetes a la parrilla de carbón, como el T-bone y el ribeye. Es prácticamente el único steakhouse de verdad en Kos tal como lo conoce la mayoría. En la carta también hay souvlaki, chuletas de cordero y parrillada mixta. Eso sí, aquí se paga algo más que en un restaurante medio de Kos.",
+    "s3": "Un restaurante sólido y agradable si te gusta la buena carne a la parrilla y te apetece una cena tranquila en un local cuidado.",
+    "f1T": "Cocina",
+    "f1": "Steakhouse y platos a la parrilla de carbón",
+    "f2T": "Ambiente",
+    "f2": "Elegante, limpio y cuidado, en un edificio bastante nuevo",
+    "f3T": "Horario",
+    "f3": "Todos los días 08:00 – 23:00",
+    "f4T": "Reservas",
+    "f4": "Se recomienda reservar con antelación",
+    "b1": "Reservar",
+    "hint": "Toca una foto para verla más grande",
+    "alt1": "O Lambros Steakhouse en la ciudad de Kos",
+    "alt2": "Carne a la parrilla en O Lambros",
+    "alt3": "Ambiente y mesas en O Lambros",
+    "alt4": "Ambiente y platos en O Lambros (1)",
+    "alt5": "Ambiente y platos en O Lambros (2)",
+    "alt6": "Ambiente y platos en O Lambros (3)",
+    "alt7": "Ambiente y platos en O Lambros (4)",
+    "alt8": "Ambiente y platos en O Lambros (5)",
+    "alt9": "Ambiente y platos en O Lambros (6)",
+    "alt10": "Ambiente y platos en O Lambros (7)",
+    "alt11": "Ambiente y platos en O Lambros (8)",
+    "alt12": "Ambiente y platos en O Lambros (9)",
+    "alt13": "Ambiente y platos en O Lambros (10)",
+    "alt14": "Ambiente y platos en O Lambros (11)",
+    "alt15": "Ambiente y platos en O Lambros (12)",
+    "alt16": "Ambiente y platos en O Lambros (13)",
+    "alt17": "Ambiente y platos en O Lambros (14)",
+    "alt18": "Ambiente y platos en O Lambros (15)",
+    "alt19": "Ambiente y platos en O Lambros (16)"
   }
-
-  var langBtn = document.getElementById('langBtn');
-  var langMenu = document.getElementById('langMenu');
-  function openMenu(){ langMenu.classList.add('open'); }
-  function closeMenu(){ langMenu.classList.remove('open'); }
-  langBtn.addEventListener('click', function(e){
-    e.stopPropagation();
-    langMenu.classList.contains('open') ? closeMenu() : openMenu();
+};
+</script>
+<script src="home-dict.js?v=67"></script>
+<script>Object.keys(window.HK_PAGE).forEach(function (l) { window.HK_DICT[l] = Object.assign(window.HK_DICT[l] || {}, window.HK_PAGE[l]); });</script>
+<script src="hello-kos-i18n.js?v=20261208a"></script>
+<script src="hk-hero.js?v=1"></script>
+<script src="home.js?v=67"></script>
+<script>
+(function () {
+  /* Favoriet: zelfde opslag als stranden.html en Account › Favorieten */
+  var KEY = "hk-favorites", ID = "restaurant-o-lambros";
+  var ITEM = { id: ID, name: "O Lambros", photo: "img/hk/rest-lambros.jpg", link: "restaurant-o-lambros.html" };
+  var btn = document.getElementById("favBtn");
+  function list() { try { var r = JSON.parse(localStorage.getItem(KEY) || "[]"); return Array.isArray(r) ? r : []; } catch (e) { return []; } }
+  function has() { return list().some(function (x) { return x && x.id === ID; }); }
+  function label() { var d = window.HK_DICT, l = document.documentElement.lang || "nl"; return (d && d[l] && d[l].favAdd) || "Bewaar als favoriet"; }
+  function render() { var on = has(); btn.classList.toggle("on", on); btn.setAttribute("aria-pressed", on ? "true" : "false"); btn.setAttribute("aria-label", label()); }
+  btn.addEventListener("click", function (e) {
+    e.preventDefault(); e.stopPropagation();
+    var on = has(), items = list().filter(function (x) { return x && x.id !== ID; });
+    if (!on) items.push(ITEM);
+    try { localStorage.setItem(KEY, JSON.stringify(items)); } catch (err) {}
+    try { document.dispatchEvent(new CustomEvent("hk-fav")); } catch (err) {}
+    render();
   });
-  document.addEventListener('click', closeMenu);
-  document.querySelectorAll('.lang-option').forEach(function(btn){
-    btn.addEventListener('click', function(){ setLang(btn.getAttribute('data-lang')); });
-  });
-
-  var saved = localStorage.getItem('hk-lang') || 'nl';
-  setLang(saved);
+  document.addEventListener("hk-fav", render);
+  document.addEventListener("hk-lang", render);
+  window.addEventListener("storage", function (e) { if (e.key === KEY) render(); });
+  render();
+  /* Foto vergroten */
+  var lb = document.getElementById("lbLb"), lbImg = document.getElementById("lbLbImg");
+  document.querySelectorAll("img.hk-zoom").forEach(function (im) { im.addEventListener("click", function () { lbImg.src = im.src; lb.hidden = false; }); });
+  document.getElementById("lbLbClose").addEventListener("click", function () { lb.hidden = true; });
+  lb.addEventListener("click", function (e) { if (e.target === lb) lb.hidden = true; });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !lb.hidden) lb.hidden = true; });
 })();
 </script>
-<script src="hello-kos-i18n.js?v=20261208a"></script>
 <script src="hk-click.js?v=2" defer></script>
+<script>
+(function(){function setAlt(){var d=(window.HK_PAGE||{})[document.documentElement.lang]||window.HK_PAGE.nl;document.querySelectorAll("img[data-alt]").forEach(function(im){var v=d[im.getAttribute("data-alt")];if(v)im.alt=v;});}
+setAlt();new MutationObserver(setAlt).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});})();
+</script>
+<script>
+(function(){var c={nl:"Sluiten",de:"Schließen",en:"Close",it:"Chiudi",tr:"Kapat",es:"Cerrar"};function u(){var b=document.getElementById("lbLbClose");if(b)b.setAttribute("aria-label",c[document.documentElement.lang]||c.nl);}u();new MutationObserver(u).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});})();
+</script>
 </body>
 </html>

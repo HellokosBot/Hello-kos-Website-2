@@ -1,317 +1,445 @@
 <!DOCTYPE html>
-<html lang="nl" data-hk-own="1">
+<html lang="nl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1">
-  <meta name="theme-color" content="#0D1F1F">
-  <title>Kostasken – Hello Kos</title>
-  <style>
-    :root {
-      --petrol: #3A9A9A; --petrol-dark: #2A7A7A; --petrol-deep: #1A4A4A;
-      --bg: #0D1A1A; --bg-card: #152525; --bg-header: rgba(13, 26, 26, 0.92);
-      --text: #E8EDE8; --text-soft: #A0B0A0;
-      --border: rgba(58, 154, 154, 0.18); --gold: #E0B040; --gold-dark: #C4920F;
-      --safe-top: env(safe-area-inset-top, 0px); --safe-bottom: env(safe-area-inset-bottom, 0px);
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: var(--bg); color: var(--text); line-height: 1.55;
-      padding-top: var(--safe-top); padding-bottom: var(--safe-bottom);
-    }
-    .app-header {
-      position: sticky; top: 0; z-index: 100;
-      display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
-      padding: 14px 16px; background: var(--bg-header);
-      backdrop-filter: blur(18px); border-bottom: 1px solid var(--border);
-    }
-    .back-btn { grid-column: 1; color: var(--petrol); font-weight: 600; text-decoration: none; font-size: 0.9rem; }
-    .logo { grid-column: 2; justify-self: center; display: flex; align-items: center; gap: 8px; text-decoration: none; }
-    .logo-icon { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(145deg, #F0C040, #D4A017); display: flex; align-items: center; justify-content: center; color: #FFFDF5; font-size: 20px; }
-    .logo-text { font-size: 1.2rem; font-weight: 700; color: var(--gold); font-family: Georgia, serif; }
-    .logo-text span { color: var(--gold-dark); font-style: italic; }
-    .lang-wrap { grid-column: 3; justify-self: end; position: relative; }
-    .lang-btn { display: flex; align-items: center; gap: 6px; background: rgba(58,154,154,0.15); border: 1px solid var(--border); color: var(--text); font-weight: 700; font-size: 0.85rem; padding: 6px 10px; border-radius: 20px; cursor: pointer; }
-    .lang-menu { display: none; position: absolute; right: 0; top: 44px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; min-width: 140px; box-shadow: 0 8px 24px rgba(0,0,0,0.4); z-index: 200; }
-    .lang-menu.open { display: block; }
-    .lang-option { display: flex; align-items: center; gap: 8px; width: 100%; padding: 10px 14px; background: none; border: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
-    .lang-option:hover, .lang-option.active { background: rgba(58,154,154,0.18); }
-    .main { max-width: 480px; margin: 0 auto; padding: 0 0 40px; }
-    .hero { position: relative; width: 100%; aspect-ratio: 16/11; overflow: hidden; background: #1a2525; }
-    .hero img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .hero-cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 28px 16px 14px; background: linear-gradient(to top, rgba(0,0,0,0.6), transparent); color: #fff; }
-    .hero-cap .area { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; opacity: 0.9; }
-    .hero-cap h1 { font-size: 1.5rem; font-weight: 800; margin-top: 2px; letter-spacing: -0.02em; }
-    .content { padding: 16px 16px 0; }
-    .badge-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
-    .badge { background: rgba(58,154,154,0.15); color: #99f6e4; font-size: 0.72rem; font-weight: 700; padding: 5px 11px; border-radius: 999px; border: 1px solid var(--border); }
-    .block { background: var(--bg-card); border-radius: 16px; padding: 15px 16px; margin-bottom: 12px; border: 1px solid var(--border); }
-    .block h2 { font-size: 1rem; color: var(--text); margin-bottom: 8px; }
-    .block p { font-size: 0.92rem; color: var(--text); margin-bottom: 0; }
-    .img-full { margin: 0 0 12px; border-radius: 16px; overflow: hidden; border: 1px solid var(--border); }
-    .img-full img { width: 100%; display: block; max-height: 210px; object-fit: cover; }
-    .img-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 12px; }
-    .img-pair img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; display: block; border: 1px solid var(--border); }
-    .actions { display: flex; flex-direction: column; gap: 8px; margin: 8px 0 12px; }
-    .btn { display: flex; align-items: center; justify-content: center; width: 100%; padding: 13px 16px; border-radius: 14px; font-weight: 700; font-size: 0.9rem; text-decoration: none; }
-    .btn-map { background: var(--bg-card); color: var(--text); border: 2px solid var(--petrol); }
-    .btn-call { background: var(--petrol); color: #fff; }
-    .footer { text-align: center; padding: 16px; font-size: 0.75rem; color: var(--text-soft); }
-      .h-row { display: flex; justify-content: space-between; gap: 8px; padding: 5px 0; border-bottom: 1px solid var(--border); font-size: 0.86rem; }
-    .btn-call { background: var(--petrol); color: #fff; margin-bottom: 8px; }
-    .map-row { display: flex; flex-direction: row; flex-wrap: nowrap; gap: 8px; width: 100%; margin: 8px 0 12px; }
-    .map-row .btn { flex: 1 1 0; width: 0; min-width: 0; gap: 6px; padding: 12px 8px; font-size: 0.82rem; }
-    .map-row .pin { flex: 0 0 16px; width: 16px; height: 16px; }
-  
-    .act-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; margin: 4px 0 12px; max-width: 100%; }
-    .act-row .pill { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: auto; max-width: 100%; box-sizing: border-box; padding: 10px 16px; border-radius: 999px; font-weight: 700; font-size: 0.92rem; line-height: 1.15; text-decoration: none; }
-    .act-row .pill svg { width: 18px; height: 18px; flex: 0 0 18px; display: block; }
-    .act-row .pill-call, .act-row .pill-book { background: var(--petrol); color: #fff; }
-    .act-row .pill-wa { background: #25D366; color: #fff; }
-  </style>
-<link rel="stylesheet" href="hello-kos.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#efe2c6">
+<title>Kostasken – Hello Kos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="home.css?v=68">
+<link rel="stylesheet" href="hk-hero.css?v=1">
+<link rel="stylesheet" href="hk-phone-deck.css?v=7">
+<style>
+html, body { background: #efe2c6; color-scheme: light; }
+.phone.tn-page.lb-page { background: #efe2c6; }
+.phone.lb-page .banner.banner-tn > img {
+  object-position: center 50%;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 82%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 82%, transparent 100%);
+}
+.phone.lb-page .banner.banner-tn .brand { left: 4%; right: auto; transform: none; top: 0; width: 50%; filter: none; }
+.phone.lb-page .banner.banner-tn .hero-title {
+  position: absolute; left: 14px; right: auto; bottom: 14%; top: auto; z-index: 4; margin: 0; max-width: 65%;
+  text-align: left; color: #fff; font-family: "Manrope", "Segoe UI", sans-serif;
+  font-size: 1.45rem; font-weight: 700; line-height: 1.2;
+  text-shadow: 0 2px 12px rgba(0,0,0,.85), 0 1px 4px rgba(0,0,0,.8);
+}
+.phone.lb-page .tn h2 { font-size: 1.05rem; font-weight: 800; line-height: 1.3; color: #111; }
+.phone.lb-page .tn p { font-size: 0.96rem; font-weight: 500; line-height: 1.55; color: #1b1b1b; }
+.phone.tn-page.lb-page > .sheet { margin-top: -16px !important; padding-top: 0; background: transparent; } /* tegel ligt 16px over de zachte overgang foto → vage doorloop */
+.phone.lb-page .tn { padding-top: 0; }
+.phone.lb-page .tn-bleed,
+.phone.lb-page .tn-bleed.hk-hero-bleed {
+  /* begint precies op de onderrand van de scherpe foto (banner = 16:10 = 62.5cqw) */
+  position: absolute; left: 0; right: 0; top: 51.25cqw; height: calc(11.25cqw + 230px); z-index: 0;
+  background: none !important; overflow: hidden; pointer-events: none;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 35%, rgba(0,0,0,.45) 65%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 35%, rgba(0,0,0,.45) 65%, transparent 100%);
+}
+.phone.lb-page .tn-bleed::before { display: none; }
+.phone.lb-page .tn-bleed .ext {
+  /* spiegelbeeld van dezelfde uitsnede als de headerfoto: rij 0 hier = onderste rij van de foto */
+  position: absolute; left: -6%; width: 112%; top: 0; height: 62.5cqw;
+  object-fit: cover; object-position: center 50%;
+  transform: scaleY(-1); filter: blur(22px) saturate(1.15); pointer-events: none;
+}
+.phone.lb-page .map-row {
+  display: flex; flex-direction: row; flex-wrap: nowrap; gap: 8px; margin: 10px 0 0;
+}
+.phone.lb-page .map-btn {
+  flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 10px 8px; background: #c2bba9; color: #12393b; border: 1px solid #b7b09a; border-radius: 14px;
+  font-weight: 800; font-size: .95rem; text-decoration: none; box-shadow: 0 3px 0 #a89f88;
+}
+.phone.lb-page .map-btn:active, .phone.lb-page .map-btn.hk-pressed {
+  background: #7a6b50; color: #fff; transform: translateY(2px); box-shadow: inset 0 2px 5px rgba(0,0,0,.16);
+}
+.phone.lb-page .map-logo { width: 24px; height: 24px; flex: 0 0 24px; display: block; object-fit: contain; background: transparent; }
+
+.phone.lb-page .hero-tools { position: absolute; top: 10px; right: 10px; z-index: 6; display: flex; gap: 8px; }
+.phone.lb-page .fav-btn { width: 38px; height: 38px; border: 0; padding: 0; border-radius: 50%; background: rgba(255,255,255,.94); box-shadow: 0 2px 8px rgba(0,0,0,.28); display: flex; align-items: center; justify-content: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.phone.lb-page .fav-btn svg { width: 21px; height: 21px; display: block; }
+.phone.lb-page .fav-btn path { fill: none; stroke: #c81e4f; stroke-width: 2.2; }
+.phone.lb-page .fav-btn.on path { fill: #e0245e; stroke: #e0245e; }
+.phone.lb-page .fav-btn:active { transform: scale(.9); }
+.phone.lb-page .lb-intro { position: relative; margin: 0 0 14px; padding: 15px 16px; background: #fbf3dc; border: 1px solid #c2bba9; border-left: 5px solid #e6a825; border-radius: 18px; color: #1b1b1b; }
+.phone.lb-page .lb-intro h2 { margin: 0 0 2px; }
+.phone.lb-page .lb-intro h3, .phone.lb-page .tn-card h3 { margin: 10px 0 4px; font-size: .98rem; font-weight: 800; color: #111; }
+.phone.lb-page .lb-intro h3:first-of-type { margin-top: 4px; }
+.phone.lb-page .lb-intro p { margin: 0; }
+.phone.lb-page .facts { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.phone.lb-page .facts li { display: flex; gap: 10px; align-items: flex-start; font-size: .94rem; line-height: 1.4; color: #1b1b1b; }
+.phone.lb-page .facts li > span:last-child { display: flex; flex-direction: column; }
+.phone.lb-page .facts b { font-weight: 800; color: #111; }
+.phone.lb-page .f-ic { flex: 0 0 32px; width: 32px; height: 32px; border-radius: 10px; background: #f4efe3; border: 1px solid #e1d6bf; display: flex; align-items: center; justify-content: center; font-size: 1rem; }
+.phone.lb-page .photo-card { margin: 0 0 14px; border-radius: 16px; overflow: hidden; border: 1px solid #d5cebe; background: #fff; }
+.phone.lb-page .photo-card img { width: 100%; height: auto; display: block; cursor: zoom-in; }
+.phone.lb-page .intro-aerial { margin: 12px 0; }
+.phone.lb-page .intro-aerial img {
+  display: block; width: 100%; height: auto; max-height: 460px; object-fit: contain; margin: 0 auto;
+  border-radius: 12px; border: 1px solid #d5cebe; cursor: zoom-in; background: #0d3b5c;
+}
+.phone.lb-page .zone-legend { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.phone.lb-page .zone-pill { display: flex; align-items: flex-start; gap: 8px; padding: 8px 10px; border-radius: 12px; background: #fff; border: 1px solid #d5cebe; font-size: .8rem; line-height: 1.3; color: #3b3626; }
+.phone.lb-page .zone-pill b { display: block; font-size: .88rem; font-weight: 800; color: #111; }
+.phone.lb-page .zdot { flex: 0 0 12px; width: 12px; height: 12px; border-radius: 50%; margin-top: 3px; }
+.phone.lb-page .zdot.kos { background: #ff8a4c; } .phone.lb-page .zdot.lam { background: #38e1c6; }
+.phone.lb-page .vibe-lines { display: flex; flex-direction: column; gap: 4px; margin-top: 2px; }
+.phone.lb-page .vibe-lines > span { display: flex; align-items: flex-start; gap: 7px; }
+.phone.lb-page .vibe-lines .zdot { flex-basis: 10px; width: 10px; height: 10px; margin-top: 5px; }
+.phone.lb-page .vibe-lines b { margin-right: 3px; }
+.phone.lb-page .intro-aerial figcaption {
+  margin-top: 6px; font-size: .8rem; font-weight: 600; color: #5a5340; line-height: 1.35; text-align: center;
+}
+.phone.lb-page .bus-btn {
+  display: flex; align-items: center; gap: 12px; margin-top: 12px; padding: 12px 14px;
+  border-radius: 14px; text-decoration: none; color: #12393b;
+  background: linear-gradient(180deg, #f7f1e4 0%, #efe6d5 55%, #e7dcc6 100%);
+  border: 1.5px solid #c9b592; box-shadow: 0 3px 0 #c2ab83;
+}
+.phone.lb-page .bus-btn:active, .phone.lb-page .bus-btn.hk-pressed { transform: translateY(2px); box-shadow: 0 1px 0 #a89f88; }
+.phone.lb-page .bus-ic {
+  flex: 0 0 38px; width: 38px; height: 38px; border-radius: 11px; background: #1565c0; color: #fff;
+  display: flex; align-items: center; justify-content: center;
+}
+.phone.lb-page .bus-ic svg { width: 22px; height: 22px; display: block; }
+.phone.lb-page .bus-txt { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.phone.lb-page .bus-txt strong { font-size: .95rem; font-weight: 800; line-height: 1.2; color: #12393b; }
+.phone.lb-page .bus-txt small { font-size: .78rem; font-weight: 600; color: #5a5340; line-height: 1.25; }
+.phone.lb-page .bus-arr { margin-left: auto; font-size: 1.3rem; font-weight: 800; color: #7a6b50; }
+#lbLb {
+  position: fixed; inset: 0; z-index: 9999; background: rgba(0,0,0,.92);
+  display: flex; align-items: center; justify-content: center; padding: 16px;
+  touch-action: pinch-zoom pan-x pan-y;
+}
+#lbLb[hidden] { display: none; }
+#lbLb img { max-width: 100%; max-height: 92vh; border-radius: 10px; object-fit: contain; }
+#lbLbClose {
+  position: fixed; top: 14px; right: 14px; width: 42px; height: 42px; border-radius: 50%;
+  background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.35); color: #fff;
+  font-size: 1.3rem; font-weight: 800; cursor: pointer;
+}
+
+.phone.lb-page .lb-intro p + p { margin-top: 10px; }
+.phone.lb-page .story-photo { margin: 12px 0; border-radius: 14px; overflow: hidden; border: 1px solid #d5cebe; background: #fff; }
+.phone.lb-page .story-photo img { width: 100%; height: auto; display: block; cursor: zoom-in; }
+.phone.lb-page .banner.banner-tn .brand { filter: drop-shadow(0 0 5px rgba(255,255,255,.85)) drop-shadow(0 0 2px rgba(255,255,255,.9)); }
+.phone.lb-page .banner.banner-tn .hk-brand-tagline text { fill: #111 !important; }
+.phone.lb-page .f-ic svg { width: 18px; height: 18px; display: block; }
+/* Restaurantpagina: elk blok in een eigen beige tegel, los van de andere blokken */
+.phone.lb-page .tn-card { margin: 0 0 14px; padding: 15px 16px; background: #fbf3dc; border: 1px solid #c2bba9; border-radius: 18px; color: #1b1b1b; box-shadow: 0 2px 6px rgba(0,0,0,.06); }
+.phone.lb-page .tn-card h2 { margin: 0 0 6px; }
+.phone.lb-page .contact-row { display: flex; flex-direction: row; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; }
+.phone.lb-page .contact-row .map-btn { flex: 1 1 0; min-width: 120px; }
+.phone.lb-page .gal-hint { margin: 0 0 10px; font-size: .82rem; font-weight: 600; color: #5a5340; }
+.phone.lb-page .photo-gallery { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.phone.lb-page .photo-gallery img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; display: block; border: 1px solid #d5cebe; cursor: zoom-in; background: #fff; }
+.phone.lb-page .photo-gallery img.wide { grid-column: 1 / -1; aspect-ratio: 550 / 207; object-position: center 60%; }
+</style>
 <link rel="stylesheet" href="hk-click.css?v=2">
 </head>
 <body>
-  <header class="app-header">
-  <div class="nav-btns">
-    <a class="nav-btn" href="index.html" title="Home">🏠</a>
-    <a class="nav-btn" href="javascript:history.back()" title="Terug">←</a>
-  </div>
-  <a class="logo" href="index.html"><span class="logo-icon">🔅</span><span class="logo-text">Hello <span>Kos</span></span></a>
-  <div class="lang-wrap">
-    <button class="lang-btn" id="langBtn" type="button" aria-haspopup="true" aria-expanded="false"><span id="flag">🇳🇱</span> <span id="code">NL</span></button>
-    <div class="lang-menu" id="langMenu">
-      <button class="lang-option" data-lang="nl" data-flag="🇳🇱" type="button">🇳🇱 Nederlands</button>
-      <button class="lang-option" data-lang="de" data-flag="🇩🇪" type="button">🇩🇪 Deutsch</button>
-      <button class="lang-option" data-lang="en" data-flag="🇬🇧" type="button">🇬🇧 English</button>
-      <button class="lang-option" data-lang="it" data-flag="🇮🇹" type="button">🇮🇹 Italiano</button>
-      <button class="lang-option" data-lang="tr" data-flag="🇹🇷" type="button">🇹🇷 Türkçe</button>
-      <button class="lang-option" data-lang="es" data-flag="🇪🇸" type="button">🇪🇸 Español</button>
+<div class="phone tn-page lb-page hk-hero-host">
+  <header class="banner banner-tn">
+    <img src="img/hk/restaurant-kostasken-02.svg" class="hk-zoom" alt="De voorkant van Kostasken met het kleine terras en de houtskoolgrill" data-alt="alt1">
+    <div class="banner-shade"></div>
+    <div class="brand brand--tl">
+      <img src="img/hk/logo-header-darksun.svg" data-hk-logo="1" width="977" height="418" alt="Hello Kos">
+      <svg class="brand-tagline hk-brand-tagline" viewBox="0 0 977 418" aria-hidden="true" focusable="false"><text data-i18n="tagline" x="524" y="374" text-anchor="middle" dominant-baseline="central">Kos in je broekzak</text></svg>
     </div>
-  </div>
-</header>
-<div class="overlay" id="overlay"></div>
-
-  <main class="main">
-    <div class="hero">
-      <img src="img/hk/rest-kostas.jpg" alt="Kostasken" loading="eager">
-      <div class="hero-cap"><h1>Kostasken</h1></div>
+    <div class="hero-tools">
+      <button type="button" class="fav-btn" id="favBtn" data-fav="beste-kostasken" aria-pressed="false" aria-label="Bewaar als favoriet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.7-9.4-9.3C1.2 8.3 3.4 5 6.8 5c2 0 3.5 1.1 4.2 2.6h2C13.7 6.1 15.2 5 17.2 5c3.4 0 5.6 3.3 4.2 6.7C19.5 16.3 12 21 12 21z"/></svg></button>
     </div>
-    <div class="content">
-
-      <div class="block"><h2 data-i18n="h1">Over dit restaurant</h2><p data-i18n="p1">Kostasken, Ψησταριά του Κώστα, is een echte lokale favoriet in Kos-stad. Dit restaurant ligt niet in de haven of in het centrum. Het ligt niet in het toeristische hart van Kos-stad, maar aan de rand, midden in een woonwijk.</p></div>
-      <div class="block"><h2 data-i18n="h2">Sfeer & eten</h2><p data-i18n="p2">Dit is een klassiek Grieks grillrestaurant. Ze specialiseren zich in verse souvlaki van varkensvlees, kip of mixed, gyros van het spit, kebab, lamb chops en andere gerechten van de houtskoolgrill. Alles is vers, sappig en met goede porties. Veel locals komen hier speciaal voor de souvlaki en de authentieke smaken.</p></div>
-      <div class="block"><h2 data-i18n="h3">Praktisch</h2><p data-i18n="p3">Het is een eenvoudige, no-nonsense zaak met terras, vriendelijke bediening en redelijke prijzen. Geen chique inrichting, maar wel een plek waar je echt goed Grieks grill-eten krijgt. Ideaal voor lunch of avondeten als je trek hebt in een eerlijke grillmaaltijd zonder poespas. Een populaire keuze bij locals en bij mensen die als toerist de echte Kostas-kwaliteit zoeken.</p></div>
-      <div class="block"><h2 data-i18n="hoursH">Openingstijden</h2>
-        <div class="hours">
-        <div class="h-row"><span data-i18n="d0">Maandag</span><span><span data-i18n="closed">Gesloten</span></span></div>
-        <div class="h-row"><span data-i18n="d1">Dinsdag</span><span>11:00–00:00</span></div>
-        <div class="h-row"><span data-i18n="d2">Woensdag</span><span>11:00–00:00</span></div>
-        <div class="h-row"><span data-i18n="d3">Donderdag</span><span>11:00–00:00</span></div>
-        <div class="h-row"><span data-i18n="d4">Vrijdag</span><span>11:00–00:00</span></div>
-        <div class="h-row"><span data-i18n="d5">Zaterdag</span><span>11:00–00:00</span></div>
-        <div class="h-row"><span data-i18n="d6">Zondag</span><span>11:00–00:00</span></div>
+    <h1 class="hero-title" data-i18n="title">Kostasken</h1>
+  </header>
+  <div class="tn-bleed hk-hero-bleed" aria-hidden="true"><img class="ext" src="img/hk/restaurant-kostasken-02.svg" alt=""></div>
+  <div class="sheet">
+    <main class="tn">
+      <section class="lb-intro">
+        <h2 data-i18n="hStory">Het restaurant</h2>
+        <div id="readText">
+          <p data-i18n="s1">Kostasken (Psistaria tou Kosta) ligt niet in de haven of het drukke centrum, maar aan de rand van Kos-stad, midden in een woonwijk. Er komen vooral buurtbewoners en andere locals, waardoor het er een stuk minder toeristisch is.</p>
+          <figure class="story-photo"><img src="img/hk/restaurant-kostasken-04.svg" class="hk-zoom" alt="Vlees aan de draaiende houtskoolspitten bij Kostasken" data-alt="alt2" loading="lazy"></figure>
+          <p data-i18n="s2">Buiten is er een klein terrasje met een beperkt aantal tafels. Alle grillgerechten, zoals verse souvlaki, gyros van het spit, kebab en lamskoteletten, worden bereid op een houtskoolgrill. De kaart is eenvoudig, maar vol authentieke smaak.</p>
         </div>
-      </div>
-      <div class="act-row">
-        <a class="pill pill-call" href="tel:+302242181307"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1 11.4 11.4 0 0 0 .57 3.6 1 1 0 0 1-.25 1L6.6 10.8z"/></svg><span data-i18n="callBtn">Bellen</span></a>
-      </div>
-      <div class="map-row">
-        <a class="btn btn-map" href="https://maps.app.goo.gl/3FW7o4tGR3LkM8AG8" target="_blank" rel="noopener"><svg class="pin" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg><span data-i18n="gmaps">Google Maps</span></a>
-        <a class="btn btn-map" href="https://maps.apple.com/?q=Psistaria%20tou%20Kosta%20Kos" target="_blank" rel="noopener"><svg class="pin" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg><span data-i18n="iphone">iPhone</span></a>
-      </div>
-    </div>
-  </main>
-  <footer class="footer">Hello Kos</footer>
+      </section>
+
+      <section class="tn-card">
+        <h2 data-i18n="hFacts">In het kort</h2>
+        <ul class="facts">
+          <li><span class="f-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 3v7a2 2 0 0 0 4 0V3M9 10v11M16 3c-1.5 1.5-2 4-2 6.5 0 1.5.8 2.5 2 2.5v9" fill="none" stroke="#12393b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b data-i18n="f1T">Keuken</b><span data-i18n="f1">Eenvoudige Griekse grillkaart vol authentieke smaak, alles van de houtskoolgrill</span></span></li>
+          <li><span class="f-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 18h18M7 18a5 5 0 0 1 10 0M12 6v2M5.6 9.6l1.4 1.4M18.4 9.6 17 11" fill="none" stroke="#12393b" stroke-width="1.8" stroke-linecap="round"/></svg></span><span><b data-i18n="f2T">Sfeer</b><span data-i18n="f2">Klein terrasje met een beperkt aantal tafels, vooral buurtbewoners en locals</span></span></li>
+          <li><span class="f-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="#12393b" stroke-width="1.8"/><path d="M12 7.5V12l3 2" fill="none" stroke="#12393b" stroke-width="1.8" stroke-linecap="round"/></svg></span><span><b data-i18n="f3T">Openingstijden</b><span data-i18n="f3">Dinsdag t/m zondag 11:00 – 24:00 (maandag gesloten)</span></span></li>
+          <li><span class="f-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2" fill="none" stroke="#12393b" stroke-width="1.8"/><path d="M4 10h16M8 3v4M16 3v4M8.5 15l2.5 2.5 4.5-4.5" fill="none" stroke="#12393b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b data-i18n="f4T">Reserveren</b><span data-i18n="f4">Niet nodig, je kunt gewoon binnenlopen</span></span></li>
+        </ul>
+        <div class="contact-row">
+          <a class="map-btn" href="tel:+302242181307"><span data-i18n="b1">Bellen</span></a>
+        </div>
+      </section>
+
+      <section class="tn-card">
+        <h2 data-i18n="hLoc">Locatie</h2>
+        <div class="map-row">
+          <a class="map-btn" href="https://www.google.com/maps/search/?api=1&amp;query=36.8894972%2C27.2949662" target="_blank" rel="noopener"><img class="map-logo" src="img/icons/google-maps.png" alt="" width="24" height="24"><span>Google</span></a>
+          <a class="map-btn" href="https://maps.apple.com/?ll=36.8894972,27.2949662&amp;q=Psistaria%20tou%20Kosta" target="_blank" rel="noopener"><img class="map-logo" src="img/icons/apple-maps.png" alt="" width="24" height="24"><span>Apple</span></a>
+        </div>
+      </section>
+    <section class="tn-card">
+        <h2 data-i18n="hPhotos">Sfeer &amp; gerechten</h2>
+        <p class="gal-hint" data-i18n="hint">Tik op een foto om hem groter te bekijken</p>
+        <div class="photo-gallery">
+          <img src="img/hk/restaurant-kostasken-01.svg" class="hk-zoom" alt="Gegrild vlees met friet, tzatziki en salade bij Kostasken" data-alt="alt3" loading="lazy">
+          <img src="img/hk/restaurant-kostasken-03.svg" class="hk-zoom" alt="Gegrild varkensvlees met tomaat bij Kostasken" data-alt="alt4" loading="lazy">
+          <img src="img/hk/restaurant-kostasken-09.svg" class="hk-zoom" alt="Pita gyros bij Kostasken, voor de grill" data-alt="alt5" loading="lazy">
+          <img src="img/hk/restaurant-kostasken-05.svg" class="hk-zoom" alt="De grillmeester bij de houtskoolspitten van Kostasken" data-alt="alt6" loading="lazy">
+          <img src="img/hk/restaurant-kostasken-06.svg" class="hk-zoom" alt="Gegrilde kip met geroosterd brood en salade bij Kostasken" data-alt="alt7" loading="lazy">
+          <img src="img/hk/restaurant-kostasken-07.svg" class="hk-zoom" alt="Tafel vol gegrild vlees, friet, tzatziki en salade bij Kostasken" data-alt="alt8" loading="lazy">
+          <img src="img/hk/restaurant-kostasken-08.svg" class="hk-zoom" alt="Twee schalen gegrild vlees met salade bij Kostasken" data-alt="alt9" loading="lazy">
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div id="lbLb" hidden role="dialog" aria-modal="true">
+  <button type="button" id="lbLbClose" aria-label="Sluiten" data-close>✕</button>
+  <img id="lbLbImg" src="" alt="">
+</div>
+
+<nav class="dock">
+  <a href="index.html"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1v-9.5z"/></svg></span><span data-i18n="navHome">Home</span></a>
+  <a href="account.html"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4zm0 2c-4.2 0-7 2.1-7 4.2V20h14v-1.8C19 16.1 16.2 14 12 14z"/></svg></span><span data-i18n="navAccount">Mijn account</span></a>
+  <a href="verlanglijst.html"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 4.6-7 9-7 9z"/></svg></span><span data-i18n="navFav">Favorieten</span></a>
+  <button type="button" id="homeSettings"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm9 4-2.1.6a7.7 7.7 0 0 1-.8 1.9l1.2 1.8-1.8 1.8-1.8-1.2a7.7 7.7 0 0 1-1.9.8L12 21l-.6-2.1a7.7 7.7 0 0 1-1.9-.8l-1.8 1.2-1.8-1.8 1.2-1.8a7.7 7.7 0 0 1-.8-1.9L3 12l2.1-.6a7.7 7.7 0 0 1 .8-1.9L4.7 7.7 6.5 5.9l1.8 1.2a7.7 7.7 0 0 1 1.9-.8L12 3l.6 2.1c.7.1 1.3.4 1.9.8l1.8-1.2 1.8 1.8-1.2 1.8c.4.6.7 1.2.8 1.9L21 12z"/></svg></span><span data-i18n="navSet">Instellingen</span></button>
+  <button type="button" id="langBtn" aria-haspopup="true" aria-expanded="false"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 12h16M12 4c2.5 2.4 2.5 13.6 0 16M12 4c-2.5 2.4-2.5 13.6 0 16" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span><span><span id="flag">🇳🇱</span> <span data-i18n="navLang">Taal</span></span></button>
+</nav>
+<div class="overlay" id="overlay"></div>
+<div class="lang-menu" id="langMenu">
+  <button class="lang-option" data-lang="nl" data-flag="🇳🇱" type="button">🇳🇱 Nederlands</button>
+  <button class="lang-option" data-lang="de" data-flag="🇩🇪" type="button">🇩🇪 Deutsch</button>
+  <button class="lang-option" data-lang="en" data-flag="🇬🇧" type="button">🇬🇧 English</button>
+  <button class="lang-option" data-lang="it" data-flag="🇮🇹" type="button">🇮🇹 Italiano</button>
+  <button class="lang-option" data-lang="tr" data-flag="🇹🇷" type="button">🇹🇷 Türkçe</button>
+  <button class="lang-option" data-lang="es" data-flag="🇪🇸" type="button">🇪🇸 Español</button>
+</div>
 
 <script>
-(function(){
-  window.HK_DICT = {
-    nl: {
-      hoursH: "Openingstijden",
-      closed: "Gesloten",
-      gmaps: "Google Maps",
-      iphone: "iPhone",
-      d0: "Maandag",
-      d1: "Dinsdag",
-      d2: "Woensdag",
-      d3: "Donderdag",
-      d4: "Vrijdag",
-      d5: "Zaterdag",
-      d6: "Zondag",
-      area: "Kos-stad",
-      badge1: "Kos-stad",
-      badge2: "Lokale grill",
-      h1: "Over dit restaurant",
-      p1: "Kostasken, Ψησταριά του Κώστα, is een echte lokale favoriet in Kos-stad. Dit restaurant ligt niet in de haven of in het centrum. Het ligt niet in het toeristische hart van Kos-stad, maar aan de rand, midden in een woonwijk.",
-      h2: "Sfeer & eten",
-      p2: "Dit is een klassiek Grieks grillrestaurant. Ze specialiseren zich in verse souvlaki van varkensvlees, kip of mixed, gyros van het spit, kebab, lamb chops en andere gerechten van de houtskoolgrill. Alles is vers, sappig en met goede porties. Veel locals komen hier speciaal voor de souvlaki en de authentieke smaken.",
-      h3: "Praktisch",
-      p3: "Het is een eenvoudige, no-nonsense zaak met terras, vriendelijke bediening en redelijke prijzen. Geen chique inrichting, maar wel een plek waar je echt goed Grieks grill-eten krijgt. Ideaal voor lunch of avondeten als je trek hebt in een eerlijke grillmaaltijd zonder poespas. Een populaire keuze bij locals en bij mensen die als toerist de echte Kostas-kwaliteit zoeken.",
-      mapBtn: "Locatie op de kaart",
-      callBtn: "Bellen"
-    },
-    en: {
-      hoursH: "Opening hours",
-      closed: "Closed",
-      gmaps: "Google Maps",
-      iphone: "iPhone",
-      d0: "Monday",
-      d1: "Tuesday",
-      d2: "Wednesday",
-      d3: "Thursday",
-      d4: "Friday",
-      d5: "Saturday",
-      d6: "Sunday",
-      area: "Kos town",
-      badge1: "Kos town",
-      badge2: "Local grill",
-      h1: "About this restaurant",
-      p1: "Kostasken, Ψησταριά του Κώστα, is a real local favourite in Kos town. This restaurant is not in the harbour and not in the centre. It is not in the tourist heart of Kos town, but on the edge, in the middle of a neighbourhood.",
-      h2: "Atmosphere & food",
-      p2: "This is a classic Greek grill restaurant. They specialise in fresh souvlaki of pork, chicken or mixed, gyros from the spit, kebab, lamb chops and other charcoal-grilled dishes. Everything is fresh, juicy and in good portions. Many locals come here specially for the souvlaki and the authentic flavours.",
-      h3: "Practical",
-      p3: "It is a simple, no-nonsense place with a terrace, friendly service and reasonable prices. No chic interior, but a place where you really get good Greek grill food. Ideal for lunch or an evening meal if you want an honest grill plate without fuss. A popular choice for locals and for people who, as a tourist, are looking for the real Kostas quality.",
-      mapBtn: "Location on the map",
-      callBtn: "Call"
-    },
-    de: {
-      hoursH: "Öffnungszeiten",
-      closed: "Geschlossen",
-      gmaps: "Google Maps",
-      iphone: "iPhone",
-      d0: "Montag",
-      d1: "Dienstag",
-      d2: "Mittwoch",
-      d3: "Donnerstag",
-      d4: "Freitag",
-      d5: "Samstag",
-      d6: "Sonntag",
-      area: "Kos-Stadt",
-      badge1: "Kos-Stadt",
-      badge2: "Lokaler Grill",
-      h1: "Über dieses Restaurant",
-      p1: "Kostasken, Ψησταριά του Κώστα, ist ein echter lokaler Favorit in Kos-Stadt. Das Restaurant liegt nicht am Hafen und nicht im Zentrum. Es liegt nicht im touristischen Herzen von Kos-Stadt, sondern am Rand, mitten in einem Wohnviertel.",
-      h2: "Atmosphäre & Essen",
-      p2: "Das ist ein klassisches griechisches Grillrestaurant. Sie sind spezialisiert auf frisches Souvlaki von Schwein, Huhn oder Mixed, Gyros vom Spieß, Kebab, Lamb Chops und andere Gerichte vom Holzkohlegrill. Alles ist frisch, saftig und in guten Portionen. Viele Locals kommen extra fürs Souvlaki und die authentischen Aromen.",
-      h3: "Praktisch",
-      p3: "Eine einfache, klare Sache mit Terrasse, freundlichem Service und vernünftigen Preisen. Keine schicke Einrichtung, aber ein Ort, wo du wirklich gutes griechisches Grill-Essen bekommst. Ideal zum Mittag oder Abend, wenn du eine ehrliche Grillmahlzeit ohne Schnickschnack willst. Beliebt bei Locals und bei Menschen, die als Tourist die echte Kostas-Qualität suchen.",
-      mapBtn: "Standort auf der Karte",
-      callBtn: "Anrufen"
-    },
-    it: {
-      hoursH: "Orari",
-      closed: "Chiuso",
-      gmaps: "Google Maps",
-      iphone: "iPhone",
-      d0: "Lunedì",
-      d1: "Martedì",
-      d2: "Mercoledì",
-      d3: "Giovedì",
-      d4: "Venerdì",
-      d5: "Sabato",
-      d6: "Domenica",
-      area: "Città di Kos",
-      badge1: "Città di Kos",
-      badge2: "Grill locale",
-      h1: "Su questo ristorante",
-      p1: "Kostasken, Ψησταριά του Κώστα, è un vero favorito locale a Kos città. Il ristorante non è al porto e non è in centro. Non è nel cuore turistico di Kos città, ma ai margini, in mezzo a un quartiere.",
-      h2: "Atmosfera & cibo",
-      p2: "È un classico ristorante grill greco. Sono specializzati in souvlaki fresco di maiale, pollo o misto, gyros dallo spiedo, kebab, lamb chops e altri piatti alla brace. Tutto è fresco, succoso e in buone porzioni. Molti del posto vengono apposta per il souvlaki e i sapori autentici.",
-      h3: "Pratico",
-      p3: "È un posto semplice e diretto, con terrazza, servizio gentile e prezzi ragionevoli. Niente arredo chic, ma un luogo dove mangi davvero bene alla griglia greca. Ideale a pranzo o a cena se vuoi un piatto alla griglia onesto, senza fronzoli. Una scelta popolare tra la gente del posto e tra chi, come turista, cerca la vera qualità Kostas.",
-      mapBtn: "Posizione sulla mappa",
-      callBtn: "Chiama"
-    },
-    tr: {
-      hoursH: "Çalışma saatleri",
-      closed: "Kapalı",
-      gmaps: "Google Maps",
-      iphone: "iPhone",
-      d0: "Pazartesi",
-      d1: "Salı",
-      d2: "Çarşamba",
-      d3: "Perşembe",
-      d4: "Cuma",
-      d5: "Cumartesi",
-      d6: "Pazar",
-      area: "Kos şehri",
-      badge1: "Kos şehri",
-      badge2: "Yerel ızgara",
-      h1: "Bu restoran hakkında",
-      p1: "Kostasken, Ψησταριά του Κώστα, Kos şehrinde gerçek bir yerel favoridir. Restoran limanda ya da merkezde değildir. Kos’un turistik kalbinde değil, kenarda, bir mahallenin ortasındadır.",
-      h2: "Atmosfer & yemek",
-      p2: "Klasik bir Yunan ızgara restoranıdır. Domuz, tavuk ya da karışık taze souvlaki, şişte gyros, kebap, lamb chops ve kömür ızgarasında başka yemeklerde uzmanlaşırlar. Her şey taze, sulu ve iyi porsiyondadır. Birçok yerli souvlaki ve otantik tatlar için özellikle gelir.",
-      h3: "Pratik",
-      p3: "Teraslı, güler yüzlü servisli ve makul fiyatlı sade bir yerdir. Şık bir dekor yoktur, ama gerçekten iyi Yunan ızgarası yersin. Sade, dürüst bir ızgara öğünü istiyorsan öğle ya da akşam için idealdir. Yerliler ve turist olarak gerçek Kostas kalitesini arayanlar arasında popülerdir.",
-      mapBtn: "Haritada konum",
-      callBtn: "Ara"
-    },
-    es: {
-      hoursH: "Horarios",
-      closed: "Cerrado",
-      gmaps: "Google Maps",
-      iphone: "iPhone",
-      d0: "Lunes",
-      d1: "Martes",
-      d2: "Miércoles",
-      d3: "Jueves",
-      d4: "Viernes",
-      d5: "Sábado",
-      d6: "Domingo",
-      area: "Ciudad de Kos",
-      badge1: "Ciudad de Kos",
-      badge2: "Grill local",
-      h1: "Sobre este restaurante",
-      p1: "Kostasken, Ψησταριά του Κώστα, es un verdadero favorito local en la ciudad de Kos. El restaurante no está en el puerto ni en el centro. No está en el corazón turístico de la ciudad de Kos, sino en el borde, en medio de un barrio.",
-      h2: "Ambiente & comida",
-      p2: "Es un restaurante de parrilla griego clásico. Se especializan en souvlaki fresco de cerdo, pollo o mixto, gyros del asador, kebab, lamb chops y otros platos a la brasa. Todo es fresco, jugoso y en buenas raciones. Muchos del lugar vienen a propósito por el souvlaki y los sabores auténticos.",
-      h3: "Práctico",
-      p3: "Es un sitio sencillo y directo, con terraza, servicio amable y precios razonables. Sin un interior chic, pero un lugar donde comes de verdad buena parrilla griega. Ideal para comer o cenar si quieres un plato a la brasa honesto, sin adornos. Una elección popular entre la gente del lugar y quien, como turista, busca la calidad Kostas de verdad.",
-      mapBtn: "Ubicación en el mapa",
-      callBtn: "Llamar"
-    }
-  };
-
-  function setLang(l) {
-    if (!window.HK_DICT[l]) l = 'nl';
-    localStorage.setItem('hk-lang', l);
-    document.documentElement.lang = l;
-    var d = window.HK_DICT[l];
-    document.querySelectorAll('[data-i18n]').forEach(function(el){
-      var k = el.getAttribute('data-i18n');
-      if (d[k]) el.textContent = d[k];
-    });
-    var opt = document.querySelector('.lang-option[data-lang="'+l+'"]');
-    if (opt) {
-      document.getElementById('flag').textContent = opt.getAttribute('data-flag');
-      document.getElementById('code').textContent = l.toUpperCase();
-    }
-    document.querySelectorAll('.lang-option').forEach(function(o){
-      o.classList.toggle('active', o.getAttribute('data-lang') === l);
-    });
-    closeMenu();
+window.HK_PAGE = {
+  "nl": {
+    "title": "Kostasken",
+    "hStory": "Het restaurant",
+    "s1": "Kostasken (Psistaria tou Kosta) ligt niet in de haven of het drukke centrum, maar aan de rand van Kos-stad, midden in een woonwijk. Er komen vooral buurtbewoners en andere locals, waardoor het er een stuk minder toeristisch is.",
+    "s2": "Buiten is er een klein terrasje met een beperkt aantal tafels. Alle grillgerechten, zoals verse souvlaki, gyros van het spit, kebab en lamskoteletten, worden bereid op een houtskoolgrill. De kaart is eenvoudig, maar vol authentieke smaak.",
+    "hFacts": "In het kort",
+    "hLoc": "Locatie",
+    "hPhotos": "Sfeer & gerechten",
+    "f1T": "Keuken",
+    "f1": "Eenvoudige Griekse grillkaart vol authentieke smaak, alles van de houtskoolgrill",
+    "f2T": "Sfeer",
+    "f2": "Klein terrasje met een beperkt aantal tafels, vooral buurtbewoners en locals",
+    "f3T": "Openingstijden",
+    "f3": "Dinsdag t/m zondag 11:00 – 24:00 (maandag gesloten)",
+    "f4T": "Reserveren",
+    "f4": "Niet nodig, je kunt gewoon binnenlopen",
+    "b1": "Bellen",
+    "hint": "Tik op een foto om hem groter te bekijken",
+    "alt1": "De voorkant van Kostasken met het kleine terras en de houtskoolgrill",
+    "alt2": "Vlees aan de draaiende houtskoolspitten bij Kostasken",
+    "alt3": "Gegrild vlees met friet, tzatziki en salade bij Kostasken",
+    "alt4": "Gegrild varkensvlees met tomaat bij Kostasken",
+    "alt5": "Pita gyros bij Kostasken, voor de grill",
+    "alt6": "De grillmeester bij de houtskoolspitten van Kostasken",
+    "alt7": "Gegrilde kip met geroosterd brood en salade bij Kostasken",
+    "alt8": "Tafel vol gegrild vlees, friet, tzatziki en salade bij Kostasken",
+    "alt9": "Twee schalen gegrild vlees met salade bij Kostasken"
+  },
+  "de": {
+    "title": "Kostasken",
+    "hStory": "Das Restaurant",
+    "hFacts": "Kurz & knapp",
+    "hLoc": "Lage",
+    "hPhotos": "Ambiente & Gerichte",
+    "s1": "Kostasken (Psistaria tou Kosta) liegt nicht am Hafen oder im belebten Zentrum, sondern am Rand von Kos-Stadt, mitten in einem Wohnviertel. Es kommen vor allem Anwohner und andere Einheimische, deshalb ist es hier deutlich weniger touristisch.",
+    "s2": "Draußen gibt es eine kleine Terrasse mit einer begrenzten Anzahl an Tischen. Alle Grillgerichte, wie frisches Souvlaki, Gyros vom Spieß, Kebab und Lammkoteletts, werden auf einem Holzkohlegrill zubereitet. Die Karte ist einfach, aber voller authentischem Geschmack.",
+    "f1T": "Küche",
+    "f1": "Einfache griechische Grillkarte voller authentischem Geschmack, alles vom Holzkohlegrill",
+    "f2T": "Atmosphäre",
+    "f2": "Kleine Terrasse mit einer begrenzten Anzahl an Tischen, vor allem Anwohner und Einheimische",
+    "f3T": "Öffnungszeiten",
+    "f3": "Dienstag bis Sonntag 11:00 – 24:00 (Montag geschlossen)",
+    "f4T": "Reservieren",
+    "f4": "Nicht nötig, du kannst einfach hineingehen",
+    "b1": "Anrufen",
+    "hint": "Tippe auf ein Foto, um es größer zu sehen",
+    "alt1": "Die Vorderseite von Kostasken mit der kleinen Terrasse und dem Holzkohlegrill",
+    "alt2": "Fleisch an den drehenden Holzkohlespießen bei Kostasken",
+    "alt3": "Gegrilltes Fleisch mit Pommes, Tzatziki und Salat bei Kostasken",
+    "alt4": "Gegrilltes Schweinefleisch mit Tomate bei Kostasken",
+    "alt5": "Pita-Gyros bei Kostasken, vor dem Grill",
+    "alt6": "Der Grillmeister an den Holzkohlespießen von Kostasken",
+    "alt7": "Gegrilltes Hähnchen mit geröstetem Brot und Salat bei Kostasken",
+    "alt8": "Tisch voller gegrilltem Fleisch, Pommes, Tzatziki und Salat bei Kostasken",
+    "alt9": "Zwei Platten gegrilltes Fleisch mit Salat bei Kostasken"
+  },
+  "en": {
+    "title": "Kostasken",
+    "hStory": "The restaurant",
+    "hFacts": "In short",
+    "hLoc": "Location",
+    "hPhotos": "Atmosphere & dishes",
+    "s1": "Kostasken (Psistaria tou Kosta) is not by the harbour or in the busy centre, but on the edge of Kos Town, in the middle of a residential neighbourhood. Most guests are neighbours and other locals, so it is a lot less touristy.",
+    "s2": "Outside there is a small terrace with a limited number of tables. All the grilled dishes, such as fresh souvlaki, gyros from the spit, kebab and lamb chops, are prepared on a charcoal grill. The menu is simple but full of authentic flavour.",
+    "f1T": "Cuisine",
+    "f1": "Simple Greek grill menu full of authentic flavour, everything from the charcoal grill",
+    "f2T": "Atmosphere",
+    "f2": "Small terrace with a limited number of tables, mostly neighbours and locals",
+    "f3T": "Opening hours",
+    "f3": "Tuesday to Sunday 11:00 – 24:00 (closed on Mondays)",
+    "f4T": "Booking",
+    "f4": "Not needed, you can just walk in",
+    "b1": "Call",
+    "hint": "Tap a photo to view it larger",
+    "alt1": "The front of Kostasken with the small terrace and the charcoal grill",
+    "alt2": "Meat on the rotating charcoal spits at Kostasken",
+    "alt3": "Grilled meat with chips, tzatziki and salad at Kostasken",
+    "alt4": "Grilled pork with tomato at Kostasken",
+    "alt5": "Pita gyros at Kostasken, in front of the grill",
+    "alt6": "The grill master at the charcoal spits of Kostasken",
+    "alt7": "Grilled chicken with toasted bread and salad at Kostasken",
+    "alt8": "Table full of grilled meat, chips, tzatziki and salad at Kostasken",
+    "alt9": "Two platters of grilled meat with salad at Kostasken"
+  },
+  "it": {
+    "title": "Kostasken",
+    "hStory": "Il ristorante",
+    "hFacts": "In breve",
+    "hLoc": "Posizione",
+    "hPhotos": "Atmosfera e piatti",
+    "s1": "Kostasken (Psistaria tou Kosta) non si trova al porto né nel centro affollato, ma ai margini di Kos città, in mezzo a un quartiere residenziale. Vengono soprattutto i residenti della zona e altri abitanti del posto, quindi è molto meno turistico.",
+    "s2": "Fuori c'è una piccola terrazza con un numero limitato di tavoli. Tutti i piatti alla griglia, come il souvlaki fresco, il gyros allo spiedo, il kebab e le costolette d'agnello, vengono preparati su una griglia a carbone. Il menu è semplice, ma ricco di sapore autentico.",
+    "f1T": "Cucina",
+    "f1": "Menu greco semplice alla griglia, ricco di sapore autentico, tutto dalla griglia a carbone",
+    "f2T": "Atmosfera",
+    "f2": "Piccola terrazza con un numero limitato di tavoli, soprattutto residenti della zona e gente del posto",
+    "f3T": "Orari di apertura",
+    "f3": "Martedì – domenica 11:00 – 24:00 (chiuso il lunedì)",
+    "f4T": "Prenotazione",
+    "f4": "Non serve, puoi entrare direttamente",
+    "b1": "Chiama",
+    "hint": "Tocca una foto per ingrandirla",
+    "alt1": "La facciata di Kostasken con la piccola terrazza e la griglia a carbone",
+    "alt2": "Carne sugli spiedi girevoli a carbone da Kostasken",
+    "alt3": "Carne alla griglia con patatine, tzatziki e insalata da Kostasken",
+    "alt4": "Maiale alla griglia con pomodoro da Kostasken",
+    "alt5": "Pita gyros da Kostasken, davanti alla griglia",
+    "alt6": "Il maestro della griglia agli spiedi a carbone di Kostasken",
+    "alt7": "Pollo alla griglia con pane tostato e insalata da Kostasken",
+    "alt8": "Tavolo pieno di carne alla griglia, patatine, tzatziki e insalata da Kostasken",
+    "alt9": "Due piatti di carne alla griglia con insalata da Kostasken"
+  },
+  "tr": {
+    "title": "Kostasken",
+    "hStory": "Restoran",
+    "hFacts": "Kısaca",
+    "hLoc": "Konum",
+    "hPhotos": "Atmosfer ve yemekler",
+    "s1": "Kostasken (Psistaria tou Kosta), limanda ya da kalabalık merkezde değil, Kos şehrinin kenarında, bir yerleşim mahallesinin ortasında yer alır. Buraya daha çok mahalle sakinleri ve diğer yerliler gelir, bu yüzden çok daha az turistiktir.",
+    "s2": "Dışarıda sınırlı sayıda masası olan küçük bir teras var. Taze suvlaki, şişte dönen gyros, kebap ve kuzu pirzola gibi tüm ızgara yemekleri kömür ızgarasında hazırlanır. Menü sade ama otantik lezzetlerle dolu.",
+    "f1T": "Mutfak",
+    "f1": "Otantik lezzetlerle dolu sade Yunan ızgara menüsü, her şey kömür ızgarasından",
+    "f2T": "Atmosfer",
+    "f2": "Sınırlı sayıda masası olan küçük teras, çoğunlukla mahalle sakinleri ve yerliler",
+    "f3T": "Açılış saatleri",
+    "f3": "Salı – pazar 11:00 – 24:00 (pazartesi kapalı)",
+    "f4T": "Rezervasyon",
+    "f4": "Gerek yok, doğrudan içeri girebilirsiniz",
+    "b1": "Ara",
+    "hint": "Büyütmek için bir fotoğrafa dokunun",
+    "alt1": "Kostasken'in küçük terası ve kömür ızgarasıyla ön cephesi",
+    "alt2": "Kostasken'de dönen kömür şişlerinde et",
+    "alt3": "Kostasken'de patates kızartması, cacık ve salata ile ızgara et",
+    "alt4": "Kostasken'de domatesli ızgara domuz eti",
+    "alt5": "Kostasken'de ızgaranın önünde pita gyros",
+    "alt6": "Kostasken'in kömür şişlerinin başında ızgara ustası",
+    "alt7": "Kostasken'de kızarmış ekmek ve salata ile ızgara tavuk",
+    "alt8": "Kostasken'de ızgara et, patates kızartması, cacık ve salatayla dolu masa",
+    "alt9": "Kostasken'de salatalı iki tabak ızgara et"
+  },
+  "es": {
+    "title": "Kostasken",
+    "hStory": "El restaurante",
+    "hFacts": "En resumen",
+    "hLoc": "Ubicación",
+    "hPhotos": "Ambiente y platos",
+    "s1": "Kostasken (Psistaria tou Kosta) no está en el puerto ni en el concurrido centro, sino en las afueras de la ciudad de Kos, en medio de un barrio residencial. Vienen sobre todo vecinos de la zona y otros habitantes locales, por lo que es mucho menos turístico.",
+    "s2": "Fuera hay una pequeña terraza con un número limitado de mesas. Todos los platos a la parrilla, como el souvlaki fresco, el gyros del asador, el kebab y las chuletas de cordero, se preparan en una parrilla de carbón. La carta es sencilla, pero llena de sabor auténtico.",
+    "f1T": "Cocina",
+    "f1": "Carta griega sencilla de parrilla, llena de sabor auténtico, todo de la parrilla de carbón",
+    "f2T": "Ambiente",
+    "f2": "Pequeña terraza con un número limitado de mesas, sobre todo vecinos y gente local",
+    "f3T": "Horario",
+    "f3": "Martes a domingo 11:00 – 24:00 (lunes cerrado)",
+    "f4T": "Reservas",
+    "f4": "No hace falta, puedes entrar sin más",
+    "b1": "Llamar",
+    "hint": "Toca una foto para verla más grande",
+    "alt1": "La fachada de Kostasken con la pequeña terraza y la parrilla de carbón",
+    "alt2": "Carne en los asadores giratorios de carbón en Kostasken",
+    "alt3": "Carne a la parrilla con patatas fritas, tzatziki y ensalada en Kostasken",
+    "alt4": "Cerdo a la parrilla con tomate en Kostasken",
+    "alt5": "Pita gyros en Kostasken, delante de la parrilla",
+    "alt6": "El maestro parrillero junto a los asadores de carbón de Kostasken",
+    "alt7": "Pollo a la parrilla con pan tostado y ensalada en Kostasken",
+    "alt8": "Mesa llena de carne a la parrilla, patatas fritas, tzatziki y ensalada en Kostasken",
+    "alt9": "Dos fuentes de carne a la parrilla con ensalada en Kostasken"
   }
-
-  var langBtn = document.getElementById('langBtn');
-  var langMenu = document.getElementById('langMenu');
-  function openMenu(){ langMenu.classList.add('open'); }
-  function closeMenu(){ langMenu.classList.remove('open'); }
-  langBtn.addEventListener('click', function(e){
-    e.stopPropagation();
-    langMenu.classList.contains('open') ? closeMenu() : openMenu();
+};
+</script>
+<script src="home-dict.js?v=67"></script>
+<script>Object.keys(window.HK_PAGE).forEach(function (l) { window.HK_DICT[l] = Object.assign(window.HK_DICT[l] || {}, window.HK_PAGE[l]); });</script>
+<script src="hello-kos-i18n.js?v=20261208a"></script>
+<script src="hk-hero.js?v=1"></script>
+<script src="home.js?v=67"></script>
+<script>
+(function () {
+  /* Favoriet: zelfde opslag als stranden.html en Account › Favorieten */
+  var KEY = "hk-favorites", ID = "beste-kostasken";
+  var ITEM = { id: ID, name: "Kostasken", photo: "img/hk/restaurant-kostasken-02.svg", link: "beste-kostasken.html" };
+  var btn = document.getElementById("favBtn");
+  function list() { try { var r = JSON.parse(localStorage.getItem(KEY) || "[]"); return Array.isArray(r) ? r : []; } catch (e) { return []; } }
+  function has() { return list().some(function (x) { return x && x.id === ID; }); }
+  function label() { var d = window.HK_DICT, l = document.documentElement.lang || "nl"; return (d && d[l] && d[l].favAdd) || "Bewaar als favoriet"; }
+  function render() { var on = has(); btn.classList.toggle("on", on); btn.setAttribute("aria-pressed", on ? "true" : "false"); btn.setAttribute("aria-label", label()); }
+  btn.addEventListener("click", function (e) {
+    e.preventDefault(); e.stopPropagation();
+    var on = has(), items = list().filter(function (x) { return x && x.id !== ID; });
+    if (!on) items.push(ITEM);
+    try { localStorage.setItem(KEY, JSON.stringify(items)); } catch (err) {}
+    try { document.dispatchEvent(new CustomEvent("hk-fav")); } catch (err) {}
+    render();
   });
-  document.addEventListener('click', closeMenu);
-  document.querySelectorAll('.lang-option').forEach(function(btn){
-    btn.addEventListener('click', function(){ setLang(btn.getAttribute('data-lang')); });
-  });
-
-  var saved = localStorage.getItem('hk-lang') || 'nl';
-  setLang(saved);
+  document.addEventListener("hk-fav", render);
+  document.addEventListener("hk-lang", render);
+  window.addEventListener("storage", function (e) { if (e.key === KEY) render(); });
+  render();
+  /* Foto vergroten */
+  var lb = document.getElementById("lbLb"), lbImg = document.getElementById("lbLbImg");
+  document.querySelectorAll("img.hk-zoom").forEach(function (im) { im.addEventListener("click", function () { lbImg.src = im.src; lb.hidden = false; }); });
+  document.getElementById("lbLbClose").addEventListener("click", function () { lb.hidden = true; });
+  lb.addEventListener("click", function (e) { if (e.target === lb) lb.hidden = true; });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !lb.hidden) lb.hidden = true; });
 })();
 </script>
-<script src="hello-kos-i18n.js?v=20261208a"></script>
 <script src="hk-click.js?v=2" defer></script>
+<script>
+(function(){function setAlt(){var d=(window.HK_PAGE||{})[document.documentElement.lang]||window.HK_PAGE.nl;document.querySelectorAll("img[data-alt]").forEach(function(im){var v=d[im.getAttribute("data-alt")];if(v)im.alt=v;});}
+setAlt();new MutationObserver(setAlt).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});})();
+</script>
+<script>
+(function(){var c={nl:"Sluiten",de:"Schließen",en:"Close",it:"Chiudi",tr:"Kapat",es:"Cerrar"};function u(){var b=document.getElementById("lbLbClose");if(b)b.setAttribute("aria-label",c[document.documentElement.lang]||c.nl);}u();new MutationObserver(u).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});})();
+</script>
 </body>
 </html>
