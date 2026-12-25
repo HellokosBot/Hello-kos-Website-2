@@ -1,325 +1,469 @@
 <!DOCTYPE html>
-<html lang="nl" data-hk-own="1">
+<html lang="nl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1">
-  <meta name="theme-color" content="#0D1F1F">
-  <title>Oromedon – Hello Kos</title>
-  <style>
-    :root {
-      --petrol: #3A9A9A; --petrol-dark: #2A7A7A; --petrol-deep: #1A4A4A;
-      --bg: #0D1A1A; --bg-card: #152525; --bg-header: rgba(13, 26, 26, 0.92);
-      --text: #E8EDE8; --text-soft: #A0B0A0;
-      --border: rgba(58, 154, 154, 0.18); --gold: #E0B040; --gold-dark: #C4920F;
-      --safe-top: env(safe-area-inset-top, 0px); --safe-bottom: env(safe-area-inset-bottom, 0px);
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: var(--bg); color: var(--text); line-height: 1.55;
-      padding-top: var(--safe-top); padding-bottom: var(--safe-bottom);
-    }
-    .app-header {
-      position: sticky; top: 0; z-index: 100;
-      display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
-      padding: 14px 16px; background: var(--bg-header);
-      backdrop-filter: blur(18px); border-bottom: 1px solid var(--border);
-    }
-    .back-btn { grid-column: 1; color: var(--petrol); font-weight: 600; text-decoration: none; font-size: 0.9rem; }
-    .logo { grid-column: 2; justify-self: center; display: flex; align-items: center; gap: 8px; text-decoration: none; }
-    .logo-icon { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(145deg, #F0C040, #D4A017); display: flex; align-items: center; justify-content: center; color: #FFFDF5; font-size: 20px; }
-    .logo-text { font-size: 1.2rem; font-weight: 700; color: var(--gold); font-family: Georgia, serif; }
-    .logo-text span { color: var(--gold-dark); font-style: italic; }
-    .lang-wrap { grid-column: 3; justify-self: end; position: relative; }
-    .lang-btn { display: flex; align-items: center; gap: 6px; background: rgba(58,154,154,0.15); border: 1px solid var(--border); color: var(--text); font-weight: 700; font-size: 0.85rem; padding: 6px 10px; border-radius: 20px; cursor: pointer; }
-    .lang-menu { display: none; position: absolute; right: 0; top: 44px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; min-width: 140px; box-shadow: 0 8px 24px rgba(0,0,0,0.4); z-index: 200; }
-    .lang-menu.open { display: block; }
-    .lang-option { display: flex; align-items: center; gap: 8px; width: 100%; padding: 10px 14px; background: none; border: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
-    .lang-option:hover, .lang-option.active { background: rgba(58,154,154,0.18); }
-    .main { max-width: 480px; margin: 0 auto; padding: 0 0 40px; }
-    .hero { position: relative; width: 100%; aspect-ratio: 16/11; overflow: hidden; background: #1a2525; }
-    .hero img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .hero-cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 28px 16px 14px; background: linear-gradient(to top, rgba(0,0,0,0.6), transparent); color: #fff; }
-    .hero-cap .area { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; opacity: 0.9; }
-    .hero-cap h1 { font-size: 1.5rem; font-weight: 800; margin-top: 2px; letter-spacing: -0.02em; }
-    .content { padding: 16px 16px 0; }
-    .badge-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
-    .badge { background: rgba(58,154,154,0.15); color: #99f6e4; font-size: 0.72rem; font-weight: 700; padding: 5px 11px; border-radius: 999px; border: 1px solid var(--border); }
-    .block { background: var(--bg-card); border-radius: 16px; padding: 15px 16px; margin-bottom: 12px; border: 1px solid var(--border); }
-    .block h2 { font-size: 1rem; color: var(--text); margin-bottom: 8px; }
-    .block p { font-size: 0.92rem; color: var(--text); margin-bottom: 0; }
-    .img-full { margin: 0 0 12px; border-radius: 16px; overflow: hidden; border: 1px solid var(--border); }
-    .img-full img { width: 100%; display: block; max-height: 210px; object-fit: cover; }
-    .img-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 12px; }
-    .img-pair img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; display: block; border: 1px solid var(--border); }
-    .actions { display: flex; flex-direction: column; gap: 8px; margin: 8px 0 12px; }
-    .btn { display: flex; align-items: center; justify-content: center; width: 100%; padding: 13px 16px; border-radius: 14px; font-weight: 700; font-size: 0.9rem; text-decoration: none; }
-    .btn-map { background: var(--bg-card); color: var(--text); border: 2px solid var(--petrol); }
-    .footer { text-align: center; padding: 16px; font-size: 0.75rem; color: var(--text-soft); }
-      .h-row { display: flex; justify-content: space-between; gap: 8px; padding: 5px 0; border-bottom: 1px solid var(--border); font-size: 0.86rem; }
-    .btn-call { background: var(--petrol); color: #fff; margin-bottom: 8px; }
-    .map-row { display: flex; flex-direction: row; flex-wrap: nowrap; gap: 8px; width: 100%; margin: 8px 0 12px; }
-    .map-row .btn { flex: 1 1 0; width: 0; min-width: 0; gap: 6px; padding: 12px 8px; font-size: 0.82rem; }
-    .map-row .pin { flex: 0 0 16px; width: 16px; height: 16px; }
-      .btn svg { flex: 0 0 auto; }
-    .btn-book, .btn-wa { display: flex; align-items: center; justify-content: center; gap: 8px; }
-  
-    .act-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; margin: 4px 0 12px; max-width: 100%; }
-    .act-row .pill { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: auto; max-width: 100%; box-sizing: border-box; padding: 10px 16px; border-radius: 999px; font-weight: 700; font-size: 0.92rem; line-height: 1.15; text-decoration: none; }
-    .act-row .pill svg { width: 18px; height: 18px; flex: 0 0 18px; display: block; }
-    .act-row .pill-call, .act-row .pill-book { background: var(--petrol); color: #fff; }
-    .act-row .pill-wa { background: #25D366; color: #fff; }
-  
-    .photo-gallery { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 12px; }
-    .photo-gallery img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; display: block; border: 1px solid var(--border); }
-    .photo-gallery img.wide { grid-column: 1 / -1; aspect-ratio: 16/10; }
-  </style>
-<link rel="stylesheet" href="hello-kos.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#efe2c6">
+<title>Oromedon – Hello Kos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="home.css?v=68">
+<link rel="stylesheet" href="hk-hero.css?v=1">
+<link rel="stylesheet" href="hk-phone-deck.css?v=7">
+<style>
+html, body { background: #efe2c6; color-scheme: light; }
+.phone.tn-page.lb-page { background: #efe2c6; }
+.phone.lb-page .banner.banner-tn > img {
+  object-position: center 50%;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 82%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 82%, transparent 100%);
+}
+.phone.lb-page .banner.banner-tn .brand { left: 4%; right: auto; transform: none; top: 0; width: 50%; filter: none; }
+.phone.lb-page .banner.banner-tn .hero-title {
+  position: absolute; left: 14px; right: auto; bottom: 14%; top: auto; z-index: 4; margin: 0; max-width: 65%;
+  text-align: left; color: #fff; font-family: "Manrope", "Segoe UI", sans-serif;
+  font-size: 1.45rem; font-weight: 700; line-height: 1.2;
+  text-shadow: 0 2px 12px rgba(0,0,0,.85), 0 1px 4px rgba(0,0,0,.8);
+}
+.phone.lb-page .tn h2 { font-size: 1.05rem; font-weight: 800; line-height: 1.3; color: #111; }
+.phone.lb-page .tn p { font-size: 0.96rem; font-weight: 500; line-height: 1.55; color: #1b1b1b; }
+.phone.tn-page.lb-page > .sheet { margin-top: -16px !important; padding-top: 0; background: transparent; } /* tegel ligt 16px over de zachte overgang foto → vage doorloop */
+.phone.lb-page .tn { padding-top: 0; }
+.phone.lb-page .tn-bleed,
+.phone.lb-page .tn-bleed.hk-hero-bleed {
+  /* begint precies op de onderrand van de scherpe foto (banner = 16:10 = 62.5cqw) */
+  position: absolute; left: 0; right: 0; top: 51.25cqw; height: calc(11.25cqw + 230px); z-index: 0;
+  background: none !important; overflow: hidden; pointer-events: none;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 35%, rgba(0,0,0,.45) 65%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 35%, rgba(0,0,0,.45) 65%, transparent 100%);
+}
+.phone.lb-page .tn-bleed::before { display: none; }
+.phone.lb-page .tn-bleed .ext {
+  /* spiegelbeeld van dezelfde uitsnede als de headerfoto: rij 0 hier = onderste rij van de foto */
+  position: absolute; left: -6%; width: 112%; top: 0; height: 62.5cqw;
+  object-fit: cover; object-position: center 50%;
+  transform: scaleY(-1); filter: blur(22px) saturate(1.15); pointer-events: none;
+}
+.phone.lb-page .map-row {
+  display: flex; flex-direction: row; flex-wrap: nowrap; gap: 8px; margin: 10px 0 0;
+}
+.phone.lb-page .map-btn {
+  flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 10px 8px; background: #c2bba9; color: #12393b; border: 1px solid #b7b09a; border-radius: 14px;
+  font-weight: 800; font-size: .95rem; text-decoration: none; box-shadow: 0 3px 0 #a89f88;
+}
+.phone.lb-page .map-btn:active, .phone.lb-page .map-btn.hk-pressed {
+  background: #7a6b50; color: #fff; transform: translateY(2px); box-shadow: inset 0 2px 5px rgba(0,0,0,.16);
+}
+.phone.lb-page .map-logo { width: 24px; height: 24px; flex: 0 0 24px; display: block; object-fit: contain; background: transparent; }
+
+.phone.lb-page .hero-tools { position: absolute; top: 10px; right: 10px; z-index: 6; display: flex; gap: 8px; }
+.phone.lb-page .fav-btn { width: 38px; height: 38px; border: 0; padding: 0; border-radius: 50%; background: rgba(255,255,255,.94); box-shadow: 0 2px 8px rgba(0,0,0,.28); display: flex; align-items: center; justify-content: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.phone.lb-page .fav-btn svg { width: 21px; height: 21px; display: block; }
+.phone.lb-page .fav-btn path { fill: none; stroke: #c81e4f; stroke-width: 2.2; }
+.phone.lb-page .fav-btn.on path { fill: #e0245e; stroke: #e0245e; }
+.phone.lb-page .fav-btn:active { transform: scale(.9); }
+.phone.lb-page .lb-intro { position: relative; margin: 0 0 14px; padding: 15px 16px; background: #fbf3dc; border: 1px solid #c2bba9; border-left: 5px solid #e6a825; border-radius: 18px; color: #1b1b1b; }
+.phone.lb-page .lb-intro h2 { margin: 0 0 2px; }
+.phone.lb-page .lb-intro h3, .phone.lb-page .tn-card h3 { margin: 10px 0 4px; font-size: .98rem; font-weight: 800; color: #111; }
+.phone.lb-page .lb-intro h3:first-of-type { margin-top: 4px; }
+.phone.lb-page .lb-intro p { margin: 0; }
+.phone.lb-page .facts { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.phone.lb-page .facts li { display: flex; gap: 10px; align-items: flex-start; font-size: .94rem; line-height: 1.4; color: #1b1b1b; }
+.phone.lb-page .facts li > span:last-child { display: flex; flex-direction: column; }
+.phone.lb-page .facts b { font-weight: 800; color: #111; }
+.phone.lb-page .f-ic { flex: 0 0 32px; width: 32px; height: 32px; border-radius: 10px; background: #f4efe3; border: 1px solid #e1d6bf; display: flex; align-items: center; justify-content: center; font-size: 1rem; }
+.phone.lb-page .photo-card { margin: 0 0 14px; border-radius: 16px; overflow: hidden; border: 1px solid #d5cebe; background: #fff; }
+.phone.lb-page .photo-card img { width: 100%; height: auto; display: block; cursor: zoom-in; }
+.phone.lb-page .intro-aerial { margin: 12px 0; }
+.phone.lb-page .intro-aerial img {
+  display: block; width: 100%; height: auto; max-height: 460px; object-fit: contain; margin: 0 auto;
+  border-radius: 12px; border: 1px solid #d5cebe; cursor: zoom-in; background: #0d3b5c;
+}
+.phone.lb-page .zone-legend { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.phone.lb-page .zone-pill { display: flex; align-items: flex-start; gap: 8px; padding: 8px 10px; border-radius: 12px; background: #fff; border: 1px solid #d5cebe; font-size: .8rem; line-height: 1.3; color: #3b3626; }
+.phone.lb-page .zone-pill b { display: block; font-size: .88rem; font-weight: 800; color: #111; }
+.phone.lb-page .zdot { flex: 0 0 12px; width: 12px; height: 12px; border-radius: 50%; margin-top: 3px; }
+.phone.lb-page .zdot.kos { background: #ff8a4c; } .phone.lb-page .zdot.lam { background: #38e1c6; }
+.phone.lb-page .vibe-lines { display: flex; flex-direction: column; gap: 4px; margin-top: 2px; }
+.phone.lb-page .vibe-lines > span { display: flex; align-items: flex-start; gap: 7px; }
+.phone.lb-page .vibe-lines .zdot { flex-basis: 10px; width: 10px; height: 10px; margin-top: 5px; }
+.phone.lb-page .vibe-lines b { margin-right: 3px; }
+.phone.lb-page .intro-aerial figcaption {
+  margin-top: 6px; font-size: .8rem; font-weight: 600; color: #5a5340; line-height: 1.35; text-align: center;
+}
+.phone.lb-page .bus-btn {
+  display: flex; align-items: center; gap: 12px; margin-top: 12px; padding: 12px 14px;
+  border-radius: 14px; text-decoration: none; color: #12393b;
+  background: linear-gradient(180deg, #f7f1e4 0%, #efe6d5 55%, #e7dcc6 100%);
+  border: 1.5px solid #c9b592; box-shadow: 0 3px 0 #c2ab83;
+}
+.phone.lb-page .bus-btn:active, .phone.lb-page .bus-btn.hk-pressed { transform: translateY(2px); box-shadow: 0 1px 0 #a89f88; }
+.phone.lb-page .bus-ic {
+  flex: 0 0 38px; width: 38px; height: 38px; border-radius: 11px; background: #1565c0; color: #fff;
+  display: flex; align-items: center; justify-content: center;
+}
+.phone.lb-page .bus-ic svg { width: 22px; height: 22px; display: block; }
+.phone.lb-page .bus-txt { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.phone.lb-page .bus-txt strong { font-size: .95rem; font-weight: 800; line-height: 1.2; color: #12393b; }
+.phone.lb-page .bus-txt small { font-size: .78rem; font-weight: 600; color: #5a5340; line-height: 1.25; }
+.phone.lb-page .bus-arr { margin-left: auto; font-size: 1.3rem; font-weight: 800; color: #7a6b50; }
+#lbLb {
+  position: fixed; inset: 0; z-index: 9999; background: rgba(0,0,0,.92);
+  display: flex; align-items: center; justify-content: center; padding: 16px;
+  touch-action: pinch-zoom pan-x pan-y;
+}
+#lbLb[hidden] { display: none; }
+#lbLb img { max-width: 100%; max-height: 92vh; border-radius: 10px; object-fit: contain; }
+#lbLbClose {
+  position: fixed; top: 14px; right: 14px; width: 42px; height: 42px; border-radius: 50%;
+  background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.35); color: #fff;
+  font-size: 1.3rem; font-weight: 800; cursor: pointer;
+}
+
+.phone.lb-page .lb-intro p + p { margin-top: 10px; }
+.phone.lb-page .story-photo { margin: 12px 0; border-radius: 14px; overflow: hidden; border: 1px solid #d5cebe; background: #fff; }
+.phone.lb-page .story-photo img { width: 100%; height: auto; display: block; cursor: zoom-in; }
+.phone.lb-page .banner.banner-tn .brand { filter: drop-shadow(0 0 5px rgba(255,255,255,.85)) drop-shadow(0 0 2px rgba(255,255,255,.9)); }
+.phone.lb-page .banner.banner-tn .hk-brand-tagline text { fill: #111 !important; }
+.phone.lb-page .f-ic svg { width: 18px; height: 18px; display: block; }
+/* Restaurantpagina: elk blok in een eigen beige tegel, los van de andere blokken */
+.phone.lb-page .tn-card { margin: 0 0 14px; padding: 15px 16px; background: #fbf3dc; border: 1px solid #c2bba9; border-radius: 18px; color: #1b1b1b; box-shadow: 0 2px 6px rgba(0,0,0,.06); }
+.phone.lb-page .tn-card h2 { margin: 0 0 6px; }
+.phone.lb-page .contact-row { display: flex; flex-direction: row; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; }
+.phone.lb-page .contact-row .map-btn { flex: 1 1 0; min-width: 120px; }
+.phone.lb-page .gal-hint { margin: 0 0 10px; font-size: .82rem; font-weight: 600; color: #5a5340; }
+.phone.lb-page .photo-gallery { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.phone.lb-page .photo-gallery img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; display: block; border: 1px solid #d5cebe; cursor: zoom-in; background: #fff; }
+.phone.lb-page .photo-gallery img.wide { grid-column: 1 / -1; aspect-ratio: 550 / 207; object-position: center 60%; }
+</style>
 <link rel="stylesheet" href="hk-click.css?v=2">
 </head>
 <body>
-  <header class="app-header">
-  <div class="nav-btns">
-    <a class="nav-btn" href="index.html" title="Home">🏠</a>
-    <a class="nav-btn" href="javascript:history.back()" title="Terug">←</a>
-  </div>
-  <a class="logo" href="index.html"><span class="logo-icon">🔅</span><span class="logo-text">Hello <span>Kos</span></span></a>
-  <div class="lang-wrap">
-    <button class="lang-btn" id="langBtn" type="button" aria-haspopup="true" aria-expanded="false"><span id="flag">🇳🇱</span> <span id="code">NL</span></button>
-    <div class="lang-menu" id="langMenu">
-      <button class="lang-option" data-lang="nl" data-flag="🇳🇱" type="button">🇳🇱 Nederlands</button>
-      <button class="lang-option" data-lang="de" data-flag="🇩🇪" type="button">🇩🇪 Deutsch</button>
-      <button class="lang-option" data-lang="en" data-flag="🇬🇧" type="button">🇬🇧 English</button>
-      <button class="lang-option" data-lang="it" data-flag="🇮🇹" type="button">🇮🇹 Italiano</button>
-      <button class="lang-option" data-lang="tr" data-flag="🇹🇷" type="button">🇹🇷 Türkçe</button>
-      <button class="lang-option" data-lang="es" data-flag="🇪🇸" type="button">🇪🇸 Español</button>
+<div class="phone tn-page lb-page hk-hero-host">
+  <header class="banner banner-tn">
+    <img src="img/hk/beste-oromedon-02.jpg" class="hk-zoom" alt="De binnenplaats van Oromedon in Zia, met de stenen waterput en de trap naar de daktuin" data-alt="alt1">
+    <div class="banner-shade"></div>
+    <div class="brand brand--tl">
+      <img src="img/hk/logo-header-dark-whitesun.svg" data-hk-logo="1" width="977" height="418" alt="Hello Kos">
+      <svg class="brand-tagline hk-brand-tagline" viewBox="0 0 977 418" aria-hidden="true" focusable="false"><text data-i18n="tagline" x="524" y="374" text-anchor="middle" dominant-baseline="central">Kos in je broekzak</text></svg>
     </div>
-  </div>
-</header>
-<div class="overlay" id="overlay"></div>
-
-  <main class="main">
-    <div class="hero">
-      <img src="img/hk/rest-oromedon.jpg" alt="Oromedon" loading="eager">
-      <div class="hero-cap"><h1>Oromedon</h1></div>
+    <div class="hero-tools">
+      <button type="button" class="fav-btn" id="favBtn" data-fav="beste-oromedon" aria-pressed="false" aria-label="Bewaar als favoriet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.7-9.4-9.3C1.2 8.3 3.4 5 6.8 5c2 0 3.5 1.1 4.2 2.6h2C13.7 6.1 15.2 5 17.2 5c3.4 0 5.6 3.3 4.2 6.7C19.5 16.3 12 21 12 21z"/></svg></button>
     </div>
-    <div class="content">
-      <div class="block"><h2 data-i18n="h1">Over dit restaurant</h2><p data-i18n="p1">Oromedon staat in het bergdorp Zia voor Griekse keuken met uitzicht, Traditional Tastes. Dit restaurant staat bekend om authentieke Dodekanesos- en Kos-specialiteiten: vergeten traditionele gerechten die langzaam in de houtoven worden bereid.</p></div>
-      <div class="img-full"><img src="img/jwwb/bbba3fd195-556234675_31557670340515297_4839161115823925169_n-high.jpg" alt="" loading="lazy"></div>
-      <div class="block"><h2 data-i18n="h2">Sfeer & eten</h2><p data-i18n="p2">Gerechten zoals moussaka, stifado, gegrilde lamsschouder, verse vis, meze en lokale specialiteiten met verse kruiden en olijfolie. Alles wordt met zorg en volgens oude recepten gemaakt. Het hoogtepunt is het uitzicht vanaf het terras en de met bougainville overdekte daktuin.</p></div>
-      <div class="img-full"><img src="img/jwwb/06e5479994-558176266_31555528454062819_6332499791299016892_n-high.jpg" alt="" loading="lazy"></div>
-      <div class="block"><h2 data-i18n="h3">Praktisch</h2><p data-i18n="p3">Je kijkt uit over de hele westkant van het eiland, de zee en bij helder weer zelfs tot aan Turkije. Vooral rond zonsondergang is het hier magisch. Veel mensen komen speciaal voor de sunset. De sfeer is warm, romantisch en tegelijk ontspannen. Passend bij een uitgebreid diner, een bijzondere avond of een lunch met uitzicht. Reserveer in het hoogseizoen, vooral voor een tafel met goed uitzicht.</p></div>
-      <div class="img-full"><img src="img/jwwb/ac6f9aba0e-554534347_31501112902837708_1643758776502121964_n-high.jpg" alt="" loading="lazy"></div>
-      <div class="block"><h2 data-i18n="hoursH">Openingstijden</h2>
-        <div class="hours">
-        <div class="h-row"><span data-i18n="d0">Maandag</span><span><span data-i18n="closed">Gesloten</span></span></div>
-        <div class="h-row"><span data-i18n="d1">Dinsdag</span><span>11:00–00:00</span></div>
-        <div class="h-row"><span data-i18n="d2">Woensdag</span><span>11:00–00:00</span></div>
-        <div class="h-row"><span data-i18n="d3">Donderdag</span><span>11:00–00:00</span></div>
-        <div class="h-row"><span data-i18n="d4">Vrijdag</span><span>11:00–00:00</span></div>
-        <div class="h-row"><span data-i18n="d5">Zaterdag</span><span>11:00–00:00</span></div>
-        <div class="h-row"><span data-i18n="d6">Zondag</span><span>11:00–00:00</span></div>
+    <h1 class="hero-title" data-i18n="title">Oromedon</h1>
+  </header>
+  <div class="tn-bleed hk-hero-bleed" aria-hidden="true"><img class="ext" src="img/hk/beste-oromedon-02.jpg" alt=""></div>
+  <div class="sheet">
+    <main class="tn">
+      <section class="lb-intro">
+        <h2 data-i18n="hStory">Het restaurant</h2>
+        <div id="readText">
+          <p data-i18n="s1">Wie naar Zia gaat om te eten en de zonsondergang te zien, komt al snel uit bij Oromedon, het bekendste restaurant van het dorp. Het is beroemd om het weidse uitzicht bij zonsondergang, maar ook om de constante kwaliteit van de traditionele Griekse keuken.</p>
+          <figure class="story-photo"><img src="img/jwwb/06e5479994-558176266_31555528454062819_6332499791299016892_n-high.jpg" class="hk-zoom" alt="Salade met sesamzaad en andere gerechten bij Oromedon" data-alt="alt2" loading="lazy"></figure>
+          <p data-i18n="s2">Deze familietaverne begon in 1997 en draait om traditionele gerechten van Kos en de Dodekanesos, de Griekse eilandengroep waar Kos bij hoort. Veel daarvan wordt langzaam in de houtoven bereid. Op de kaart staan onder meer moussaka, stifado, gegrilde lamsschouder, verse vis en meze, gemaakt met verse kruiden en olijfolie.</p>
+          <figure class="story-photo"><img src="img/jwwb/ac6f9aba0e-554534347_31501112902837708_1643758776502121964_n-high.jpg" class="hk-zoom" alt="Het terras van Oromedon onder de wingerd, met uitzicht over zee bij zonsondergang" data-alt="alt3" loading="lazy"></figure>
+          <p data-i18n="s3">Vanaf het terras en de daktuin, die begroeid is met bougainville, kijk je ver uit over het eiland en de zee. Oromedon is op Kos een begrip: naast bezoekers uit de hele wereld en bekende gezichten uit binnen- en buitenland komen ook veel mensen van het eiland zelf hier graag eten. Wil je bij zonsondergang een tafel, dan is vooraf reserveren echt nodig.</p>
         </div>
-      </div>
-      <div class="act-row">
-        <a class="pill pill-book" href="https://www.oromedon.com/reservations" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-1 17.93A8 8 0 0 1 4.06 13H9c.08 1.9.45 3.7 1.05 5.2.3.5.6 1 .95 1.73zM4.06 11A8 8 0 0 1 11 4.07c-.35.73-.65 1.23-.95 1.73C9.45 7.3 9.08 9.1 9 11H4.06zM12 4.2c.4.8.9 2.2 1.1 3.8h-2.2C11.1 6.4 11.6 5 12 4.2zM13.1 16c-.2 1.6-.7 3-1.1 3.8-.4-.8-.9-2.2-1.1-3.8h2.2zM14.95 18.2c.6-1.5.97-3.3 1.05-5.2h4.94A8 8 0 0 1 14.95 18.2zM15 11c-.08-1.9-.45-3.7-1.05-5.2A8 8 0 0 1 19.94 11H15z"/></svg><span data-i18n="bookBtn">Reserveren</span></a>
-      </div>
-      <div class="map-row">
-        <a class="btn btn-map" href="https://maps.app.goo.gl/qFR2V6HzhqrfcXTa6" target="_blank" rel="noopener"><svg class="pin" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg><span data-i18n="gmaps">Google Maps</span></a>
-        <a class="btn btn-map" href="https://maps.apple.com/?q=Oromedon%20Zia%20Kos" target="_blank" rel="noopener"><svg class="pin" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg><span data-i18n="iphone">iPhone</span></a>
-      </div>
-      <div class="photo-gallery"><img src="img/jwwb/3362b2e497-556606781_31555528047396193_4241447657974950774_n-high.jpg" alt="" loading="lazy"><img src="img/jwwb/98ba2330fc-hcmp290496_1734836-high.jpg" alt="" loading="lazy"><img src="img/jwwb/2b7d29e9b1-downloaden-9-high.jpg" alt="" loading="lazy"><img src="img/hk/beste-oromedon-01.jpg" alt="" loading="lazy"><img src="img/hk/beste-oromedon-02.jpg" alt="" loading="lazy"><img src="img/hk/beste-oromedon-03.jpg" alt="" loading="lazy"></div>
-    </div>
-  </main>
-  <footer class="footer">Hello Kos</footer>
+      </section>
+
+      <section class="tn-card">
+        <h2 data-i18n="hFacts">In het kort</h2>
+        <ul class="facts">
+          <li><span class="f-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 3v7a2 2 0 0 0 4 0V3M9 10v11M16 3c-1.5 1.5-2 4-2 6.5 0 1.5.8 2.5 2 2.5v9" fill="none" stroke="#12393b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b data-i18n="f1T">Keuken</b><span data-i18n="f1">Traditionele gerechten van Kos en de Dodekanesos, veel uit de houtoven</span></span></li>
+          <li><span class="f-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 18h18M7 18a5 5 0 0 1 10 0M12 6v2M5.6 9.6l1.4 1.4M18.4 9.6 17 11" fill="none" stroke="#12393b" stroke-width="1.8" stroke-linecap="round"/></svg></span><span><b data-i18n="f2T">Sfeer</b><span data-i18n="f2">Warm en ontspannen, met terras en daktuin onder de bougainville</span></span></li>
+          <li><span class="f-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="#12393b" stroke-width="1.8"/><path d="M12 7.5V12l3 2" fill="none" stroke="#12393b" stroke-width="1.8" stroke-linecap="round"/></svg></span><span><b data-i18n="f3T">Openingstijden</b><span data-i18n="f3">Wo t/m ma 10:00 – 23:00 (di gesloten)</span></span></li>
+          <li><span class="f-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2" fill="none" stroke="#12393b" stroke-width="1.8"/><path d="M4 10h16M8 3v4M16 3v4M8.5 15l2.5 2.5 4.5-4.5" fill="none" stroke="#12393b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b data-i18n="f4T">Reserveren</b><span data-i18n="f4">Vooraf reserveren is nodig als je bij zonsondergang een tafel wilt</span></span></li>
+        </ul>
+        <div class="contact-row">
+          <a class="map-btn" href="tel:+302242069983"><span data-i18n="tel1">+30 22420 69983</span></a>
+          <a class="map-btn" href="tel:+306940514268"><span data-i18n="tel2">+30 694 051 4268</span></a>
+          <a class="map-btn" href="https://www.oromedon.com/" target="_blank" rel="noopener"><span data-i18n="bWeb">Website</span></a>
+          <a class="map-btn" href="https://www.oromedon.com/reservations" target="_blank" rel="noopener"><span data-i18n="bRes">Reserveren</span></a>
+        </div>
+      </section>
+
+      <section class="tn-card">
+        <h2 data-i18n="hLoc">Locatie</h2>
+        <div class="map-row">
+          <a class="map-btn" href="https://www.google.com/maps/search/?api=1&amp;query=36.846106%2C27.203923" target="_blank" rel="noopener"><img class="map-logo" src="img/icons/google-maps.png" alt="" width="24" height="24"><span>Google</span></a>
+          <a class="map-btn" href="https://maps.apple.com/?ll=36.846106,27.203923&amp;q=Oromedon%20Zia%20Kos" target="_blank" rel="noopener"><img class="map-logo" src="img/icons/apple-maps.png" alt="" width="24" height="24"><span>Apple</span></a>
+        </div>
+      </section>
+
+      <section class="tn-card">
+        <div class="map-row" style="margin-top:0">
+          <a class="map-btn" href="zonsondergang-zia.html"><span data-i18n="btnSunset">Bekijk wanneer de zon ondergaat</span></a>
+        </div>
+      </section>
+
+      <section class="tn-card">
+        <h2 data-i18n="hPhotos">Sfeer &amp; gerechten</h2>
+        <p class="gal-hint" data-i18n="hint">Tik op een foto om hem groter te bekijken</p>
+        <div class="photo-gallery">
+          <img src="img/hk/rest-oromedon.jpg" class="hk-zoom" alt="De ingang van Oromedon in de avond, met witte muren, blauwe potten en de trap" data-alt="alt4" loading="lazy">
+          <img src="img/hk/beste-oromedon-01.jpg" class="hk-zoom" alt="De ingang van Oromedon overdag, met de trap en het logo op de muur" data-alt="alt5" loading="lazy">
+          <img src="img/jwwb/98ba2330fc-hcmp290496_1734836-high.jpg" class="hk-zoom" alt="Gerecht uit de pan met tomaat en groenten bij Oromedon" data-alt="alt6" loading="lazy">
+          <img src="img/hk/beste-oromedon-03.jpg" class="hk-zoom" alt="De daktuin van Oromedon bij zonsondergang" data-alt="alt7" loading="lazy">
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div id="lbLb" hidden role="dialog" aria-modal="true">
+  <button type="button" id="lbLbClose" aria-label="Sluiten">✕</button>
+  <img id="lbLbImg" src="" alt="">
+</div>
+
+<nav class="dock">
+  <a href="index.html"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1v-9.5z"/></svg></span><span data-i18n="navHome">Home</span></a>
+  <a href="account.html"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4zm0 2c-4.2 0-7 2.1-7 4.2V20h14v-1.8C19 16.1 16.2 14 12 14z"/></svg></span><span data-i18n="navAccount">Mijn account</span></a>
+  <a href="verlanglijst.html"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 4.6-7 9-7 9z"/></svg></span><span data-i18n="navFav">Favorieten</span></a>
+  <button type="button" id="homeSettings"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm9 4-2.1.6a7.7 7.7 0 0 1-.8 1.9l1.2 1.8-1.8 1.8-1.8-1.2a7.7 7.7 0 0 1-1.9.8L12 21l-.6-2.1a7.7 7.7 0 0 1-1.9-.8l-1.8 1.2-1.8-1.8 1.2-1.8a7.7 7.7 0 0 1-.8-1.9L3 12l2.1-.6a7.7 7.7 0 0 1 .8-1.9L4.7 7.7 6.5 5.9l1.8 1.2a7.7 7.7 0 0 1 1.9-.8L12 3l.6 2.1c.7.1 1.3.4 1.9.8l1.8-1.2 1.8 1.8-1.2 1.8c.4.6.7 1.2.8 1.9L21 12z"/></svg></span><span data-i18n="navSet">Instellingen</span></button>
+  <button type="button" id="langBtn" aria-haspopup="true" aria-expanded="false"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 12h16M12 4c2.5 2.4 2.5 13.6 0 16M12 4c-2.5 2.4-2.5 13.6 0 16" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span><span><span id="flag">🇳🇱</span> <span data-i18n="navLang">Taal</span></span></button>
+</nav>
+<div class="overlay" id="overlay"></div>
+<div class="lang-menu" id="langMenu">
+  <button class="lang-option" data-lang="nl" data-flag="🇳🇱" type="button">🇳🇱 Nederlands</button>
+  <button class="lang-option" data-lang="de" data-flag="🇩🇪" type="button">🇩🇪 Deutsch</button>
+  <button class="lang-option" data-lang="en" data-flag="🇬🇧" type="button">🇬🇧 English</button>
+  <button class="lang-option" data-lang="it" data-flag="🇮🇹" type="button">🇮🇹 Italiano</button>
+  <button class="lang-option" data-lang="tr" data-flag="🇹🇷" type="button">🇹🇷 Türkçe</button>
+  <button class="lang-option" data-lang="es" data-flag="🇪🇸" type="button">🇪🇸 Español</button>
+</div>
 
 <script>
-(function(){
-  window.HK_DICT = {
-    nl: {
-      bookBtn: "Reserveren",
-      hoursH: "Openingstijden",
-      closed: "Gesloten",
-      gmaps: "Google Maps",
-      iphone: "iPhone",
-      d0: "Maandag",
-      d1: "Dinsdag",
-      d2: "Woensdag",
-      d3: "Donderdag",
-      d4: "Vrijdag",
-      d5: "Zaterdag",
-      d6: "Zondag",
-      area: "Zia",
-      badge1: "Zia",
-      badge2: "Grieks met uitzicht",
-      h1: "Over dit restaurant",
-      p1: "Oromedon staat in het bergdorp Zia voor Griekse keuken met uitzicht, Traditional Tastes. Dit restaurant staat bekend om authentieke Dodekanesos- en Kos-specialiteiten: vergeten traditionele gerechten die langzaam in de houtoven worden bereid.",
-      h2: "Sfeer & eten",
-      p2: "Gerechten zoals moussaka, stifado, gegrilde lamsschouder, verse vis, meze en lokale specialiteiten met verse kruiden en olijfolie. Alles wordt met zorg en volgens oude recepten gemaakt. Het hoogtepunt is het uitzicht vanaf het terras en de met bougainville overdekte daktuin.",
-      h3: "Praktisch",
-      p3: "Je kijkt uit over de hele westkant van het eiland, de zee en bij helder weer zelfs tot aan Turkije. Vooral rond zonsondergang is het hier magisch. Veel mensen komen speciaal voor de sunset. De sfeer is warm, romantisch en tegelijk ontspannen. Passend bij een uitgebreid diner, een bijzondere avond of een lunch met uitzicht. Reserveer in het hoogseizoen, vooral voor een tafel met goed uitzicht.",
-      mapBtn: "Locatie op de kaart"
-    },
-    en: {
-      bookBtn: "Book",
-      hoursH: "Opening hours",
-      closed: "Closed",
-      gmaps: "Google Maps",
-      iphone: "iPhone",
-      d0: "Monday",
-      d1: "Tuesday",
-      d2: "Wednesday",
-      d3: "Thursday",
-      d4: "Friday",
-      d5: "Saturday",
-      d6: "Sunday",
-      area: "Zia",
-      badge1: "Zia",
-      badge2: "Greek with a view",
-      h1: "About this restaurant",
-      p1: "Oromedon in the mountain village of Zia stands for Greek food with a view, Traditional Tastes. This restaurant is known for authentic Dodecanese and Kos specialities: forgotten traditional dishes cooked slowly in the wood oven.",
-      h2: "Atmosphere & food",
-      p2: "Dishes such as moussaka, stifado, grilled lamb shoulder, fresh fish, meze and local specialities with fresh herbs and olive oil. Everything is made with care and to old recipes. The high point is the view from the terrace and the bougainvillea-covered roof garden.",
-      h3: "Practical",
-      p3: "You look out over the whole west side of the island, the sea and, on a clear day, as far as Turkey. Around sunset it is magical here. Many people come specially for the sunset. The mood is warm, romantic and relaxed at the same time. Fitting for a long dinner, a special evening or lunch with a view. Book in high season, especially for a table with a good view.",
-      mapBtn: "Location on the map"
-    },
-    de: {
-      bookBtn: "Reservieren",
-      hoursH: "Öffnungszeiten",
-      closed: "Geschlossen",
-      gmaps: "Google Maps",
-      iphone: "iPhone",
-      d0: "Montag",
-      d1: "Dienstag",
-      d2: "Mittwoch",
-      d3: "Donnerstag",
-      d4: "Freitag",
-      d5: "Samstag",
-      d6: "Sonntag",
-      area: "Zia",
-      badge1: "Zia",
-      badge2: "Griechisch mit Aussicht",
-      h1: "Über dieses Restaurant",
-      p1: "Oromedon steht im Bergdorf Zia für griechische Küche mit Aussicht, Traditional Tastes. Das Restaurant ist bekannt für authentische Dodekanes- und Kos-Spezialitäten: vergessene traditionelle Gerichte, die langsam im Holzofen zubereitet werden.",
-      h2: "Atmosphäre & Essen",
-      p2: "Gerichte wie Moussaka, Stifado, gegrillte Lammschulter, frischer Fisch, Meze und lokale Spezialitäten mit frischen Kräutern und Olivenöl. Alles mit Sorgfalt und nach alten Rezepten. Der Höhepunkt ist die Aussicht von der Terrasse und dem mit Bougainvillea bedeckten Dachgarten.",
-      h3: "Praktisch",
-      p3: "Du schaust über die ganze Westseite der Insel, das Meer und bei klarem Wetter bis zur Türkei. Vor allem um den Sonnenuntergang ist es hier magisch. Viele kommen extra für den Sunset. Die Stimmung ist warm, romantisch und zugleich entspannt. Passend zu einem ausgedehnten Abendessen, einem besonderen Abend oder einem Mittagessen mit Aussicht. Reserviere in der Hochsaison, vor allem für einen Tisch mit guter Aussicht.",
-      mapBtn: "Standort auf der Karte"
-    },
-    it: {
-      bookBtn: "Prenota",
-      hoursH: "Orari",
-      closed: "Chiuso",
-      gmaps: "Google Maps",
-      iphone: "iPhone",
-      d0: "Lunedì",
-      d1: "Martedì",
-      d2: "Mercoledì",
-      d3: "Giovedì",
-      d4: "Venerdì",
-      d5: "Sabato",
-      d6: "Domenica",
-      area: "Zia",
-      badge1: "Zia",
-      badge2: "Greco con vista",
-      h1: "Su questo ristorante",
-      p1: "Oromedon nel villaggio di montagna di Zia è cucina greca con vista, Traditional Tastes. Il ristorante è noto per specialità autentiche del Dodecaneso e di Kos: piatti tradizionali dimenticati, cotti lentamente nel forno a legna.",
-      h2: "Atmosfera & cibo",
-      p2: "Piatti come moussaka, stifado, spalla di agnello alla griglia, pesce fresco, meze e specialità locali con erbe fresche e olio d’oliva. Tutto con cura e secondo vecchie ricette. Il punto alto è la vista dalla terrazza e dal giardino sul tetto coperto di bouganville.",
-      h3: "Pratico",
-      p3: "Guardi tutto il lato ovest dell’isola, il mare e, con cielo limpido, fino alla Turchia. Soprattutto al tramonto è magico. Molti vengono apposta per il sunset. L’atmosfera è calda, romantica e insieme rilassata. Adatta a una cena lunga, a una sera speciale o a un pranzo con vista. Prenota in alta stagione, soprattutto per un tavolo con buona vista.",
-      mapBtn: "Posizione sulla mappa"
-    },
-    tr: {
-      bookBtn: "Rezerve et",
-      hoursH: "Çalışma saatleri",
-      closed: "Kapalı",
-      gmaps: "Google Maps",
-      iphone: "iPhone",
-      d0: "Pazartesi",
-      d1: "Salı",
-      d2: "Çarşamba",
-      d3: "Perşembe",
-      d4: "Cuma",
-      d5: "Cumartesi",
-      d6: "Pazar",
-      area: "Zia",
-      badge1: "Zia",
-      badge2: "Manzaralı Yunan",
-      h1: "Bu restoran hakkında",
-      p1: "Zia dağ köyündeki Oromedon, manzaralı Yunan mutfağıdır: Traditional Tastes. Restoran otantik On İki Ada ve Kos spesiyalleriyle bilinir: odun fırınında yavaş pişen, unutulmuş geleneksel yemekler.",
-      h2: "Atmosfer & yemek",
-      p2: "Musakka, stifado, ızgara kuzu omzu, taze balık, meze ve taze ot ile zeytinyağlı yerel spesiyaller. Hepsi özenle ve eski tariflere göre yapılır. Zirve, terastan ve begonvillerle kaplı çatı bahçesinden manzaradır.",
-      h3: "Pratik",
-      p3: "Adanın bütün batı yakasına, denize ve açık havada Türkiye’ye kadar bakarsın. Özellikle gün batımında burası büyülüdür. Birçok kişi sunset için özellikle gelir. Ortam sıcak, romantik ve aynı anda rahattır. Uzun bir akşam yemeği, özel bir gece ya da manzaralı öğle için uygundur. Yoğun sezonda, özellikle iyi manzaralı masa için yer ayırt.",
-      mapBtn: "Haritada konum"
-    },
-    es: {
-      bookBtn: "Reservar",
-      hoursH: "Horarios",
-      closed: "Cerrado",
-      gmaps: "Google Maps",
-      iphone: "iPhone",
-      d0: "Lunes",
-      d1: "Martes",
-      d2: "Miércoles",
-      d3: "Jueves",
-      d4: "Viernes",
-      d5: "Sábado",
-      d6: "Domingo",
-      area: "Zia",
-      badge1: "Zia",
-      badge2: "Griego con vistas",
-      h1: "Sobre este restaurante",
-      p1: "Oromedon, en el pueblo de montaña de Zia, es cocina griega con vistas, Traditional Tastes. El restaurante es conocido por especialidades auténticas del Dodecaneso y de Kos: platos tradicionales olvidados, cocidos despacio en el horno de leña.",
-      h2: "Ambiente & comida",
-      p2: "Platos como moussaka, stifado, paletilla de cordero a la parrilla, pescado fresco, meze y especialidades locales con hierbas frescas y aceite de oliva. Todo con cuidado y según recetas antiguas. Lo mejor es la vista desde la terraza y el jardín de la azotea cubierto de buganvilla.",
-      h3: "Práctico",
-      p3: "Miras todo el lado oeste de la isla, el mar y, con cielo claro, hasta Turquía. Sobre todo al atardecer es mágico. Mucha gente viene a propósito por el sunset. El ambiente es cálido, romántico y a la vez relajado. Encaja con una cena larga, una noche especial o una comida con vistas. Reserva en temporada alta, sobre todo para una mesa con buena vista.",
-      mapBtn: "Ubicación en el mapa"
-    }
-  };
-
-  function setLang(l) {
-    if (!window.HK_DICT[l]) l = 'nl';
-    localStorage.setItem('hk-lang', l);
-    document.documentElement.lang = l;
-    var d = window.HK_DICT[l];
-    document.querySelectorAll('[data-i18n]').forEach(function(el){
-      var k = el.getAttribute('data-i18n');
-      if (d[k]) el.textContent = d[k];
-    });
-    var opt = document.querySelector('.lang-option[data-lang="'+l+'"]');
-    if (opt) {
-      document.getElementById('flag').textContent = opt.getAttribute('data-flag');
-      document.getElementById('code').textContent = l.toUpperCase();
-    }
-    document.querySelectorAll('.lang-option').forEach(function(o){
-      o.classList.toggle('active', o.getAttribute('data-lang') === l);
-    });
-    closeMenu();
+window.HK_PAGE = {
+  "nl": {
+    "title": "Oromedon",
+    "hStory": "Het restaurant",
+    "hFacts": "In het kort",
+    "hLoc": "Locatie",
+    "hPhotos": "Sfeer & gerechten",
+    "s1": "Wie naar Zia gaat om te eten en de zonsondergang te zien, komt al snel uit bij Oromedon, het bekendste restaurant van het dorp. Het is beroemd om het weidse uitzicht bij zonsondergang, maar ook om de constante kwaliteit van de traditionele Griekse keuken.",
+    "s2": "Deze familietaverne begon in 1997 en draait om traditionele gerechten van Kos en de Dodekanesos, de Griekse eilandengroep waar Kos bij hoort. Veel daarvan wordt langzaam in de houtoven bereid. Op de kaart staan onder meer moussaka, stifado, gegrilde lamsschouder, verse vis en meze, gemaakt met verse kruiden en olijfolie.",
+    "s3": "Vanaf het terras en de daktuin, die begroeid is met bougainville, kijk je ver uit over het eiland en de zee. Oromedon is op Kos een begrip: naast bezoekers uit de hele wereld en bekende gezichten uit binnen- en buitenland komen ook veel mensen van het eiland zelf hier graag eten. Wil je bij zonsondergang een tafel, dan is vooraf reserveren echt nodig.",
+    "f1T": "Keuken",
+    "f1": "Traditionele gerechten van Kos en de Dodekanesos, veel uit de houtoven",
+    "f2T": "Sfeer",
+    "f2": "Warm en ontspannen, met terras en daktuin onder de bougainville",
+    "f3T": "Openingstijden",
+    "f3": "Wo t/m ma 10:00 – 23:00 (di gesloten)",
+    "f4T": "Reserveren",
+    "f4": "Vooraf reserveren is nodig als je bij zonsondergang een tafel wilt",
+    "tel1": "+30 22420 69983",
+    "tel2": "+30 694 051 4268",
+    "bWeb": "Website",
+    "bRes": "Reserveren",
+    "btnSunset": "Bekijk wanneer de zon ondergaat",
+    "hint": "Tik op een foto om hem groter te bekijken",
+    "alt1": "De binnenplaats van Oromedon in Zia, met de stenen waterput en de trap naar de daktuin",
+    "alt2": "Salade met sesamzaad en andere gerechten bij Oromedon",
+    "alt3": "Het terras van Oromedon onder de wingerd, met uitzicht over zee bij zonsondergang",
+    "alt4": "De ingang van Oromedon in de avond, met witte muren, blauwe potten en de trap",
+    "alt5": "De ingang van Oromedon overdag, met de trap en het logo op de muur",
+    "alt6": "Gerecht uit de pan met tomaat en groenten bij Oromedon",
+    "alt7": "De daktuin van Oromedon bij zonsondergang"
+  },
+  "de": {
+    "title": "Oromedon",
+    "hStory": "Das Restaurant",
+    "hFacts": "Kurz & knapp",
+    "hLoc": "Lage",
+    "hPhotos": "Ambiente & Gerichte",
+    "s1": "Wer zum Essen und zum Sonnenuntergang nach Zia kommt, landet schnell bei Oromedon, dem bekanntesten Restaurant des Dorfes. Es ist berühmt für den weiten Blick beim Sonnenuntergang, aber auch für die gleichbleibende Qualität seiner traditionellen griechischen Küche.",
+    "s2": "Diese Familientaverne wurde 1997 eröffnet und bietet traditionelle Gerichte von Kos und dem Dodekanes, der griechischen Inselgruppe, zu der Kos gehört. Vieles davon wird langsam im Holzofen zubereitet. Auf der Karte stehen unter anderem Moussaka, Stifado, gegrillte Lammschulter, frischer Fisch und Meze, zubereitet mit frischen Kräutern und Olivenöl.",
+    "s3": "Von der Terrasse und dem Dachgarten, der mit Bougainvillea bewachsen ist, blickst du weit über die Insel und das Meer. Oromedon ist auf Kos ein Begriff: Neben Besuchern aus aller Welt und bekannten Gesichtern aus dem In- und Ausland kommen auch viele Einheimische von der Insel gern hierher zum Essen. Wenn du bei Sonnenuntergang einen Tisch möchtest, ist eine Reservierung im Voraus wirklich nötig.",
+    "f1T": "Küche",
+    "f1": "Traditionelle Gerichte von Kos und dem Dodekanes, vieles aus dem Holzofen",
+    "f2T": "Atmosphäre",
+    "f2": "Warm und entspannt, mit Terrasse und Dachgarten unter der Bougainvillea",
+    "f3T": "Öffnungszeiten",
+    "f3": "Mi bis Mo 10:00 – 23:00 (Di geschlossen)",
+    "f4T": "Reservieren",
+    "f4": "Für einen Tisch bei Sonnenuntergang ist eine Reservierung im Voraus nötig",
+    "tel1": "+30 22420 69983",
+    "tel2": "+30 694 051 4268",
+    "bWeb": "Website",
+    "bRes": "Reservieren",
+    "btnSunset": "Sieh nach, wann die Sonne untergeht",
+    "hint": "Tippe auf ein Foto, um es größer zu sehen",
+    "alt1": "Der Innenhof von Oromedon in Zia, mit dem steinernen Brunnen und der Treppe zum Dachgarten",
+    "alt2": "Salat mit Sesam und weitere Gerichte bei Oromedon",
+    "alt3": "Die Terrasse von Oromedon unter den Weinranken, mit Blick auf das Meer bei Sonnenuntergang",
+    "alt4": "Der Eingang von Oromedon am Abend, mit weißen Mauern, blauen Töpfen und der Treppe",
+    "alt5": "Der Eingang von Oromedon bei Tag, mit der Treppe und dem Logo an der Wand",
+    "alt6": "Pfannengericht mit Tomate und Gemüse bei Oromedon",
+    "alt7": "Der Dachgarten von Oromedon bei Sonnenuntergang"
+  },
+  "en": {
+    "title": "Oromedon",
+    "hStory": "The restaurant",
+    "hFacts": "In short",
+    "hLoc": "Location",
+    "hPhotos": "Atmosphere & dishes",
+    "s1": "If you come to Zia to eat and watch the sunset, you will soon hear about Oromedon, the best-known restaurant in the village. It is famous for its sweeping sunset view, but also for the consistent quality of its traditional Greek cooking.",
+    "s2": "This family taverna opened in 1997 and focuses on traditional dishes from Kos and the Dodecanese, the group of Greek islands that Kos belongs to. Many of them are cooked slowly in the wood oven. The menu includes moussaka, stifado, grilled lamb shoulder, fresh fish and meze, made with fresh herbs and olive oil.",
+    "s3": "From the terrace and the roof garden, covered in bougainvillea, you look out far over the island and the sea. Oromedon is a household name on Kos: besides visitors from all over the world and well-known faces from Greece and abroad, many people from the island itself love to eat here. If you want a table at sunset, booking ahead is really necessary.",
+    "f1T": "Cuisine",
+    "f1": "Traditional dishes from Kos and the Dodecanese, many from the wood oven",
+    "f2T": "Atmosphere",
+    "f2": "Warm and relaxed, with a terrace and a roof garden under the bougainvillea",
+    "f3T": "Opening hours",
+    "f3": "Wed to Mon 10:00 – 23:00 (closed Tue)",
+    "f4T": "Booking",
+    "f4": "Booking ahead is necessary if you want a table at sunset",
+    "tel1": "+30 22420 69983",
+    "tel2": "+30 694 051 4268",
+    "bWeb": "Website",
+    "bRes": "Book",
+    "btnSunset": "See when the sun sets",
+    "hint": "Tap a photo to view it larger",
+    "alt1": "The courtyard of Oromedon in Zia, with the stone well and the stairs to the roof garden",
+    "alt2": "Salad with sesame seeds and other dishes at Oromedon",
+    "alt3": "The terrace of Oromedon under the vines, with a view over the sea at sunset",
+    "alt4": "The entrance of Oromedon in the evening, with white walls, blue pots and the stairs",
+    "alt5": "The entrance of Oromedon during the day, with the stairs and the logo on the wall",
+    "alt6": "Pan dish with tomato and vegetables at Oromedon",
+    "alt7": "The roof garden of Oromedon at sunset"
+  },
+  "it": {
+    "title": "Oromedon",
+    "hStory": "Il ristorante",
+    "hFacts": "In breve",
+    "hLoc": "Posizione",
+    "hPhotos": "Atmosfera e piatti",
+    "s1": "Chi viene a Zia per mangiare e vedere il tramonto arriva presto da Oromedon, il ristorante più conosciuto del paese. È famoso per l'ampia vista al tramonto, ma anche per la qualità costante della sua cucina greca tradizionale.",
+    "s2": "Questa taverna a conduzione familiare ha aperto nel 1997 e propone piatti tradizionali di Kos e del Dodecaneso, il gruppo di isole greche a cui appartiene Kos. Molti vengono cotti lentamente nel forno a legna. Nel menu trovi tra l'altro moussaka, stifado, spalla d'agnello alla griglia, pesce fresco e meze, preparati con erbe fresche e olio d'oliva.",
+    "s3": "Dalla terrazza e dal giardino pensile, ricoperto di bouganville, lo sguardo spazia sull'isola e sul mare. Oromedon è un nome conosciuto a Kos: oltre ai visitatori da tutto il mondo e ai volti noti greci e stranieri, anche molti abitanti dell'isola vengono volentieri a mangiare qui. Se vuoi un tavolo al tramonto, prenotare in anticipo è davvero necessario.",
+    "f1T": "Cucina",
+    "f1": "Piatti tradizionali di Kos e del Dodecaneso, molti dal forno a legna",
+    "f2T": "Atmosfera",
+    "f2": "Calda e rilassata, con terrazza e giardino pensile sotto la bouganville",
+    "f3T": "Orari di apertura",
+    "f3": "Da mer a lun 10:00 – 23:00 (mar chiuso)",
+    "f4T": "Prenotazione",
+    "f4": "Se vuoi un tavolo al tramonto, è necessario prenotare in anticipo",
+    "tel1": "+30 22420 69983",
+    "tel2": "+30 694 051 4268",
+    "bWeb": "Sito web",
+    "bRes": "Prenota",
+    "btnSunset": "Scopri a che ora tramonta il sole",
+    "hint": "Tocca una foto per ingrandirla",
+    "alt1": "Il cortile di Oromedon a Zia, con il pozzo in pietra e la scala verso il giardino pensile",
+    "alt2": "Insalata con semi di sesamo e altri piatti da Oromedon",
+    "alt3": "La terrazza di Oromedon sotto la vite, con vista sul mare al tramonto",
+    "alt4": "L'ingresso di Oromedon di sera, con muri bianchi, vasi blu e la scala",
+    "alt5": "L'ingresso di Oromedon di giorno, con la scala e il logo sul muro",
+    "alt6": "Piatto in padella con pomodoro e verdure da Oromedon",
+    "alt7": "Il giardino pensile di Oromedon al tramonto"
+  },
+  "tr": {
+    "title": "Oromedon",
+    "hStory": "Restoran",
+    "hFacts": "Kısaca",
+    "hLoc": "Konum",
+    "hPhotos": "Atmosfer ve yemekler",
+    "s1": "Yemek yemek ve gün batımını izlemek için Zia'ya gelenler kısa sürede köyün en bilinen restoranı Oromedon'u keşfeder. Burası gün batımındaki geniş manzarasıyla ünlüdür, ama geleneksel Yunan mutfağının değişmeyen kalitesiyle de tanınır.",
+    "s2": "Bu aile işletmesi taverna 1997'de açıldı ve Kos ile Kos'un ait olduğu Yunan ada grubu On İki Ada'nın geleneksel yemeklerini sunuyor. Bunların çoğu odun fırınında yavaş yavaş pişiriliyor. Menüde taze otlar ve zeytinyağıyla hazırlanan musakka, stifado, ızgara kuzu kolu, taze balık ve mezeler bulunuyor.",
+    "s3": "Begonvillerle kaplı terastan ve çatı bahçesinden adayı ve denizi geniş bir açıyla görebilirsin. Oromedon, Kos'ta herkesin bildiği bir yer: dünyanın dört bir yanından gelen ziyaretçilerin ve Yunanistan'dan ve yurt dışından tanınmış kişilerin yanı sıra adada yaşayan pek çok kişi de burada yemek yemeyi seviyor. Gün batımında masa istiyorsan önceden rezervasyon yaptırmak gerçekten gerekli.",
+    "f1T": "Mutfak",
+    "f1": "Kos ve On İki Ada'nın geleneksel yemekleri, çoğu odun fırınından",
+    "f2T": "Atmosfer",
+    "f2": "Sıcak ve rahat, begonvillerin altındaki teras ve çatı bahçesiyle",
+    "f3T": "Açılış saatleri",
+    "f3": "Çarşamba–Pazartesi 10:00 – 23:00 (salı kapalı)",
+    "f4T": "Rezervasyon",
+    "f4": "Gün batımında masa istiyorsan önceden rezervasyon yaptırmak gerekli",
+    "tel1": "+30 22420 69983",
+    "tel2": "+30 694 051 4268",
+    "bWeb": "Web sitesi",
+    "bRes": "Rezervasyon",
+    "btnSunset": "Güneşin saat kaçta battığını gör",
+    "hint": "Büyütmek için bir fotoğrafa dokunun",
+    "alt1": "Zia'daki Oromedon'un avlusu, taş kuyu ve çatı bahçesine çıkan merdivenle",
+    "alt2": "Oromedon'da susamlı salata ve diğer yemekler",
+    "alt3": "Oromedon'un asma altındaki terası, gün batımında deniz manzarasıyla",
+    "alt4": "Akşam saatlerinde Oromedon'un girişi, beyaz duvarlar, mavi saksılar ve merdivenle",
+    "alt5": "Gündüz Oromedon'un girişi, merdiven ve duvardaki logoyla",
+    "alt6": "Oromedon'da domatesli ve sebzeli tava yemeği",
+    "alt7": "Gün batımında Oromedon'un çatı bahçesi"
+  },
+  "es": {
+    "title": "Oromedon",
+    "hStory": "El restaurante",
+    "hFacts": "En resumen",
+    "hLoc": "Ubicación",
+    "hPhotos": "Ambiente y platos",
+    "s1": "Quien va a Zia a comer y ver la puesta de sol pronto llega a Oromedon, el restaurante más conocido del pueblo. Es famoso por su amplia vista al atardecer, pero también por la calidad constante de su cocina griega tradicional.",
+    "s2": "Esta taberna familiar abrió en 1997 y se dedica a los platos tradicionales de Kos y del Dodecaneso, el grupo de islas griegas al que pertenece Kos. Muchos se cocinan lentamente en el horno de leña. En la carta hay, entre otros, musaka, stifado, paletilla de cordero a la parrilla, pescado fresco y mezé, preparados con hierbas frescas y aceite de oliva.",
+    "s3": "Desde la terraza y el jardín de la azotea, cubierto de buganvillas, se ve a lo lejos la isla y el mar. Oromedon es todo un referente en Kos: además de visitantes de todo el mundo y caras conocidas de Grecia y del extranjero, también a muchos habitantes de la isla les gusta comer aquí. Si quieres una mesa al atardecer, reservar con antelación es realmente necesario.",
+    "f1T": "Cocina",
+    "f1": "Platos tradicionales de Kos y del Dodecaneso, muchos del horno de leña",
+    "f2T": "Ambiente",
+    "f2": "Cálido y relajado, con terraza y jardín en la azotea bajo las buganvillas",
+    "f3T": "Horario",
+    "f3": "De mié a lun 10:00 – 23:00 (mar cerrado)",
+    "f4T": "Reservas",
+    "f4": "Si quieres una mesa al atardecer, es necesario reservar con antelación",
+    "tel1": "+30 22420 69983",
+    "tel2": "+30 694 051 4268",
+    "bWeb": "Sitio web",
+    "bRes": "Reservar",
+    "btnSunset": "Mira a qué hora se pone el sol",
+    "hint": "Toca una foto para verla más grande",
+    "alt1": "El patio de Oromedon en Zia, con el pozo de piedra y la escalera hacia el jardín de la azotea",
+    "alt2": "Ensalada con sésamo y otros platos en Oromedon",
+    "alt3": "La terraza de Oromedon bajo la parra, con vistas al mar al atardecer",
+    "alt4": "La entrada de Oromedon por la noche, con paredes blancas, macetas azules y la escalera",
+    "alt5": "La entrada de Oromedon de día, con la escalera y el logotipo en la pared",
+    "alt6": "Plato de sartén con tomate y verduras en Oromedon",
+    "alt7": "El jardín de la azotea de Oromedon al atardecer"
   }
-
-  var langBtn = document.getElementById('langBtn');
-  var langMenu = document.getElementById('langMenu');
-  function openMenu(){ langMenu.classList.add('open'); }
-  function closeMenu(){ langMenu.classList.remove('open'); }
-  langBtn.addEventListener('click', function(e){
-    e.stopPropagation();
-    langMenu.classList.contains('open') ? closeMenu() : openMenu();
+};
+</script>
+<script src="home-dict.js?v=67"></script>
+<script>Object.keys(window.HK_PAGE).forEach(function (l) { window.HK_DICT[l] = Object.assign(window.HK_DICT[l] || {}, window.HK_PAGE[l]); });</script>
+<script src="hello-kos-i18n.js?v=20261208a"></script>
+<script src="hk-hero.js?v=1"></script>
+<script src="home.js?v=67"></script>
+<script>
+(function () {
+  /* Favoriet: zelfde opslag als stranden.html en Account › Favorieten */
+  var KEY = "hk-favorites", ID = "beste-oromedon";
+  var ITEM = { id: ID, name: "Oromedon", photo: "img/hk/rest-oromedon.jpg", link: "beste-oromedon.html" };
+  var btn = document.getElementById("favBtn");
+  function list() { try { var r = JSON.parse(localStorage.getItem(KEY) || "[]"); return Array.isArray(r) ? r : []; } catch (e) { return []; } }
+  function has() { return list().some(function (x) { return x && x.id === ID; }); }
+  function label() { var d = window.HK_DICT, l = document.documentElement.lang || "nl"; return (d && d[l] && d[l].favAdd) || "Bewaar als favoriet"; }
+  function render() { var on = has(); btn.classList.toggle("on", on); btn.setAttribute("aria-pressed", on ? "true" : "false"); btn.setAttribute("aria-label", label()); }
+  btn.addEventListener("click", function (e) {
+    e.preventDefault(); e.stopPropagation();
+    var on = has(), items = list().filter(function (x) { return x && x.id !== ID; });
+    if (!on) items.push(ITEM);
+    try { localStorage.setItem(KEY, JSON.stringify(items)); } catch (err) {}
+    try { document.dispatchEvent(new CustomEvent("hk-fav")); } catch (err) {}
+    render();
   });
-  document.addEventListener('click', closeMenu);
-  document.querySelectorAll('.lang-option').forEach(function(btn){
-    btn.addEventListener('click', function(){ setLang(btn.getAttribute('data-lang')); });
-  });
-
-  var saved = localStorage.getItem('hk-lang') || 'nl';
-  setLang(saved);
+  document.addEventListener("hk-fav", render);
+  document.addEventListener("hk-lang", render);
+  window.addEventListener("storage", function (e) { if (e.key === KEY) render(); });
+  render();
+  /* Foto vergroten */
+  var lb = document.getElementById("lbLb"), lbImg = document.getElementById("lbLbImg");
+  document.querySelectorAll("img.hk-zoom").forEach(function (im) { im.addEventListener("click", function () { lbImg.src = im.src; lb.hidden = false; }); });
+  document.getElementById("lbLbClose").addEventListener("click", function () { lb.hidden = true; });
+  lb.addEventListener("click", function (e) { if (e.target === lb) lb.hidden = true; });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !lb.hidden) lb.hidden = true; });
 })();
 </script>
-<script src="hello-kos-i18n.js?v=20261208a"></script>
 <script src="hk-click.js?v=2" defer></script>
+<script>
+(function(){function setAlt(){var d=(window.HK_PAGE||{})[document.documentElement.lang]||window.HK_PAGE.nl;document.querySelectorAll("img[data-alt]").forEach(function(im){var v=d[im.getAttribute("data-alt")];if(v)im.alt=v;});}
+setAlt();new MutationObserver(setAlt).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});})();
+</script>
 </body>
 </html>
