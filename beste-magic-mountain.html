@@ -1,324 +1,476 @@
 <!DOCTYPE html>
-<html lang="nl" data-hk-own="1">
+<html lang="nl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1">
-  <meta name="theme-color" content="#0D1F1F">
-  <title>Magic Mountain – Hello Kos</title>
-  <style>
-    :root {
-      --petrol: #3A9A9A; --petrol-dark: #2A7A7A; --petrol-deep: #1A4A4A;
-      --bg: #0D1A1A; --bg-card: #152525; --bg-header: rgba(13, 26, 26, 0.92);
-      --text: #E8EDE8; --text-soft: #A0B0A0;
-      --border: rgba(58, 154, 154, 0.18); --gold: #E0B040; --gold-dark: #C4920F;
-      --safe-top: env(safe-area-inset-top, 0px); --safe-bottom: env(safe-area-inset-bottom, 0px);
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: var(--bg); color: var(--text); line-height: 1.55;
-      padding-top: var(--safe-top); padding-bottom: var(--safe-bottom);
-    }
-    .app-header {
-      position: sticky; top: 0; z-index: 100;
-      display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
-      padding: 14px 16px; background: var(--bg-header);
-      backdrop-filter: blur(18px); border-bottom: 1px solid var(--border);
-    }
-    .back-btn { grid-column: 1; color: var(--petrol); font-weight: 600; text-decoration: none; font-size: 0.9rem; }
-    .logo { grid-column: 2; justify-self: center; display: flex; align-items: center; gap: 8px; text-decoration: none; }
-    .logo-icon { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(145deg, #F0C040, #D4A017); display: flex; align-items: center; justify-content: center; color: #FFFDF5; font-size: 20px; }
-    .logo-text { font-size: 1.2rem; font-weight: 700; color: var(--gold); font-family: Georgia, serif; }
-    .logo-text span { color: var(--gold-dark); font-style: italic; }
-    .lang-wrap { grid-column: 3; justify-self: end; position: relative; }
-    .lang-btn { display: flex; align-items: center; gap: 6px; background: rgba(58,154,154,0.15); border: 1px solid var(--border); color: var(--text); font-weight: 700; font-size: 0.85rem; padding: 6px 10px; border-radius: 20px; cursor: pointer; }
-    .lang-menu { display: none; position: absolute; right: 0; top: 44px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; min-width: 140px; box-shadow: 0 8px 24px rgba(0,0,0,0.4); z-index: 200; }
-    .lang-menu.open { display: block; }
-    .lang-option { display: flex; align-items: center; gap: 8px; width: 100%; padding: 10px 14px; background: none; border: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
-    .lang-option:hover, .lang-option.active { background: rgba(58,154,154,0.18); }
-    .main { max-width: 480px; margin: 0 auto; padding: 0 0 40px; }
-    .hero { position: relative; width: 100%; aspect-ratio: 16/11; overflow: hidden; background: #1a2525; }
-    .hero img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .hero-cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 28px 16px 14px; background: linear-gradient(to top, rgba(0,0,0,0.6), transparent); color: #fff; }
-    .hero-cap .area { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; opacity: 0.9; }
-    .hero-cap h1 { font-size: 1.5rem; font-weight: 800; margin-top: 2px; letter-spacing: -0.02em; }
-    .content { padding: 16px 16px 0; }
-    .badge-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
-    .badge { background: rgba(58,154,154,0.15); color: #99f6e4; font-size: 0.72rem; font-weight: 700; padding: 5px 11px; border-radius: 999px; border: 1px solid var(--border); }
-    .block { background: var(--bg-card); border-radius: 16px; padding: 15px 16px; margin-bottom: 12px; border: 1px solid var(--border); }
-    .block h2 { font-size: 1rem; color: var(--text); margin-bottom: 8px; }
-    .block p { font-size: 0.92rem; color: var(--text); margin-bottom: 0; }
-    .img-full { margin: 0 0 12px; border-radius: 16px; overflow: hidden; border: 1px solid var(--border); }
-    .img-full img { width: 100%; display: block; max-height: 210px; object-fit: cover; }
-    .img-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 12px; }
-    .img-pair img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; display: block; border: 1px solid var(--border); }
-    .actions { display: flex; flex-direction: column; gap: 8px; margin: 8px 0 12px; }
-    .btn { display: flex; align-items: center; justify-content: center; width: 100%; padding: 13px 16px; border-radius: 14px; font-weight: 700; font-size: 0.9rem; text-decoration: none; }
-    .btn-map { background: var(--bg-card); color: var(--text); border: 2px solid var(--petrol); }
-    .btn-call { background: var(--petrol); color: #fff; }
-    .footer { text-align: center; padding: 16px; font-size: 0.75rem; color: var(--text-soft); }
-      .h-row { display: flex; justify-content: space-between; gap: 8px; padding: 5px 0; border-bottom: 1px solid var(--border); font-size: 0.86rem; }
-    .btn-call { background: var(--petrol); color: #fff; margin-bottom: 8px; }
-    .map-row { display: flex; flex-direction: row; flex-wrap: nowrap; gap: 8px; width: 100%; margin: 8px 0 12px; }
-    .map-row .btn { flex: 1 1 0; width: 0; min-width: 0; gap: 6px; padding: 12px 8px; font-size: 0.82rem; }
-    .map-row .pin { flex: 0 0 16px; width: 16px; height: 16px; }
-  
-    .act-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; margin: 4px 0 12px; max-width: 100%; }
-    .act-row .pill { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: auto; max-width: 100%; box-sizing: border-box; padding: 10px 16px; border-radius: 999px; font-weight: 700; font-size: 0.92rem; line-height: 1.15; text-decoration: none; }
-    .act-row .pill svg { width: 18px; height: 18px; flex: 0 0 18px; display: block; }
-    .act-row .pill-call, .act-row .pill-book { background: var(--petrol); color: #fff; }
-    .act-row .pill-wa { background: #25D366; color: #fff; }
-  
-    .photo-gallery { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 12px; }
-    .photo-gallery img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; display: block; border: 1px solid var(--border); }
-    .photo-gallery img.wide { grid-column: 1 / -1; aspect-ratio: 16/10; }
-  </style>
-<link rel="stylesheet" href="hello-kos.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#efe2c6">
+<title>Magic Mountain – Hello Kos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="home.css?v=68">
+<link rel="stylesheet" href="hk-hero.css?v=1">
+<link rel="stylesheet" href="hk-phone-deck.css?v=7">
+<style>
+html, body { background: #efe2c6; color-scheme: light; }
+.phone.tn-page.lb-page { background: #efe2c6; }
+.phone.lb-page .banner.banner-tn > img {
+  object-position: center 50%;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 82%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 82%, transparent 100%);
+}
+.phone.lb-page .banner.banner-tn .brand { left: 4%; right: auto; transform: none; top: 0; width: 50%; filter: none; }
+.phone.lb-page .banner.banner-tn .hero-title {
+  position: absolute; left: 14px; right: auto; bottom: 14%; top: auto; z-index: 4; margin: 0; max-width: 65%;
+  text-align: left; color: #fff; font-family: "Manrope", "Segoe UI", sans-serif;
+  font-size: 1.45rem; font-weight: 700; line-height: 1.2;
+  text-shadow: 0 2px 12px rgba(0,0,0,.85), 0 1px 4px rgba(0,0,0,.8);
+}
+.phone.lb-page .tn h2 { font-size: 1.05rem; font-weight: 800; line-height: 1.3; color: #111; }
+.phone.lb-page .tn p { font-size: 0.96rem; font-weight: 500; line-height: 1.55; color: #1b1b1b; }
+.phone.tn-page.lb-page > .sheet { margin-top: -16px !important; padding-top: 0; background: transparent; } /* tegel ligt 16px over de zachte overgang foto → vage doorloop */
+.phone.lb-page .tn { padding-top: 0; }
+.phone.lb-page .tn-bleed,
+.phone.lb-page .tn-bleed.hk-hero-bleed {
+  /* begint precies op de onderrand van de scherpe foto (banner = 16:10 = 62.5cqw) */
+  position: absolute; left: 0; right: 0; top: 51.25cqw; height: calc(11.25cqw + 230px); z-index: 0;
+  background: none !important; overflow: hidden; pointer-events: none;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 35%, rgba(0,0,0,.45) 65%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 35%, rgba(0,0,0,.45) 65%, transparent 100%);
+}
+.phone.lb-page .tn-bleed::before { display: none; }
+.phone.lb-page .tn-bleed .ext {
+  /* spiegelbeeld van dezelfde uitsnede als de headerfoto: rij 0 hier = onderste rij van de foto */
+  position: absolute; left: -6%; width: 112%; top: 0; height: 62.5cqw;
+  object-fit: cover; object-position: center 50%;
+  transform: scaleY(-1); filter: blur(22px) saturate(1.15); pointer-events: none;
+}
+.phone.lb-page .map-row {
+  display: flex; flex-direction: row; flex-wrap: nowrap; gap: 8px; margin: 10px 0 0;
+}
+.phone.lb-page .map-btn {
+  flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 10px 8px; background: #c2bba9; color: #12393b; border: 1px solid #b7b09a; border-radius: 14px;
+  font-weight: 800; font-size: .95rem; text-decoration: none; box-shadow: 0 3px 0 #a89f88;
+}
+.phone.lb-page .map-btn:active, .phone.lb-page .map-btn.hk-pressed {
+  background: #7a6b50; color: #fff; transform: translateY(2px); box-shadow: inset 0 2px 5px rgba(0,0,0,.16);
+}
+.phone.lb-page .map-logo { width: 24px; height: 24px; flex: 0 0 24px; display: block; object-fit: contain; background: transparent; }
+
+.phone.lb-page .hero-tools { position: absolute; top: 10px; right: 10px; z-index: 6; display: flex; gap: 8px; }
+.phone.lb-page .fav-btn { width: 38px; height: 38px; border: 0; padding: 0; border-radius: 50%; background: rgba(255,255,255,.94); box-shadow: 0 2px 8px rgba(0,0,0,.28); display: flex; align-items: center; justify-content: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.phone.lb-page .fav-btn svg { width: 21px; height: 21px; display: block; }
+.phone.lb-page .fav-btn path { fill: none; stroke: #c81e4f; stroke-width: 2.2; }
+.phone.lb-page .fav-btn.on path { fill: #e0245e; stroke: #e0245e; }
+.phone.lb-page .fav-btn:active { transform: scale(.9); }
+.phone.lb-page .lb-intro { position: relative; margin: 0 0 14px; padding: 15px 16px; background: #fbf3dc; border: 1px solid #c2bba9; border-left: 5px solid #e6a825; border-radius: 18px; color: #1b1b1b; }
+.phone.lb-page .lb-intro h2 { margin: 0 0 2px; }
+.phone.lb-page .lb-intro h3, .phone.lb-page .tn-card h3 { margin: 10px 0 4px; font-size: .98rem; font-weight: 800; color: #111; }
+.phone.lb-page .lb-intro h3:first-of-type { margin-top: 4px; }
+.phone.lb-page .lb-intro p { margin: 0; }
+.phone.lb-page .facts { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.phone.lb-page .facts li { display: flex; gap: 10px; align-items: flex-start; font-size: .94rem; line-height: 1.4; color: #1b1b1b; }
+.phone.lb-page .facts li > span:last-child { display: flex; flex-direction: column; }
+.phone.lb-page .facts b { font-weight: 800; color: #111; }
+.phone.lb-page .f-ic { flex: 0 0 32px; width: 32px; height: 32px; border-radius: 10px; background: #f4efe3; border: 1px solid #e1d6bf; display: flex; align-items: center; justify-content: center; font-size: 1rem; }
+.phone.lb-page .photo-card { margin: 0 0 14px; border-radius: 16px; overflow: hidden; border: 1px solid #d5cebe; background: #fff; }
+.phone.lb-page .photo-card img { width: 100%; height: auto; display: block; cursor: zoom-in; }
+.phone.lb-page .intro-aerial { margin: 12px 0; }
+.phone.lb-page .intro-aerial img {
+  display: block; width: 100%; height: auto; max-height: 460px; object-fit: contain; margin: 0 auto;
+  border-radius: 12px; border: 1px solid #d5cebe; cursor: zoom-in; background: #0d3b5c;
+}
+.phone.lb-page .zone-legend { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.phone.lb-page .zone-pill { display: flex; align-items: flex-start; gap: 8px; padding: 8px 10px; border-radius: 12px; background: #fff; border: 1px solid #d5cebe; font-size: .8rem; line-height: 1.3; color: #3b3626; }
+.phone.lb-page .zone-pill b { display: block; font-size: .88rem; font-weight: 800; color: #111; }
+.phone.lb-page .zdot { flex: 0 0 12px; width: 12px; height: 12px; border-radius: 50%; margin-top: 3px; }
+.phone.lb-page .zdot.kos { background: #ff8a4c; } .phone.lb-page .zdot.lam { background: #38e1c6; }
+.phone.lb-page .vibe-lines { display: flex; flex-direction: column; gap: 4px; margin-top: 2px; }
+.phone.lb-page .vibe-lines > span { display: flex; align-items: flex-start; gap: 7px; }
+.phone.lb-page .vibe-lines .zdot { flex-basis: 10px; width: 10px; height: 10px; margin-top: 5px; }
+.phone.lb-page .vibe-lines b { margin-right: 3px; }
+.phone.lb-page .intro-aerial figcaption {
+  margin-top: 6px; font-size: .8rem; font-weight: 600; color: #5a5340; line-height: 1.35; text-align: center;
+}
+.phone.lb-page .bus-btn {
+  display: flex; align-items: center; gap: 12px; margin-top: 12px; padding: 12px 14px;
+  border-radius: 14px; text-decoration: none; color: #12393b;
+  background: linear-gradient(180deg, #f7f1e4 0%, #efe6d5 55%, #e7dcc6 100%);
+  border: 1.5px solid #c9b592; box-shadow: 0 3px 0 #c2ab83;
+}
+.phone.lb-page .bus-btn:active, .phone.lb-page .bus-btn.hk-pressed { transform: translateY(2px); box-shadow: 0 1px 0 #a89f88; }
+.phone.lb-page .bus-ic {
+  flex: 0 0 38px; width: 38px; height: 38px; border-radius: 11px; background: #1565c0; color: #fff;
+  display: flex; align-items: center; justify-content: center;
+}
+.phone.lb-page .bus-ic svg { width: 22px; height: 22px; display: block; }
+.phone.lb-page .bus-txt { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.phone.lb-page .bus-txt strong { font-size: .95rem; font-weight: 800; line-height: 1.2; color: #12393b; }
+.phone.lb-page .bus-txt small { font-size: .78rem; font-weight: 600; color: #5a5340; line-height: 1.25; }
+.phone.lb-page .bus-arr { margin-left: auto; font-size: 1.3rem; font-weight: 800; color: #7a6b50; }
+#lbLb {
+  position: fixed; inset: 0; z-index: 9999; background: rgba(0,0,0,.92);
+  display: flex; align-items: center; justify-content: center; padding: 16px;
+  touch-action: pinch-zoom pan-x pan-y;
+}
+#lbLb[hidden] { display: none; }
+#lbLb img { max-width: 100%; max-height: 92vh; border-radius: 10px; object-fit: contain; }
+#lbLbClose {
+  position: fixed; top: 14px; right: 14px; width: 42px; height: 42px; border-radius: 50%;
+  background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.35); color: #fff;
+  font-size: 1.3rem; font-weight: 800; cursor: pointer;
+}
+
+.phone.lb-page .lb-intro p + p { margin-top: 10px; }
+.phone.lb-page .story-photo { margin: 12px 0; border-radius: 14px; overflow: hidden; border: 1px solid #d5cebe; background: #fff; }
+.phone.lb-page .story-photo img { width: 100%; height: auto; display: block; cursor: zoom-in; }
+.phone.lb-page .banner.banner-tn .brand { filter: drop-shadow(0 0 5px rgba(255,255,255,.85)) drop-shadow(0 0 2px rgba(255,255,255,.9)); }
+.phone.lb-page .banner.banner-tn .hk-brand-tagline text { fill: #111 !important; }
+.phone.lb-page .f-ic svg { width: 18px; height: 18px; display: block; }
+/* Restaurantpagina: elk blok in een eigen beige tegel, los van de andere blokken */
+.phone.lb-page .tn-card { margin: 0 0 14px; padding: 15px 16px; background: #fbf3dc; border: 1px solid #c2bba9; border-radius: 18px; color: #1b1b1b; box-shadow: 0 2px 6px rgba(0,0,0,.06); }
+.phone.lb-page .tn-card h2 { margin: 0 0 6px; }
+.phone.lb-page .contact-row { display: flex; flex-direction: row; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; }
+.phone.lb-page .contact-row .map-btn { flex: 1 1 0; min-width: 120px; }
+.phone.lb-page .gal-hint { margin: 0 0 10px; font-size: .82rem; font-weight: 600; color: #5a5340; }
+.phone.lb-page .photo-gallery { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.phone.lb-page .photo-gallery img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; display: block; border: 1px solid #d5cebe; cursor: zoom-in; background: #fff; }
+.phone.lb-page .photo-gallery img.wide { grid-column: 1 / -1; aspect-ratio: 550 / 207; object-position: center 60%; }
+</style>
 <link rel="stylesheet" href="hk-click.css?v=2">
 </head>
 <body>
-  <header class="app-header">
-  <div class="nav-btns">
-    <a class="nav-btn" href="index.html" title="Home">🏠</a>
-    <a class="nav-btn" href="javascript:history.back()" title="Terug">←</a>
-  </div>
-  <a class="logo" href="index.html"><span class="logo-icon">🔅</span><span class="logo-text">Hello <span>Kos</span></span></a>
-  <div class="lang-wrap">
-    <button class="lang-btn" id="langBtn" type="button" aria-haspopup="true" aria-expanded="false"><span id="flag">🇳🇱</span> <span id="code">NL</span></button>
-    <div class="lang-menu" id="langMenu">
-      <button class="lang-option" data-lang="nl" data-flag="🇳🇱" type="button">🇳🇱 Nederlands</button>
-      <button class="lang-option" data-lang="de" data-flag="🇩🇪" type="button">🇩🇪 Deutsch</button>
-      <button class="lang-option" data-lang="en" data-flag="🇬🇧" type="button">🇬🇧 English</button>
-      <button class="lang-option" data-lang="it" data-flag="🇮🇹" type="button">🇮🇹 Italiano</button>
-      <button class="lang-option" data-lang="tr" data-flag="🇹🇷" type="button">🇹🇷 Türkçe</button>
-      <button class="lang-option" data-lang="es" data-flag="🇪🇸" type="button">🇪🇸 Español</button>
+<div class="phone tn-page lb-page hk-hero-host">
+  <header class="banner banner-tn">
+    <img src="img/hk/rest-magic.jpg" class="hk-zoom" alt="Het overdekte terras van Magic Mountain in Zia, met uitzicht over de heuvels en de zee" data-alt="alt1">
+    <div class="banner-shade"></div>
+    <div class="brand brand--tl">
+      <img src="img/hk/logo-header-darksun.svg" data-hk-logo="1" width="977" height="418" alt="Hello Kos">
+      <svg class="brand-tagline hk-brand-tagline" viewBox="0 0 977 418" aria-hidden="true" focusable="false"><text data-i18n="tagline" x="524" y="374" text-anchor="middle" dominant-baseline="central">Kos in je broekzak</text></svg>
     </div>
-  </div>
-</header>
-<div class="overlay" id="overlay"></div>
-
-  <main class="main">
-    <div class="hero">
-      <img src="img/hk/rest-magic.jpg" alt="Magic Mountain" loading="eager">
-      <div class="hero-cap"><h1>Magic Mountain</h1></div>
+    <div class="hero-tools">
+      <button type="button" class="fav-btn" id="favBtn" data-fav="beste-magic-mountain" aria-pressed="false" aria-label="Bewaar als favoriet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.7-9.4-9.3C1.2 8.3 3.4 5 6.8 5c2 0 3.5 1.1 4.2 2.6h2C13.7 6.1 15.2 5 17.2 5c3.4 0 5.6 3.3 4.2 6.7C19.5 16.3 12 21 12 21z"/></svg></button>
     </div>
-    <div class="content">
-      <div class="block"><h2 data-i18n="h1">Over dit restaurant</h2><p data-i18n="p1">Magic Mountain ligt in het bergdorp Zia. Dit restaurant ligt hoog in de heuvels en staat bekend om zelfgemaakte Griekse gerechten en een spectaculair panorama.</p></div>
-      <div class="img-full"><img src="img/hk/beste-magic-mountain-01.jpg" alt="" loading="lazy"></div>
-      <div class="block"><h2 data-i18n="h2">Sfeer & eten</h2><p data-i18n="p2">Het ligt hoog boven het dorp Zia en is een van de mooiste plekken om traditioneel te eten met dat panorama. Het menu bestaat uit klassieke Griekse gerechten zoals moussaka, stifado, gegrilde lamsschouder, souvlaki, verse vis van de dag en verschillende meze, bereid met lokale ingrediënten en volgens oude familierecepten.</p></div>
-      <div class="img-full"><img src="img/jwwb/58b7d09caa-caption-2026-03-24t185021-467-high.jpg" alt="" loading="lazy"></div>
-      <div class="block"><h2 data-i18n="h3">Praktisch</h2><p data-i18n="p3">Het grote pluspunt is het uitzicht vanaf het ruime terras: je kijkt uit over het hele eiland, de Egeïsche Zee en op heldere dagen tot aan de kust van Turkije. Vooral bij zonsondergang is het adembenemend. De sfeer is gastvrij en ontspannen, met bezoekers en locals. Passend bij een romantisch diner, een uitgebreide lunch of een avond met uitzicht. Reserveer in het hoogseizoen als je een tafel met goed uitzicht wilt.</p></div>
-      <div class="img-full"><img src="img/hk/beste-magic-mountain-02.jpg" alt="" loading="lazy"></div>
-      <div class="block"><h2 data-i18n="hoursH">Openingstijden</h2>
-        <div class="hours">
-        <div class="h-row"><span data-i18n="d0">Maandag</span><span><span data-i18n="closed">Gesloten</span></span></div>
-        <div class="h-row"><span data-i18n="d1">Dinsdag</span><span>11:00–00:00</span></div>
-        <div class="h-row"><span data-i18n="d2">Woensdag</span><span>11:00–00:00</span></div>
-        <div class="h-row"><span data-i18n="d3">Donderdag</span><span>11:00–00:00</span></div>
-        <div class="h-row"><span data-i18n="d4">Vrijdag</span><span>11:00–00:00</span></div>
-        <div class="h-row"><span data-i18n="d5">Zaterdag</span><span>11:00–00:00</span></div>
-        <div class="h-row"><span data-i18n="d6">Zondag</span><span>11:00–00:00</span></div>
+    <h1 class="hero-title" data-i18n="title">Magic Mountain</h1>
+  </header>
+  <div class="tn-bleed hk-hero-bleed" aria-hidden="true"><img class="ext" src="img/hk/rest-magic.jpg" alt=""></div>
+  <div class="sheet">
+    <main class="tn">
+      <section class="lb-intro">
+        <h2 data-i18n="hStory">Het restaurant</h2>
+        <div id="readText">
+          <p data-i18n="s1">Magic Mountain ligt in het bergdorp Zia en staat bekend om zelfgemaakte Griekse gerechten en een weids uitzicht. Vanaf het ruime terras kijk je ver uit over het eiland en de zee, en op heldere dagen tot aan de Turkse kust.</p>
+          <figure class="story-photo"><img src="img/hk/beste-magic-mountain-03.jpg" class="hk-zoom" alt="Zonsondergang vanaf het terras van Magic Mountain" data-alt="alt2" loading="lazy"></figure>
+          <p data-i18n="s2">Op de kaart staan klassieke Griekse gerechten zoals moussaka, stifado, gegrilde lamsschouder, souvlaki, verse vis van de dag en verschillende meze. Ze worden bereid met lokale ingrediënten en volgens oude familierecepten.</p>
+          <figure class="story-photo"><img src="img/hk/beste-magic-mountain-05.jpg" class="hk-zoom" alt="Biefstuk met friet en gegrilde groenten bij Magic Mountain" data-alt="alt3" loading="lazy"></figure>
+          <p data-i18n="s3">Vooral bij zonsondergang is het uitzicht bijzonder. De sfeer is gastvrij en ontspannen, en er komen zowel bezoekers als mensen van Kos zelf. Wil je rond zonsondergang een tafel met goed uitzicht, reserveer dan van tevoren.</p>
         </div>
-      </div>
-      <div class="act-row">
-        <a class="pill pill-call" href="tel:+302242069982"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1 11.4 11.4 0 0 0 .57 3.6 1 1 0 0 1-.25 1L6.6 10.8z"/></svg><span data-i18n="callBtn">Bellen</span></a>
-      </div>
-      <div class="map-row">
-        <a class="btn btn-map" href="https://maps.app.goo.gl/8v32CJy9TNqo5PwD9" target="_blank" rel="noopener"><svg class="pin" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg><span data-i18n="gmaps">Google Maps</span></a>
-        <a class="btn btn-map" href="https://maps.apple.com/?q=Magic%20Mountain%20Zia%20Kos" target="_blank" rel="noopener"><svg class="pin" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg><span data-i18n="iphone">iPhone</span></a>
-      </div>
-      <div class="photo-gallery"><img src="img/jwwb/2569403578-caption-2026-03-24t184951-286-high.jpg" alt="" loading="lazy"><img src="img/jwwb/f99ede3902-caption-2026-03-24t185028-209-high.jpg" alt="" loading="lazy"><img src="img/jwwb/8aa59969b0-caption-2026-03-24t185021-467-high-rybm1e.jpg" alt="" loading="lazy"><img src="img/jwwb/e0737a3ceb-caption-2026-03-24t185011-719-high.jpg" alt="" loading="lazy"><img src="img/jwwb/dd5ef206fd-caption-2026-03-24t184951-286-high-okmbp5.jpg" alt="" loading="lazy"><img src="img/hk/beste-magic-mountain-03.jpg" alt="" loading="lazy"><img src="img/hk/beste-magic-mountain-04.jpg" alt="" loading="lazy"><img src="img/hk/beste-magic-mountain-05.jpg" alt="" loading="lazy"><img src="img/hk/beste-magic-mountain-06.jpg" alt="" loading="lazy" class="wide"></div>
-    </div>
-  </main>
-  <footer class="footer">Hello Kos</footer>
+      </section>
+
+      <section class="tn-card">
+        <h2 data-i18n="hFacts">In het kort</h2>
+        <ul class="facts">
+          <li><span class="f-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 3v7a2 2 0 0 0 4 0V3M9 10v11M16 3c-1.5 1.5-2 4-2 6.5 0 1.5.8 2.5 2 2.5v9" fill="none" stroke="#12393b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b data-i18n="f1T">Keuken</b><span data-i18n="f1">Klassieke Griekse gerechten, zelfgemaakt volgens familierecepten</span></span></li>
+          <li><span class="f-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 18h18M7 18a5 5 0 0 1 10 0M12 6v2M5.6 9.6l1.4 1.4M18.4 9.6 17 11" fill="none" stroke="#12393b" stroke-width="1.8" stroke-linecap="round"/></svg></span><span><b data-i18n="f2T">Sfeer</b><span data-i18n="f2">Gastvrij en ontspannen, op een ruim terras met weids uitzicht</span></span></li>
+          <li><span class="f-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="#12393b" stroke-width="1.8"/><path d="M12 7.5V12l3 2" fill="none" stroke="#12393b" stroke-width="1.8" stroke-linecap="round"/></svg></span><span><b data-i18n="f3T">Openingstijden</b><span data-i18n="f3">Ma, di, do, vr 14:30 – 22:30 · Za 15:00 – 23:00 · Zo 14:00 – 22:00 (wo gesloten)</span></span></li>
+          <li><span class="f-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2" fill="none" stroke="#12393b" stroke-width="1.8"/><path d="M4 10h16M8 3v4M16 3v4M8.5 15l2.5 2.5 4.5-4.5" fill="none" stroke="#12393b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b data-i18n="f4T">Reserveren</b><span data-i18n="f4">Vooraf reserveren is aan te raden, zeker rond zonsondergang</span></span></li>
+        </ul>
+        <div class="contact-row">
+          <a class="map-btn" href="tel:+302242069982"><span data-i18n="bCall">Bellen</span></a>
+        </div>
+      </section>
+
+      <section class="tn-card">
+        <h2 data-i18n="hLoc">Locatie</h2>
+        <div class="map-row">
+          <a class="map-btn" href="https://www.google.com/maps/search/?api=1&amp;query=36.8465339%2C27.2040569" target="_blank" rel="noopener"><img class="map-logo" src="img/icons/google-maps.png" alt="" width="24" height="24"><span>Google</span></a>
+          <a class="map-btn" href="https://maps.apple.com/?ll=36.8465339,27.2040569&amp;q=Magic%20Mountain%20Zia%20Kos" target="_blank" rel="noopener"><img class="map-logo" src="img/icons/apple-maps.png" alt="" width="24" height="24"><span>Apple</span></a>
+        </div>
+      </section>
+
+      <section class="tn-card">
+        <div class="map-row" style="margin-top:0">
+          <a class="map-btn" href="zonsondergang-zia.html"><span data-i18n="btnSunset">Bekijk wanneer de zon ondergaat</span></a>
+        </div>
+      </section>
+
+      <section class="tn-card">
+        <h2 data-i18n="hPhotos">Sfeer &amp; gerechten</h2>
+        <p class="gal-hint" data-i18n="hint">Tik op een foto om hem groter te bekijken</p>
+        <div class="photo-gallery">
+          <img src="img/hk/beste-magic-mountain-01.jpg" class="hk-zoom" alt="Salade met gegrilde kaas en ham bij Magic Mountain" data-alt="alt4" loading="lazy">
+          <img src="img/hk/beste-magic-mountain-02.jpg" class="hk-zoom" alt="Vlees in saus met gegrilde groenten bij Magic Mountain" data-alt="alt5" loading="lazy">
+          <img src="img/hk/beste-magic-mountain-04.jpg" class="hk-zoom" alt="Gefrituurde balletjes met saus bij Magic Mountain" data-alt="alt6" loading="lazy">
+          <img src="img/jwwb/2569403578-caption-2026-03-24t184951-286-high.jpg" class="hk-zoom" alt="Tafel met brood, dips en gefrituurde hapjes bij Magic Mountain" data-alt="alt7" loading="lazy">
+          <img src="img/jwwb/f99ede3902-caption-2026-03-24t185028-209-high.jpg" class="hk-zoom" alt="Souvlaki met friet en rijst bij Magic Mountain" data-alt="alt8" loading="lazy">
+          <img src="img/jwwb/e0737a3ceb-caption-2026-03-24t185011-719-high.jpg" class="hk-zoom" alt="Gemengd gegrild vlees met friet bij Magic Mountain" data-alt="alt9" loading="lazy">
+          <img src="img/jwwb/58b7d09caa-caption-2026-03-24t185021-467-high.jpg" class="hk-zoom" alt="Salade en brood met uitzicht op zee bij Magic Mountain" data-alt="alt10" loading="lazy">
+          <img src="img/hk/beste-magic-mountain-06.jpg" class="hk-zoom" alt="Mensen kijken naar de zonsondergang bij Zia" data-alt="alt11" loading="lazy">
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div id="lbLb" hidden role="dialog" aria-modal="true">
+  <button type="button" id="lbLbClose" aria-label="Sluiten">✕</button>
+  <img id="lbLbImg" src="" alt="">
+</div>
+
+<nav class="dock">
+  <a href="index.html"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1v-9.5z"/></svg></span><span data-i18n="navHome">Home</span></a>
+  <a href="account.html"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4zm0 2c-4.2 0-7 2.1-7 4.2V20h14v-1.8C19 16.1 16.2 14 12 14z"/></svg></span><span data-i18n="navAccount">Mijn account</span></a>
+  <a href="verlanglijst.html"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 4.6-7 9-7 9z"/></svg></span><span data-i18n="navFav">Favorieten</span></a>
+  <button type="button" id="homeSettings"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm9 4-2.1.6a7.7 7.7 0 0 1-.8 1.9l1.2 1.8-1.8 1.8-1.8-1.2a7.7 7.7 0 0 1-1.9.8L12 21l-.6-2.1a7.7 7.7 0 0 1-1.9-.8l-1.8 1.2-1.8-1.8 1.2-1.8a7.7 7.7 0 0 1-.8-1.9L3 12l2.1-.6a7.7 7.7 0 0 1 .8-1.9L4.7 7.7 6.5 5.9l1.8 1.2a7.7 7.7 0 0 1 1.9-.8L12 3l.6 2.1c.7.1 1.3.4 1.9.8l1.8-1.2 1.8 1.8-1.2 1.8c.4.6.7 1.2.8 1.9L21 12z"/></svg></span><span data-i18n="navSet">Instellingen</span></button>
+  <button type="button" id="langBtn" aria-haspopup="true" aria-expanded="false"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 12h16M12 4c2.5 2.4 2.5 13.6 0 16M12 4c-2.5 2.4-2.5 13.6 0 16" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span><span><span id="flag">🇳🇱</span> <span data-i18n="navLang">Taal</span></span></button>
+</nav>
+<div class="overlay" id="overlay"></div>
+<div class="lang-menu" id="langMenu">
+  <button class="lang-option" data-lang="nl" data-flag="🇳🇱" type="button">🇳🇱 Nederlands</button>
+  <button class="lang-option" data-lang="de" data-flag="🇩🇪" type="button">🇩🇪 Deutsch</button>
+  <button class="lang-option" data-lang="en" data-flag="🇬🇧" type="button">🇬🇧 English</button>
+  <button class="lang-option" data-lang="it" data-flag="🇮🇹" type="button">🇮🇹 Italiano</button>
+  <button class="lang-option" data-lang="tr" data-flag="🇹🇷" type="button">🇹🇷 Türkçe</button>
+  <button class="lang-option" data-lang="es" data-flag="🇪🇸" type="button">🇪🇸 Español</button>
+</div>
 
 <script>
-(function(){
-  window.HK_DICT = {
-    nl: {
-      hoursH: "Openingstijden",
-      closed: "Gesloten",
-      gmaps: "Google Maps",
-      iphone: "iPhone",
-      d0: "Maandag",
-      d1: "Dinsdag",
-      d2: "Woensdag",
-      d3: "Donderdag",
-      d4: "Vrijdag",
-      d5: "Zaterdag",
-      d6: "Zondag",
-      area: "Zia",
-      badge1: "Zia",
-      badge2: "Terras met panorama",
-      h1: "Over dit restaurant",
-      p1: "Magic Mountain ligt in het bergdorp Zia. Dit restaurant ligt hoog in de heuvels en staat bekend om zelfgemaakte Griekse gerechten en een spectaculair panorama.",
-      h2: "Sfeer & eten",
-      p2: "Het ligt hoog boven het dorp Zia en is een van de mooiste plekken om traditioneel te eten met dat panorama. Het menu bestaat uit klassieke Griekse gerechten zoals moussaka, stifado, gegrilde lamsschouder, souvlaki, verse vis van de dag en verschillende meze, bereid met lokale ingrediënten en volgens oude familierecepten.",
-      h3: "Praktisch",
-      p3: "Het grote pluspunt is het uitzicht vanaf het ruime terras: je kijkt uit over het hele eiland, de Egeïsche Zee en op heldere dagen tot aan de kust van Turkije. Vooral bij zonsondergang is het adembenemend. De sfeer is gastvrij en ontspannen, met bezoekers en locals. Passend bij een romantisch diner, een uitgebreide lunch of een avond met uitzicht. Reserveer in het hoogseizoen als je een tafel met goed uitzicht wilt.",
-      mapBtn: "Locatie op de kaart",
-      callBtn: "Bellen"
-    },
-    en: {
-      hoursH: "Opening hours",
-      closed: "Closed",
-      gmaps: "Google Maps",
-      iphone: "iPhone",
-      d0: "Monday",
-      d1: "Tuesday",
-      d2: "Wednesday",
-      d3: "Thursday",
-      d4: "Friday",
-      d5: "Saturday",
-      d6: "Sunday",
-      area: "Zia",
-      badge1: "Zia",
-      badge2: "Terrace with panorama",
-      h1: "About this restaurant",
-      p1: "Magic Mountain is in the mountain village of Zia. This restaurant sits high in the hills and is known for homemade Greek dishes and a spectacular panorama.",
-      h2: "Atmosphere & food",
-      p2: "It sits high above the village of Zia and is one of the finest places to eat traditionally with that panorama. The menu is classic Greek dishes such as moussaka, stifado, grilled lamb shoulder, souvlaki, fish of the day and various meze, made with local ingredients and old family recipes.",
-      h3: "Practical",
-      p3: "The big plus is the view from the large terrace: you look over the whole island, the Aegean Sea and, on clear days, as far as the coast of Turkey. At sunset it is breathtaking. The mood is welcoming and relaxed, with visitors and locals. Fitting for a romantic dinner, a long lunch or an evening with a view. Book in high season if you want a table with a good view.",
-      mapBtn: "Location on the map",
-      callBtn: "Call"
-    },
-    de: {
-      hoursH: "Öffnungszeiten",
-      closed: "Geschlossen",
-      gmaps: "Google Maps",
-      iphone: "iPhone",
-      d0: "Montag",
-      d1: "Dienstag",
-      d2: "Mittwoch",
-      d3: "Donnerstag",
-      d4: "Freitag",
-      d5: "Samstag",
-      d6: "Sonntag",
-      area: "Zia",
-      badge1: "Zia",
-      badge2: "Terrasse mit Panorama",
-      h1: "Über dieses Restaurant",
-      p1: "Magic Mountain liegt im Bergdorf Zia. Das Restaurant liegt hoch in den Hügeln und ist bekannt für selbstgemachte griechische Gerichte und ein spektakuläres Panorama.",
-      h2: "Atmosphäre & Essen",
-      p2: "Es liegt hoch über dem Dorf Zia und ist einer der schönsten Orte, um traditionell mit diesem Panorama zu essen. Die Karte hat klassische griechische Gerichte wie Moussaka, Stifado, gegrillte Lammschulter, Souvlaki, Fisch des Tages und verschiedene Meze, mit lokalen Zutaten und nach alten Familienrezepten.",
-      h3: "Praktisch",
-      p3: "Das große Plus ist die Aussicht von der großen Terrasse: du schaust über die ganze Insel, die Ägäis und an klaren Tagen bis zur Küste der Türkei. Vor allem beim Sonnenuntergang ist es atemberaubend. Die Stimmung ist gastfreundlich und entspannt, mit Besuchern und Locals. Passend zu einem romantischen Abendessen, einem ausgedehnten Mittagessen oder einem Abend mit Aussicht. Reserviere in der Hochsaison, wenn du einen Tisch mit guter Aussicht willst.",
-      mapBtn: "Standort auf der Karte",
-      callBtn: "Anrufen"
-    },
-    it: {
-      hoursH: "Orari",
-      closed: "Chiuso",
-      gmaps: "Google Maps",
-      iphone: "iPhone",
-      d0: "Lunedì",
-      d1: "Martedì",
-      d2: "Mercoledì",
-      d3: "Giovedì",
-      d4: "Venerdì",
-      d5: "Sabato",
-      d6: "Domenica",
-      area: "Zia",
-      badge1: "Zia",
-      badge2: "Terrazza con panorama",
-      h1: "Su questo ristorante",
-      p1: "Magic Mountain è nel villaggio di montagna di Zia. Il ristorante sta in alto sulle colline ed è noto per piatti greci fatti in casa e un panorama spettacolare.",
-      h2: "Atmosfera & cibo",
-      p2: "Sta in alto sopra il villaggio di Zia ed è uno dei posti più belli per mangiare in modo tradizionale con quel panorama. Il menu ha piatti greci classici come moussaka, stifado, spalla di agnello alla griglia, souvlaki, pesce del giorno e vari meze, con ingredienti locali e vecchie ricette di famiglia.",
-      h3: "Pratico",
-      p3: "Il grande plus è la vista dalla terrazza ampia: guardi tutta l’isola, il mar Egeo e, nei giorni limpidi, fino alla costa della Turchia. Al tramonto è mozzafiato. L’atmosfera è accogliente e rilassata, con visitatori e gente del posto. Adatta a una cena romantica, a un pranzo lungo o a una sera con vista. Prenota in alta stagione se vuoi un tavolo con buona vista.",
-      mapBtn: "Posizione sulla mappa",
-      callBtn: "Chiama"
-    },
-    tr: {
-      hoursH: "Çalışma saatleri",
-      closed: "Kapalı",
-      gmaps: "Google Maps",
-      iphone: "iPhone",
-      d0: "Pazartesi",
-      d1: "Salı",
-      d2: "Çarşamba",
-      d3: "Perşembe",
-      d4: "Cuma",
-      d5: "Cumartesi",
-      d6: "Pazar",
-      area: "Zia",
-      badge1: "Zia",
-      badge2: "Panoramalı teras",
-      h1: "Bu restoran hakkında",
-      p1: "Magic Mountain, Zia dağ köyündedir. Restoran tepelerin yükseklerindedir ve ev yapımı Yunan yemekleri ile görkemli bir panorama ile bilinir.",
-      h2: "Atmosfer & yemek",
-      p2: "Zia köyünün yükseklerindedir ve bu panoramayla geleneksel yemek için en güzel yerlerden biridir. Menüde musakka, stifado, ızgara kuzu omzu, souvlaki, günün balığı ve çeşitli meze gibi klasik Yunan yemekleri vardır; yerel malzeme ve eski aile tarifleriyle.",
-      h3: "Pratik",
-      p3: "Büyük artı, geniş terastan manzaradır: bütün adaya, Ege Denizi’ne ve açık günlerde Türkiye kıyısına kadar bakarsın. Gün batımında nefes kesicidir. Ortam konuksever ve rahattır, ziyaretçiler ve yerlilerle. Romantik bir akşam, uzun bir öğle ya da manzaralı bir gece için uygundur. İyi manzaralı masa istiyorsan yoğun sezonda yer ayırt.",
-      mapBtn: "Haritada konum",
-      callBtn: "Ara"
-    },
-    es: {
-      hoursH: "Horarios",
-      closed: "Cerrado",
-      gmaps: "Google Maps",
-      iphone: "iPhone",
-      d0: "Lunes",
-      d1: "Martes",
-      d2: "Miércoles",
-      d3: "Jueves",
-      d4: "Viernes",
-      d5: "Sábado",
-      d6: "Domingo",
-      area: "Zia",
-      badge1: "Zia",
-      badge2: "Terraza con panorama",
-      h1: "Sobre este restaurante",
-      p1: "Magic Mountain está en el pueblo de montaña de Zia. El restaurante está alto en las colinas y es conocido por platos griegos caseros y un panorama espectacular.",
-      h2: "Ambiente & comida",
-      p2: "Está alto sobre el pueblo de Zia y es uno de los sitios más bonitos para comer de forma tradicional con ese panorama. La carta tiene platos griegos clásicos como moussaka, stifado, paletilla de cordero a la parrilla, souvlaki, pescado del día y varios meze, con ingredientes locales y recetas antiguas de familia.",
-      h3: "Práctico",
-      p3: "Lo mejor es la vista desde la terraza amplia: miras toda la isla, el mar Egeo y, en días claros, hasta la costa de Turquía. Al atardecer quita el aliento. El ambiente es acogedor y relajado, con visitantes y gente del lugar. Encaja con una cena romántica, una comida larga o una noche con vistas. Reserva en temporada alta si quieres una mesa con buena vista.",
-      mapBtn: "Ubicación en el mapa",
-      callBtn: "Llamar"
-    }
-  };
-
-  function setLang(l) {
-    if (!window.HK_DICT[l]) l = 'nl';
-    localStorage.setItem('hk-lang', l);
-    document.documentElement.lang = l;
-    var d = window.HK_DICT[l];
-    document.querySelectorAll('[data-i18n]').forEach(function(el){
-      var k = el.getAttribute('data-i18n');
-      if (d[k]) el.textContent = d[k];
-    });
-    var opt = document.querySelector('.lang-option[data-lang="'+l+'"]');
-    if (opt) {
-      document.getElementById('flag').textContent = opt.getAttribute('data-flag');
-      document.getElementById('code').textContent = l.toUpperCase();
-    }
-    document.querySelectorAll('.lang-option').forEach(function(o){
-      o.classList.toggle('active', o.getAttribute('data-lang') === l);
-    });
-    closeMenu();
+window.HK_PAGE = {
+  "nl": {
+    "title": "Magic Mountain",
+    "hStory": "Het restaurant",
+    "hFacts": "In het kort",
+    "hLoc": "Locatie",
+    "hPhotos": "Sfeer & gerechten",
+    "s1": "Magic Mountain ligt in het bergdorp Zia en staat bekend om zelfgemaakte Griekse gerechten en een weids uitzicht. Vanaf het ruime terras kijk je ver uit over het eiland en de zee, en op heldere dagen tot aan de Turkse kust.",
+    "s2": "Op de kaart staan klassieke Griekse gerechten zoals moussaka, stifado, gegrilde lamsschouder, souvlaki, verse vis van de dag en verschillende meze. Ze worden bereid met lokale ingrediënten en volgens oude familierecepten.",
+    "s3": "Vooral bij zonsondergang is het uitzicht bijzonder. De sfeer is gastvrij en ontspannen, en er komen zowel bezoekers als mensen van Kos zelf. Wil je rond zonsondergang een tafel met goed uitzicht, reserveer dan van tevoren.",
+    "f1T": "Keuken",
+    "f1": "Klassieke Griekse gerechten, zelfgemaakt volgens familierecepten",
+    "f2T": "Sfeer",
+    "f2": "Gastvrij en ontspannen, op een ruim terras met weids uitzicht",
+    "f3T": "Openingstijden",
+    "f3": "Ma, di, do, vr 14:30 – 22:30 · Za 15:00 – 23:00 · Zo 14:00 – 22:00 (wo gesloten)",
+    "f4T": "Reserveren",
+    "f4": "Vooraf reserveren is aan te raden, zeker rond zonsondergang",
+    "bCall": "Bellen",
+    "btnSunset": "Bekijk wanneer de zon ondergaat",
+    "hint": "Tik op een foto om hem groter te bekijken",
+    "alt1": "Het overdekte terras van Magic Mountain in Zia, met uitzicht over de heuvels en de zee",
+    "alt2": "Zonsondergang vanaf het terras van Magic Mountain",
+    "alt3": "Biefstuk met friet en gegrilde groenten bij Magic Mountain",
+    "alt4": "Salade met gegrilde kaas en ham bij Magic Mountain",
+    "alt5": "Vlees in saus met gegrilde groenten bij Magic Mountain",
+    "alt6": "Gefrituurde balletjes met saus bij Magic Mountain",
+    "alt7": "Tafel met brood, dips en gefrituurde hapjes bij Magic Mountain",
+    "alt8": "Souvlaki met friet en rijst bij Magic Mountain",
+    "alt9": "Gemengd gegrild vlees met friet bij Magic Mountain",
+    "alt10": "Salade en brood met uitzicht op zee bij Magic Mountain",
+    "alt11": "Mensen kijken naar de zonsondergang bij Zia"
+  },
+  "de": {
+    "title": "Magic Mountain",
+    "hStory": "Das Restaurant",
+    "hFacts": "Kurz & knapp",
+    "hLoc": "Lage",
+    "hPhotos": "Ambiente & Gerichte",
+    "s1": "Magic Mountain liegt im Bergdorf Zia und ist bekannt für hausgemachte griechische Gerichte und einen weiten Ausblick. Von der geräumigen Terrasse blickst du weit über die Insel und das Meer, an klaren Tagen bis zur türkischen Küste.",
+    "s2": "Auf der Karte stehen klassische griechische Gerichte wie Moussaka, Stifado, gegrillte Lammschulter, Souvlaki, frischer Fisch des Tages und verschiedene Meze. Sie werden mit lokalen Zutaten und nach alten Familienrezepten zubereitet.",
+    "s3": "Besonders beim Sonnenuntergang ist der Ausblick etwas Besonderes. Die Atmosphäre ist gastfreundlich und entspannt, und es kommen sowohl Besucher als auch Einheimische von Kos. Wenn du um den Sonnenuntergang einen Tisch mit guter Aussicht möchtest, reserviere im Voraus.",
+    "f1T": "Küche",
+    "f1": "Klassische griechische Gerichte, hausgemacht nach Familienrezepten",
+    "f2T": "Atmosphäre",
+    "f2": "Gastfreundlich und entspannt, auf einer geräumigen Terrasse mit weitem Ausblick",
+    "f3T": "Öffnungszeiten",
+    "f3": "Mo, Di, Do, Fr 14:30 – 22:30 · Sa 15:00 – 23:00 · So 14:00 – 22:00 (Mi geschlossen)",
+    "f4T": "Reservieren",
+    "f4": "Eine Reservierung im Voraus ist ratsam, besonders um den Sonnenuntergang",
+    "bCall": "Anrufen",
+    "btnSunset": "Sieh nach, wann die Sonne untergeht",
+    "hint": "Tippe auf ein Foto, um es größer zu sehen",
+    "alt1": "Die überdachte Terrasse von Magic Mountain in Zia, mit Blick über die Hügel und das Meer",
+    "alt2": "Sonnenuntergang von der Terrasse von Magic Mountain",
+    "alt3": "Steak mit Pommes und gegrilltem Gemüse bei Magic Mountain",
+    "alt4": "Salat mit gegrilltem Käse und Schinken bei Magic Mountain",
+    "alt5": "Fleisch in Sauce mit gegrilltem Gemüse bei Magic Mountain",
+    "alt6": "Frittierte Bällchen mit Sauce bei Magic Mountain",
+    "alt7": "Tisch mit Brot, Dips und frittierten Häppchen bei Magic Mountain",
+    "alt8": "Souvlaki mit Pommes und Reis bei Magic Mountain",
+    "alt9": "Gemischtes Grillfleisch mit Pommes bei Magic Mountain",
+    "alt10": "Salat und Brot mit Blick auf das Meer bei Magic Mountain",
+    "alt11": "Menschen schauen sich den Sonnenuntergang bei Zia an"
+  },
+  "en": {
+    "title": "Magic Mountain",
+    "hStory": "The restaurant",
+    "hFacts": "In short",
+    "hLoc": "Location",
+    "hPhotos": "Atmosphere & dishes",
+    "s1": "Magic Mountain is in the mountain village of Zia and is known for homemade Greek dishes and a wide view. From the spacious terrace you look out far over the island and the sea, and on clear days as far as the Turkish coast.",
+    "s2": "The menu has classic Greek dishes such as moussaka, stifado, grilled lamb shoulder, souvlaki, fresh fish of the day and various meze. They are made with local ingredients and old family recipes.",
+    "s3": "The view is especially special at sunset. The atmosphere is welcoming and relaxed, and both visitors and people from Kos itself come here. If you want a table with a good view around sunset, book ahead.",
+    "f1T": "Cuisine",
+    "f1": "Classic Greek dishes, homemade from family recipes",
+    "f2T": "Atmosphere",
+    "f2": "Welcoming and relaxed, on a spacious terrace with a wide view",
+    "f3T": "Opening hours",
+    "f3": "Mon, Tue, Thu, Fri 14:30 – 22:30 · Sat 15:00 – 23:00 · Sun 14:00 – 22:00 (closed Wed)",
+    "f4T": "Booking",
+    "f4": "Booking ahead is recommended, especially around sunset",
+    "bCall": "Call",
+    "btnSunset": "See when the sun sets",
+    "hint": "Tap a photo to view it larger",
+    "alt1": "The covered terrace of Magic Mountain in Zia, with a view over the hills and the sea",
+    "alt2": "Sunset from the terrace of Magic Mountain",
+    "alt3": "Steak with fries and grilled vegetables at Magic Mountain",
+    "alt4": "Salad with grilled cheese and ham at Magic Mountain",
+    "alt5": "Meat in sauce with grilled vegetables at Magic Mountain",
+    "alt6": "Fried balls with sauce at Magic Mountain",
+    "alt7": "Table with bread, dips and fried bites at Magic Mountain",
+    "alt8": "Souvlaki with fries and rice at Magic Mountain",
+    "alt9": "Mixed grilled meat with fries at Magic Mountain",
+    "alt10": "Salad and bread with a view of the sea at Magic Mountain",
+    "alt11": "People watching the sunset near Zia"
+  },
+  "it": {
+    "title": "Magic Mountain",
+    "hStory": "Il ristorante",
+    "hFacts": "In breve",
+    "hLoc": "Posizione",
+    "hPhotos": "Atmosfera e piatti",
+    "s1": "Magic Mountain si trova nel paese di montagna di Zia ed è conosciuto per i piatti greci fatti in casa e per l'ampia vista. Dalla spaziosa terrazza lo sguardo spazia sull'isola e sul mare e, nelle giornate limpide, fino alla costa turca.",
+    "s2": "Nel menu ci sono piatti greci classici come moussaka, stifado, spalla d'agnello alla griglia, souvlaki, pesce fresco del giorno e diversi meze. Sono preparati con ingredienti locali e secondo antiche ricette di famiglia.",
+    "s3": "La vista è particolarmente bella al tramonto. L'atmosfera è accogliente e rilassata, e qui vengono sia i visitatori sia gli abitanti di Kos. Se vuoi un tavolo con una bella vista verso il tramonto, prenota in anticipo.",
+    "f1T": "Cucina",
+    "f1": "Piatti greci classici, fatti in casa secondo ricette di famiglia",
+    "f2T": "Atmosfera",
+    "f2": "Accogliente e rilassata, su una spaziosa terrazza con ampia vista",
+    "f3T": "Orari di apertura",
+    "f3": "Lun, mar, gio, ven 14:30 – 22:30 · Sab 15:00 – 23:00 · Dom 14:00 – 22:00 (mer chiuso)",
+    "f4T": "Prenotazione",
+    "f4": "È consigliabile prenotare in anticipo, soprattutto verso il tramonto",
+    "bCall": "Chiama",
+    "btnSunset": "Scopri a che ora tramonta il sole",
+    "hint": "Tocca una foto per ingrandirla",
+    "alt1": "La terrazza coperta di Magic Mountain a Zia, con vista sulle colline e sul mare",
+    "alt2": "Tramonto dalla terrazza di Magic Mountain",
+    "alt3": "Bistecca con patatine e verdure grigliate da Magic Mountain",
+    "alt4": "Insalata con formaggio grigliato e prosciutto da Magic Mountain",
+    "alt5": "Carne in salsa con verdure grigliate da Magic Mountain",
+    "alt6": "Polpette fritte con salsa da Magic Mountain",
+    "alt7": "Tavolo con pane, salse e stuzzichini fritti da Magic Mountain",
+    "alt8": "Souvlaki con patatine e riso da Magic Mountain",
+    "alt9": "Grigliata mista di carne con patatine da Magic Mountain",
+    "alt10": "Insalata e pane con vista sul mare da Magic Mountain",
+    "alt11": "Persone che guardano il tramonto vicino a Zia"
+  },
+  "tr": {
+    "title": "Magic Mountain",
+    "hStory": "Restoran",
+    "hFacts": "Kısaca",
+    "hLoc": "Konum",
+    "hPhotos": "Atmosfer ve yemekler",
+    "s1": "Magic Mountain, dağ köyü Zia'da yer alıyor ve ev yapımı Yunan yemekleri ile geniş manzarasıyla tanınıyor. Geniş terastan adayı ve denizi, açık havalarda ise Türkiye kıyılarını görebiliyorsun.",
+    "s2": "Menüde musakka, stifado, ızgara kuzu kolu, suvlaki, günün taze balığı ve çeşitli mezeler gibi klasik Yunan yemekleri var. Bunlar yerel malzemelerle ve eski aile tarifleriyle hazırlanıyor.",
+    "s3": "Özellikle gün batımında manzara çok etkileyici. Ortam misafirperver ve rahat; buraya hem ziyaretçiler hem de Kos'ta yaşayanlar geliyor. Gün batımına doğru güzel manzaralı bir masa istiyorsan önceden rezervasyon yaptır.",
+    "f1T": "Mutfak",
+    "f1": "Aile tarifleriyle yapılan klasik Yunan yemekleri",
+    "f2T": "Atmosfer",
+    "f2": "Misafirperver ve rahat, geniş manzaralı ferah bir terasta",
+    "f3T": "Açılış saatleri",
+    "f3": "Pzt, Sal, Per, Cum 14:30 – 22:30 · Cmt 15:00 – 23:00 · Paz 14:00 – 22:00 (çarşamba kapalı)",
+    "f4T": "Rezervasyon",
+    "f4": "Özellikle gün batımına doğru önceden rezervasyon yaptırmak iyi olur",
+    "bCall": "Ara",
+    "btnSunset": "Güneşin saat kaçta battığını gör",
+    "hint": "Büyütmek için bir fotoğrafa dokunun",
+    "alt1": "Zia'daki Magic Mountain'ın kapalı terası, tepeler ve deniz manzarasıyla",
+    "alt2": "Magic Mountain'ın terasından gün batımı",
+    "alt3": "Magic Mountain'da patates kızartması ve ızgara sebzeli biftek",
+    "alt4": "Magic Mountain'da ızgara peynirli ve jambonlu salata",
+    "alt5": "Magic Mountain'da soslu et ve ızgara sebzeler",
+    "alt6": "Magic Mountain'da soslu kızarmış köfteler",
+    "alt7": "Magic Mountain'da ekmek, soslar ve kızarmış atıştırmalıklarla bir masa",
+    "alt8": "Magic Mountain'da patates kızartması ve pilavlı suvlaki",
+    "alt9": "Magic Mountain'da patates kızartmalı karışık ızgara et",
+    "alt10": "Magic Mountain'da deniz manzaralı salata ve ekmek",
+    "alt11": "Zia yakınlarında gün batımını izleyen insanlar"
+  },
+  "es": {
+    "title": "Magic Mountain",
+    "hStory": "El restaurante",
+    "hFacts": "En resumen",
+    "hLoc": "Ubicación",
+    "hPhotos": "Ambiente y platos",
+    "s1": "Magic Mountain está en el pueblo de montaña de Zia y es conocido por sus platos griegos caseros y su amplia vista. Desde la amplia terraza se ve a lo lejos la isla y el mar y, en los días claros, hasta la costa turca.",
+    "s2": "En la carta hay platos griegos clásicos como musaka, stifado, paletilla de cordero a la parrilla, suvlaki, pescado fresco del día y varios mezé. Se preparan con ingredientes locales y según antiguas recetas familiares.",
+    "s3": "La vista es especialmente bonita al atardecer. El ambiente es acogedor y relajado, y aquí vienen tanto visitantes como habitantes de Kos. Si quieres una mesa con buena vista hacia la puesta de sol, reserva con antelación.",
+    "f1T": "Cocina",
+    "f1": "Platos griegos clásicos, caseros según recetas familiares",
+    "f2T": "Ambiente",
+    "f2": "Acogedor y relajado, en una amplia terraza con vistas panorámicas",
+    "f3T": "Horario",
+    "f3": "Lun, mar, jue, vie 14:30 – 22:30 · Sáb 15:00 – 23:00 · Dom 14:00 – 22:00 (mié cerrado)",
+    "f4T": "Reservas",
+    "f4": "Se recomienda reservar con antelación, sobre todo hacia la puesta de sol",
+    "bCall": "Llamar",
+    "btnSunset": "Mira a qué hora se pone el sol",
+    "hint": "Toca una foto para verla más grande",
+    "alt1": "La terraza cubierta de Magic Mountain en Zia, con vistas a las colinas y al mar",
+    "alt2": "Puesta de sol desde la terraza de Magic Mountain",
+    "alt3": "Bistec con patatas fritas y verduras a la parrilla en Magic Mountain",
+    "alt4": "Ensalada con queso a la parrilla y jamón en Magic Mountain",
+    "alt5": "Carne en salsa con verduras a la parrilla en Magic Mountain",
+    "alt6": "Bolitas fritas con salsa en Magic Mountain",
+    "alt7": "Mesa con pan, salsas y bocados fritos en Magic Mountain",
+    "alt8": "Suvlaki con patatas fritas y arroz en Magic Mountain",
+    "alt9": "Parrillada de carne con patatas fritas en Magic Mountain",
+    "alt10": "Ensalada y pan con vistas al mar en Magic Mountain",
+    "alt11": "Personas mirando la puesta de sol cerca de Zia"
   }
-
-  var langBtn = document.getElementById('langBtn');
-  var langMenu = document.getElementById('langMenu');
-  function openMenu(){ langMenu.classList.add('open'); }
-  function closeMenu(){ langMenu.classList.remove('open'); }
-  langBtn.addEventListener('click', function(e){
-    e.stopPropagation();
-    langMenu.classList.contains('open') ? closeMenu() : openMenu();
+};
+</script>
+<script src="home-dict.js?v=67"></script>
+<script>Object.keys(window.HK_PAGE).forEach(function (l) { window.HK_DICT[l] = Object.assign(window.HK_DICT[l] || {}, window.HK_PAGE[l]); });</script>
+<script src="hello-kos-i18n.js?v=20261208a"></script>
+<script src="hk-hero.js?v=1"></script>
+<script src="home.js?v=67"></script>
+<script>
+(function () {
+  /* Favoriet: zelfde opslag als stranden.html en Account › Favorieten */
+  var KEY = "hk-favorites", ID = "beste-magic-mountain";
+  var ITEM = { id: ID, name: "Magic Mountain", photo: "img/hk/rest-magic.jpg", link: "beste-magic-mountain.html" };
+  var btn = document.getElementById("favBtn");
+  function list() { try { var r = JSON.parse(localStorage.getItem(KEY) || "[]"); return Array.isArray(r) ? r : []; } catch (e) { return []; } }
+  function has() { return list().some(function (x) { return x && x.id === ID; }); }
+  function label() { var d = window.HK_DICT, l = document.documentElement.lang || "nl"; return (d && d[l] && d[l].favAdd) || "Bewaar als favoriet"; }
+  function render() { var on = has(); btn.classList.toggle("on", on); btn.setAttribute("aria-pressed", on ? "true" : "false"); btn.setAttribute("aria-label", label()); }
+  btn.addEventListener("click", function (e) {
+    e.preventDefault(); e.stopPropagation();
+    var on = has(), items = list().filter(function (x) { return x && x.id !== ID; });
+    if (!on) items.push(ITEM);
+    try { localStorage.setItem(KEY, JSON.stringify(items)); } catch (err) {}
+    try { document.dispatchEvent(new CustomEvent("hk-fav")); } catch (err) {}
+    render();
   });
-  document.addEventListener('click', closeMenu);
-  document.querySelectorAll('.lang-option').forEach(function(btn){
-    btn.addEventListener('click', function(){ setLang(btn.getAttribute('data-lang')); });
-  });
-
-  var saved = localStorage.getItem('hk-lang') || 'nl';
-  setLang(saved);
+  document.addEventListener("hk-fav", render);
+  document.addEventListener("hk-lang", render);
+  window.addEventListener("storage", function (e) { if (e.key === KEY) render(); });
+  render();
+  /* Foto vergroten */
+  var lb = document.getElementById("lbLb"), lbImg = document.getElementById("lbLbImg");
+  document.querySelectorAll("img.hk-zoom").forEach(function (im) { im.addEventListener("click", function () { lbImg.src = im.src; lb.hidden = false; }); });
+  document.getElementById("lbLbClose").addEventListener("click", function () { lb.hidden = true; });
+  lb.addEventListener("click", function (e) { if (e.target === lb) lb.hidden = true; });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !lb.hidden) lb.hidden = true; });
 })();
 </script>
-<script src="hello-kos-i18n.js?v=20261208a"></script>
 <script src="hk-click.js?v=2" defer></script>
+<script>
+(function(){function setAlt(){var d=(window.HK_PAGE||{})[document.documentElement.lang]||window.HK_PAGE.nl;document.querySelectorAll("img[data-alt]").forEach(function(im){var v=d[im.getAttribute("data-alt")];if(v)im.alt=v;});}
+setAlt();new MutationObserver(setAlt).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});})();
+</script>
 </body>
 </html>
