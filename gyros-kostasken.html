@@ -1,156 +1,477 @@
 <!DOCTYPE html>
-<html lang="nl" data-hk-own="1">
+<html lang="nl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1">
-  <meta name="theme-color" content="#0D1F1F">
-  <title>Kostasken – Hello Kos</title>
-  <style>
-    :root {
-      --petrol: #3A9A9A; --petrol-dark: #2A7A7A; --petrol-deep: #1A4A4A;
-      --bg: #0D1A1A; --bg-card: #152525; --bg-header: rgba(13, 26, 26, 0.92);
-      --text: #E8EDE8; --text-soft: #A0B0A0;
-      --border: rgba(58, 154, 154, 0.18); --gold: #E0B040; --gold-dark: #C4920F;
-      --safe-top: env(safe-area-inset-top, 0px); --safe-bottom: env(safe-area-inset-bottom, 0px);
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: var(--bg); color: var(--text); line-height: 1.55;
-      padding-top: var(--safe-top); padding-bottom: var(--safe-bottom);
-    }
-    .app-header {
-      position: sticky; top: 0; z-index: 100;
-      display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
-      padding: 14px 16px; background: var(--bg-header);
-      backdrop-filter: blur(18px); border-bottom: 1px solid var(--border);
-    }
-    .logo { grid-column: 2; justify-self: center; display: flex; align-items: center; gap: 8px; text-decoration: none; }
-    .logo-icon { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(145deg, #F0C040, #D4A017); display: flex; align-items: center; justify-content: center; color: #FFFDF5; font-size: 20px; }
-    .logo-text { font-size: 1.2rem; font-weight: 700; color: var(--gold); font-family: Georgia, serif; }
-    .logo-text span { color: var(--gold-dark); font-style: italic; }
-    .lang-wrap { grid-column: 3; justify-self: end; position: relative; }
-    .lang-btn { display: flex; align-items: center; gap: 6px; background: rgba(58,154,154,0.15); border: 1px solid var(--border); color: var(--text); font-weight: 700; font-size: 0.85rem; padding: 6px 10px; border-radius: 20px; cursor: pointer; }
-    .lang-menu { display: none; position: absolute; right: 0; top: 44px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; min-width: 140px; box-shadow: 0 8px 24px rgba(0,0,0,0.4); z-index: 200; }
-    .lang-menu.open { display: block; }
-    .lang-option { display: flex; align-items: center; gap: 8px; width: 100%; padding: 10px 14px; background: none; border: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
-    .lang-option:hover, .lang-option.active { background: rgba(58,154,154,0.18); }
-    .main { max-width: 480px; margin: 0 auto; padding: 0 0 40px; }
-    .hero { position: relative; width: 100%; aspect-ratio: 16/11; overflow: hidden; background: #1a2525; }
-    .hero img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .hero-cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 28px 16px 14px; background: linear-gradient(to top, rgba(0,0,0,0.6), transparent); color: #fff; }
-    .hero-cap h1 { font-size: 1.5rem; font-weight: 800; margin-top: 2px; letter-spacing: -0.02em; }
-    .content { padding: 16px 16px 0; }
-    .block { background: var(--bg-card); border-radius: 16px; padding: 15px 16px; margin-bottom: 12px; border: 1px solid var(--border); }
-    .block h2 { font-size: 1rem; color: var(--text); margin-bottom: 8px; }
-    .block p { font-size: 0.92rem; color: var(--text); margin-bottom: 0; }
-    .img-full { margin: 0 0 12px; border-radius: 16px; overflow: hidden; border: 1px solid var(--border); }
-    .img-full img { width: 100%; display: block; max-height: 210px; object-fit: cover; }
-    .h-row { display: flex; justify-content: space-between; gap: 8px; padding: 5px 0; border-bottom: 1px solid var(--border); font-size: 0.86rem; }
-    .btn { display: flex; align-items: center; justify-content: center; width: 100%; padding: 13px 16px; border-radius: 14px; font-weight: 700; font-size: 0.9rem; text-decoration: none; }
-    .btn-map { background: var(--bg-card); color: var(--text); border: 2px solid var(--petrol); }
-    .map-row { display: flex; flex-direction: row; flex-wrap: nowrap; gap: 8px; width: 100%; margin: 8px 0 12px; }
-    .map-row .btn { flex: 1 1 0; width: 0; min-width: 0; gap: 6px; padding: 12px 8px; font-size: 0.82rem; }
-    .map-row .pin { flex: 0 0 16px; width: 16px; height: 16px; }
-    .footer { text-align: center; padding: 16px; font-size: 0.75rem; color: var(--text-soft); }
-    .footer a { color: var(--petrol); text-decoration: none; }
-    .act-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; margin: 4px 0 12px; max-width: 100%; }
-    .act-row .pill { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: auto; max-width: 100%; box-sizing: border-box; padding: 10px 16px; border-radius: 999px; font-weight: 700; font-size: 0.92rem; line-height: 1.15; text-decoration: none; }
-    .act-row .pill svg { width: 18px; height: 18px; flex: 0 0 18px; display: block; }
-    .act-row .pill-call { background: var(--petrol); color: #fff; }
-    .act-row .pill-wa { background: #25D366; color: #fff; }
-  </style>
-<link rel="stylesheet" href="hello-kos.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#efe2c6">
+<title>Kostasken – Hello Kos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="home.css?v=68">
+<link rel="stylesheet" href="hk-hero.css?v=1">
+<link rel="stylesheet" href="hk-phone-deck.css?v=7">
+<style>
+html, body { background: #efe2c6; color-scheme: light; }
+.phone.tn-page.lb-page { background: #efe2c6; }
+.phone.lb-page .banner.banner-tn > img {
+  object-position: center 55%;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 82%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 82%, transparent 100%);
+}
+.phone.lb-page .banner.banner-tn .brand { left: 4%; right: auto; transform: none; top: 0; width: 50%; filter: none; }
+.phone.lb-page .banner.banner-tn .hero-title {
+  position: absolute; left: 14px; right: auto; bottom: 14%; top: auto; z-index: 4; margin: 0; max-width: 65%;
+  text-align: left; color: #fff; font-family: "Manrope", "Segoe UI", sans-serif;
+  font-size: 1.45rem; font-weight: 700; line-height: 1.2;
+  text-shadow: 0 2px 12px rgba(0,0,0,.85), 0 1px 4px rgba(0,0,0,.8);
+}
+.phone.lb-page .tn h2 { font-size: 1.05rem; font-weight: 800; line-height: 1.3; color: #111; }
+.phone.lb-page .tn p { font-size: 0.96rem; font-weight: 500; line-height: 1.55; color: #1b1b1b; }
+.phone.tn-page.lb-page > .sheet { margin-top: -16px !important; padding-top: 0; background: transparent; }
+.phone.lb-page .tn { padding-top: 0; }
+.phone.lb-page .tn-bleed,
+.phone.lb-page .tn-bleed.hk-hero-bleed {
+  position: absolute; left: 0; right: 0; top: 51.25cqw; height: calc(11.25cqw + 230px); z-index: 0;
+  background: none !important; overflow: hidden; pointer-events: none;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 35%, rgba(0,0,0,.45) 65%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 35%, rgba(0,0,0,.45) 65%, transparent 100%);
+}
+.phone.lb-page .tn-bleed::before { display: none; }
+.phone.lb-page .tn-bleed .ext {
+  position: absolute; left: -6%; width: 112%; top: 0; height: 62.5cqw;
+  object-fit: cover; object-position: center 50%;
+  transform: scaleY(-1); filter: blur(22px) saturate(1.15); pointer-events: none;
+}
+.phone.lb-page .map-row { display: flex; flex-direction: row; flex-wrap: nowrap; gap: 8px; margin: 10px 0 0; }
+.phone.lb-page .map-btn {
+  flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 10px 8px; background: #c2bba9; color: #12393b; border: 1px solid #b7b09a; border-radius: 14px;
+  font-weight: 800; font-size: .95rem; text-decoration: none; box-shadow: 0 3px 0 #a89f88;
+}
+.phone.lb-page .map-btn:active, .phone.lb-page .map-btn.hk-pressed {
+  background: #7a6b50; color: #fff; transform: translateY(2px); box-shadow: inset 0 2px 5px rgba(0,0,0,.16);
+}
+.phone.lb-page .map-logo { width: 24px; height: 24px; flex: 0 0 24px; display: block; object-fit: contain; background: transparent; }
+.phone.lb-page .hero-tools { position: absolute; top: 10px; right: 10px; z-index: 6; display: flex; gap: 8px; }
+.phone.lb-page .fav-btn { width: 38px; height: 38px; border: 0; padding: 0; border-radius: 50%; background: rgba(255,255,255,.94); box-shadow: 0 2px 8px rgba(0,0,0,.28); display: flex; align-items: center; justify-content: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.phone.lb-page .fav-btn svg { width: 21px; height: 21px; display: block; }
+.phone.lb-page .fav-btn path { fill: none; stroke: #c81e4f; stroke-width: 2.2; }
+.phone.lb-page .fav-btn.on path { fill: #e0245e; stroke: #e0245e; }
+.phone.lb-page .fav-btn:active { transform: scale(.9); }
+.phone.lb-page .lb-intro { position: relative; margin: 0 0 14px; padding: 15px 16px; background: #fbf3dc; border: 1px solid #c2bba9; border-left: 5px solid #e6a825; border-radius: 18px; color: #1b1b1b; box-shadow: 0 2px 6px rgba(0,0,0,.06); }
+.phone.lb-page .lb-intro h2 { margin: 0 0 8px; }
+.phone.lb-page .lb-intro p { margin: 0; }
+.phone.lb-page .facts { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 10px; }
+.phone.lb-page .facts li { display: flex; gap: 10px; align-items: flex-start; font-size: .92rem; line-height: 1.45; color: #1b1b1b; }
+.phone.lb-page .facts b { display: block; font-size: .82rem; letter-spacing: .01em; color: #5a5340; font-weight: 800; }
+.phone.lb-page .f-ic { width: 32px; height: 32px; flex: 0 0 32px; border-radius: 10px; background: #efe2c6; border: 1px solid #d5cebe; display: flex; align-items: center; justify-content: center; font-size: 1rem; }
+#lbLb {
+  position: fixed; inset: 0; z-index: 9999; background: rgba(0,0,0,.92);
+  display: flex; align-items: center; justify-content: center; padding: 16px;
+}
+#lbLb[hidden] { display: none; }
+#lbLb img { max-width: 100%; max-height: 92vh; border-radius: 10px; object-fit: contain; }
+#lbLbClose {
+  position: fixed; top: 14px; right: 14px; width: 42px; height: 42px; border-radius: 50%;
+  background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.35); color: #fff;
+  font-size: 1.3rem; font-weight: 800; cursor: pointer;
+}
+.phone.lb-page .lb-intro p + p { margin-top: 10px; }
+.phone.lb-page .story-photo { margin: 12px 0; border-radius: 14px; overflow: hidden; border: 1px solid #d5cebe; background: #fff; }
+.phone.lb-page .story-photo img { width: 100%; height: auto; display: block; cursor: zoom-in; }
+.phone.lb-page .banner.banner-tn .brand { filter: none !important; }
+.phone.lb-page .banner.banner-tn .hk-brand-tagline text { fill: #111 !important; }
+.phone.lb-page .f-ic svg { width: 18px; height: 18px; display: block; }
+.phone.lb-page .tn-card { margin: 0 0 14px; padding: 15px 16px; background: #fbf3dc; border: 1px solid #c2bba9; border-radius: 18px; color: #1b1b1b; box-shadow: 0 2px 6px rgba(0,0,0,.06); }
+.phone.lb-page .tn-card h2 { margin: 0 0 6px; }
+.phone.lb-page .contact-row { display: flex; flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 12px 0 0; }
+.phone.lb-page .contact-row .map-btn { color: #1b1a17; white-space: nowrap; flex: 0 1 auto; min-width: 0; padding: 10px 14px; }
+.phone.lb-page .contact-row .map-btn span { white-space: nowrap; }
+.phone.lb-page .contact-row .map-btn svg { color: #1b1a17; }
+.phone.lb-page .gal-hint { margin: 0 0 10px; font-size: .82rem; font-weight: 600; color: #5a5340; }
+.phone.lb-page .photo-gallery { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.phone.lb-page .photo-gallery img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; display: block; border: 1px solid #d5cebe; cursor: zoom-in; background: #fff; }
+.phone.lb-page .banner.banner-tn .brand,
+.phone.lb-page .banner.banner-tn .brand img { filter: none !important; -webkit-filter: none !important; box-shadow: none !important; }
+</style>
 <link rel="stylesheet" href="hk-click.css?v=2">
 </head>
 <body>
-  <header class="app-header">
-  <div class="nav-btns">
-    <a class="nav-btn" href="index.html" title="Home">🏠</a>
-    <a class="nav-btn" href="javascript:history.back()" title="Terug">←</a>
-  </div>
-  <a class="logo" href="index.html"><span class="logo-icon">🔅</span><span class="logo-text">Hello <span>Kos</span></span></a>
-  <div class="lang-wrap">
-    <button class="lang-btn" id="langBtn" type="button" aria-haspopup="true" aria-expanded="false"><span id="flag">🇳🇱</span> <span id="code">NL</span></button>
-    <div class="lang-menu" id="langMenu">
-      <button class="lang-option" data-lang="nl" data-flag="🇳🇱" type="button">🇳🇱 Nederlands</button>
-      <button class="lang-option" data-lang="de" data-flag="🇩🇪" type="button">🇩🇪 Deutsch</button>
-      <button class="lang-option" data-lang="en" data-flag="🇬🇧" type="button">🇬🇧 English</button>
-      <button class="lang-option" data-lang="it" data-flag="🇮🇹" type="button">🇮🇹 Italiano</button>
-      <button class="lang-option" data-lang="tr" data-flag="🇹🇷" type="button">🇹🇷 Türkçe</button>
-      <button class="lang-option" data-lang="es" data-flag="🇪🇸" type="button">🇪🇸 Español</button>
+<div class="phone tn-page lb-page hk-hero-host">
+  <header class="banner banner-tn">
+    <img src="img/hk/gyros-kostasken-hero.svg" class="hk-zoom" alt="Kostasken in Kos-stad overdag, met het terras, de open keuken en de grill achter het raam" data-alt="alt1">
+    <div class="banner-shade"></div>
+    <div class="brand brand--tl">
+      <img src="img/hk/logo-header-darksun.svg" data-hk-logo="1" width="977" height="418" alt="Hello Kos">
+      <svg class="brand-tagline hk-brand-tagline" viewBox="0 0 977 418" aria-hidden="true" focusable="false"><text data-i18n="tagline" x="524" y="374" text-anchor="middle" dominant-baseline="central">Kos in je broekzak</text></svg>
     </div>
-  </div>
-</header>
-<div class="overlay" id="overlay"></div>
-  <main class="main">
-    <div class="hero">
-      <img src="img/hk/rest-kostas.jpg" alt="" loading="eager">
-      <div class="hero-cap"><h1>Kostasken</h1></div>
+    <div class="hero-tools">
+      <button type="button" class="fav-btn" id="favBtn" data-fav="gyros-kosstad-kostasken" aria-pressed="false" aria-label="Bewaar als favoriet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.7-9.4-9.3C1.2 8.3 3.4 5 6.8 5c2 0 3.5 1.1 4.2 2.6h2C13.7 6.1 15.2 5 17.2 5c3.4 0 5.6 3.3 4.2 6.7C19.5 16.3 12 21 12 21z"/></svg></button>
     </div>
-    <div class="content">
-      <div class="block"><h2 data-i18n="h1"></h2><p data-i18n="p1"></p></div>
-      <div class="block"><h2 data-i18n="h2"></h2><p data-i18n="p2"></p></div>
-      <div class="block"><h2 data-i18n="h3"></h2><p data-i18n="p3"></p></div>
-      <div class="block"><h2 data-i18n="hoursH"></h2>
-        <div class="hours">
-        <div class="h-row"><span data-i18n="d0"></span><span data-i18n="closed"></span></div>
-        <div class="h-row"><span data-i18n="d1"></span><span>11:00–00:00</span></div>
-        <div class="h-row"><span data-i18n="d2"></span><span>11:00–00:00</span></div>
-        <div class="h-row"><span data-i18n="d3"></span><span>11:00–00:00</span></div>
-        <div class="h-row"><span data-i18n="d4"></span><span>11:00–00:00</span></div>
-        <div class="h-row"><span data-i18n="d5"></span><span>11:00–00:00</span></div>
-        <div class="h-row"><span data-i18n="d6"></span><span>11:00–00:00</span></div>
+    <h1 class="hero-title" data-i18n="title">Kostasken</h1>
+  </header>
+  <div class="tn-bleed hk-hero-bleed" aria-hidden="true"><img class="ext" src="img/hk/gyros-kostasken-hero.svg" alt=""></div>
+  <div class="sheet">
+    <main class="tn">
+      <section class="lb-intro">
+        <h2 data-i18n="hStory">Het restaurant</h2>
+        <div id="readText">
+          <p data-i18n="s1">Kostasken, de grillzaak van Kostas, ligt aan de Makrigianni 28, aan de rand van Kos-stad in een woonwijk. Je zit hier niet aan de haven of in het drukke centrum, maar tussen de huizen van de buurt. Voor de zaak staat een klein terras met een paar tafels, en achter het raam zie je de grill en de spitten.</p>
+          <figure class="story-photo"><img src="img/hk/gyros-kostasken-01.svg" class="hk-zoom" alt="Een pita gyros van Kostasken op het terras, met de grill achter het raam" loading="lazy" data-alt="alt2"></figure>
+          <p data-i18n="s2">De gyros komt van het spit en gaat als pita of op een bord de tafel op. In de pita zit gegrild vlees met tomaat, ui en friet. Op een bord liggen stukken gyros naast friet, een schijf citroen en tzatziki, of naast een salade van tomaat en komkommer. Op de houtskoolgrill gaan ook souvlaki, kebab en andere grillgerechten.</p>
+          <figure class="story-photo"><img src="img/hk/gyros-kostasken-02.svg" class="hk-zoom" alt="Een bord met gyros, friet, pita en tzatziki bij Kostasken" loading="lazy" data-alt="alt3"></figure>
+          <p data-i18n="s3">De sfeer is eenvoudig en hoort bij de buurt. Er komen vooral lokale mensen uit de wijk, waardoor het er minder toeristisch aanvoelt dan in het centrum. Binnen staan gedekte tafels bij de grote ramen, en buiten zit je op het kleine terras voor de open keuken. Door het raam zie je het vlees aan de spitten boven de houtskool.</p>
+          <figure class="story-photo"><img src="img/hk/gyros-kostasken-03.svg" class="hk-zoom" alt="Gedekte tafels binnen bij Kostasken, bij de grote ramen aan de straat" loading="lazy" data-alt="alt4"></figure>
+          <p data-i18n="s4">Reserveren is niet nodig, je kunt gewoon binnenlopen. Op maandag is de zaak gesloten. Op dinsdag is Kostasken open van 11:00 tot 22:30, en van woensdag tot en met zondag van 11:00 tot 00:00. Voor een pita gyros of een bord van de grill kun je hier zowel overdag als later op de avond terecht.</p>
         </div>
-      </div>
-      <div class="act-row">
-        <a class="pill pill-call" href="tel:+302242181307"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1 11.4 11.4 0 0 0 .57 3.6 1 1 0 0 1-.25 1L6.6 10.8z"/></svg><span data-i18n="callBtn">Bellen</span></a>
-      </div>
-      <div class="map-row">
-        <a class="btn btn-map" href="https://maps.app.goo.gl/3FW7o4tGR3LkM8AG8" target="_blank" rel="noopener"><svg class="pin" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg><span data-i18n="gmaps"></span></a>
-        <a class="btn btn-map" href="https://maps.apple.com/?q=Psistaria%20tou%20Kosta%20Kos" target="_blank" rel="noopener"><svg class="pin" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg><span data-i18n="iphone"></span></a>
-      </div>
-    </div>
-  </main>
-  <footer class="footer"><div>Hello Kos</div><p><a href="mailto:info@hellokos.com">info@hellokos.com</a></p></footer>
-<script>window.HK_DICT = {"nl": {"hoursH": "Openingstijden", "closed": "Gesloten", "gmaps": "Google Maps", "iphone": "iPhone", "d0": "Maandag", "d1": "Dinsdag", "d2": "Woensdag", "d3": "Donderdag", "d4": "Vrijdag", "d5": "Zaterdag", "d6": "Zondag", "h1": "Over dit restaurant", "h2": "Sfeer & eten", "h3": "Praktisch", "callBtn": "Bellen", "waBtn": "Reserveren", "p1": "Kostasken is een echte lokale favoriet, aan de rand van Kos-stad in een woonwijk (Makrigianni 28). Het is een eenvoudige, no-nonsense ψησταριά zonder toeristische opsmuk.", "p2": "Wat deze gyros bijzonder maakt, is dat ze het vlees niet in dunne, fijne reepjes snijden zoals veel andere zaken doen. Hier krijg je grotere, sappige stukken gyros van de grill. Het vlees smaakt voller en heeft een lichte, aangename zoete toon door hun eigen marinade. Dat kom je niet vaak tegen.", "p3": "Je krijgt een royaal bord met die grote stukken vlees, frietjes, verse salade, tomaat, ui, tzatziki en warm brood. Eenvoudig, authentiek en met flinke porties. Veel locals komen hier speciaal voor deze gyros, omdat hij anders smaakt dan de standaard versie. Een eerlijke, lekkere en typisch Griekse maaltijd."}, "de": {"hoursH": "Öffnungszeiten", "closed": "Geschlossen", "gmaps": "Google Maps", "iphone": "iPhone", "d0": "Montag", "d1": "Dienstag", "d2": "Mittwoch", "d3": "Donnerstag", "d4": "Freitag", "d5": "Samstag", "d6": "Sonntag", "h1": "Über dieses Restaurant", "h2": "Atmosphäre & Essen", "h3": "Praktisch", "callBtn": "Anrufen", "waBtn": "Reservieren", "p1": "Kostasken ist ein echter lokaler Favorit, am Rand der Stadt Kos in einem Wohnviertel (Makrigianni 28). Es ist eine einfache, schnörkellose ψησταριά ohne touristischen Schnickschnack.", "p2": "Besonders an diesem Gyros ist, dass sie das Fleisch nicht in dünne, feine Streifen schneiden, wie viele andere Läden das tun. Hier bekommst du größere, saftige Stücke Gyros vom Grill. Das Fleisch schmeckt voller und hat durch ihre eigene Marinade einen leichten, angenehmen süßen Ton. Das triffst du nicht oft.", "p3": "Du bekommst einen großzügigen Teller mit diesen großen Fleischstücken, Pommes, frischem Salat, Tomate, Zwiebel, Tzatziki und warmem Brot. Einfach, authentisch und mit großen Portionen. Viele Einheimische kommen extra wegen dieses Gyros, weil er anders schmeckt als die Standardversion. Eine ehrliche, leckere und typisch griechische Mahlzeit."}, "en": {"hoursH": "Opening hours", "closed": "Closed", "gmaps": "Google Maps", "iphone": "iPhone", "d0": "Monday", "d1": "Tuesday", "d2": "Wednesday", "d3": "Thursday", "d4": "Friday", "d5": "Saturday", "d6": "Sunday", "h1": "About this restaurant", "h2": "Atmosphere & food", "h3": "Practical", "callBtn": "Call", "waBtn": "Book", "p1": "Kostasken is a real local favourite, on the edge of Kos town in a residential neighbourhood (Makrigianni 28). It is a simple, no-nonsense ψησταριά, without touristy frills.", "p2": "What makes this gyros special is that they do not cut the meat into thin, fine strips the way many other places do. Here you get larger, juicy pieces of gyros from the grill. The meat tastes fuller and has a light, pleasant sweet note from their own marinade. You do not come across that often.", "p3": "You get a generous plate with those large pieces of meat, chips, fresh salad, tomato, onion, tzatziki and warm bread. Simple, authentic and with big portions. Many locals come here specially for this gyros, because it tastes different from the standard version. An honest, tasty and typically Greek meal."}, "it": {"hoursH": "Orari", "closed": "Chiuso", "gmaps": "Google Maps", "iphone": "iPhone", "d0": "Lunedì", "d1": "Martedì", "d2": "Mercoledì", "d3": "Giovedì", "d4": "Venerdì", "d5": "Sabato", "d6": "Domenica", "h1": "Su questo ristorante", "h2": "Atmosfera & cibo", "h3": "Pratico", "callBtn": "Chiama", "waBtn": "Prenota", "p1": "Kostasken è un vero favorito del posto, ai margini di Kos città in un quartiere residenziale (Makrigianni 28). È una ψησταριά semplice e diretta, senza orpelli turistici.", "p2": "Questo gyros è particolare perché non tagliano la carne in strisce sottili e fini, come fanno molti altri locali. Qui ricevi pezzi di gyros più grandi e succosi dalla griglia. La carne ha un sapore più pieno e una nota dolce leggera e piacevole, dalla loro marinata. Non capita spesso.", "p3": "Ricevi un piatto generoso con quei grandi pezzi di carne, patatine, insalata fresca, pomodoro, cipolla, tzatziki e pane caldo. Semplice, autentico e con porzioni abbondanti. Molti del posto vengono apposta per questo gyros, perché ha un sapore diverso dalla versione standard. Un pasto onesto, buono e tipicamente greco."}, "tr": {"hoursH": "Çalışma saatleri", "closed": "Kapalı", "gmaps": "Google Maps", "iphone": "iPhone", "d0": "Pazartesi", "d1": "Salı", "d2": "Çarşamba", "d3": "Perşembe", "d4": "Cuma", "d5": "Cumartesi", "d6": "Pazar", "h1": "Bu restoran hakkında", "h2": "Atmosfer & yemek", "h3": "Pratik", "callBtn": "Ara", "waBtn": "Rezerve et", "p1": "Kostasken gerçek bir yerel gözde, Kos şehrinin kenarında bir mahallede (Makrigianni 28). Sade, gösterişsiz bir ψησταριάdır; turistik süs yoktur.", "p2": "Bu gyrosu özel yapan, etin birçok yerdeki gibi ince, ufak şeritler halinde kesilmemesidir. Burada ızgaradan daha büyük, sulu gyros parçaları alırsın. Et daha dolu tad verir ve kendi marinadından hafif, hoş bir tatlı ton taşır. Buna sık rastlamazsın.", "p3": "O büyük et parçaları, patates, taze salata, domates, soğan, tzatziki ve ılık ekmekle dolu bir tabak gelir. Sade, otantik ve bol porsiyonludur. Birçok yerli bu gyros için özellikle gelir, çünkü standart sürümden farklı tadı vardır. Dürüst, lezzetli ve tipik bir Yunan yemeği."}, "es": {"hoursH": "Horarios", "closed": "Cerrado", "gmaps": "Google Maps", "iphone": "iPhone", "d0": "Lunes", "d1": "Martes", "d2": "Miércoles", "d3": "Jueves", "d4": "Viernes", "d5": "Sábado", "d6": "Domingo", "h1": "Sobre este restaurante", "h2": "Ambiente & comida", "h3": "Práctico", "callBtn": "Llamar", "waBtn": "Reservar", "p1": "Kostasken es un favorito de verdad del lugar, en el borde de la ciudad de Kos, en un barrio residencial (Makrigianni 28). Es una ψησταριά sencilla y directa, sin adornos turísticos.", "p2": "Lo que hace especial a este gyros es que no cortan la carne en tiras finas, como hacen muchos otros sitios. Aquí recibes trozos de gyros más grandes y jugosos de la parrilla. La carne sabe más llena y tiene un tono dulce ligero y agradable, por su propia marinada. No lo encuentras a menudo.", "p3": "Recibes un plato generoso con esos trozos grandes de carne, patatas, ensalada fresca, tomate, cebolla, tzatziki y pan caliente. Sencillo, auténtico y con buenas raciones. Muchos del lugar vienen a propósito por este gyros, porque sabe distinto de la versión estándar. Una comida honesta, rica y típicamente griega."}};</script>
+      </section>
+
+      <section class="tn-card">
+        <h2 data-i18n="hFacts">In het kort</h2>
+        <ul class="facts">
+          <li><span class="f-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 3v7a2 2 0 0 0 4 0V3M9 10v11M16 3c-1.5 1.5-2 4-2 6.5 0 1.5.8 2.5 2 2.5v9" fill="none" stroke="#12393b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b data-i18n="f1T">Keuken</b><span data-i18n="f1">Gyros van het spit, als pita of op een bord, en grillgerechten van de houtskool</span></span></li>
+          <li><span class="f-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M19 4C11 4 6 9 6 17c0 1.5.3 2.5.8 3C13.5 20 19 14.5 19 4zM6 20l7-7" fill="none" stroke="#12393b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b data-i18n="f2T">Dieetopties</b><span data-i18n="f2">Ook tzatziki, salade en friet bij de grill</span></span></li>
+          <li><span class="f-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 1 1 13 0c0 5.4-6.5 11-6.5 11z" fill="none" stroke="#12393b" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="10" r="2.2" fill="none" stroke="#12393b" stroke-width="1.8"/></svg></span><span><b data-i18n="f3T">Adres</b><span data-i18n="f3">Makrigianni 28, 853 00 Kos-stad</span></span></li>
+          <li><span class="f-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="#12393b" stroke-width="1.8"/><path d="M12 7.5V12l3 2" fill="none" stroke="#12393b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b data-i18n="f4T">Openingstijden</b><span data-i18n="f4">Maandag gesloten. Dinsdag 11:00 – 22:30. Woensdag t/m zondag 11:00 – 00:00</span></span></li>
+          <li><span class="f-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2" fill="none" stroke="#12393b" stroke-width="1.8"/><path d="M4 10h16M8 3v4M16 3v4M8.5 15l2.5 2.5 4.5-4.5" fill="none" stroke="#12393b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b data-i18n="f5T">Handig om te weten</b><span data-i18n="f5">Klein terras in een woonwijk, reserveren is niet nodig</span></span></li>
+        </ul>
+        <div class="contact-row">
+          <a class="map-btn" href="tel:+302242181307"><svg class="map-logo" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1 11.4 11.4 0 0 0 .57 3.6 1 1 0 0 1-.25 1L6.6 10.8z"/></svg><span data-i18n="btnCall">Bellen</span></a>
+        </div>
+      </section>
+
+      <section class="tn-card">
+        <h2 data-i18n="hLoc">Locatie</h2>
+        <div class="map-row">
+          <a class="map-btn" href="https://www.google.com/maps/search/?api=1&amp;query=36.8894972%2C27.2949662" target="_blank" rel="noopener"><img class="map-logo" src="img/icons/google-maps.png" alt="" width="24" height="24"><span>Google</span></a>
+          <a class="map-btn" href="https://maps.apple.com/?ll=36.8894972,27.2949662&amp;q=Psistaria%20tou%20Kosta" target="_blank" rel="noopener"><img class="map-logo" src="img/icons/apple-maps.png" alt="" width="24" height="24"><span>Apple</span></a>
+        </div>
+      </section>
+      <section class="tn-card">
+        <div class="map-row" style="margin-top:0">
+          <a class="map-btn" href="gyros.html"><span data-i18n="btnGyros">Wist je dat: Gyros</span></a>
+        </div>
+      </section>
+      <section class="tn-card">
+        <h2 data-i18n="hPhotos">Sfeer &amp; gerechten</h2>
+        <p class="gal-hint" data-i18n="galHint">Tik op een foto om hem groter te bekijken</p>
+        <div class="photo-gallery">
+          <img src="img/hk/gyros-kostasken-04.svg" class="hk-zoom" alt="Een bord gyros met tomaat, komkommer en citroen bij Kostasken" loading="lazy" data-alt="g1">
+          <img src="img/hk/gyros-kostasken-05.svg" class="hk-zoom" alt="Een bord met gyros, friet en tzatziki bij Kostasken" loading="lazy" data-alt="g2">
+          <img src="img/hk/gyros-kostasken-06.svg" class="hk-zoom" alt="Gyros met friet en citroen op een bord bij Kostasken" loading="lazy" data-alt="g3">
+          <img src="img/hk/gyros-kostasken-07.svg" class="hk-zoom" alt="Gegrild vlees met friet, salade en tzatziki bij Kostasken" loading="lazy" data-alt="g4">
+          <img src="img/hk/gyros-kostasken-08.svg" class="hk-zoom" alt="Een tafel met grillgerechten, friet en salades bij Kostasken" loading="lazy" data-alt="g5">
+          <img src="img/hk/gyros-kostasken-09.svg" class="hk-zoom" alt="Vlees aan het spit boven de houtskool bij Kostasken" loading="lazy" data-alt="g6">
+          <img src="img/hk/gyros-kostasken-10.svg" class="hk-zoom" alt="Gegrild vlees met friet en citroen bij Kostasken" loading="lazy" data-alt="g7">
+          <img src="img/hk/gyros-kostasken-11.svg" class="hk-zoom" alt="Tzatziki met olie en een olijf bij Kostasken" loading="lazy" data-alt="g8">
+          <img src="img/hk/gyros-kostasken-12.svg" class="hk-zoom" alt="Spitten met vlees in de grillkast van Kostasken" loading="lazy" data-alt="g9">
+          <img src="img/hk/gyros-kostasken-13.svg" class="hk-zoom" alt="De eetzaal van Kostasken met gedekte tafels" loading="lazy" data-alt="g10">
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<div id="lbLb" hidden role="dialog" aria-modal="true">
+  <button type="button" id="lbLbClose" aria-label="Sluiten">✕</button>
+  <img id="lbLbImg" src="" alt="">
+</div>
+
+<nav class="dock">
+  <a href="index.html"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1v-9.5z"/></svg></span><span data-i18n="navHome">Home</span></a>
+  <a href="account.html"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4zm0 2c-4.2 0-7 2.1-7 4.2V20h14v-1.8C19 16.1 16.2 14 12 14z"/></svg></span><span data-i18n="navAccount">Mijn account</span></a>
+  <a href="verlanglijst.html"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 4.6-7 9-7 9z"/></svg></span><span data-i18n="navFav">Favorieten</span></a>
+  <button type="button" id="homeSettings"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm9 4-2.1.6a7.7 7.7 0 0 1-.8 1.9l1.2 1.8-1.8 1.8-1.8-1.2a7.7 7.7 0 0 1-1.9.8L12 21l-.6-2.1a7.7 7.7 0 0 1-1.9-.8l-1.8 1.2-1.8-1.8 1.2-1.8a7.7 7.7 0 0 1-.8-1.9L3 12l2.1-.6a7.7 7.7 0 0 1 .8-1.9L4.7 7.7 6.5 5.9l1.8 1.2a7.7 7.7 0 0 1 1.9-.8L12 3l.6 2.1c.7.1 1.3.4 1.9.8l1.8-1.2 1.8 1.8-1.2 1.8c.4.6.7 1.2.8 1.9L21 12z"/></svg></span><span data-i18n="navSet">Instellingen</span></button>
+  <button type="button" id="langBtn" aria-haspopup="true" aria-expanded="false"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 12h16M12 4c2.5 2.4 2.5 13.6 0 16M12 4c-2.5 2.4-2.5 13.6 0 16" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span><span><span id="flag">🇳🇱</span> <span data-i18n="navLang">Taal</span></span></button>
+</nav>
+<div class="overlay" id="overlay"></div>
+<div class="lang-menu" id="langMenu">
+  <button class="lang-option" data-lang="nl" data-flag="🇳🇱" type="button">🇳🇱 Nederlands</button>
+  <button class="lang-option" data-lang="de" data-flag="🇩🇪" type="button">🇩🇪 Deutsch</button>
+  <button class="lang-option" data-lang="en" data-flag="🇬🇧" type="button">🇬🇧 English</button>
+  <button class="lang-option" data-lang="it" data-flag="🇮🇹" type="button">🇮🇹 Italiano</button>
+  <button class="lang-option" data-lang="tr" data-flag="🇹🇷" type="button">🇹🇷 Türkçe</button>
+  <button class="lang-option" data-lang="es" data-flag="🇪🇸" type="button">🇪🇸 Español</button>
+</div>
+
 <script>
-(function(){
-  function setLang(l) {
-    if (!window.HK_DICT[l]) l = 'nl';
-    localStorage.setItem('hk-lang', l);
-    document.documentElement.lang = l;
-    var d = window.HK_DICT[l];
-    document.querySelectorAll('[data-i18n]').forEach(function(el){
-      var k = el.getAttribute('data-i18n');
-      if (d[k]) el.textContent = d[k];
-    });
-    var opt = document.querySelector('.lang-option[data-lang="'+l+'"]');
-    if (opt) {
-      document.getElementById('flag').textContent = opt.getAttribute('data-flag');
-      document.getElementById('code').textContent = l.toUpperCase();
-    }
-    document.querySelectorAll('.lang-option').forEach(function(o){
-      o.classList.toggle('active', o.getAttribute('data-lang') === l);
-    });
-    closeMenu();
+window.HK_PAGE = {
+  "nl": {
+    "title": "Kostasken",
+    "hStory": "Het restaurant",
+    "hFacts": "In het kort",
+    "hLoc": "Locatie",
+    "s1": "Kostasken, de grillzaak van Kostas, ligt aan de Makrigianni 28, aan de rand van Kos-stad in een woonwijk. Je zit hier niet aan de haven of in het drukke centrum, maar tussen de huizen van de buurt. Voor de zaak staat een klein terras met een paar tafels, en achter het raam zie je de grill en de spitten.",
+    "s2": "De gyros komt van het spit en gaat als pita of op een bord de tafel op. In de pita zit gegrild vlees met tomaat, ui en friet. Op een bord liggen stukken gyros naast friet, een schijf citroen en tzatziki, of naast een salade van tomaat en komkommer. Op de houtskoolgrill gaan ook souvlaki, kebab en andere grillgerechten.",
+    "s3": "De sfeer is eenvoudig en hoort bij de buurt. Er komen vooral lokale mensen uit de wijk, waardoor het er minder toeristisch aanvoelt dan in het centrum. Binnen staan gedekte tafels bij de grote ramen, en buiten zit je op het kleine terras voor de open keuken. Door het raam zie je het vlees aan de spitten boven de houtskool.",
+    "s4": "Reserveren is niet nodig, je kunt gewoon binnenlopen. Op maandag is de zaak gesloten. Op dinsdag is Kostasken open van 11:00 tot 22:30, en van woensdag tot en met zondag van 11:00 tot 00:00. Voor een pita gyros of een bord van de grill kun je hier zowel overdag als later op de avond terecht.",
+    "btnCall": "Bellen",
+    "btnWebsite": "Website",
+    "btnGyros": "Wist je dat: Gyros",
+    "hPhotos": "Sfeer & gerechten",
+    "f1T": "Keuken",
+    "f1": "Gyros van het spit, als pita of op een bord, en grillgerechten van de houtskool",
+    "f2T": "Dieetopties",
+    "f2": "Ook tzatziki, salade en friet bij de grill",
+    "f3T": "Adres",
+    "f3": "Makrigianni 28, 853 00 Kos-stad",
+    "f4T": "Openingstijden",
+    "f4": "Maandag gesloten. Dinsdag 11:00 – 22:30. Woensdag t/m zondag 11:00 – 00:00",
+    "f5T": "Handig om te weten",
+    "f5": "Klein terras in een woonwijk, reserveren is niet nodig",
+    "galHint": "Tik op een foto om hem groter te bekijken",
+    "alt1": "Kostasken in Kos-stad overdag, met het terras, de open keuken en de grill achter het raam",
+    "alt2": "Een pita gyros van Kostasken op het terras, met de grill achter het raam",
+    "alt3": "Een bord met gyros, friet, pita en tzatziki bij Kostasken",
+    "alt4": "Gedekte tafels binnen bij Kostasken, bij de grote ramen aan de straat",
+    "g1": "Een bord gyros met tomaat, komkommer en citroen bij Kostasken",
+    "g2": "Een bord met gyros, friet en tzatziki bij Kostasken",
+    "g3": "Gyros met friet en citroen op een bord bij Kostasken",
+    "g4": "Gegrild vlees met friet, salade en tzatziki bij Kostasken",
+    "g5": "Een tafel met grillgerechten, friet en salades bij Kostasken",
+    "g6": "Vlees aan het spit boven de houtskool bij Kostasken",
+    "g7": "Gegrild vlees met friet en citroen bij Kostasken",
+    "g8": "Tzatziki met olie en een olijf bij Kostasken",
+    "g9": "Spitten met vlees in de grillkast van Kostasken",
+    "g10": "De eetzaal van Kostasken met gedekte tafels"
+  },
+  "de": {
+    "title": "Kostasken",
+    "hStory": "Das Restaurant",
+    "hFacts": "Kurz & knapp",
+    "hLoc": "Lage",
+    "s1": "Kostasken, der Grill von Kostas, liegt an der Makrigianni 28, am Rand von Kos-Stadt in einem Wohnviertel. Du sitzt hier nicht am Hafen oder im belebten Zentrum, sondern zwischen den Häusern der Nachbarschaft. Vor dem Lokal steht eine kleine Terrasse mit ein paar Tischen, und durch das Fenster siehst du den Grill und die Spieße.",
+    "s2": "Der Gyros kommt vom Spieß und wird als Pita oder auf einem Teller serviert. In der Pita steckt Grillfleisch mit Tomate, Zwiebel und Pommes. Auf einem Teller liegen Gyrosstücke neben Pommes, einer Zitronenscheibe und Tzatziki oder neben einem Salat aus Tomate und Gurke. Auf den Holzkohlegrill kommen auch Souvlaki, Kebab und andere Grillgerichte.",
+    "s3": "Die Atmosphäre ist einfach und passt zum Viertel. Es kommen vor allem Einheimische aus der Nachbarschaft, dadurch wirkt es weniger touristisch als im Zentrum. Drinnen stehen gedeckte Tische an den großen Fenstern, draußen sitzt du auf der kleinen Terrasse vor der offenen Küche. Durch das Fenster siehst du das Fleisch an den Spießen über der Holzkohle.",
+    "s4": "Reservieren ist nicht nötig, du kannst einfach hineingehen. Montags ist das Lokal geschlossen. Dienstags ist Kostasken von 11:00 bis 22:30 geöffnet, und von Mittwoch bis Sonntag von 11:00 bis 00:00. Für eine Pita Gyros oder einen Teller vom Grill kannst du hier tagsüber und auch später am Abend vorbeikommen.",
+    "btnCall": "Anrufen",
+    "btnWebsite": "Website",
+    "btnGyros": "Wusstest du schon: Gyros",
+    "hPhotos": "Ambiente & Gerichte",
+    "f1T": "Küche",
+    "f1": "Gyros vom Spieß, als Pita oder auf einem Teller, und Grillgerichte vom Holzkohlegrill",
+    "f2T": "Ernährungsoptionen",
+    "f2": "Auch Tzatziki, Salat und Pommes zum Grill",
+    "f3T": "Adresse",
+    "f3": "Makrigianni 28, 853 00 Kos-Stadt",
+    "f4T": "Öffnungszeiten",
+    "f4": "Montag geschlossen. Dienstag 11:00 – 22:30. Mittwoch bis Sonntag 11:00 – 00:00",
+    "f5T": "Gut zu wissen",
+    "f5": "Kleine Terrasse in einem Wohnviertel, Reservieren ist nicht nötig",
+    "galHint": "Tippe auf ein Foto, um es zu vergrößern",
+    "alt1": "Kostasken in Kos-Stadt bei Tag, mit der Terrasse, der offenen Küche und dem Grill hinter dem Fenster",
+    "alt2": "Eine Pita Gyros von Kostasken auf der Terrasse, mit dem Grill hinter dem Fenster",
+    "alt3": "Ein Teller mit Gyros, Pommes, Pita und Tzatziki bei Kostasken",
+    "alt4": "Gedeckte Tische drinnen bei Kostasken, an den großen Fenstern zur Straße",
+    "g1": "Ein Gyrosteller mit Tomate, Gurke und Zitrone bei Kostasken",
+    "g2": "Ein Teller mit Gyros, Pommes und Tzatziki bei Kostasken",
+    "g3": "Gyros mit Pommes und Zitrone auf einem Teller bei Kostasken",
+    "g4": "Grillfleisch mit Pommes, Salat und Tzatziki bei Kostasken",
+    "g5": "Ein Tisch mit Grillgerichten, Pommes und Salaten bei Kostasken",
+    "g6": "Fleisch am Spieß über der Holzkohle bei Kostasken",
+    "g7": "Grillfleisch mit Pommes und Zitrone bei Kostasken",
+    "g8": "Tzatziki mit Öl und einer Olive bei Kostasken",
+    "g9": "Spieße mit Fleisch im Grillschrank von Kostasken",
+    "g10": "Der Gastraum von Kostasken mit gedeckten Tischen"
+  },
+  "en": {
+    "title": "Kostasken",
+    "hStory": "The restaurant",
+    "hFacts": "At a glance",
+    "hLoc": "Location",
+    "s1": "Kostasken, the grill house of Kostas, is at Makrigianni 28, on the edge of Kos town in a residential area. You are not at the harbour or in the busy centre here, but among the houses of the neighbourhood. In front of the shop there is a small terrace with a few tables, and through the window you can see the grill and the spits.",
+    "s2": "The gyros comes from the spit and is served as a pita or on a plate. The pita is filled with grilled meat, tomato, onion and chips. On a plate, pieces of gyros lie next to chips, a slice of lemon and tzatziki, or next to a salad of tomato and cucumber. Souvlaki, kebab and other grill dishes also go on the charcoal grill.",
+    "s3": "The atmosphere is simple and belongs to the neighbourhood. Most guests are local people from the area, so it feels less touristy than the centre. Inside there are laid tables by the large windows, and outside you sit on the small terrace in front of the open kitchen. Through the window you can see the meat on the spits above the charcoal.",
+    "s4": "There is no need to book, you can simply walk in. On Monday the shop is closed. On Tuesday Kostasken is open from 11:00 to 22:30, and from Wednesday to Sunday from 11:00 to 00:00. You can come here for a pita gyros or a plate from the grill during the day as well as later in the evening.",
+    "btnCall": "Call",
+    "btnWebsite": "Website",
+    "btnGyros": "Did you know: Gyros",
+    "hPhotos": "Atmosphere & dishes",
+    "f1T": "Cuisine",
+    "f1": "Gyros from the spit, as a pita or on a plate, and grill dishes from the charcoal grill",
+    "f2T": "Dietary options",
+    "f2": "Also tzatziki, salad and chips with the grill",
+    "f3T": "Address",
+    "f3": "Makrigianni 28, 853 00 Kos town",
+    "f4T": "Opening hours",
+    "f4": "Monday closed. Tuesday 11:00 – 22:30. Wednesday to Sunday 11:00 – 00:00",
+    "f5T": "Good to know",
+    "f5": "Small terrace in a residential area, no need to book",
+    "galHint": "Tap a photo to view it larger",
+    "alt1": "Kostasken in Kos town by day, with the terrace, the open kitchen and the grill behind the window",
+    "alt2": "A pita gyros from Kostasken on the terrace, with the grill behind the window",
+    "alt3": "A plate with gyros, chips, pita and tzatziki at Kostasken",
+    "alt4": "Laid tables inside Kostasken, by the large windows facing the street",
+    "g1": "A gyros plate with tomato, cucumber and lemon at Kostasken",
+    "g2": "A plate with gyros, chips and tzatziki at Kostasken",
+    "g3": "Gyros with chips and lemon on a plate at Kostasken",
+    "g4": "Grilled meat with chips, salad and tzatziki at Kostasken",
+    "g5": "A table with grill dishes, chips and salads at Kostasken",
+    "g6": "Meat on the spit above the charcoal at Kostasken",
+    "g7": "Grilled meat with chips and lemon at Kostasken",
+    "g8": "Tzatziki with oil and an olive at Kostasken",
+    "g9": "Spits with meat in the grill cabinet of Kostasken",
+    "g10": "The dining room of Kostasken with laid tables"
+  },
+  "it": {
+    "title": "Kostasken",
+    "hStory": "Il ristorante",
+    "hFacts": "In breve",
+    "hLoc": "Posizione",
+    "s1": "Kostasken, la griglieria di Kostas, si trova in Makrigianni 28, ai margini di Kos città, in un quartiere residenziale. Qui non sei al porto né nel centro trafficato, ma tra le case del quartiere. Davanti al locale c'è una piccola terrazza con qualche tavolo, e dalla finestra vedi la griglia e gli spiedi.",
+    "s2": "Il gyros arriva dallo spiedo e viene servito in pita o su un piatto. Nella pita c'è carne alla griglia con pomodoro, cipolla e patatine. Su un piatto i pezzi di gyros sono accanto a patatine, una fetta di limone e tzatziki, oppure accanto a un'insalata di pomodoro e cetriolo. Sulla griglia a carbone finiscono anche souvlaki, kebab e altri piatti alla griglia.",
+    "s3": "L'atmosfera è semplice e tipica del quartiere. Vengono soprattutto persone del posto, così sembra meno turistico del centro. Dentro ci sono tavoli apparecchiati vicino alle grandi finestre, fuori siedi sulla piccola terrazza davanti alla cucina a vista. Dalla finestra vedi la carne sugli spiedi sopra la brace.",
+    "s4": "Non serve prenotare, puoi semplicemente entrare. Il lunedì il locale è chiuso. Il martedì Kostasken è aperto dalle 11:00 alle 22:30, e da mercoledì a domenica dalle 11:00 alle 00:00. Per una pita gyros o un piatto alla griglia puoi venire qui sia di giorno sia più tardi la sera.",
+    "btnCall": "Chiama",
+    "btnWebsite": "Sito web",
+    "btnGyros": "Lo sapevi: Gyros",
+    "hPhotos": "Atmosfera e piatti",
+    "f1T": "Cucina",
+    "f1": "Gyros dallo spiedo, in pita o su un piatto, e piatti dalla griglia a carbone",
+    "f2T": "Opzioni dietetiche",
+    "f2": "Anche tzatziki, insalata e patatine con la griglia",
+    "f3T": "Indirizzo",
+    "f3": "Makrigianni 28, 853 00 Città di Kos",
+    "f4T": "Orari di apertura",
+    "f4": "Lunedì chiuso. Martedì 11:00 – 22:30. Da mercoledì a domenica 11:00 – 00:00",
+    "f5T": "Utile da sapere",
+    "f5": "Piccola terrazza in un quartiere residenziale, non serve prenotare",
+    "galHint": "Tocca una foto per ingrandirla",
+    "alt1": "Kostasken a Kos città di giorno, con la terrazza, la cucina a vista e la griglia dietro la finestra",
+    "alt2": "Una pita gyros di Kostasken in terrazza, con la griglia dietro la finestra",
+    "alt3": "Un piatto con gyros, patatine, pita e tzatziki da Kostasken",
+    "alt4": "Tavoli apparecchiati dentro Kostasken, vicino alle grandi finestre sulla strada",
+    "g1": "Un piatto di gyros con pomodoro, cetriolo e limone da Kostasken",
+    "g2": "Un piatto con gyros, patatine e tzatziki da Kostasken",
+    "g3": "Gyros con patatine e limone su un piatto da Kostasken",
+    "g4": "Carne alla griglia con patatine, insalata e tzatziki da Kostasken",
+    "g5": "Un tavolo con piatti alla griglia, patatine e insalate da Kostasken",
+    "g6": "Carne allo spiedo sopra la brace da Kostasken",
+    "g7": "Carne alla griglia con patatine e limone da Kostasken",
+    "g8": "Tzatziki con olio e un'oliva da Kostasken",
+    "g9": "Spiedi con carne nella griglia di Kostasken",
+    "g10": "La sala di Kostasken con tavoli apparecchiati"
+  },
+  "tr": {
+    "title": "Kostasken",
+    "hStory": "Restoran",
+    "hFacts": "Kısaca",
+    "hLoc": "Konum",
+    "s1": "Kostas'ın ızgara lokantası Kostasken, Kos şehir merkezinin kenarında, bir yerleşim mahallesinde, Makrigianni 28 numarada yer alır. Burada limanda ya da kalabalık merkezde değil, mahallenin evleri arasındasın. Dükkânın önünde birkaç masalı küçük bir teras vardır ve pencereden ızgarayı ve şişleri görürsün.",
+    "s2": "Gyros şişten gelir ve pita içinde ya da tabakta servis edilir. Pitanın içinde domates, soğan ve patates kızartmasıyla ızgara et vardır. Tabakta gyros parçaları; patates kızartması, bir dilim limon ve tzatziki ya da domates ve salatalık salatasının yanında gelir. Kömür ızgarasında souvlaki, kebap ve diğer ızgara yemekleri de pişer.",
+    "s3": "Ortam sadedir ve mahalleye uygundur. Çoğunlukla mahalleden yerli halk gelir, bu yüzden merkezden daha az turistik hissettirir. İçeride büyük pencerelerin yanında hazırlanmış masalar vardır, dışarıda ise açık mutfağın önündeki küçük terasta oturursun. Pencereden kömürün üzerindeki şişlerdeki eti görürsün.",
+    "s4": "Rezervasyon gerekmez, doğrudan içeri girebilirsin. Pazartesi günleri kapalıdır. Salı günleri Kostasken 11:00 – 22:30 arası, çarşambadan pazara kadar ise 11:00 – 00:00 arası açıktır. Pita gyros ya da ızgara tabağı için buraya hem gündüz hem de akşam geç saatlerde gelebilirsin.",
+    "btnCall": "Ara",
+    "btnWebsite": "Web sitesi",
+    "btnGyros": "Biliyor muydunuz: Gyros",
+    "hPhotos": "Atmosfer ve yemekler",
+    "f1T": "Mutfak",
+    "f1": "Şişten gyros, pita içinde ya da tabakta, ve kömür ızgarasından yemekler",
+    "f2T": "Beslenme seçenekleri",
+    "f2": "Izgaranın yanında tzatziki, salata ve patates kızartması da var",
+    "f3T": "Adres",
+    "f3": "Makrigianni 28, 853 00 Kos şehri",
+    "f4T": "Açılış saatleri",
+    "f4": "Pazartesi kapalı. Salı 11:00 – 22:30. Çarşamba – pazar 11:00 – 00:00",
+    "f5T": "Bilmekte fayda var",
+    "f5": "Yerleşim mahallesinde küçük teras, rezervasyon gerekmez",
+    "galHint": "Büyütmek için bir fotoğrafa dokunun",
+    "alt1": "Gündüz Kos şehir merkezinde Kostasken; teras, açık mutfak ve pencerenin arkasındaki ızgara",
+    "alt2": "Terasta Kostasken'den bir pita gyros, pencerenin arkasında ızgara",
+    "alt3": "Kostasken'de gyros, patates kızartması, pita ve tzatzikili tabak",
+    "alt4": "Kostasken'in içinde, caddeye bakan büyük pencerelerin yanında hazırlanmış masalar",
+    "g1": "Kostasken'de domates, salatalık ve limonlu gyros tabağı",
+    "g2": "Kostasken'de gyros, patates kızartması ve tzatzikili tabak",
+    "g3": "Kostasken'de tabakta patates kızartması ve limonla gyros",
+    "g4": "Kostasken'de patates kızartması, salata ve tzatziki ile ızgara et",
+    "g5": "Kostasken'de ızgara yemekleri, patates kızartması ve salatalarla bir masa",
+    "g6": "Kostasken'de kömürün üzerinde şişte et",
+    "g7": "Kostasken'de patates kızartması ve limonla ızgara et",
+    "g8": "Kostasken'de zeytinyağı ve bir zeytinle tzatziki",
+    "g9": "Kostasken'in ızgara dolabında etli şişler",
+    "g10": "Hazırlanmış masalarla Kostasken'in yemek salonu"
+  },
+  "es": {
+    "title": "Kostasken",
+    "hStory": "El restaurante",
+    "hFacts": "En resumen",
+    "hLoc": "Ubicación",
+    "s1": "Kostasken, la parrilla de Kostas, está en Makrigianni 28, en el borde de la ciudad de Kos, en un barrio residencial. Aquí no estás en el puerto ni en el centro concurrido, sino entre las casas del barrio. Delante del local hay una pequeña terraza con unas pocas mesas, y por la ventana ves la parrilla y los espetones.",
+    "s2": "El gyros llega del espetón y se sirve en pita o en un plato. La pita lleva carne a la parrilla con tomate, cebolla y patatas fritas. En un plato, los trozos de gyros van junto a patatas fritas, una rodaja de limón y tzatziki, o junto a una ensalada de tomate y pepino. En la parrilla de carbón también se preparan souvlaki, kebab y otros platos a la parrilla.",
+    "s3": "El ambiente es sencillo y propio del barrio. Vienen sobre todo la gente del lugar, así que se siente menos turístico que el centro. Dentro hay mesas puestas junto a los grandes ventanales, y fuera te sientas en la pequeña terraza delante de la cocina abierta. Por la ventana ves la carne en los espetones sobre el carbón.",
+    "s4": "No hace falta reservar, puedes entrar sin más. Los lunes está cerrado. Los martes Kostasken abre de 11:00 a 22:30, y de miércoles a domingo de 11:00 a 00:00. Para una pita gyros o un plato a la parrilla puedes venir tanto de día como más tarde por la noche.",
+    "btnCall": "Llamar",
+    "btnWebsite": "Sitio web",
+    "btnGyros": "¿Sabías que?: Gyros",
+    "hPhotos": "Ambiente y platos",
+    "f1T": "Cocina",
+    "f1": "Gyros del espetón, en pita o en plato, y platos de la parrilla de carbón",
+    "f2T": "Opciones dietéticas",
+    "f2": "También tzatziki, ensalada y patatas fritas con la parrilla",
+    "f3T": "Dirección",
+    "f3": "Makrigianni 28, 853 00 Ciudad de Kos",
+    "f4T": "Horario",
+    "f4": "Lunes cerrado. Martes 11:00 – 22:30. Miércoles a domingo 11:00 – 00:00",
+    "f5T": "Conviene saber",
+    "f5": "Pequeña terraza en un barrio residencial, no hace falta reservar",
+    "galHint": "Toca una foto para ampliarla",
+    "alt1": "Kostasken en la ciudad de Kos de día, con la terraza, la cocina abierta y la parrilla detrás de la ventana",
+    "alt2": "Una pita gyros de Kostasken en la terraza, con la parrilla detrás de la ventana",
+    "alt3": "Un plato con gyros, patatas fritas, pita y tzatziki en Kostasken",
+    "alt4": "Mesas puestas dentro de Kostasken, junto a los grandes ventanales que dan a la calle",
+    "g1": "Un plato de gyros con tomate, pepino y limón en Kostasken",
+    "g2": "Un plato con gyros, patatas fritas y tzatziki en Kostasken",
+    "g3": "Gyros con patatas fritas y limón en un plato en Kostasken",
+    "g4": "Carne a la parrilla con patatas fritas, ensalada y tzatziki en Kostasken",
+    "g5": "Una mesa con platos a la parrilla, patatas fritas y ensaladas en Kostasken",
+    "g6": "Carne en el espetón sobre el carbón en Kostasken",
+    "g7": "Carne a la parrilla con patatas fritas y limón en Kostasken",
+    "g8": "Tzatziki con aceite y una aceituna en Kostasken",
+    "g9": "Espetones con carne en el asador de Kostasken",
+    "g10": "El comedor de Kostasken con mesas puestas"
   }
-  var langBtn = document.getElementById('langBtn');
-  var langMenu = document.getElementById('langMenu');
-  function openMenu(){ langMenu.classList.add('open'); }
-  function closeMenu(){ langMenu.classList.remove('open'); }
-  langBtn.addEventListener('click', function(e){
-    e.stopPropagation();
-    langMenu.classList.contains('open') ? closeMenu() : openMenu();
+};
+</script>
+<script src="home-dict.js?v=67"></script>
+<script>Object.keys(window.HK_PAGE).forEach(function (l) { window.HK_DICT[l] = Object.assign(window.HK_DICT[l] || {}, window.HK_PAGE[l]); });</script>
+<script src="hello-kos-i18n.js?v=20261208a"></script>
+<script src="hk-hero.js?v=1"></script>
+<script src="home.js?v=67"></script>
+<script>
+(function () {
+  var KEY = "hk-favorites", ID = "gyros-kosstad-kostasken";
+  var ITEM = { id: ID, name: "Kostasken", photo: "img/hk/gyros-kostasken-hero.svg", link: "gyros-kostasken.html" };
+  var btn = document.getElementById("favBtn");
+  function list() { try { var r = JSON.parse(localStorage.getItem(KEY) || "[]"); return Array.isArray(r) ? r : []; } catch (e) { return []; } }
+  function has() { return list().some(function (x) { return x && x.id === ID; }); }
+  function label() { var d = window.HK_DICT, l = document.documentElement.lang || "nl"; return (d && d[l] && d[l].favAdd) || "Bewaar als favoriet"; }
+  function render() { var on = has(); btn.classList.toggle("on", on); btn.setAttribute("aria-pressed", on ? "true" : "false"); btn.setAttribute("aria-label", label()); }
+  btn.addEventListener("click", function (e) {
+    e.preventDefault(); e.stopPropagation();
+    var on = has(), items = list().filter(function (x) { return x && x.id !== ID; });
+    if (!on) items.push(ITEM);
+    try { localStorage.setItem(KEY, JSON.stringify(items)); } catch (err) {}
+    try { document.dispatchEvent(new CustomEvent("hk-fav")); } catch (err) {}
+    render();
   });
-  document.addEventListener('click', closeMenu);
-  document.querySelectorAll('.lang-option').forEach(function(btn){
-    btn.addEventListener('click', function(){ setLang(btn.getAttribute('data-lang')); });
-  });
-  setLang(localStorage.getItem('hk-lang') || 'nl');
+  document.addEventListener("hk-fav", render);
+  document.addEventListener("hk-lang", render);
+  window.addEventListener("storage", function (e) { if (e.key === KEY) render(); });
+  render();
+  var lb = document.getElementById("lbLb"), lbImg = document.getElementById("lbLbImg");
+  document.querySelectorAll("img.hk-zoom").forEach(function (im) { im.addEventListener("click", function () { lbImg.src = im.src; lb.hidden = false; }); });
+  document.getElementById("lbLbClose").addEventListener("click", function () { lb.hidden = true; });
+  lb.addEventListener("click", function (e) { if (e.target === lb) lb.hidden = true; });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !lb.hidden) lb.hidden = true; });
 })();
 </script>
-<script src="hello-kos-i18n.js?v=20261208a"></script>
 <script src="hk-click.js?v=2" defer></script>
+<script>
+(function(){function setAlt(){var d=(window.HK_PAGE||{})[document.documentElement.lang]||window.HK_PAGE.nl;document.querySelectorAll("img[data-alt]").forEach(function(im){var v=d[im.getAttribute("data-alt")];if(v)im.alt=v;});}
+setAlt();new MutationObserver(setAlt).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});})();
+</script>
 </body>
 </html>
