@@ -147,7 +147,7 @@ function pageRecord(file, html) {
     if (!b) b = body.slice(0, 180);
     title[lang] = t;
     blurb[lang] = b;
-    text[lang] = (t + " " + body).replace(/\s+/g, " ").trim();
+    text[lang] = (t + " " + body).replace(/\s+/g, " ").trim().slice(0, 450);
   });
   return { url: file, title: title, blurb: blurb, text: text };
 }
