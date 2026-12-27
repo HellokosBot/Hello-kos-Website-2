@@ -1,161 +1,528 @@
 <!DOCTYPE html>
-<html lang="nl" data-hk-own="1">
+<html lang="nl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1">
-  <meta name="theme-color" content="#0D1F1F">
-  <title>Barbouni – Hello Kos</title>
-  <style>
-    :root {
-      --petrol: #3A9A9A; --petrol-dark: #2A7A7A; --petrol-deep: #1A4A4A;
-      --bg: #0D1A1A; --bg-card: #152525; --bg-header: rgba(13, 26, 26, 0.92);
-      --text: #E8EDE8; --text-soft: #A0B0A0;
-      --border: rgba(58, 154, 154, 0.18); --gold: #E0B040; --gold-dark: #C4920F;
-      --safe-top: env(safe-area-inset-top, 0px); --safe-bottom: env(safe-area-inset-bottom, 0px);
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: var(--bg); color: var(--text); line-height: 1.55;
-      padding-top: var(--safe-top); padding-bottom: var(--safe-bottom);
-    }
-    .app-header {
-      position: sticky; top: 0; z-index: 100;
-      display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
-      padding: 14px 16px; background: var(--bg-header);
-      backdrop-filter: blur(18px); border-bottom: 1px solid var(--border);
-    }
-    .logo { grid-column: 2; justify-self: center; display: flex; align-items: center; gap: 8px; text-decoration: none; }
-    .logo-icon { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(145deg, #F0C040, #D4A017); display: flex; align-items: center; justify-content: center; color: #FFFDF5; font-size: 20px; }
-    .logo-text { font-size: 1.2rem; font-weight: 700; color: var(--gold); font-family: Georgia, serif; }
-    .logo-text span { color: var(--gold-dark); font-style: italic; }
-    .lang-wrap { grid-column: 3; justify-self: end; position: relative; }
-    .lang-btn { display: flex; align-items: center; gap: 6px; background: rgba(58,154,154,0.15); border: 1px solid var(--border); color: var(--text); font-weight: 700; font-size: 0.85rem; padding: 6px 10px; border-radius: 20px; cursor: pointer; }
-    .lang-menu { display: none; position: absolute; right: 0; top: 44px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; min-width: 140px; box-shadow: 0 8px 24px rgba(0,0,0,0.4); z-index: 200; }
-    .lang-menu.open { display: block; }
-    .lang-option { display: flex; align-items: center; gap: 8px; width: 100%; padding: 10px 14px; background: none; border: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
-    .lang-option:hover, .lang-option.active { background: rgba(58,154,154,0.18); }
-    .main { max-width: 480px; margin: 0 auto; padding: 0 0 40px; }
-    .hero { position: relative; width: 100%; aspect-ratio: 16/11; overflow: hidden; background: #1a2525; }
-    .hero img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .hero-cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 28px 16px 14px; background: linear-gradient(to top, rgba(0,0,0,0.6), transparent); color: #fff; }
-    .hero-cap h1 { font-size: 1.5rem; font-weight: 800; margin-top: 2px; letter-spacing: -0.02em; }
-    .content { padding: 16px 16px 0; }
-    .block { background: var(--bg-card); border-radius: 16px; padding: 15px 16px; margin-bottom: 12px; border: 1px solid var(--border); }
-    .block h2 { font-size: 1rem; color: var(--text); margin-bottom: 8px; }
-    .block p { font-size: 0.92rem; color: var(--text); margin-bottom: 0; }
-    .img-full { margin: 0 0 12px; border-radius: 16px; overflow: hidden; border: 1px solid var(--border); }
-    .img-full img { width: 100%; display: block; max-height: 210px; object-fit: cover; }
-    .h-row { display: flex; justify-content: space-between; gap: 8px; padding: 5px 0; border-bottom: 1px solid var(--border); font-size: 0.86rem; }
-    .btn { display: flex; align-items: center; justify-content: center; width: 100%; padding: 13px 16px; border-radius: 14px; font-weight: 700; font-size: 0.9rem; text-decoration: none; }
-    .btn-map { background: var(--bg-card); color: var(--text); border: 2px solid var(--petrol); }
-    .map-row { display: flex; flex-direction: row; flex-wrap: nowrap; gap: 8px; width: 100%; margin: 8px 0 12px; }
-    .map-row .btn { flex: 1 1 0; width: 0; min-width: 0; gap: 6px; padding: 12px 8px; font-size: 0.82rem; }
-    .map-row .pin { flex: 0 0 16px; width: 16px; height: 16px; }
-    .footer { text-align: center; padding: 16px; font-size: 0.75rem; color: var(--text-soft); }
-    .footer a { color: var(--petrol); text-decoration: none; }
-    .act-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; margin: 4px 0 12px; max-width: 100%; }
-    .act-row .pill { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: auto; max-width: 100%; box-sizing: border-box; padding: 10px 16px; border-radius: 999px; font-weight: 700; font-size: 0.92rem; line-height: 1.15; text-decoration: none; }
-    .act-row .pill svg { width: 18px; height: 18px; flex: 0 0 18px; display: block; }
-    .act-row .pill-call, .act-row .pill-book { background: var(--petrol); color: #fff; }
-    .act-row .pill-wa { background: #25D366; color: #fff; }
-  
-    .photo-gallery { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 12px; }
-    .photo-gallery img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; display: block; border: 1px solid var(--border); }
-    .photo-gallery img.wide { grid-column: 1 / -1; aspect-ratio: 16/10; }
-  </style>
-<link rel="stylesheet" href="hello-kos.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#efe2c6">
+<title>Barbouni – Beste sushi – Hello Kos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="home.css?v=68">
+<link rel="stylesheet" href="hk-hero.css?v=1">
+<link rel="stylesheet" href="hk-phone-deck.css?v=7">
+<style>
+html, body { background: #efe2c6; color-scheme: light; }
+.phone.tn-page.lb-page { background: #efe2c6; }
+.phone.lb-page .banner.banner-tn > img {
+  object-position: center 40%;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 82%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 82%, transparent 100%);
+}
+.phone.lb-page .banner.banner-tn .brand { left: 4%; right: auto; transform: none; top: 0; width: 50%; filter: none; }
+.phone.lb-page .banner.banner-tn .hero-title {
+  position: absolute; left: 14px; right: auto; bottom: 14%; top: auto; z-index: 4; margin: 0; max-width: 65%;
+  text-align: left; color: #fff; font-family: "Manrope", "Segoe UI", sans-serif;
+  font-size: 1.45rem; font-weight: 700; line-height: 1.2;
+  text-shadow: none;
+}
+.phone.lb-page .tn h2 { font-size: 1.05rem; font-weight: 800; line-height: 1.3; color: #111; }
+.phone.lb-page .tn p { font-size: 0.96rem; font-weight: 500; line-height: 1.55; color: #1b1b1b; }
+.phone.tn-page.lb-page > .sheet { margin-top: -16px !important; padding-top: 0; background: transparent; }
+.phone.lb-page .tn { padding-top: 0; }
+.phone.lb-page .tn-bleed,
+.phone.lb-page .tn-bleed.hk-hero-bleed {
+  position: absolute; left: 0; right: 0; top: 51.25cqw; height: calc(11.25cqw + 230px); z-index: 0;
+  background: none !important; overflow: hidden; pointer-events: none;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 35%, rgba(0,0,0,.45) 65%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 35%, rgba(0,0,0,.45) 65%, transparent 100%);
+}
+.phone.lb-page .tn-bleed::before { display: none; }
+.phone.lb-page .tn-bleed .ext {
+  position: absolute; left: -6%; width: 112%; top: 0; height: 62.5cqw;
+  object-fit: cover; object-position: center 50%;
+  transform: scaleY(-1); filter: blur(22px) saturate(1.15); pointer-events: none;
+}
+.phone.lb-page .map-row { display: flex; flex-direction: row; flex-wrap: nowrap; gap: 8px; margin: 10px 0 0; }
+.phone.lb-page .map-btn {
+  flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 10px 8px; background: #c2bba9; color: #12393b; border: 1px solid #b7b09a; border-radius: 14px;
+  font-weight: 800; font-size: .95rem; text-decoration: none; box-shadow: 0 3px 0 #a89f88;
+}
+.phone.lb-page .map-btn:active, .phone.lb-page .map-btn.hk-pressed {
+  background: #7a6b50; color: #fff; transform: translateY(2px); box-shadow: inset 0 2px 5px rgba(0,0,0,.16);
+}
+.phone.lb-page .map-logo { width: 24px; height: 24px; flex: 0 0 24px; display: block; object-fit: contain; background: transparent; }
+.phone.lb-page .hero-tools { position: absolute; top: 10px; right: 10px; z-index: 6; display: flex; gap: 8px; }
+.phone.lb-page .fav-btn { width: 38px; height: 38px; border: 0; padding: 0; border-radius: 50%; background: rgba(255,255,255,.94); box-shadow: 0 2px 8px rgba(0,0,0,.28); display: flex; align-items: center; justify-content: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.phone.lb-page .fav-btn svg { width: 21px; height: 21px; display: block; }
+.phone.lb-page .fav-btn path { fill: none; stroke: #c81e4f; stroke-width: 2.2; }
+.phone.lb-page .fav-btn.on path { fill: #e0245e; stroke: #e0245e; }
+.phone.lb-page .fav-btn:active { transform: scale(.9); }
+.phone.lb-page .lb-intro { position: relative; margin: 0 0 14px; padding: 15px 16px; background: #fbf3dc; border: 1px solid #c2bba9; border-left: 5px solid #e6a825; border-radius: 18px; color: #1b1b1b; box-shadow: 0 2px 6px rgba(0,0,0,.06); }
+.phone.lb-page .lb-intro h2 { margin: 0 0 8px; }
+.phone.lb-page .lb-intro p { margin: 0; }
+.phone.lb-page .facts { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 10px; }
+.phone.lb-page .facts li { display: flex; gap: 10px; align-items: flex-start; font-size: .92rem; line-height: 1.45; color: #1b1b1b; }
+.phone.lb-page .facts b { display: block; font-size: .82rem; letter-spacing: .01em; color: #5a5340; font-weight: 800; }
+.phone.lb-page .f-ic { width: 32px; height: 32px; flex: 0 0 32px; border-radius: 10px; background: #efe2c6; border: 1px solid #d5cebe; display: flex; align-items: center; justify-content: center; font-size: 1rem; }
+#lbLb {
+  position: fixed; inset: 0; z-index: 9999; background: rgba(0,0,0,.92);
+  display: flex; align-items: center; justify-content: center; padding: 16px;
+}
+#lbLb[hidden] { display: none; }
+#lbLb img { max-width: 100%; max-height: 92vh; border-radius: 10px; object-fit: contain; }
+#lbLbClose {
+  position: fixed; top: 14px; right: 14px; width: 42px; height: 42px; border-radius: 50%;
+  background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.35); color: #fff;
+  font-size: 1.3rem; font-weight: 800; cursor: pointer;
+}
+.phone.lb-page .lb-intro p + p { margin-top: 10px; }
+.phone.lb-page .story-photo { margin: 12px 0; border-radius: 14px; overflow: hidden; border: 1px solid #d5cebe; background: #fff; }
+.phone.lb-page .story-photo img { width: 100%; height: auto; display: block; cursor: zoom-in; }
+.phone.lb-page .banner.banner-tn .brand { filter: none !important; }
+.phone.lb-page .banner.banner-tn .hk-brand-tagline text { fill: #111 !important; }
+.phone.lb-page .f-ic svg { width: 18px; height: 18px; display: block; }
+.phone.lb-page .tn-card { margin: 0 0 14px; padding: 15px 16px; background: #fbf3dc; border: 1px solid #c2bba9; border-radius: 18px; color: #1b1b1b; box-shadow: 0 2px 6px rgba(0,0,0,.06); }
+.phone.lb-page .tn-card h2 { margin: 0 0 6px; }
+.phone.lb-page .contact-row { display: flex; flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 12px 0 0; }
+.phone.lb-page .contact-row .map-btn { color: #1b1a17; white-space: nowrap; flex: 0 1 auto; min-width: 0; padding: 10px 14px; }
+.phone.lb-page .contact-row .map-btn span { white-space: nowrap; }
+.phone.lb-page .contact-row .map-btn svg { color: #1b1a17; }
+.phone.lb-page .gal-hint { margin: 0 0 10px; font-size: .82rem; font-weight: 600; color: #5a5340; }
+.phone.lb-page .photo-gallery { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.phone.lb-page .photo-gallery img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; display: block; border: 1px solid #d5cebe; cursor: zoom-in; background: #fff; }
+.phone.lb-page .banner.banner-tn .brand,
+.phone.lb-page .banner.banner-tn .brand img { filter: none !important; -webkit-filter: none !important; box-shadow: none !important; }
+
+.phone.lb-page .banner.banner-tn > img { object-position: center 50%; }
+.phone.lb-page .banner.banner-tn .hero-title { text-shadow: none !important; -webkit-text-stroke: 0 !important; filter: none !important; color: #111; }
+.phone.lb-page .banner.banner-tn .brand, .phone.lb-page .banner.banner-tn .brand * { filter: none !important; -webkit-filter: none !important; box-shadow: none !important; text-shadow: none !important; }
+.phone.lb-page .contact-row .map-btn { color: #111; }
+.phone.tn-page.lb-page .banner.banner-tn > img { object-position: 50% 50%; }
+.phone.tn-page.lb-page .banner.banner-tn .hero-title { text-shadow: none !important; -webkit-text-stroke: 0 !important; filter: none !important; color: #111 !important; background: none !important; }
+.phone.tn-page.lb-page .banner.banner-tn .brand, .phone.tn-page.lb-page .banner.banner-tn .brand * { filter: none !important; -webkit-filter: none !important; box-shadow: none !important; text-shadow: none !important; z-index: 3; }
+.phone.lb-page .contact-row .map-btn, .phone.lb-page .contact-row .map-btn svg { color: #111; }
+.phone.tn-page.lb-page .banner.banner-tn { height: 100cqw; aspect-ratio: auto; }
+.phone.tn-page.lb-page .banner.banner-tn > img {
+ object-position: 50% 50%;
+ -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 88%, rgba(0,0,0,.82) 92%, rgba(0,0,0,.45) 96%, transparent 100%);
+ mask-image: linear-gradient(180deg, #000 0%, #000 88%, rgba(0,0,0,.82) 92%, rgba(0,0,0,.45) 96%, transparent 100%);
+}
+.phone.tn-page.lb-page .tn-bleed,
+.phone.tn-page.lb-page .tn-bleed.hk-hero-bleed {
+ top: 84cqw;
+ height: calc(16cqw + 230px);
+ -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 12%, #000 35%, rgba(0,0,0,.78) 52%, rgba(0,0,0,.45) 70%, rgba(0,0,0,.18) 86%, transparent 100%);
+ mask-image: linear-gradient(180deg, transparent 0%, #000 12%, #000 35%, rgba(0,0,0,.78) 52%, rgba(0,0,0,.45) 70%, rgba(0,0,0,.18) 86%, transparent 100%);
+}
+.phone.tn-page.lb-page .tn-bleed .ext {
+ top: -20px; height: calc(100% + 40px);
+ object-position: center 100%;
+ transform: scaleY(-1);
+}
+.phone.tn-page.lb-page .banner.banner-tn .hero-title { bottom: 30px; }
+.phone.tn-page.lb-page .banner.banner-tn .hero-title { left: auto; right: 16px; text-align: right; }
+
+</style>
 <link rel="stylesheet" href="hk-click.css?v=2">
 </head>
 <body>
-  <header class="app-header">
-  <div class="nav-btns">
-    <a class="nav-btn" href="index.html" title="Home">🏠</a>
-    <a class="nav-btn" href="javascript:history.back()" title="Terug">←</a>
-  </div>
-  <a class="logo" href="index.html"><span class="logo-icon">🔅</span><span class="logo-text">Hello <span>Kos</span></span></a>
-  <div class="lang-wrap">
-    <button class="lang-btn" id="langBtn" type="button" aria-haspopup="true" aria-expanded="false"><span id="flag">🇳🇱</span> <span id="code">NL</span></button>
-    <div class="lang-menu" id="langMenu">
-      <button class="lang-option" data-lang="nl" data-flag="🇳🇱" type="button">🇳🇱 Nederlands</button>
-      <button class="lang-option" data-lang="de" data-flag="🇩🇪" type="button">🇩🇪 Deutsch</button>
-      <button class="lang-option" data-lang="en" data-flag="🇬🇧" type="button">🇬🇧 English</button>
-      <button class="lang-option" data-lang="it" data-flag="🇮🇹" type="button">🇮🇹 Italiano</button>
-      <button class="lang-option" data-lang="tr" data-flag="🇹🇷" type="button">🇹🇷 Türkçe</button>
-      <button class="lang-option" data-lang="es" data-flag="🇪🇸" type="button">🇪🇸 Español</button>
+<div class="phone tn-page lb-page hk-hero-host">
+  <header class="banner banner-tn">
+    <img src="img/hk/sushi-barbouni-hero.svg" class="hk-zoom" alt="Het lichte terras en de bar van Barbouni aan zee overdag" data-alt="altHero">
+    <div class="banner-shade"></div>
+    <div class="brand brand--tl">
+      <img src="img/hk/logo-header-darksun.svg" data-hk-logo="1" width="977" height="418" alt="Hello Kos">
+      <svg class="brand-tagline hk-brand-tagline" viewBox="0 0 977 418" aria-hidden="true" focusable="false"><text data-i18n="tagline" x="524" y="374" text-anchor="middle" dominant-baseline="central">Kos in je broekzak</text></svg>
     </div>
-  </div>
-</header>
-<div class="overlay" id="overlay"></div>
-    <main class="main">
-    <div class="hero"><img src="img/hk/sushi-barbouni-hero.jpg" alt="" loading="eager"><div class="hero-cap"><h1>Barbouni</h1></div></div>
-    <div class="content">
-      <div class="block"><h2 data-i18n="h1"></h2><p data-i18n="p1"></p></div>
-      <div class="img-full"><img src="img/hk/sushi-barbouni-01.jpg" alt="" loading="lazy"></div>
-      <div class="block"><h2 data-i18n="h2"></h2><p data-i18n="p2"></p></div>
-      <div class="img-full"><img src="img/hk/sushi-barbouni-02.jpg" alt="" loading="lazy"></div>
-      <div class="block"><h2 data-i18n="h3"></h2><p data-i18n="p3"></p></div>
-      <div class="img-full"><img src="img/hk/sushi-barbouni-03.jpg" alt="" loading="lazy"></div>
-      <div class="block"><h2 data-i18n="hoursH"></h2>
-        <div class="hours">
-        <div class="h-row"><span data-i18n="d0"></span><span>12:00–23:00</span></div>
-        <div class="h-row"><span data-i18n="d1"></span><span>12:00–23:00</span></div>
-        <div class="h-row"><span data-i18n="d2"></span><span>12:00–23:00</span></div>
-        <div class="h-row"><span data-i18n="d3"></span><span>12:00–23:00</span></div>
-        <div class="h-row"><span data-i18n="d4"></span><span>12:00–23:00</span></div>
-        <div class="h-row"><span data-i18n="d5"></span><span>12:00–23:00</span></div>
-        <div class="h-row"><span data-i18n="d6"></span><span>12:00–23:00</span></div>
+    <div class="hero-tools">
+      <button type="button" class="fav-btn" id="favBtn" data-fav="sushi-barbouni" aria-pressed="false" aria-label="Bewaar als favoriet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.7-9.4-9.3C1.2 8.3 3.4 5 6.8 5c2 0 3.5 1.1 4.2 2.6h2C13.7 6.1 15.2 5 17.2 5c3.4 0 5.6 3.3 4.2 6.7C19.5 16.3 12 21 12 21z"/></svg></button>
+    </div>
+    <h1 class="hero-title" data-i18n="title">Barbouni</h1>
+  </header>
+  <div class="tn-bleed hk-hero-bleed" aria-hidden="true"><img class="ext" src="img/hk/sushi-barbouni-hero.svg" alt=""></div>
+  <div class="sheet">
+    <main class="tn">
+      <section class="lb-intro">
+        <h2 data-i18n="hStory">Sushi van een Japanse chef aan zee</h2>
+        <div id="readText">
+          <p data-i18n="s1">Barbouni is een visrestaurant direct aan zee in Kos-stad. Sinds een aantal jaren werkt er een Japanse chef, die de sushi ter plaatse maakt.</p>
+          <figure class="story-photo"><img src="img/hk/sushi-barbouni-01.svg" class="hk-zoom" alt="Verschillende sushirolls op bananenblad bij Barbouni" loading="lazy" data-alt="alt1"></figure>
+          <p data-i18n="s2">Juist omdat Barbouni een visrestaurant is, ben je hier altijd verzekerd van verse vis. Dat proef je in de sushi, waarin Japanse technieken samengaan met vis en zeevruchten uit de Egeïsche Zee.</p>
+          <figure class="story-photo"><img src="img/hk/sushi-barbouni-02.svg" class="hk-zoom" alt="Sushi en andere gerechten aan een tafel met uitzicht op zee bij Barbouni" loading="lazy" data-alt="alt2"></figure>
+          <p data-i18n="s3">De chef houdt de smaken helder en speelt met het contrast tussen zachte vis, sushirijst en krokante toevoegingen. Zo blijft de smaak van de vis zelf goed herkenbaar.</p>
+          <figure class="story-photo"><img src="img/hk/sushi-barbouni-03.svg" class="hk-zoom" alt="Sushirolls met krokante topping en sesam bij Barbouni" loading="lazy" data-alt="alt3"></figure>
+          <p data-i18n="s4">Je eet op het overdekte terras met uitzicht op zee; reserveer vooraf als je aan het water wilt zitten. De sushibar is iedere dinsdag gesloten, ook al is de rest van het restaurant dan open.</p>
         </div>
-      </div>
-      <div class="act-row">
-        <a class="pill pill-book" href="http://www.ilovebarbouni.com/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-1 17.93A8 8 0 0 1 4.06 13H9c.08 1.9.45 3.7 1.05 5.2.3.5.6 1 .95 1.73zM4.06 11A8 8 0 0 1 11 4.07c-.35.73-.65 1.23-.95 1.73C9.45 7.3 9.08 9.1 9 11H4.06zM12 4.2c.4.8.9 2.2 1.1 3.8h-2.2C11.1 6.4 11.6 5 12 4.2zM13.1 16c-.2 1.6-.7 3-1.1 3.8-.4-.8-.9-2.2-1.1-3.8h2.2zM14.95 18.2c.6-1.5.97-3.3 1.05-5.2h4.94A8 8 0 0 1 14.95 18.2zM15 11c-.08-1.9-.45-3.7-1.05-5.2A8 8 0 0 1 19.94 11H15z"/></svg><span data-i18n="bookBtn">Reserveren</span></a>
-      </div>
-      <div class="map-row">
-        <a class="btn btn-map" href="https://maps.app.goo.gl/vyqiWn4vZtPkYSb98" target="_blank" rel="noopener"><svg class="pin" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg><span data-i18n="gmaps"></span></a>
-        <a class="btn btn-map" href="https://maps.apple.com/?q=Barbouni%20Kos" target="_blank" rel="noopener"><svg class="pin" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg><span data-i18n="iphone"></span></a>
-      </div>
-      <div class="photo-gallery"><img src="img/hk/sushi-barbouni-04.jpg" alt="" loading="lazy"><img src="img/hk/sushi-barbouni-05.jpg" alt="" loading="lazy"><img src="img/hk/sushi-barbouni-06.jpg" alt="" loading="lazy"><img src="img/hk/sushi-barbouni-07.jpg" alt="" loading="lazy"><img src="img/hk/sushi-barbouni-08.jpg" alt="" loading="lazy"><img src="img/hk/sushi-barbouni-09.jpg" alt="" loading="lazy"><img src="img/hk/sushi-barbouni-10.jpg" alt="" loading="lazy"><img src="img/hk/sushi-barbouni-11.jpg" alt="" loading="lazy"><img src="img/hk/sushi-barbouni-12.jpg" alt="" loading="lazy"><img src="img/hk/sushi-barbouni-13.jpg" alt="" loading="lazy"><img src="img/hk/sushi-barbouni-14.jpg" alt="" loading="lazy"><img src="img/hk/sushi-barbouni-15.jpg" alt="" loading="lazy"><img src="img/hk/sushi-barbouni-16.jpg" alt="" loading="lazy"><img src="img/hk/sushi-barbouni-17.jpg" alt="" loading="lazy"><img src="img/hk/sushi-barbouni-18.jpg" alt="" loading="lazy"><img src="img/hk/sushi-barbouni-19.jpg" alt="" loading="lazy"><img src="img/hk/sushi-barbouni-20.jpg" alt="" loading="lazy"><img src="img/hk/sushi-barbouni-21.jpg" alt="" loading="lazy"><img src="img/hk/sushi-barbouni-22.jpg" alt="" loading="lazy"><img src="img/hk/sushi-barbouni-23.jpg" alt="" loading="lazy"><img src="img/hk/sushi-barbouni-24.jpg" alt="" loading="lazy" class="wide"></div>
-    </div>
-  </main>
-  <footer class="footer"><div>Hello Kos</div><p><a href="mailto:info@hellokos.com">info@hellokos.com</a></p></footer>
-<script>window.HK_DICT = {"nl": {"hoursH": "Openingstijden", "gmaps": "Google Maps", "iphone": "iPhone", "bookBtn": "Reserveren", "title": "Barbouni", "d0": "Maandag", "d1": "Dinsdag", "d2": "Woensdag", "d3": "Donderdag", "d4": "Vrijdag", "d5": "Zaterdag", "d6": "Zondag", "h1": "Verse vis", "p1": "Naast de Griekse verse vis- en zeevruchtengerechten heeft Barbouni ook een sushi-gedeelte. Wat de sushi extra bijzonder maakt, is dat het een visrestaurant is. Er wordt dus altijd met verse vis gewerkt.", "h2": "Perfecte mix", "p2": "Je vindt er klassieke rolls (California, Spicy Tuna, Philadelphia), nigiri, sashimi en enkele signature rolls met een lichte fusion-twist. De sushi is fris, goed bereid en mooi gepresenteerd. Je kunt een mix maken: starten met Griekse zeevruchten en daarna overstappen op sushi, of een hele sushi-avond houden met uitzicht op zee.", "h3": "Reserveer", "p3": "Reserveer van tevoren, vooral als je aan het water wilt zitten."}, "de": {"hoursH": "Öffnungszeiten", "gmaps": "Google Maps", "iphone": "iPhone", "bookBtn": "Reservieren", "title": "Barbouni", "d0": "Montag", "d1": "Dienstag", "d2": "Mittwoch", "d3": "Donnerstag", "d4": "Freitag", "d5": "Samstag", "d6": "Sonntag", "h1": "Frischer Fisch", "p1": "Neben den griechischen Gerichten mit frischem Fisch und Meeresfrüchten hat Barbouni auch eine Sushi-Ecke. Das Sushi ist besonders, weil es ein Fischrestaurant ist. Es wird also immer mit frischem Fisch gearbeitet.", "h2": "Perfekte Mischung", "p2": "Es gibt klassische Rolls (California, Spicy Tuna, Philadelphia), Nigiri, Sashimi und einige Signature Rolls mit einem leichten Fusion-Twist. Das Sushi ist frisch, gut zubereitet und schön angerichtet. Du kannst mischen: mit griechischen Meeresfrüchten anfangen und dann zu Sushi wechseln, oder einen ganzen Sushi-Abend mit Blick aufs Meer machen.", "h3": "Reservieren", "p3": "Reserviere vorher, vor allem wenn du am Wasser sitzen willst."}, "en": {"hoursH": "Opening hours", "gmaps": "Google Maps", "iphone": "iPhone", "bookBtn": "Book", "title": "Barbouni", "d0": "Monday", "d1": "Tuesday", "d2": "Wednesday", "d3": "Thursday", "d4": "Friday", "d5": "Saturday", "d6": "Sunday", "h1": "Fresh fish", "p1": "Besides the Greek dishes of fresh fish and seafood, Barbouni also has a sushi section. What makes the sushi special is that this is a fish restaurant. They always work with fresh fish.", "h2": "A good mix", "p2": "You find classic rolls (California, Spicy Tuna, Philadelphia), nigiri, sashimi and a few signature rolls with a light fusion twist. The sushi is fresh, well prepared and nicely presented. You can mix it: start with Greek seafood and then move on to sushi, or keep a whole sushi evening with a view of the sea.", "h3": "Book ahead", "p3": "Book ahead, especially if you want to sit by the water."}, "it": {"hoursH": "Orari", "gmaps": "Google Maps", "iphone": "iPhone", "bookBtn": "Prenota", "title": "Barbouni", "d0": "Lunedì", "d1": "Martedì", "d2": "Mercoledì", "d3": "Giovedì", "d4": "Venerdì", "d5": "Sabato", "d6": "Domenica", "h1": "Pesce fresco", "p1": "Oltre ai piatti greci di pesce fresco e frutti di mare, Barbouni ha anche una parte sushi. Il sushi è particolare perché questo è un ristorante di pesce. Si lavora quindi sempre con pesce fresco.", "h2": "Un buon mix", "p2": "Trovi rolls classici (California, Spicy Tuna, Philadelphia), nigiri, sashimi e alcuni signature rolls con un leggero tocco fusion. Il sushi è fresco, ben preparato e presentato bene. Puoi mescolare: iniziare con i frutti di mare greci e poi passare al sushi, oppure fare un’intera sera di sushi con vista sul mare.", "h3": "Prenota", "p3": "Prenota prima, soprattutto se vuoi sederti sull’acqua."}, "tr": {"hoursH": "Çalışma saatleri", "gmaps": "Google Maps", "iphone": "iPhone", "bookBtn": "Rezerve et", "title": "Barbouni", "d0": "Pazartesi", "d1": "Salı", "d2": "Çarşamba", "d3": "Perşembe", "d4": "Cuma", "d5": "Cumartesi", "d6": "Pazar", "h1": "Taze balık", "p1": "Yunan taze balık ve deniz ürünü yemeklerinin yanında Barbouni’nin bir de sushi bölümü vardır. Sushiyi özel kılan, buranın bir balık restoranı olmasıdır. Bu yüzden her zaman taze balıkla çalışılır.", "h2": "İyi bir karışım", "p2": "Klasik roll’lar (California, Spicy Tuna, Philadelphia), nigiri, sashimi ve hafif bir füzyon dokunuşu olan birkaç imza roll vardır. Sushi tazedir, iyi hazırlanır ve güzel sunulur. Karıştırabilirsin: Yunan deniz ürünleriyle başlayıp sushiye geçmek, ya da deniz manzarasıyla bütün bir sushi akşamı yapmak.", "h3": "Rezervasyon", "p3": "Özellikle su kenarında oturmak istiyorsan önceden rezervasyon yap."}, "es": {"hoursH": "Horarios", "gmaps": "Google Maps", "iphone": "iPhone", "bookBtn": "Reservar", "title": "Barbouni", "d0": "Lunes", "d1": "Martes", "d2": "Miércoles", "d3": "Jueves", "d4": "Viernes", "d5": "Sábado", "d6": "Domingo", "h1": "Pescado fresco", "p1": "Además de los platos griegos de pescado fresco y marisco, Barbouni también tiene una parte de sushi. Lo que hace especial al sushi es que esto es un restaurante de pescado. Así que siempre trabajan con pescado fresco.", "h2": "Una buena mezcla", "p2": "Hay rolls clásicos (California, Spicy Tuna, Philadelphia), nigiri, sashimi y algunos rolls de la casa con un ligero toque fusion. El sushi es fresco, está bien preparado y bien presentado. Puedes mezclar: empezar con marisco griego y luego pasar al sushi, o hacer una noche entera de sushi con vistas al mar.", "h3": "Reserva", "p3": "Reserva antes, sobre todo si quieres sentarte junto al agua."}};</script>
+      </section>
+
+      <section class="tn-card">
+        <h2 data-i18n="hFacts">In het kort</h2>
+        <ul class="facts">
+          <li><span aria-hidden="true" class="f-ic"><svg viewbox="0 0 24 24"><path d="M7 3v7a2 2 0 0 0 4 0V3M9 10v11M16 3c-1.5 1.5-2 4-2 6.5 0 1.5.8 2.5 2 2.5v9" fill="none" stroke="#12393b" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path></svg></span><span><b data-i18n="f1T">Soort restaurant</b><span data-i18n="f1">Visrestaurant met eigen sushibar</span></span></li>
+          <li><span aria-hidden="true" class="f-ic"><svg viewbox="0 0 24 24"><path d="M19 4C11 4 6 9 6 17c0 1.5.3 2.5.8 3C13.5 20 19 14.5 19 4zM6 20l7-7" fill="none" stroke="#12393b" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path></svg></span><span><b data-i18n="f2T">Bekend om</b><span data-i18n="f2">Sushi van een Japanse chef met verse vis</span></span></li>
+          <li><span aria-hidden="true" class="f-ic"><svg viewbox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 1 1 13 0c0 5.4-6.5 11-6.5 11z" fill="none" stroke="#12393b" stroke-linejoin="round" stroke-width="1.8"></path><circle cx="12" cy="10" fill="none" r="2.2" stroke="#12393b" stroke-width="1.8"></circle></svg></span><span><b data-i18n="f3T">Adres</b><span data-i18n="f3">Georgiou Averof 26, Kos-stad</span></span></li>
+          <li><span aria-hidden="true" class="f-ic"><svg viewbox="0 0 24 24"><circle cx="12" cy="12" fill="none" r="8.5" stroke="#12393b" stroke-width="1.8"></circle><path d="M12 7.5V12l3 2" fill="none" stroke="#12393b" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path></svg></span><span><b data-i18n="f4T">Openingstijden</b><span data-i18n="f4">Dagelijks 13:30 – 24:00; sushibar gesloten op dinsdag</span></span></li>
+          <li><span aria-hidden="true" class="f-ic"><svg viewbox="0 0 24 24"><rect fill="none" height="15" rx="2" stroke="#12393b" stroke-width="1.8" width="16" x="4" y="5"></rect><path d="M4 10h16M8 3v4M16 3v4M8.5 15l2.5 2.5 4.5-4.5" fill="none" stroke="#12393b" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path></svg></span><span><b data-i18n="f5T">Handig om te weten</b><span data-i18n="f5">Keuken tot 22:30; terras direct aan zee</span></span></li>
+        </ul>
+        <div class="contact-row">
+          <a class="map-btn" href="https://www.i-host.gr/Reservations/New?restaurant=751&amp;channel=website&amp;lang=eng" target="_blank" rel="noopener"><svg class="map-logo" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 10h16M8 3v4M16 3v4M9 15l2 2 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="btn1">Reserveren</span></a>
+          <a class="map-btn" href="tel:+302242020170"><svg class="map-logo" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1 11.4 11.4 0 0 0 .57 3.6 1 1 0 0 1-.25 1L6.6 10.8z"/></svg><span data-i18n="btn2">Bellen</span></a>
+          <a class="map-btn" href="https://wa.me/306955154525" target="_blank" rel="noopener"><svg aria-hidden="true" class="map-logo" height="20" viewBox="0 0 24 24" width="20"><path d="M12.04 2C6.58 2 2.15 6.4 2.15 11.83c0 1.74.46 3.44 1.33 4.94L2 22l5.39-1.41a10 10 0 0 0 4.65 1.18h.01c5.46 0 9.89-4.4 9.89-9.83C21.94 6.4 17.5 2 12.04 2zm5.76 13.98c-.24.68-1.4 1.25-1.94 1.33-.5.07-1.13.1-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.17-4.93-4.36-.14-.19-1.17-1.56-1.17-2.97 0-1.41.74-2.1 1-2.39.26-.28.57-.35.76-.35h.55c.17 0 .41-.07.64.49.24.58.81 2 .88 2.14.07.14.12.31.02.5-.1.19-.14.31-.28.48-.14.17-.3.37-.42.5-.14.14-.28.29-.12.56.16.28.71 1.17 1.53 1.9 1.05.93 1.94 1.22 2.21 1.36.28.14.44.12.6-.07.17-.19.7-.81.89-1.09.19-.28.37-.23.64-.14.26.09 1.67.79 1.96.93.28.14.47.21.54.33.07.12.07.68-.17 1.36z" fill="currentColor"></path></svg><span data-i18n="btn3">WhatsApp</span></a>
+          <a class="map-btn" href="http://www.ilovebarbouni.com/" target="_blank" rel="noopener"><svg class="map-logo" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="8.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.8 12h16.4M12 3.8c2.4 2.3 2.4 14.1 0 16.4M12 3.8c-2.4 2.3-2.4 14.1 0 16.4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span data-i18n="btn4">Website</span></a>
+          <a class="map-btn" href="https://www.instagram.com/ilovebarbouni/" target="_blank" rel="noopener"><svg class="map-logo" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="3.4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="16.6" cy="7.4" r="1" fill="currentColor"/></svg><span data-i18n="btn5">Instagram</span></a>
+          <a class="map-btn" href="https://www.facebook.com/barbouni.byediaroglou" target="_blank" rel="noopener"><svg class="map-logo" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M14 8.5V7.2c0-.7.2-1.2 1.2-1.2H16.5V3.5h-2.1C12.2 3.5 11 4.8 11 7v1.5H9v2.7h2V20.5h3V11.2h2.2l.3-2.7H14z" fill="currentColor"/></svg><span data-i18n="btn6">Facebook</span></a>
+        </div>
+      </section>
+<section class="tn-card">
+<h2 data-i18n="hLoc">Locatie</h2>
+<div class="map-row">
+<a class="map-btn" href="https://www.google.com/maps/search/?api=1&amp;query=36.8986694%2C27.2864567" rel="noopener" target="_blank"><img alt="" class="map-logo" height="24" src="img/icons/google-maps.png" width="24"/><span>Google</span></a>
+<a class="map-btn" href="https://maps.apple.com/?q=36.8986694%2C27.2864567" rel="noopener" target="_blank"><img alt="" class="map-logo" height="24" src="img/icons/apple-maps.png" width="24"/><span>Apple</span></a>
+</div>
+</section>
+      <section class="tn-card">
+        <h2 data-i18n="hPhotos">Sfeer &amp; sushi</h2>
+        <p class="gal-hint" data-i18n="galHint">Tik op een foto om hem groter te bekijken</p>
+        <div class="photo-gallery">
+          <img src="img/hk/sushi-barbouni-hero.svg" class="hk-zoom" alt="Het lichte terras en de bar van Barbouni aan zee overdag" loading="lazy" data-alt="altHero">
+          <img src="img/hk/sushi-barbouni-01.svg" class="hk-zoom" alt="Verschillende sushirolls op bananenblad bij Barbouni" loading="lazy" data-alt="alt1">
+          <img src="img/hk/sushi-barbouni-02.svg" class="hk-zoom" alt="Sushi en andere gerechten aan een tafel met uitzicht op zee bij Barbouni" loading="lazy" data-alt="alt2">
+          <img src="img/hk/sushi-barbouni-03.svg" class="hk-zoom" alt="Sushirolls met krokante topping en sesam bij Barbouni" loading="lazy" data-alt="alt3">
+          <img src="img/hk/sushi-barbouni-04.svg" class="hk-zoom" alt="Sushiroll met zalm, avocado en saus bij Barbouni" loading="lazy" data-alt="alt4">
+          <img src="img/hk/sushi-barbouni-05.svg" class="hk-zoom" alt="Sushirolls met groene kruiden en sojasaus bij Barbouni" loading="lazy" data-alt="alt5">
+          <img src="img/hk/sushi-barbouni-06.svg" class="hk-zoom" alt="Verschillende kleine sushirolls op een gedekte tafel bij Barbouni" loading="lazy" data-alt="alt6">
+          <img src="img/hk/sushi-barbouni-07.svg" class="hk-zoom" alt="Twee schalen met uramaki en maki bij Barbouni" loading="lazy" data-alt="alt7">
+          <img src="img/hk/sushi-barbouni-08.svg" class="hk-zoom" alt="Drie verschillende schalen sushi bij Barbouni" loading="lazy" data-alt="alt8">
+          <img src="img/hk/sushi-barbouni-09.svg" class="hk-zoom" alt="Sushiroll met krokante topping bij Barbouni" loading="lazy" data-alt="alt9">
+          <img src="img/hk/sushi-barbouni-10.svg" class="hk-zoom" alt="Maki en andere sushirolls op een tafel bij Barbouni" loading="lazy" data-alt="alt10">
+          <img src="img/hk/sushi-barbouni-11.svg" class="hk-zoom" alt="Sushiroll met rode peper en saus op een bananenblad bij Barbouni" loading="lazy" data-alt="alt11">
+          <img src="img/hk/sushi-barbouni-12.svg" class="hk-zoom" alt="Sushiroll met donkere saus, sesam en gember bij Barbouni" loading="lazy" data-alt="alt12">
+          <img src="img/hk/sushi-barbouni-13.svg" class="hk-zoom" alt="Het terras van Barbouni aan zee in de avond" loading="lazy" data-alt="alt13">
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<div id="lbLb" hidden role="dialog" aria-modal="true">
+  <button type="button" id="lbLbClose" aria-label="Sluiten">✕</button>
+  <img id="lbLbImg" src="" alt="">
+</div>
+
+<nav class="dock">
+  <a href="index.html"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1v-9.5z"/></svg></span><span data-i18n="navHome">Home</span></a>
+  <a href="account.html"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4zm0 2c-4.2 0-7 2.1-7 4.2V20h14v-1.8C19 16.1 16.2 14 12 14z"/></svg></span><span data-i18n="navAccount">Mijn account</span></a>
+  <a href="verlanglijst.html"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 4.6-7 9-7 9z"/></svg></span><span data-i18n="navFav">Favorieten</span></a>
+  <button type="button" id="homeSettings"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm9 4-2.1.6a7.7 7.7 0 0 1-.8 1.9l1.2 1.8-1.8 1.8-1.8-1.2a7.7 7.7 0 0 1-1.9.8L12 21l-.6-2.1a7.7 7.7 0 0 1-1.9-.8l-1.8 1.2-1.8-1.8 1.2-1.8a7.7 7.7 0 0 1-.8-1.9L3 12l2.1-.6a7.7 7.7 0 0 1 .8-1.9L4.7 7.7 6.5 5.9l1.8 1.2a7.7 7.7 0 0 1 1.9-.8L12 3l.6 2.1c.7.1 1.3.4 1.9.8l1.8-1.2 1.8 1.8-1.2 1.8c.4.6.7 1.2.8 1.9L21 12z"/></svg></span><span data-i18n="navSet">Instellingen</span></button>
+  <button type="button" id="langBtn" aria-haspopup="true" aria-expanded="false"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 12h16M12 4c2.5 2.4 2.5 13.6 0 16M12 4c-2.5 2.4-2.5 13.6 0 16" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span><span><span id="flag">🇳🇱</span> <span data-i18n="navLang">Taal</span></span></button>
+</nav>
+<div class="overlay" id="overlay"></div>
+<div class="lang-menu" id="langMenu">
+  <button class="lang-option" data-lang="nl" data-flag="🇳🇱" type="button">🇳🇱 Nederlands</button>
+  <button class="lang-option" data-lang="de" data-flag="🇩🇪" type="button">🇩🇪 Deutsch</button>
+  <button class="lang-option" data-lang="en" data-flag="🇬🇧" type="button">🇬🇧 English</button>
+  <button class="lang-option" data-lang="it" data-flag="🇮🇹" type="button">🇮🇹 Italiano</button>
+  <button class="lang-option" data-lang="tr" data-flag="🇹🇷" type="button">🇹🇷 Türkçe</button>
+  <button class="lang-option" data-lang="es" data-flag="🇪🇸" type="button">🇪🇸 Español</button>
+</div>
+
 <script>
-(function(){
-  function setLang(l) {
-    if (!window.HK_DICT[l]) l = 'nl';
-    localStorage.setItem('hk-lang', l);
-    document.documentElement.lang = l;
-    var d = window.HK_DICT[l];
-    document.querySelectorAll('[data-i18n]').forEach(function(el){
-      var k = el.getAttribute('data-i18n');
-      if (d[k]) el.textContent = d[k];
-    });
-    var opt = document.querySelector('.lang-option[data-lang="'+l+'"]');
-    if (opt) {
-      document.getElementById('flag').textContent = opt.getAttribute('data-flag');
-      document.getElementById('code').textContent = l.toUpperCase();
-    }
-    document.querySelectorAll('.lang-option').forEach(function(o){
-      o.classList.toggle('active', o.getAttribute('data-lang') === l);
-    });
-    closeMenu();
+window.HK_PAGE = {
+  "nl": {
+    "title": "Barbouni",
+    "hStory": "Sushi van een Japanse chef aan zee",
+    "hFacts": "In het kort",
+    "hLoc": "Locatie",
+    "hPhotos": "Sfeer & sushi",
+    "galHint": "Tik op een foto om hem groter te bekijken",
+    "s1": "Barbouni is een visrestaurant direct aan zee in Kos-stad. Sinds een aantal jaren werkt er een Japanse chef, die de sushi ter plaatse maakt.",
+    "s2": "Juist omdat Barbouni een visrestaurant is, ben je hier altijd verzekerd van verse vis. Dat proef je in de sushi, waarin Japanse technieken samengaan met vis en zeevruchten uit de Egeïsche Zee.",
+    "s3": "De chef houdt de smaken helder en speelt met het contrast tussen zachte vis, sushirijst en krokante toevoegingen. Zo blijft de smaak van de vis zelf goed herkenbaar.",
+    "s4": "Je eet op het overdekte terras met uitzicht op zee; reserveer vooraf als je aan het water wilt zitten. De sushibar is iedere dinsdag gesloten, ook al is de rest van het restaurant dan open.",
+    "f1T": "Soort restaurant",
+    "f1": "Visrestaurant met eigen sushibar",
+    "f2T": "Bekend om",
+    "f2": "Sushi van een Japanse chef met verse vis",
+    "f3T": "Adres",
+    "f3": "Georgiou Averof 26, Kos-stad",
+    "f4T": "Openingstijden",
+    "f4": "Dagelijks 13:30 – 24:00; sushibar gesloten op dinsdag",
+    "f5T": "Handig om te weten",
+    "f5": "Keuken tot 22:30; terras direct aan zee",
+    "btn1": "Reserveren",
+    "btn2": "Bellen",
+    "btn3": "WhatsApp",
+    "btn4": "Website",
+    "btn5": "Instagram",
+    "btn6": "Facebook",
+    "altHero": "Het lichte terras en de bar van Barbouni aan zee overdag",
+    "alt1": "Verschillende sushirolls op bananenblad bij Barbouni",
+    "alt2": "Sushi en andere gerechten aan een tafel met uitzicht op zee bij Barbouni",
+    "alt3": "Sushirolls met krokante topping en sesam bij Barbouni",
+    "alt4": "Sushiroll met zalm, avocado en saus bij Barbouni",
+    "alt5": "Sushirolls met groene kruiden en sojasaus bij Barbouni",
+    "alt6": "Verschillende kleine sushirolls op een gedekte tafel bij Barbouni",
+    "alt7": "Twee schalen met uramaki en maki bij Barbouni",
+    "alt8": "Drie verschillende schalen sushi bij Barbouni",
+    "alt9": "Sushiroll met krokante topping bij Barbouni",
+    "alt10": "Maki en andere sushirolls op een tafel bij Barbouni",
+    "alt11": "Sushiroll met rode peper en saus op een bananenblad bij Barbouni",
+    "alt12": "Sushiroll met donkere saus, sesam en gember bij Barbouni",
+    "alt13": "Het terras van Barbouni aan zee in de avond"
+  },
+  "de": {
+    "title": "Barbouni",
+    "hStory": "Sushi von einem japanischen Koch am Meer",
+    "hFacts": "Auf einen Blick",
+    "hLoc": "Standort",
+    "hPhotos": "Atmosphäre & Sushi",
+    "galHint": "Tippe auf ein Foto, um es größer anzusehen",
+    "s1": "Barbouni ist ein Fischrestaurant direkt am Meer in Kos-Stadt. Seit einigen Jahren arbeitet hier ein japanischer Koch, der das Sushi frisch vor Ort zubereitet.",
+    "s2": "Gerade weil Barbouni ein Fischrestaurant ist, kannst du dich hier immer auf fangfrischen Fisch verlassen. Das schmeckt man im Sushi, das japanische Techniken mit Fisch und Meeresfrüchten aus der Ägäis verbindet.",
+    "s3": "Der Koch hält die Aromen klar und spielt mit dem Kontrast zwischen zartem Fisch, Sushireis und knusprigen Akzenten. So bleibt der Eigengeschmack des Fisches deutlich im Vordergrund.",
+    "s4": "Du isst auf der überdachten Terrasse mit Meerblick; reserviere im Voraus, wenn du direkt am Wasser sitzen möchtest. Die Sushibar ist jeden Dienstag geschlossen, auch wenn der Rest des Restaurants geöffnet hat.",
+    "f1T": "Art des Restaurants",
+    "f1": "Fischrestaurant mit eigener Sushibar",
+    "f2T": "Bekannt für",
+    "f2": "Sushi von einem japanischen Koch mit frischem Fisch",
+    "f3T": "Adresse",
+    "f3": "Georgiou Averof 26, Kos-Stadt",
+    "f4T": "Öffnungszeiten",
+    "f4": "Täglich 13:30 – 24:00; Sushibar dienstags geschlossen",
+    "f5T": "Gut zu wissen",
+    "f5": "Küche bis 22:30; Terrasse direkt am Meer",
+    "btn1": "Reservieren",
+    "btn2": "Anrufen",
+    "btn3": "WhatsApp",
+    "btn4": "Website",
+    "btn5": "Instagram",
+    "btn6": "Facebook",
+    "altHero": "Die helle Terrasse und Bar von Barbouni am Meer tagsüber",
+    "alt1": "Verschiedene Sushi-Rolls auf einem Bananenblatt bei Barbouni",
+    "alt2": "Sushi und weitere Gerichte an einem Tisch mit Meerblick bei Barbouni",
+    "alt3": "Sushi-Rolls mit knusprigem Topping und Sesam bei Barbouni",
+    "alt4": "Sushi-Roll mit Lachs, Avocado und Sauce bei Barbouni",
+    "alt5": "Sushi-Rolls mit frischen Kräutern und Sojasauce bei Barbouni",
+    "alt6": "Verschiedene kleine Sushi-Rolls auf einem gedeckten Tisch bei Barbouni",
+    "alt7": "Zwei Platten mit Uramaki und Maki bei Barbouni",
+    "alt8": "Drei verschiedene Sushi-Platten bei Barbouni",
+    "alt9": "Sushi-Roll mit knusprigem Topping bei Barbouni",
+    "alt10": "Maki und weitere Sushi-Rolls auf einem Tisch bei Barbouni",
+    "alt11": "Sushi-Roll mit roter Chili und Sauce auf einem Bananenblatt bei Barbouni",
+    "alt12": "Sushi-Roll mit dunkler Sauce, Sesam und Ingwer bei Barbouni",
+    "alt13": "Die Terrasse von Barbouni am Meer am Abend"
+  },
+  "en": {
+    "title": "Barbouni",
+    "hStory": "Sushi by a Japanese chef right by the sea",
+    "hFacts": "At a glance",
+    "hLoc": "Location",
+    "hPhotos": "Atmosphere & sushi",
+    "galHint": "Tap a photo to view it larger",
+    "s1": "Barbouni is a seafood restaurant right on the water in Kos Town. For several years now, a Japanese chef has been preparing sushi fresh on site.",
+    "s2": "Precisely because Barbouni is a fish restaurant, fresh catch is guaranteed. You taste it in every bite, where Japanese technique meets fish and seafood from the Aegean Sea.",
+    "s3": "The chef keeps flavours clean and plays with the contrast between tender fish, seasoned sushi rice and crisp accents so the natural taste of the fish shines through.",
+    "s4": "You dine on the covered seaside terrace; book ahead if you want a waterfront table. Note that the sushi bar is closed every Tuesday, even though the rest of the restaurant is open.",
+    "f1T": "Type of restaurant",
+    "f1": "Seafood restaurant with its own sushi bar",
+    "f2T": "Known for",
+    "f2": "Sushi by a Japanese chef using fresh fish",
+    "f3T": "Address",
+    "f3": "Georgiou Averof 26, Kos Town",
+    "f4T": "Opening hours",
+    "f4": "Daily 13:30 – 24:00; sushi bar closed Tuesdays",
+    "f5T": "Good to know",
+    "f5": "Kitchen until 22:30; terrace right on the sea",
+    "btn1": "Reserve",
+    "btn2": "Call",
+    "btn3": "WhatsApp",
+    "btn4": "Website",
+    "btn5": "Instagram",
+    "btn6": "Facebook",
+    "altHero": "The bright terrace and bar of Barbouni by the sea during the day",
+    "alt1": "Assorted sushi rolls on a banana leaf at Barbouni",
+    "alt2": "Sushi and other dishes on a sea-view table at Barbouni",
+    "alt3": "Sushi rolls with crispy topping and sesame at Barbouni",
+    "alt4": "Sushi roll with salmon, avocado and sauce at Barbouni",
+    "alt5": "Sushi rolls with green herbs and soy sauce at Barbouni",
+    "alt6": "Small sushi rolls on a set table at Barbouni",
+    "alt7": "Two platters of uramaki and maki at Barbouni",
+    "alt8": "Three different sushi platters at Barbouni",
+    "alt9": "Sushi roll with crispy topping at Barbouni",
+    "alt10": "Maki and other sushi rolls on a table at Barbouni",
+    "alt11": "Sushi roll with red chilli and sauce on a banana leaf at Barbouni",
+    "alt12": "Sushi roll with dark sauce, sesame and ginger at Barbouni",
+    "alt13": "The seaside terrace of Barbouni in the evening"
+  },
+  "it": {
+    "title": "Barbouni",
+    "hStory": "Sushi di uno chef giapponese in riva al mare",
+    "hFacts": "In breve",
+    "hLoc": "Posizione",
+    "hPhotos": "Atmosfera & sushi",
+    "galHint": "Tocca una foto per ingrandirla",
+    "s1": "Barbouni è un ristorante di pesce direttamente sul mare nella città di Kos. Da diversi anni vi lavora uno chef giapponese che prepara il sushi al momento.",
+    "s2": "Proprio perché Barbouni è un ristorante di pesce, la freschezza del pescato è sempre garantita. Lo si sente nel sushi, dove le tecniche giapponesi incontrano il pesce e i frutti di mare del Mar Egeo.",
+    "s3": "Lo chef mantiene sapori puliti e gioca sul contrasto tra pesce tenero, riso per sushi e tocchi croccanti, lasciando sempre protagonista il gusto autentico del pesce.",
+    "s4": "Si cena sulla terrazza coperta vista mare; prenota in anticipo se vuoi sederti a filo d'acqua. Il sushi bar è chiuso ogni martedì, anche se il resto del ristorante rimane aperto.",
+    "f1T": "Tipo di ristorante",
+    "f1": "Ristorante di pesce con sushi bar interno",
+    "f2T": "Famoso per",
+    "f2": "Sushi di uno chef giapponese con pesce fresco",
+    "f3T": "Indirizzo",
+    "f3": "Georgiou Averof 26, Città di Kos",
+    "f4T": "Orari di apertura",
+    "f4": "Tutti i giorni 13:30 – 24:00; sushi bar chiuso martedì",
+    "f5T": "Utile da sapere",
+    "f5": "Cucina fino alle 22:30; terrazza direttamente sul mare",
+    "btn1": "Prenota",
+    "btn2": "Chiama",
+    "btn3": "WhatsApp",
+    "btn4": "Sito web",
+    "btn5": "Instagram",
+    "btn6": "Facebook",
+    "altHero": "La terrazza luminosa e il bar di Barbouni sul mare di giorno",
+    "alt1": "Vari sushi roll su foglia di banano da Barbouni",
+    "alt2": "Sushi e altri piatti a un tavolo vista mare da Barbouni",
+    "alt3": "Sushi roll con topping croccante e sesamo da Barbouni",
+    "alt4": "Sushi roll con salmone, avocado e salsa da Barbouni",
+    "alt5": "Sushi roll con erbe fresche e salsa di soia da Barbouni",
+    "alt6": "Piccoli sushi roll su una tavola apparecchiata da Barbouni",
+    "alt7": "Due piatti con uramaki e maki da Barbouni",
+    "alt8": "Tre diversi piatti di sushi da Barbouni",
+    "alt9": "Sushi roll con topping croccante da Barbouni",
+    "alt10": "Maki e altri sushi roll su un tavolo da Barbouni",
+    "alt11": "Sushi roll con peperoncino rosso e salsa su foglia di banano da Barbouni",
+    "alt12": "Sushi roll con salsa scura, sesamo e zenzero da Barbouni",
+    "alt13": "La terrazza di Barbouni sul mare di sera"
+  },
+  "tr": {
+    "title": "Barbouni",
+    "hStory": "Deniz kenarında Japon şeften sushi",
+    "hFacts": "Kısaca",
+    "hLoc": "Konum",
+    "hPhotos": "Atmosfer & sushi",
+    "galHint": "Büyütmek için bir fotoğrafa dokunun",
+    "s1": "Barbouni, Kos şehrinde doğrudan denizin kenarında yer alan bir balık restoranı. Birkaç yıldır burada çalışan Japon şef, sushileri taze olarak yerinde hazırlıyor.",
+    "s2": "Barbouni bir balık restoranı olduğu için taze balık burada her zaman garanti. Japon tekniklerinin Ege Denizi balıkları ve deniz ürünleriyle buluştuğu bu sushilerde farkı hemen tadıyorsunuz.",
+    "s3": "Şef tatları net tutuyor; yumuşak balık, sushi pirinci ve çıtır dokunuşlar arasındaki kontrastla balığın kendi lezzetini ön planda bırakıyor.",
+    "s4": "Deniz manzaralı üstü kapalı terasta yemek yiyorsunuz; su kenarında masa için önceden rezervasyon yaptırın. Restoranın geri kalanı açık olsa da sushi bar her salı kapalıdır.",
+    "f1T": "Restoran türü",
+    "f1": "Kendi sushi barına sahip balık restoranı",
+    "f2T": "Bilinen lezzetler",
+    "f2": "Japon şeften taze balıkla hazırlanan sushi",
+    "f3T": "Adres",
+    "f3": "Georgiou Averof 26, Kos şehri",
+    "f4T": "Çalışma saatleri",
+    "f4": "Her gün 13:30 – 24:00; sushi bar salı kapalı",
+    "f5T": "Bilmekte fayda var",
+    "f5": "Mutfak 22:30'a kadar açık; doğrudan deniz kenarında teras",
+    "btn1": "Rezervasyon",
+    "btn2": "Ara",
+    "btn3": "WhatsApp",
+    "btn4": "Web sitesi",
+    "btn5": "Instagram",
+    "btn6": "Facebook",
+    "altHero": "Gündüz deniz kenarında Barbouni'nin aydınlık terası ve barı",
+    "alt1": "Barbouni'de muz yaprağı üzerinde çeşitli sushi roll'lar",
+    "alt2": "Barbouni'de deniz manzaralı masada sushi ve diğer yemekler",
+    "alt3": "Barbouni'de çıtır kaplamalı ve susamlı sushi roll'lar",
+    "alt4": "Barbouni'de somon, avokado ve soslu sushi roll",
+    "alt5": "Barbouni'de taze otlar ve soya soslu sushi roll'lar",
+    "alt6": "Barbouni'de kurulu masada çeşitli küçük sushi roll'lar",
+    "alt7": "Barbouni'de uramaki ve maki dolu iki tabak",
+    "alt8": "Barbouni'de üç farklı sushi tabağı",
+    "alt9": "Barbouni'de çıtır kaplamalı sushi roll",
+    "alt10": "Barbouni'de bir masada maki ve diğer sushi roll'lar",
+    "alt11": "Barbouni'de muz yaprağı üzerinde kırmızı biberli ve soslu sushi roll",
+    "alt12": "Barbouni'de koyu soslu, susamlı ve zencefilli sushi roll",
+    "alt13": "Akşam vakti deniz kenarında Barbouni terası"
+  },
+  "es": {
+    "title": "Barbouni",
+    "hStory": "Sushi de un chef japonés junto al mar",
+    "hFacts": "En resumen",
+    "hLoc": "Ubicación",
+    "hPhotos": "Ambiente y sushi",
+    "galHint": "Toca una foto para verla más grande",
+    "s1": "Barbouni es un restaurante de pescado situado directamente frente al mar en la ciudad de Kos. Desde hace varios años trabaja allí un chef japonés que prepara el sushi al momento.",
+    "s2": "Precisamente porque Barbouni es un restaurante de pescado, la frescura está garantizada. Se nota en cada pieza, donde la técnica japonesa se une al pescado y marisco del mar Egeo.",
+    "s3": "El chef mantiene sabores limpios y juega con el contraste entre el pescado tierno, el arroz de sushi y los toques crujientes, dejando que el sabor natural del pescado destaque.",
+    "s4": "Cenas en la terraza cubierta con vistas al mar; reserva con antelación si quieres mesa junto al agua. La barra de sushi cierra todos los martes, aunque el resto del restaurante permanece abierto.",
+    "f1T": "Tipo de restaurante",
+    "f1": "Restaurante de pescado con barra de sushi propia",
+    "f2T": "Conocido por",
+    "f2": "Sushi de un chef japonés con pescado fresco",
+    "f3T": "Dirección",
+    "f3": "Georgiou Averof 26, Ciudad de Kos",
+    "f4T": "Horario",
+    "f4": "Todos los días 13:30 – 24:00; barra de sushi cerrada los martes",
+    "f5T": "Conviene saber",
+    "f5": "Cocina hasta las 22:30; terraza frente al mar",
+    "btn1": "Reservar",
+    "btn2": "Llamar",
+    "btn3": "WhatsApp",
+    "btn4": "Web",
+    "btn5": "Instagram",
+    "btn6": "Facebook",
+    "altHero": "La luminosa terraza y barra de Barbouni frente al mar de día",
+    "alt1": "Varios rolls de sushi sobre hoja de plátano en Barbouni",
+    "alt2": "Sushi y otros platos en una mesa con vistas al mar en Barbouni",
+    "alt3": "Rolls de sushi con cobertura crujiente y sésamo en Barbouni",
+    "alt4": "Roll de sushi con salmón, aguacate y salsa en Barbouni",
+    "alt5": "Rolls de sushi con hierbas frescas y salsa de soja en Barbouni",
+    "alt6": "Varios rolls pequeños de sushi sobre una mesa puesta en Barbouni",
+    "alt7": "Dos bandejas de uramaki y maki en Barbouni",
+    "alt8": "Tres bandejas diferentes de sushi en Barbouni",
+    "alt9": "Roll de sushi con cobertura crujiente en Barbouni",
+    "alt10": "Maki y otros rolls de sushi en una mesa de Barbouni",
+    "alt11": "Roll de sushi con chile rojo y salsa sobre hoja de plátano en Barbouni",
+    "alt12": "Roll de sushi con salsa oscura, sésamo y jengibre en Barbouni",
+    "alt13": "La terraza de Barbouni frente al mar por la noche"
   }
-  var langBtn = document.getElementById('langBtn');
-  var langMenu = document.getElementById('langMenu');
-  function openMenu(){ langMenu.classList.add('open'); }
-  function closeMenu(){ langMenu.classList.remove('open'); }
-  langBtn.addEventListener('click', function(e){
-    e.stopPropagation();
-    langMenu.classList.contains('open') ? closeMenu() : openMenu();
+};
+</script>
+<script src="home-dict.js?v=67"></script>
+<script>Object.keys(window.HK_PAGE).forEach(function (l) { window.HK_DICT[l] = Object.assign(window.HK_DICT[l] || {}, window.HK_PAGE[l]); });</script>
+<script src="hello-kos-i18n.js?v=20261208a"></script>
+<script src="hk-hero.js?v=1"></script>
+<script src="home.js?v=67"></script>
+<script>
+(function () {
+  var KEY = "hk-favorites", ID = "sushi-barbouni";
+  var ITEM = { id: ID, name: "Barbouni", photo: "img/hk/sushi-barbouni-hero.svg", link: "sushi-barbouni.html" };
+  var btn = document.getElementById("favBtn");
+  function list() { try { var r = JSON.parse(localStorage.getItem(KEY) || "[]"); return Array.isArray(r) ? r : []; } catch (e) { return []; } }
+  function has() { return list().some(function (x) { return x && x.id === ID; }); }
+  function label() { var d = window.HK_DICT, l = document.documentElement.lang || "nl"; return (d && d[l] && d[l].favAdd) || "Bewaar als favoriet"; }
+  function render() { var on = has(); btn.classList.toggle("on", on); btn.setAttribute("aria-pressed", on ? "true" : "false"); btn.setAttribute("aria-label", label()); }
+  btn.addEventListener("click", function (e) {
+    e.preventDefault(); e.stopPropagation();
+    var on = has(), items = list().filter(function (x) { return x && x.id !== ID; });
+    if (!on) items.push(ITEM);
+    try { localStorage.setItem(KEY, JSON.stringify(items)); } catch (err) {}
+    try { document.dispatchEvent(new CustomEvent("hk-fav")); } catch (err) {}
+    render();
   });
-  document.addEventListener('click', closeMenu);
-  document.querySelectorAll('.lang-option').forEach(function(btn){
-    btn.addEventListener('click', function(){ setLang(btn.getAttribute('data-lang')); });
-  });
-  setLang(localStorage.getItem('hk-lang') || 'nl');
+  document.addEventListener("hk-fav", render);
+  document.addEventListener("hk-lang", render);
+  window.addEventListener("storage", function (e) { if (e.key === KEY) render(); });
+  render();
+  var lb = document.getElementById("lbLb"), lbImg = document.getElementById("lbLbImg");
+  document.querySelectorAll("img.hk-zoom").forEach(function (im) { im.addEventListener("click", function () { lbImg.src = im.src; lb.hidden = false; }); });
+  document.getElementById("lbLbClose").addEventListener("click", function () { lb.hidden = true; });
+  lb.addEventListener("click", function (e) { if (e.target === lb) lb.hidden = true; });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !lb.hidden) lb.hidden = true; });
 })();
 </script>
-<script src="hello-kos-i18n.js?v=20261208a"></script>
 <script src="hk-click.js?v=2" defer></script>
+<script>
+(function(){function setAlt(){var d=(window.HK_PAGE||{})[document.documentElement.lang]||window.HK_PAGE.nl;document.querySelectorAll("img[data-alt]").forEach(function(im){var v=d[im.getAttribute("data-alt")];if(v)im.alt=v;});}
+setAlt();new MutationObserver(setAlt).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});})();
+</script>
 </body>
 </html>
