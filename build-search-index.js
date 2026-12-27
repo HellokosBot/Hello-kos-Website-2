@@ -66,7 +66,7 @@ function collectStrings(value, out) {
     const t = plain(value);
     if (t) out.push(t);
   } else if (value && typeof value === "object") {
-    Object.keys(value).forEach(function (k) { collectStrings(value[k], out); });
+    Object.keys(value).forEach(function (k) { if (!/^alt(d+|Hero)$/i.test(k)) collectStrings(value[k], out); });
   }
   return out;
 }
@@ -107,7 +107,8 @@ function pageRecord(file, html) {
   const blocks = []
     .concat(objectsMatching(html, /HK_DICT\s*=/))
     .concat(objectsMatching(html, /I18N\s*=/))
-    .concat(objectsMatching(html, /var\s+dict\s*=/));
+    .concat(objectsMatching(html, /var\s+dict\s*=/))
+    .concat(objectsMatching(html, /HK_PAGE\s*=/));
   const byLang = {};
   LANGS.forEach(function (lang) { byLang[lang] = []; });
   blocks.forEach(function (obj) {
@@ -152,7 +153,7 @@ function pageRecord(file, html) {
 }
 
 const files = fs.readdirSync(ROOT).filter(function (name) {
-  return name.endsWith(".html") && name !== "index.html" && name !== "beheer.html" && name !== "pushbericht.html" && name !== "transfer-voorbeeld.html";
+  return name.endsWith(".html") && !name.startsWith("preview-") && name !== "index.html" && name !== "beheer.html" && name !== "pushbericht.html" && name !== "transfer-voorbeeld.html";
 }).sort();
 
 const pages = [];
