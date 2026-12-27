@@ -1,158 +1,434 @@
 <!DOCTYPE html>
-<html lang="nl" data-hk-own="1">
+<html lang="nl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1">
-  <meta name="theme-color" content="#0D1F1F">
-  <title>Marina Cafe – Hello Kos</title>
-  <style>
-    :root {
-      --petrol: #3A9A9A; --petrol-dark: #2A7A7A; --petrol-deep: #1A4A4A;
-      --bg: #0D1A1A; --bg-card: #152525; --bg-header: rgba(13, 26, 26, 0.92);
-      --text: #E8EDE8; --text-soft: #A0B0A0;
-      --border: rgba(58, 154, 154, 0.18); --gold: #E0B040; --gold-dark: #C4920F;
-      --safe-top: env(safe-area-inset-top, 0px); --safe-bottom: env(safe-area-inset-bottom, 0px);
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: var(--bg); color: var(--text); line-height: 1.55;
-      padding-top: var(--safe-top); padding-bottom: var(--safe-bottom);
-    }
-    .app-header {
-      position: sticky; top: 0; z-index: 100;
-      display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
-      padding: 14px 16px; background: var(--bg-header);
-      backdrop-filter: blur(18px); border-bottom: 1px solid var(--border);
-    }
-    .logo { grid-column: 2; justify-self: center; display: flex; align-items: center; gap: 8px; text-decoration: none; }
-    .logo-icon { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(145deg, #F0C040, #D4A017); display: flex; align-items: center; justify-content: center; color: #FFFDF5; font-size: 20px; }
-    .logo-text { font-size: 1.2rem; font-weight: 700; color: var(--gold); font-family: Georgia, serif; }
-    .logo-text span { color: var(--gold-dark); font-style: italic; }
-    .lang-wrap { grid-column: 3; justify-self: end; position: relative; }
-    .lang-btn { display: flex; align-items: center; gap: 6px; background: rgba(58,154,154,0.15); border: 1px solid var(--border); color: var(--text); font-weight: 700; font-size: 0.85rem; padding: 6px 10px; border-radius: 20px; cursor: pointer; }
-    .lang-menu { display: none; position: absolute; right: 0; top: 44px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; min-width: 140px; box-shadow: 0 8px 24px rgba(0,0,0,0.4); z-index: 200; }
-    .lang-menu.open { display: block; }
-    .lang-option { display: flex; align-items: center; gap: 8px; width: 100%; padding: 10px 14px; background: none; border: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
-    .lang-option:hover, .lang-option.active { background: rgba(58,154,154,0.18); }
-    .main { max-width: 480px; margin: 0 auto; padding: 0 0 40px; }
-    .hero { position: relative; width: 100%; aspect-ratio: 16/11; overflow: hidden; background: #1a2525; }
-    .hero img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .hero-cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 28px 16px 14px; background: linear-gradient(to top, rgba(0,0,0,0.6), transparent); color: #fff; }
-    .hero-cap h1 { font-size: 1.5rem; font-weight: 800; margin-top: 2px; letter-spacing: -0.02em; }
-    .content { padding: 16px 16px 0; }
-    .block { background: var(--bg-card); border-radius: 16px; padding: 15px 16px; margin-bottom: 12px; border: 1px solid var(--border); }
-    .block h2 { font-size: 1rem; color: var(--text); margin-bottom: 8px; }
-    .block p { font-size: 0.92rem; color: var(--text); margin-bottom: 0; }
-    .img-full { margin: 0 0 12px; border-radius: 16px; overflow: hidden; border: 1px solid var(--border); }
-    .img-full img { width: 100%; display: block; max-height: 210px; object-fit: cover; }
-    .h-row { display: flex; justify-content: space-between; gap: 8px; padding: 5px 0; border-bottom: 1px solid var(--border); font-size: 0.86rem; }
-    .btn { display: flex; align-items: center; justify-content: center; width: 100%; padding: 13px 16px; border-radius: 14px; font-weight: 700; font-size: 0.9rem; text-decoration: none; }
-    .btn-map { background: var(--bg-card); color: var(--text); border: 2px solid var(--petrol); }
-    .map-row { display: flex; flex-direction: row; flex-wrap: nowrap; gap: 8px; width: 100%; margin: 8px 0 12px; }
-    .map-row .btn { flex: 1 1 0; width: 0; min-width: 0; gap: 6px; padding: 12px 8px; font-size: 0.82rem; }
-    .map-row .pin { flex: 0 0 16px; width: 16px; height: 16px; }
-    .footer { text-align: center; padding: 16px; font-size: 0.75rem; color: var(--text-soft); }
-    .footer a { color: var(--petrol); text-decoration: none; }
-    .act-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; margin: 4px 0 12px; max-width: 100%; }
-    .act-row .pill { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: auto; max-width: 100%; box-sizing: border-box; padding: 10px 16px; border-radius: 999px; font-weight: 700; font-size: 0.92rem; line-height: 1.15; text-decoration: none; }
-    .act-row .pill svg { width: 18px; height: 18px; flex: 0 0 18px; display: block; }
-    .act-row .pill-call, .act-row .pill-book { background: var(--petrol); color: #fff; }
-    .act-row .pill-wa { background: #25D366; color: #fff; }
-  
-    .photo-gallery { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 12px; }
-    .photo-gallery img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; display: block; border: 1px solid var(--border); }
-    .photo-gallery img.wide { grid-column: 1 / -1; aspect-ratio: 16/10; }
-  </style>
-<link rel="stylesheet" href="hello-kos.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#efe2c6">
+<title>Marina Cafe – Beste ontbijt – Hello Kos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="home.css?v=68">
+<link rel="stylesheet" href="hk-hero.css?v=1">
+<link rel="stylesheet" href="hk-phone-deck.css?v=7">
+<style>
+html, body { background: #efe2c6; color-scheme: light; }
+.phone.tn-page.lb-page { background: #efe2c6; }
+.phone.lb-page .banner.banner-tn > img {
+  object-position: center 40%;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 82%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 82%, transparent 100%);
+}
+.phone.lb-page .banner.banner-tn .brand { left: 4%; right: auto; transform: none; top: 0; width: 50%; filter: none; }
+.phone.lb-page .banner.banner-tn .hero-title {
+  position: absolute; left: 14px; right: auto; bottom: 14%; top: auto; z-index: 4; margin: 0; max-width: 65%;
+  text-align: left; color: #fff; font-family: "Manrope", "Segoe UI", sans-serif;
+  font-size: 1.45rem; font-weight: 700; line-height: 1.2;
+  text-shadow: 0 2px 12px rgba(0,0,0,.85), 0 1px 4px rgba(0,0,0,.8);
+}
+.phone.lb-page .tn h2 { font-size: 1.05rem; font-weight: 800; line-height: 1.3; color: #111; }
+.phone.lb-page .tn p { font-size: 0.96rem; font-weight: 500; line-height: 1.55; color: #1b1b1b; }
+.phone.tn-page.lb-page > .sheet { margin-top: -16px !important; padding-top: 0; background: transparent; }
+.phone.lb-page .tn { padding-top: 0; }
+.phone.lb-page .tn-bleed,
+.phone.lb-page .tn-bleed.hk-hero-bleed {
+  position: absolute; left: 0; right: 0; top: 51.25cqw; height: calc(11.25cqw + 230px); z-index: 0;
+  background: none !important; overflow: hidden; pointer-events: none;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 35%, rgba(0,0,0,.45) 65%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 35%, rgba(0,0,0,.45) 65%, transparent 100%);
+}
+.phone.lb-page .tn-bleed::before { display: none; }
+.phone.lb-page .tn-bleed .ext {
+  position: absolute; left: -6%; width: 112%; top: 0; height: 62.5cqw;
+  object-fit: cover; object-position: center 50%;
+  transform: scaleY(-1); filter: blur(22px) saturate(1.15); pointer-events: none;
+}
+.phone.lb-page .map-row { display: flex; flex-direction: row; flex-wrap: nowrap; gap: 8px; margin: 10px 0 0; }
+.phone.lb-page .map-btn {
+  flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 10px 8px; background: #c2bba9; color: #12393b; border: 1px solid #b7b09a; border-radius: 14px;
+  font-weight: 800; font-size: .95rem; text-decoration: none; box-shadow: 0 3px 0 #a89f88;
+}
+.phone.lb-page .map-btn:active, .phone.lb-page .map-btn.hk-pressed {
+  background: #7a6b50; color: #fff; transform: translateY(2px); box-shadow: inset 0 2px 5px rgba(0,0,0,.16);
+}
+.phone.lb-page .map-logo { width: 24px; height: 24px; flex: 0 0 24px; display: block; object-fit: contain; background: transparent; }
+.phone.lb-page .hero-tools { position: absolute; top: 10px; right: 10px; z-index: 6; display: flex; gap: 8px; }
+.phone.lb-page .fav-btn { width: 38px; height: 38px; border: 0; padding: 0; border-radius: 50%; background: rgba(255,255,255,.94); box-shadow: 0 2px 8px rgba(0,0,0,.28); display: flex; align-items: center; justify-content: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.phone.lb-page .fav-btn svg { width: 21px; height: 21px; display: block; }
+.phone.lb-page .fav-btn path { fill: none; stroke: #c81e4f; stroke-width: 2.2; }
+.phone.lb-page .fav-btn.on path { fill: #e0245e; stroke: #e0245e; }
+.phone.lb-page .fav-btn:active { transform: scale(.9); }
+.phone.lb-page .lb-intro { position: relative; margin: 0 0 14px; padding: 15px 16px; background: #fbf3dc; border: 1px solid #c2bba9; border-left: 5px solid #e6a825; border-radius: 18px; color: #1b1b1b; box-shadow: 0 2px 6px rgba(0,0,0,.06); }
+.phone.lb-page .lb-intro h2 { margin: 0 0 8px; }
+.phone.lb-page .lb-intro p { margin: 0; }
+.phone.lb-page .facts { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 10px; }
+.phone.lb-page .facts li { display: flex; gap: 10px; align-items: flex-start; font-size: .92rem; line-height: 1.45; color: #1b1b1b; }
+.phone.lb-page .facts b { display: block; font-size: .82rem; letter-spacing: .01em; color: #5a5340; font-weight: 800; }
+.phone.lb-page .f-ic { width: 32px; height: 32px; flex: 0 0 32px; border-radius: 10px; background: #efe2c6; border: 1px solid #d5cebe; display: flex; align-items: center; justify-content: center; font-size: 1rem; }
+#lbLb {
+  position: fixed; inset: 0; z-index: 9999; background: rgba(0,0,0,.92);
+  display: flex; align-items: center; justify-content: center; padding: 16px;
+}
+#lbLb[hidden] { display: none; }
+#lbLb img { max-width: 100%; max-height: 92vh; border-radius: 10px; object-fit: contain; }
+#lbLbClose {
+  position: fixed; top: 14px; right: 14px; width: 42px; height: 42px; border-radius: 50%;
+  background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.35); color: #fff;
+  font-size: 1.3rem; font-weight: 800; cursor: pointer;
+}
+.phone.lb-page .lb-intro p + p { margin-top: 10px; }
+.phone.lb-page .story-photo { margin: 12px 0; border-radius: 14px; overflow: hidden; border: 1px solid #d5cebe; background: #fff; }
+.phone.lb-page .story-photo img { width: 100%; height: auto; display: block; cursor: zoom-in; }
+.phone.lb-page .banner.banner-tn .brand { filter: none !important; }
+.phone.lb-page .banner.banner-tn .hk-brand-tagline text { fill: #111 !important; }
+.phone.lb-page .f-ic svg { width: 18px; height: 18px; display: block; }
+.phone.lb-page .tn-card { margin: 0 0 14px; padding: 15px 16px; background: #fbf3dc; border: 1px solid #c2bba9; border-radius: 18px; color: #1b1b1b; box-shadow: 0 2px 6px rgba(0,0,0,.06); }
+.phone.lb-page .tn-card h2 { margin: 0 0 6px; }
+.phone.lb-page .contact-row { display: flex; flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 12px 0 0; }
+.phone.lb-page .contact-row .map-btn { color: #1b1a17; white-space: nowrap; flex: 0 1 auto; min-width: 0; padding: 10px 14px; }
+.phone.lb-page .contact-row .map-btn span { white-space: nowrap; }
+.phone.lb-page .contact-row .map-btn svg { color: #1b1a17; }
+.phone.lb-page .gal-hint { margin: 0 0 10px; font-size: .82rem; font-weight: 600; color: #5a5340; }
+.phone.lb-page .photo-gallery { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.phone.lb-page .photo-gallery img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; display: block; border: 1px solid #d5cebe; cursor: zoom-in; background: #fff; }
+.phone.lb-page .banner.banner-tn .brand,
+.phone.lb-page .banner.banner-tn .brand img { filter: none !important; -webkit-filter: none !important; box-shadow: none !important; }
+</style>
 <link rel="stylesheet" href="hk-click.css?v=2">
 </head>
 <body>
-  <header class="app-header">
-  <div class="nav-btns">
-    <a class="nav-btn" href="index.html" title="Home">🏠</a>
-    <a class="nav-btn" href="javascript:history.back()" title="Terug">←</a>
-  </div>
-  <a class="logo" href="index.html"><span class="logo-icon">🔅</span><span class="logo-text">Hello <span>Kos</span></span></a>
-  <div class="lang-wrap">
-    <button class="lang-btn" id="langBtn" type="button" aria-haspopup="true" aria-expanded="false"><span id="flag">🇳🇱</span> <span id="code">NL</span></button>
-    <div class="lang-menu" id="langMenu">
-      <button class="lang-option" data-lang="nl" data-flag="🇳🇱" type="button">🇳🇱 Nederlands</button>
-      <button class="lang-option" data-lang="de" data-flag="🇩🇪" type="button">🇩🇪 Deutsch</button>
-      <button class="lang-option" data-lang="en" data-flag="🇬🇧" type="button">🇬🇧 English</button>
-      <button class="lang-option" data-lang="it" data-flag="🇮🇹" type="button">🇮🇹 Italiano</button>
-      <button class="lang-option" data-lang="tr" data-flag="🇹🇷" type="button">🇹🇷 Türkçe</button>
-      <button class="lang-option" data-lang="es" data-flag="🇪🇸" type="button">🇪🇸 Español</button>
+<div class="phone tn-page lb-page hk-hero-host">
+  <header class="banner banner-tn">
+    <img src="img/hk/ontbijt-marina-cafe-08.jpg" class="hk-zoom" alt="Het terras van Marina Cafe overdag, met tafels en zicht op de masten van de jachthaven" data-alt="alt1">
+    <div class="banner-shade"></div>
+    <div class="brand brand--tl">
+      <img src="img/hk/logo-header-darksun.svg" data-hk-logo="1" width="977" height="418" alt="Hello Kos">
+      <svg class="brand-tagline hk-brand-tagline" viewBox="0 0 977 418" aria-hidden="true" focusable="false"><text data-i18n="tagline" x="524" y="374" text-anchor="middle" dominant-baseline="central">Kos in je broekzak</text></svg>
     </div>
-  </div>
-</header>
-<div class="overlay" id="overlay"></div>
-    <main class="main">
-    <div class="hero"><img src="img/hk/ontbijt-marina-cafe-hero.jpg" alt="" loading="eager"><div class="hero-cap"><h1>Marina Cafe</h1></div></div>
-    <div class="content">
-      <div class="block"><h2 data-i18n="h1"></h2><p data-i18n="p1"></p></div>
-      <div class="img-full"><img src="img/hk/ontbijt-marina-cafe-01.jpg" alt="" loading="lazy"></div>
-      <div class="block"><h2 data-i18n="h2"></h2><p data-i18n="p2"></p></div>
-      <div class="img-full"><img src="img/hk/ontbijt-marina-cafe-02.jpg" alt="" loading="lazy"></div>
-      <div class="block"><h2 data-i18n="h3"></h2><p data-i18n="p3"></p></div>
-      <div class="img-full"><img src="img/hk/ontbijt-marina-cafe-03.jpg" alt="" loading="lazy"></div>
-      <div class="block"><h2 data-i18n="hoursH"></h2>
-        <div class="hours">
-        <div class="h-row"><span data-i18n="d0"></span><span>08:00–00:00</span></div>
-        <div class="h-row"><span data-i18n="d1"></span><span>08:00–00:00</span></div>
-        <div class="h-row"><span data-i18n="d2"></span><span>08:00–00:00</span></div>
-        <div class="h-row"><span data-i18n="d3"></span><span>08:00–00:00</span></div>
-        <div class="h-row"><span data-i18n="d4"></span><span>08:00–00:00</span></div>
-        <div class="h-row"><span data-i18n="d5"></span><span>08:00–01:00</span></div>
-        <div class="h-row"><span data-i18n="d6"></span><span>08:00–01:30</span></div>
+    <div class="hero-tools">
+      <button type="button" class="fav-btn" id="favBtn" data-fav="ontbijt-marina-cafe" aria-pressed="false" aria-label="Bewaar als favoriet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.7-9.4-9.3C1.2 8.3 3.4 5 6.8 5c2 0 3.5 1.1 4.2 2.6h2C13.7 6.1 15.2 5 17.2 5c3.4 0 5.6 3.3 4.2 6.7C19.5 16.3 12 21 12 21z"/></svg></button>
+    </div>
+    <h1 class="hero-title" data-i18n="title">Marina Cafe</h1>
+  </header>
+  <div class="tn-bleed hk-hero-bleed" aria-hidden="true"><img class="ext" src="img/hk/ontbijt-marina-cafe-08.jpg" alt=""></div>
+  <div class="sheet">
+    <main class="tn">
+      <section class="lb-intro">
+        <h2 data-i18n="hStory">Ontbijt aan de jachthaven</h2>
+        <div id="readText">
+          <p data-i18n="s1">Marina Cafe ligt aan de jachthaven van Kos-stad, aan de Vasileos Georgiou. Je zit op het terras met zicht op de boten en de masten. Het is een bijzondere plek om de dag te beginnen, met het water vlakbij.</p>
+          <figure class="story-photo"><img src="img/hk/marina-cafe-ontbijt.jpg" class="hk-zoom" alt="Een ontbijt met eieren bij Marina Cafe" loading="lazy" data-alt="alt2"></figure>
+          <p data-i18n="s2">De ontbijtkaart is uitgebreid: Griekse yoghurt met honing en walnoten, brood met olijfolie en feta, eieren, avocado toast, pancakes en omeletten. Er is koffie bij, en je kunt gerechten naar eigen smaak combineren.</p>
+          <figure class="story-photo"><img src="img/hk/ontbijt-marina-cafe-01.jpg" class="hk-zoom" alt="Zicht op de jachthaven vanaf het terras van Marina Cafe" loading="lazy" data-alt="alt3"></figure>
+          <p data-i18n="s3">Het terras is ruim en de sfeer is ontspannen. Overdag zit je in het licht met uitzicht op de haven. Het is een café aan het water, geen kleine bakkerij, maar de ligging maakt het ontbijt hier anders dan in het centrum.</p>
+          <figure class="story-photo"><img src="img/hk/ontbijt-marina-cafe-06.jpg" class="hk-zoom" alt="Pancakes met fruit bij Marina Cafe" loading="lazy" data-alt="alt4"></figure>
+          <p data-i18n="s4">Marina Cafe opent om 08:00. Op zaterdag is het vaak druk, omdat dan veel boten aankomen en vertrekken. Wil je rustig ontbijten, kies dan een andere ochtend.</p>
         </div>
-      </div>
-      <div class="map-row">
-        <a class="btn btn-map" href="https://maps.app.goo.gl/CZcUchNZmJyTpRSDA" target="_blank" rel="noopener"><svg class="pin" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg><span data-i18n="gmaps"></span></a>
-        <a class="btn btn-map" href="https://maps.apple.com/?q=Marina%20Cafe%20Kos" target="_blank" rel="noopener"><svg class="pin" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg><span data-i18n="iphone"></span></a>
-      </div>
-      <div class="photo-gallery"><img src="img/hk/ontbijt-marina-cafe-04.jpg" alt="" loading="lazy"><img src="img/hk/ontbijt-marina-cafe-05.jpg" alt="" loading="lazy"><img src="img/hk/ontbijt-marina-cafe-06.jpg" alt="" loading="lazy"><img src="img/hk/ontbijt-marina-cafe-07.jpg" alt="" loading="lazy"><img src="img/hk/ontbijt-marina-cafe-08.jpg" alt="" loading="lazy"><img src="img/hk/ontbijt-marina-cafe-09.jpg" alt="" loading="lazy"><img src="img/hk/ontbijt-marina-cafe-10.jpg" alt="" loading="lazy"><img src="img/hk/ontbijt-marina-cafe-11.jpg" alt="" loading="lazy"><img src="img/hk/ontbijt-marina-cafe-12.jpg" alt="" loading="lazy"><img src="img/hk/ontbijt-marina-cafe-13.jpg" alt="" loading="lazy"></div>
-    </div>
-  </main>
-  <footer class="footer"><div>Hello Kos</div><p><a href="mailto:info@hellokos.com">info@hellokos.com</a></p></footer>
-<script>window.HK_DICT = {"nl": {"hoursH": "Openingstijden", "gmaps": "Google Maps", "iphone": "iPhone", "title": "Marina Cafe", "d0": "Maandag", "d1": "Dinsdag", "d2": "Woensdag", "d3": "Donderdag", "d4": "Vrijdag", "d5": "Zaterdag", "d6": "Zondag", "h1": "Uitgebreid menu", "p1": "Als je de dag rustig wilt starten met uitzicht op de jachthaven, zit je bij Marina Cafe goed. Je hoort het zachte klotsen van het water tegen de boten, je ziet de masten licht wiegen en je ruikt de verse koffie terwijl je ontbijt. Het menu is opvallend uitgebreid voor Kos-stad: van eenvoudige Griekse yoghurt met honing en walnoten en vers brood met olijfolie en feta, tot scrambled eggs met bacon, avocado-toast, pancakes, omeletten en verse fruitsalades.", "h2": "Redelijke prijs", "p2": "Je kunt eigenlijk alles mixen zoals je wilt. De prijzen blijven redelijk: ontbijten begint rond de €2,50 en het uitgebreidste bord kost niet meer dan €8,50. Het terras is ruim, de bediening ontspannen, en het voelt alsof je even echt vakantie viert, zonder dat het overdreven luxe wordt.", "h3": "Zaterdag druk", "p3": "Houd er rekening mee dat veel boten op zaterdag aankomen en weer vertrekken. Daardoor zijn de zaterdagen bijzonder druk. Het is daarom niet aan te raden om ’s ochtends bij Marina Cafe te ontbijten als je drukte wilt vermijden.", "closed": "Gesloten"}, "de": {"hoursH": "Öffnungszeiten", "gmaps": "Google Maps", "iphone": "iPhone", "title": "Marina Cafe", "d0": "Montag", "d1": "Dienstag", "d2": "Mittwoch", "d3": "Donnerstag", "d4": "Freitag", "d5": "Samstag", "d6": "Sonntag", "h1": "Umfangreiche Karte", "p1": "Wenn du den Tag ruhig mit Blick auf die Marina beginnen willst, bist du im Marina Cafe richtig. Du hörst das leise Plätschern des Wassers an den Booten, siehst die Masten leicht schwanken und riechst den frischen Kaffee, während du frühstückst. Die Karte ist für Kos-Stadt auffallend umfangreich: von einfachem griechischem Joghurt mit Honig und Walnüssen und frischem Brot mit Olivenöl und Feta bis zu scrambled eggs mit Bacon, Avocado-Toast, Pancakes, Omeletts und frischen Obstsalaten.", "h2": "Fairer Preis", "p2": "Du kannst eigentlich alles so mischen, wie du willst. Die Preise bleiben angemessen: Frühstücken fängt bei etwa €2,50 an und der umfangreichste Teller kostet nicht mehr als €8,50. Die Terrasse ist groß, der Service entspannt, und es fühlt sich an, als würdest du wirklich Urlaub machen, ohne dass es übertrieben luxuriös wird.", "h3": "Samstag voll", "p3": "Bedenke, dass am Samstag viele Boote ankommen und wieder ablegen. Dadurch sind die Samstage besonders voll. Es ist deshalb nicht ratsam, am Morgen im Marina Cafe zu frühstücken, wenn du Gedränge vermeiden willst.", "closed": "Geschlossen"}, "en": {"hoursH": "Opening hours", "gmaps": "Google Maps", "iphone": "iPhone", "title": "Marina Cafe", "d0": "Monday", "d1": "Tuesday", "d2": "Wednesday", "d3": "Thursday", "d4": "Friday", "d5": "Saturday", "d6": "Sunday", "h1": "Extensive menu", "p1": "If you want to start the day quietly with a view of the marina, Marina Cafe is a good place. You hear the soft lapping of the water against the boats, you see the masts sway a little and you smell the fresh coffee while you have breakfast. The menu is strikingly extensive for Kos town: from simple Greek yoghurt with honey and walnuts and fresh bread with olive oil and feta, to scrambled eggs with bacon, avocado toast, pancakes, omelettes and fresh fruit salads.", "h2": "Fair price", "p2": "You can basically mix everything the way you like. The prices stay fair: breakfast starts around €2.50 and the most extensive plate costs no more than €8.50. The terrace is spacious, the service relaxed, and it feels as if you are really on holiday, without it becoming overly luxurious.", "h3": "Busy on Saturday", "p3": "Keep in mind that many boats arrive and leave again on Saturday. That makes Saturdays especially busy. It is therefore not advisable to have breakfast at Marina Cafe in the morning if you want to avoid the crowds.", "closed": "Closed"}, "it": {"hoursH": "Orari", "gmaps": "Google Maps", "iphone": "iPhone", "title": "Marina Cafe", "d0": "Lunedì", "d1": "Martedì", "d2": "Mercoledì", "d3": "Giovedì", "d4": "Venerdì", "d5": "Sabato", "d6": "Domenica", "h1": "Carta ampia", "p1": "Se vuoi iniziare la giornata con calma e con vista sulla marina, al Marina Cafe stai bene. Senti il leggero sciabordio dell’acqua contro le barche, vedi gli alberi oscillare un po’ e senti il caffè fresco mentre fai colazione. Il menu è sorprendentemente ampio per Kos città: dallo yogurt greco semplice con miele e noci e pane fresco con olio d’oliva e feta, fino a scrambled eggs con bacon, avocado toast, pancakes, omelette e macedonie fresche.", "h2": "Prezzo onesto", "p2": "Puoi mescolare quasi tutto come vuoi. I prezzi restano onesti: la colazione parte da circa €2,50 e il piatto più completo non costa più di €8,50. La terrazza è ampia, il servizio rilassato, e sembra davvero una vacanza, senza diventare troppo lussuoso.", "h3": "Sabato pieno", "p3": "Tieni presente che il sabato molte barche arrivano e ripartono. Per questo i sabati sono particolarmente pieni. Non è quindi consigliabile fare colazione al Marina Cafe al mattino se vuoi evitare la folla.", "closed": "Chiuso"}, "tr": {"hoursH": "Çalışma saatleri", "gmaps": "Google Maps", "iphone": "iPhone", "title": "Marina Cafe", "d0": "Pazartesi", "d1": "Salı", "d2": "Çarşamba", "d3": "Perşembe", "d4": "Cuma", "d5": "Cumartesi", "d6": "Pazar", "h1": "Geniş menü", "p1": "Güne yat limanı manzarasıyla sakin başlamak istersen Marina Cafe iyi bir yerdir. Kahvaltı ederken suyun teknelere çarparken çıkardığı hafif sesi duyarsın, direklerin usulca sallandığını görürsün ve taze kahvenin kokusunu alırsın. Menü Kos şehri için dikkat çekici ölçüde geniştir: bal ve cevizli sade Yunan yoğurdu ile zeytinyağlı ve fetalı taze ekmekten, pastırmalı scrambled eggs, avokado tostu, pankek, omlet ve taze meyve salatalarına kadar.", "h2": "Uygun fiyat", "p2": "Neredeyse her şeyi istediğin gibi karıştırabilirsin. Fiyatlar uygun kalır: kahvaltı yaklaşık €2,50’den başlar ve en dolu tabak €8,50’yi geçmez. Teras geniştir, servis rahattır ve aşırı lüks olmadan gerçekten tatildeymiş gibi hissedersin.", "h3": "Cumartesi kalabalık", "p3": "Cumartesi birçok teknenin gelip gittiğini unutma. Bu yüzden cumartesiler özellikle kalabalıktır. Kalabalıktan kaçınmak istiyorsan sabah Marina Cafe’de kahvaltı etmek iyi bir fikir değildir.", "closed": "Kapalı"}, "es": {"hoursH": "Horarios", "gmaps": "Google Maps", "iphone": "iPhone", "title": "Marina Cafe", "d0": "Lunes", "d1": "Martes", "d2": "Miércoles", "d3": "Jueves", "d4": "Viernes", "d5": "Sábado", "d6": "Domingo", "h1": "Carta amplia", "p1": "Si quieres empezar el día con calma y con vistas a la marina, en Marina Cafe estás bien. Oyes el suave chapoteo del agua contra los barcos, ves los mástiles balancearse un poco y hueles el café recién hecho mientras desayunas. La carta es llamativamente amplia para la ciudad de Kos: desde un yogur griego sencillo con miel y nueces y pan fresco con aceite de oliva y feta, hasta scrambled eggs con bacon, tostada de aguacate, pancakes, tortillas y ensaladas de fruta fresca.", "h2": "Precio justo", "p2": "Puedes mezclar casi todo como quieras. Los precios se mantienen justos: el desayuno empieza alrededor de €2,50 y el plato más completo no cuesta más de €8,50. La terraza es amplia, el servicio relajado, y se siente como unas vacaciones de verdad, sin volverse demasiado lujoso.", "h3": "Sábado lleno", "p3": "Ten en cuenta que el sábado llegan y vuelven a salir muchos barcos. Por eso los sábados están especialmente llenos. No es aconsejable desayunar por la mañana en Marina Cafe si quieres evitar el gentío.", "closed": "Cerrado"}};</script>
+      </section>
+      <section class="tn-card">
+        <h2 data-i18n="hFacts">In het kort</h2>
+        <ul class="facts">
+          <li><span class="f-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 3v7a2 2 0 0 0 4 0V3M9 10v11M16 3c-1.5 1.5-2 4-2 6.5 0 1.5.8 2.5 2 2.5v9" fill="none" stroke="#12393b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b data-i18n="f1T">Keuken</b><span data-i18n="f1">Café aan de jachthaven</span></span></li>
+          <li><span class="f-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M19 4C11 4 6 9 6 17c0 1.5.3 2.5.8 3C13.5 20 19 14.5 19 4zM6 20l7-7" fill="none" stroke="#12393b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b data-i18n="f2T">Bekend om</b><span data-i18n="f2">Ontbijt met uitzicht op de boten</span></span></li>
+          <li><span class="f-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 1 1 13 0c0 5.4-6.5 11-6.5 11z" fill="none" stroke="#12393b" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="10" r="2.2" fill="none" stroke="#12393b" stroke-width="1.8"/></svg></span><span><b data-i18n="f3T">Adres</b><span data-i18n="f3">Vasileos Georgiou V 42, Kos-stad</span></span></li>
+          <li><span class="f-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="#12393b" stroke-width="1.8"/><path d="M12 7.5V12l3 2" fill="none" stroke="#12393b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b data-i18n="f4T">Openingstijden</b><span data-i18n="f4">Elke dag vanaf 08:00</span></span></li>
+          <li><span class="f-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2" fill="none" stroke="#12393b" stroke-width="1.8"/><path d="M4 10h16M8 3v4M16 3v4M8.5 15l2.5 2.5 4.5-4.5" fill="none" stroke="#12393b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b data-i18n="f5T">Handig om te weten</b><span data-i18n="f5">Zaterdag is vaak druk door de boten</span></span></li>
+        </ul>
+        <div class="contact-row">
+          <a class="map-btn" href="tel:+302242048480"><svg class="map-logo" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1 11.4 11.4 0 0 0 .57 3.6 1 1 0 0 1-.25 1L6.6 10.8z"/></svg><span data-i18n="btnCall">Bellen</span></a>
+          <a class="map-btn" href="http://marinacafe.gr/" target="_blank" rel="noopener"><svg class="map-logo" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="8.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.8 12h16.4M12 3.8c2.4 2.3 2.4 14.1 0 16.4M12 3.8c-2.4 2.3-2.4 14.1 0 16.4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span data-i18n="btnWebsite">Website</span></a>
+        </div>
+      </section>
+      <section class="tn-card">
+        <h2 data-i18n="hLoc">Locatie</h2>
+        <div class="map-row">
+          <a class="map-btn" href="https://www.google.com/maps/search/?api=1&amp;query=36.8907921%2C27.3021426" target="_blank" rel="noopener"><img class="map-logo" src="img/icons/google-maps.png" alt="" width="24" height="24"><span>Google</span></a>
+          <a class="map-btn" href="https://maps.apple.com/?q=36.8907921%2C27.3021426" target="_blank" rel="noopener"><img class="map-logo" src="img/icons/apple-maps.png" alt="" width="24" height="24"><span>Apple</span></a>
+        </div>
+      </section>
+      <section class="tn-card">
+        <h2 data-i18n="hPhotos">Sfeer &amp; gerechten</h2>
+        <p class="gal-hint" data-i18n="galHint">Tik op een foto om hem groter te bekijken</p>
+        <div class="photo-gallery">
+          <img src="img/hk/ontbijt-marina-cafe-08.jpg" class="hk-zoom" alt="Het terras van Marina Cafe overdag, met tafels en zicht op de masten van de jachthaven" loading="lazy" data-alt="alt1">
+          <img src="img/hk/marina-cafe-ontbijt.jpg" class="hk-zoom" alt="Een ontbijt met eieren bij Marina Cafe" loading="lazy" data-alt="alt2">
+          <img src="img/hk/ontbijt-marina-cafe-01.jpg" class="hk-zoom" alt="Zicht op de jachthaven vanaf het terras van Marina Cafe" loading="lazy" data-alt="alt3">
+          <img src="img/hk/ontbijt-marina-cafe-06.jpg" class="hk-zoom" alt="Pancakes met fruit bij Marina Cafe" loading="lazy" data-alt="alt4">
+          <img src="img/hk/ontbijt-marina-cafe-02.jpg" class="hk-zoom" alt="Eieren met spek en salade bij Marina Cafe" loading="lazy" data-alt="g5">
+          <img src="img/hk/ontbijt-marina-cafe-04.jpg" class="hk-zoom" alt="Een ontbijttafel bij Marina Cafe" loading="lazy" data-alt="g6">
+          <img src="img/hk/ontbijt-marina-cafe-05.jpg" class="hk-zoom" alt="Een ontbijtbord bij Marina Cafe" loading="lazy" data-alt="g7">
+          <img src="img/hk/marina-cafe-eieren.jpg" class="hk-zoom" alt="Eieren bij Marina Cafe" loading="lazy" data-alt="g8">
+          <img src="img/hk/ontbijt-marina-cafe-12.jpg" class="hk-zoom" alt="Het terras van Marina Cafe met zicht op de boten" loading="lazy" data-alt="g9">
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<div id="lbLb" hidden role="dialog" aria-modal="true">
+  <button type="button" id="lbLbClose" aria-label="Sluiten">✕</button>
+  <img id="lbLbImg" src="" alt="">
+</div>
+
+<nav class="dock">
+  <a href="index.html"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1v-9.5z"/></svg></span><span data-i18n="navHome">Home</span></a>
+  <a href="account.html"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4zm0 2c-4.2 0-7 2.1-7 4.2V20h14v-1.8C19 16.1 16.2 14 12 14z"/></svg></span><span data-i18n="navAccount">Mijn account</span></a>
+  <a href="verlanglijst.html"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 4.6-7 9-7 9z"/></svg></span><span data-i18n="navFav">Favorieten</span></a>
+  <button type="button" id="homeSettings"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm9 4-2.1.6a7.7 7.7 0 0 1-.8 1.9l1.2 1.8-1.8 1.8-1.8-1.2a7.7 7.7 0 0 1-1.9.8L12 21l-.6-2.1a7.7 7.7 0 0 1-1.9-.8l-1.8 1.2-1.8-1.8 1.2-1.8a7.7 7.7 0 0 1-.8-1.9L3 12l2.1-.6a7.7 7.7 0 0 1 .8-1.9L4.7 7.7 6.5 5.9l1.8 1.2a7.7 7.7 0 0 1 1.9-.8L12 3l.6 2.1c.7.1 1.3.4 1.9.8l1.8-1.2 1.8 1.8-1.2 1.8c.4.6.7 1.2.8 1.9L21 12z"/></svg></span><span data-i18n="navSet">Instellingen</span></button>
+  <button type="button" id="langBtn" aria-haspopup="true" aria-expanded="false"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 12h16M12 4c2.5 2.4 2.5 13.6 0 16M12 4c-2.5 2.4-2.5 13.6 0 16" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span><span><span id="flag">🇳🇱</span> <span data-i18n="navLang">Taal</span></span></button>
+</nav>
+<div class="overlay" id="overlay"></div>
+<div class="lang-menu" id="langMenu">
+  <button class="lang-option" data-lang="nl" data-flag="🇳🇱" type="button">🇳🇱 Nederlands</button>
+  <button class="lang-option" data-lang="de" data-flag="🇩🇪" type="button">🇩🇪 Deutsch</button>
+  <button class="lang-option" data-lang="en" data-flag="🇬🇧" type="button">🇬🇧 English</button>
+  <button class="lang-option" data-lang="it" data-flag="🇮🇹" type="button">🇮🇹 Italiano</button>
+  <button class="lang-option" data-lang="tr" data-flag="🇹🇷" type="button">🇹🇷 Türkçe</button>
+  <button class="lang-option" data-lang="es" data-flag="🇪🇸" type="button">🇪🇸 Español</button>
+</div>
+
 <script>
-(function(){
-  function setLang(l) {
-    if (!window.HK_DICT[l]) l = 'nl';
-    localStorage.setItem('hk-lang', l);
-    document.documentElement.lang = l;
-    var d = window.HK_DICT[l];
-    document.querySelectorAll('[data-i18n]').forEach(function(el){
-      var k = el.getAttribute('data-i18n');
-      if (d[k]) el.textContent = d[k];
-    });
-    var opt = document.querySelector('.lang-option[data-lang="'+l+'"]');
-    if (opt) {
-      document.getElementById('flag').textContent = opt.getAttribute('data-flag');
-      document.getElementById('code').textContent = l.toUpperCase();
-    }
-    document.querySelectorAll('.lang-option').forEach(function(o){
-      o.classList.toggle('active', o.getAttribute('data-lang') === l);
-    });
-    closeMenu();
+window.HK_PAGE = {
+  "nl": {
+    "title": "Marina Cafe",
+    "hStory": "Ontbijt aan de jachthaven",
+    "hFacts": "In het kort",
+    "hLoc": "Locatie",
+    "hPhotos": "Sfeer & gerechten",
+    "galHint": "Tik op een foto om hem groter te bekijken",
+    "btnCall": "Bellen",
+    "btnWebsite": "Website",
+    "s1": "Marina Cafe ligt aan de jachthaven van Kos-stad, aan de Vasileos Georgiou. Je zit op het terras met zicht op de boten en de masten. Het is een bijzondere plek om de dag te beginnen, met het water vlakbij.",
+    "s2": "De ontbijtkaart is uitgebreid: Griekse yoghurt met honing en walnoten, brood met olijfolie en feta, eieren, avocado toast, pancakes en omeletten. Er is koffie bij, en je kunt gerechten naar eigen smaak combineren.",
+    "s3": "Het terras is ruim en de sfeer is ontspannen. Overdag zit je in het licht met uitzicht op de haven. Het is een café aan het water, geen kleine bakkerij, maar de ligging maakt het ontbijt hier anders dan in het centrum.",
+    "s4": "Marina Cafe opent om 08:00. Op zaterdag is het vaak druk, omdat dan veel boten aankomen en vertrekken. Wil je rustig ontbijten, kies dan een andere ochtend.",
+    "f1": "Café aan de jachthaven",
+    "f2": "Ontbijt met uitzicht op de boten",
+    "f3": "Vasileos Georgiou V 42, Kos-stad",
+    "f4": "Elke dag vanaf 08:00",
+    "f5": "Zaterdag is vaak druk door de boten",
+    "alt1": "Het terras van Marina Cafe overdag, met tafels en zicht op de masten van de jachthaven",
+    "alt2": "Een ontbijt met eieren bij Marina Cafe",
+    "alt3": "Zicht op de jachthaven vanaf het terras van Marina Cafe",
+    "alt4": "Pancakes met fruit bij Marina Cafe",
+    "g5": "Eieren met spek en salade bij Marina Cafe",
+    "g6": "Een ontbijttafel bij Marina Cafe",
+    "g7": "Een ontbijtbord bij Marina Cafe",
+    "g8": "Eieren bij Marina Cafe",
+    "g9": "Het terras van Marina Cafe met zicht op de boten",
+    "f1T": "Keuken",
+    "f2T": "Bekend om",
+    "f3T": "Adres",
+    "f4T": "Openingstijden",
+    "f5T": "Handig om te weten"
+  },
+  "de": {
+    "title": "Marina Cafe",
+    "hStory": "Frühstück am Yachthafen",
+    "hFacts": "Kurz & knapp",
+    "hLoc": "Lage",
+    "hPhotos": "Ambiente & Gerichte",
+    "galHint": "Tippe auf ein Foto, um es zu vergrößern",
+    "btnCall": "Anrufen",
+    "btnWebsite": "Website",
+    "s1": "Marina Cafe liegt am Yachthafen von Kos-Stadt, an der Vasileos Georgiou. Du sitzt auf der Terrasse mit Blick auf die Boote und die Masten. Es ist ein besonderer Ort, um den Tag zu beginnen, mit dem Wasser ganz nah.",
+    "s2": "Die Frühstückskarte ist umfangreich: griechischer Joghurt mit Honig und Walnüssen, Brot mit Olivenöl und Feta, Eier, Avocado-Toast, Pancakes und Omeletts. Dazu gibt es Kaffee, und du kannst Gerichte nach eigenem Geschmack kombinieren.",
+    "s3": "Die Terrasse ist großzügig und die Atmosphäre entspannt. Tagsüber sitzt du im Licht mit Blick auf den Hafen. Es ist ein Café am Wasser, keine kleine Bäckerei, aber die Lage macht das Frühstück hier anders als im Zentrum.",
+    "s4": "Marina Cafe öffnet um 08:00. Samstags ist es oft voll, weil dann viele Boote ankommen und ablegen. Wenn du ruhig frühstücken möchtest, wähle einen anderen Morgen.",
+    "f1": "Café am Yachthafen",
+    "f2": "Frühstück mit Blick auf die Boote",
+    "f3": "Vasileos Georgiou V 42, Kos-Stadt",
+    "f4": "Jeden Tag ab 08:00",
+    "f5": "Samstags oft voll wegen der Boote",
+    "alt1": "Die Terrasse von Marina Cafe bei Tag, mit Tischen und Blick auf die Masten des Yachthafens",
+    "alt2": "Ein Frühstück mit Eiern bei Marina Cafe",
+    "alt3": "Blick auf den Yachthafen von der Terrasse von Marina Cafe",
+    "alt4": "Pancakes mit Obst bei Marina Cafe",
+    "g5": "Eier mit Speck und Salat bei Marina Cafe",
+    "g6": "Ein Frühstückstisch bei Marina Cafe",
+    "g7": "Ein Frühstücksteller bei Marina Cafe",
+    "g8": "Eier bei Marina Cafe",
+    "g9": "Die Terrasse von Marina Cafe mit Blick auf die Boote",
+    "f1T": "Küche",
+    "f2T": "Bekannt für",
+    "f3T": "Adresse",
+    "f4T": "Öffnungszeiten",
+    "f5T": "Gut zu wissen"
+  },
+  "en": {
+    "title": "Marina Cafe",
+    "hStory": "Breakfast by the marina",
+    "hFacts": "At a glance",
+    "hLoc": "Location",
+    "hPhotos": "Atmosphere & dishes",
+    "galHint": "Tap a photo to view it larger",
+    "btnCall": "Call",
+    "btnWebsite": "Website",
+    "s1": "Marina Cafe is by the marina of Kos town, on Vasileos Georgiou. You sit on the terrace looking at the boats and the masts. It is a special place to start the day, with the water close by.",
+    "s2": "The breakfast menu is generous: Greek yoghurt with honey and walnuts, bread with olive oil and feta, eggs, avocado toast, pancakes and omelettes. There is coffee with it, and you can combine dishes to your own taste.",
+    "s3": "The terrace is spacious and the atmosphere is relaxed. During the day you sit in the light with a view of the harbour. It is a café by the water, not a small bakery, but the location makes breakfast here different from the centre.",
+    "s4": "Marina Cafe opens at 08:00. On Saturday it is often busy, because many boats arrive and leave then. If you want a quiet breakfast, choose another morning.",
+    "f1": "Café by the marina",
+    "f2": "Breakfast with a view of the boats",
+    "f3": "Vasileos Georgiou V 42, Kos town",
+    "f4": "Every day from 08:00",
+    "f5": "Saturday is often busy because of the boats",
+    "alt1": "The terrace of Marina Cafe by day, with tables and a view of the masts of the marina",
+    "alt2": "A breakfast with eggs at Marina Cafe",
+    "alt3": "View of the marina from the terrace of Marina Cafe",
+    "alt4": "Pancakes with fruit at Marina Cafe",
+    "g5": "Eggs with bacon and salad at Marina Cafe",
+    "g6": "A breakfast table at Marina Cafe",
+    "g7": "A breakfast plate at Marina Cafe",
+    "g8": "Eggs at Marina Cafe",
+    "g9": "The terrace of Marina Cafe with a view of the boats",
+    "f1T": "Cuisine",
+    "f2T": "Known for",
+    "f3T": "Address",
+    "f4T": "Opening hours",
+    "f5T": "Good to know"
+  },
+  "it": {
+    "title": "Marina Cafe",
+    "hStory": "Colazione al porto turistico",
+    "hFacts": "In breve",
+    "hLoc": "Posizione",
+    "hPhotos": "Atmosfera e piatti",
+    "galHint": "Tocca una foto per ingrandirla",
+    "btnCall": "Chiama",
+    "btnWebsite": "Sito web",
+    "s1": "Marina Cafe si trova al porto turistico della città di Kos, in Vasileos Georgiou. Siedi in terrazza con vista sulle barche e sugli alberi. È un posto speciale per iniziare la giornata, con l’acqua vicina.",
+    "s2": "Il menu della colazione è ricco: yogurt greco con miele e noci, pane con olio d’oliva e feta, uova, avocado toast, pancake e omelette. C’è il caffè, e puoi combinare i piatti secondo il tuo gusto.",
+    "s3": "La terrazza è ampia e l’atmosfera è rilassata. Di giorno siedi nella luce con vista sul porto. È un caffè sull’acqua, non un piccolo panificio, ma la posizione rende la colazione qui diversa dal centro.",
+    "s4": "Marina Cafe apre alle 08:00. Il sabato è spesso affollato, perché arrivano e partono molte barche. Se vuoi fare colazione con calma, scegli un’altra mattina.",
+    "f1": "Caffè al porto turistico",
+    "f2": "Colazione con vista sulle barche",
+    "f3": "Vasileos Georgiou V 42, città di Kos",
+    "f4": "Tutti i giorni dalle 08:00",
+    "f5": "Il sabato è spesso affollato per le barche",
+    "alt1": "La terrazza di Marina Cafe di giorno, con tavoli e vista sugli alberi del porto turistico",
+    "alt2": "Una colazione con uova da Marina Cafe",
+    "alt3": "Vista sul porto turistico dalla terrazza di Marina Cafe",
+    "alt4": "Pancake con frutta da Marina Cafe",
+    "g5": "Uova con pancetta e insalata da Marina Cafe",
+    "g6": "Un tavolo della colazione da Marina Cafe",
+    "g7": "Un piatto della colazione da Marina Cafe",
+    "g8": "Uova da Marina Cafe",
+    "g9": "La terrazza di Marina Cafe con vista sulle barche",
+    "f1T": "Cucina",
+    "f2T": "Noto per",
+    "f3T": "Indirizzo",
+    "f4T": "Orari di apertura",
+    "f5T": "Utile da sapere"
+  },
+  "tr": {
+    "title": "Marina Cafe",
+    "hStory": "Yat limanında kahvaltı",
+    "hFacts": "Kısaca",
+    "hLoc": "Konum",
+    "hPhotos": "Atmosfer ve yemekler",
+    "galHint": "Büyütmek için bir fotoğrafa dokunun",
+    "btnCall": "Ara",
+    "btnWebsite": "Web sitesi",
+    "s1": "Marina Cafe, Kos şehrinin yat limanında, Vasileos Georgiou üzerindedir. Terasta teknelere ve direklere bakarak oturursun. Su hemen yakında olduğu için güne başlamak için özel bir yerdir.",
+    "s2": "Kahvaltı menüsü geniştir: bal ve cevizli Yunan yoğurdu, zeytinyağı ve fetayla ekmek, yumurta, avokadolu tost, pancake ve omlet. Yanında kahve vardır ve yemekleri kendi zevkine göre birleştirebilirsin.",
+    "s3": "Teras geniştir ve ortam rahattır. Gündüz ışıkta, limana bakarak oturursun. Su kenarında bir kafedir, küçük bir fırın değildir; ama konumu buradaki kahvaltıyı merkezden farklı kılar.",
+    "s4": "Marina Cafe saat 08:00’de açılır. Cumartesi günleri çoğu zaman kalabalıktır, çünkü o gün birçok tekne gelir ve gider. Sakin kahvaltı etmek istiyorsan başka bir sabah seç.",
+    "f1": "Yat limanında kafe",
+    "f2": "Teknelere bakarak kahvaltı",
+    "f3": "Vasileos Georgiou V 42, Kos şehri",
+    "f4": "Her gün 08:00’den itibaren",
+    "f5": "Cumartesi tekneler yüzünden çoğu zaman kalabalık",
+    "alt1": "Marina Cafe’nin gündüz terası; masalar ve yat limanının direklerine bakış",
+    "alt2": "Marina Cafe’de yumurtalı bir kahvaltı",
+    "alt3": "Marina Cafe terasasından yat limanı manzarası",
+    "alt4": "Marina Cafe’de meyveli pancake",
+    "g5": "Marina Cafe’de pastırma ve salatalı yumurta",
+    "g6": "Marina Cafe’de bir kahvaltı masası",
+    "g7": "Marina Cafe’de bir kahvaltı tabağı",
+    "g8": "Marina Cafe’de yumurta",
+    "g9": "Marina Cafe’nin teknelere bakan terası",
+    "f1T": "Mutfak",
+    "f2T": "Bilinen özelliği",
+    "f3T": "Adres",
+    "f4T": "Açılış saatleri",
+    "f5T": "Bilmekte fayda var"
+  },
+  "es": {
+    "title": "Marina Cafe",
+    "hStory": "Desayuno junto al puerto deportivo",
+    "hFacts": "En resumen",
+    "hLoc": "Ubicación",
+    "hPhotos": "Ambiente y platos",
+    "galHint": "Toca una foto para ampliarla",
+    "btnCall": "Llamar",
+    "btnWebsite": "Sitio web",
+    "s1": "Marina Cafe está junto al puerto deportivo de la ciudad de Kos, en Vasileos Georgiou. Te sientas en la terraza con vistas a los barcos y a los mástiles. Es un sitio especial para empezar el día, con el agua muy cerca.",
+    "s2": "La carta de desayuno es amplia: yogur griego con miel y nueces, pan con aceite de oliva y feta, huevos, tostada de aguacate, tortitas y tortillas. Hay café, y puedes combinar los platos a tu gusto.",
+    "s3": "La terraza es amplia y el ambiente es relajado. De día te sientas a la luz con vistas al puerto. Es un café junto al agua, no una panadería pequeña, pero la ubicación hace que el desayuno aquí sea distinto al del centro.",
+    "s4": "Marina Cafe abre a las 08:00. El sábado suele estar concurrido, porque llegan y salen muchos barcos. Si quieres desayunar con calma, elige otra mañana.",
+    "f1": "Café junto al puerto deportivo",
+    "f2": "Desayuno con vistas a los barcos",
+    "f3": "Vasileos Georgiou V 42, ciudad de Kos",
+    "f4": "Todos los días desde las 08:00",
+    "f5": "El sábado suele estar concurrido por los barcos",
+    "alt1": "La terraza de Marina Cafe de día, con mesas y vistas a los mástiles del puerto deportivo",
+    "alt2": "Un desayuno con huevos en Marina Cafe",
+    "alt3": "Vistas al puerto deportivo desde la terraza de Marina Cafe",
+    "alt4": "Tortitas con fruta en Marina Cafe",
+    "g5": "Huevos con beicon y ensalada en Marina Cafe",
+    "g6": "Una mesa de desayuno en Marina Cafe",
+    "g7": "Un plato de desayuno en Marina Cafe",
+    "g8": "Huevos en Marina Cafe",
+    "g9": "La terraza de Marina Cafe con vistas a los barcos",
+    "f1T": "Cocina",
+    "f2T": "Conocido por",
+    "f3T": "Dirección",
+    "f4T": "Horario",
+    "f5T": "Conviene saber"
   }
-  var langBtn = document.getElementById('langBtn');
-  var langMenu = document.getElementById('langMenu');
-  function openMenu(){ langMenu.classList.add('open'); }
-  function closeMenu(){ langMenu.classList.remove('open'); }
-  langBtn.addEventListener('click', function(e){
-    e.stopPropagation();
-    langMenu.classList.contains('open') ? closeMenu() : openMenu();
+};;
+</script>
+<script src="home-dict.js?v=67"></script>
+<script>Object.keys(window.HK_PAGE).forEach(function (l) { window.HK_DICT[l] = Object.assign(window.HK_DICT[l] || {}, window.HK_PAGE[l]); });</script>
+<script src="hello-kos-i18n.js?v=20261208a"></script>
+<script src="hk-hero.js?v=1"></script>
+<script src="home.js?v=67"></script>
+<script>
+(function () {
+  var KEY = "hk-favorites", ID = "ontbijt-marina-cafe";
+  var ITEM = { id: ID, name: "Marina Cafe", photo: "img/hk/ontbijt-marina-cafe-08.jpg", link: "ontbijt-marina-cafe.html" };
+  var btn = document.getElementById("favBtn");
+  function list() { try { var r = JSON.parse(localStorage.getItem(KEY) || "[]"); return Array.isArray(r) ? r : []; } catch (e) { return []; } }
+  function has() { return list().some(function (x) { return x && x.id === ID; }); }
+  function label() { var d = window.HK_DICT, l = document.documentElement.lang || "nl"; return (d && d[l] && d[l].favAdd) || "Bewaar als favoriet"; }
+  function render() { var on = has(); btn.classList.toggle("on", on); btn.setAttribute("aria-pressed", on ? "true" : "false"); btn.setAttribute("aria-label", label()); }
+  btn.addEventListener("click", function (e) {
+    e.preventDefault(); e.stopPropagation();
+    var on = has(), items = list().filter(function (x) { return x && x.id !== ID; });
+    if (!on) items.push(ITEM);
+    try { localStorage.setItem(KEY, JSON.stringify(items)); } catch (err) {}
+    try { document.dispatchEvent(new CustomEvent("hk-fav")); } catch (err) {}
+    render();
   });
-  document.addEventListener('click', closeMenu);
-  document.querySelectorAll('.lang-option').forEach(function(btn){
-    btn.addEventListener('click', function(){ setLang(btn.getAttribute('data-lang')); });
-  });
-  setLang(localStorage.getItem('hk-lang') || 'nl');
+  document.addEventListener("hk-fav", render);
+  document.addEventListener("hk-lang", render);
+  window.addEventListener("storage", function (e) { if (e.key === KEY) render(); });
+  render();
+  var lb = document.getElementById("lbLb"), lbImg = document.getElementById("lbLbImg");
+  document.querySelectorAll("img.hk-zoom").forEach(function (im) { im.addEventListener("click", function () { lbImg.src = im.src; lb.hidden = false; }); });
+  document.getElementById("lbLbClose").addEventListener("click", function () { lb.hidden = true; });
+  lb.addEventListener("click", function (e) { if (e.target === lb) lb.hidden = true; });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !lb.hidden) lb.hidden = true; });
 })();
 </script>
-<script src="hello-kos-i18n.js?v=20261208a"></script>
 <script src="hk-click.js?v=2" defer></script>
+<script>
+(function(){function setAlt(){var d=(window.HK_PAGE||{})[document.documentElement.lang]||window.HK_PAGE.nl;document.querySelectorAll("img[data-alt]").forEach(function(im){var v=d[im.getAttribute("data-alt")];if(v)im.alt=v;});}
+setAlt();new MutationObserver(setAlt).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});})();
+</script>
 </body>
 </html>

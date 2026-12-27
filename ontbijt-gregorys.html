@@ -1,158 +1,427 @@
 <!DOCTYPE html>
-<html lang="nl" data-hk-own="1">
+<html lang="nl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1">
-  <meta name="theme-color" content="#0D1F1F">
-  <title>Gregory's – Hello Kos</title>
-  <style>
-    :root {
-      --petrol: #3A9A9A; --petrol-dark: #2A7A7A; --petrol-deep: #1A4A4A;
-      --bg: #0D1A1A; --bg-card: #152525; --bg-header: rgba(13, 26, 26, 0.92);
-      --text: #E8EDE8; --text-soft: #A0B0A0;
-      --border: rgba(58, 154, 154, 0.18); --gold: #E0B040; --gold-dark: #C4920F;
-      --safe-top: env(safe-area-inset-top, 0px); --safe-bottom: env(safe-area-inset-bottom, 0px);
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: var(--bg); color: var(--text); line-height: 1.55;
-      padding-top: var(--safe-top); padding-bottom: var(--safe-bottom);
-    }
-    .app-header {
-      position: sticky; top: 0; z-index: 100;
-      display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
-      padding: 14px 16px; background: var(--bg-header);
-      backdrop-filter: blur(18px); border-bottom: 1px solid var(--border);
-    }
-    .logo { grid-column: 2; justify-self: center; display: flex; align-items: center; gap: 8px; text-decoration: none; }
-    .logo-icon { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(145deg, #F0C040, #D4A017); display: flex; align-items: center; justify-content: center; color: #FFFDF5; font-size: 20px; }
-    .logo-text { font-size: 1.2rem; font-weight: 700; color: var(--gold); font-family: Georgia, serif; }
-    .logo-text span { color: var(--gold-dark); font-style: italic; }
-    .lang-wrap { grid-column: 3; justify-self: end; position: relative; }
-    .lang-btn { display: flex; align-items: center; gap: 6px; background: rgba(58,154,154,0.15); border: 1px solid var(--border); color: var(--text); font-weight: 700; font-size: 0.85rem; padding: 6px 10px; border-radius: 20px; cursor: pointer; }
-    .lang-menu { display: none; position: absolute; right: 0; top: 44px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; min-width: 140px; box-shadow: 0 8px 24px rgba(0,0,0,0.4); z-index: 200; }
-    .lang-menu.open { display: block; }
-    .lang-option { display: flex; align-items: center; gap: 8px; width: 100%; padding: 10px 14px; background: none; border: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
-    .lang-option:hover, .lang-option.active { background: rgba(58,154,154,0.18); }
-    .main { max-width: 480px; margin: 0 auto; padding: 0 0 40px; }
-    .hero { position: relative; width: 100%; aspect-ratio: 16/11; overflow: hidden; background: #1a2525; }
-    .hero img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .hero-cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 28px 16px 14px; background: linear-gradient(to top, rgba(0,0,0,0.6), transparent); color: #fff; }
-    .hero-cap h1 { font-size: 1.5rem; font-weight: 800; margin-top: 2px; letter-spacing: -0.02em; }
-    .content { padding: 16px 16px 0; }
-    .block { background: var(--bg-card); border-radius: 16px; padding: 15px 16px; margin-bottom: 12px; border: 1px solid var(--border); }
-    .block h2 { font-size: 1rem; color: var(--text); margin-bottom: 8px; }
-    .block p { font-size: 0.92rem; color: var(--text); margin-bottom: 0; }
-    .img-full { margin: 0 0 12px; border-radius: 16px; overflow: hidden; border: 1px solid var(--border); }
-    .img-full img { width: 100%; display: block; max-height: 210px; object-fit: cover; }
-    .h-row { display: flex; justify-content: space-between; gap: 8px; padding: 5px 0; border-bottom: 1px solid var(--border); font-size: 0.86rem; }
-    .btn { display: flex; align-items: center; justify-content: center; width: 100%; padding: 13px 16px; border-radius: 14px; font-weight: 700; font-size: 0.9rem; text-decoration: none; }
-    .btn-map { background: var(--bg-card); color: var(--text); border: 2px solid var(--petrol); }
-    .map-row { display: flex; flex-direction: row; flex-wrap: nowrap; gap: 8px; width: 100%; margin: 8px 0 12px; }
-    .map-row .btn { flex: 1 1 0; width: 0; min-width: 0; gap: 6px; padding: 12px 8px; font-size: 0.82rem; }
-    .map-row .pin { flex: 0 0 16px; width: 16px; height: 16px; }
-    .footer { text-align: center; padding: 16px; font-size: 0.75rem; color: var(--text-soft); }
-    .footer a { color: var(--petrol); text-decoration: none; }
-    .act-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; margin: 4px 0 12px; max-width: 100%; }
-    .act-row .pill { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: auto; max-width: 100%; box-sizing: border-box; padding: 10px 16px; border-radius: 999px; font-weight: 700; font-size: 0.92rem; line-height: 1.15; text-decoration: none; }
-    .act-row .pill svg { width: 18px; height: 18px; flex: 0 0 18px; display: block; }
-    .act-row .pill-call, .act-row .pill-book { background: var(--petrol); color: #fff; }
-    .act-row .pill-wa { background: #25D366; color: #fff; }
-  
-    .photo-gallery { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 12px; }
-    .photo-gallery img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; display: block; border: 1px solid var(--border); }
-    .photo-gallery img.wide { grid-column: 1 / -1; aspect-ratio: 16/10; }
-  </style>
-<link rel="stylesheet" href="hello-kos.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#efe2c6">
+<title>Gregory's – Beste ontbijt – Hello Kos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="home.css?v=68">
+<link rel="stylesheet" href="hk-hero.css?v=1">
+<link rel="stylesheet" href="hk-phone-deck.css?v=7">
+<style>
+html, body { background: #efe2c6; color-scheme: light; }
+.phone.tn-page.lb-page { background: #efe2c6; }
+.phone.lb-page .banner.banner-tn > img {
+  object-position: center 40%;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 82%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 82%, transparent 100%);
+}
+.phone.lb-page .banner.banner-tn .brand { left: 4%; right: auto; transform: none; top: 0; width: 50%; filter: none; }
+.phone.lb-page .banner.banner-tn .hero-title {
+  position: absolute; left: 14px; right: auto; bottom: 14%; top: auto; z-index: 4; margin: 0; max-width: 65%;
+  text-align: left; color: #fff; font-family: "Manrope", "Segoe UI", sans-serif;
+  font-size: 1.45rem; font-weight: 700; line-height: 1.2;
+  text-shadow: 0 2px 12px rgba(0,0,0,.85), 0 1px 4px rgba(0,0,0,.8);
+}
+.phone.lb-page .tn h2 { font-size: 1.05rem; font-weight: 800; line-height: 1.3; color: #111; }
+.phone.lb-page .tn p { font-size: 0.96rem; font-weight: 500; line-height: 1.55; color: #1b1b1b; }
+.phone.tn-page.lb-page > .sheet { margin-top: -16px !important; padding-top: 0; background: transparent; }
+.phone.lb-page .tn { padding-top: 0; }
+.phone.lb-page .tn-bleed,
+.phone.lb-page .tn-bleed.hk-hero-bleed {
+  position: absolute; left: 0; right: 0; top: 51.25cqw; height: calc(11.25cqw + 230px); z-index: 0;
+  background: none !important; overflow: hidden; pointer-events: none;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 35%, rgba(0,0,0,.45) 65%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 35%, rgba(0,0,0,.45) 65%, transparent 100%);
+}
+.phone.lb-page .tn-bleed::before { display: none; }
+.phone.lb-page .tn-bleed .ext {
+  position: absolute; left: -6%; width: 112%; top: 0; height: 62.5cqw;
+  object-fit: cover; object-position: center 50%;
+  transform: scaleY(-1); filter: blur(22px) saturate(1.15); pointer-events: none;
+}
+.phone.lb-page .map-row { display: flex; flex-direction: row; flex-wrap: nowrap; gap: 8px; margin: 10px 0 0; }
+.phone.lb-page .map-btn {
+  flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 10px 8px; background: #c2bba9; color: #12393b; border: 1px solid #b7b09a; border-radius: 14px;
+  font-weight: 800; font-size: .95rem; text-decoration: none; box-shadow: 0 3px 0 #a89f88;
+}
+.phone.lb-page .map-btn:active, .phone.lb-page .map-btn.hk-pressed {
+  background: #7a6b50; color: #fff; transform: translateY(2px); box-shadow: inset 0 2px 5px rgba(0,0,0,.16);
+}
+.phone.lb-page .map-logo { width: 24px; height: 24px; flex: 0 0 24px; display: block; object-fit: contain; background: transparent; }
+.phone.lb-page .hero-tools { position: absolute; top: 10px; right: 10px; z-index: 6; display: flex; gap: 8px; }
+.phone.lb-page .fav-btn { width: 38px; height: 38px; border: 0; padding: 0; border-radius: 50%; background: rgba(255,255,255,.94); box-shadow: 0 2px 8px rgba(0,0,0,.28); display: flex; align-items: center; justify-content: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.phone.lb-page .fav-btn svg { width: 21px; height: 21px; display: block; }
+.phone.lb-page .fav-btn path { fill: none; stroke: #c81e4f; stroke-width: 2.2; }
+.phone.lb-page .fav-btn.on path { fill: #e0245e; stroke: #e0245e; }
+.phone.lb-page .fav-btn:active { transform: scale(.9); }
+.phone.lb-page .lb-intro { position: relative; margin: 0 0 14px; padding: 15px 16px; background: #fbf3dc; border: 1px solid #c2bba9; border-left: 5px solid #e6a825; border-radius: 18px; color: #1b1b1b; box-shadow: 0 2px 6px rgba(0,0,0,.06); }
+.phone.lb-page .lb-intro h2 { margin: 0 0 8px; }
+.phone.lb-page .lb-intro p { margin: 0; }
+.phone.lb-page .facts { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 10px; }
+.phone.lb-page .facts li { display: flex; gap: 10px; align-items: flex-start; font-size: .92rem; line-height: 1.45; color: #1b1b1b; }
+.phone.lb-page .facts b { display: block; font-size: .82rem; letter-spacing: .01em; color: #5a5340; font-weight: 800; }
+.phone.lb-page .f-ic { width: 32px; height: 32px; flex: 0 0 32px; border-radius: 10px; background: #efe2c6; border: 1px solid #d5cebe; display: flex; align-items: center; justify-content: center; font-size: 1rem; }
+#lbLb {
+  position: fixed; inset: 0; z-index: 9999; background: rgba(0,0,0,.92);
+  display: flex; align-items: center; justify-content: center; padding: 16px;
+}
+#lbLb[hidden] { display: none; }
+#lbLb img { max-width: 100%; max-height: 92vh; border-radius: 10px; object-fit: contain; }
+#lbLbClose {
+  position: fixed; top: 14px; right: 14px; width: 42px; height: 42px; border-radius: 50%;
+  background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.35); color: #fff;
+  font-size: 1.3rem; font-weight: 800; cursor: pointer;
+}
+.phone.lb-page .lb-intro p + p { margin-top: 10px; }
+.phone.lb-page .story-photo { margin: 12px 0; border-radius: 14px; overflow: hidden; border: 1px solid #d5cebe; background: #fff; }
+.phone.lb-page .story-photo img { width: 100%; height: auto; display: block; cursor: zoom-in; }
+.phone.lb-page .banner.banner-tn .brand { filter: none !important; }
+.phone.lb-page .banner.banner-tn .hk-brand-tagline text { fill: #111 !important; }
+.phone.lb-page .f-ic svg { width: 18px; height: 18px; display: block; }
+.phone.lb-page .tn-card { margin: 0 0 14px; padding: 15px 16px; background: #fbf3dc; border: 1px solid #c2bba9; border-radius: 18px; color: #1b1b1b; box-shadow: 0 2px 6px rgba(0,0,0,.06); }
+.phone.lb-page .tn-card h2 { margin: 0 0 6px; }
+.phone.lb-page .contact-row { display: flex; flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 12px 0 0; }
+.phone.lb-page .contact-row .map-btn { color: #1b1a17; white-space: nowrap; flex: 0 1 auto; min-width: 0; padding: 10px 14px; }
+.phone.lb-page .contact-row .map-btn span { white-space: nowrap; }
+.phone.lb-page .contact-row .map-btn svg { color: #1b1a17; }
+.phone.lb-page .gal-hint { margin: 0 0 10px; font-size: .82rem; font-weight: 600; color: #5a5340; }
+.phone.lb-page .photo-gallery { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.phone.lb-page .photo-gallery img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; display: block; border: 1px solid #d5cebe; cursor: zoom-in; background: #fff; }
+.phone.lb-page .banner.banner-tn .brand,
+.phone.lb-page .banner.banner-tn .brand img { filter: none !important; -webkit-filter: none !important; box-shadow: none !important; }
+</style>
 <link rel="stylesheet" href="hk-click.css?v=2">
 </head>
 <body>
-  <header class="app-header">
-  <div class="nav-btns">
-    <a class="nav-btn" href="index.html" title="Home">🏠</a>
-    <a class="nav-btn" href="javascript:history.back()" title="Terug">←</a>
-  </div>
-  <a class="logo" href="index.html"><span class="logo-icon">🔅</span><span class="logo-text">Hello <span>Kos</span></span></a>
-  <div class="lang-wrap">
-    <button class="lang-btn" id="langBtn" type="button" aria-haspopup="true" aria-expanded="false"><span id="flag">🇳🇱</span> <span id="code">NL</span></button>
-    <div class="lang-menu" id="langMenu">
-      <button class="lang-option" data-lang="nl" data-flag="🇳🇱" type="button">🇳🇱 Nederlands</button>
-      <button class="lang-option" data-lang="de" data-flag="🇩🇪" type="button">🇩🇪 Deutsch</button>
-      <button class="lang-option" data-lang="en" data-flag="🇬🇧" type="button">🇬🇧 English</button>
-      <button class="lang-option" data-lang="it" data-flag="🇮🇹" type="button">🇮🇹 Italiano</button>
-      <button class="lang-option" data-lang="tr" data-flag="🇹🇷" type="button">🇹🇷 Türkçe</button>
-      <button class="lang-option" data-lang="es" data-flag="🇪🇸" type="button">🇪🇸 Español</button>
+<div class="phone tn-page lb-page hk-hero-host">
+  <header class="banner banner-tn">
+    <img src="img/hk/ontbijt-gregorys-hero.svg" class="hk-zoom" alt="De zaak van Gregory's in Kos-stad overdag, met de groene naam op de luifel en het terras aan de straat" data-alt="alt1">
+    <div class="banner-shade"></div>
+    <div class="brand brand--tl">
+      <img src="img/hk/logo-header-darksun.svg" data-hk-logo="1" width="977" height="418" alt="Hello Kos">
+      <svg class="brand-tagline hk-brand-tagline" viewBox="0 0 977 418" aria-hidden="true" focusable="false"><text data-i18n="tagline" x="524" y="374" text-anchor="middle" dominant-baseline="central">Kos in je broekzak</text></svg>
     </div>
-  </div>
-</header>
-<div class="overlay" id="overlay"></div>
-    <main class="main">
-    <div class="hero"><img src="img/hk/ontbijt-gregorys-hero.jpg" alt="" loading="eager"><div class="hero-cap"><h1>Gregory's</h1></div></div>
-    <div class="content">
-      <div class="block"><h2 data-i18n="h1"></h2><p data-i18n="p1"></p></div>
-      <div class="img-full"><img src="img/hk/ontbijt-gregorys-01.jpg" alt="" loading="lazy"></div>
-      <div class="block"><h2 data-i18n="h2"></h2><p data-i18n="p2"></p></div>
-      <div class="img-full"><img src="img/hk/ontbijt-gregorys-02.jpg" alt="" loading="lazy"></div>
-      <div class="block"><h2 data-i18n="h3"></h2><p data-i18n="p3"></p></div>
-      <div class="img-full"><img src="img/hk/ontbijt-gregorys-03.jpg" alt="" loading="lazy"></div>
-      <div class="block"><h2 data-i18n="hoursH"></h2>
-        <div class="hours">
-        <div class="h-row"><span data-i18n="d0"></span><span>05:00–21:00</span></div>
-        <div class="h-row"><span data-i18n="d1"></span><span>05:00–21:00</span></div>
-        <div class="h-row"><span data-i18n="d2"></span><span>05:00–21:00</span></div>
-        <div class="h-row"><span data-i18n="d3"></span><span>05:00–21:00</span></div>
-        <div class="h-row"><span data-i18n="d4"></span><span>05:00–21:00</span></div>
-        <div class="h-row"><span data-i18n="d5"></span><span>05:00–21:00</span></div>
-        <div class="h-row"><span data-i18n="d6"></span><span>05:00–21:00</span></div>
+    <div class="hero-tools">
+      <button type="button" class="fav-btn" id="favBtn" data-fav="ontbijt-gregorys" aria-pressed="false" aria-label="Bewaar als favoriet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.7-9.4-9.3C1.2 8.3 3.4 5 6.8 5c2 0 3.5 1.1 4.2 2.6h2C13.7 6.1 15.2 5 17.2 5c3.4 0 5.6 3.3 4.2 6.7C19.5 16.3 12 21 12 21z"/></svg></button>
+    </div>
+    <h1 class="hero-title" data-i18n="title">Gregory's</h1>
+  </header>
+  <div class="tn-bleed hk-hero-bleed" aria-hidden="true"><img class="ext" src="img/hk/ontbijt-gregorys-hero.svg" alt=""></div>
+  <div class="sheet">
+    <main class="tn">
+      <section class="lb-intro">
+        <h2 data-i18n="hStory">Broodjes en koffie in Kos-stad</h2>
+        <div id="readText">
+          <p data-i18n="s1">Gregory’s (Γρηγόρης) is een broodjes- en koffiezaak aan de Skevou Zervou, bij de hoek met Nymfaias in Kos-stad. In de ochtend kun je er rustig op het terras zitten, een kop koffie drinken en op je gemak een broodje eten, terwijl je bijpraat.</p>
+          <figure class="story-photo"><img src="img/hk/ontbijt-gregorys-02.svg" class="hk-zoom" alt="Het lichte interieur van Gregory’s, met de toonbank, vitrines en zitjes bij het raam" loading="lazy" data-alt="alt2"></figure>
+          <p data-i18n="s2">Gregory’s heeft een ruime keuze aan vers belegde baguettes en broodjes. Zo’n grote variatie kom je op Kos niet vaak tegen. Dat is een echt pluspunt als je de ochtend graag begint met goed brood en een lekker belegd broodje. Daarnaast liggen er koulouri, tiropita, spanakopita, bougatsa en croissants.</p>
+          <figure class="story-photo"><img src="img/hk/ontbijt-gregorys-06.svg" class="hk-zoom" alt="Koulouri en hartige pita’s in de vitrine van Gregory’s" loading="lazy" data-alt="alt3"></figure>
+          <p data-i18n="s3">Bij de koffie horen ook koude soorten, zoals freddo en ijskoffie. Binnen staan een lange toonbank en glazen vitrines, buiten zit je onder de luifel aan de straat. Lokale mensen komen er voor hun vaste ochtendkoffie en een broodje, en blijven er rustig zitten.</p>
+          <figure class="story-photo"><img src="img/hk/ontbijt-gregorys-07.svg" class="hk-zoom" alt="Spanakopita en andere hartige stukken van Gregory’s op een houten plank" loading="lazy" data-alt="alt4"></figure>
+          <p data-i18n="s4">Gregory’s is elke dag open van 05:00 tot 21:00. Je kunt er dus al vroeg in de ochtend op het terras zitten, en later op de dag nog terugkomen voor koffie en een broodje.</p>
         </div>
-      </div>
-      <div class="map-row">
-        <a class="btn btn-map" href="https://maps.app.goo.gl/mtuWjiFVYrnWdaSF7" target="_blank" rel="noopener"><svg class="pin" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg><span data-i18n="gmaps"></span></a>
-        <a class="btn btn-map" href="https://maps.apple.com/?q=Gregory%27s%20Kos" target="_blank" rel="noopener"><svg class="pin" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg><span data-i18n="iphone"></span></a>
-      </div>
-      <div class="photo-gallery"><img src="img/hk/ontbijt-gregorys-04.jpg" alt="" loading="lazy"><img src="img/hk/ontbijt-gregorys-05.jpg" alt="" loading="lazy"><img src="img/hk/ontbijt-gregorys-06.jpg" alt="" loading="lazy"><img src="img/hk/ontbijt-gregorys-07.jpg" alt="" loading="lazy"><img src="img/hk/ontbijt-gregorys-08.jpg" alt="" loading="lazy" class="wide"></div>
-    </div>
-  </main>
-  <footer class="footer"><div>Hello Kos</div><p><a href="mailto:info@hellokos.com">info@hellokos.com</a></p></footer>
-<script>window.HK_DICT = {"nl": {"hoursH": "Openingstijden", "gmaps": "Google Maps", "iphone": "iPhone", "title": "Gregory's", "d0": "Maandag", "d1": "Dinsdag", "d2": "Woensdag", "d3": "Donderdag", "d4": "Vrijdag", "d5": "Zaterdag", "d6": "Zondag", "h1": "Ontbijt", "p1": "Wie een snelle, lekkere en betaalbare ontbijtstop op Kos zoekt, komt al snel uit bij Gregory’s (Γρηγόρης). Deze populaire Griekse keten past bij een vers ontbijt voordat je het eiland gaat verkennen. Je vindt er goede koffie, vers belegde sandwiches, hartige pastries en zoete lekkernijen, voor een snelle hap of een rustig ontbijt op het terras.", "h2": "Grote keuze", "p2": "Vooral de traditionele Griekse spanakopita, warme croissants en ijskoffies zijn favoriet bij locals en bij mensen die als toerist komen. Veel vestigingen openen vroeg, waardoor Gregory’s een fijne plek is voor een ontbijt vóór een stranddag of een excursie.", "h3": "Prijs", "p3": "Door de combinatie van kwaliteit, snelheid en betaalbare prijzen hoort Gregory’s voor veel bezoekers bij de beste ontbijtplekken op Kos.", "closed": "Gesloten"}, "de": {"hoursH": "Öffnungszeiten", "gmaps": "Google Maps", "iphone": "iPhone", "title": "Gregory's", "d0": "Montag", "d1": "Dienstag", "d2": "Mittwoch", "d3": "Donnerstag", "d4": "Freitag", "d5": "Samstag", "d6": "Sonntag", "h1": "Frühstück", "p1": "Wer auf Kos einen schnellen, guten und erschwinglichen Frühstücksstopp sucht, landet schnell bei Gregory’s (Γρηγόρης). Diese beliebte griechische Kette passt zu einem frischen Frühstück, bevor du die Insel erkundest. Es gibt guten Kaffee, frisch belegte Sandwiches, herzhafte Pastries und süße Sachen, für einen schnellen Happen oder ein ruhiges Frühstück auf der Terrasse.", "h2": "Große Auswahl", "p2": "Vor allem die traditionelle griechische Spanakopita, warme Croissants und Eiskaffees sind bei Einheimischen und bei Menschen, die als Tourist kommen, beliebt. Viele Filialen öffnen früh, deshalb ist Gregory’s ein guter Ort für ein Frühstück vor einem Strandtag oder einem Ausflug.", "h3": "Preis", "p3": "Durch die Kombination aus Qualität, Tempo und erschwinglichen Preisen gehört Gregory’s für viele Besucher zu den besten Frühstücksadressen auf Kos.", "closed": "Geschlossen"}, "en": {"hoursH": "Opening hours", "gmaps": "Google Maps", "iphone": "iPhone", "title": "Gregory's", "d0": "Monday", "d1": "Tuesday", "d2": "Wednesday", "d3": "Thursday", "d4": "Friday", "d5": "Saturday", "d6": "Sunday", "h1": "Breakfast", "p1": "If you want a quick, tasty and affordable breakfast stop on Kos, you soon end up at Gregory’s (Γρηγόρης). This popular Greek chain suits a fresh breakfast before you explore the island. You find good coffee, freshly filled sandwiches, savoury pastries and sweet things, for a quick bite or a quiet breakfast on the terrace.", "h2": "A wide choice", "p2": "The traditional Greek spanakopita, warm croissants and iced coffees are favourites with locals and with people who come as a tourist. Many branches open early, so Gregory’s is a good place for breakfast before a beach day or an excursion.", "h3": "Price", "p3": "Because of the mix of quality, speed and affordable prices, many visitors count Gregory’s among the best breakfast places on Kos.", "closed": "Closed"}, "it": {"hoursH": "Orari", "gmaps": "Google Maps", "iphone": "iPhone", "title": "Gregory's", "d0": "Lunedì", "d1": "Martedì", "d2": "Mercoledì", "d3": "Giovedì", "d4": "Venerdì", "d5": "Sabato", "d6": "Domenica", "h1": "Colazione", "p1": "Chi cerca a Kos una sosta colazione veloce, buona e accessibile arriva presto da Gregory’s (Γρηγόρης). Questa popolare catena greca va bene per una colazione fresca prima di esplorare l’isola. Ci sono buon caffè, sandwich appena farciti, pastries salate e dolci, per un boccone veloce o una colazione tranquilla in terrazza.", "h2": "Ampia scelta", "p2": "Soprattutto la spanakopita greca tradizionale, i croissant caldi e i caffè freddi sono i preferiti della gente del posto e di chi arriva come turista. Molte sedi aprono presto, quindi Gregory’s è un buon posto per una colazione prima di una giornata in spiaggia o di un’escursione.", "h3": "Prezzo", "p3": "Per la combinazione di qualità, velocità e prezzi accessibili, per molti visitatori Gregory’s è tra i migliori posti per la colazione a Kos.", "closed": "Chiuso"}, "tr": {"hoursH": "Çalışma saatleri", "gmaps": "Google Maps", "iphone": "iPhone", "title": "Gregory's", "d0": "Pazartesi", "d1": "Salı", "d2": "Çarşamba", "d3": "Perşembe", "d4": "Cuma", "d5": "Cumartesi", "d6": "Pazar", "h1": "Kahvaltı", "p1": "Kos’ta hızlı, lezzetli ve uygun bir kahvaltı molası arayan Gregory’s’e (Γρηγόρης) çabucak varır. Bu popüler Yunan zinciri, adayı gezmeden önce taze bir kahvaltı için uyar. İyi kahve, yeni hazırlanmış sandviçler, tuzlu hamur işleri ve tatlılar vardır; hızlı bir lokma ya da terasta sakin bir kahvaltı için.", "h2": "Geniş seçenek", "p2": "Özellikle geleneksel Yunan spanakopita, sıcak kruvasan ve buzlu kahveler yerlilerin ve turist olarak gelenlerin favorisidir. Birçok şube erken açılır, bu yüzden Gregory’s plaj günü ya da bir gezi öncesi kahvaltı için iyi bir yerdir.", "h3": "Fiyat", "p3": "Kalite, hız ve uygun fiyat bir arada olduğu için birçok konuk Gregory’s’i Kos’taki en iyi kahvaltı yerleri arasında sayar.", "closed": "Kapalı"}, "es": {"hoursH": "Horarios", "gmaps": "Google Maps", "iphone": "iPhone", "title": "Gregory's", "d0": "Lunes", "d1": "Martes", "d2": "Miércoles", "d3": "Jueves", "d4": "Viernes", "d5": "Sábado", "d6": "Domingo", "h1": "Desayuno", "p1": "Quien busca en Kos una parada de desayuno rápida, rica y asequible llega pronto a Gregory’s (Γρηγόρης). Esta cadena griega popular encaja con un desayuno fresco antes de recorrer la isla. Hay buen café, sándwiches recién rellenos, pasteles salados y dulces, para un bocado rápido o un desayuno tranquilo en la terraza.", "h2": "Mucha elección", "p2": "Sobre todo la spanakopita griega tradicional, los cruasanes calientes y los cafés helados son favoritos de la gente del lugar y de quien llega como turista. Muchos locales abren pronto, así que Gregory’s es un buen sitio para desayunar antes de un día de playa o de una excursión.", "h3": "Precio", "p3": "Por la mezcla de calidad, rapidez y precios asequibles, para muchos visitantes Gregory’s está entre los mejores sitios de desayuno de Kos.", "closed": "Cerrado"}};</script>
+      </section>
+      <section class="tn-card">
+        <h2 data-i18n="hFacts">In het kort</h2>
+        <ul class="facts">
+          <li><span class="f-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 3v7a2 2 0 0 0 4 0V3M9 10v11M16 3c-1.5 1.5-2 4-2 6.5 0 1.5.8 2.5 2 2.5v9" fill="none" stroke="#12393b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b data-i18n="f1T">Keuken</b><span data-i18n="f1">Vers belegde baguettes, broodjes en koffie</span></span></li>
+          <li><span class="f-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M19 4C11 4 6 9 6 17c0 1.5.3 2.5.8 3C13.5 20 19 14.5 19 4zM6 20l7-7" fill="none" stroke="#12393b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b data-i18n="f2T">Bekend om</b><span data-i18n="f2">Ruime keuze aan belegde broodjes</span></span></li>
+          <li><span class="f-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 1 1 13 0c0 5.4-6.5 11-6.5 11z" fill="none" stroke="#12393b" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="10" r="2.2" fill="none" stroke="#12393b" stroke-width="1.8"/></svg></span><span><b data-i18n="f3T">Adres</b><span data-i18n="f3">Skevou Zervou, hoek Nymfaias, Kos-stad</span></span></li>
+          <li><span class="f-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="#12393b" stroke-width="1.8"/><path d="M12 7.5V12l3 2" fill="none" stroke="#12393b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b data-i18n="f4T">Openingstijden</b><span data-i18n="f4">Elke dag 05:00 – 21:00</span></span></li>
+          <li><span class="f-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2" fill="none" stroke="#12393b" stroke-width="1.8"/><path d="M4 10h16M8 3v4M16 3v4M8.5 15l2.5 2.5 4.5-4.5" fill="none" stroke="#12393b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b data-i18n="f5T">Handig om te weten</b><span data-i18n="f5">Fijn om ’s ochtends rustig op het terras te zitten</span></span></li>
+        </ul>
+        <div class="contact-row">
+          <a class="map-btn" href="tel:+302130400400"><svg class="map-logo" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1 11.4 11.4 0 0 0 .57 3.6 1 1 0 0 1-.25 1L6.6 10.8z"/></svg><span data-i18n="btnCall">Bellen</span></a>
+          <a class="map-btn" href="https://www.gregorys.gr/" target="_blank" rel="noopener"><svg class="map-logo" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="8.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.8 12h16.4M12 3.8c2.4 2.3 2.4 14.1 0 16.4M12 3.8c-2.4 2.3-2.4 14.1 0 16.4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span data-i18n="btnWebsite">Website</span></a>
+        </div>
+      </section>
+<section class="tn-card">
+        <h2 data-i18n="hLoc">Locatie</h2>
+        <div class="map-row">
+          <a class="map-btn" href="https://www.google.com/maps/search/?api=1&amp;query=36.8901963%2C27.2807845" target="_blank" rel="noopener"><img class="map-logo" src="img/icons/google-maps.png" alt="" width="24" height="24"><span>Google</span></a>
+          <a class="map-btn" href="https://maps.apple.com/?q=36.8901963%2C27.2807845" target="_blank" rel="noopener"><img class="map-logo" src="img/icons/apple-maps.png" alt="" width="24" height="24"><span>Apple</span></a>
+        </div>
+      </section>
+      <section class="tn-card">
+        <h2 data-i18n="hPhotos">Sfeer &amp; gerechten</h2>
+        <p class="gal-hint" data-i18n="galHint">Tik op een foto om hem groter te bekijken</p>
+        <div class="photo-gallery">
+          <img src="img/hk/ontbijt-gregorys-hero.svg" class="hk-zoom" alt="De zaak van Gregory's in Kos-stad overdag, met de groene naam op de luifel en het terras aan de straat" loading="lazy" data-alt="altHero">
+          <img src="img/hk/ontbijt-gregorys-02.svg" class="hk-zoom" alt="Het lichte interieur van Gregory’s, met de toonbank, vitrines en zitjes bij het raam" loading="lazy" data-alt="alt2">
+          <img src="img/hk/ontbijt-gregorys-08.svg" class="hk-zoom" alt="De toonbank en de vitrine van Gregory’s, met medewerkers achter de bar" loading="lazy" data-alt="alt8">
+          <img src="img/hk/ontbijt-gregorys-01.svg" class="hk-zoom" alt="Belegde sandwiches met sla, tomaat en vlees" loading="lazy" data-alt="alt1">
+          <img src="img/hk/ontbijt-gregorys-03.svg" class="hk-zoom" alt="Sandwiches en broodjes in de vitrine van Gregory’s" loading="lazy" data-alt="alt5">
+          <img src="img/hk/ontbijt-gregorys-05.svg" class="hk-zoom" alt="De vitrine van Gregory’s met sandwiches, croissants en broodjes" loading="lazy" data-alt="alt6">
+          <img src="img/hk/ontbijt-gregorys-06.svg" class="hk-zoom" alt="Koulouri en hartige pita’s in de vitrine van Gregory’s" loading="lazy" data-alt="alt3">
+          <img src="img/hk/ontbijt-gregorys-07.svg" class="hk-zoom" alt="Spanakopita en andere hartige stukken van Gregory’s op een houten plank" loading="lazy" data-alt="alt4">
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<div id="lbLb" hidden role="dialog" aria-modal="true">
+  <button type="button" id="lbLbClose" aria-label="Sluiten">✕</button>
+  <img id="lbLbImg" src="" alt="">
+</div>
+
+<nav class="dock">
+  <a href="index.html"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1v-9.5z"/></svg></span><span data-i18n="navHome">Home</span></a>
+  <a href="account.html"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4zm0 2c-4.2 0-7 2.1-7 4.2V20h14v-1.8C19 16.1 16.2 14 12 14z"/></svg></span><span data-i18n="navAccount">Mijn account</span></a>
+  <a href="verlanglijst.html"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 4.6-7 9-7 9z"/></svg></span><span data-i18n="navFav">Favorieten</span></a>
+  <button type="button" id="homeSettings"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm9 4-2.1.6a7.7 7.7 0 0 1-.8 1.9l1.2 1.8-1.8 1.8-1.8-1.2a7.7 7.7 0 0 1-1.9.8L12 21l-.6-2.1a7.7 7.7 0 0 1-1.9-.8l-1.8 1.2-1.8-1.8 1.2-1.8a7.7 7.7 0 0 1-.8-1.9L3 12l2.1-.6a7.7 7.7 0 0 1 .8-1.9L4.7 7.7 6.5 5.9l1.8 1.2a7.7 7.7 0 0 1 1.9-.8L12 3l.6 2.1c.7.1 1.3.4 1.9.8l1.8-1.2 1.8 1.8-1.2 1.8c.4.6.7 1.2.8 1.9L21 12z"/></svg></span><span data-i18n="navSet">Instellingen</span></button>
+  <button type="button" id="langBtn" aria-haspopup="true" aria-expanded="false"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 12h16M12 4c2.5 2.4 2.5 13.6 0 16M12 4c-2.5 2.4-2.5 13.6 0 16" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span><span><span id="flag">🇳🇱</span> <span data-i18n="navLang">Taal</span></span></button>
+</nav>
+<div class="overlay" id="overlay"></div>
+<div class="lang-menu" id="langMenu">
+  <button class="lang-option" data-lang="nl" data-flag="🇳🇱" type="button">🇳🇱 Nederlands</button>
+  <button class="lang-option" data-lang="de" data-flag="🇩🇪" type="button">🇩🇪 Deutsch</button>
+  <button class="lang-option" data-lang="en" data-flag="🇬🇧" type="button">🇬🇧 English</button>
+  <button class="lang-option" data-lang="it" data-flag="🇮🇹" type="button">🇮🇹 Italiano</button>
+  <button class="lang-option" data-lang="tr" data-flag="🇹🇷" type="button">🇹🇷 Türkçe</button>
+  <button class="lang-option" data-lang="es" data-flag="🇪🇸" type="button">🇪🇸 Español</button>
+</div>
+
 <script>
-(function(){
-  function setLang(l) {
-    if (!window.HK_DICT[l]) l = 'nl';
-    localStorage.setItem('hk-lang', l);
-    document.documentElement.lang = l;
-    var d = window.HK_DICT[l];
-    document.querySelectorAll('[data-i18n]').forEach(function(el){
-      var k = el.getAttribute('data-i18n');
-      if (d[k]) el.textContent = d[k];
-    });
-    var opt = document.querySelector('.lang-option[data-lang="'+l+'"]');
-    if (opt) {
-      document.getElementById('flag').textContent = opt.getAttribute('data-flag');
-      document.getElementById('code').textContent = l.toUpperCase();
-    }
-    document.querySelectorAll('.lang-option').forEach(function(o){
-      o.classList.toggle('active', o.getAttribute('data-lang') === l);
-    });
-    closeMenu();
+window.HK_PAGE = {
+  "nl": {
+    "title": "Gregory's",
+    "hStory": "Broodjes en koffie in Kos-stad",
+    "hFacts": "In het kort",
+    "hLoc": "Locatie",
+    "hPhotos": "Sfeer & gerechten",
+    "galHint": "Tik op een foto om hem groter te bekijken",
+    "btnCall": "Bellen",
+    "s1": "Gregory’s (Γρηγόρης) is een broodjes- en koffiezaak aan de Skevou Zervou, bij de hoek met Nymfaias in Kos-stad. In de ochtend kun je er rustig op het terras zitten, een kop koffie drinken en op je gemak een broodje eten, terwijl je bijpraat.",
+    "s2": "Gregory’s heeft een ruime keuze aan vers belegde baguettes en broodjes. Zo’n grote variatie kom je op Kos niet vaak tegen. Dat is een echt pluspunt als je de ochtend graag begint met goed brood en een lekker belegd broodje. Daarnaast liggen er koulouri, tiropita, spanakopita, bougatsa en croissants.",
+    "s3": "Bij de koffie horen ook koude soorten, zoals freddo en ijskoffie. Binnen staan een lange toonbank en glazen vitrines, buiten zit je onder de luifel aan de straat. Lokale mensen komen er voor hun vaste ochtendkoffie en een broodje, en blijven er rustig zitten.",
+    "s4": "Gregory’s is elke dag open van 05:00 tot 21:00. Je kunt er dus al vroeg in de ochtend op het terras zitten, en later op de dag nog terugkomen voor koffie en een broodje.",
+    "f1": "Vers belegde baguettes, broodjes en koffie",
+    "f2": "Ruime keuze aan belegde broodjes",
+    "f3": "Skevou Zervou, hoek Nymfaias, Kos-stad",
+    "f4": "Elke dag 05:00 – 21:00",
+    "f5": "Fijn om ’s ochtends rustig op het terras te zitten",
+    "alt1": "De zaak van Gregory's in Kos-stad overdag, met de groene naam op de luifel en het terras aan de straat",
+    "altHero": "De zaak van Gregory's in Kos-stad overdag, met de groene naam op de luifel en het terras aan de straat",
+    "alt2": "Het lichte interieur van Gregory’s, met de toonbank, vitrines en zitjes bij het raam",
+    "alt3": "Koulouri en hartige pita’s in de vitrine van Gregory’s",
+    "alt4": "Spanakopita en andere hartige stukken van Gregory’s op een houten plank",
+    "btnWebsite": "Website",
+    "alt8": "De toonbank en de vitrine van Gregory’s, met medewerkers achter de bar",
+    "alt5": "Sandwiches en broodjes in de vitrine van Gregory’s",
+    "alt6": "De vitrine van Gregory’s met sandwiches, croissants en broodjes",
+    "f1T": "Keuken",
+    "f2T": "Bekend om",
+    "f3T": "Adres",
+    "f4T": "Openingstijden",
+    "f5T": "Handig om te weten"
+  },
+  "de": {
+    "title": "Gregory's",
+    "hStory": "Brötchen und Kaffee in Kos-Stadt",
+    "hFacts": "Kurz & knapp",
+    "hLoc": "Lage",
+    "hPhotos": "Ambiente & Gerichte",
+    "galHint": "Tippe auf ein Foto, um es zu vergrößern",
+    "btnCall": "Anrufen",
+    "s1": "Gregory’s (Γρηγόρης) ist ein Brötchen- und Kaffeeladen an der Skevou Zervou, an der Ecke zur Nymfaias in Kos-Stadt. Am Morgen kannst du dort ruhig auf der Terrasse sitzen, eine Tasse Kaffee trinken und in aller Ruhe ein Brötchen essen, während ihr euch unterhaltet.",
+    "s2": "Gregory’s hat eine große Auswahl an frisch belegten Baguettes und Brötchen. So viel Vielfalt findest du auf Kos nicht oft. Das ist ein echtes Plus, wenn du den Morgen gern mit gutem Brot und einem lecker belegten Brötchen beginnst. Außerdem liegen Koulouri, Tiropita, Spanakopita, Bougatsa und Croissants bereit.",
+    "s3": "Zum Kaffee gehören auch kalte Sorten wie Freddo und Eiskaffee. Drinnen stehen eine lange Theke und gläserne Vitrinen, draußen sitzt du unter der Markise an der Straße. Einheimische kommen für ihren festen Morgenkaffee und ein Brötchen und bleiben in Ruhe sitzen.",
+    "s4": "Gregory’s ist jeden Tag von 05:00 bis 21:00 geöffnet. Du kannst also schon früh am Morgen auf der Terrasse sitzen und später am Tag noch einmal für Kaffee und ein Brötchen zurückkommen.",
+    "f1": "Frisch belegte Baguettes, Brötchen und Kaffee",
+    "f2": "Große Auswahl an belegten Brötchen",
+    "f3": "Skevou Zervou, Ecke Nymfaias, Kos-Stadt",
+    "f4": "Jeden Tag 05:00 – 21:00",
+    "f5": "Schön, um morgens ruhig auf der Terrasse zu sitzen",
+    "alt1": "Das Lokal von Gregory's in Kos-Stadt bei Tag, mit dem grünen Namen auf der Markise und der Terrasse an der Straße",
+    "altHero": "Das Lokal von Gregory's in Kos-Stadt bei Tag, mit dem grünen Namen auf der Markise und der Terrasse an der Straße",
+    "alt2": "Das helle Innere von Gregory’s, mit der Theke, Vitrinen und Sitzplätzen am Fenster",
+    "alt3": "Koulouri und herzhafte Pitas in der Vitrine von Gregory’s",
+    "alt4": "Spanakopita und andere herzhafte Stücke von Gregory’s auf einem Holzbrett",
+    "btnWebsite": "Website",
+    "alt8": "Die Theke und die Vitrine von Gregory’s, mit Mitarbeitern hinter der Bar",
+    "alt5": "Sandwiches und Brötchen in der Vitrine von Gregory’s",
+    "alt6": "Die Vitrine von Gregory’s mit Sandwiches, Croissants und Brötchen",
+    "f1T": "Küche",
+    "f2T": "Bekannt für",
+    "f3T": "Adresse",
+    "f4T": "Öffnungszeiten",
+    "f5T": "Gut zu wissen"
+  },
+  "en": {
+    "title": "Gregory's",
+    "hStory": "Sandwiches and coffee in Kos town",
+    "hFacts": "At a glance",
+    "hLoc": "Location",
+    "hPhotos": "Atmosphere & dishes",
+    "galHint": "Tap a photo to view it larger",
+    "btnCall": "Call",
+    "s1": "Gregory’s (Γρηγόρης) is a sandwich and coffee shop on Skevou Zervou, at the corner with Nymfaias in Kos town. In the morning you can sit comfortably on the terrace, drink a cup of coffee and enjoy a sandwich at your own pace while you chat.",
+    "s2": "Gregory’s has a wide selection of freshly filled baguettes and sandwiches. You do not often find that much variety on Kos. That is a real plus if you like to start the morning with good bread and a well-filled sandwich. There are also koulouri, tiropita, spanakopita, bougatsa and croissants.",
+    "s3": "The coffee also comes cold, such as freddo and iced coffee. Inside there is a long counter and glass display cases; outside you sit under the awning by the street. Locals come for their regular morning coffee and a sandwich, and stay seated at ease.",
+    "s4": "Gregory’s is open every day from 05:00 to 21:00. So you can sit on the terrace early in the morning, and come back later in the day for coffee and a sandwich.",
+    "f1": "Freshly filled baguettes, sandwiches and coffee",
+    "f2": "Wide choice of filled sandwiches",
+    "f3": "Skevou Zervou, corner of Nymfaias, Kos town",
+    "f4": "Every day 05:00 – 21:00",
+    "f5": "Nice for sitting calmly on the terrace in the morning",
+    "alt1": "Gregory's in Kos town by day, with the green name on the awning and the terrace by the street",
+    "altHero": "Gregory's in Kos town by day, with the green name on the awning and the terrace by the street",
+    "alt2": "The bright interior of Gregory’s, with the counter, display cases and seats by the window",
+    "alt3": "Koulouri and savoury pies in the display case of Gregory’s",
+    "alt4": "Spanakopita and other savoury pieces from Gregory’s on a wooden board",
+    "btnWebsite": "Website",
+    "alt8": "The counter and display case of Gregory’s, with staff behind the bar",
+    "alt5": "Sandwiches and rolls in the display case of Gregory’s",
+    "alt6": "The display case of Gregory’s with sandwiches, croissants and rolls",
+    "f1T": "Cuisine",
+    "f2T": "Known for",
+    "f3T": "Address",
+    "f4T": "Opening hours",
+    "f5T": "Good to know"
+  },
+  "it": {
+    "title": "Gregory's",
+    "hStory": "Panini e caffè nella città di Kos",
+    "hFacts": "In breve",
+    "hLoc": "Posizione",
+    "hPhotos": "Atmosfera e piatti",
+    "galHint": "Tocca una foto per ingrandirla",
+    "btnCall": "Chiama",
+    "s1": "Gregory’s (Γρηγόρης) è un locale di panini e caffè in Skevou Zervou, all’angolo con Nymfaias nella città di Kos. Al mattino puoi sederti con calma in terrazza, bere un caffè e mangiare un panino con i tuoi tempi, mentre chiacchieri.",
+    "s2": "Gregory’s ha un’ampia scelta di baguette e panini farciti al momento. Una varietà così grande non si trova spesso a Kos. È un vero vantaggio se ti piace iniziare la mattina con del buon pane e un panino ben farcito. Ci sono anche koulouri, tiropita, spanakopita, bougatsa e croissant.",
+    "s3": "Con il caffè ci sono anche le versioni fredde, come il freddo e il caffè ghiacciato. Dentro ci sono un lungo bancone e vetrine di vetro; fuori siedi sotto la tenda, sulla strada. La gente del posto viene per il solito caffè del mattino e un panino, e resta seduta con calma.",
+    "s4": "Gregory’s è aperto tutti i giorni dalle 05:00 alle 21:00. Puoi quindi sederti in terrazza già presto al mattino, e tornare più tardi per un caffè e un panino.",
+    "f1": "Baguette e panini farciti al momento, e caffè",
+    "f2": "Ampia scelta di panini farciti",
+    "f3": "Skevou Zervou, angolo Nymfaias, città di Kos",
+    "f4": "Tutti i giorni 05:00 – 21:00",
+    "f5": "Bello per sedersi con calma in terrazza al mattino",
+    "alt1": "Il locale di Gregory's nella città di Kos di giorno, con il nome verde sulla tenda e la terrazza sulla strada",
+    "altHero": "Il locale di Gregory's nella città di Kos di giorno, con il nome verde sulla tenda e la terrazza sulla strada",
+    "alt2": "L’interno luminoso di Gregory’s, con il bancone, le vetrine e i posti vicino alla finestra",
+    "alt3": "Koulouri e pita salate nella vetrina di Gregory’s",
+    "alt4": "Spanakopita e altri pezzi salati di Gregory’s su un tagliere di legno",
+    "btnWebsite": "Sito web",
+    "alt8": "Il bancone e la vetrina di Gregory’s, con il personale dietro il banco",
+    "alt5": "Sandwich e panini nella vetrina di Gregory’s",
+    "alt6": "La vetrina di Gregory’s con sandwich, croissant e panini",
+    "f1T": "Cucina",
+    "f2T": "Noto per",
+    "f3T": "Indirizzo",
+    "f4T": "Orari di apertura",
+    "f5T": "Utile da sapere"
+  },
+  "tr": {
+    "title": "Gregory's",
+    "hStory": "Kos şehrinde sandviç ve kahve",
+    "hFacts": "Kısaca",
+    "hLoc": "Konum",
+    "hPhotos": "Atmosfer ve yemekler",
+    "galHint": "Büyütmek için bir fotoğrafa dokunun",
+    "btnCall": "Ara",
+    "s1": "Gregory’s (Γρηγόρης), Kos şehrinde Skevou Zervou üzerinde, Nymfaias köşesindedir; bir sandviç ve kahve dükkânıdır. Sabahları terasta rahatça oturabilir, bir fincan kahve içebilir ve sohbet ederken sandviçini kendi hızında yiyebilirsin.",
+    "s2": "Gregory’s’te taze doldurulmuş baget ve sandviç seçeneği geniştir. Kos’ta bu kadar çeşit sık görülmez. Sabaha iyi ekmek ve güzel doldurulmuş bir sandviçle başlamayı seviyorsan bu gerçek bir artıdır. Ayrıca koulouri, tiropita, spanakopita, bougatsa ve kruvasan da vardır.",
+    "s3": "Kahvenin yanında freddo ve buzlu kahve gibi soğuk çeşitler de vardır. İçeride uzun bir tezgâh ve cam vitrinler durur; dışarıda sokak kenarında tentenin altında oturursun. Yerel halk sabit sabah kahvesi ve bir sandviç için gelir ve rahatça oturmaya devam eder.",
+    "s4": "Gregory’s her gün 05:00 ile 21:00 arasında açıktır. Böylece sabah erken terasta oturabilir, günün ilerleyen saatlerinde kahve ve sandviç için yeniden gelebilirsin.",
+    "f1": "Taze doldurulmuş bagetler, sandviçler ve kahve",
+    "f2": "Doldurulmuş sandviçlerde geniş seçenek",
+    "f3": "Skevou Zervou, Nymfaias köşesi, Kos şehri",
+    "f4": "Her gün 05:00 – 21:00",
+    "f5": "Sabah terasta rahatça oturmak için güzel",
+    "alt1": "Kos şehrinde gündüz Gregory's; tentedeki yeşil isim ve sokaktaki teras",
+    "altHero": "Kos şehrinde gündüz Gregory's; tentedeki yeşil isim ve sokaktaki teras",
+    "alt2": "Gregory’s’in aydınlık içi; tezgâh, vitrinler ve pencere kenarındaki oturma yerleri",
+    "alt3": "Gregory’s vitrininde koulouri ve tuzlu pideler",
+    "alt4": "Gregory’s’in ahşap tahtada spanakopita ve diğer tuzlu parçaları",
+    "btnWebsite": "Web sitesi",
+    "alt8": "Gregory’s’in tezgâhı ve vitrini, barın arkasındaki çalışanlarla",
+    "alt5": "Gregory’s vitrininde sandviçler",
+    "alt6": "Gregory’s vitrininde sandviçler, kruvasanlar",
+    "f1T": "Mutfak",
+    "f2T": "Bilinen özelliği",
+    "f3T": "Adres",
+    "f4T": "Açılış saatleri",
+    "f5T": "Bilmekte fayda var"
+  },
+  "es": {
+    "title": "Gregory's",
+    "hStory": "Bocadillos y café en la ciudad de Kos",
+    "hFacts": "En resumen",
+    "hLoc": "Ubicación",
+    "hPhotos": "Ambiente y platos",
+    "galHint": "Toca una foto para ampliarla",
+    "btnCall": "Llamar",
+    "s1": "Gregory’s (Γρηγόρης) es un local de bocadillos y café en Skevou Zervou, en la esquina con Nymfaias, en la ciudad de Kos. Por la mañana puedes sentarte con calma en la terraza, tomar un café y comerte un bocadillo a tu ritmo mientras charlas.",
+    "s2": "Gregory’s tiene una amplia selección de baguettes y bocadillos recién rellenos. Esa variedad no se encuentra a menudo en Kos. Es una verdadera ventaja si te gusta empezar la mañana con buen pan y un bocadillo bien relleno. También hay koulouri, tiropita, spanakopita, bougatsa y cruasanes.",
+    "s3": "Con el café también hay versiones frías, como el freddo y el café con hielo. Dentro hay un mostrador largo y vitrinas de cristal; fuera te sientas bajo el toldo, junto a la calle. La gente local viene por su café fijo de la mañana y un bocadillo, y se queda sentada con calma.",
+    "s4": "Gregory’s abre todos los días de 05:00 a 21:00. Así puedes sentarte en la terraza temprano por la mañana y volver más tarde por un café y un bocadillo.",
+    "f1": "Baguettes y bocadillos recién rellenos, y café",
+    "f2": "Amplia selección de bocadillos rellenos",
+    "f3": "Skevou Zervou, esquina Nymfaias, ciudad de Kos",
+    "f4": "Todos los días 05:00 – 21:00",
+    "f5": "Agradable para sentarte con calma en la terraza por la mañana",
+    "alt1": "El local de Gregory's en la ciudad de Kos de día, con el nombre verde en el toldo y la terraza junto a la calle",
+    "altHero": "El local de Gregory's en la ciudad de Kos de día, con el nombre verde en el toldo y la terraza junto a la calle",
+    "alt2": "El interior luminoso de Gregory’s, con el mostrador, las vitrinas y los asientos junto a la ventana",
+    "alt3": "Koulouri y pitas saladas en la vitrina de Gregory’s",
+    "alt4": "Spanakopita y otras piezas saladas de Gregory’s en una tabla de madera",
+    "btnWebsite": "Sitio web",
+    "alt8": "El mostrador y la vitrina de Gregory’s, con el personal detrás de la barra",
+    "alt5": "Sándwiches y bocadillos en la vitrina de Gregory’s",
+    "alt6": "La vitrina de Gregory’s con sándwiches, cruasanes y bocadillos",
+    "f1T": "Cocina",
+    "f2T": "Conocido por",
+    "f3T": "Dirección",
+    "f4T": "Horario",
+    "f5T": "Conviene saber"
   }
-  var langBtn = document.getElementById('langBtn');
-  var langMenu = document.getElementById('langMenu');
-  function openMenu(){ langMenu.classList.add('open'); }
-  function closeMenu(){ langMenu.classList.remove('open'); }
-  langBtn.addEventListener('click', function(e){
-    e.stopPropagation();
-    langMenu.classList.contains('open') ? closeMenu() : openMenu();
+};;
+</script>
+<script src="home-dict.js?v=67"></script>
+<script>Object.keys(window.HK_PAGE).forEach(function (l) { window.HK_DICT[l] = Object.assign(window.HK_DICT[l] || {}, window.HK_PAGE[l]); });</script>
+<script src="hello-kos-i18n.js?v=20261208a"></script>
+<script src="hk-hero.js?v=1"></script>
+<script src="home.js?v=67"></script>
+<script>
+(function () {
+  var KEY = "hk-favorites", ID = "ontbijt-gregorys";
+  var ITEM = { id: ID, name: "Gregory's", photo: "img/hk/ontbijt-gregorys-hero.svg", link: "ontbijt-gregorys.html" };
+  var btn = document.getElementById("favBtn");
+  function list() { try { var r = JSON.parse(localStorage.getItem(KEY) || "[]"); return Array.isArray(r) ? r : []; } catch (e) { return []; } }
+  function has() { return list().some(function (x) { return x && x.id === ID; }); }
+  function label() { var d = window.HK_DICT, l = document.documentElement.lang || "nl"; return (d && d[l] && d[l].favAdd) || "Bewaar als favoriet"; }
+  function render() { var on = has(); btn.classList.toggle("on", on); btn.setAttribute("aria-pressed", on ? "true" : "false"); btn.setAttribute("aria-label", label()); }
+  btn.addEventListener("click", function (e) {
+    e.preventDefault(); e.stopPropagation();
+    var on = has(), items = list().filter(function (x) { return x && x.id !== ID; });
+    if (!on) items.push(ITEM);
+    try { localStorage.setItem(KEY, JSON.stringify(items)); } catch (err) {}
+    try { document.dispatchEvent(new CustomEvent("hk-fav")); } catch (err) {}
+    render();
   });
-  document.addEventListener('click', closeMenu);
-  document.querySelectorAll('.lang-option').forEach(function(btn){
-    btn.addEventListener('click', function(){ setLang(btn.getAttribute('data-lang')); });
-  });
-  setLang(localStorage.getItem('hk-lang') || 'nl');
+  document.addEventListener("hk-fav", render);
+  document.addEventListener("hk-lang", render);
+  window.addEventListener("storage", function (e) { if (e.key === KEY) render(); });
+  render();
+  var lb = document.getElementById("lbLb"), lbImg = document.getElementById("lbLbImg");
+  document.querySelectorAll("img.hk-zoom").forEach(function (im) { im.addEventListener("click", function () { lbImg.src = im.src; lb.hidden = false; }); });
+  document.getElementById("lbLbClose").addEventListener("click", function () { lb.hidden = true; });
+  lb.addEventListener("click", function (e) { if (e.target === lb) lb.hidden = true; });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !lb.hidden) lb.hidden = true; });
 })();
 </script>
-<script src="hello-kos-i18n.js?v=20261208a"></script>
 <script src="hk-click.js?v=2" defer></script>
+<script>
+(function(){function setAlt(){var d=(window.HK_PAGE||{})[document.documentElement.lang]||window.HK_PAGE.nl;document.querySelectorAll("img[data-alt]").forEach(function(im){var v=d[im.getAttribute("data-alt")];if(v)im.alt=v;});}
+setAlt();new MutationObserver(setAlt).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});})();
+</script>
 </body>
 </html>
