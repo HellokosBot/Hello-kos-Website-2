@@ -120,6 +120,24 @@ html, body { background: #efe2c6; color-scheme: light; }
 .phone.bez-page .card::before, .phone.bez-page .card::after { display: none; }
 .phone.bez-page .card-title { font-size: .94rem; }
 .phone.bez-page .card-meta { font-size: .78rem; color: #494137; }
+/* Zachte sushifoto onderaan, gespiegeld aan de overgang van de hero. */
+.phone.bez-page { min-height: 100vh; min-height: 100dvh; }
+.phone.bez-page .sushi-bottom {
+  position: absolute; left: 0; right: 0; top: 388px; bottom: 0;
+  z-index: 0; pointer-events: none; overflow: hidden;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, rgba(0,0,0,.08) 10px, rgba(0,0,0,.28) 22px, rgba(0,0,0,.55) 36px, rgba(0,0,0,.82) 51px, rgba(0,0,0,.96) 62px, #000 72px);
+  mask-image: linear-gradient(180deg, transparent 0, rgba(0,0,0,.08) 10px, rgba(0,0,0,.28) 22px, rgba(0,0,0,.55) 36px, rgba(0,0,0,.82) 51px, rgba(0,0,0,.96) 62px, #000 72px);
+}
+.phone.bez-page .sushi-bottom img { position: absolute; display: block; border: 0; max-width: none; object-fit: cover; object-position: 50% 50%; }
+.phone.bez-page .sushi-bottom .sushi-bottom-sharp {
+  inset: 0; width: 100%; height: 100%;
+  -webkit-mask-image: linear-gradient(180deg, transparent 12px, rgba(0,0,0,.15) 28px, rgba(0,0,0,.5) 46px, rgba(0,0,0,.85) 64px, #000 84px);
+  mask-image: linear-gradient(180deg, transparent 12px, rgba(0,0,0,.15) 28px, rgba(0,0,0,.5) 46px, rgba(0,0,0,.85) 64px, #000 84px);
+}
+.phone.bez-page .sushi-bottom .sushi-bottom-blur {
+  left: -6%; top: 0; width: 112%; height: 100%;
+  filter: blur(14px) saturate(1.1);
+}
 </style>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="hk-click.css?v=2">
@@ -158,6 +176,10 @@ html, body { background: #efe2c6; color-scheme: light; }
       </details>
     </div>
   </main>
+  <div class="sushi-bottom" aria-hidden="true">
+    <img class="sushi-bottom-blur" src="img/hk/beste-sushi-preview-onderkant.svg" alt="">
+    <img class="sushi-bottom-sharp" src="img/hk/beste-sushi-preview-onderkant.svg" alt="">
+  </div>
 </div>
 
 <nav class="dock">
@@ -265,6 +287,31 @@ document.documentElement.setAttribute('data-hk-own','1');
   document.addEventListener("hk-lang", paint);
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount);
   else mount();
+})();
+</script>
+<script>
+(function () {
+  var phone = document.querySelector('.phone.bez-page');
+  var bottom = document.querySelector('.sushi-bottom');
+  var places = Array.prototype.slice.call(document.querySelectorAll('details.place'));
+  var last = places[places.length - 1];
+  if (!phone || !bottom || !last) return;
+  function placeBottom() {
+    var p = phone.getBoundingClientRect();
+    var l = last.getBoundingClientRect();
+    var summary = last.querySelector('summary').getBoundingClientRect();
+    var top = last.open ? l.bottom - 36 : summary.top + summary.height / 2;
+    bottom.style.top = Math.round(top - p.top) + 'px';
+  }
+  places.forEach(function (d) { d.addEventListener('toggle', placeBottom); });
+  window.addEventListener('resize', placeBottom);
+  window.addEventListener('load', placeBottom);
+  if (window.ResizeObserver) {
+    var ro = new ResizeObserver(placeBottom);
+    ro.observe(phone);
+    ro.observe(last);
+  }
+  placeBottom();
 })();
 </script>
 </body>
