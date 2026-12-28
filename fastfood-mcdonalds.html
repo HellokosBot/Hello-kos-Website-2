@@ -1,138 +1,578 @@
 <!DOCTYPE html>
-<html lang="nl" data-hk-own="1">
+<html lang="nl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1">
-  <meta name="theme-color" content="#0D1F1F">
-  <title>McDonald's – Hello Kos</title>
-  <style>
-    :root {
-      --petrol: #3A9A9A; --petrol-dark: #2A7A7A; --petrol-deep: #1A4A4A;
-      --bg: #0D1A1A; --bg-card: #152525; --bg-header: rgba(13, 26, 26, 0.92);
-      --text: #E8EDE8; --text-soft: #A0B0A0;
-      --border: rgba(58, 154, 154, 0.18); --gold: #E0B040; --gold-dark: #C4920F;
-      --safe-top: env(safe-area-inset-top, 0px); --safe-bottom: env(safe-area-inset-bottom, 0px);
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: var(--bg); color: var(--text); line-height: 1.55;
-      padding-top: var(--safe-top); padding-bottom: var(--safe-bottom);
-    }
-    .app-header {
-      position: sticky; top: 0; z-index: 100;
-      display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
-      padding: 14px 16px; background: var(--bg-header);
-      backdrop-filter: blur(18px); border-bottom: 1px solid var(--border);
-    }
-    .logo { grid-column: 2; justify-self: center; display: flex; align-items: center; gap: 8px; text-decoration: none; }
-    .logo-icon { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(145deg, #F0C040, #D4A017); display: flex; align-items: center; justify-content: center; color: #FFFDF5; font-size: 20px; }
-    .logo-text { font-size: 1.2rem; font-weight: 700; color: var(--gold); font-family: Georgia, serif; }
-    .logo-text span { color: var(--gold-dark); font-style: italic; }
-    .lang-wrap { grid-column: 3; justify-self: end; position: relative; }
-    .lang-btn { display: flex; align-items: center; gap: 6px; background: rgba(58,154,154,0.15); border: 1px solid var(--border); color: var(--text); font-weight: 700; font-size: 0.85rem; padding: 6px 10px; border-radius: 20px; cursor: pointer; }
-    .lang-menu { display: none; position: absolute; right: 0; top: 44px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; min-width: 140px; box-shadow: 0 8px 24px rgba(0,0,0,0.4); z-index: 200; }
-    .lang-menu.open { display: block; }
-    .lang-option { display: flex; align-items: center; gap: 8px; width: 100%; padding: 10px 14px; background: none; border: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
-    .lang-option:hover, .lang-option.active { background: rgba(58,154,154,0.18); }
-    .main { max-width: 480px; margin: 0 auto; padding: 0 0 40px; }
-    .hero { position: relative; width: 100%; aspect-ratio: 16/11; overflow: hidden; background: #1a2525; }
-    .hero img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .hero-cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 28px 16px 14px; background: linear-gradient(to top, rgba(0,0,0,0.6), transparent); color: #fff; }
-    .hero-cap h1 { font-size: 1.5rem; font-weight: 800; margin-top: 2px; letter-spacing: -0.02em; }
-    .content { padding: 16px 16px 0; }
-    .block { background: var(--bg-card); border-radius: 16px; padding: 15px 16px; margin-bottom: 12px; border: 1px solid var(--border); }
-    .block h2 { font-size: 1rem; color: var(--text); margin-bottom: 8px; }
-    .block p { font-size: 0.92rem; color: var(--text); margin-bottom: 0; }
-    .img-full { margin: 0 0 12px; border-radius: 16px; overflow: hidden; border: 1px solid var(--border); }
-    .img-full img { width: 100%; display: block; max-height: 210px; object-fit: cover; }
-    .h-row { display: flex; justify-content: space-between; gap: 8px; padding: 5px 0; border-bottom: 1px solid var(--border); font-size: 0.86rem; }
-    .btn { display: flex; align-items: center; justify-content: center; width: 100%; padding: 13px 16px; border-radius: 14px; font-weight: 700; font-size: 0.9rem; text-decoration: none; }
-    .btn-map { background: var(--bg-card); color: var(--text); border: 2px solid var(--petrol); }
-    .map-row { display: flex; flex-direction: row; flex-wrap: nowrap; gap: 8px; width: 100%; margin: 8px 0 12px; }
-    .map-row .btn { flex: 1 1 0; width: 0; min-width: 0; gap: 6px; padding: 12px 8px; font-size: 0.82rem; }
-    .map-row .pin { flex: 0 0 16px; width: 16px; height: 16px; }
-    .footer { text-align: center; padding: 16px; font-size: 0.75rem; color: var(--text-soft); }
-    .footer a { color: var(--petrol); text-decoration: none; }
-    .act-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; margin: 4px 0 12px; max-width: 100%; }
-    .act-row .pill { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: auto; max-width: 100%; box-sizing: border-box; padding: 10px 16px; border-radius: 999px; font-weight: 700; font-size: 0.92rem; line-height: 1.15; text-decoration: none; }
-    .act-row .pill svg { width: 18px; height: 18px; flex: 0 0 18px; display: block; }
-    .act-row .pill-call, .act-row .pill-book { background: var(--petrol); color: #fff; }
-    .act-row .pill-wa { background: #25D366; color: #fff; }
-  
-    .photo-gallery { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 12px; }
-    .photo-gallery img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; display: block; border: 1px solid var(--border); }
-    .photo-gallery img.wide { grid-column: 1 / -1; aspect-ratio: 16/10; }
-  </style>
-<link rel="stylesheet" href="hello-kos.css">
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#efe2c6">
+<title>McDonald&#x27;s (definitief gesloten) – Fastfood &amp; ketens – Hello Kos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="home.css?v=68">
+<link rel="stylesheet" href="hk-hero.css?v=1">
+<link rel="stylesheet" href="hk-phone-deck.css?v=7">
+<style>
+html, body { background: #efe2c6; color-scheme: light; }
+.phone.tn-page.lb-page { background: #efe2c6; }
+.phone.lb-page .banner.banner-tn > img {
+  object-position: center 40%;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 82%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 82%, transparent 100%);
+}
+.phone.lb-page .banner.banner-tn .brand { left: 4%; right: auto; transform: none; top: 0; width: 50%; filter: none; }
+.phone.lb-page .banner.banner-tn .hero-title {
+  position: absolute; left: 14px; right: auto; bottom: 14%; top: auto; z-index: 4; margin: 0; max-width: 65%;
+  text-align: left; color: #fff; font-family: "Manrope", "Segoe UI", sans-serif;
+  font-size: 1.45rem; font-weight: 700; line-height: 1.2;
+  text-shadow: none;
+}
+.phone.lb-page .tn h2 { font-size: 1.05rem; font-weight: 800; line-height: 1.3; color: #111; }
+.phone.lb-page .tn p { font-size: 0.96rem; font-weight: 500; line-height: 1.55; color: #1b1b1b; }
+.phone.tn-page.lb-page > .sheet { margin-top: -16px !important; padding-top: 0; background: transparent; }
+.phone.lb-page .tn { padding-top: 0; }
+.phone.lb-page .tn-bleed,
+.phone.lb-page .tn-bleed.hk-hero-bleed {
+  position: absolute; left: 0; right: 0; top: 51.25cqw; height: calc(11.25cqw + 230px); z-index: 0;
+  background: none !important; overflow: hidden; pointer-events: none;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 35%, rgba(0,0,0,.45) 65%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 35%, rgba(0,0,0,.45) 65%, transparent 100%);
+}
+.phone.lb-page .tn-bleed::before { display: none; }
+.phone.lb-page .tn-bleed .ext {
+  position: absolute; left: -6%; width: 112%; top: 0; height: 62.5cqw;
+  object-fit: cover; object-position: center 50%;
+  transform: scaleY(-1); filter: blur(22px) saturate(1.15); pointer-events: none;
+}
+.phone.lb-page .map-row { display: flex; flex-direction: row; flex-wrap: nowrap; gap: 8px; margin: 10px 0 0; }
+.phone.lb-page .map-btn {
+  flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 10px 8px; background: #c2bba9; color: #12393b; border: 1px solid #b7b09a; border-radius: 14px;
+  font-weight: 800; font-size: .95rem; text-decoration: none; box-shadow: 0 3px 0 #a89f88;
+}
+.phone.lb-page .map-btn:active, .phone.lb-page .map-btn.hk-pressed {
+  background: #7a6b50; color: #fff; transform: translateY(2px); box-shadow: inset 0 2px 5px rgba(0,0,0,.16);
+}
+.phone.lb-page .map-logo { width: 24px; height: 24px; flex: 0 0 24px; display: block; object-fit: contain; background: transparent; }
+.phone.lb-page .hero-tools { position: absolute; top: 10px; right: 10px; z-index: 6; display: flex; gap: 8px; }
+.phone.lb-page .fav-btn { width: 38px; height: 38px; border: 0; padding: 0; border-radius: 50%; background: rgba(255,255,255,.94); box-shadow: 0 2px 8px rgba(0,0,0,.28); display: flex; align-items: center; justify-content: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.phone.lb-page .fav-btn svg { width: 21px; height: 21px; display: block; }
+.phone.lb-page .fav-btn path { fill: none; stroke: #c81e4f; stroke-width: 2.2; }
+.phone.lb-page .fav-btn.on path { fill: #e0245e; stroke: #e0245e; }
+.phone.lb-page .fav-btn:active { transform: scale(.9); }
+.phone.lb-page .lb-intro { position: relative; margin: 0 0 14px; padding: 15px 16px; background: #fbf3dc; border: 1px solid #c2bba9; border-left: 5px solid #e6a825; border-radius: 18px; color: #1b1b1b; box-shadow: 0 2px 6px rgba(0,0,0,.06); }
+.phone.lb-page .lb-intro h2 { margin: 0 0 8px; }
+.phone.lb-page .lb-intro p { margin: 0; }
+.phone.lb-page .facts { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 10px; }
+.phone.lb-page .facts li { display: flex; gap: 10px; align-items: flex-start; font-size: .92rem; line-height: 1.45; color: #1b1b1b; }
+.phone.lb-page .facts b { display: block; font-size: .82rem; letter-spacing: .01em; color: #5a5340; font-weight: 800; }
+.phone.lb-page .f-ic { width: 32px; height: 32px; flex: 0 0 32px; border-radius: 10px; background: #efe2c6; border: 1px solid #d5cebe; display: flex; align-items: center; justify-content: center; font-size: 1rem; }
+#lbLb {
+  position: fixed; inset: 0; z-index: 9999; background: rgba(0,0,0,.92);
+  display: flex; align-items: center; justify-content: center; padding: 16px;
+}
+#lbLb[hidden] { display: none; }
+#lbLb img { max-width: 100%; max-height: 92vh; border-radius: 10px; object-fit: contain; }
+#lbLbClose {
+  position: fixed; top: 14px; right: 14px; width: 42px; height: 42px; border-radius: 50%;
+  background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.35); color: #fff;
+  font-size: 1.3rem; font-weight: 800; cursor: pointer;
+}
+.phone.lb-page .lb-intro p + p { margin-top: 10px; }
+.phone.lb-page .story-photo { margin: 12px 0; border-radius: 14px; overflow: hidden; border: 1px solid #d5cebe; background: #fff; }
+.phone.lb-page .story-photo img { width: 100%; height: auto; display: block; cursor: zoom-in; }
+.phone.lb-page .banner.banner-tn .brand { filter: none !important; }
+.phone.lb-page .banner.banner-tn .hk-brand-tagline text { fill: #111 !important; }
+.phone.lb-page .f-ic svg { width: 18px; height: 18px; display: block; }
+.phone.lb-page .tn-card { margin: 0 0 14px; padding: 15px 16px; background: #fbf3dc; border: 1px solid #c2bba9; border-radius: 18px; color: #1b1b1b; box-shadow: 0 2px 6px rgba(0,0,0,.06); }
+.phone.lb-page .tn-card h2 { margin: 0 0 6px; }
+.phone.lb-page .contact-row { display: flex; flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 12px 0 0; }
+.phone.lb-page .contact-row .map-btn { color: #1b1a17; white-space: nowrap; flex: 0 1 auto; min-width: 0; padding: 10px 14px; }
+.phone.lb-page .contact-row .map-btn span { white-space: nowrap; }
+.phone.lb-page .contact-row .map-btn svg { color: #1b1a17; }
+.phone.lb-page .gal-hint { margin: 0 0 10px; font-size: .82rem; font-weight: 600; color: #5a5340; }
+.phone.lb-page .photo-gallery { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.phone.lb-page .photo-gallery img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; display: block; border: 1px solid #d5cebe; cursor: zoom-in; background: #fff; }
+.phone.lb-page .banner.banner-tn .brand,
+.phone.lb-page .banner.banner-tn .brand img { filter: none !important; -webkit-filter: none !important; box-shadow: none !important; }
+
+.phone.lb-page .banner.banner-tn > img { object-position: center 50%; }
+.phone.lb-page .banner.banner-tn .hero-title { text-shadow: none !important; -webkit-text-stroke: 0 !important; filter: none !important; color: #111; }
+.phone.lb-page .banner.banner-tn .brand, .phone.lb-page .banner.banner-tn .brand * { filter: none !important; -webkit-filter: none !important; box-shadow: none !important; text-shadow: none !important; }
+.phone.lb-page .contact-row .map-btn { color: #111; }
+.phone.tn-page.lb-page .banner.banner-tn > img { object-position: 50% 50%; }
+.phone.tn-page.lb-page .banner.banner-tn .hero-title { text-shadow: none !important; -webkit-text-stroke: 0 !important; filter: none !important; color: #fff !important; background: none !important; }
+.phone.tn-page.lb-page .banner.banner-tn .brand, .phone.tn-page.lb-page .banner.banner-tn .brand * { filter: none !important; -webkit-filter: none !important; box-shadow: none !important; text-shadow: none !important; z-index: 3; }
+.phone.lb-page .contact-row .map-btn, .phone.lb-page .contact-row .map-btn svg { color: #111; }
+.phone.tn-page.lb-page .banner.banner-tn { height: 130cqw; aspect-ratio: auto; }
+.phone.tn-page.lb-page .banner.banner-tn > img {
+ object-position: 50% 50%;
+ -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 88%, rgba(0,0,0,.82) 92%, rgba(0,0,0,.45) 96%, transparent 100%);
+ mask-image: linear-gradient(180deg, #000 0%, #000 88%, rgba(0,0,0,.82) 92%, rgba(0,0,0,.45) 96%, transparent 100%);
+}
+.phone.tn-page.lb-page .tn-bleed,
+.phone.tn-page.lb-page .tn-bleed.hk-hero-bleed {
+ top: 114cqw;
+ height: calc(16cqw + 230px);
+ -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 12%, #000 35%, rgba(0,0,0,.78) 52%, rgba(0,0,0,.45) 70%, rgba(0,0,0,.18) 86%, transparent 100%);
+ mask-image: linear-gradient(180deg, transparent 0%, #000 12%, #000 35%, rgba(0,0,0,.78) 52%, rgba(0,0,0,.45) 70%, rgba(0,0,0,.18) 86%, transparent 100%);
+}
+.phone.tn-page.lb-page .tn-bleed .ext {
+ top: -20px; height: calc(100% + 40px);
+ object-position: center 100%;
+ transform: scaleY(-1);
+}
+.phone.tn-page.lb-page .banner.banner-tn .hero-title { bottom: 25px; left: 16px; right: auto; text-align: left; font-size: 1.8rem; font-weight: 800; }
+
+.phone.tn-page.lb-page .banner.banner-tn .banner-shade {
+ display: block; z-index: 1;
+ background:
+   linear-gradient(180deg, rgba(255,250,238,.70) 0%, rgba(255,250,238,.45) 18%, rgba(255,250,238,0) 36%),
+   radial-gradient(ellipse 65% 24% at 0% 91%, rgba(20,24,28,.78) 0%, rgba(20,24,28,.65) 30%, rgba(20,24,28,.30) 65%, rgba(20,24,28,0) 100%);
+}
+
+.phone.tn-page.lb-page .banner.banner-tn > img { object-position: 50% 50%; }
+.phone.tn-page.lb-page .banner.banner-tn .hero-title { text-shadow: none !important; -webkit-text-stroke: 0 !important; filter: none !important; color: #fff !important; background: none !important; left: 16px; right: auto; text-align: left; max-width: calc(100% - 32px); }
+.phone.lb-page .contact-row .map-btn { box-sizing: border-box; min-height: 44px; white-space: nowrap; font-size: .86rem; padding: 10px 10px; gap: 6px; }
+.phone.lb-page .contact-row .map-btn svg { width: 20px; height: 20px; flex: 0 0 20px; }
+.phone.tn-page.lb-page .banner.banner-tn { height: 120cqw; aspect-ratio: auto; }
+.phone.tn-page.lb-page .banner.banner-tn > img { object-position: 50% 50%; }
+.phone.tn-page.lb-page .tn-bleed,
+.phone.tn-page.lb-page .tn-bleed.hk-hero-bleed { top: 105.60cqw; height: calc(14.40cqw + 230px); }
+.phone.tn-page.lb-page .banner.banner-tn .hero-title { text-shadow: none !important; -webkit-text-stroke: 0 !important; filter: none !important; color: #fff !important; background: none !important; left: 16px; right: auto; text-align: left; max-width: calc(100% - 32px); }
+.phone.lb-page .contact-row .map-btn { box-sizing: border-box; min-height: 44px; white-space: nowrap; font-size: .86rem; padding: 10px 10px; gap: 6px; }
+.phone.lb-page .contact-row .map-btn svg { width: 20px; height: 20px; flex: 0 0 20px; }
+.phone.lb-page .contact-row { display: flex; flex-wrap: wrap; justify-content: center; }
+.phone.lb-page .contact-row .map-btn, .phone.lb-page .contact-row .map-btn svg { color: #111; }
+.phone.lb-page .contact-row .map-btn { white-space: nowrap; }
+.phone.tn-page.lb-page .contact-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.phone.tn-page.lb-page .contact-row .map-btn { padding: 10px 7px; gap: 4px; font-size: .82rem; }
+.phone.tn-page.lb-page .contact-row .map-btn svg { width: 17px; height: 17px; flex: 0 0 17px; }
+.phone.tn-page.lb-page .banner.banner-tn { height: 120cqw; aspect-ratio: auto; }
+.phone.tn-page.lb-page .banner.banner-tn > img { object-position: 50% 50%; }
+.phone.tn-page.lb-page .tn-bleed,
+.phone.tn-page.lb-page .tn-bleed.hk-hero-bleed { top: 105.60cqw; height: calc(14.40cqw + 230px); }
+.phone.tn-page.lb-page .banner.banner-tn .hero-title { text-shadow: none !important; -webkit-text-stroke: 0 !important; filter: none !important; color: #fff !important; background: none !important; left: 16px; right: auto; text-align: left; max-width: calc(100% - 32px); overflow-wrap: normal; }
+.phone.lb-page .contact-row { display: flex; flex-wrap: wrap; justify-content: center; }
+.phone.lb-page .contact-row .map-btn, .phone.lb-page .contact-row .map-btn svg { color: #111; }
+.phone.lb-page .contact-row .map-btn { white-space: nowrap; }
+.phone.lb-page .back-overview { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; margin: 0 0 14px; padding: 10px 14px; border-radius: 14px; background: #c2bba9; color: #111; font-weight: 800; text-decoration: none; white-space: nowrap; }
+.phone.lb-page .hero-back { position: absolute; left: 12px; bottom: auto; top: auto; }
+.phone.lb-page .hero-back-link { width: 38px; height: 38px; border-radius: 50%; background: rgba(255,255,255,.94); box-shadow: 0 2px 8px rgba(0,0,0,.28); display: flex; align-items: center; justify-content: center; color: #111; text-decoration: none; }
+.phone .banner .hero-title, .phone .lk-title { text-shadow: none !important; -webkit-text-stroke: 0 !important; filter: none !important; }
+.phone.tn-page.lb-page .banner.banner-tn { height: 75.0cqw; aspect-ratio: auto; }
+.phone.tn-page.lb-page .banner.banner-tn > img { object-position: 50% 50%; }
+.phone.tn-page.lb-page .tn-bleed,
+.phone.tn-page.lb-page .tn-bleed.hk-hero-bleed { top: 66.00cqw; height: calc(9.00cqw + 230px); }
+.phone.tn-page.lb-page .banner.banner-tn .banner-shade {
+ background: linear-gradient(180deg, rgba(20,24,28,.30) 0%, rgba(20,24,28,0) 30%, rgba(20,24,28,0) 65%, rgba(20,24,28,.35) 100%);
+}
+.phone.tn-page.lb-page .banner.banner-tn .brand,
+.phone.tn-page.lb-page .banner.banner-tn .brand * { filter: none !important; -webkit-filter: none !important; box-shadow: none !important; text-shadow: none !important; }
+.phone.tn-page.lb-page .banner.banner-tn .hk-brand-tagline text { fill: #fff !important; }
+.phone.tn-page.lb-page #readText p a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.phone.tn-page.lb-page .banner.banner-tn { height: 68.67cqw; aspect-ratio: auto; }
+.phone.tn-page.lb-page .banner.banner-tn > img { object-fit: cover; object-position: 50% 50%; }
+.phone.tn-page.lb-page .tn-bleed,
+.phone.tn-page.lb-page .tn-bleed.hk-hero-bleed { top: 60.43cqw; height: calc(8.24cqw + 230px); }
+.phone.tn-page.lb-page .banner.banner-tn .banner-shade {
+ background: linear-gradient(180deg, rgba(20,24,28,.30) 0%, rgba(20,24,28,0) 30%, rgba(20,24,28,0) 65%, rgba(20,24,28,.35) 100%);
+}
+.phone.tn-page.lb-page .banner.banner-tn .brand,
+.phone.tn-page.lb-page .banner.banner-tn .brand * { filter: none !important; -webkit-filter: none !important; box-shadow: none !important; text-shadow: none !important; }
+.phone.tn-page.lb-page .banner.banner-tn .hk-brand-tagline text { fill: #1c1914 !important; }
+.phone.tn-page.lb-page .banner.banner-tn .banner-shade {
+ -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 88%, rgba(0,0,0,.82) 92%, rgba(0,0,0,.45) 96%, transparent 100%);
+ mask-image: linear-gradient(180deg, #000 0%, #000 88%, rgba(0,0,0,.82) 92%, rgba(0,0,0,.45) 96%, transparent 100%);
+}
+
+/* Volledige bovenfoto; alleen de onderste rand loopt zacht door. */
+.phone.tn-page.lb-page .banner.banner-tn { height: 68.667cqw; aspect-ratio: auto; overflow: visible; }
+.phone.tn-page.lb-page .banner.banner-tn > img { object-fit: contain; object-position: 50% 50%; -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,1.000) 92.0%, rgba(0,0,0,0.962) 93.0%, rgba(0,0,0,0.854) 94.0%, rgba(0,0,0,0.691) 95.0%, rgba(0,0,0,0.500) 96.0%, rgba(0,0,0,0.309) 97.0%, rgba(0,0,0,0.146) 98.0%, rgba(0,0,0,0.038) 99.0%, rgba(0,0,0,0.000) 100.0%); mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,1.000) 92.0%, rgba(0,0,0,0.962) 93.0%, rgba(0,0,0,0.854) 94.0%, rgba(0,0,0,0.691) 95.0%, rgba(0,0,0,0.500) 96.0%, rgba(0,0,0,0.309) 97.0%, rgba(0,0,0,0.146) 98.0%, rgba(0,0,0,0.038) 99.0%, rgba(0,0,0,0.000) 100.0%); }
+.phone.tn-page.lb-page .banner.banner-tn .banner-shade {
+ background: linear-gradient(180deg, rgba(20,24,28,.30) 0%, rgba(20,24,28,0) 30%, rgba(20,24,28,0) 100%);
+ -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,1.000) 92.0%, rgba(0,0,0,0.962) 93.0%, rgba(0,0,0,0.854) 94.0%, rgba(0,0,0,0.691) 95.0%, rgba(0,0,0,0.500) 96.0%, rgba(0,0,0,0.309) 97.0%, rgba(0,0,0,0.146) 98.0%, rgba(0,0,0,0.038) 99.0%, rgba(0,0,0,0.000) 100.0%); mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,1.000) 92.0%, rgba(0,0,0,0.962) 93.0%, rgba(0,0,0,0.854) 94.0%, rgba(0,0,0,0.691) 95.0%, rgba(0,0,0,0.500) 96.0%, rgba(0,0,0,0.309) 97.0%, rgba(0,0,0,0.146) 98.0%, rgba(0,0,0,0.038) 99.0%, rgba(0,0,0,0.000) 100.0%);
+}
+.phone.tn-page.lb-page .tn-bleed,
+.phone.tn-page.lb-page .tn-bleed.hk-hero-bleed {
+ top: 61.800cqw; height: calc(6.867cqw + 300px);
+ -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 35%, rgba(0,0,0,.85) 48%, rgba(0,0,0,.62) 62%, rgba(0,0,0,.35) 76%, rgba(0,0,0,.12) 89%, transparent 100%);
+ mask-image: linear-gradient(180deg, #000 0%, #000 35%, rgba(0,0,0,.85) 48%, rgba(0,0,0,.62) 62%, rgba(0,0,0,.35) 76%, rgba(0,0,0,.12) 89%, transparent 100%);
+}
+.phone.tn-page.lb-page .tn-bleed .ext {
+ left: -6%; width: 112%;
+ top: -3.880cqw;
+ height: calc(100% + 80px);
+ object-fit: cover; object-position: center 100%;
+ transform: scaleY(-1);
+ filter: blur(18px) saturate(1.1);
+}
+.phone.tn-page.lb-page .banner.banner-tn .hero-title {
+ top: calc(100% + 5px); bottom: auto; color: #fff !important;
+}
+.phone.tn-page.lb-page > .sheet { margin-top: 50px !important; padding-top: 0; background: transparent; }
+
+/* Heldere bovenfoto met een aansluitend, wazig spiegelbeeld eronder. */
+.phone.tn-page.lb-page { --ff-ratio: 0.686667; }
+.phone.tn-page.lb-page .banner.banner-tn { position: relative; height: auto; aspect-ratio: 1200 / 824; overflow: visible; background: transparent; z-index: 1; }
+.phone.tn-page.lb-page .banner.banner-tn > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 50%; filter: none !important; -webkit-filter: none !important; transform: none; background: transparent;
+ -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,1.000) 87.00%, rgba(0,0,0,0.972) 88.30%, rgba(0,0,0,0.896) 89.60%, rgba(0,0,0,0.784) 90.90%, rgba(0,0,0,0.648) 92.20%, rgba(0,0,0,0.500) 93.50%, rgba(0,0,0,0.352) 94.80%, rgba(0,0,0,0.216) 96.10%, rgba(0,0,0,0.104) 97.40%, rgba(0,0,0,0.028) 98.70%, rgba(0,0,0,0.000) 100.00%); mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,1.000) 87.00%, rgba(0,0,0,0.972) 88.30%, rgba(0,0,0,0.896) 89.60%, rgba(0,0,0,0.784) 90.90%, rgba(0,0,0,0.648) 92.20%, rgba(0,0,0,0.500) 93.50%, rgba(0,0,0,0.352) 94.80%, rgba(0,0,0,0.216) 96.10%, rgba(0,0,0,0.104) 97.40%, rgba(0,0,0,0.028) 98.70%, rgba(0,0,0,0.000) 100.00%); }
+.phone.tn-page.lb-page .tn-bleed.hk-hero-bleed.ff-bleed { position: absolute; left: 0; right: 0; top: var(--ff-bleed-top, 59.740cqw); width: 100%; margin: 0;
+ height: var(--ff-bleed-height, 250px); max-height: none; overflow: hidden; z-index: 0; background: none !important; pointer-events: none;
+ -webkit-mask-image: linear-gradient(180deg, #000 0px, #000 var(--ff-fade-start, 60px), rgba(0,0,0,0.972) calc(var(--ff-fade-start, 60px) + (var(--ff-bleed-height, 250px) - var(--ff-fade-start, 60px)) * 0.1), rgba(0,0,0,0.896) calc(var(--ff-fade-start, 60px) + (var(--ff-bleed-height, 250px) - var(--ff-fade-start, 60px)) * 0.2), rgba(0,0,0,0.784) calc(var(--ff-fade-start, 60px) + (var(--ff-bleed-height, 250px) - var(--ff-fade-start, 60px)) * 0.3), rgba(0,0,0,0.648) calc(var(--ff-fade-start, 60px) + (var(--ff-bleed-height, 250px) - var(--ff-fade-start, 60px)) * 0.4), rgba(0,0,0,0.500) calc(var(--ff-fade-start, 60px) + (var(--ff-bleed-height, 250px) - var(--ff-fade-start, 60px)) * 0.5), rgba(0,0,0,0.352) calc(var(--ff-fade-start, 60px) + (var(--ff-bleed-height, 250px) - var(--ff-fade-start, 60px)) * 0.6), rgba(0,0,0,0.216) calc(var(--ff-fade-start, 60px) + (var(--ff-bleed-height, 250px) - var(--ff-fade-start, 60px)) * 0.7), rgba(0,0,0,0.104) calc(var(--ff-fade-start, 60px) + (var(--ff-bleed-height, 250px) - var(--ff-fade-start, 60px)) * 0.8), rgba(0,0,0,0.028) calc(var(--ff-fade-start, 60px) + (var(--ff-bleed-height, 250px) - var(--ff-fade-start, 60px)) * 0.9), rgba(0,0,0,0.000) calc(var(--ff-fade-start, 60px) + (var(--ff-bleed-height, 250px) - var(--ff-fade-start, 60px)) * 1.0)); mask-image: linear-gradient(180deg, #000 0px, #000 var(--ff-fade-start, 60px), rgba(0,0,0,0.972) calc(var(--ff-fade-start, 60px) + (var(--ff-bleed-height, 250px) - var(--ff-fade-start, 60px)) * 0.1), rgba(0,0,0,0.896) calc(var(--ff-fade-start, 60px) + (var(--ff-bleed-height, 250px) - var(--ff-fade-start, 60px)) * 0.2), rgba(0,0,0,0.784) calc(var(--ff-fade-start, 60px) + (var(--ff-bleed-height, 250px) - var(--ff-fade-start, 60px)) * 0.3), rgba(0,0,0,0.648) calc(var(--ff-fade-start, 60px) + (var(--ff-bleed-height, 250px) - var(--ff-fade-start, 60px)) * 0.4), rgba(0,0,0,0.500) calc(var(--ff-fade-start, 60px) + (var(--ff-bleed-height, 250px) - var(--ff-fade-start, 60px)) * 0.5), rgba(0,0,0,0.352) calc(var(--ff-fade-start, 60px) + (var(--ff-bleed-height, 250px) - var(--ff-fade-start, 60px)) * 0.6), rgba(0,0,0,0.216) calc(var(--ff-fade-start, 60px) + (var(--ff-bleed-height, 250px) - var(--ff-fade-start, 60px)) * 0.7), rgba(0,0,0,0.104) calc(var(--ff-fade-start, 60px) + (var(--ff-bleed-height, 250px) - var(--ff-fade-start, 60px)) * 0.8), rgba(0,0,0,0.028) calc(var(--ff-fade-start, 60px) + (var(--ff-bleed-height, 250px) - var(--ff-fade-start, 60px)) * 0.9), rgba(0,0,0,0.000) calc(var(--ff-fade-start, 60px) + (var(--ff-bleed-height, 250px) - var(--ff-fade-start, 60px)) * 1.0)); }
+.phone.tn-page.lb-page .tn-bleed.hk-hero-bleed.ff-bleed::before, .phone.tn-page.lb-page .tn-bleed.hk-hero-bleed.ff-bleed::after { content: none; display: none; }
+.phone.tn-page.lb-page .tn-bleed.hk-hero-bleed.ff-bleed .ff-reflection { position: absolute; left: 0; top: var(--ff-reflection-top, -59.740cqw); width: 100%; height: var(--ff-hero-height, 68.667cqw); filter: blur(11px); -webkit-filter: blur(11px); }
+.phone.tn-page.lb-page .tn-bleed.hk-hero-bleed.ff-bleed .ff-reflection img { position: absolute; display: block; left: 0; top: 0; width: 100%; height: 100%; max-width: none; object-fit: fill; object-position: 50% 50%; filter: none; -webkit-filter: none; transform: none; border: 0; }
+.phone.tn-page.lb-page .tn-bleed.hk-hero-bleed.ff-bleed .ff-reflection .ff-lower { top: 100%; transform: scaleY(-1); }
+.phone.tn-page.lb-page .tn-bleed.hk-hero-bleed.ff-bleed .ff-reflection .ff-side-l { left: -100%; transform: scaleX(-1); }
+.phone.tn-page.lb-page .tn-bleed.hk-hero-bleed.ff-bleed .ff-reflection .ff-side-r { left: 100%; transform: scaleX(-1); }
+.phone.tn-page.lb-page .tn-bleed.hk-hero-bleed.ff-bleed .ff-reflection .ff-side-l.ff-lower-side,
+.phone.tn-page.lb-page .tn-bleed.hk-hero-bleed.ff-bleed .ff-reflection .ff-side-r.ff-lower-side { top: 100%; transform: scale(-1,-1); }
+.phone.tn-page.lb-page .banner.banner-tn .hero-title { top: calc(100% + 7px); bottom: auto; color: #ffffff !important; text-shadow: none !important; filter: none !important; }
+.phone.tn-page.lb-page .banner.banner-tn .banner-shade { display: none; background: none; }
+.phone.tn-page.lb-page > .sheet { margin-top: 50px !important; padding-top: 0; background: transparent; z-index: 2; }
+</style>
 <link rel="stylesheet" href="hk-click.css?v=2">
-</head>
+<link rel="icon" href="data:,"></head>
 <body>
-  <header class="app-header">
-  <div class="nav-btns">
-    <a class="nav-btn" href="index.html" title="Home">🏠</a>
-    <a class="nav-btn" href="javascript:history.back()" title="Terug">←</a>
-  </div>
-  <a class="logo" href="index.html"><span class="logo-icon">🔅</span><span class="logo-text">Hello <span>Kos</span></span></a>
-  <div class="lang-wrap">
-    <button class="lang-btn" id="langBtn" type="button" aria-haspopup="true" aria-expanded="false"><span id="flag">🇳🇱</span> <span id="code">NL</span></button>
-    <div class="lang-menu" id="langMenu">
-      <button class="lang-option" data-lang="nl" data-flag="🇳🇱" type="button">🇳🇱 Nederlands</button>
-      <button class="lang-option" data-lang="de" data-flag="🇩🇪" type="button">🇩🇪 Deutsch</button>
-      <button class="lang-option" data-lang="en" data-flag="🇬🇧" type="button">🇬🇧 English</button>
-      <button class="lang-option" data-lang="it" data-flag="🇮🇹" type="button">🇮🇹 Italiano</button>
-      <button class="lang-option" data-lang="tr" data-flag="🇹🇷" type="button">🇹🇷 Türkçe</button>
-      <button class="lang-option" data-lang="es" data-flag="🇪🇸" type="button">🇪🇸 Español</button>
+<div class="phone tn-page lb-page hk-hero-host">
+  <header class="banner banner-tn">
+    <img src="img/hk/fastfood-preview-mcdonalds-hero-v2.svg" class="hk-zoom" alt="Voormalige McDonald&#x27;s in Kos-stad bij daglicht" data-alt="altHero">
+    <div class="banner-shade"></div>
+    <div class="brand brand--tl">
+      <img src="img/hk/logo-header-darksun.svg" data-hk-logo="1" width="977" height="418" alt="Hello Kos">
+      <svg class="brand-tagline hk-brand-tagline" viewBox="0 0 977 418" aria-hidden="true" focusable="false"><text data-i18n="tagline" x="524" y="374" text-anchor="middle" dominant-baseline="central">Kos in je broekzak</text></svg>
     </div>
+    <div class="hero-tools"><button type="button" class="fav-btn" id="favBtn" data-fav="fastfood-mcdonalds" aria-pressed="false" aria-label="Bewaar als favoriet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.7-9.4-9.3C1.2 8.3 3.4 5 6.8 5c2 0 3.5 1.1 4.2 2.6h2C13.7 6.1 15.2 5 17.2 5c3.4 0 5.6 3.3 4.2 6.7C19.5 16.3 12 21 12 21z"/></svg></button>
+    </div>
+    <h1 class="hero-title" data-i18n="title">McDonald&#x27;s</h1>
+  </header>
+  <div class="tn-bleed hk-hero-bleed ff-bleed" aria-hidden="true"><div class="ff-reflection" aria-hidden="true">
+    <img class="ff-upper" src="img/hk/fastfood-preview-mcdonalds-hero-v2.svg" alt="">
+    <img class="ext ff-lower" src="img/hk/fastfood-preview-mcdonalds-hero-v2.svg" alt="">
+    <img class="ff-side ff-side-l ff-upper-side" src="img/hk/fastfood-preview-mcdonalds-hero-v2.svg" alt="">
+    <img class="ff-side ff-side-r ff-upper-side" src="img/hk/fastfood-preview-mcdonalds-hero-v2.svg" alt="">
+    <img class="ff-side ff-side-l ff-lower-side" src="img/hk/fastfood-preview-mcdonalds-hero-v2.svg" alt="">
+    <img class="ff-side ff-side-r ff-lower-side" src="img/hk/fastfood-preview-mcdonalds-hero-v2.svg" alt="">
+   </div></div>
+  <div class="sheet">
+    <main class="tn">
+      <section class="lb-intro">
+        <h2 data-i18n="hStory">Definitief gesloten sinds 2017</h2>
+        <div id="readText">
+          <p data-i18n="s1">McDonald&#x27;s op Kos is definitief gesloten. Dit was de enige vestiging op het eiland. Het restaurant stond in het centrum van Kos-stad, vlak bij het Eleftheriasplein, en sloot na de zware aardbeving van 21 juli 2017.</p>
+          <figure class="story-photo"><img src="img/hk/fastfood-preview-mcdonalds-01.svg" class="hk-zoom" alt="Uithangbord van de voormalige McDonald&#x27;s in Kos-stad" loading="lazy" data-alt="alt1"></figure>
+          <p data-i18n="s2">De aardbeving had een kracht van 6,6 en trof vooral Kos-stad. Veel gebouwen in het centrum raakten beschadigd, net als de haven. McDonald&#x27;s in Kos-stad is daarna niet heropend en wordt ook niet opnieuw opgebouwd.</p>
+          <p data-i18n="s3">Er is nu nergens op Kos een McDonald&#x27;s, ook niet op het vliegveld. Voor een vergelijkbare snelle maaltijd kun je in Kos-stad naar Goody&#x27;s aan de boulevard. Op het vliegveld zit Burger King, achter de veiligheidscontrole. De foto&#x27;s op deze pagina zijn van vóór de sluiting.</p>
+        </div>
+      </section>
+
+      <section class="tn-card">
+        <h2 data-i18n="hFacts">In het kort</h2>
+        <ul class="facts">
+          <li><span aria-hidden="true" class="f-ic"><svg viewbox="0 0 24 24"><path d="M7 3v7a2 2 0 0 0 4 0V3M9 10v11M16 3c-1.5 1.5-2 4-2 6.5 0 1.5.8 2.5 2 2.5v9" fill="none" stroke="#12393b" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path></svg></span><span><b data-i18n="f1T">Soort zaak</b><span data-i18n="f1">Voormalige internationale fastfoodketen</span></span></li>
+          <li><span aria-hidden="true" class="f-ic"><svg viewbox="0 0 24 24"><path d="M19 4C11 4 6 9 6 17c0 1.5.3 2.5.8 3C13.5 20 19 14.5 19 4zM6 20l7-7" fill="none" stroke="#12393b" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path></svg></span><span><b data-i18n="f2T">Bekend om</b><span data-i18n="f2">Burgers, friet en Happy Meals</span></span></li>
+          <li><span aria-hidden="true" class="f-ic"><svg viewbox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 1 1 13 0c0 5.4-6.5 11-6.5 11z" fill="none" stroke="#12393b" stroke-linejoin="round" stroke-width="1.8"></path><circle cx="12" cy="10" fill="none" r="2.2" stroke="#12393b" stroke-width="1.8"></circle></svg></span><span><b data-i18n="f3T">Voormalige locatie</b><span data-i18n="f3">Centrum van Kos-stad, bij het Eleftheriasplein</span></span></li>
+          <li><span aria-hidden="true" class="f-ic"><svg viewbox="0 0 24 24"><circle cx="12" cy="12" fill="none" r="8.5" stroke="#12393b" stroke-width="1.8"></circle><path d="M12 7.5V12l3 2" fill="none" stroke="#12393b" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path></svg></span><span><b data-i18n="f4T">Status</b><span data-i18n="f4">Definitief gesloten</span></span></li>
+          <li><span aria-hidden="true" class="f-ic"><svg viewbox="0 0 24 24"><rect fill="none" height="15" rx="2" stroke="#12393b" stroke-width="1.8" width="16" x="4" y="5"></rect><path d="M4 10h16M8 3v4M16 3v4M8.5 15l2.5 2.5 4.5-4.5" fill="none" stroke="#12393b" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path></svg></span><span><b data-i18n="f5T">Alternatieven</b><span data-i18n="f5">Alternatieven zijn Goody&#x27;s in Kos-stad en Burger King op het vliegveld.</span></span></li>
+        </ul>
+      </section>
+
+
+    </main>
   </div>
-</header>
+</div>
+
+<div id="lbLb" hidden role="dialog" aria-modal="true">
+  <button type="button" id="lbLbClose" aria-label="Sluiten">✕</button>
+  <img id="lbLbImg" src="" alt="">
+</div>
+
+<nav class="dock">
+  <a href="index.html"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1v-9.5z"/></svg></span><span data-i18n="navHome">Home</span></a>
+  <a href="account.html"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4zm0 2c-4.2 0-7 2.1-7 4.2V20h14v-1.8C19 16.1 16.2 14 12 14z"/></svg></span><span data-i18n="navAccount">Mijn account</span></a>
+  <a href="verlanglijst.html"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 4.6-7 9-7 9z"/></svg></span><span data-i18n="navFav">Favorieten</span></a>
+  <button type="button" id="homeSettings"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm9 4-2.1.6a7.7 7.7 0 0 1-.8 1.9l1.2 1.8-1.8 1.8-1.8-1.2a7.7 7.7 0 0 1-1.9.8L12 21l-.6-2.1a7.7 7.7 0 0 1-1.9-.8l-1.8 1.2-1.8-1.8 1.2-1.8a7.7 7.7 0 0 1-.8-1.9L3 12l2.1-.6a7.7 7.7 0 0 1 .8-1.9L4.7 7.7 6.5 5.9l1.8 1.2a7.7 7.7 0 0 1 1.9-.8L12 3l.6 2.1c.7.1 1.3.4 1.9.8l1.8-1.2 1.8 1.8-1.2 1.8c.4.6.7 1.2.8 1.9L21 12z"/></svg></span><span data-i18n="navSet">Instellingen</span></button>
+  <button type="button" id="langBtn" aria-haspopup="true" aria-expanded="false"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 12h16M12 4c2.5 2.4 2.5 13.6 0 16M12 4c-2.5 2.4-2.5 13.6 0 16" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span><span><span id="flag">🇳🇱</span> <span data-i18n="navLang">Taal</span></span></button>
+</nav>
 <div class="overlay" id="overlay"></div>
-    <main class="main">
-    <div class="hero"><img src="img/hk/cat-mac-hero.jpg" alt="" loading="eager"><div class="hero-cap"><h1>McDonald's</h1></div></div>
-    <div class="content">
-      <div class="block"><h2 data-i18n="h1"></h2><p data-i18n="p1"></p></div>
-      <div class="img-full"><img src="img/hk/cat-mac-01.jpg" alt="" loading="lazy"></div>
-    </div>
-  </main>
-    <footer class="footer"><div>Hello Kos</div><p><a href="mailto:info@hellokos.com">info@hellokos.com</a></p></footer>
-<script>window.HK_DICT = {"nl": {"hoursH": "Openingstijden", "gmaps": "Google Maps", "iphone": "iPhone", "callBtn": "Bellen", "waBtn": "Reserveren", "closed": "Gesloten", "title": "McDonald's", "h1": "Het eten", "p1": "De enige McDonald's op het eiland heeft zijn deuren gesloten na de aardbeving in 2017. Tot onze spijt moeten wij melden dat deze vestiging niet opnieuw wordt herbouwd. Je zal het voortaan moeten doen met de Griekse variant, genaamd Goody's.", "d0": "Maandag", "d1": "Dinsdag", "d2": "Woensdag", "d3": "Donderdag", "d4": "Vrijdag", "d5": "Zaterdag", "d6": "Zondag"}, "de": {"hoursH": "Öffnungszeiten", "gmaps": "Google Maps", "iphone": "iPhone", "callBtn": "Anrufen", "waBtn": "Reservieren", "closed": "Geschlossen", "title": "McDonald's", "h1": "Das Essen", "p1": "Das einzige McDonald's auf der Insel hat nach dem Erdbeben 2017 seine Türen geschlossen. Zu unserem Bedauern müssen wir mitteilen, dass diese Filiale nicht wieder aufgebaut wird. Du musst es künftig mit der griechischen Variante machen, die Goody's heißt.", "d0": "Montag", "d1": "Dienstag", "d2": "Mittwoch", "d3": "Donnerstag", "d4": "Freitag", "d5": "Samstag", "d6": "Sonntag"}, "en": {"hoursH": "Opening hours", "gmaps": "Google Maps", "iphone": "iPhone", "callBtn": "Call", "waBtn": "Book", "closed": "Closed", "title": "McDonald's", "h1": "The food", "p1": "The only McDonald's on the island closed its doors after the earthquake in 2017. We are sorry to have to say that this branch will not be rebuilt. From now on you will have to make do with the Greek version, called Goody's.", "d0": "Monday", "d1": "Tuesday", "d2": "Wednesday", "d3": "Thursday", "d4": "Friday", "d5": "Saturday", "d6": "Sunday"}, "it": {"hoursH": "Orari", "gmaps": "Google Maps", "iphone": "iPhone", "callBtn": "Chiama", "waBtn": "Prenota", "closed": "Chiuso", "title": "McDonald's", "h1": "Il cibo", "p1": "L'unico McDonald's dell'isola ha chiuso i battenti dopo il terremoto del 2017. Con rammarico dobbiamo comunicare che questa sede non viene ricostruita. D'ora in poi dovrai arrangiarti con la variante greca, chiamata Goody's.", "d0": "Lunedì", "d1": "Martedì", "d2": "Mercoledì", "d3": "Giovedì", "d4": "Venerdì", "d5": "Sabato", "d6": "Domenica"}, "tr": {"hoursH": "Çalışma saatleri", "gmaps": "Google Maps", "iphone": "iPhone", "callBtn": "Ara", "waBtn": "Rezerve et", "closed": "Kapalı", "title": "McDonald's", "h1": "Yemek", "p1": "Adadaki tek McDonald's, 2017 depreminden sonra kapılarını kapattı. Üzülerek bildirmeliyiz: bu şube yeniden yapılmayacak. Bundan sonra Goody's adlı Yunan çeşidiyle idare etmek zorundasın.", "d0": "Pazartesi", "d1": "Salı", "d2": "Çarşamba", "d3": "Perşembe", "d4": "Cuma", "d5": "Cumartesi", "d6": "Pazar"}, "es": {"hoursH": "Horarios", "gmaps": "Google Maps", "iphone": "iPhone", "callBtn": "Llamar", "waBtn": "Reservar", "closed": "Cerrado", "title": "McDonald's", "h1": "La comida", "p1": "El único McDonald's de la isla cerró sus puertas después del terremoto de 2017. Sentimos comunicar que este local no se reconstruye. A partir de ahora tendrás que apañarte con la variante griega, llamada Goody's.", "d0": "Lunes", "d1": "Martes", "d2": "Miércoles", "d3": "Jueves", "d4": "Viernes", "d5": "Sábado", "d6": "Domingo"}};</script>
+<div class="lang-menu" id="langMenu">
+  <button class="lang-option" data-lang="nl" data-flag="🇳🇱" type="button">🇳🇱 Nederlands</button>
+  <button class="lang-option" data-lang="de" data-flag="🇩🇪" type="button">🇩🇪 Deutsch</button>
+  <button class="lang-option" data-lang="en" data-flag="🇬🇧" type="button">🇬🇧 English</button>
+  <button class="lang-option" data-lang="it" data-flag="🇮🇹" type="button">🇮🇹 Italiano</button>
+  <button class="lang-option" data-lang="tr" data-flag="🇹🇷" type="button">🇹🇷 Türkçe</button>
+  <button class="lang-option" data-lang="es" data-flag="🇪🇸" type="button">🇪🇸 Español</button>
+</div>
+
 <script>
-(function(){
-  function setLang(l) {
-    if (!window.HK_DICT[l]) l = 'nl';
-    localStorage.setItem('hk-lang', l);
-    document.documentElement.lang = l;
-    var d = window.HK_DICT[l];
-    document.querySelectorAll('[data-i18n]').forEach(function(el){
-      var k = el.getAttribute('data-i18n');
-      if (d[k]) el.textContent = d[k];
-    });
-    var opt = document.querySelector('.lang-option[data-lang="'+l+'"]');
-    if (opt) {
-      document.getElementById('flag').textContent = opt.getAttribute('data-flag');
-      document.getElementById('code').textContent = l.toUpperCase();
-    }
-    document.querySelectorAll('.lang-option').forEach(function(o){
-      o.classList.toggle('active', o.getAttribute('data-lang') === l);
-    });
-    closeMenu();
+window.HK_PAGE = {
+  "nl": {
+    "title": "McDonald's",
+    "hStory": "Definitief gesloten sinds 2017",
+    "hFacts": "In het kort",
+    "hLoc": "Locatie",
+    "hPhotos": "Foto’s",
+    "galHint": "Tik op een foto om hem groter te bekijken",
+    "s1": "McDonald's op Kos is definitief gesloten. Dit was de enige vestiging op het eiland. Het restaurant stond in het centrum van Kos-stad, vlak bij het Eleftheriasplein, en sloot na de zware aardbeving van 21 juli 2017.",
+    "s2": "De aardbeving had een kracht van 6,6 en trof vooral Kos-stad. Veel gebouwen in het centrum raakten beschadigd, net als de haven. McDonald's in Kos-stad is daarna niet heropend en wordt ook niet opnieuw opgebouwd.",
+    "s3": "Er is nu nergens op Kos een McDonald's, ook niet op het vliegveld. Voor een vergelijkbare snelle maaltijd kun je in Kos-stad naar Goody's aan de boulevard. Op het vliegveld zit Burger King, achter de veiligheidscontrole. De foto's op deze pagina zijn van vóór de sluiting.",
+    "f1T": "Soort zaak",
+    "f1": "Voormalige internationale fastfoodketen",
+    "f2T": "Bekend om",
+    "f2": "Burgers, friet en Happy Meals",
+    "f3T": "Voormalige locatie",
+    "f3": "Centrum van Kos-stad, bij het Eleftheriasplein",
+    "f4T": "Status",
+    "f4": "Definitief gesloten",
+    "f5T": "Alternatieven",
+    "f5": "Alternatieven zijn Goody's in Kos-stad en Burger King op het vliegveld.",
+    "altHero": "Voormalige McDonald's in Kos-stad bij daglicht",
+    "alt1": "Uithangbord van de voormalige McDonald's in Kos-stad",
+    "tagline": "Kos in je broekzak",
+    "navHome": "Home",
+    "navAccount": "Mijn account",
+    "navFav": "Favorieten",
+    "navSet": "Instellingen",
+    "navLang": "Taal",
+    "closePhoto": "Sluiten"
+  },
+  "de": {
+    "title": "McDonald's",
+    "hStory": "Seit 2017 dauerhaft geschlossen",
+    "hFacts": "Auf einen Blick",
+    "hLoc": "Standort",
+    "hPhotos": "Fotos",
+    "galHint": "Tippe auf ein Foto, um es zu vergrößern",
+    "s1": "McDonald's auf Kos ist dauerhaft geschlossen. Es war die einzige Filiale der Insel. Das Restaurant lag im Zentrum von Kos-Stadt, nahe dem Eleftherias-Platz, und schloss nach dem schweren Erdbeben vom 21. Juli 2017.",
+    "s2": "Das Erdbeben hatte eine Stärke von 6,6 und traf vor allem Kos-Stadt. Viele Gebäude im Zentrum wurden beschädigt, ebenso der Hafen. McDonald's in Kos-Stadt wurde danach nicht wiedereröffnet und wird auch nicht neu aufgebaut.",
+    "s3": "Auf Kos gibt es heute nirgendwo ein McDonald's, auch nicht am Flughafen. Für eine vergleichbare schnelle Mahlzeit kannst du in Kos-Stadt zu Goody's an der Promenade gehen. Am Flughafen gibt es Burger King, hinter der Sicherheitskontrolle. Die Fotos auf dieser Seite stammen aus der Zeit vor der Schließung.",
+    "f1T": "Art des Lokals",
+    "f1": "Ehemalige internationale Fastfood-Kette",
+    "f2T": "Bekannt für",
+    "f2": "Burger, Pommes und Happy Meals",
+    "f3T": "Ehemaliger Standort",
+    "f3": "Zentrum von Kos-Stadt, am Eleftherias-Platz",
+    "f4T": "Status",
+    "f4": "Dauerhaft geschlossen",
+    "f5T": "Alternativen",
+    "f5": "Alternativen sind Goody's in Kos-Stadt und Burger King am Flughafen.",
+    "altHero": "Ehemaliges McDonald's in Kos-Stadt bei Tageslicht",
+    "alt1": "Schild des ehemaligen McDonald's in Kos-Stadt",
+    "tagline": "Kos in der Hosentasche",
+    "navHome": "Home",
+    "navAccount": "Mein Konto",
+    "navFav": "Favoriten",
+    "navSet": "Einstellungen",
+    "navLang": "Sprache",
+    "closePhoto": "Schließen"
+  },
+  "en": {
+    "title": "McDonald's",
+    "hStory": "Permanently closed since 2017",
+    "hFacts": "At a glance",
+    "hLoc": "Location",
+    "hPhotos": "Photos",
+    "galHint": "Tap a photo to view it larger",
+    "s1": "McDonald's on Kos is permanently closed. It was the only branch on the island. The restaurant stood in the center of Kos Town, near Eleftherias Square, and closed after the strong earthquake of 21 July 2017.",
+    "s2": "The earthquake had a magnitude of 6.6 and hit Kos Town hardest. Many buildings in the center were damaged, as was the harbor. McDonald's in Kos Town never reopened and is not being rebuilt.",
+    "s3": "There is now no McDonald's anywhere on Kos, not even at the airport. For a similar quick meal in Kos Town, head to Goody's on the waterfront. At the airport there is Burger King, past security. The photos on this page are from before the closure.",
+    "f1T": "Type of place",
+    "f1": "Former international fast food chain",
+    "f2T": "Known for",
+    "f2": "Burgers, fries and Happy Meals",
+    "f3T": "Former location",
+    "f3": "Center of Kos Town, near Eleftherias Square",
+    "f4T": "Status",
+    "f4": "Permanently closed",
+    "f5T": "Alternatives",
+    "f5": "Alternatives are Goody's in Kos Town and Burger King at the airport.",
+    "altHero": "Former McDonald's in Kos Town in daylight",
+    "alt1": "Sign of the former McDonald's in Kos Town",
+    "tagline": "Kos in your pocket",
+    "navHome": "Home",
+    "navAccount": "My account",
+    "navFav": "Favourites",
+    "navSet": "Settings",
+    "navLang": "Language",
+    "closePhoto": "Close"
+  },
+  "it": {
+    "title": "McDonald's",
+    "hStory": "Chiuso definitivamente dal 2017",
+    "hFacts": "In breve",
+    "hLoc": "Posizione",
+    "hPhotos": "Foto",
+    "galHint": "Tocca una foto per ingrandirla",
+    "s1": "Il McDonald's di Kos è chiuso definitivamente. Era l'unica sede dell'isola. Il ristorante si trovava nel centro di Kos Città, vicino a piazza Eleftherias, e chiuse dopo il forte terremoto del 21 luglio 2017.",
+    "s2": "Il terremoto ebbe una magnitudo di 6,6 e colpì soprattutto Kos Città. Molti edifici del centro rimasero danneggiati, così come il porto. Il McDonald's di Kos Città non ha più riaperto e non verrà ricostruito.",
+    "s3": "Oggi non c'è alcun McDonald's a Kos, nemmeno in aeroporto. Per un pasto veloce simile, a Kos Città puoi andare da Goody's sul lungomare. In aeroporto c'è Burger King, dopo i controlli di sicurezza. Le foto in questa pagina sono precedenti alla chiusura.",
+    "f1T": "Tipo di locale",
+    "f1": "Ex catena internazionale di fast food",
+    "f2T": "Noto per",
+    "f2": "Burger, patatine e Happy Meal",
+    "f3T": "Ex posizione",
+    "f3": "Centro di Kos Città, vicino a piazza Eleftherias",
+    "f4T": "Stato",
+    "f4": "Chiuso definitivamente",
+    "f5T": "Alternative",
+    "f5": "Le alternative sono Goody's a Kos Città e Burger King in aeroporto.",
+    "altHero": "Ex McDonald's di Kos Città alla luce del giorno",
+    "alt1": "Insegna dell'ex McDonald's di Kos Città",
+    "tagline": "Kos in tasca",
+    "navHome": "Home",
+    "navAccount": "Il mio account",
+    "navFav": "Preferiti",
+    "navSet": "Impostazioni",
+    "navLang": "Lingua",
+    "closePhoto": "Chiudi"
+  },
+  "tr": {
+    "title": "McDonald's",
+    "hStory": "2017'den beri kalıcı olarak kapalı",
+    "hFacts": "Kısaca",
+    "hLoc": "Konum",
+    "hPhotos": "Fotoğraflar",
+    "galHint": "Büyütmek için bir fotoğrafa dokunun",
+    "s1": "Kos'taki McDonald's kalıcı olarak kapalıdır. Adadaki tek şubeydi. Restoran, Kos Merkez'de Eleftherias Meydanı'nın yakınındaydı ve 21 Temmuz 2017'deki şiddetli depremin ardından kapandı.",
+    "s2": "Deprem 6,6 büyüklüğündeydi ve özellikle Kos Merkez'i etkiledi. Merkezdeki birçok bina ve liman hasar gördü. Kos Merkez'deki McDonald's bir daha açılmadı ve yeniden inşa edilmiyor.",
+    "s3": "Şu anda Kos'un hiçbir yerinde, havalimanında bile McDonald's yok. Benzer hızlı bir yemek için Kos Merkez'de sahil bulvarındaki Goody's'e gidebilirsin. Havalimanında ise güvenlik kontrolünden sonra Burger King var. Bu sayfadaki fotoğraflar kapanmadan öncesine aittir.",
+    "f1T": "Mekan türü",
+    "f1": "Eski uluslararası fast food zinciri",
+    "f2T": "Bilinen özelliği",
+    "f2": "Burgerler, patates kızartması ve Happy Meal",
+    "f3T": "Eski konum",
+    "f3": "Kos Merkez, Eleftherias Meydanı yakınında",
+    "f4T": "Durum",
+    "f4": "Kalıcı olarak kapalı",
+    "f5T": "Alternatifler",
+    "f5": "Alternatifler Kos Merkez'deki Goody's ve havalimanındaki Burger King'dir.",
+    "altHero": "Gün ışığında Kos Merkez'deki eski McDonald's",
+    "alt1": "Kos Merkez'deki eski McDonald's tabelası",
+    "tagline": "Kos cebinde",
+    "navHome": "Ana Sayfa",
+    "navAccount": "Hesabım",
+    "navFav": "Favoriler",
+    "navSet": "Ayarlar",
+    "navLang": "Dil",
+    "closePhoto": "Kapat"
+  },
+  "es": {
+    "title": "McDonald's",
+    "hStory": "Cerrado definitivamente desde 2017",
+    "hFacts": "En breve",
+    "hLoc": "Ubicación",
+    "hPhotos": "Fotos",
+    "galHint": "Toca una foto para ampliarla",
+    "s1": "El McDonald's de Kos está cerrado definitivamente. Era el único local de la isla. Estaba en el centro de Kos ciudad, cerca de la plaza Eleftherias, y cerró tras el fuerte terremoto del 21 de julio de 2017.",
+    "s2": "El terremoto tuvo una magnitud de 6,6 y afectó sobre todo a Kos ciudad. Muchos edificios del centro y el puerto sufrieron daños. El McDonald's de Kos ciudad no volvió a abrir y tampoco se va a reconstruir.",
+    "s3": "Actualmente no hay ningún McDonald's en Kos, ni siquiera en el aeropuerto. Para una comida rápida similar en Kos ciudad, puedes ir a Goody's en el paseo marítimo. En el aeropuerto está Burger King, después del control de seguridad. Las fotos de esta página son anteriores al cierre.",
+    "f1T": "Tipo de local",
+    "f1": "Antigua cadena internacional de comida rápida",
+    "f2T": "Conocido por",
+    "f2": "Hamburguesas, patatas y Happy Meals",
+    "f3T": "Antigua ubicación",
+    "f3": "Centro de Kos ciudad, junto a la plaza Eleftherias",
+    "f4T": "Estado",
+    "f4": "Cerrado definitivamente",
+    "f5T": "Alternativas",
+    "f5": "Las alternativas son Goody's en Kos ciudad y Burger King en el aeropuerto.",
+    "altHero": "Antiguo McDonald's en Kos ciudad a la luz del día",
+    "alt1": "Letrero del antiguo McDonald's en Kos ciudad",
+    "tagline": "Kos en tu bolsillo",
+    "navHome": "Inicio",
+    "navAccount": "Mi cuenta",
+    "navFav": "Favoritos",
+    "navSet": "Ajustes",
+    "navLang": "Idioma",
+    "closePhoto": "Cerrar"
   }
-  var langBtn = document.getElementById('langBtn');
-  var langMenu = document.getElementById('langMenu');
-  function openMenu(){ langMenu.classList.add('open'); }
-  function closeMenu(){ langMenu.classList.remove('open'); }
-  langBtn.addEventListener('click', function(e){
-    e.stopPropagation();
-    langMenu.classList.contains('open') ? closeMenu() : openMenu();
+};
+</script>
+<script src="home-dict.js?v=67"></script>
+<script>Object.keys(window.HK_PAGE).forEach(function (l) { window.HK_DICT[l] = Object.assign(window.HK_DICT[l] || {}, window.HK_PAGE[l]); });</script>
+<script src="hello-kos-i18n.js?v=20261208a"></script>
+<script src="hk-hero.js?v=1"></script>
+<script src="home.js?v=67"></script>
+<script>
+(function () {
+  var KEY = "hk-favorites", ID = "fastfood-mcdonalds";
+  var ITEM = { id: ID, name: "McDonald's", photo: "img/hk/fastfood-preview-mcdonalds-hero-v2.svg", link: "fastfood-mcdonalds.html" };
+  var btn = document.getElementById("favBtn");
+  function list() { try { var r = JSON.parse(localStorage.getItem(KEY) || "[]"); return Array.isArray(r) ? r : []; } catch (e) { return []; } }
+  function has() { return list().some(function (x) { return x && x.id === ID; }); }
+  function label() { var d = window.HK_DICT, l = document.documentElement.lang || "nl"; return (d && d[l] && d[l].favAdd) || "Bewaar als favoriet"; }
+  function render() { var on = has(); btn.classList.toggle("on", on); btn.setAttribute("aria-pressed", on ? "true" : "false"); btn.setAttribute("aria-label", label()); }
+  btn.addEventListener("click", function (e) {
+    e.preventDefault(); e.stopPropagation();
+    var on = has(), items = list().filter(function (x) { return x && x.id !== ID; });
+    if (!on) items.push(ITEM);
+    try { localStorage.setItem(KEY, JSON.stringify(items)); } catch (err) {}
+    try { document.dispatchEvent(new CustomEvent("hk-fav")); } catch (err) {}
+    render();
   });
-  document.addEventListener('click', closeMenu);
-  document.querySelectorAll('.lang-option').forEach(function(btn){
-    btn.addEventListener('click', function(){ setLang(btn.getAttribute('data-lang')); });
-  });
-  setLang(localStorage.getItem('hk-lang') || 'nl');
+  document.addEventListener("hk-fav", render);
+  document.addEventListener("hk-lang", render);
+  window.addEventListener("storage", function (e) { if (e.key === KEY) render(); });
+  render();
+  var lb = document.getElementById("lbLb"), lbImg = document.getElementById("lbLbImg");
+  document.querySelectorAll("img.hk-zoom").forEach(function (im) { im.addEventListener("click", function () { lbImg.src = im.src; lb.hidden = false; }); });
+  document.getElementById("lbLbClose").addEventListener("click", function () { lb.hidden = true; });
+  lb.addEventListener("click", function (e) { if (e.target === lb) lb.hidden = true; });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !lb.hidden) lb.hidden = true; });
 })();
 </script>
-<script src="hello-kos-i18n.js?v=20261208a"></script>
 <script src="hk-click.js?v=2" defer></script>
+<script>
+(function(){function setAlt(){var d=(window.HK_PAGE||{})[document.documentElement.lang]||window.HK_PAGE.nl;document.querySelectorAll("img[data-alt]").forEach(function(im){var v=d[im.getAttribute("data-alt")];if(v)im.alt=v;});}
+setAlt();new MutationObserver(setAlt).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});})();
+</script>
+<script>
+(function () {
+  var phone = document.querySelector('.phone');
+  var header = phone && phone.querySelector('header');
+  var bleed = phone && phone.querySelector('.ff-bleed');
+  var first = phone && (phone.querySelector('.lb-intro') || phone.querySelector('details.place > summary'));
+  if (!phone || !header || !bleed || !first) return;
+  function layoutHero() {
+    var p = phone.getBoundingClientRect();
+    var h = header.getBoundingClientRect();
+    var b = first.getBoundingClientRect();
+    var top = h.top - p.top + h.height * .87;
+    var end;
+    if (first.matches('summary')) {
+      end = b.top - p.top + b.height / 2;
+    } else {
+      /* Het openingsgedeelte van de kaart loopt tot de eerste foto in het verhaal. */
+      var photo = first.querySelector('.story-photo');
+      var openingEnd = photo ? photo.getBoundingClientRect().top : b.bottom;
+      end = b.top - p.top + (openingEnd - b.top) / 2;
+    }
+    var height = Math.max(1, end - top);
+    bleed.style.setProperty('--ff-bleed-top', top + 'px');
+    bleed.style.setProperty('--ff-bleed-height', height + 'px');
+    bleed.style.setProperty('--ff-reflection-top', (h.top - p.top - top) + 'px');
+    bleed.style.setProperty('--ff-hero-height', h.height + 'px');
+    bleed.style.setProperty('--ff-fade-start', Math.max(h.height * .13, b.top - p.top - top) + 'px');
+  }
+  layoutHero();
+  window.addEventListener('resize', layoutHero);
+  window.addEventListener('load', layoutHero);
+  if (window.ResizeObserver) {
+    var ro = new ResizeObserver(layoutHero);
+    ro.observe(phone); ro.observe(header); ro.observe(first);
+  }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(layoutHero);
+})();
+</script>
+<script>
+(function(){function setAlt(){var d=(window.HK_PAGE||{})[document.documentElement.lang]||window.HK_PAGE.nl;document.querySelectorAll("img[data-alt]").forEach(function(im){var v=d[im.getAttribute("data-alt")];if(v)im.alt=v;});}
+setAlt();new MutationObserver(setAlt).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});})();
+</script>
+<script>
+(function(){function setClose(){var d=(window.HK_PAGE||{})[document.documentElement.lang]||window.HK_PAGE.nl;var b=document.getElementById("lbLbClose");if(b&&d.closePhoto)b.setAttribute("aria-label",d.closePhoto);}
+setClose();new MutationObserver(setClose).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});})();
+</script>
 </body>
 </html>

@@ -1,143 +1,692 @@
 <!DOCTYPE html>
-<html lang="nl" data-hk-own="1">
+<html lang="nl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1">
-  <meta name="theme-color" content="#0D1F1F">
-  <title>Goody's – Hello Kos</title>
-  <style>
-    :root {
-      --petrol: #3A9A9A; --petrol-dark: #2A7A7A; --petrol-deep: #1A4A4A;
-      --bg: #0D1A1A; --bg-card: #152525; --bg-header: rgba(13, 26, 26, 0.92);
-      --text: #E8EDE8; --text-soft: #A0B0A0;
-      --border: rgba(58, 154, 154, 0.18); --gold: #E0B040; --gold-dark: #C4920F;
-      --safe-top: env(safe-area-inset-top, 0px); --safe-bottom: env(safe-area-inset-bottom, 0px);
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: var(--bg); color: var(--text); line-height: 1.55;
-      padding-top: var(--safe-top); padding-bottom: var(--safe-bottom);
-    }
-    .app-header {
-      position: sticky; top: 0; z-index: 100;
-      display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
-      padding: 14px 16px; background: var(--bg-header);
-      backdrop-filter: blur(18px); border-bottom: 1px solid var(--border);
-    }
-    .logo { grid-column: 2; justify-self: center; display: flex; align-items: center; gap: 8px; text-decoration: none; }
-    .logo-icon { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(145deg, #F0C040, #D4A017); display: flex; align-items: center; justify-content: center; color: #FFFDF5; font-size: 20px; }
-    .logo-text { font-size: 1.2rem; font-weight: 700; color: var(--gold); font-family: Georgia, serif; }
-    .logo-text span { color: var(--gold-dark); font-style: italic; }
-    .lang-wrap { grid-column: 3; justify-self: end; position: relative; }
-    .lang-btn { display: flex; align-items: center; gap: 6px; background: rgba(58,154,154,0.15); border: 1px solid var(--border); color: var(--text); font-weight: 700; font-size: 0.85rem; padding: 6px 10px; border-radius: 20px; cursor: pointer; }
-    .lang-menu { display: none; position: absolute; right: 0; top: 44px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; min-width: 140px; box-shadow: 0 8px 24px rgba(0,0,0,0.4); z-index: 200; }
-    .lang-menu.open { display: block; }
-    .lang-option { display: flex; align-items: center; gap: 8px; width: 100%; padding: 10px 14px; background: none; border: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
-    .lang-option:hover, .lang-option.active { background: rgba(58,154,154,0.18); }
-    .main { max-width: 480px; margin: 0 auto; padding: 0 0 40px; }
-    .hero { position: relative; width: 100%; aspect-ratio: 16/11; overflow: hidden; background: #1a2525; }
-    .hero img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .hero-cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 28px 16px 14px; background: linear-gradient(to top, rgba(0,0,0,0.6), transparent); color: #fff; }
-    .hero-cap h1 { font-size: 1.5rem; font-weight: 800; margin-top: 2px; letter-spacing: -0.02em; }
-    .content { padding: 16px 16px 0; }
-    .block { background: var(--bg-card); border-radius: 16px; padding: 15px 16px; margin-bottom: 12px; border: 1px solid var(--border); }
-    .block h2 { font-size: 1rem; color: var(--text); margin-bottom: 8px; }
-    .block p { font-size: 0.92rem; color: var(--text); margin-bottom: 0; }
-    .img-full { margin: 0 0 12px; border-radius: 16px; overflow: hidden; border: 1px solid var(--border); }
-    .img-full img { width: 100%; display: block; max-height: 210px; object-fit: cover; }
-    .h-row { display: flex; justify-content: space-between; gap: 8px; padding: 5px 0; border-bottom: 1px solid var(--border); font-size: 0.86rem; }
-    .btn { display: flex; align-items: center; justify-content: center; width: 100%; padding: 13px 16px; border-radius: 14px; font-weight: 700; font-size: 0.9rem; text-decoration: none; }
-    .btn-map { background: var(--bg-card); color: var(--text); border: 2px solid var(--petrol); }
-    .map-row { display: flex; flex-direction: row; flex-wrap: nowrap; gap: 8px; width: 100%; margin: 8px 0 12px; }
-    .map-row .btn { flex: 1 1 0; width: 0; min-width: 0; gap: 6px; padding: 12px 8px; font-size: 0.82rem; }
-    .map-row .pin { flex: 0 0 16px; width: 16px; height: 16px; }
-    .footer { text-align: center; padding: 16px; font-size: 0.75rem; color: var(--text-soft); }
-    .footer a { color: var(--petrol); text-decoration: none; }
-    .act-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; margin: 4px 0 12px; max-width: 100%; }
-    .act-row .pill { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: auto; max-width: 100%; box-sizing: border-box; padding: 10px 16px; border-radius: 999px; font-weight: 700; font-size: 0.92rem; line-height: 1.15; text-decoration: none; }
-    .act-row .pill svg { width: 18px; height: 18px; flex: 0 0 18px; display: block; }
-    .act-row .pill-call, .act-row .pill-book { background: var(--petrol); color: #fff; }
-    .act-row .pill-wa { background: #25D366; color: #fff; }
-  
-    .photo-gallery { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 12px; }
-    .photo-gallery img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; display: block; border: 1px solid var(--border); }
-    .photo-gallery img.wide { grid-column: 1 / -1; aspect-ratio: 16/10; }
-  </style>
-<link rel="stylesheet" href="hello-kos.css">
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#efe2c6">
+<title>Goody&#x27;s – Fastfood &amp; ketens – Hello Kos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="home.css?v=68">
+<link rel="stylesheet" href="hk-hero.css?v=1">
+<link rel="stylesheet" href="hk-phone-deck.css?v=7">
+<style>
+html, body { background: #efe2c6; color-scheme: light; }
+.phone.tn-page.lb-page { background: #efe2c6; }
+.phone.lb-page .banner.banner-tn > img {
+  object-position: center 40%;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 82%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 82%, transparent 100%);
+}
+.phone.lb-page .banner.banner-tn .brand { left: 4%; right: auto; transform: none; top: 0; width: 50%; filter: none; }
+.phone.lb-page .banner.banner-tn .hero-title {
+  position: absolute; left: 14px; right: auto; bottom: 14%; top: auto; z-index: 4; margin: 0; max-width: 65%;
+  text-align: left; color: #fff; font-family: "Manrope", "Segoe UI", sans-serif;
+  font-size: 1.45rem; font-weight: 700; line-height: 1.2;
+  text-shadow: none;
+}
+.phone.lb-page .tn h2 { font-size: 1.05rem; font-weight: 800; line-height: 1.3; color: #111; }
+.phone.lb-page .tn p { font-size: 0.96rem; font-weight: 500; line-height: 1.55; color: #1b1b1b; }
+.phone.tn-page.lb-page > .sheet { margin-top: -16px !important; padding-top: 0; background: transparent; }
+.phone.lb-page .tn { padding-top: 0; }
+.phone.lb-page .tn-bleed,
+.phone.lb-page .tn-bleed.hk-hero-bleed {
+  position: absolute; left: 0; right: 0; top: 51.25cqw; height: calc(11.25cqw + 230px); z-index: 0;
+  background: none !important; overflow: hidden; pointer-events: none;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 35%, rgba(0,0,0,.45) 65%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 35%, rgba(0,0,0,.45) 65%, transparent 100%);
+}
+.phone.lb-page .tn-bleed::before { display: none; }
+.phone.lb-page .tn-bleed .ext {
+  position: absolute; left: -6%; width: 112%; top: 0; height: 62.5cqw;
+  object-fit: cover; object-position: center 50%;
+  transform: scaleY(-1); filter: blur(22px) saturate(1.15); pointer-events: none;
+}
+.phone.lb-page .map-row { display: flex; flex-direction: row; flex-wrap: nowrap; gap: 8px; margin: 10px 0 0; }
+.phone.lb-page .map-btn {
+  flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 10px 8px; background: #c2bba9; color: #12393b; border: 1px solid #b7b09a; border-radius: 14px;
+  font-weight: 800; font-size: .95rem; text-decoration: none; box-shadow: 0 3px 0 #a89f88;
+}
+.phone.lb-page .map-btn:active, .phone.lb-page .map-btn.hk-pressed {
+  background: #7a6b50; color: #fff; transform: translateY(2px); box-shadow: inset 0 2px 5px rgba(0,0,0,.16);
+}
+.phone.lb-page .map-logo { width: 24px; height: 24px; flex: 0 0 24px; display: block; object-fit: contain; background: transparent; }
+.phone.lb-page .hero-tools { position: absolute; top: 10px; right: 10px; z-index: 6; display: flex; gap: 8px; }
+.phone.lb-page .fav-btn { width: 38px; height: 38px; border: 0; padding: 0; border-radius: 50%; background: rgba(255,255,255,.94); box-shadow: 0 2px 8px rgba(0,0,0,.28); display: flex; align-items: center; justify-content: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.phone.lb-page .fav-btn svg { width: 21px; height: 21px; display: block; }
+.phone.lb-page .fav-btn path { fill: none; stroke: #c81e4f; stroke-width: 2.2; }
+.phone.lb-page .fav-btn.on path { fill: #e0245e; stroke: #e0245e; }
+.phone.lb-page .fav-btn:active { transform: scale(.9); }
+.phone.lb-page .lb-intro { position: relative; margin: 0 0 14px; padding: 15px 16px; background: #fbf3dc; border: 1px solid #c2bba9; border-left: 5px solid #e6a825; border-radius: 18px; color: #1b1b1b; box-shadow: 0 2px 6px rgba(0,0,0,.06); }
+.phone.lb-page .lb-intro h2 { margin: 0 0 8px; }
+.phone.lb-page .lb-intro p { margin: 0; }
+.phone.lb-page .facts { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 10px; }
+.phone.lb-page .facts li { display: flex; gap: 10px; align-items: flex-start; font-size: .92rem; line-height: 1.45; color: #1b1b1b; }
+.phone.lb-page .facts b { display: block; font-size: .82rem; letter-spacing: .01em; color: #5a5340; font-weight: 800; }
+.phone.lb-page .f-ic { width: 32px; height: 32px; flex: 0 0 32px; border-radius: 10px; background: #efe2c6; border: 1px solid #d5cebe; display: flex; align-items: center; justify-content: center; font-size: 1rem; }
+#lbLb {
+  position: fixed; inset: 0; z-index: 9999; background: rgba(0,0,0,.92);
+  display: flex; align-items: center; justify-content: center; padding: 16px;
+}
+#lbLb[hidden] { display: none; }
+#lbLb img { max-width: 100%; max-height: 92vh; border-radius: 10px; object-fit: contain; }
+#lbLbClose {
+  position: fixed; top: 14px; right: 14px; width: 42px; height: 42px; border-radius: 50%;
+  background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.35); color: #fff;
+  font-size: 1.3rem; font-weight: 800; cursor: pointer;
+}
+.phone.lb-page .lb-intro p + p { margin-top: 10px; }
+.phone.lb-page .story-photo { margin: 12px 0; border-radius: 14px; overflow: hidden; border: 1px solid #d5cebe; background: #fff; }
+.phone.lb-page .story-photo img { width: 100%; height: auto; display: block; cursor: zoom-in; }
+.phone.lb-page .banner.banner-tn .brand { filter: none !important; }
+.phone.lb-page .banner.banner-tn .hk-brand-tagline text { fill: #111 !important; }
+.phone.lb-page .f-ic svg { width: 18px; height: 18px; display: block; }
+.phone.lb-page .tn-card { margin: 0 0 14px; padding: 15px 16px; background: #fbf3dc; border: 1px solid #c2bba9; border-radius: 18px; color: #1b1b1b; box-shadow: 0 2px 6px rgba(0,0,0,.06); }
+.phone.lb-page .tn-card h2 { margin: 0 0 6px; }
+.phone.lb-page .contact-row { display: flex; flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 12px 0 0; }
+.phone.lb-page .contact-row .map-btn { color: #1b1a17; white-space: nowrap; flex: 0 1 auto; min-width: 0; padding: 10px 14px; }
+.phone.lb-page .contact-row .map-btn span { white-space: nowrap; }
+.phone.lb-page .contact-row .map-btn svg { color: #1b1a17; }
+.phone.lb-page .gal-hint { margin: 0 0 10px; font-size: .82rem; font-weight: 600; color: #5a5340; }
+.phone.lb-page .photo-gallery { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.phone.lb-page .photo-gallery img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; display: block; border: 1px solid #d5cebe; cursor: zoom-in; background: #fff; }
+.phone.lb-page .banner.banner-tn .brand,
+.phone.lb-page .banner.banner-tn .brand img { filter: none !important; -webkit-filter: none !important; box-shadow: none !important; }
+
+.phone.lb-page .banner.banner-tn > img { object-position: center 50%; }
+.phone.lb-page .banner.banner-tn .hero-title { text-shadow: none !important; -webkit-text-stroke: 0 !important; filter: none !important; color: #111; }
+.phone.lb-page .banner.banner-tn .brand, .phone.lb-page .banner.banner-tn .brand * { filter: none !important; -webkit-filter: none !important; box-shadow: none !important; text-shadow: none !important; }
+.phone.lb-page .contact-row .map-btn { color: #111; }
+.phone.tn-page.lb-page .banner.banner-tn > img { object-position: 50% 50%; }
+.phone.tn-page.lb-page .banner.banner-tn .hero-title { text-shadow: none !important; -webkit-text-stroke: 0 !important; filter: none !important; color: #fff !important; background: none !important; }
+.phone.tn-page.lb-page .banner.banner-tn .brand, .phone.tn-page.lb-page .banner.banner-tn .brand * { filter: none !important; -webkit-filter: none !important; box-shadow: none !important; text-shadow: none !important; z-index: 3; }
+.phone.lb-page .contact-row .map-btn, .phone.lb-page .contact-row .map-btn svg { color: #111; }
+.phone.tn-page.lb-page .banner.banner-tn { height: 130cqw; aspect-ratio: auto; }
+.phone.tn-page.lb-page .banner.banner-tn > img {
+ object-position: 50% 50%;
+ -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 88%, rgba(0,0,0,.82) 92%, rgba(0,0,0,.45) 96%, transparent 100%);
+ mask-image: linear-gradient(180deg, #000 0%, #000 88%, rgba(0,0,0,.82) 92%, rgba(0,0,0,.45) 96%, transparent 100%);
+}
+.phone.tn-page.lb-page .tn-bleed,
+.phone.tn-page.lb-page .tn-bleed.hk-hero-bleed {
+ top: 114cqw;
+ height: calc(16cqw + 230px);
+ -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 12%, #000 35%, rgba(0,0,0,.78) 52%, rgba(0,0,0,.45) 70%, rgba(0,0,0,.18) 86%, transparent 100%);
+ mask-image: linear-gradient(180deg, transparent 0%, #000 12%, #000 35%, rgba(0,0,0,.78) 52%, rgba(0,0,0,.45) 70%, rgba(0,0,0,.18) 86%, transparent 100%);
+}
+.phone.tn-page.lb-page .tn-bleed .ext {
+ top: -20px; height: calc(100% + 40px);
+ object-position: center 100%;
+ transform: scaleY(-1);
+}
+.phone.tn-page.lb-page .banner.banner-tn .hero-title { bottom: 25px; left: 16px; right: auto; text-align: left; font-size: 1.8rem; font-weight: 800; }
+
+.phone.tn-page.lb-page .banner.banner-tn .banner-shade {
+ display: block; z-index: 1;
+ background:
+   linear-gradient(180deg, rgba(255,250,238,.70) 0%, rgba(255,250,238,.45) 18%, rgba(255,250,238,0) 36%),
+   radial-gradient(ellipse 65% 24% at 0% 91%, rgba(20,24,28,.78) 0%, rgba(20,24,28,.65) 30%, rgba(20,24,28,.30) 65%, rgba(20,24,28,0) 100%);
+}
+
+.phone.tn-page.lb-page .banner.banner-tn > img { object-position: 50% 50%; }
+.phone.tn-page.lb-page .banner.banner-tn .hero-title { text-shadow: none !important; -webkit-text-stroke: 0 !important; filter: none !important; color: #fff !important; background: none !important; left: 16px; right: auto; text-align: left; max-width: calc(100% - 32px); }
+.phone.lb-page .contact-row .map-btn { box-sizing: border-box; min-height: 44px; white-space: nowrap; font-size: .86rem; padding: 10px 10px; gap: 6px; }
+.phone.lb-page .contact-row .map-btn svg { width: 20px; height: 20px; flex: 0 0 20px; }
+.phone.tn-page.lb-page .banner.banner-tn { height: 120cqw; aspect-ratio: auto; }
+.phone.tn-page.lb-page .banner.banner-tn > img { object-position: 50% 50%; }
+.phone.tn-page.lb-page .tn-bleed,
+.phone.tn-page.lb-page .tn-bleed.hk-hero-bleed { top: 105.60cqw; height: calc(14.40cqw + 230px); }
+.phone.tn-page.lb-page .banner.banner-tn .hero-title { text-shadow: none !important; -webkit-text-stroke: 0 !important; filter: none !important; color: #fff !important; background: none !important; left: 16px; right: auto; text-align: left; max-width: calc(100% - 32px); }
+.phone.lb-page .contact-row .map-btn { box-sizing: border-box; min-height: 44px; white-space: nowrap; font-size: .86rem; padding: 10px 10px; gap: 6px; }
+.phone.lb-page .contact-row .map-btn svg { width: 20px; height: 20px; flex: 0 0 20px; }
+.phone.lb-page .contact-row { display: flex; flex-wrap: wrap; justify-content: center; }
+.phone.lb-page .contact-row .map-btn, .phone.lb-page .contact-row .map-btn svg { color: #111; }
+.phone.lb-page .contact-row .map-btn { white-space: nowrap; }
+.phone.tn-page.lb-page .contact-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.phone.tn-page.lb-page .contact-row .map-btn { padding: 10px 7px; gap: 4px; font-size: .82rem; }
+.phone.tn-page.lb-page .contact-row .map-btn svg { width: 17px; height: 17px; flex: 0 0 17px; }
+.phone.tn-page.lb-page .banner.banner-tn { height: 120cqw; aspect-ratio: auto; }
+.phone.tn-page.lb-page .banner.banner-tn > img { object-position: 50% 50%; }
+.phone.tn-page.lb-page .tn-bleed,
+.phone.tn-page.lb-page .tn-bleed.hk-hero-bleed { top: 105.60cqw; height: calc(14.40cqw + 230px); }
+.phone.tn-page.lb-page .banner.banner-tn .hero-title { text-shadow: none !important; -webkit-text-stroke: 0 !important; filter: none !important; color: #fff !important; background: none !important; left: 16px; right: auto; text-align: left; max-width: calc(100% - 32px); overflow-wrap: normal; }
+.phone.lb-page .contact-row { display: flex; flex-wrap: wrap; justify-content: center; }
+.phone.lb-page .contact-row .map-btn, .phone.lb-page .contact-row .map-btn svg { color: #111; }
+.phone.lb-page .contact-row .map-btn { white-space: nowrap; }
+.phone.lb-page .back-overview { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; margin: 0 0 14px; padding: 10px 14px; border-radius: 14px; background: #c2bba9; color: #111; font-weight: 800; text-decoration: none; white-space: nowrap; }
+.phone.lb-page .hero-back { position: absolute; left: 12px; bottom: auto; top: auto; }
+.phone.lb-page .hero-back-link { width: 38px; height: 38px; border-radius: 50%; background: rgba(255,255,255,.94); box-shadow: 0 2px 8px rgba(0,0,0,.28); display: flex; align-items: center; justify-content: center; color: #111; text-decoration: none; }
+.phone .banner .hero-title, .phone .lk-title { text-shadow: none !important; -webkit-text-stroke: 0 !important; filter: none !important; }
+.phone.tn-page.lb-page .banner.banner-tn { height: 75.0cqw; aspect-ratio: auto; }
+.phone.tn-page.lb-page .banner.banner-tn > img { object-position: 50% 50%; }
+.phone.tn-page.lb-page .tn-bleed,
+.phone.tn-page.lb-page .tn-bleed.hk-hero-bleed { top: 66.00cqw; height: calc(9.00cqw + 230px); }
+.phone.tn-page.lb-page .banner.banner-tn .banner-shade {
+ background: linear-gradient(180deg, rgba(20,24,28,.30) 0%, rgba(20,24,28,0) 30%, rgba(20,24,28,0) 65%, rgba(20,24,28,.35) 100%);
+}
+.phone.tn-page.lb-page .banner.banner-tn .brand,
+.phone.tn-page.lb-page .banner.banner-tn .brand * { filter: none !important; -webkit-filter: none !important; box-shadow: none !important; text-shadow: none !important; }
+.phone.tn-page.lb-page .banner.banner-tn .hk-brand-tagline text { fill: #fff !important; }
+.phone.tn-page.lb-page .contact-row { display: grid; grid-template-columns: 1fr 1fr; }
+.phone.tn-page.lb-page .contact-row .map-btn { width: 100%; justify-content: center; }
+.phone.tn-page.lb-page .banner.banner-tn { height: 57.5cqw; aspect-ratio: auto; }
+.phone.tn-page.lb-page .banner.banner-tn > img { object-fit: cover; object-position: 50% 50%; }
+.phone.tn-page.lb-page .tn-bleed,
+.phone.tn-page.lb-page .tn-bleed.hk-hero-bleed { top: 50.60cqw; height: calc(6.90cqw + 230px); }
+.phone.tn-page.lb-page .banner.banner-tn .banner-shade {
+ background: linear-gradient(180deg, rgba(20,24,28,.30) 0%, rgba(20,24,28,0) 30%, rgba(20,24,28,0) 65%, rgba(20,24,28,.35) 100%);
+}
+.phone.tn-page.lb-page .banner.banner-tn .brand,
+.phone.tn-page.lb-page .banner.banner-tn .brand * { filter: none !important; -webkit-filter: none !important; box-shadow: none !important; text-shadow: none !important; }
+.phone.tn-page.lb-page .banner.banner-tn .hk-brand-tagline text { fill: #fff !important; }
+.phone.tn-page.lb-page .banner.banner-tn .banner-shade {
+ -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 88%, rgba(0,0,0,.82) 92%, rgba(0,0,0,.45) 96%, transparent 100%);
+ mask-image: linear-gradient(180deg, #000 0%, #000 88%, rgba(0,0,0,.82) 92%, rgba(0,0,0,.45) 96%, transparent 100%);
+}
+
+/* Volledige bovenfoto; alleen de onderste rand loopt zacht door. */
+.phone.tn-page.lb-page .banner.banner-tn { height: 57.500cqw; aspect-ratio: auto; overflow: visible; }
+.phone.tn-page.lb-page .banner.banner-tn > img { object-fit: contain; object-position: 50% 50%; -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,1.000) 92.0%, rgba(0,0,0,0.962) 93.0%, rgba(0,0,0,0.854) 94.0%, rgba(0,0,0,0.691) 95.0%, rgba(0,0,0,0.500) 96.0%, rgba(0,0,0,0.309) 97.0%, rgba(0,0,0,0.146) 98.0%, rgba(0,0,0,0.038) 99.0%, rgba(0,0,0,0.000) 100.0%); mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,1.000) 92.0%, rgba(0,0,0,0.962) 93.0%, rgba(0,0,0,0.854) 94.0%, rgba(0,0,0,0.691) 95.0%, rgba(0,0,0,0.500) 96.0%, rgba(0,0,0,0.309) 97.0%, rgba(0,0,0,0.146) 98.0%, rgba(0,0,0,0.038) 99.0%, rgba(0,0,0,0.000) 100.0%); }
+.phone.tn-page.lb-page .banner.banner-tn .banner-shade {
+ background: linear-gradient(180deg, rgba(20,24,28,.30) 0%, rgba(20,24,28,0) 30%, rgba(20,24,28,0) 100%);
+ -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,1.000) 92.0%, rgba(0,0,0,0.962) 93.0%, rgba(0,0,0,0.854) 94.0%, rgba(0,0,0,0.691) 95.0%, rgba(0,0,0,0.500) 96.0%, rgba(0,0,0,0.309) 97.0%, rgba(0,0,0,0.146) 98.0%, rgba(0,0,0,0.038) 99.0%, rgba(0,0,0,0.000) 100.0%); mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,1.000) 92.0%, rgba(0,0,0,0.962) 93.0%, rgba(0,0,0,0.854) 94.0%, rgba(0,0,0,0.691) 95.0%, rgba(0,0,0,0.500) 96.0%, rgba(0,0,0,0.309) 97.0%, rgba(0,0,0,0.146) 98.0%, rgba(0,0,0,0.038) 99.0%, rgba(0,0,0,0.000) 100.0%);
+}
+.phone.tn-page.lb-page .tn-bleed,
+.phone.tn-page.lb-page .tn-bleed.hk-hero-bleed {
+ top: 51.750cqw; height: calc(5.750cqw + 300px);
+ -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 35%, rgba(0,0,0,.85) 48%, rgba(0,0,0,.62) 62%, rgba(0,0,0,.35) 76%, rgba(0,0,0,.12) 89%, transparent 100%);
+ mask-image: linear-gradient(180deg, #000 0%, #000 35%, rgba(0,0,0,.85) 48%, rgba(0,0,0,.62) 62%, rgba(0,0,0,.35) 76%, rgba(0,0,0,.12) 89%, transparent 100%);
+}
+.phone.tn-page.lb-page .tn-bleed .ext {
+ left: -6%; width: 112%;
+ top: -4.550cqw;
+ height: calc(100% + 80px);
+ object-fit: cover; object-position: center 100%;
+ transform: scaleY(-1);
+ filter: blur(18px) saturate(1.1);
+}
+.phone.tn-page.lb-page .banner.banner-tn .hero-title {
+ top: calc(100% + 5px); bottom: auto; color: #fff !important;
+}
+.phone.tn-page.lb-page > .sheet { margin-top: 50px !important; padding-top: 0; background: transparent; }
+
+/* Heldere bovenfoto met een aansluitend, wazig spiegelbeeld eronder. */
+.phone.tn-page.lb-page { --ff-ratio: 1.111111; }
+.phone.tn-page.lb-page .banner.banner-tn { position: relative; height: auto; aspect-ratio: 720 / 800; overflow: visible; background: transparent; z-index: 1; }
+.phone.tn-page.lb-page .banner.banner-tn > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 50%; filter: none !important; -webkit-filter: none !important; transform: none; background: transparent;
+ -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,1.000) 87.00%, rgba(0,0,0,0.972) 88.30%, rgba(0,0,0,0.896) 89.60%, rgba(0,0,0,0.784) 90.90%, rgba(0,0,0,0.648) 92.20%, rgba(0,0,0,0.500) 93.50%, rgba(0,0,0,0.352) 94.80%, rgba(0,0,0,0.216) 96.10%, rgba(0,0,0,0.104) 97.40%, rgba(0,0,0,0.028) 98.70%, rgba(0,0,0,0.000) 100.00%); mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,1.000) 87.00%, rgba(0,0,0,0.972) 88.30%, rgba(0,0,0,0.896) 89.60%, rgba(0,0,0,0.784) 90.90%, rgba(0,0,0,0.648) 92.20%, rgba(0,0,0,0.500) 93.50%, rgba(0,0,0,0.352) 94.80%, rgba(0,0,0,0.216) 96.10%, rgba(0,0,0,0.104) 97.40%, rgba(0,0,0,0.028) 98.70%, rgba(0,0,0,0.000) 100.00%); }
+.phone.tn-page.lb-page .tn-bleed.hk-hero-bleed.ff-bleed { position: absolute; left: 0; right: 0; top: var(--ff-bleed-top, 96.667cqw); width: 100%; margin: 0;
+ height: var(--ff-bleed-height, 250px); max-height: none; overflow: hidden; z-index: 0; background: none !important; pointer-events: none;
+ -webkit-mask-image: linear-gradient(180deg, #000 0px, #000 var(--ff-fade-start, 60px), rgba(0,0,0,0.972) calc(var(--ff-fade-start, 60px) + (var(--ff-bleed-height, 250px) - var(--ff-fade-start, 60px)) * 0.1), rgba(0,0,0,0.896) calc(var(--ff-fade-start, 60px) + (var(--ff-bleed-height, 250px) - var(--ff-fade-start, 60px)) * 0.2), rgba(0,0,0,0.784) calc(var(--ff-fade-start, 60px) + (var(--ff-bleed-height, 250px) - var(--ff-fade-start, 60px)) * 0.3), rgba(0,0,0,0.648) calc(var(--ff-fade-start, 60px) + (var(--ff-bleed-height, 250px) - var(--ff-fade-start, 60px)) * 0.4), rgba(0,0,0,0.500) calc(var(--ff-fade-start, 60px) + (var(--ff-bleed-height, 250px) - var(--ff-fade-start, 60px)) * 0.5), rgba(0,0,0,0.352) calc(var(--ff-fade-start, 60px) + (var(--ff-bleed-height, 250px) - var(--ff-fade-start, 60px)) * 0.6), rgba(0,0,0,0.216) calc(var(--ff-fade-start, 60px) + (var(--ff-bleed-height, 250px) - var(--ff-fade-start, 60px)) * 0.7), rgba(0,0,0,0.104) calc(var(--ff-fade-start, 60px) + (var(--ff-bleed-height, 250px) - var(--ff-fade-start, 60px)) * 0.8), rgba(0,0,0,0.028) calc(var(--ff-fade-start, 60px) + (var(--ff-bleed-height, 250px) - var(--ff-fade-start, 60px)) * 0.9), rgba(0,0,0,0.000) calc(var(--ff-fade-start, 60px) + (var(--ff-bleed-height, 250px) - var(--ff-fade-start, 60px)) * 1.0)); mask-image: linear-gradient(180deg, #000 0px, #000 var(--ff-fade-start, 60px), rgba(0,0,0,0.972) calc(var(--ff-fade-start, 60px) + (var(--ff-bleed-height, 250px) - var(--ff-fade-start, 60px)) * 0.1), rgba(0,0,0,0.896) calc(var(--ff-fade-start, 60px) + (var(--ff-bleed-height, 250px) - var(--ff-fade-start, 60px)) * 0.2), rgba(0,0,0,0.784) calc(var(--ff-fade-start, 60px) + (var(--ff-bleed-height, 250px) - var(--ff-fade-start, 60px)) * 0.3), rgba(0,0,0,0.648) calc(var(--ff-fade-start, 60px) + (var(--ff-bleed-height, 250px) - var(--ff-fade-start, 60px)) * 0.4), rgba(0,0,0,0.500) calc(var(--ff-fade-start, 60px) + (var(--ff-bleed-height, 250px) - var(--ff-fade-start, 60px)) * 0.5), rgba(0,0,0,0.352) calc(var(--ff-fade-start, 60px) + (var(--ff-bleed-height, 250px) - var(--ff-fade-start, 60px)) * 0.6), rgba(0,0,0,0.216) calc(var(--ff-fade-start, 60px) + (var(--ff-bleed-height, 250px) - var(--ff-fade-start, 60px)) * 0.7), rgba(0,0,0,0.104) calc(var(--ff-fade-start, 60px) + (var(--ff-bleed-height, 250px) - var(--ff-fade-start, 60px)) * 0.8), rgba(0,0,0,0.028) calc(var(--ff-fade-start, 60px) + (var(--ff-bleed-height, 250px) - var(--ff-fade-start, 60px)) * 0.9), rgba(0,0,0,0.000) calc(var(--ff-fade-start, 60px) + (var(--ff-bleed-height, 250px) - var(--ff-fade-start, 60px)) * 1.0)); }
+.phone.tn-page.lb-page .tn-bleed.hk-hero-bleed.ff-bleed::before, .phone.tn-page.lb-page .tn-bleed.hk-hero-bleed.ff-bleed::after { content: none; display: none; }
+.phone.tn-page.lb-page .tn-bleed.hk-hero-bleed.ff-bleed .ff-reflection { position: absolute; left: 0; top: var(--ff-reflection-top, -96.667cqw); width: 100%; height: var(--ff-hero-height, 111.111cqw); filter: blur(11px); -webkit-filter: blur(11px); }
+.phone.tn-page.lb-page .tn-bleed.hk-hero-bleed.ff-bleed .ff-reflection img { position: absolute; display: block; left: 0; top: 0; width: 100%; height: 100%; max-width: none; object-fit: fill; object-position: 50% 50%; filter: none; -webkit-filter: none; transform: none; border: 0; }
+.phone.tn-page.lb-page .tn-bleed.hk-hero-bleed.ff-bleed .ff-reflection .ff-lower { top: 100%; transform: scaleY(-1); }
+.phone.tn-page.lb-page .tn-bleed.hk-hero-bleed.ff-bleed .ff-reflection .ff-side-l { left: -100%; transform: scaleX(-1); }
+.phone.tn-page.lb-page .tn-bleed.hk-hero-bleed.ff-bleed .ff-reflection .ff-side-r { left: 100%; transform: scaleX(-1); }
+.phone.tn-page.lb-page .tn-bleed.hk-hero-bleed.ff-bleed .ff-reflection .ff-side-l.ff-lower-side,
+.phone.tn-page.lb-page .tn-bleed.hk-hero-bleed.ff-bleed .ff-reflection .ff-side-r.ff-lower-side { top: 100%; transform: scale(-1,-1); }
+.phone.tn-page.lb-page .banner.banner-tn .hero-title { top: calc(100% + 7px); bottom: auto; color: #1c1914 !important; text-shadow: none !important; filter: none !important; }
+.phone.tn-page.lb-page .banner.banner-tn .banner-shade { display: none; background: none; }
+.phone.tn-page.lb-page > .sheet { margin-top: 50px !important; padding-top: 0; background: transparent; z-index: 2; }
+.phone.tn-page.lb-page .photo-gallery img.ff-gallery-full { aspect-ratio: 684 / 1216; height: auto; object-fit: contain; }
+</style>
 <link rel="stylesheet" href="hk-click.css?v=2">
-</head>
+<link rel="icon" href="data:,"></head>
 <body>
-  <header class="app-header">
-  <div class="nav-btns">
-    <a class="nav-btn" href="index.html" title="Home">🏠</a>
-    <a class="nav-btn" href="javascript:history.back()" title="Terug">←</a>
-  </div>
-  <a class="logo" href="index.html"><span class="logo-icon">🔅</span><span class="logo-text">Hello <span>Kos</span></span></a>
-  <div class="lang-wrap">
-    <button class="lang-btn" id="langBtn" type="button" aria-haspopup="true" aria-expanded="false"><span id="flag">🇳🇱</span> <span id="code">NL</span></button>
-    <div class="lang-menu" id="langMenu">
-      <button class="lang-option" data-lang="nl" data-flag="🇳🇱" type="button">🇳🇱 Nederlands</button>
-      <button class="lang-option" data-lang="de" data-flag="🇩🇪" type="button">🇩🇪 Deutsch</button>
-      <button class="lang-option" data-lang="en" data-flag="🇬🇧" type="button">🇬🇧 English</button>
-      <button class="lang-option" data-lang="it" data-flag="🇮🇹" type="button">🇮🇹 Italiano</button>
-      <button class="lang-option" data-lang="tr" data-flag="🇹🇷" type="button">🇹🇷 Türkçe</button>
-      <button class="lang-option" data-lang="es" data-flag="🇪🇸" type="button">🇪🇸 Español</button>
+<div class="phone tn-page lb-page hk-hero-host">
+  <header class="banner banner-tn">
+    <img src="img/hk/fastfood-preview-goody-s-hero-v3.svg" class="hk-zoom" alt="Zonnig terras van Goody&#x27;s onder de grote boom, met groene stoelen en de gevel" data-alt="altHero">
+    <div class="banner-shade"></div>
+    <div class="brand brand--tl">
+      <img src="img/hk/logo-header-white.svg" data-hk-logo="1" width="977" height="418" alt="Hello Kos">
+      <svg class="brand-tagline hk-brand-tagline" viewBox="0 0 977 418" aria-hidden="true" focusable="false"><text data-i18n="tagline" x="524" y="374" text-anchor="middle" dominant-baseline="central">Kos in je broekzak</text></svg>
     </div>
+    <div class="hero-tools"><button type="button" class="fav-btn" id="favBtn" data-fav="fastfood-goody-s" aria-pressed="false" aria-label="Bewaar als favoriet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.7-9.4-9.3C1.2 8.3 3.4 5 6.8 5c2 0 3.5 1.1 4.2 2.6h2C13.7 6.1 15.2 5 17.2 5c3.4 0 5.6 3.3 4.2 6.7C19.5 16.3 12 21 12 21z"/></svg></button>
+    </div>
+    <h1 class="hero-title" data-i18n="title">Goody&#x27;s</h1>
+  </header>
+  <div class="tn-bleed hk-hero-bleed ff-bleed" aria-hidden="true"><div class="ff-reflection" aria-hidden="true">
+    <img class="ff-upper" src="img/hk/fastfood-preview-goody-s-hero-v3.svg" alt="">
+    <img class="ext ff-lower" src="img/hk/fastfood-preview-goody-s-hero-v3.svg" alt="">
+    <img class="ff-side ff-side-l ff-upper-side" src="img/hk/fastfood-preview-goody-s-hero-v3.svg" alt="">
+    <img class="ff-side ff-side-r ff-upper-side" src="img/hk/fastfood-preview-goody-s-hero-v3.svg" alt="">
+    <img class="ff-side ff-side-l ff-lower-side" src="img/hk/fastfood-preview-goody-s-hero-v3.svg" alt="">
+    <img class="ff-side ff-side-r ff-lower-side" src="img/hk/fastfood-preview-goody-s-hero-v3.svg" alt="">
+   </div></div>
+  <div class="sheet">
+    <main class="tn">
+      <section class="lb-intro">
+        <h2 data-i18n="hStory">Snelle burgers aan de boulevard</h2>
+        <div id="readText">
+          <p data-i18n="s1">Goody&#x27;s is een bekende Griekse fastfoodketen. In Kos-stad vind je de vestiging aan de boulevard bij de haven, vlak bij Bar Street. Je bestelt er vooral burgers, kip en friet.</p>
+          <figure class="story-photo"><img src="img/hk/fastfood-preview-goody-s-01.svg" class="hk-zoom" alt="Burgers en friet bij Goody&#x27;s" loading="lazy" data-alt="alt1"></figure>
+          <p data-i18n="s2">Je kunt binnen eten, op het terras zitten of je eten meenemen naar de haven. Met kinderen is het handig: er is een speelhoek. Je eten laten bezorgen kan via Wolt of e-food.</p>
+          <figure class="story-photo"><img src="img/hk/fastfood-preview-goody-s-02.svg" class="hk-zoom" alt="Terras van Goody&#x27;s met uitzicht op de palmbomen" loading="lazy" data-alt="alt2"></figure>
+          <p data-i18n="s3">Goody&#x27;s is elke dag open tot na middernacht, dus je kunt er ook laat op de avond nog terecht voor een snelle maaltijd.</p>
+        </div>
+      </section>
+
+      <section class="tn-card">
+        <h2 data-i18n="hFacts">In het kort</h2>
+        <ul class="facts">
+          <li><span aria-hidden="true" class="f-ic"><svg viewbox="0 0 24 24"><path d="M7 3v7a2 2 0 0 0 4 0V3M9 10v11M16 3c-1.5 1.5-2 4-2 6.5 0 1.5.8 2.5 2 2.5v9" fill="none" stroke="#12393b" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path></svg></span><span><b data-i18n="f1T">Soort zaak</b><span data-i18n="f1">Griekse fastfoodketen</span></span></li>
+          <li><span aria-hidden="true" class="f-ic"><svg viewbox="0 0 24 24"><path d="M19 4C11 4 6 9 6 17c0 1.5.3 2.5.8 3C13.5 20 19 14.5 19 4zM6 20l7-7" fill="none" stroke="#12393b" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path></svg></span><span><b data-i18n="f2T">Bekend om</b><span data-i18n="f2">Burgers, kip en friet</span></span></li>
+          <li><span aria-hidden="true" class="f-ic"><svg viewbox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 1 1 13 0c0 5.4-6.5 11-6.5 11z" fill="none" stroke="#12393b" stroke-linejoin="round" stroke-width="1.8"></path><circle cx="12" cy="10" fill="none" r="2.2" stroke="#12393b" stroke-width="1.8"></circle></svg></span><span><b data-i18n="f3T">Adres</b><span data-i18n="f3">Akti Kountouriotou 3, 85300 Kos-stad</span></span></li>
+          <li><span aria-hidden="true" class="f-ic"><svg viewbox="0 0 24 24"><circle cx="12" cy="12" fill="none" r="8.5" stroke="#12393b" stroke-width="1.8"></circle><path d="M12 7.5V12l3 2" fill="none" stroke="#12393b" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path></svg></span><span><b data-i18n="f4T">Openingstijden</b><span data-i18n="f4">Elke dag 12:00 – 01:00</span></span></li>
+          <li><span aria-hidden="true" class="f-ic"><svg viewbox="0 0 24 24"><rect fill="none" height="15" rx="2" stroke="#12393b" stroke-width="1.8" width="16" x="4" y="5"></rect><path d="M4 10h16M8 3v4M16 3v4M8.5 15l2.5 2.5 4.5-4.5" fill="none" stroke="#12393b" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path></svg></span><span><b data-i18n="f5T">Handig om te weten</b><span data-i18n="f5">Eten in het restaurant, afhalen of laten bezorgen. Geen reservering nodig.</span></span></li>
+        </ul>
+        <div class="contact-row">
+          <a class="map-btn" href="tel:+302242025298"><svg class="map-logo" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1 11.4 11.4 0 0 0 .57 3.6 1 1 0 0 1-.25 1L6.6 10.8z"/></svg><span data-i18n="btn1">Bellen</span></a>
+          <a class="map-btn" href="https://www.goodys.com/" target="_blank" rel="noopener"><svg class="map-logo" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="8.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.8 12h16.4M12 3.8c2.4 2.3 2.4 14.1 0 16.4M12 3.8c-2.4 2.3-2.4 14.1 0 16.4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span data-i18n="btn2">Website</span></a>
+          <a class="map-btn" href="https://www.instagram.com/goodysburgerhouse/" target="_blank" rel="noopener"><svg class="map-logo" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="3.4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="16.6" cy="7.4" r="1" fill="currentColor"/></svg><span data-i18n="btn3">Instagram</span></a>
+          <a class="map-btn" href="https://www.facebook.com/Goodys-Burger-House-Kos-126125140753183/" target="_blank" rel="noopener"><svg class="map-logo" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M14 8.5V7.2c0-.7.2-1.2 1.2-1.2H16.5V3.5h-2.1C12.2 3.5 11 4.8 11 7v1.5H9v2.7h2V20.5h3V11.2h2.2l.3-2.7H14z" fill="currentColor"/></svg><span data-i18n="btn4">Facebook</span></a>
+        </div>
+      </section>
+<section class="tn-card">
+<h2 data-i18n="hLoc">Locatie</h2>
+<div class="map-row">
+<a class="map-btn" href="https://www.google.com/maps/search/?api=1&amp;query=36.8942514%2C27.2895396" rel="noopener" target="_blank"><img alt="" class="map-logo" height="24" src="img/icons/google-maps.png" width="24"/><span>Google</span></a>
+<a class="map-btn" href="https://maps.apple.com/?ll=36.8942514,27.2895396&amp;q=Goody%27s" rel="noopener" target="_blank"><img alt="" class="map-logo" height="24" src="img/icons/apple-maps.png" width="24"/><span>Apple</span></a>
+</div>
+</section>
+      <section class="tn-card">
+        <h2 data-i18n="hPhotos">Foto’s</h2>
+        <p class="gal-hint" data-i18n="galHint">Tik op een foto om hem groter te bekijken</p>
+        <div class="photo-gallery">
+          <img src="img/hk/fastfood-preview-goody-s-binnen-v3.svg" class="hk-zoom ff-gallery-full" alt="Binnenkant van Goody&#x27;s met de bestelbalie en de tekst Damn Good Burgers" loading="lazy" data-alt="alt13">
+          <img src="img/hk/fastfood-preview-goody-s-ingang-v3.svg" class="hk-zoom ff-gallery-full" alt="Ingang van Goody&#x27;s met het rode Goody&#x27;s-bord" loading="lazy" data-alt="alt14">
+          <img src="img/hk/fastfood-preview-goody-s-03.svg" class="hk-zoom" alt="Bestelbalie van Goody&#x27;s" loading="lazy" data-alt="alt3">
+          <img src="img/hk/fastfood-preview-goody-s-04-v2.svg" class="hk-zoom" alt="Friet met saus bij Goody&#x27;s" loading="lazy" data-alt="alt4">
+          <img src="img/hk/fastfood-preview-goody-s-05.svg" class="hk-zoom" alt="Clubsandwich, friet en kip bij Goody&#x27;s" loading="lazy" data-alt="alt5">
+          <img src="img/hk/fastfood-preview-goody-s-06.svg" class="hk-zoom" alt="Burger, friet en een drankje bij Goody&#x27;s" loading="lazy" data-alt="alt6">
+          <img src="img/hk/fastfood-preview-goody-s-09.svg" class="hk-zoom" alt="Wrap met friet bij Goody&#x27;s" loading="lazy" data-alt="alt9">
+          <img src="img/hk/fastfood-preview-goody-s-10.svg" class="hk-zoom" alt="Tafels voor de ingang van Goody&#x27;s" loading="lazy" data-alt="alt10">
+          <img src="img/hk/fastfood-preview-goody-s-11.svg" class="hk-zoom" alt="Ingang en terras van Goody&#x27;s" loading="lazy" data-alt="alt11">
+        </div>
+      </section>
+
+    </main>
   </div>
-</header>
+</div>
+
+<div id="lbLb" hidden role="dialog" aria-modal="true">
+  <button type="button" id="lbLbClose" aria-label="Sluiten">✕</button>
+  <img id="lbLbImg" src="" alt="">
+</div>
+
+<nav class="dock">
+  <a href="index.html"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1v-9.5z"/></svg></span><span data-i18n="navHome">Home</span></a>
+  <a href="account.html"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4zm0 2c-4.2 0-7 2.1-7 4.2V20h14v-1.8C19 16.1 16.2 14 12 14z"/></svg></span><span data-i18n="navAccount">Mijn account</span></a>
+  <a href="verlanglijst.html"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 4.6-7 9-7 9z"/></svg></span><span data-i18n="navFav">Favorieten</span></a>
+  <button type="button" id="homeSettings"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm9 4-2.1.6a7.7 7.7 0 0 1-.8 1.9l1.2 1.8-1.8 1.8-1.8-1.2a7.7 7.7 0 0 1-1.9.8L12 21l-.6-2.1a7.7 7.7 0 0 1-1.9-.8l-1.8 1.2-1.8-1.8 1.2-1.8a7.7 7.7 0 0 1-.8-1.9L3 12l2.1-.6a7.7 7.7 0 0 1 .8-1.9L4.7 7.7 6.5 5.9l1.8 1.2a7.7 7.7 0 0 1 1.9-.8L12 3l.6 2.1c.7.1 1.3.4 1.9.8l1.8-1.2 1.8 1.8-1.2 1.8c.4.6.7 1.2.8 1.9L21 12z"/></svg></span><span data-i18n="navSet">Instellingen</span></button>
+  <button type="button" id="langBtn" aria-haspopup="true" aria-expanded="false"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 12h16M12 4c2.5 2.4 2.5 13.6 0 16M12 4c-2.5 2.4-2.5 13.6 0 16" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span><span><span id="flag">🇳🇱</span> <span data-i18n="navLang">Taal</span></span></button>
+</nav>
 <div class="overlay" id="overlay"></div>
-    <main class="main">
-    <div class="hero"><img src="img/hk/cat-goody-hero.jpg" alt="" loading="eager"><div class="hero-cap"><h1>Goody's</h1></div></div>
-    <div class="content">
-      <div class="block"><h2 data-i18n="h1"></h2><p data-i18n="p1"></p></div>
-      <div class="img-full"><img src="img/hk/cat-goody-01.jpg" alt="" loading="lazy"></div>
-      <div class="map-row">
-        <a class="btn btn-map" href="https://maps.app.goo.gl/ZZHKjSzown1PwaA27" target="_blank" rel="noopener"><svg class="pin" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg><span data-i18n="gmaps"></span></a>
-        <a class="btn btn-map" href="https://maps.apple.com/?q=Goodys%20Kos" target="_blank" rel="noopener"><svg class="pin" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg><span data-i18n="iphone"></span></a>
-      </div>
-      <div class="photo-gallery"><img src="img/hk/cat-goody-02.jpg" alt="" loading="lazy"></div>
-    </div>
-  </main>
-    <footer class="footer"><div>Hello Kos</div><p><a href="mailto:info@hellokos.com">info@hellokos.com</a></p></footer>
-<script>window.HK_DICT = {"nl": {"hoursH": "Openingstijden", "gmaps": "Google Maps", "iphone": "iPhone", "callBtn": "Bellen", "waBtn": "Reserveren", "closed": "Gesloten", "title": "Goody's", "h1": "Het eten", "p1": "GOODY's is de Griekse versie van McDonald's en bevindt zich in het centrum van Kos-stad, vlak bij de levendige Bar Street. Het concept is vergelijkbaar met McDonald's. Net als McDonald's biedt GOODY's een snelle en gemakkelijke hamburgermaaltijd. Goody's is een toonaangevende landelijke keten in Griekenland. Met meer dan 140 vestigingen, waaronder enkele in het buitenland.", "d0": "Maandag", "d1": "Dinsdag", "d2": "Woensdag", "d3": "Donderdag", "d4": "Vrijdag", "d5": "Zaterdag", "d6": "Zondag"}, "de": {"hoursH": "Öffnungszeiten", "gmaps": "Google Maps", "iphone": "iPhone", "callBtn": "Anrufen", "waBtn": "Reservieren", "closed": "Geschlossen", "title": "Goody's", "h1": "Das Essen", "p1": "GOODY's ist die griechische Version von McDonald's und liegt im Zentrum von Kos-Stadt, dicht bei der lebhaften Bar Street. Das Konzept ist mit McDonald's vergleichbar. Genau wie McDonald's bietet GOODY's eine schnelle und bequeme Burger-Mahlzeit. Goody's ist eine führende landesweite Kette in Griechenland. Mit mehr als 140 Filialen, darunter einige im Ausland.", "d0": "Montag", "d1": "Dienstag", "d2": "Mittwoch", "d3": "Donnerstag", "d4": "Freitag", "d5": "Samstag", "d6": "Sonntag"}, "en": {"hoursH": "Opening hours", "gmaps": "Google Maps", "iphone": "iPhone", "callBtn": "Call", "waBtn": "Book", "closed": "Closed", "title": "Goody's", "h1": "The food", "p1": "GOODY's is the Greek version of McDonald's and is in the centre of Kos town, close to the lively Bar Street. The concept is comparable to McDonald's. Just like McDonald's, GOODY's offers a quick and easy burger meal. Goody's is a leading national chain in Greece. With more than 140 branches, including some abroad.", "d0": "Monday", "d1": "Tuesday", "d2": "Wednesday", "d3": "Thursday", "d4": "Friday", "d5": "Saturday", "d6": "Sunday"}, "it": {"hoursH": "Orari", "gmaps": "Google Maps", "iphone": "iPhone", "callBtn": "Chiama", "waBtn": "Prenota", "closed": "Chiuso", "title": "Goody's", "h1": "Il cibo", "p1": "GOODY's è la versione greca di McDonald's e si trova nel centro della città di Kos, vicino alla vivace Bar Street. Il concetto è paragonabile a McDonald's. Proprio come McDonald's, GOODY's offre un pasto burger veloce e comodo. Goody's è una catena nazionale di primo piano in Grecia. Con più di 140 sedi, di cui alcune all'estero.", "d0": "Lunedì", "d1": "Martedì", "d2": "Mercoledì", "d3": "Giovedì", "d4": "Venerdì", "d5": "Sabato", "d6": "Domenica"}, "tr": {"hoursH": "Çalışma saatleri", "gmaps": "Google Maps", "iphone": "iPhone", "callBtn": "Ara", "waBtn": "Rezerve et", "closed": "Kapalı", "title": "Goody's", "h1": "Yemek", "p1": "GOODY's, McDonald's'ın Yunan versiyonudur ve Kos şehrinin merkezinde, canlı Bar Street'in hemen yanındadır. Konsept McDonald's ile benzerdir. McDonald's gibi GOODY's da hızlı ve kolay bir hamburger öğünü sunar. Goody's, Yunanistan'da önde gelen ülke çapında bir zincirdir. 140'tan fazla şubesi vardır, birkaçı yurt dışındadır.", "d0": "Pazartesi", "d1": "Salı", "d2": "Çarşamba", "d3": "Perşembe", "d4": "Cuma", "d5": "Cumartesi", "d6": "Pazar"}, "es": {"hoursH": "Horarios", "gmaps": "Google Maps", "iphone": "iPhone", "callBtn": "Llamar", "waBtn": "Reservar", "closed": "Cerrado", "title": "Goody's", "h1": "La comida", "p1": "GOODY's es la versión griega de McDonald's y está en el centro de la ciudad de Kos, junto a la animada Bar Street. El concepto es comparable al de McDonald's. Igual que McDonald's, GOODY's ofrece una comida de hamburguesa rápida y fácil. Goody's es una cadena nacional destacada en Grecia. Con más de 140 locales, algunos de ellos en el extranjero.", "d0": "Lunes", "d1": "Martes", "d2": "Miércoles", "d3": "Jueves", "d4": "Viernes", "d5": "Sábado", "d6": "Domingo"}};</script>
+<div class="lang-menu" id="langMenu">
+  <button class="lang-option" data-lang="nl" data-flag="🇳🇱" type="button">🇳🇱 Nederlands</button>
+  <button class="lang-option" data-lang="de" data-flag="🇩🇪" type="button">🇩🇪 Deutsch</button>
+  <button class="lang-option" data-lang="en" data-flag="🇬🇧" type="button">🇬🇧 English</button>
+  <button class="lang-option" data-lang="it" data-flag="🇮🇹" type="button">🇮🇹 Italiano</button>
+  <button class="lang-option" data-lang="tr" data-flag="🇹🇷" type="button">🇹🇷 Türkçe</button>
+  <button class="lang-option" data-lang="es" data-flag="🇪🇸" type="button">🇪🇸 Español</button>
+</div>
+
 <script>
-(function(){
-  function setLang(l) {
-    if (!window.HK_DICT[l]) l = 'nl';
-    localStorage.setItem('hk-lang', l);
-    document.documentElement.lang = l;
-    var d = window.HK_DICT[l];
-    document.querySelectorAll('[data-i18n]').forEach(function(el){
-      var k = el.getAttribute('data-i18n');
-      if (d[k]) el.textContent = d[k];
-    });
-    var opt = document.querySelector('.lang-option[data-lang="'+l+'"]');
-    if (opt) {
-      document.getElementById('flag').textContent = opt.getAttribute('data-flag');
-      document.getElementById('code').textContent = l.toUpperCase();
-    }
-    document.querySelectorAll('.lang-option').forEach(function(o){
-      o.classList.toggle('active', o.getAttribute('data-lang') === l);
-    });
-    closeMenu();
+window.HK_PAGE = {
+  "nl": {
+    "title": "Goody's",
+    "hStory": "Snelle burgers aan de boulevard",
+    "hFacts": "In het kort",
+    "hLoc": "Locatie",
+    "hPhotos": "Foto’s",
+    "galHint": "Tik op een foto om hem groter te bekijken",
+    "s1": "Goody's is een bekende Griekse fastfoodketen. In Kos-stad vind je de vestiging aan de boulevard bij de haven, vlak bij Bar Street. Je bestelt er vooral burgers, kip en friet.",
+    "s2": "Je kunt binnen eten, op het terras zitten of je eten meenemen naar de haven. Met kinderen is het handig: er is een speelhoek. Je eten laten bezorgen kan via Wolt of e-food.",
+    "s3": "Goody's is elke dag open tot na middernacht, dus je kunt er ook laat op de avond nog terecht voor een snelle maaltijd.",
+    "f1T": "Soort zaak",
+    "f1": "Griekse fastfoodketen",
+    "f2T": "Bekend om",
+    "f2": "Burgers, kip en friet",
+    "f3T": "Adres",
+    "f3": "Akti Kountouriotou 3, 85300 Kos-stad",
+    "f4T": "Openingstijden",
+    "f4": "Elke dag 12:00 – 01:00",
+    "f5T": "Handig om te weten",
+    "f5": "Eten in het restaurant, afhalen of laten bezorgen. Geen reservering nodig.",
+    "btn1": "Bellen",
+    "btn2": "Website",
+    "btn3": "Instagram",
+    "btn4": "Facebook",
+    "altHero": "Zonnig terras van Goody's onder de grote boom, met groene stoelen en de gevel",
+    "alt1": "Burgers en friet bij Goody's",
+    "alt2": "Terras van Goody's met uitzicht op de palmbomen",
+    "alt3": "Bestelbalie van Goody's",
+    "alt4": "Friet met saus bij Goody's",
+    "alt5": "Clubsandwich, friet en kip bij Goody's",
+    "alt6": "Burger, friet en een drankje bij Goody's",
+    "alt9": "Wrap met friet bij Goody's",
+    "alt10": "Tafels voor de ingang van Goody's",
+    "alt11": "Ingang en terras van Goody's",
+    "alt13": "Binnenkant van Goody's met de bestelbalie en de tekst Damn Good Burgers",
+    "alt14": "Ingang van Goody's met het rode Goody's-bord",
+    "tagline": "Kos in je broekzak",
+    "navHome": "Home",
+    "navAccount": "Mijn account",
+    "navFav": "Favorieten",
+    "navSet": "Instellingen",
+    "navLang": "Taal",
+    "closePhoto": "Sluiten"
+  },
+  "de": {
+    "title": "Goody's",
+    "hStory": "Schnelle Burger an der Promenade",
+    "hFacts": "Auf einen Blick",
+    "hLoc": "Standort",
+    "hPhotos": "Fotos",
+    "galHint": "Tippe auf ein Foto, um es zu vergrößern",
+    "s1": "Goody's ist eine bekannte griechische Fastfood-Kette. In Kos-Stadt findest du die Filiale an der Promenade am Hafen, ganz in der Nähe der Bar Street. Bestellt werden vor allem Burger, Hähnchen und Pommes.",
+    "s2": "Du kannst drinnen essen, auf der Terrasse sitzen oder dein Essen mit zum Hafen nehmen. Praktisch mit Kindern: Es gibt eine Spielecke. Liefern lassen kannst du über Wolt oder e-food.",
+    "s3": "Goody's hat jeden Tag bis nach Mitternacht geöffnet – ideal also auch spät am Abend für eine schnelle Mahlzeit.",
+    "f1T": "Art des Lokals",
+    "f1": "Griechische Fastfood-Kette",
+    "f2T": "Bekannt für",
+    "f2": "Burger, Hähnchen und Pommes",
+    "f3T": "Adresse",
+    "f3": "Akti Kountouriotou 3, 85300 Kos-Stadt",
+    "f4T": "Öffnungszeiten",
+    "f4": "Jeden Tag 12:00 – 01:00",
+    "f5T": "Gut zu wissen",
+    "f5": "Im Restaurant essen, mitnehmen oder liefern lassen. Keine Reservierung nötig.",
+    "btn1": "Anrufen",
+    "btn2": "Website",
+    "btn3": "Instagram",
+    "btn4": "Facebook",
+    "altHero": "Sonnige Terrasse von Goody's unter dem großen Baum, mit grünen Stühlen und der Fassade",
+    "alt1": "Burger und Pommes bei Goody's",
+    "alt2": "Terrasse von Goody's mit Blick auf die Palmen",
+    "alt3": "Bestelltheke von Goody's",
+    "alt4": "Pommes mit Soße bei Goody's",
+    "alt5": "Clubsandwich, Pommes und Hähnchen bei Goody's",
+    "alt6": "Burger, Pommes und ein Getränk bei Goody's",
+    "alt9": "Wrap mit Pommes bei Goody's",
+    "alt10": "Tische vor dem Eingang von Goody's",
+    "alt11": "Eingang und Terrasse von Goody's",
+    "alt13": "Innenraum von Goody's mit Bestelltheke und dem Schriftzug Damn Good Burgers",
+    "alt14": "Eingang von Goody's mit dem roten Goody's-Schild",
+    "tagline": "Kos in der Hosentasche",
+    "navHome": "Home",
+    "navAccount": "Mein Konto",
+    "navFav": "Favoriten",
+    "navSet": "Einstellungen",
+    "navLang": "Sprache",
+    "closePhoto": "Schließen"
+  },
+  "en": {
+    "title": "Goody's",
+    "hStory": "Quick burgers on the waterfront",
+    "hFacts": "At a glance",
+    "hLoc": "Location",
+    "hPhotos": "Photos",
+    "galHint": "Tap a photo to view it larger",
+    "s1": "Goody's is a well-known Greek fast food chain. In Kos Town you'll find the branch on the harbor promenade, right near Bar Street. People mostly order burgers, chicken and fries.",
+    "s2": "You can eat inside, sit on the terrace or take your food down to the harbor. Handy with kids: there is a play area. Delivery is available via Wolt or e-food.",
+    "s3": "Goody's is open every day until after midnight, so it's also a handy spot late at night for a quick bite.",
+    "f1T": "Type of place",
+    "f1": "Greek fast food chain",
+    "f2T": "Known for",
+    "f2": "Burgers, chicken and fries",
+    "f3T": "Address",
+    "f3": "Akti Kountouriotou 3, 85300 Kos Town",
+    "f4T": "Opening hours",
+    "f4": "Every day 12:00 – 01:00",
+    "f5T": "Good to know",
+    "f5": "Dine in, takeaway or delivery. No reservation needed.",
+    "btn1": "Call",
+    "btn2": "Website",
+    "btn3": "Instagram",
+    "btn4": "Facebook",
+    "altHero": "Sunny terrace of Goody's under the big tree, with green chairs and the storefront",
+    "alt1": "Burgers and fries at Goody's",
+    "alt2": "Terrace of Goody's overlooking the palm trees",
+    "alt3": "Order counter at Goody's",
+    "alt4": "Fries with sauce at Goody's",
+    "alt5": "Club sandwich, fries and chicken at Goody's",
+    "alt6": "Burger, fries and a drink at Goody's",
+    "alt9": "Wrap with fries at Goody's",
+    "alt10": "Tables outside the entrance of Goody's",
+    "alt11": "Entrance and terrace of Goody's",
+    "alt13": "Inside Goody's with the order counter and the Damn Good Burgers sign",
+    "alt14": "Entrance of Goody's with the red Goody's sign",
+    "tagline": "Kos in your pocket",
+    "navHome": "Home",
+    "navAccount": "My account",
+    "navFav": "Favourites",
+    "navSet": "Settings",
+    "navLang": "Language",
+    "closePhoto": "Close"
+  },
+  "it": {
+    "title": "Goody's",
+    "hStory": "Burger veloci sul lungomare",
+    "hFacts": "In breve",
+    "hLoc": "Posizione",
+    "hPhotos": "Foto",
+    "galHint": "Tocca una foto per ingrandirla",
+    "s1": "Goody's è una nota catena greca di fast food. A Kos Città trovi il locale sul lungomare vicino al porto, a due passi da Bar Street. Si ordinano soprattutto burger, pollo e patatine.",
+    "s2": "Puoi mangiare all'interno, sederti in terrazza o portare il cibo verso il porto. Comodo con i bambini: c'è un'area giochi. Puoi anche ordinare a domicilio tramite Wolt o e-food.",
+    "s3": "Goody's è aperto tutti i giorni fino a dopo mezzanotte, comodo anche a tarda sera per un pasto veloce.",
+    "f1T": "Tipo di locale",
+    "f1": "Catena greca di fast food",
+    "f2T": "Noto per",
+    "f2": "Burger, pollo e patatine",
+    "f3T": "Indirizzo",
+    "f3": "Akti Kountouriotou 3, 85300 Kos Città",
+    "f4T": "Orari di apertura",
+    "f4": "Ogni giorno 12:00 – 01:00",
+    "f5T": "Utile da sapere",
+    "f5": "Mangi sul posto, da asporto o a domicilio. Nessuna prenotazione necessaria.",
+    "btn1": "Chiama",
+    "btn2": "Sito web",
+    "btn3": "Instagram",
+    "btn4": "Facebook",
+    "altHero": "Terrazza soleggiata di Goody's sotto il grande albero, con sedie verdi e la facciata",
+    "alt1": "Burger e patatine da Goody's",
+    "alt2": "Terrazza di Goody's con vista sulle palme",
+    "alt3": "Banco ordini di Goody's",
+    "alt4": "Patatine con salsa da Goody's",
+    "alt5": "Club sandwich, patatine e pollo da Goody's",
+    "alt6": "Burger, patatine e una bevanda da Goody's",
+    "alt9": "Wrap con patatine da Goody's",
+    "alt10": "Tavoli davanti all'ingresso di Goody's",
+    "alt11": "Ingresso e terrazza di Goody's",
+    "alt13": "Interno di Goody's con il banco ordini e la scritta Damn Good Burgers",
+    "alt14": "Ingresso di Goody's con l'insegna rossa Goody's",
+    "tagline": "Kos in tasca",
+    "navHome": "Home",
+    "navAccount": "Il mio account",
+    "navFav": "Preferiti",
+    "navSet": "Impostazioni",
+    "navLang": "Lingua",
+    "closePhoto": "Chiudi"
+  },
+  "tr": {
+    "title": "Goody's",
+    "hStory": "Sahil bulvarında hızlı burgerler",
+    "hFacts": "Kısaca",
+    "hLoc": "Konum",
+    "hPhotos": "Fotoğraflar",
+    "galHint": "Büyütmek için bir fotoğrafa dokunun",
+    "s1": "Goody's tanınmış bir Yunan fast food zinciridir. Kos Merkez'deki şubesi liman yanındaki sahil bulvarında, Bar Street'in hemen yakınındadır. En çok burger, tavuk ve patates sipariş edilir.",
+    "s2": "İçeride yiyebilir, terasta oturabilir ya da yemeğini alıp limana götürebilirsin. Çocuklular için pratik: bir oyun alanı var. Wolt veya e-food üzerinden eve sipariş verebilirsin.",
+    "s3": "Goody's her gün gece yarısından sonraya kadar açıktır; yani gece geç saatte hızlı bir yemek için de uğrayabilirsin.",
+    "f1T": "Mekan türü",
+    "f1": "Yunan fast food zinciri",
+    "f2T": "Bilinen özelliği",
+    "f2": "Burgerler, tavuk ve patates kızartması",
+    "f3T": "Adres",
+    "f3": "Akti Kountouriotou 3, 85300 Kos Merkez",
+    "f4T": "Açılış saatleri",
+    "f4": "Her gün 12:00 – 01:00",
+    "f5T": "Bilmekte fayda var",
+    "f5": "Restoranda yeme, paket servis veya eve teslim. Rezervasyon gerekmez.",
+    "btn1": "Ara",
+    "btn2": "Web sitesi",
+    "btn3": "Instagram",
+    "btn4": "Facebook",
+    "altHero": "Büyük ağacın altında yeşil sandalyeleri ve cephesiyle Goody's'in güneşli terası",
+    "alt1": "Goody's'te burger ve patates",
+    "alt2": "Palmiyelere bakan Goody's terası",
+    "alt3": "Goody's sipariş bankosu",
+    "alt4": "Goody's'te soslu patates kızartması",
+    "alt5": "Goody's'te kulüp sandviç, patates ve tavuk",
+    "alt6": "Goody's'te burger, patates ve içecek",
+    "alt9": "Goody's'te patatesli wrap",
+    "alt10": "Goody's girişinin önündeki masalar",
+    "alt11": "Goody's girişi ve terası",
+    "alt13": "Sipariş bankosu ve Damn Good Burgers yazısıyla Goody's içi",
+    "alt14": "Kırmızı Goody's tabelalı giriş",
+    "tagline": "Kos cebinde",
+    "navHome": "Ana Sayfa",
+    "navAccount": "Hesabım",
+    "navFav": "Favoriler",
+    "navSet": "Ayarlar",
+    "navLang": "Dil",
+    "closePhoto": "Kapat"
+  },
+  "es": {
+    "title": "Goody's",
+    "hStory": "Hamburguesas rápidas en el paseo marítimo",
+    "hFacts": "En breve",
+    "hLoc": "Ubicación",
+    "hPhotos": "Fotos",
+    "galHint": "Toca una foto para ampliarla",
+    "s1": "Goody's es una conocida cadena griega de comida rápida. En Kos ciudad encontrarás su local en el paseo marítimo junto al puerto, muy cerca de Bar Street. Lo más pedido son hamburguesas, pollo y patatas.",
+    "s2": "Puedes comer dentro, sentarte en la terraza o llevarte la comida hacia el puerto. Muy práctico con niños: tiene zona de juegos. También puedes pedir a domicilio por Wolt o e-food.",
+    "s3": "Goody's abre todos los días hasta pasada la medianoche, así que también viene genial a última hora de la noche para una comida rápida.",
+    "f1T": "Tipo de local",
+    "f1": "Cadena griega de comida rápida",
+    "f2T": "Conocido por",
+    "f2": "Hamburguesas, pollo y patatas",
+    "f3T": "Dirección",
+    "f3": "Akti Kountouriotou 3, 85300 Kos ciudad",
+    "f4T": "Horario",
+    "f4": "Todos los días 12:00 – 01:00",
+    "f5T": "Conviene saber",
+    "f5": "Comer allí, para llevar o a domicilio. No hace falta reserva.",
+    "btn1": "Llamar",
+    "btn2": "Sitio web",
+    "btn3": "Instagram",
+    "btn4": "Facebook",
+    "altHero": "Terraza soleada de Goody's bajo el gran árbol, con sillas verdes y la fachada",
+    "alt1": "Hamburguesas y patatas en Goody's",
+    "alt2": "Terraza de Goody's con vistas a las palmeras",
+    "alt3": "Mostrador de pedidos de Goody's",
+    "alt4": "Patatas fritas con salsa en Goody's",
+    "alt5": "Sándwich club, patatas y pollo en Goody's",
+    "alt6": "Hamburguesa, patatas y bebida en Goody's",
+    "alt9": "Wrap con patatas en Goody's",
+    "alt10": "Mesas delante de la entrada de Goody's",
+    "alt11": "Entrada y terraza de Goody's",
+    "alt13": "Interior de Goody's con el mostrador y el letrero Damn Good Burgers",
+    "alt14": "Entrada de Goody's con el letrero rojo",
+    "tagline": "Kos en tu bolsillo",
+    "navHome": "Inicio",
+    "navAccount": "Mi cuenta",
+    "navFav": "Favoritos",
+    "navSet": "Ajustes",
+    "navLang": "Idioma",
+    "closePhoto": "Cerrar"
   }
-  var langBtn = document.getElementById('langBtn');
-  var langMenu = document.getElementById('langMenu');
-  function openMenu(){ langMenu.classList.add('open'); }
-  function closeMenu(){ langMenu.classList.remove('open'); }
-  langBtn.addEventListener('click', function(e){
-    e.stopPropagation();
-    langMenu.classList.contains('open') ? closeMenu() : openMenu();
+};
+</script>
+<script src="home-dict.js?v=67"></script>
+<script>Object.keys(window.HK_PAGE).forEach(function (l) { window.HK_DICT[l] = Object.assign(window.HK_DICT[l] || {}, window.HK_PAGE[l]); });</script>
+<script src="hello-kos-i18n.js?v=20261208a"></script>
+<script src="hk-hero.js?v=1"></script>
+<script src="home.js?v=67"></script>
+<script>
+(function () {
+  var KEY = "hk-favorites", ID = "fastfood-goody-s";
+  var ITEM = { id: ID, name: "Goody's", photo: "img/hk/fastfood-preview-goody-s-hero-v3.svg", link: "fastfood-goody-s.html" };
+  var btn = document.getElementById("favBtn");
+  function list() { try { var r = JSON.parse(localStorage.getItem(KEY) || "[]"); return Array.isArray(r) ? r : []; } catch (e) { return []; } }
+  function has() { return list().some(function (x) { return x && x.id === ID; }); }
+  function label() { var d = window.HK_DICT, l = document.documentElement.lang || "nl"; return (d && d[l] && d[l].favAdd) || "Bewaar als favoriet"; }
+  function render() { var on = has(); btn.classList.toggle("on", on); btn.setAttribute("aria-pressed", on ? "true" : "false"); btn.setAttribute("aria-label", label()); }
+  btn.addEventListener("click", function (e) {
+    e.preventDefault(); e.stopPropagation();
+    var on = has(), items = list().filter(function (x) { return x && x.id !== ID; });
+    if (!on) items.push(ITEM);
+    try { localStorage.setItem(KEY, JSON.stringify(items)); } catch (err) {}
+    try { document.dispatchEvent(new CustomEvent("hk-fav")); } catch (err) {}
+    render();
   });
-  document.addEventListener('click', closeMenu);
-  document.querySelectorAll('.lang-option').forEach(function(btn){
-    btn.addEventListener('click', function(){ setLang(btn.getAttribute('data-lang')); });
-  });
-  setLang(localStorage.getItem('hk-lang') || 'nl');
+  document.addEventListener("hk-fav", render);
+  document.addEventListener("hk-lang", render);
+  window.addEventListener("storage", function (e) { if (e.key === KEY) render(); });
+  render();
+  var lb = document.getElementById("lbLb"), lbImg = document.getElementById("lbLbImg");
+  document.querySelectorAll("img.hk-zoom").forEach(function (im) { im.addEventListener("click", function () { lbImg.src = im.src; lb.hidden = false; }); });
+  document.getElementById("lbLbClose").addEventListener("click", function () { lb.hidden = true; });
+  lb.addEventListener("click", function (e) { if (e.target === lb) lb.hidden = true; });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !lb.hidden) lb.hidden = true; });
 })();
 </script>
-<script src="hello-kos-i18n.js?v=20261208a"></script>
 <script src="hk-click.js?v=2" defer></script>
+<script>
+(function(){function setAlt(){var d=(window.HK_PAGE||{})[document.documentElement.lang]||window.HK_PAGE.nl;document.querySelectorAll("img[data-alt]").forEach(function(im){var v=d[im.getAttribute("data-alt")];if(v)im.alt=v;});}
+setAlt();new MutationObserver(setAlt).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});})();
+</script>
+<script>
+(function () {
+  var phone = document.querySelector('.phone');
+  var header = phone && phone.querySelector('header');
+  var bleed = phone && phone.querySelector('.ff-bleed');
+  var first = phone && (phone.querySelector('.lb-intro') || phone.querySelector('details.place > summary'));
+  if (!phone || !header || !bleed || !first) return;
+  function layoutHero() {
+    var p = phone.getBoundingClientRect();
+    var h = header.getBoundingClientRect();
+    var b = first.getBoundingClientRect();
+    var top = h.top - p.top + h.height * .87;
+    var end;
+    if (first.matches('summary')) {
+      end = b.top - p.top + b.height / 2;
+    } else {
+      /* Het openingsgedeelte van de kaart loopt tot de eerste foto in het verhaal. */
+      var photo = first.querySelector('.story-photo');
+      var openingEnd = photo ? photo.getBoundingClientRect().top : b.bottom;
+      end = b.top - p.top + (openingEnd - b.top) / 2;
+    }
+    var height = Math.max(1, end - top);
+    bleed.style.setProperty('--ff-bleed-top', top + 'px');
+    bleed.style.setProperty('--ff-bleed-height', height + 'px');
+    bleed.style.setProperty('--ff-reflection-top', (h.top - p.top - top) + 'px');
+    bleed.style.setProperty('--ff-hero-height', h.height + 'px');
+    bleed.style.setProperty('--ff-fade-start', Math.max(h.height * .13, b.top - p.top - top) + 'px');
+  }
+  layoutHero();
+  window.addEventListener('resize', layoutHero);
+  window.addEventListener('load', layoutHero);
+  if (window.ResizeObserver) {
+    var ro = new ResizeObserver(layoutHero);
+    ro.observe(phone); ro.observe(header); ro.observe(first);
+  }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(layoutHero);
+})();
+</script>
+<script>
+(function(){function setAlt(){var d=(window.HK_PAGE||{})[document.documentElement.lang]||window.HK_PAGE.nl;document.querySelectorAll("img[data-alt]").forEach(function(im){var v=d[im.getAttribute("data-alt")];if(v)im.alt=v;});}
+setAlt();new MutationObserver(setAlt).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});})();
+</script>
+<script>
+(function(){function setClose(){var d=(window.HK_PAGE||{})[document.documentElement.lang]||window.HK_PAGE.nl;var b=document.getElementById("lbLbClose");if(b&&d.closePhoto)b.setAttribute("aria-label",d.closePhoto);}
+setClose();new MutationObserver(setClose).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});})();
+</script>
 </body>
 </html>
