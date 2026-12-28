@@ -1,157 +1,516 @@
 <!DOCTYPE html>
-<html lang="nl" data-hk-own="1">
+<html lang="nl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1">
-  <meta name="theme-color" content="#0D1F1F">
-  <title>Mom's Kitchen – Hello Kos</title>
-  <style>
-    :root {
-      --petrol: #3A9A9A; --petrol-dark: #2A7A7A; --petrol-deep: #1A4A4A;
-      --bg: #0D1A1A; --bg-card: #152525; --bg-header: rgba(13, 26, 26, 0.92);
-      --text: #E8EDE8; --text-soft: #A0B0A0;
-      --border: rgba(58, 154, 154, 0.18); --gold: #E0B040; --gold-dark: #C4920F;
-      --safe-top: env(safe-area-inset-top, 0px); --safe-bottom: env(safe-area-inset-bottom, 0px);
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: var(--bg); color: var(--text); line-height: 1.55;
-      padding-top: var(--safe-top); padding-bottom: var(--safe-bottom);
-    }
-    .app-header {
-      position: sticky; top: 0; z-index: 100;
-      display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
-      padding: 14px 16px; background: var(--bg-header);
-      backdrop-filter: blur(18px); border-bottom: 1px solid var(--border);
-    }
-    .logo { grid-column: 2; justify-self: center; display: flex; align-items: center; gap: 8px; text-decoration: none; }
-    .logo-icon { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(145deg, #F0C040, #D4A017); display: flex; align-items: center; justify-content: center; color: #FFFDF5; font-size: 20px; }
-    .logo-text { font-size: 1.2rem; font-weight: 700; color: var(--gold); font-family: Georgia, serif; }
-    .logo-text span { color: var(--gold-dark); font-style: italic; }
-    .lang-wrap { grid-column: 3; justify-self: end; position: relative; }
-    .lang-btn { display: flex; align-items: center; gap: 6px; background: rgba(58,154,154,0.15); border: 1px solid var(--border); color: var(--text); font-weight: 700; font-size: 0.85rem; padding: 6px 10px; border-radius: 20px; cursor: pointer; }
-    .lang-menu { display: none; position: absolute; right: 0; top: 44px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; min-width: 140px; box-shadow: 0 8px 24px rgba(0,0,0,0.4); z-index: 200; }
-    .lang-menu.open { display: block; }
-    .lang-option { display: flex; align-items: center; gap: 8px; width: 100%; padding: 10px 14px; background: none; border: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
-    .lang-option:hover, .lang-option.active { background: rgba(58,154,154,0.18); }
-    .main { max-width: 480px; margin: 0 auto; padding: 0 0 40px; }
-    .hero { position: relative; width: 100%; aspect-ratio: 16/11; overflow: hidden; background: #1a2525; }
-    .hero img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .hero-cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 28px 16px 14px; background: linear-gradient(to top, rgba(0,0,0,0.6), transparent); color: #fff; }
-    .hero-cap h1 { font-size: 1.5rem; font-weight: 800; margin-top: 2px; letter-spacing: -0.02em; }
-    .content { padding: 16px 16px 0; }
-    .block { background: var(--bg-card); border-radius: 16px; padding: 15px 16px; margin-bottom: 12px; border: 1px solid var(--border); }
-    .block h2 { font-size: 1rem; color: var(--text); margin-bottom: 8px; }
-    .block p { font-size: 0.92rem; color: var(--text); margin-bottom: 0; }
-    .img-full { margin: 0 0 12px; border-radius: 16px; overflow: hidden; border: 1px solid var(--border); }
-    .img-full img { width: 100%; display: block; max-height: 210px; object-fit: cover; }
-    .h-row { display: flex; justify-content: space-between; gap: 8px; padding: 5px 0; border-bottom: 1px solid var(--border); font-size: 0.86rem; }
-    .btn { display: flex; align-items: center; justify-content: center; width: 100%; padding: 13px 16px; border-radius: 14px; font-weight: 700; font-size: 0.9rem; text-decoration: none; }
-    .btn-map { background: var(--bg-card); color: var(--text); border: 2px solid var(--petrol); }
-    .map-row { display: flex; flex-direction: row; flex-wrap: nowrap; gap: 8px; width: 100%; margin: 8px 0 12px; }
-    .map-row .btn { flex: 1 1 0; width: 0; min-width: 0; gap: 6px; padding: 12px 8px; font-size: 0.82rem; }
-    .map-row .pin { flex: 0 0 16px; width: 16px; height: 16px; }
-    .footer { text-align: center; padding: 16px; font-size: 0.75rem; color: var(--text-soft); }
-    .footer a { color: var(--petrol); text-decoration: none; }
-    .act-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; margin: 4px 0 12px; max-width: 100%; }
-    .act-row .pill { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: auto; max-width: 100%; box-sizing: border-box; padding: 10px 16px; border-radius: 999px; font-weight: 700; font-size: 0.92rem; line-height: 1.15; text-decoration: none; }
-    .act-row .pill svg { width: 18px; height: 18px; flex: 0 0 18px; display: block; }
-    .act-row .pill-call, .act-row .pill-book { background: var(--petrol); color: #fff; }
-    .act-row .pill-wa { background: #25D366; color: #fff; }
-  
-    .photo-gallery { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 12px; }
-    .photo-gallery img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; display: block; border: 1px solid var(--border); }
-    .photo-gallery img.wide { grid-column: 1 / -1; aspect-ratio: 16/10; }
-  </style>
-<link rel="stylesheet" href="hello-kos.css">
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#efe2c6">
+<title>Mom&#x27;s Kitchen – Beste vegan – Hello Kos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="home.css?v=68">
+<link rel="stylesheet" href="hk-hero.css?v=1">
+<link rel="stylesheet" href="hk-phone-deck.css?v=7">
+<style>
+html, body { background: #efe2c6; color-scheme: light; }
+.phone.tn-page.lb-page { background: #efe2c6; }
+.phone.lb-page .banner.banner-tn > img {
+  object-position: center 40%;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 82%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 82%, transparent 100%);
+}
+.phone.lb-page .banner.banner-tn .brand { left: 4%; right: auto; transform: none; top: 0; width: 50%; filter: none; }
+.phone.lb-page .banner.banner-tn .hero-title {
+  position: absolute; left: 14px; right: auto; bottom: 14%; top: auto; z-index: 4; margin: 0; max-width: 65%;
+  text-align: left; color: #fff; font-family: "Manrope", "Segoe UI", sans-serif;
+  font-size: 1.45rem; font-weight: 700; line-height: 1.2;
+  text-shadow: none;
+}
+.phone.lb-page .tn h2 { font-size: 1.05rem; font-weight: 800; line-height: 1.3; color: #111; }
+.phone.lb-page .tn p { font-size: 0.96rem; font-weight: 500; line-height: 1.55; color: #1b1b1b; }
+.phone.tn-page.lb-page > .sheet { margin-top: -16px !important; padding-top: 0; background: transparent; }
+.phone.lb-page .tn { padding-top: 0; }
+.phone.lb-page .tn-bleed,
+.phone.lb-page .tn-bleed.hk-hero-bleed {
+  position: absolute; left: 0; right: 0; top: 51.25cqw; height: calc(11.25cqw + 230px); z-index: 0;
+  background: none !important; overflow: hidden; pointer-events: none;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 35%, rgba(0,0,0,.45) 65%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 35%, rgba(0,0,0,.45) 65%, transparent 100%);
+}
+.phone.lb-page .tn-bleed::before { display: none; }
+.phone.lb-page .tn-bleed .ext {
+  position: absolute; left: -6%; width: 112%; top: 0; height: 62.5cqw;
+  object-fit: cover; object-position: center 50%;
+  transform: scaleY(-1); filter: blur(22px) saturate(1.15); pointer-events: none;
+}
+.phone.lb-page .map-row { display: flex; flex-direction: row; flex-wrap: nowrap; gap: 8px; margin: 10px 0 0; }
+.phone.lb-page .map-btn {
+  flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 10px 8px; background: #c2bba9; color: #12393b; border: 1px solid #b7b09a; border-radius: 14px;
+  font-weight: 800; font-size: .95rem; text-decoration: none; box-shadow: 0 3px 0 #a89f88;
+}
+.phone.lb-page .map-btn:active, .phone.lb-page .map-btn.hk-pressed {
+  background: #7a6b50; color: #fff; transform: translateY(2px); box-shadow: inset 0 2px 5px rgba(0,0,0,.16);
+}
+.phone.lb-page .map-logo { width: 24px; height: 24px; flex: 0 0 24px; display: block; object-fit: contain; background: transparent; }
+.phone.lb-page .hero-tools { position: absolute; top: 10px; right: 10px; z-index: 6; display: flex; gap: 8px; }
+.phone.lb-page .fav-btn { width: 38px; height: 38px; border: 0; padding: 0; border-radius: 50%; background: rgba(255,255,255,.94); box-shadow: 0 2px 8px rgba(0,0,0,.28); display: flex; align-items: center; justify-content: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.phone.lb-page .fav-btn svg { width: 21px; height: 21px; display: block; }
+.phone.lb-page .fav-btn path { fill: none; stroke: #c81e4f; stroke-width: 2.2; }
+.phone.lb-page .fav-btn.on path { fill: #e0245e; stroke: #e0245e; }
+.phone.lb-page .fav-btn:active { transform: scale(.9); }
+.phone.lb-page .lb-intro { position: relative; margin: 0 0 14px; padding: 15px 16px; background: #fbf3dc; border: 1px solid #c2bba9; border-left: 5px solid #e6a825; border-radius: 18px; color: #1b1b1b; box-shadow: 0 2px 6px rgba(0,0,0,.06); }
+.phone.lb-page .lb-intro h2 { margin: 0 0 8px; }
+.phone.lb-page .lb-intro p { margin: 0; }
+.phone.lb-page .facts { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 10px; }
+.phone.lb-page .facts li { display: flex; gap: 10px; align-items: flex-start; font-size: .92rem; line-height: 1.45; color: #1b1b1b; }
+.phone.lb-page .facts b { display: block; font-size: .82rem; letter-spacing: .01em; color: #5a5340; font-weight: 800; }
+.phone.lb-page .f-ic { width: 32px; height: 32px; flex: 0 0 32px; border-radius: 10px; background: #efe2c6; border: 1px solid #d5cebe; display: flex; align-items: center; justify-content: center; font-size: 1rem; }
+#lbLb {
+  position: fixed; inset: 0; z-index: 9999; background: rgba(0,0,0,.92);
+  display: flex; align-items: center; justify-content: center; padding: 16px;
+}
+#lbLb[hidden] { display: none; }
+#lbLb img { max-width: 100%; max-height: 92vh; border-radius: 10px; object-fit: contain; }
+#lbLbClose {
+  position: fixed; top: 14px; right: 14px; width: 42px; height: 42px; border-radius: 50%;
+  background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.35); color: #fff;
+  font-size: 1.3rem; font-weight: 800; cursor: pointer;
+}
+.phone.lb-page .lb-intro p + p { margin-top: 10px; }
+.phone.lb-page .story-photo { margin: 12px 0; border-radius: 14px; overflow: hidden; border: 1px solid #d5cebe; background: #fff; }
+.phone.lb-page .story-photo img { width: 100%; height: auto; display: block; cursor: zoom-in; }
+.phone.lb-page .banner.banner-tn .brand { filter: none !important; }
+.phone.lb-page .banner.banner-tn .hk-brand-tagline text { fill: #111 !important; }
+.phone.lb-page .f-ic svg { width: 18px; height: 18px; display: block; }
+.phone.lb-page .tn-card { margin: 0 0 14px; padding: 15px 16px; background: #fbf3dc; border: 1px solid #c2bba9; border-radius: 18px; color: #1b1b1b; box-shadow: 0 2px 6px rgba(0,0,0,.06); }
+.phone.lb-page .tn-card h2 { margin: 0 0 6px; }
+.phone.lb-page .contact-row { display: flex; flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 12px 0 0; }
+.phone.lb-page .contact-row .map-btn { color: #1b1a17; white-space: nowrap; flex: 0 1 auto; min-width: 0; padding: 10px 14px; }
+.phone.lb-page .contact-row .map-btn span { white-space: nowrap; }
+.phone.lb-page .contact-row .map-btn svg { color: #1b1a17; }
+.phone.lb-page .gal-hint { margin: 0 0 10px; font-size: .82rem; font-weight: 600; color: #5a5340; }
+.phone.lb-page .photo-gallery { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.phone.lb-page .photo-gallery img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; display: block; border: 1px solid #d5cebe; cursor: zoom-in; background: #fff; }
+.phone.lb-page .banner.banner-tn .brand,
+.phone.lb-page .banner.banner-tn .brand img { filter: none !important; -webkit-filter: none !important; box-shadow: none !important; }
+
+.phone.lb-page .banner.banner-tn > img { object-position: center 50%; }
+.phone.lb-page .banner.banner-tn .hero-title { text-shadow: none !important; -webkit-text-stroke: 0 !important; filter: none !important; color: #111; }
+.phone.lb-page .banner.banner-tn .brand, .phone.lb-page .banner.banner-tn .brand * { filter: none !important; -webkit-filter: none !important; box-shadow: none !important; text-shadow: none !important; }
+.phone.lb-page .contact-row .map-btn { color: #111; }
+.phone.tn-page.lb-page .banner.banner-tn > img { object-position: 50% 50%; }
+.phone.tn-page.lb-page .banner.banner-tn .hero-title { text-shadow: none !important; -webkit-text-stroke: 0 !important; filter: none !important; color: #fff !important; background: none !important; }
+.phone.tn-page.lb-page .banner.banner-tn .brand, .phone.tn-page.lb-page .banner.banner-tn .brand * { filter: none !important; -webkit-filter: none !important; box-shadow: none !important; text-shadow: none !important; z-index: 3; }
+.phone.lb-page .contact-row .map-btn, .phone.lb-page .contact-row .map-btn svg { color: #111; }
+.phone.tn-page.lb-page .banner.banner-tn { height: 130cqw; aspect-ratio: auto; }
+.phone.tn-page.lb-page .banner.banner-tn > img {
+ object-position: 50% 50%;
+ -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 88%, rgba(0,0,0,.82) 92%, rgba(0,0,0,.45) 96%, transparent 100%);
+ mask-image: linear-gradient(180deg, #000 0%, #000 88%, rgba(0,0,0,.82) 92%, rgba(0,0,0,.45) 96%, transparent 100%);
+}
+.phone.tn-page.lb-page .tn-bleed,
+.phone.tn-page.lb-page .tn-bleed.hk-hero-bleed {
+ top: 114cqw;
+ height: calc(16cqw + 230px);
+ -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 12%, #000 35%, rgba(0,0,0,.78) 52%, rgba(0,0,0,.45) 70%, rgba(0,0,0,.18) 86%, transparent 100%);
+ mask-image: linear-gradient(180deg, transparent 0%, #000 12%, #000 35%, rgba(0,0,0,.78) 52%, rgba(0,0,0,.45) 70%, rgba(0,0,0,.18) 86%, transparent 100%);
+}
+.phone.tn-page.lb-page .tn-bleed .ext {
+ top: -20px; height: calc(100% + 40px);
+ object-position: center 100%;
+ transform: scaleY(-1);
+}
+.phone.tn-page.lb-page .banner.banner-tn .hero-title { bottom: 25px; left: 16px; right: auto; text-align: left; font-size: 1.8rem; font-weight: 800; }
+
+.phone.tn-page.lb-page .banner.banner-tn .banner-shade {
+ display: block; z-index: 1;
+ background:
+   linear-gradient(180deg, rgba(255,250,238,.70) 0%, rgba(255,250,238,.45) 18%, rgba(255,250,238,0) 36%),
+   radial-gradient(ellipse 65% 24% at 0% 91%, rgba(20,24,28,.78) 0%, rgba(20,24,28,.65) 30%, rgba(20,24,28,.30) 65%, rgba(20,24,28,0) 100%);
+}
+
+.phone.tn-page.lb-page .banner.banner-tn > img { object-position: 50% 50%; }
+.phone.tn-page.lb-page .banner.banner-tn .hero-title { text-shadow: none !important; -webkit-text-stroke: 0 !important; filter: none !important; color: #fff !important; background: none !important; left: 16px; right: auto; text-align: left; max-width: calc(100% - 32px); }
+.phone.lb-page .contact-row .map-btn { box-sizing: border-box; min-height: 44px; white-space: nowrap; font-size: .86rem; padding: 10px 10px; gap: 6px; }
+.phone.lb-page .contact-row .map-btn svg { width: 20px; height: 20px; flex: 0 0 20px; }
+.phone.tn-page.lb-page .banner.banner-tn { height: 120cqw; aspect-ratio: auto; }
+.phone.tn-page.lb-page .banner.banner-tn > img { object-position: 50% 50%; }
+.phone.tn-page.lb-page .tn-bleed,
+.phone.tn-page.lb-page .tn-bleed.hk-hero-bleed { top: 105.60cqw; height: calc(14.40cqw + 230px); }
+.phone.tn-page.lb-page .banner.banner-tn .hero-title { text-shadow: none !important; -webkit-text-stroke: 0 !important; filter: none !important; color: #fff !important; background: none !important; left: 16px; right: auto; text-align: left; max-width: calc(100% - 32px); }
+.phone.lb-page .contact-row .map-btn { box-sizing: border-box; min-height: 44px; white-space: nowrap; font-size: .86rem; padding: 10px 10px; gap: 6px; }
+.phone.lb-page .contact-row .map-btn svg { width: 20px; height: 20px; flex: 0 0 20px; }
+.phone.lb-page .contact-row { display: flex; flex-wrap: wrap; justify-content: center; }
+.phone.lb-page .contact-row .map-btn, .phone.lb-page .contact-row .map-btn svg { color: #111; }
+.phone.lb-page .contact-row .map-btn { white-space: nowrap; }
+.phone.tn-page.lb-page .contact-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.phone.tn-page.lb-page .contact-row .map-btn { padding: 10px 7px; gap: 4px; font-size: .82rem; }
+.phone.tn-page.lb-page .contact-row .map-btn svg { width: 17px; height: 17px; flex: 0 0 17px; }
+.phone.tn-page.lb-page .banner.banner-tn { height: 120cqw; aspect-ratio: auto; }
+.phone.tn-page.lb-page .banner.banner-tn > img { object-position: 50% 50%; }
+.phone.tn-page.lb-page .tn-bleed,
+.phone.tn-page.lb-page .tn-bleed.hk-hero-bleed { top: 105.60cqw; height: calc(14.40cqw + 230px); }
+.phone.tn-page.lb-page .banner.banner-tn .hero-title { text-shadow: none !important; -webkit-text-stroke: 0 !important; filter: none !important; color: #fff !important; background: none !important; left: 16px; right: auto; text-align: left; max-width: calc(100% - 32px); overflow-wrap: normal; }
+.phone.lb-page .contact-row { display: flex; flex-wrap: wrap; justify-content: center; }
+.phone.lb-page .contact-row .map-btn, .phone.lb-page .contact-row .map-btn svg { color: #111; }
+.phone.lb-page .contact-row .map-btn { white-space: nowrap; }
+.phone.lb-page .back-overview { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; margin: 0 0 14px; padding: 10px 14px; border-radius: 14px; background: #c2bba9; color: #111; font-weight: 800; text-decoration: none; white-space: nowrap; }
+.phone.lb-page .hero-back { position: absolute; left: 12px; bottom: auto; top: auto; }
+.phone.lb-page .hero-back-link { width: 38px; height: 38px; border-radius: 50%; background: rgba(255,255,255,.94); box-shadow: 0 2px 8px rgba(0,0,0,.28); display: flex; align-items: center; justify-content: center; color: #111; text-decoration: none; }
+.phone .banner .hero-title, .phone .lk-title { text-shadow: none !important; -webkit-text-stroke: 0 !important; filter: none !important; }
+.phone.tn-page.lb-page .banner.banner-tn { height: 66.62cqw; aspect-ratio: auto; }
+.phone.tn-page.lb-page .banner.banner-tn > img { object-position: 50% 50%; }
+.phone.tn-page.lb-page .tn-bleed,
+.phone.tn-page.lb-page .tn-bleed.hk-hero-bleed { top: 58.63cqw; height: calc(7.99cqw + 230px); }
+.phone.tn-page.lb-page .banner.banner-tn .banner-shade {
+ background: linear-gradient(180deg, rgba(20,24,28,.30) 0%, rgba(20,24,28,0) 30%, rgba(20,24,28,0) 65%, rgba(20,24,28,.35) 100%);
+}
+.phone.tn-page.lb-page .banner.banner-tn .brand,
+.phone.tn-page.lb-page .banner.banner-tn .brand * { filter: none !important; -webkit-filter: none !important; box-shadow: none !important; text-shadow: none !important; }
+.phone.tn-page.lb-page .banner.banner-tn .hk-brand-tagline text { fill: #fff !important; }
+</style>
 <link rel="stylesheet" href="hk-click.css?v=2">
-</head>
+<link rel="icon" href="data:,"></head>
 <body>
-  <header class="app-header">
-  <div class="nav-btns">
-    <a class="nav-btn" href="index.html" title="Home">🏠</a>
-    <a class="nav-btn" href="javascript:history.back()" title="Terug">←</a>
-  </div>
-  <a class="logo" href="index.html"><span class="logo-icon">🔅</span><span class="logo-text">Hello <span>Kos</span></span></a>
-  <div class="lang-wrap">
-    <button class="lang-btn" id="langBtn" type="button" aria-haspopup="true" aria-expanded="false"><span id="flag">🇳🇱</span> <span id="code">NL</span></button>
-    <div class="lang-menu" id="langMenu">
-      <button class="lang-option" data-lang="nl" data-flag="🇳🇱" type="button">🇳🇱 Nederlands</button>
-      <button class="lang-option" data-lang="de" data-flag="🇩🇪" type="button">🇩🇪 Deutsch</button>
-      <button class="lang-option" data-lang="en" data-flag="🇬🇧" type="button">🇬🇧 English</button>
-      <button class="lang-option" data-lang="it" data-flag="🇮🇹" type="button">🇮🇹 Italiano</button>
-      <button class="lang-option" data-lang="tr" data-flag="🇹🇷" type="button">🇹🇷 Türkçe</button>
-      <button class="lang-option" data-lang="es" data-flag="🇪🇸" type="button">🇪🇸 Español</button>
+<div class="phone tn-page lb-page hk-hero-host">
+  <header class="banner banner-tn">
+    <img src="img/hk/vegan-preview-moms-kitchen-hero.svg" class="hk-zoom" alt="Voorkant en terras van Mom&#x27;s Kitchen bij daglicht" data-alt="altHero">
+    <div class="banner-shade"></div>
+    <div class="brand brand--tl">
+      <img src="img/hk/logo-header-white.svg" data-hk-logo="1" width="977" height="418" alt="Hello Kos">
+      <svg class="brand-tagline hk-brand-tagline" viewBox="0 0 977 418" aria-hidden="true" focusable="false"><text data-i18n="tagline" x="524" y="374" text-anchor="middle" dominant-baseline="central">Kos in je broekzak</text></svg>
     </div>
-  </div>
-</header>
-<div class="overlay" id="overlay"></div>
-    <main class="main">
-    <div class="hero"><img src="img/hk/cat-moms-hero.jpg" alt="" loading="eager"><div class="hero-cap"><h1>Mom's Kitchen</h1></div></div>
-    <div class="content">
-      <div class="block"><h2 data-i18n="h1"></h2><p data-i18n="p1"></p></div>
-      <div class="img-full"><img src="img/hk/cat-moms-02.jpg" alt="" loading="lazy"></div>
-      <div class="block"><p data-i18n="p2"></p></div>
-      <div class="img-full"><img src="img/hk/cat-moms-01.jpg" alt="" loading="lazy"></div>
-      <div class="block"><h2 data-i18n="hoursH"></h2>
-        <div class="hours">
-        <div class="h-row"><span data-i18n="d0"></span><span>10:00–00:00</span></div>
-        <div class="h-row"><span data-i18n="d1"></span><span data-i18n="closed"></span></div>
-        <div class="h-row"><span data-i18n="d2"></span><span>10:00–00:00</span></div>
-        <div class="h-row"><span data-i18n="d3"></span><span>10:00–00:00</span></div>
-        <div class="h-row"><span data-i18n="d4"></span><span>10:00–00:00</span></div>
-        <div class="h-row"><span data-i18n="d5"></span><span>10:00–00:00</span></div>
-        <div class="h-row"><span data-i18n="d6"></span><span>10:00–00:00</span></div>
+    <div class="hero-tools"><button type="button" class="fav-btn" id="favBtn" data-fav="vegan-moms-kitchen" aria-pressed="false" aria-label="Bewaar als favoriet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.7-9.4-9.3C1.2 8.3 3.4 5 6.8 5c2 0 3.5 1.1 4.2 2.6h2C13.7 6.1 15.2 5 17.2 5c3.4 0 5.6 3.3 4.2 6.7C19.5 16.3 12 21 12 21z"/></svg></button>
+    </div>
+    <h1 class="hero-title" data-i18n="title">Mom&#x27;s Kitchen</h1>
+  </header>
+  <div class="tn-bleed hk-hero-bleed" aria-hidden="true"><img class="ext" src="img/hk/vegan-preview-moms-kitchen-hero.svg" alt=""></div>
+  <div class="sheet">
+    <main class="tn">
+      <section class="lb-intro">
+        <h2 data-i18n="hStory">Huisgemaakt Grieks eten, ook vegan</h2>
+        <div id="readText">
+          <p data-i18n="s1">Mom&#x27;s Kitchen is een klein familierestaurant in Kos-stad waar een moeder met haar familie huisgemaakte Griekse gerechten kookt. Vegetarisch en vegan eten krijgt hier net zoveel aandacht.</p>
+          <figure class="story-photo"><img src="img/hk/vegan-preview-moms-kitchen-01.svg" class="hk-zoom" alt="Vegan moussaka bij Mom&#x27;s Kitchen" loading="lazy" data-alt="alt1"></figure>
+          <p data-i18n="s2">Je kunt er onder meer vegan moussaka, vegan gyros en een Griekse salade met vegan feta bestellen. Om te delen zijn er dolmades, hummus en gegrilde groenten.</p>
+          <figure class="story-photo"><img src="img/hk/vegan-preview-moms-kitchen-02.svg" class="hk-zoom" alt="Dolmades, knoflookchampignons, hummus en gegrilde groenten bij Mom&#x27;s Kitchen" loading="lazy" data-alt="alt2"></figure>
+          <p data-i18n="s3">De porties zijn royaal en de sfeer is huiselijk. Je zit binnen of buiten op het terras onder het groen.</p>
         </div>
-      </div>
-      <div class="act-row"><a class="pill pill-call" href="tel:+302242022338"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 7a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1 11.4 11.4 0 0 0 .57 3.6 1 1 0 0 1-.25 1z"/></svg><span data-i18n="callBtn"></span></a></div>
-      <div class="map-row">
-        <a class="btn btn-map" href="https://maps.app.goo.gl/1kHoTkiLhBFnpxEF7" target="_blank" rel="noopener"><svg class="pin" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg><span data-i18n="gmaps"></span></a>
-        <a class="btn btn-map" href="https://maps.apple.com/?q=Mom%27s%20Kitchen%20Kos" target="_blank" rel="noopener"><svg class="pin" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg><span data-i18n="iphone"></span></a>
-      </div>
-      <div class="photo-gallery"><img src="img/hk/cat-moms-03.jpg" alt="" loading="lazy"><img src="img/hk/cat-moms-04.jpg" alt="" loading="lazy"><img src="img/hk/cat-moms-05.jpg" alt="" loading="lazy"><img src="img/hk/cat-moms-06.jpg" alt="" loading="lazy"><img src="img/hk/cat-moms-07.jpg" alt="" loading="lazy"><img src="img/hk/cat-moms-08.jpg" alt="" loading="lazy"><img src="img/hk/cat-moms-09.jpg" alt="" loading="lazy"></div>
-    </div>
-  </main>
-    <footer class="footer"><div>Hello Kos</div><p><a href="mailto:info@hellokos.com">info@hellokos.com</a></p></footer>
-<script>window.HK_DICT = {"nl": {"hoursH": "Openingstijden", "gmaps": "Google Maps", "iphone": "iPhone", "callBtn": "Bellen", "waBtn": "Reserveren", "closed": "Gesloten", "title": "Mom's Kitchen", "h1": "Het eten", "p1": "Mom’s Kitchen is een klein, warm familie-restaurant dat gerund wordt door een Griekse mama en haar familie. Hier proef je écht huisgemaakt Grieks eten. En dat geldt ook sterk voor de vegetarische gerechten. De vegetarische opties zijn hier niet als bijzaak, maar worden met evenveel zorg bereid als de vleesgerechten. Alles is vers, vol smaak en volgens traditionele familierecepten.", "d0": "Maandag", "d1": "Dinsdag", "d2": "Woensdag", "d3": "Donderdag", "d4": "Vrijdag", "d5": "Zaterdag", "d6": "Zondag", "p2": "De porties zijn royaal en de prijzen blijven vriendelijk. De sfeer is ontzettend knus en gastvrij. Het voelt alsof je bij iemand thuis aanschuift. Veel vegetariërs die op Kos komen, noemen Mom’s Kitchen als één van de betere plekken voor authentiek vegetarisch Grieks eten. Een echte aanrader als je op zoek bent naar lekkere, huiselijke en vegetarische maaltijden in een warme, ongedwongen setting."}, "de": {"hoursH": "Öffnungszeiten", "gmaps": "Google Maps", "iphone": "iPhone", "callBtn": "Anrufen", "waBtn": "Reservieren", "closed": "Geschlossen", "title": "Mom's Kitchen", "h1": "Das Essen", "p1": "Mom’s Kitchen ist ein kleines, warmes Familienrestaurant, geführt von einer griechischen Mama und ihrer Familie. Hier schmeckst du wirklich hausgemachtes griechisches Essen. Und das gilt auch stark für die vegetarischen Gerichte. Die vegetarischen Optionen sind hier keine Nebensache, sondern werden mit ebenso viel Sorgfalt zubereitet wie die Fleischgerichte. Alles ist frisch, voller Geschmack und nach traditionellen Familienrezepten.", "d0": "Montag", "d1": "Dienstag", "d2": "Mittwoch", "d3": "Donnerstag", "d4": "Freitag", "d5": "Samstag", "d6": "Sonntag", "p2": "Die Portionen sind groß und die Preise bleiben freundlich. Die Atmosphäre ist ausgesprochen gemütlich und gastfreundlich. Es fühlt sich an, als würdest du bei jemandem zu Hause mitessen. Viele Vegetarier, die nach Kos kommen, nennen Mom’s Kitchen einen der besseren Orte für authentisches vegetarisches griechisches Essen. Eine echte Empfehlung, wenn du leckere, häusliche und vegetarische Mahlzeiten in einem warmen, ungezwungenen Rahmen suchst."}, "en": {"hoursH": "Opening hours", "gmaps": "Google Maps", "iphone": "iPhone", "callBtn": "Call", "waBtn": "Book", "closed": "Closed", "title": "Mom's Kitchen", "h1": "The food", "p1": "Mom’s Kitchen is a small, warm family restaurant run by a Greek mother and her family. Here you taste really homemade Greek food. And that goes strongly for the vegetarian dishes too. The vegetarian options are not an afterthought here, but are prepared with as much care as the meat dishes. Everything is fresh, full of flavour and made to traditional family recipes.", "d0": "Monday", "d1": "Tuesday", "d2": "Wednesday", "d3": "Thursday", "d4": "Friday", "d5": "Saturday", "d6": "Sunday", "p2": "The portions are generous and the prices stay friendly. The atmosphere is very cosy and welcoming. It feels as if you are sitting down at someone’s home. Many vegetarians who come to Kos name Mom’s Kitchen as one of the better places for authentic vegetarian Greek food. A real recommendation if you are looking for tasty, homely vegetarian meals in a warm, easy-going setting."}, "it": {"hoursH": "Orari", "gmaps": "Google Maps", "iphone": "iPhone", "callBtn": "Chiama", "waBtn": "Prenota", "closed": "Chiuso", "title": "Mom's Kitchen", "h1": "Il cibo", "p1": "Mom’s Kitchen è un piccolo ristorante di famiglia caldo, gestito da una mamma greca e dalla sua famiglia. Qui assaggi cibo greco davvero fatto in casa. E questo vale anche per i piatti vegetariani. Le opzioni vegetariane non sono un extra, ma sono preparate con la stessa cura dei piatti di carne. Tutto è fresco, pieno di sapore e secondo ricette di famiglia tradizionali.", "d0": "Lunedì", "d1": "Martedì", "d2": "Mercoledì", "d3": "Giovedì", "d4": "Venerdì", "d5": "Sabato", "d6": "Domenica", "p2": "Le porzioni sono abbondanti e i prezzi restano contenuti. L'atmosfera è molto intima e ospitale. Sembra di sedersi a casa di qualcuno. Molti vegetariani che vengono a Kos indicano Mom’s Kitchen come uno dei posti migliori per un autentico cibo greco vegetariano. Un vero consiglio se cerchi pasti vegetariani buoni e casalinghi in un ambiente caldo e spontaneo."}, "tr": {"hoursH": "Çalışma saatleri", "gmaps": "Google Maps", "iphone": "iPhone", "callBtn": "Ara", "waBtn": "Rezerve et", "closed": "Kapalı", "title": "Mom's Kitchen", "h1": "Yemek", "p1": "Mom’s Kitchen, bir Yunan anne ve ailesinin işlettiği küçük, sıcak bir aile lokantasıdır. Burada gerçekten ev yapımı Yunan yemeği tadarsın. Bu, vejetaryen yemekler için de geçerlidir. Vejetaryen seçenekler burada kenarda değildir; et yemekleriyle aynı özenle hazırlanır. Her şey taze, lezzetli ve geleneksel aile tarifleriyledir.", "d0": "Pazartesi", "d1": "Salı", "d2": "Çarşamba", "d3": "Perşembe", "d4": "Cuma", "d5": "Cumartesi", "d6": "Pazar", "p2": "Porsiyonlar boldur, fiyatlar uygun kalır. Ortam çok sıcaktır ve konukseverdir. Birinin evinde sofraya oturmak gibi hissettirir. Kos'a gelen birçok vejetaryen, Mom’s Kitchen'ı otantik vejetaryen Yunan yemeği için daha iyi yerlerden biri sayar. Sıcak, rahat bir ortamda lezzetli, ev yemeği gibi vejetaryen öğün arıyorsan gerçek bir öneridir."}, "es": {"hoursH": "Horarios", "gmaps": "Google Maps", "iphone": "iPhone", "callBtn": "Llamar", "waBtn": "Reservar", "closed": "Cerrado", "title": "Mom's Kitchen", "h1": "La comida", "p1": "Mom’s Kitchen es un pequeño restaurante familiar y cálido, llevado por una madre griega y su familia. Aquí pruebas comida griega de verdad hecha en casa. Y eso vale también para los platos vegetarianos. Las opciones vegetarianas no son un añadido, se preparan con el mismo cuidado que los platos de carne. Todo es fresco, lleno de sabor y según recetas familiares tradicionales.", "d0": "Lunes", "d1": "Martes", "d2": "Miércoles", "d3": "Jueves", "d4": "Viernes", "d5": "Sábado", "d6": "Domingo", "p2": "Las raciones son generosas y los precios se mantienen amables. El ambiente es muy íntimo y acogedor. Se siente como sentarse en casa de alguien. Muchos vegetarianos que vienen a Kos nombran Mom’s Kitchen como uno de los mejores sitios para comida griega vegetariana auténtica. Una verdadera recomendación si buscas comidas vegetarianas ricas y caseras en un entorno cálido y distendido."}};</script>
+      </section>
+
+      <section class="tn-card">
+        <h2 data-i18n="hFacts">In het kort</h2>
+        <ul class="facts">
+          <li><span aria-hidden="true" class="f-ic"><svg viewbox="0 0 24 24"><path d="M7 3v7a2 2 0 0 0 4 0V3M9 10v11M16 3c-1.5 1.5-2 4-2 6.5 0 1.5.8 2.5 2 2.5v9" fill="none" stroke="#12393b" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path></svg></span><span><b data-i18n="f1T">Soort zaak</b><span data-i18n="f1">Klein Grieks familierestaurant</span></span></li>
+          <li><span aria-hidden="true" class="f-ic"><svg viewbox="0 0 24 24"><path d="M19 4C11 4 6 9 6 17c0 1.5.3 2.5.8 3C13.5 20 19 14.5 19 4zM6 20l7-7" fill="none" stroke="#12393b" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path></svg></span><span><b data-i18n="f2T">Bekend om</b><span data-i18n="f2">Huisgemaakte vegan moussaka, vegan gyros en meze</span></span></li>
+          <li><span aria-hidden="true" class="f-ic"><svg viewbox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 1 1 13 0c0 5.4-6.5 11-6.5 11z" fill="none" stroke="#12393b" stroke-linejoin="round" stroke-width="1.8"></path><circle cx="12" cy="10" fill="none" r="2.2" stroke="#12393b" stroke-width="1.8"></circle></svg></span><span><b data-i18n="f3T">Adres</b><span data-i18n="f3">Nafklirou 13, Kos-stad</span></span></li>
+          <li><span aria-hidden="true" class="f-ic"><svg viewbox="0 0 24 24"><circle cx="12" cy="12" fill="none" r="8.5" stroke="#12393b" stroke-width="1.8"></circle><path d="M12 7.5V12l3 2" fill="none" stroke="#12393b" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path></svg></span><span><b data-i18n="f4T">Openingstijden</b><span data-i18n="f4">Elke dag 10:00 – 23:00</span></span></li>
+          <li><span aria-hidden="true" class="f-ic"><svg viewbox="0 0 24 24"><rect fill="none" height="15" rx="2" stroke="#12393b" stroke-width="1.8" width="16" x="4" y="5"></rect><path d="M4 10h16M8 3v4M16 3v4M8.5 15l2.5 2.5 4.5-4.5" fill="none" stroke="#12393b" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path></svg></span><span><b data-i18n="f5T">Handig om te weten</b><span data-i18n="f5">Terras onder de bomen</span></span></li>
+        </ul>
+        <div class="contact-row">
+          <a class="map-btn" href="tel:+302242022338"><svg class="map-logo" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1 11.4 11.4 0 0 0 .57 3.6 1 1 0 0 1-.25 1L6.6 10.8z"/></svg><span data-i18n="btn1">Bellen</span></a>
+          <a class="map-btn" href="https://www.facebook.com/MOMSKITCHENKOS" target="_blank" rel="noopener"><svg class="map-logo" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M14 8.5V7.2c0-.7.2-1.2 1.2-1.2H16.5V3.5h-2.1C12.2 3.5 11 4.8 11 7v1.5H9v2.7h2V20.5h3V11.2h2.2l.3-2.7H14z" fill="currentColor"/></svg><span data-i18n="btn2">Facebook</span></a>
+        </div>
+      </section>
+<section class="tn-card">
+<h2 data-i18n="hLoc">Locatie</h2>
+<div class="map-row">
+<a class="map-btn" href="https://www.google.com/maps/search/?api=1&amp;query=36.8940407%2C27.2902088" rel="noopener" target="_blank"><img alt="" class="map-logo" height="24" src="img/icons/google-maps.png" width="24"/><span>Google</span></a>
+<a class="map-btn" href="https://maps.apple.com/?q=36.8940407%2C27.2902088" rel="noopener" target="_blank"><img alt="" class="map-logo" height="24" src="img/icons/apple-maps.png" width="24"/><span>Apple</span></a>
+</div>
+</section>
+      <section class="tn-card">
+        <h2 data-i18n="hPhotos">Foto’s</h2>
+        <p class="gal-hint" data-i18n="galHint">Tik op een foto om hem groter te bekijken</p>
+        <div class="photo-gallery">
+          <img src="img/hk/vegan-preview-moms-kitchen-03.svg" class="hk-zoom" alt="Griekse salade met vegan feta bij Mom&#x27;s Kitchen" loading="lazy" data-alt="alt3">
+          <img src="img/hk/vegan-preview-moms-kitchen-04.svg" class="hk-zoom" alt="Pasta arrabbiata met vegan balletjes bij Mom&#x27;s Kitchen" loading="lazy" data-alt="alt4">
+          <img src="img/hk/vegan-preview-moms-kitchen-05.svg" class="hk-zoom" alt="Vegan gyros bij Mom&#x27;s Kitchen" loading="lazy" data-alt="alt5">
+          <img src="img/hk/vegan-preview-moms-kitchen-06.svg" class="hk-zoom" alt="Gegrilde groenten met vegan feta bij Mom&#x27;s Kitchen" loading="lazy" data-alt="alt6">
+          <img src="img/hk/vegan-preview-moms-kitchen-07.svg" class="hk-zoom" alt="Ingang van Mom&#x27;s Kitchen" loading="lazy" data-alt="alt7">
+          <img src="img/hk/vegan-preview-moms-kitchen-08.svg" class="hk-zoom" alt="Terras van Mom&#x27;s Kitchen tussen het groen" loading="lazy" data-alt="alt8">
+          <img src="img/hk/vegan-preview-moms-kitchen-09.svg" class="hk-zoom" alt="Schaduwrijk terras bij Mom&#x27;s Kitchen" loading="lazy" data-alt="alt9">
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<div id="lbLb" hidden role="dialog" aria-modal="true">
+  <button type="button" id="lbLbClose" aria-label="Sluiten">✕</button>
+  <img id="lbLbImg" src="" alt="">
+</div>
+
+<nav class="dock">
+  <a href="index.html"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1v-9.5z"/></svg></span><span data-i18n="navHome">Home</span></a>
+  <a href="account.html"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4zm0 2c-4.2 0-7 2.1-7 4.2V20h14v-1.8C19 16.1 16.2 14 12 14z"/></svg></span><span data-i18n="navAccount">Mijn account</span></a>
+  <a href="verlanglijst.html"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 4.6-7 9-7 9z"/></svg></span><span data-i18n="navFav">Favorieten</span></a>
+  <button type="button" id="homeSettings"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm9 4-2.1.6a7.7 7.7 0 0 1-.8 1.9l1.2 1.8-1.8 1.8-1.8-1.2a7.7 7.7 0 0 1-1.9.8L12 21l-.6-2.1a7.7 7.7 0 0 1-1.9-.8l-1.8 1.2-1.8-1.8 1.2-1.8a7.7 7.7 0 0 1-.8-1.9L3 12l2.1-.6a7.7 7.7 0 0 1 .8-1.9L4.7 7.7 6.5 5.9l1.8 1.2a7.7 7.7 0 0 1 1.9-.8L12 3l.6 2.1c.7.1 1.3.4 1.9.8l1.8-1.2 1.8 1.8-1.2 1.8c.4.6.7 1.2.8 1.9L21 12z"/></svg></span><span data-i18n="navSet">Instellingen</span></button>
+  <button type="button" id="langBtn" aria-haspopup="true" aria-expanded="false"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 12h16M12 4c2.5 2.4 2.5 13.6 0 16M12 4c-2.5 2.4-2.5 13.6 0 16" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span><span><span id="flag">🇳🇱</span> <span data-i18n="navLang">Taal</span></span></button>
+</nav>
+<div class="overlay" id="overlay"></div>
+<div class="lang-menu" id="langMenu">
+  <button class="lang-option" data-lang="nl" data-flag="🇳🇱" type="button">🇳🇱 Nederlands</button>
+  <button class="lang-option" data-lang="de" data-flag="🇩🇪" type="button">🇩🇪 Deutsch</button>
+  <button class="lang-option" data-lang="en" data-flag="🇬🇧" type="button">🇬🇧 English</button>
+  <button class="lang-option" data-lang="it" data-flag="🇮🇹" type="button">🇮🇹 Italiano</button>
+  <button class="lang-option" data-lang="tr" data-flag="🇹🇷" type="button">🇹🇷 Türkçe</button>
+  <button class="lang-option" data-lang="es" data-flag="🇪🇸" type="button">🇪🇸 Español</button>
+</div>
+
 <script>
-(function(){
-  function setLang(l) {
-    if (!window.HK_DICT[l]) l = 'nl';
-    localStorage.setItem('hk-lang', l);
-    document.documentElement.lang = l;
-    var d = window.HK_DICT[l];
-    document.querySelectorAll('[data-i18n]').forEach(function(el){
-      var k = el.getAttribute('data-i18n');
-      if (d[k]) el.textContent = d[k];
-    });
-    var opt = document.querySelector('.lang-option[data-lang="'+l+'"]');
-    if (opt) {
-      document.getElementById('flag').textContent = opt.getAttribute('data-flag');
-      document.getElementById('code').textContent = l.toUpperCase();
-    }
-    document.querySelectorAll('.lang-option').forEach(function(o){
-      o.classList.toggle('active', o.getAttribute('data-lang') === l);
-    });
-    closeMenu();
+window.HK_PAGE = {
+  "nl": {
+    "title": "Mom's Kitchen",
+    "hStory": "Huisgemaakt Grieks eten, ook vegan",
+    "hFacts": "In het kort",
+    "hLoc": "Locatie",
+    "hPhotos": "Foto’s",
+    "galHint": "Tik op een foto om hem groter te bekijken",
+    "s1": "Mom's Kitchen is een klein familierestaurant in Kos-stad waar een moeder met haar familie huisgemaakte Griekse gerechten kookt. Vegetarisch en vegan eten krijgt hier net zoveel aandacht.",
+    "s2": "Je kunt er onder meer vegan moussaka, vegan gyros en een Griekse salade met vegan feta bestellen. Om te delen zijn er dolmades, hummus en gegrilde groenten.",
+    "s3": "De porties zijn royaal en de sfeer is huiselijk. Je zit binnen of buiten op het terras onder het groen.",
+    "f1T": "Soort zaak",
+    "f1": "Klein Grieks familierestaurant",
+    "f2T": "Bekend om",
+    "f2": "Huisgemaakte vegan moussaka, vegan gyros en meze",
+    "f3T": "Adres",
+    "f3": "Nafklirou 13, Kos-stad",
+    "f4T": "Openingstijden",
+    "f4": "Elke dag 10:00 – 23:00",
+    "f5T": "Handig om te weten",
+    "f5": "Terras onder de bomen",
+    "btn1": "Bellen",
+    "btn2": "Facebook",
+    "altHero": "Voorkant en terras van Mom's Kitchen bij daglicht",
+    "alt1": "Vegan moussaka bij Mom's Kitchen",
+    "alt2": "Dolmades, knoflookchampignons, hummus en gegrilde groenten bij Mom's Kitchen",
+    "alt3": "Griekse salade met vegan feta bij Mom's Kitchen",
+    "alt4": "Pasta arrabbiata met vegan balletjes bij Mom's Kitchen",
+    "alt5": "Vegan gyros bij Mom's Kitchen",
+    "alt6": "Gegrilde groenten met vegan feta bij Mom's Kitchen",
+    "alt7": "Ingang van Mom's Kitchen",
+    "alt8": "Terras van Mom's Kitchen tussen het groen",
+    "alt9": "Schaduwrijk terras bij Mom's Kitchen",
+    "closePhoto": "Sluiten"
+  },
+  "de": {
+    "title": "Mom's Kitchen",
+    "hStory": "Hausgemachtes griechisches Essen, auch vegan",
+    "hFacts": "Auf einen Blick",
+    "hLoc": "Standort",
+    "hPhotos": "Fotos",
+    "galHint": "Tippe auf ein Foto, um es zu vergrößern",
+    "s1": "Mom's Kitchen ist ein kleines Familienrestaurant in Kos-Stadt, in dem eine Mutter mit ihrer Familie hausgemachte griechische Gerichte kocht. Vegetarisches und veganes Essen wird hier genauso sorgfältig zubereitet.",
+    "s2": "Du kannst unter anderem vegane Moussaka, veganen Gyros und einen griechischen Salat mit veganem Feta bestellen. Zum Teilen gibt es Dolmades, Hummus und gegrilltes Gemüse.",
+    "s3": "Die Portionen sind großzügig und die Atmosphäre ist gemütlich. Du sitzt drinnen oder draußen auf der Terrasse unter dem Grün.",
+    "f1T": "Art des Lokals",
+    "f1": "Kleines griechisches Familienrestaurant",
+    "f2T": "Bekannt für",
+    "f2": "Hausgemachte vegane Moussaka, veganer Gyros und Meze",
+    "f3T": "Adresse",
+    "f3": "Nafklirou 13, Kos-Stadt",
+    "f4T": "Öffnungszeiten",
+    "f4": "Täglich 10:00 – 23:00",
+    "f5T": "Gut zu wissen",
+    "f5": "Terrasse unter Bäumen",
+    "btn1": "Anrufen",
+    "btn2": "Facebook",
+    "altHero": "Vorderseite und Terrasse von Mom's Kitchen bei Tageslicht",
+    "alt1": "Vegane Moussaka bei Mom's Kitchen",
+    "alt2": "Dolmades, Knoblauchpilze, Hummus und gegrilltes Gemüse bei Mom's Kitchen",
+    "alt3": "Griechischer Salat mit veganem Feta bei Mom's Kitchen",
+    "alt4": "Pasta all'arrabbiata mit veganen Bällchen bei Mom's Kitchen",
+    "alt5": "Veganer Gyros bei Mom's Kitchen",
+    "alt6": "Gegrilltes Gemüse mit veganem Feta bei Mom's Kitchen",
+    "alt7": "Eingang von Mom's Kitchen",
+    "alt8": "Terrasse von Mom's Kitchen im Grünen",
+    "alt9": "Schattige Terrasse bei Mom's Kitchen",
+    "closePhoto": "Schließen"
+  },
+  "en": {
+    "title": "Mom's Kitchen",
+    "hStory": "Homemade Greek food, including vegan dishes",
+    "hFacts": "At a glance",
+    "hLoc": "Location",
+    "hPhotos": "Photos",
+    "galHint": "Tap a photo to view it larger",
+    "s1": "Mom's Kitchen is a small family restaurant in Kos Town where a mother and her family cook homemade Greek dishes. Vegetarian and vegan food gets just as much attention here.",
+    "s2": "You can order dishes such as vegan moussaka, vegan gyros and a Greek salad with vegan feta. For sharing, there are dolmades, hummus and grilled vegetables.",
+    "s3": "The portions are generous and the atmosphere is homely. You can sit inside or outside on the terrace beneath the greenery.",
+    "f1T": "Type of place",
+    "f1": "Small Greek family restaurant",
+    "f2T": "Known for",
+    "f2": "Homemade vegan moussaka, vegan gyros and meze",
+    "f3T": "Address",
+    "f3": "Nafklirou 13, Kos Town",
+    "f4T": "Opening hours",
+    "f4": "Daily 10:00 – 23:00",
+    "f5T": "Good to know",
+    "f5": "Tree-shaded terrace",
+    "btn1": "Call",
+    "btn2": "Facebook",
+    "altHero": "Front and terrace of Mom's Kitchen in daylight",
+    "alt1": "Vegan moussaka at Mom's Kitchen",
+    "alt2": "Dolmades, garlic mushrooms, hummus and grilled vegetables at Mom's Kitchen",
+    "alt3": "Greek salad with vegan feta at Mom's Kitchen",
+    "alt4": "Pasta arrabbiata with vegan meatballs at Mom's Kitchen",
+    "alt5": "Vegan gyros at Mom's Kitchen",
+    "alt6": "Grilled vegetables with vegan feta at Mom's Kitchen",
+    "alt7": "Entrance of Mom's Kitchen",
+    "alt8": "Terrace of Mom's Kitchen surrounded by greenery",
+    "alt9": "Shady terrace at Mom's Kitchen",
+    "closePhoto": "Close"
+  },
+  "it": {
+    "title": "Mom's Kitchen",
+    "hStory": "Cucina greca fatta in casa, anche vegana",
+    "hFacts": "In breve",
+    "hLoc": "Posizione",
+    "hPhotos": "Foto",
+    "galHint": "Tocca una foto per ingrandirla",
+    "s1": "Mom's Kitchen è un piccolo ristorante a conduzione familiare nella città di Kos, dove una madre cucina con la sua famiglia piatti greci fatti in casa. Anche i piatti vegetariani e vegani ricevono la stessa attenzione.",
+    "s2": "Puoi ordinare, tra le altre cose, moussaka vegana, gyros vegano e un'insalata greca con feta vegana. Da condividere ci sono dolmades, hummus e verdure grigliate.",
+    "s3": "Le porzioni sono abbondanti e l'atmosfera è accogliente. Puoi sederti all'interno o fuori, sulla terrazza all'ombra del verde.",
+    "f1T": "Tipo di locale",
+    "f1": "Piccolo ristorante greco a conduzione familiare",
+    "f2T": "Noto per",
+    "f2": "Moussaka vegana fatta in casa, gyros vegano e meze",
+    "f3T": "Indirizzo",
+    "f3": "Nafklirou 13, Città di Kos",
+    "f4T": "Orari di apertura",
+    "f4": "Tutti i giorni 10:00 – 23:00",
+    "f5T": "Utile da sapere",
+    "f5": "Terrazza all'ombra degli alberi",
+    "btn1": "Chiama",
+    "btn2": "Facebook",
+    "altHero": "Facciata e terrazza di Mom's Kitchen alla luce del giorno",
+    "alt1": "Moussaka vegana da Mom's Kitchen",
+    "alt2": "Dolmades, funghi all'aglio, hummus e verdure grigliate da Mom's Kitchen",
+    "alt3": "Insalata greca con feta vegana da Mom's Kitchen",
+    "alt4": "Pasta all'arrabbiata con polpette vegane da Mom's Kitchen",
+    "alt5": "Gyros vegano da Mom's Kitchen",
+    "alt6": "Verdure grigliate con feta vegana da Mom's Kitchen",
+    "alt7": "Ingresso di Mom's Kitchen",
+    "alt8": "Terrazza di Mom's Kitchen immersa nel verde",
+    "alt9": "Terrazza ombreggiata da Mom's Kitchen",
+    "closePhoto": "Chiudi"
+  },
+  "tr": {
+    "title": "Mom's Kitchen",
+    "hStory": "Vegan seçenekleri de olan ev yapımı Yunan yemekleri",
+    "hFacts": "Kısaca",
+    "hLoc": "Konum",
+    "hPhotos": "Fotoğraflar",
+    "galHint": "Büyütmek için bir fotoğrafa dokunun",
+    "s1": "Mom's Kitchen, Kos şehrinde bir annenin ailesiyle birlikte ev yapımı Yunan yemekleri pişirdiği küçük bir aile restoranıdır. Vejetaryen ve vegan yemeklere de aynı özen gösterilir.",
+    "s2": "Vegan musakka, vegan gyros ve vegan fetalı Yunan salatası gibi yemekler sipariş edebilirsiniz. Paylaşmak için dolmades, humus ve ızgara sebzeler bulunur.",
+    "s3": "Porsiyonlar bol, ortam ise sıcaktır. İçeride veya dışarıda, yeşilliklerin altındaki terasta oturabilirsiniz.",
+    "f1T": "Mekan türü",
+    "f1": "Küçük Yunan aile restoranı",
+    "f2T": "Bilinen özelliği",
+    "f2": "Ev yapımı vegan musakka, vegan gyros ve mezeler",
+    "f3T": "Adres",
+    "f3": "Nafklirou 13, Kos şehri",
+    "f4T": "Açılış saatleri",
+    "f4": "Her gün 10:00 – 23:00",
+    "f5T": "Bilmekte fayda var",
+    "f5": "Ağaçların altında teras",
+    "btn1": "Ara",
+    "btn2": "Facebook",
+    "altHero": "Gün ışığında Mom's Kitchen'ın ön cephesi ve terası",
+    "alt1": "Mom's Kitchen'da vegan musakka",
+    "alt2": "Mom's Kitchen'da dolmades, sarımsaklı mantar, humus ve ızgara sebzeler",
+    "alt3": "Mom's Kitchen'da vegan fetalı Yunan salatası",
+    "alt4": "Mom's Kitchen'da vegan köfteli arrabbiata makarna",
+    "alt5": "Mom's Kitchen'da vegan gyros",
+    "alt6": "Mom's Kitchen'da vegan fetalı ızgara sebzeler",
+    "alt7": "Mom's Kitchen'ın girişi",
+    "alt8": "Mom's Kitchen'ın yeşillikler arasındaki terası",
+    "alt9": "Mom's Kitchen'da gölgeli teras",
+    "closePhoto": "Kapat"
+  },
+  "es": {
+    "title": "Mom's Kitchen",
+    "hStory": "Comida griega casera, también vegana",
+    "hFacts": "En breve",
+    "hLoc": "Ubicación",
+    "hPhotos": "Fotos",
+    "galHint": "Toca una foto para ampliarla",
+    "s1": "Mom's Kitchen es un pequeño restaurante familiar de la ciudad de Kos donde una madre cocina platos griegos caseros junto a su familia. Aquí se dedica la misma atención a la comida vegetariana y vegana.",
+    "s2": "Puedes pedir, entre otros platos, musaka vegana, gyros vegano y una ensalada griega con feta vegano. Para compartir hay dolmades, hummus y verduras a la parrilla.",
+    "s3": "Las raciones son abundantes y el ambiente es acogedor. Puedes sentarte dentro o fuera, en la terraza bajo la vegetación.",
+    "f1T": "Tipo de local",
+    "f1": "Pequeño restaurante familiar griego",
+    "f2T": "Conocido por",
+    "f2": "Musaka vegana casera, gyros vegano y meze",
+    "f3T": "Dirección",
+    "f3": "Nafklirou 13, Ciudad de Kos",
+    "f4T": "Horario",
+    "f4": "Todos los días 10:00 – 23:00",
+    "f5T": "Conviene saber",
+    "f5": "Terraza bajo los árboles",
+    "btn1": "Llamar",
+    "btn2": "Facebook",
+    "altHero": "Fachada y terraza de Mom's Kitchen a la luz del día",
+    "alt1": "Musaka vegana en Mom's Kitchen",
+    "alt2": "Dolmades, champiñones al ajillo, hummus y verduras a la parrilla en Mom's Kitchen",
+    "alt3": "Ensalada griega con feta vegano en Mom's Kitchen",
+    "alt4": "Pasta arrabbiata con albóndigas veganas en Mom's Kitchen",
+    "alt5": "Gyros vegano en Mom's Kitchen",
+    "alt6": "Verduras a la parrilla con feta vegano en Mom's Kitchen",
+    "alt7": "Entrada de Mom's Kitchen",
+    "alt8": "Terraza de Mom's Kitchen rodeada de vegetación",
+    "alt9": "Terraza con sombra en Mom's Kitchen",
+    "closePhoto": "Cerrar"
   }
-  var langBtn = document.getElementById('langBtn');
-  var langMenu = document.getElementById('langMenu');
-  function openMenu(){ langMenu.classList.add('open'); }
-  function closeMenu(){ langMenu.classList.remove('open'); }
-  langBtn.addEventListener('click', function(e){
-    e.stopPropagation();
-    langMenu.classList.contains('open') ? closeMenu() : openMenu();
+};
+</script>
+<script src="home-dict.js?v=67"></script>
+<script>Object.keys(window.HK_PAGE).forEach(function (l) { window.HK_DICT[l] = Object.assign(window.HK_DICT[l] || {}, window.HK_PAGE[l]); });</script>
+<script src="hello-kos-i18n.js?v=20261208a"></script>
+<script src="hk-hero.js?v=1"></script>
+<script src="home.js?v=67"></script>
+<script>
+(function () {
+  var KEY = "hk-favorites", ID = "vegan-moms-kitchen";
+  var ITEM = { id: ID, name: "Mom's Kitchen", photo: "img/hk/vegan-preview-moms-kitchen-hero.svg", link: "vegan-moms-kitchen.html" };
+  var btn = document.getElementById("favBtn");
+  function list() { try { var r = JSON.parse(localStorage.getItem(KEY) || "[]"); return Array.isArray(r) ? r : []; } catch (e) { return []; } }
+  function has() { return list().some(function (x) { return x && x.id === ID; }); }
+  function label() { var d = window.HK_DICT, l = document.documentElement.lang || "nl"; return (d && d[l] && d[l].favAdd) || "Bewaar als favoriet"; }
+  function render() { var on = has(); btn.classList.toggle("on", on); btn.setAttribute("aria-pressed", on ? "true" : "false"); btn.setAttribute("aria-label", label()); }
+  btn.addEventListener("click", function (e) {
+    e.preventDefault(); e.stopPropagation();
+    var on = has(), items = list().filter(function (x) { return x && x.id !== ID; });
+    if (!on) items.push(ITEM);
+    try { localStorage.setItem(KEY, JSON.stringify(items)); } catch (err) {}
+    try { document.dispatchEvent(new CustomEvent("hk-fav")); } catch (err) {}
+    render();
   });
-  document.addEventListener('click', closeMenu);
-  document.querySelectorAll('.lang-option').forEach(function(btn){
-    btn.addEventListener('click', function(){ setLang(btn.getAttribute('data-lang')); });
-  });
-  setLang(localStorage.getItem('hk-lang') || 'nl');
+  document.addEventListener("hk-fav", render);
+  document.addEventListener("hk-lang", render);
+  window.addEventListener("storage", function (e) { if (e.key === KEY) render(); });
+  render();
+  var lb = document.getElementById("lbLb"), lbImg = document.getElementById("lbLbImg");
+  document.querySelectorAll("img.hk-zoom").forEach(function (im) { im.addEventListener("click", function () { lbImg.src = im.src; lb.hidden = false; }); });
+  document.getElementById("lbLbClose").addEventListener("click", function () { lb.hidden = true; });
+  lb.addEventListener("click", function (e) { if (e.target === lb) lb.hidden = true; });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !lb.hidden) lb.hidden = true; });
 })();
 </script>
-<script src="hello-kos-i18n.js?v=20261208a"></script>
 <script src="hk-click.js?v=2" defer></script>
+<script>
+(function(){function setAlt(){var d=(window.HK_PAGE||{})[document.documentElement.lang]||window.HK_PAGE.nl;document.querySelectorAll("img[data-alt]").forEach(function(im){var v=d[im.getAttribute("data-alt")];if(v)im.alt=v;});}
+setAlt();new MutationObserver(setAlt).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});})();
+</script>
+<script>
+(function(){function setClose(){var d=(window.HK_PAGE||{})[document.documentElement.lang]||window.HK_PAGE.nl;document.getElementById("lbLbClose").setAttribute("aria-label",d.closePhoto);}
+setClose();new MutationObserver(setClose).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});})();
+</script>
 </body>
 </html>

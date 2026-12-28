@@ -153,7 +153,7 @@ function pageRecord(file, html) {
 }
 
 const files = fs.readdirSync(ROOT).filter(function (name) {
-  return name.endsWith(".html") && !name.startsWith("preview-") && name !== "index.html" && name !== "beheer.html" && name !== "pushbericht.html" && name !== "transfer-voorbeeld.html" && name !== "broodjes-coffee-house.html";
+  return name.endsWith(".html") && !name.startsWith("preview-") && name !== "index.html" && name !== "beheer.html" && name !== "pushbericht.html" && name !== "transfer-voorbeeld.html" && name !== "broodjes-coffee-house.html" && name !== "vegan-o-nikos.html";
 }).sort();
 
 const pages = [];
