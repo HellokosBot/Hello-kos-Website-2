@@ -1,149 +1,548 @@
 <!DOCTYPE html>
-<html lang="nl" data-hk-own="1">
+<html lang="nl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1">
-  <meta name="theme-color" content="#0D1F1F">
-  <title>N-Joy – Hello Kos</title>
-  <style>
-    :root {
-      --petrol: #3A9A9A; --petrol-dark: #2A7A7A; --petrol-deep: #1A4A4A;
-      --bg: #0D1A1A; --bg-card: #152525; --bg-header: rgba(13, 26, 26, 0.92);
-      --text: #E8EDE8; --text-soft: #A0B0A0;
-      --border: rgba(58, 154, 154, 0.18); --gold: #E0B040; --gold-dark: #C4920F;
-      --safe-top: env(safe-area-inset-top, 0px); --safe-bottom: env(safe-area-inset-bottom, 0px);
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: var(--bg); color: var(--text); line-height: 1.55;
-      padding-top: var(--safe-top); padding-bottom: var(--safe-bottom);
-    }
-    .app-header {
-      position: sticky; top: 0; z-index: 100;
-      display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
-      padding: 14px 16px; background: var(--bg-header);
-      backdrop-filter: blur(18px); border-bottom: 1px solid var(--border);
-    }
-    .logo { grid-column: 2; justify-self: center; display: flex; align-items: center; gap: 8px; text-decoration: none; }
-    .logo-icon { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(145deg, #F0C040, #D4A017); display: flex; align-items: center; justify-content: center; color: #FFFDF5; font-size: 20px; }
-    .logo-text { font-size: 1.2rem; font-weight: 700; color: var(--gold); font-family: Georgia, serif; }
-    .logo-text span { color: var(--gold-dark); font-style: italic; }
-    .lang-wrap { grid-column: 3; justify-self: end; position: relative; }
-    .lang-btn { display: flex; align-items: center; gap: 6px; background: rgba(58,154,154,0.15); border: 1px solid var(--border); color: var(--text); font-weight: 700; font-size: 0.85rem; padding: 6px 10px; border-radius: 20px; cursor: pointer; }
-    .lang-menu { display: none; position: absolute; right: 0; top: 44px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; min-width: 140px; box-shadow: 0 8px 24px rgba(0,0,0,0.4); z-index: 200; }
-    .lang-menu.open { display: block; }
-    .lang-option { display: flex; align-items: center; gap: 8px; width: 100%; padding: 10px 14px; background: none; border: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
-    .lang-option:hover, .lang-option.active { background: rgba(58,154,154,0.18); }
-    .main { max-width: 480px; margin: 0 auto; padding: 0 0 40px; }
-    .hero { position: relative; width: 100%; aspect-ratio: 16/11; overflow: hidden; background: #1a2525; }
-    .hero img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .hero-cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 28px 16px 14px; background: linear-gradient(to top, rgba(0,0,0,0.6), transparent); color: #fff; }
-    .hero-cap h1 { font-size: 1.5rem; font-weight: 800; margin-top: 2px; letter-spacing: -0.02em; }
-    .content { padding: 16px 16px 0; }
-    .block { background: var(--bg-card); border-radius: 16px; padding: 15px 16px; margin-bottom: 12px; border: 1px solid var(--border); }
-    .block h2 { font-size: 1rem; color: var(--text); margin-bottom: 8px; }
-    .block p { font-size: 0.92rem; color: var(--text); margin-bottom: 0; }
-    .img-full { margin: 0 0 12px; border-radius: 16px; overflow: hidden; border: 1px solid var(--border); }
-    .img-full img { width: 100%; display: block; max-height: 210px; object-fit: cover; }
-    .h-row { display: flex; justify-content: space-between; gap: 8px; padding: 5px 0; border-bottom: 1px solid var(--border); font-size: 0.86rem; }
-    .btn { display: flex; align-items: center; justify-content: center; width: 100%; padding: 13px 16px; border-radius: 14px; font-weight: 700; font-size: 0.9rem; text-decoration: none; }
-    .btn-map { background: var(--bg-card); color: var(--text); border: 2px solid var(--petrol); }
-    .map-row { display: flex; flex-direction: row; flex-wrap: nowrap; gap: 8px; width: 100%; margin: 8px 0 12px; }
-    .map-row .btn { flex: 1 1 0; width: 0; min-width: 0; gap: 6px; padding: 12px 8px; font-size: 0.82rem; }
-    .map-row .pin { flex: 0 0 16px; width: 16px; height: 16px; }
-    .footer { text-align: center; padding: 16px; font-size: 0.75rem; color: var(--text-soft); }
-    .footer a { color: var(--petrol); text-decoration: none; }
-    .act-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; margin: 4px 0 12px; max-width: 100%; }
-    .act-row .pill { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: auto; max-width: 100%; box-sizing: border-box; padding: 10px 16px; border-radius: 999px; font-weight: 700; font-size: 0.92rem; line-height: 1.15; text-decoration: none; }
-    .act-row .pill svg { width: 18px; height: 18px; flex: 0 0 18px; display: block; }
-    .act-row .pill-call, .act-row .pill-book { background: var(--petrol); color: #fff; }
-    .act-row .pill-wa { background: #25D366; color: #fff; }
-  
-    .photo-gallery { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 12px; }
-    .photo-gallery img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; display: block; border: 1px solid var(--border); }
-    .photo-gallery img.wide { grid-column: 1 / -1; aspect-ratio: 16/10; }
-  </style>
-<link rel="stylesheet" href="hello-kos.css">
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#efe2c6">
+<title>N-Joy – Beste broodjes – Hello Kos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="home.css?v=68">
+<link rel="stylesheet" href="hk-hero.css?v=1">
+<link rel="stylesheet" href="hk-phone-deck.css?v=7">
+<style>
+html, body { background: #efe2c6; color-scheme: light; }
+.phone.tn-page.lb-page { background: #efe2c6; }
+.phone.lb-page .banner.banner-tn > img {
+  object-position: center 40%;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 82%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 82%, transparent 100%);
+}
+.phone.lb-page .banner.banner-tn .brand { left: 4%; right: auto; transform: none; top: 0; width: 50%; filter: none; }
+.phone.lb-page .banner.banner-tn .hero-title {
+  position: absolute; left: 14px; right: auto; bottom: 14%; top: auto; z-index: 4; margin: 0; max-width: 65%;
+  text-align: left; color: #fff; font-family: "Manrope", "Segoe UI", sans-serif;
+  font-size: 1.45rem; font-weight: 700; line-height: 1.2;
+  text-shadow: none;
+}
+.phone.lb-page .tn h2 { font-size: 1.05rem; font-weight: 800; line-height: 1.3; color: #111; }
+.phone.lb-page .tn p { font-size: 0.96rem; font-weight: 500; line-height: 1.55; color: #1b1b1b; }
+.phone.tn-page.lb-page > .sheet { margin-top: -16px !important; padding-top: 0; background: transparent; }
+.phone.lb-page .tn { padding-top: 0; }
+.phone.lb-page .tn-bleed,
+.phone.lb-page .tn-bleed.hk-hero-bleed {
+  position: absolute; left: 0; right: 0; top: 51.25cqw; height: calc(11.25cqw + 230px); z-index: 0;
+  background: none !important; overflow: hidden; pointer-events: none;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 35%, rgba(0,0,0,.45) 65%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 35%, rgba(0,0,0,.45) 65%, transparent 100%);
+}
+.phone.lb-page .tn-bleed::before { display: none; }
+.phone.lb-page .tn-bleed .ext {
+  position: absolute; left: -6%; width: 112%; top: 0; height: 62.5cqw;
+  object-fit: cover; object-position: center 50%;
+  transform: scaleY(-1); filter: blur(22px) saturate(1.15); pointer-events: none;
+}
+.phone.lb-page .map-row { display: flex; flex-direction: row; flex-wrap: nowrap; gap: 8px; margin: 10px 0 0; }
+.phone.lb-page .map-btn {
+  flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 10px 8px; background: #c2bba9; color: #12393b; border: 1px solid #b7b09a; border-radius: 14px;
+  font-weight: 800; font-size: .95rem; text-decoration: none; box-shadow: 0 3px 0 #a89f88;
+}
+.phone.lb-page .map-btn:active, .phone.lb-page .map-btn.hk-pressed {
+  background: #7a6b50; color: #fff; transform: translateY(2px); box-shadow: inset 0 2px 5px rgba(0,0,0,.16);
+}
+.phone.lb-page .map-logo { width: 24px; height: 24px; flex: 0 0 24px; display: block; object-fit: contain; background: transparent; }
+.phone.lb-page .hero-tools { position: absolute; top: 10px; right: 10px; z-index: 6; display: flex; gap: 8px; }
+.phone.lb-page .fav-btn { width: 38px; height: 38px; border: 0; padding: 0; border-radius: 50%; background: rgba(255,255,255,.94); box-shadow: 0 2px 8px rgba(0,0,0,.28); display: flex; align-items: center; justify-content: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.phone.lb-page .fav-btn svg { width: 21px; height: 21px; display: block; }
+.phone.lb-page .fav-btn path { fill: none; stroke: #c81e4f; stroke-width: 2.2; }
+.phone.lb-page .fav-btn.on path { fill: #e0245e; stroke: #e0245e; }
+.phone.lb-page .fav-btn:active { transform: scale(.9); }
+.phone.lb-page .lb-intro { position: relative; margin: 0 0 14px; padding: 15px 16px; background: #fbf3dc; border: 1px solid #c2bba9; border-left: 5px solid #e6a825; border-radius: 18px; color: #1b1b1b; box-shadow: 0 2px 6px rgba(0,0,0,.06); }
+.phone.lb-page .lb-intro h2 { margin: 0 0 8px; }
+.phone.lb-page .lb-intro p { margin: 0; }
+.phone.lb-page .facts { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 10px; }
+.phone.lb-page .facts li { display: flex; gap: 10px; align-items: flex-start; font-size: .92rem; line-height: 1.45; color: #1b1b1b; }
+.phone.lb-page .facts b { display: block; font-size: .82rem; letter-spacing: .01em; color: #5a5340; font-weight: 800; }
+.phone.lb-page .f-ic { width: 32px; height: 32px; flex: 0 0 32px; border-radius: 10px; background: #efe2c6; border: 1px solid #d5cebe; display: flex; align-items: center; justify-content: center; font-size: 1rem; }
+#lbLb {
+  position: fixed; inset: 0; z-index: 9999; background: rgba(0,0,0,.92);
+  display: flex; align-items: center; justify-content: center; padding: 16px;
+}
+#lbLb[hidden] { display: none; }
+#lbLb img { max-width: 100%; max-height: 92vh; border-radius: 10px; object-fit: contain; }
+#lbLbClose {
+  position: fixed; top: 14px; right: 14px; width: 42px; height: 42px; border-radius: 50%;
+  background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.35); color: #fff;
+  font-size: 1.3rem; font-weight: 800; cursor: pointer;
+}
+.phone.lb-page .lb-intro p + p { margin-top: 10px; }
+.phone.lb-page .story-photo { margin: 12px 0; border-radius: 14px; overflow: hidden; border: 1px solid #d5cebe; background: #fff; }
+.phone.lb-page .story-photo img { width: 100%; height: auto; display: block; cursor: zoom-in; }
+.phone.lb-page .banner.banner-tn .brand { filter: none !important; }
+.phone.lb-page .banner.banner-tn .hk-brand-tagline text { fill: #111 !important; }
+.phone.lb-page .f-ic svg { width: 18px; height: 18px; display: block; }
+.phone.lb-page .tn-card { margin: 0 0 14px; padding: 15px 16px; background: #fbf3dc; border: 1px solid #c2bba9; border-radius: 18px; color: #1b1b1b; box-shadow: 0 2px 6px rgba(0,0,0,.06); }
+.phone.lb-page .tn-card h2 { margin: 0 0 6px; }
+.phone.lb-page .contact-row { display: flex; flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 12px 0 0; }
+.phone.lb-page .contact-row .map-btn { color: #1b1a17; white-space: nowrap; flex: 0 1 auto; min-width: 0; padding: 10px 14px; }
+.phone.lb-page .contact-row .map-btn span { white-space: nowrap; }
+.phone.lb-page .contact-row .map-btn svg { color: #1b1a17; }
+.phone.lb-page .gal-hint { margin: 0 0 10px; font-size: .82rem; font-weight: 600; color: #5a5340; }
+.phone.lb-page .photo-gallery { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.phone.lb-page .photo-gallery img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; display: block; border: 1px solid #d5cebe; cursor: zoom-in; background: #fff; }
+.phone.lb-page .banner.banner-tn .brand,
+.phone.lb-page .banner.banner-tn .brand img { filter: none !important; -webkit-filter: none !important; box-shadow: none !important; }
+
+.phone.lb-page .banner.banner-tn > img { object-position: center 50%; }
+.phone.lb-page .banner.banner-tn .hero-title { text-shadow: none !important; -webkit-text-stroke: 0 !important; filter: none !important; color: #111; }
+.phone.lb-page .banner.banner-tn .brand, .phone.lb-page .banner.banner-tn .brand * { filter: none !important; -webkit-filter: none !important; box-shadow: none !important; text-shadow: none !important; }
+.phone.lb-page .contact-row .map-btn { color: #111; }
+.phone.tn-page.lb-page .banner.banner-tn > img { object-position: 50% 50%; }
+.phone.tn-page.lb-page .banner.banner-tn .hero-title { text-shadow: none !important; -webkit-text-stroke: 0 !important; filter: none !important; color: #fff !important; background: none !important; }
+.phone.tn-page.lb-page .banner.banner-tn .brand, .phone.tn-page.lb-page .banner.banner-tn .brand * { filter: none !important; -webkit-filter: none !important; box-shadow: none !important; text-shadow: none !important; z-index: 3; }
+.phone.lb-page .contact-row .map-btn, .phone.lb-page .contact-row .map-btn svg { color: #111; }
+.phone.tn-page.lb-page .banner.banner-tn { height: 130cqw; aspect-ratio: auto; }
+.phone.tn-page.lb-page .banner.banner-tn > img {
+ object-position: 50% 50%;
+ -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 88%, rgba(0,0,0,.82) 92%, rgba(0,0,0,.45) 96%, transparent 100%);
+ mask-image: linear-gradient(180deg, #000 0%, #000 88%, rgba(0,0,0,.82) 92%, rgba(0,0,0,.45) 96%, transparent 100%);
+}
+.phone.tn-page.lb-page .tn-bleed,
+.phone.tn-page.lb-page .tn-bleed.hk-hero-bleed {
+ top: 114cqw;
+ height: calc(16cqw + 230px);
+ -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 12%, #000 35%, rgba(0,0,0,.78) 52%, rgba(0,0,0,.45) 70%, rgba(0,0,0,.18) 86%, transparent 100%);
+ mask-image: linear-gradient(180deg, transparent 0%, #000 12%, #000 35%, rgba(0,0,0,.78) 52%, rgba(0,0,0,.45) 70%, rgba(0,0,0,.18) 86%, transparent 100%);
+}
+.phone.tn-page.lb-page .tn-bleed .ext {
+ top: -20px; height: calc(100% + 40px);
+ object-position: center 100%;
+ transform: scaleY(-1);
+}
+.phone.tn-page.lb-page .banner.banner-tn .hero-title { bottom: 25px; left: 16px; right: auto; text-align: left; font-size: 1.8rem; font-weight: 800; }
+
+.phone.tn-page.lb-page .banner.banner-tn .banner-shade {
+ display: block; z-index: 1;
+ background:
+   linear-gradient(180deg, rgba(255,250,238,.70) 0%, rgba(255,250,238,.45) 18%, rgba(255,250,238,0) 36%),
+   radial-gradient(ellipse 65% 24% at 0% 91%, rgba(20,24,28,.78) 0%, rgba(20,24,28,.65) 30%, rgba(20,24,28,.30) 65%, rgba(20,24,28,0) 100%);
+}
+
+.phone.tn-page.lb-page .banner.banner-tn > img { object-position: 50% 50%; }
+.phone.tn-page.lb-page .banner.banner-tn .hero-title { text-shadow: none !important; -webkit-text-stroke: 0 !important; filter: none !important; color: #fff !important; background: none !important; left: 16px; right: auto; text-align: left; max-width: calc(100% - 32px); }
+.phone.lb-page .contact-row .map-btn { box-sizing: border-box; min-height: 44px; white-space: nowrap; font-size: .86rem; padding: 10px 10px; gap: 6px; }
+.phone.lb-page .contact-row .map-btn svg { width: 20px; height: 20px; flex: 0 0 20px; }
+.phone.tn-page.lb-page .banner.banner-tn { height: 120cqw; aspect-ratio: auto; }
+.phone.tn-page.lb-page .banner.banner-tn > img { object-position: 50% 50%; }
+.phone.tn-page.lb-page .tn-bleed,
+.phone.tn-page.lb-page .tn-bleed.hk-hero-bleed { top: 105.60cqw; height: calc(14.40cqw + 230px); }
+.phone.tn-page.lb-page .banner.banner-tn .hero-title { text-shadow: none !important; -webkit-text-stroke: 0 !important; filter: none !important; color: #fff !important; background: none !important; left: 16px; right: auto; text-align: left; max-width: calc(100% - 32px); }
+.phone.lb-page .contact-row .map-btn { box-sizing: border-box; min-height: 44px; white-space: nowrap; font-size: .86rem; padding: 10px 10px; gap: 6px; }
+.phone.lb-page .contact-row .map-btn svg { width: 20px; height: 20px; flex: 0 0 20px; }
+.phone.lb-page .contact-row { display: flex; flex-wrap: wrap; justify-content: center; }
+.phone.lb-page .contact-row .map-btn, .phone.lb-page .contact-row .map-btn svg { color: #111; }
+.phone.lb-page .contact-row .map-btn { white-space: nowrap; }
+.phone.tn-page.lb-page .contact-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.phone.tn-page.lb-page .contact-row .map-btn { padding: 10px 7px; gap: 4px; font-size: .82rem; }
+.phone.tn-page.lb-page .contact-row .map-btn svg { width: 17px; height: 17px; flex: 0 0 17px; }
+.phone.tn-page.lb-page .banner.banner-tn { height: 120cqw; aspect-ratio: auto; }
+.phone.tn-page.lb-page .banner.banner-tn > img { object-position: 50% 50%; }
+.phone.tn-page.lb-page .tn-bleed,
+.phone.tn-page.lb-page .tn-bleed.hk-hero-bleed { top: 105.60cqw; height: calc(14.40cqw + 230px); }
+.phone.tn-page.lb-page .banner.banner-tn .hero-title { text-shadow: none !important; -webkit-text-stroke: 0 !important; filter: none !important; color: #fff !important; background: none !important; left: 16px; right: auto; text-align: left; max-width: calc(100% - 32px); overflow-wrap: normal; }
+.phone.lb-page .contact-row { display: flex; flex-wrap: wrap; justify-content: center; }
+.phone.lb-page .contact-row .map-btn, .phone.lb-page .contact-row .map-btn svg { color: #111; }
+.phone.lb-page .contact-row .map-btn { white-space: nowrap; }
+.phone.lb-page .back-overview { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; margin: 0 0 14px; padding: 10px 14px; border-radius: 14px; background: #c2bba9; color: #111; font-weight: 800; text-decoration: none; white-space: nowrap; }
+.phone.lb-page .hero-back { position: absolute; left: 12px; bottom: auto; top: auto; }
+.phone.lb-page .hero-back-link { width: 38px; height: 38px; border-radius: 50%; background: rgba(255,255,255,.94); box-shadow: 0 2px 8px rgba(0,0,0,.28); display: flex; align-items: center; justify-content: center; color: #111; text-decoration: none; }
+.phone .banner .hero-title, .phone .lk-title { text-shadow: none !important; -webkit-text-stroke: 0 !important; filter: none !important; }
+</style>
 <link rel="stylesheet" href="hk-click.css?v=2">
-</head>
+<link rel="icon" href="data:,"></head>
 <body>
-  <header class="app-header">
-  <div class="nav-btns">
-    <a class="nav-btn" href="index.html" title="Home">🏠</a>
-    <a class="nav-btn" href="javascript:history.back()" title="Terug">←</a>
-  </div>
-  <a class="logo" href="index.html"><span class="logo-icon">🔅</span><span class="logo-text">Hello <span>Kos</span></span></a>
-  <div class="lang-wrap">
-    <button class="lang-btn" id="langBtn" type="button" aria-haspopup="true" aria-expanded="false"><span id="flag">🇳🇱</span> <span id="code">NL</span></button>
-    <div class="lang-menu" id="langMenu">
-      <button class="lang-option" data-lang="nl" data-flag="🇳🇱" type="button">🇳🇱 Nederlands</button>
-      <button class="lang-option" data-lang="de" data-flag="🇩🇪" type="button">🇩🇪 Deutsch</button>
-      <button class="lang-option" data-lang="en" data-flag="🇬🇧" type="button">🇬🇧 English</button>
-      <button class="lang-option" data-lang="it" data-flag="🇮🇹" type="button">🇮🇹 Italiano</button>
-      <button class="lang-option" data-lang="tr" data-flag="🇹🇷" type="button">🇹🇷 Türkçe</button>
-      <button class="lang-option" data-lang="es" data-flag="🇪🇸" type="button">🇪🇸 Español</button>
+<div class="phone tn-page lb-page hk-hero-host">
+  <header class="banner banner-tn">
+    <img src="img/hk/broodjes-preview-n-joy-hero.svg" class="hk-zoom" alt="Nieuwe voorkant van N-Joy met krijtbord en kat" data-alt="altHero">
+    <div class="banner-shade"></div>
+    <div class="brand brand--tl">
+      <img src="img/hk/logo-header-darksun.svg" data-hk-logo="1" width="977" height="418" alt="Hello Kos">
+      <svg class="brand-tagline hk-brand-tagline" viewBox="0 0 977 418" aria-hidden="true" focusable="false"><text data-i18n="tagline" x="524" y="374" text-anchor="middle" dominant-baseline="central">Kos in je broekzak</text></svg>
     </div>
+    <div class="hero-tools"><button type="button" class="fav-btn" id="favBtn" data-fav="broodjes-n-joy" aria-pressed="false" aria-label="Bewaar als favoriet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.7-9.4-9.3C1.2 8.3 3.4 5 6.8 5c2 0 3.5 1.1 4.2 2.6h2C13.7 6.1 15.2 5 17.2 5c3.4 0 5.6 3.3 4.2 6.7C19.5 16.3 12 21 12 21z"/></svg></button>
+    </div>
+    <h1 class="hero-title" data-i18n="title">N-Joy</h1>
+  </header>
+  <div class="tn-bleed hk-hero-bleed" aria-hidden="true"><img class="ext" src="img/hk/broodjes-preview-n-joy-hero.svg" alt=""></div>
+  <div class="sheet">
+    <main class="tn">
+      <section class="lb-intro">
+        <h2 data-i18n="hStory">Nederlandse broodjes met zelfgemaakte vullingen</h2>
+        <div id="readText">
+          <p data-i18n="s1">N-Joy is een Nederlandse broodjeszaak die binnen Kos-stad is verhuisd naar Porfiriou 11, richting Lambi. Veel van de spreads, salades en vullingen maken ze zelf.</p>
+          <figure class="story-photo"><img src="img/hk/broodjes-preview-n-joy-01.svg" class="hk-zoom" alt="Belegd broodje bij N-Joy" loading="lazy" data-alt="alt1"></figure>
+          <p data-i18n="s2">Naast broodjes met vlees zijn er veel vegetarische en vegan keuzes, bijvoorbeeld met gegrilde groenten, hummus, falafel of avocado.</p>
+          <figure class="story-photo"><img src="img/hk/broodjes-preview-n-joy-02.svg" class="hk-zoom" alt="Open broodjes met verschillende soorten beleg bij N-Joy" loading="lazy" data-alt="alt2"></figure>
+          <p data-i18n="s3">Naast de broodjeszaak is N-Joy ook een charity shop: ze verkopen er spulletjes en houden daarnaast braderietjes. De opbrengst daarvan gaat naar de zwerfkatten op Kos.</p>
+          <figure class="story-photo"><img src="img/hk/broodjes-preview-n-joy-10.svg" class="hk-zoom" alt="Donkere meergranenbaguette met ham, kaas, ei en groenten bij N-Joy" loading="lazy" data-alt="alt10"></figure>
+        </div>
+      </section>
+
+      <section class="tn-card">
+        <h2 data-i18n="hFacts">In het kort</h2>
+        <ul class="facts">
+          <li><span aria-hidden="true" class="f-ic"><svg viewbox="0 0 24 24"><path d="M7 3v7a2 2 0 0 0 4 0V3M9 10v11M16 3c-1.5 1.5-2 4-2 6.5 0 1.5.8 2.5 2 2.5v9" fill="none" stroke="#12393b" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path></svg></span><span><b data-i18n="f1T">Soort zaak</b><span data-i18n="f1">Nederlandse broodjeszaak</span></span></li>
+          <li><span aria-hidden="true" class="f-ic"><svg viewbox="0 0 24 24"><path d="M19 4C11 4 6 9 6 17c0 1.5.3 2.5.8 3C13.5 20 19 14.5 19 4zM6 20l7-7" fill="none" stroke="#12393b" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path></svg></span><span><b data-i18n="f2T">Bekend om</b><span data-i18n="f2">Zelfgemaakte vullingen en vegetarische en vegan broodjes</span></span></li>
+          <li><span aria-hidden="true" class="f-ic"><svg viewbox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 1 1 13 0c0 5.4-6.5 11-6.5 11z" fill="none" stroke="#12393b" stroke-linejoin="round" stroke-width="1.8"></path><circle cx="12" cy="10" fill="none" r="2.2" stroke="#12393b" stroke-width="1.8"></circle></svg></span><span><b data-i18n="f3T">Adres</b><span data-i18n="f3">Porfiriou 11, Kos-stad (richting Lambi)</span></span></li>
+          <li><span aria-hidden="true" class="f-ic"><svg viewbox="0 0 24 24"><circle cx="12" cy="12" fill="none" r="8.5" stroke="#12393b" stroke-width="1.8"></circle><path d="M12 7.5V12l3 2" fill="none" stroke="#12393b" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path></svg></span><span><b data-i18n="f4T">Openingstijden</b><span data-i18n="f4">Elke dag 10:00 – 18:00</span></span></li>
+          <li><span aria-hidden="true" class="f-ic"><svg viewbox="0 0 24 24"><rect fill="none" height="15" rx="2" stroke="#12393b" stroke-width="1.8" width="16" x="4" y="5"></rect><path d="M4 10h16M8 3v4M16 3v4M8.5 15l2.5 2.5 4.5-4.5" fill="none" stroke="#12393b" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path></svg></span><span><b data-i18n="f5T">Handig om te weten</b><span data-i18n="f5">Charity shop voor zwerfkatten op Kos</span></span></li>
+        </ul>
+        <div class="contact-row">
+          <a class="map-btn" href="tel:+306981733076"><svg class="map-logo" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1 11.4 11.4 0 0 0 .57 3.6 1 1 0 0 1-.25 1L6.6 10.8z"/></svg><span data-i18n="btn1">Bellen</span></a>
+          <a class="map-btn" href="https://www.instagram.com/njoykos/" target="_blank" rel="noopener"><svg class="map-logo" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="3.4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="16.6" cy="7.4" r="1" fill="currentColor"/></svg><span data-i18n="btn2">Instagram</span></a>
+          <a class="map-btn" href="https://www.facebook.com/p/N-Joy-Kos-100087891230935/" target="_blank" rel="noopener"><svg class="map-logo" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M14 8.5V7.2c0-.7.2-1.2 1.2-1.2H16.5V3.5h-2.1C12.2 3.5 11 4.8 11 7v1.5H9v2.7h2V20.5h3V11.2h2.2l.3-2.7H14z" fill="currentColor"/></svg><span data-i18n="btn3">Facebook</span></a>
+        </div>
+      </section>
+<section class="tn-card">
+<h2 data-i18n="hLoc">Locatie</h2>
+<div class="map-row">
+<a class="map-btn" href="https://www.google.com/maps/search/?api=1&amp;query=36.9013105%2C27.2839411" rel="noopener" target="_blank"><img alt="" class="map-logo" height="24" src="img/icons/google-maps.png" width="24"/><span>Google</span></a>
+<a class="map-btn" href="https://maps.apple.com/?q=36.9013105%2C27.2839411" rel="noopener" target="_blank"><img alt="" class="map-logo" height="24" src="img/icons/apple-maps.png" width="24"/><span>Apple</span></a>
+</div>
+</section>
+      <section class="tn-card">
+        <h2 data-i18n="hPhotos">Foto’s</h2>
+        <p class="gal-hint" data-i18n="galHint">Tik op een foto om hem groter te bekijken</p>
+        <div class="photo-gallery">
+          <img src="img/hk/broodjes-preview-n-joy-03.svg" class="hk-zoom" alt="Baguette met zalm bij N-Joy" loading="lazy" data-alt="alt3">
+          <img src="img/hk/broodjes-preview-n-joy-04.svg" class="hk-zoom" alt="Broodje en drankje bij N-Joy" loading="lazy" data-alt="alt4">
+          <img src="img/hk/broodjes-preview-n-joy-05.svg" class="hk-zoom" alt="Lunch met brood bij N-Joy" loading="lazy" data-alt="alt5">
+          <img src="img/hk/broodjes-preview-n-joy-06.svg" class="hk-zoom" alt="Mand met vers brood bij N-Joy" loading="lazy" data-alt="alt6">
+          <img src="img/hk/broodjes-preview-n-joy-07.svg" class="hk-zoom" alt="Toonbank van N-Joy" loading="lazy" data-alt="alt7">
+          <img src="img/hk/broodjes-preview-n-joy-08.svg" class="hk-zoom" alt="Interieur van N-Joy" loading="lazy" data-alt="alt8">
+          <img src="img/hk/broodjes-preview-n-joy-11.svg" class="hk-zoom" alt="Twee halve baguettes op een blauw bord bij N-Joy" loading="lazy" data-alt="alt11">
+          <img src="img/hk/broodjes-preview-n-joy-12.svg" class="hk-zoom" alt="Warme satébaguette met pindasaus bij N-Joy" loading="lazy" data-alt="alt12">
+          <img src="img/hk/broodjes-preview-n-joy-13.svg" class="hk-zoom" alt="Donkere baguette met brie, rucola, komkommer en honing bij N-Joy" loading="lazy" data-alt="alt13">
+          <img src="img/hk/broodjes-preview-n-joy-14.svg" class="hk-zoom" alt="Baguette met filet americain en ei bij N-Joy" loading="lazy" data-alt="alt14">
+          <img src="img/hk/broodjes-preview-n-joy-15.svg" class="hk-zoom" alt="Twee gevulde baguettes in meeneemdozen bij N-Joy" loading="lazy" data-alt="alt15">
+        </div>
+      </section>
+
+    </main>
   </div>
-</header>
+</div>
+
+<div id="lbLb" hidden role="dialog" aria-modal="true">
+  <button type="button" id="lbLbClose" aria-label="Sluiten">✕</button>
+  <img id="lbLbImg" src="" alt="">
+</div>
+
+<nav class="dock">
+  <a href="index.html"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1v-9.5z"/></svg></span><span data-i18n="navHome">Home</span></a>
+  <a href="account.html"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4zm0 2c-4.2 0-7 2.1-7 4.2V20h14v-1.8C19 16.1 16.2 14 12 14z"/></svg></span><span data-i18n="navAccount">Mijn account</span></a>
+  <a href="verlanglijst.html"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 4.6-7 9-7 9z"/></svg></span><span data-i18n="navFav">Favorieten</span></a>
+  <button type="button" id="homeSettings"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm9 4-2.1.6a7.7 7.7 0 0 1-.8 1.9l1.2 1.8-1.8 1.8-1.8-1.2a7.7 7.7 0 0 1-1.9.8L12 21l-.6-2.1a7.7 7.7 0 0 1-1.9-.8l-1.8 1.2-1.8-1.8 1.2-1.8a7.7 7.7 0 0 1-.8-1.9L3 12l2.1-.6a7.7 7.7 0 0 1 .8-1.9L4.7 7.7 6.5 5.9l1.8 1.2a7.7 7.7 0 0 1 1.9-.8L12 3l.6 2.1c.7.1 1.3.4 1.9.8l1.8-1.2 1.8 1.8-1.2 1.8c.4.6.7 1.2.8 1.9L21 12z"/></svg></span><span data-i18n="navSet">Instellingen</span></button>
+  <button type="button" id="langBtn" aria-haspopup="true" aria-expanded="false"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 12h16M12 4c2.5 2.4 2.5 13.6 0 16M12 4c-2.5 2.4-2.5 13.6 0 16" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span><span><span id="flag">🇳🇱</span> <span data-i18n="navLang">Taal</span></span></button>
+</nav>
 <div class="overlay" id="overlay"></div>
-        <main class="main">
-    <div class="hero"><img src="img/hk/cat-njoy-02.jpg" alt="" loading="eager"><div class="hero-cap"><h1>N-Joy</h1></div></div>
-    <div class="content">
-      <div class="block"><h2 data-i18n="h1"></h2><p data-i18n="p1"></p></div>
-      <div class="img-full"><img src="img/hk/broodjes-njoy-01.jpg" alt="" loading="lazy"></div>
-      <div class="block"><h2 data-i18n="h2"></h2><p data-i18n="p2"></p></div>
-      <div class="img-full"><img src="img/hk/broodjes-njoy-02.jpg" alt="" loading="lazy"></div>
-      <div class="block"><h2 data-i18n="h3"></h2><p data-i18n="p3"></p></div>
-      <div class="img-full"><img src="img/hk/cat-njoy-04.jpg" alt="" loading="lazy"></div>
-      <div class="block"><h2 data-i18n="h4"></h2><p data-i18n="p4"></p></div>
-      <div class="act-row"><a class="pill pill-call" href="tel:+306981733076"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 7a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1 11.4 11.4 0 0 0 .57 3.6 1 1 0 0 1-.25 1z"/></svg><span data-i18n="callBtn"></span></a></div>
-      <div class="map-row">
-        <a class="btn btn-map" href="https://maps.app.goo.gl/52pYGAhpFPZmGuTQA" target="_blank" rel="noopener"><svg class="pin" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg><span data-i18n="gmaps"></span></a>
-        <a class="btn btn-map" href="https://maps.apple.com/?q=N-Joy%20Kos" target="_blank" rel="noopener"><svg class="pin" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg><span data-i18n="iphone"></span></a>
-      </div>
-      <div class="photo-gallery"><img src="img/hk/cat-njoy-03.jpg" alt="" loading="lazy"><img src="img/hk/cat-njoy-05.jpg" alt="" loading="lazy"></div>
-    </div>
-  </main>
-    <footer class="footer"><div>Hello Kos</div><p><a href="mailto:info@hellokos.com">info@hellokos.com</a></p></footer>
-<script>window.HK_DICT = {"nl": {"hoursH": "Openingstijden", "gmaps": "Google Maps", "iphone": "iPhone", "callBtn": "Bellen", "title": "N-Joy", "h1": "Nederlandse broodjes", "p1": "N-Joy is een gezellige Nederlandse broodjeszaak in Kos-stad. Hier serveren ze verse belegde broodjes en sandwiches met royaal beleg en veel keuze.", "h2": "Zelfgemaakt", "p2": "Veel van de spreads, salades en vullingen worden zelf gemaakt. Naast klassieke broodjes met vlees hebben ze een ruime selectie vegetarische en vegan opties, zoals gegrilde groenten, hummus, falafel, halloumi en avocado. Ook vind je er Nederlandse favorieten zoals kroketten en frikandellen.", "h3": "Goede doel", "p3": "Wat N-Joy extra bijzonder maakt, is dat het ook een charity shop is. Een deel van de opbrengst gaat naar de opvang en verzorging van zwerfkatten en -honden op Kos. Je ziet dan ook regelmatig katten in en rond de zaak. Soms liggen ze lekker te slapen op een stoel of komen ze even gedag zeggen.", "h4": "Huiselijk", "p4": "De sfeer is informeel, vriendelijk en huiselijk. Een fijne plek voor een lekkere lunch of snack met een Nederlandse touch op Kos.", "d0": "Maandag", "d1": "Dinsdag", "d2": "Woensdag", "d3": "Donderdag", "d4": "Vrijdag", "d5": "Zaterdag", "d6": "Zondag"}, "de": {"hoursH": "Öffnungszeiten", "gmaps": "Google Maps", "iphone": "iPhone", "callBtn": "Anrufen", "title": "N-Joy", "h1": "Niederländische Brote", "p1": "N-Joy ist eine gemütliche niederländische Broodjeszaak in Kos-Stadt. Hier servieren sie frische belegte Brote und Sandwiches mit reichlich Belag und viel Auswahl.", "h2": "Selbstgemacht", "p2": "Viele der Aufstriche, Salate und Füllungen werden selbst gemacht. Neben klassischen Broten mit Fleisch haben sie eine große Auswahl an vegetarischen und veganen Optionen, wie gegrilltes Gemüse, Hummus, Falafel, Halloumi und Avocado. Auch niederländische Favoriten wie Kroketten und Frikandellen findest du hier.", "h3": "Guter Zweck", "p3": "Was N-Joy besonders macht, ist dass es auch ein Charity-Shop ist. Ein Teil des Erlöses geht an die Aufnahme und Versorgung von Streunerkatzen und -hunden auf Kos. Du siehst deshalb regelmäßig Katzen in und um den Laden. Manchmal liegen sie gemütlich auf einem Stuhl oder kommen kurz hallo sagen.", "h4": "Häuslich", "p4": "Die Atmosphäre ist ungezwungen, freundlich und häuslich. Ein feiner Ort für ein gutes Mittagessen oder einen Snack mit niederländischem Touch auf Kos.", "d0": "Montag", "d1": "Dienstag", "d2": "Mittwoch", "d3": "Donnerstag", "d4": "Freitag", "d5": "Samstag", "d6": "Sonntag"}, "en": {"hoursH": "Opening hours", "gmaps": "Google Maps", "iphone": "iPhone", "callBtn": "Call", "title": "N-Joy", "h1": "Dutch sandwiches", "p1": "N-Joy is a cosy Dutch sandwich shop in Kos town. Here they serve fresh filled rolls and sandwiches with generous fillings and a lot of choice.", "h2": "Made by them", "p2": "Many of the spreads, salads and fillings are made by them. Besides classic rolls with meat they have a wide selection of vegetarian and vegan options, such as grilled vegetables, hummus, falafel, halloumi and avocado. You also find Dutch favourites such as kroketten and frikandellen.", "h3": "Good cause", "p3": "What makes N-Joy extra special is that it is also a charity shop. Part of the proceeds goes to the shelter and care of stray cats and dogs on Kos. You regularly see cats in and around the place. Sometimes they are sleeping on a chair or they come by to say hello.", "h4": "Homely", "p4": "The atmosphere is informal, friendly and homely. A nice place for a good lunch or a snack with a Dutch touch on Kos.", "d0": "Monday", "d1": "Tuesday", "d2": "Wednesday", "d3": "Thursday", "d4": "Friday", "d5": "Saturday", "d6": "Sunday"}, "it": {"hoursH": "Orari", "gmaps": "Google Maps", "iphone": "iPhone", "callBtn": "Chiama", "title": "N-Joy", "h1": "Panini olandesi", "p1": "N-Joy è una paninoteca olandese accogliente nella città di Kos. Qui servono panini freschi e sandwich con farcitura abbondante e molta scelta.", "h2": "Fatto da loro", "p2": "Molte creme, insalate e farciture sono fatte da loro. Oltre ai panini classici con carne hanno un'ampia scelta vegetariana e vegana, come verdure grigliate, hummus, falafel, halloumi e avocado. Trovi anche i preferiti olandesi come kroketten e frikandellen.", "h3": "Buona causa", "p3": "Quello che rende N-Joy speciale è che è anche un charity shop. Una parte del ricavato va all'accoglienza e alla cura di gatti e cani randagi a Kos. Vedi quindi spesso gatti nel locale e intorno. A volte dormono su una sedia o passano a salutarti.", "h4": "Casalingo", "p4": "L'atmosfera è informale, gentile e casalinga. Un bel posto per un buon pranzo o uno snack con un tocco olandese a Kos.", "d0": "Lunedì", "d1": "Martedì", "d2": "Mercoledì", "d3": "Giovedì", "d4": "Venerdì", "d5": "Sabato", "d6": "Domenica"}, "tr": {"hoursH": "Çalışma saatleri", "gmaps": "Google Maps", "iphone": "iPhone", "callBtn": "Ara", "title": "N-Joy", "h1": "Hollanda sandviçleri", "p1": "N-Joy, Kos şehrinde rahat bir Hollanda sandviç dükkanıdır. Burada bol malzemeli, çok seçenekli taze dolgulu sandviçler sunarlar.", "h2": "Kendileri yapar", "p2": "Ezmelerin, salataların ve dolguların çoğu kendileri tarafından yapılır. Etli klasik sandviçlerin yanında ızgara sebze, humus, falafel, hellim ve avokado gibi geniş bir vejetaryen ve vegan seçki vardır. Kroket ve frikandel gibi Hollanda favorilerini de bulursun.", "h3": "İyi amaç", "p3": "N-Joy'u ayrıca özel kılan, aynı zamanda bir charity shop olmasıdır. Gelirin bir kısmı Kos'taki sokak kedileri ve köpeklerinin bakımına gider. Bu yüzden mekanda ve çevresinde sık sık kedi görürsün. Bazen bir sandalyede uyurlar ya da merhaba demeye gelirler.", "h4": "Ev gibi", "p4": "Hava samimi, sıcak ve ev gibidir. Kos'ta Hollanda dokunuşlu iyi bir öğle yemeği ya da atıştırmalık için hoş bir yer.", "d0": "Pazartesi", "d1": "Salı", "d2": "Çarşamba", "d3": "Perşembe", "d4": "Cuma", "d5": "Cumartesi", "d6": "Pazar"}, "es": {"hoursH": "Horarios", "gmaps": "Google Maps", "iphone": "iPhone", "callBtn": "Llamar", "title": "N-Joy", "h1": "Bocadillos neerlandeses", "p1": "N-Joy es una bocadillería neerlandesa acogedora en la ciudad de Kos. Aquí sirven bocadillos y sándwiches frescos con relleno generoso y mucha elección.", "h2": "Hecho por ellos", "p2": "Muchas cremas, ensaladas y rellenos los hacen ellos. Además de los bocadillos clásicos con carne tienen una amplia selección vegetariana y vegana, como verduras a la parrilla, hummus, falafel, halloumi y aguacate. También encuentras favoritos neerlandeses como kroketten y frikandellen.", "h3": "Buena causa", "p3": "Lo que hace especial a N-Joy es que también es una charity shop. Una parte de lo que ingresan va al cuidado de gatos y perros callejeros en Kos. Por eso ves a menudo gatos en el local y alrededor. A veces duermen en una silla o pasan a saludar.", "h4": "Casero", "p4": "El ambiente es informal, amable y casero. Un buen sitio para una comida rica o un snack con un toque neerlandés en Kos.", "d0": "Lunes", "d1": "Martes", "d2": "Miércoles", "d3": "Jueves", "d4": "Viernes", "d5": "Sábado", "d6": "Domingo"}};</script>
+<div class="lang-menu" id="langMenu">
+  <button class="lang-option" data-lang="nl" data-flag="🇳🇱" type="button">🇳🇱 Nederlands</button>
+  <button class="lang-option" data-lang="de" data-flag="🇩🇪" type="button">🇩🇪 Deutsch</button>
+  <button class="lang-option" data-lang="en" data-flag="🇬🇧" type="button">🇬🇧 English</button>
+  <button class="lang-option" data-lang="it" data-flag="🇮🇹" type="button">🇮🇹 Italiano</button>
+  <button class="lang-option" data-lang="tr" data-flag="🇹🇷" type="button">🇹🇷 Türkçe</button>
+  <button class="lang-option" data-lang="es" data-flag="🇪🇸" type="button">🇪🇸 Español</button>
+</div>
+
 <script>
-(function(){
-  function setLang(l) {
-    if (!window.HK_DICT[l]) l = 'nl';
-    localStorage.setItem('hk-lang', l);
-    document.documentElement.lang = l;
-    var d = window.HK_DICT[l];
-    document.querySelectorAll('[data-i18n]').forEach(function(el){
-      var k = el.getAttribute('data-i18n');
-      if (d[k]) el.textContent = d[k];
-    });
-    var opt = document.querySelector('.lang-option[data-lang="'+l+'"]');
-    if (opt) {
-      document.getElementById('flag').textContent = opt.getAttribute('data-flag');
-      document.getElementById('code').textContent = l.toUpperCase();
-    }
-    document.querySelectorAll('.lang-option').forEach(function(o){
-      o.classList.toggle('active', o.getAttribute('data-lang') === l);
-    });
-    closeMenu();
+window.HK_PAGE = {
+  "nl": {
+    "title": "N-Joy",
+    "hStory": "Nederlandse broodjes met zelfgemaakte vullingen",
+    "hFacts": "In het kort",
+    "hLoc": "Locatie",
+    "hPhotos": "Foto’s",
+    "galHint": "Tik op een foto om hem groter te bekijken",
+    "s1": "N-Joy is een Nederlandse broodjeszaak die binnen Kos-stad is verhuisd naar Porfiriou 11, richting Lambi. Veel van de spreads, salades en vullingen maken ze zelf.",
+    "s2": "Naast broodjes met vlees zijn er veel vegetarische en vegan keuzes, bijvoorbeeld met gegrilde groenten, hummus, falafel of avocado.",
+    "s3": "Naast de broodjeszaak is N-Joy ook een charity shop: ze verkopen er spulletjes en houden daarnaast braderietjes. De opbrengst daarvan gaat naar de zwerfkatten op Kos.",
+    "f1T": "Soort zaak",
+    "f1": "Nederlandse broodjeszaak",
+    "f2T": "Bekend om",
+    "f2": "Zelfgemaakte vullingen en vegetarische en vegan broodjes",
+    "f3T": "Adres",
+    "f3": "Porfiriou 11, Kos-stad (richting Lambi)",
+    "f4T": "Openingstijden",
+    "f4": "Elke dag 10:00 – 18:00",
+    "f5T": "Handig om te weten",
+    "f5": "Charity shop voor zwerfkatten op Kos",
+    "btn1": "Bellen",
+    "btn2": "Instagram",
+    "btn3": "Facebook",
+    "altHero": "Nieuwe voorkant van N-Joy met krijtbord en kat",
+    "alt1": "Belegd broodje bij N-Joy",
+    "alt2": "Open broodjes met verschillende soorten beleg bij N-Joy",
+    "alt3": "Baguette met zalm bij N-Joy",
+    "alt4": "Broodje en drankje bij N-Joy",
+    "alt5": "Lunch met brood bij N-Joy",
+    "alt6": "Mand met vers brood bij N-Joy",
+    "alt7": "Toonbank van N-Joy",
+    "alt8": "Interieur van N-Joy",
+    "alt10": "Donkere meergranenbaguette met ham, kaas, ei en groenten bij N-Joy",
+    "alt11": "Twee halve baguettes op een blauw bord bij N-Joy",
+    "alt12": "Warme satébaguette met pindasaus bij N-Joy",
+    "alt13": "Donkere baguette met brie, rucola, komkommer en honing bij N-Joy",
+    "alt14": "Baguette met filet americain en ei bij N-Joy",
+    "alt15": "Twee gevulde baguettes in meeneemdozen bij N-Joy",
+    "closePhoto": "Sluiten"
+  },
+  "de": {
+    "title": "N-Joy",
+    "hStory": "Niederländische belegte Brote mit selbst gemachten Füllungen",
+    "hFacts": "Auf einen Blick",
+    "hLoc": "Standort",
+    "hPhotos": "Fotos",
+    "galHint": "Tippe auf ein Foto, um es zu vergrößern",
+    "s1": "N-Joy ist ein niederländischer Sandwichladen, der innerhalb von Kos-Stadt in die Porfiriou 11 in Richtung Lambi umgezogen ist. Viele Aufstriche, Salate und Füllungen werden selbst gemacht.",
+    "s2": "Neben Broten mit Fleisch gibt es viele vegetarische und vegane Optionen, zum Beispiel mit gegrilltem Gemüse, Hummus, Falafel oder Avocado.",
+    "s3": "Neben dem Sandwichladen ist N-Joy auch ein Charity-Shop: Dort werden kleine Sachen verkauft und außerdem kleine Wohltätigkeitsmärkte veranstaltet. Der Erlös geht an die Straßenkatzen auf Kos.",
+    "f1T": "Art des Lokals",
+    "f1": "Niederländischer Sandwichladen",
+    "f2T": "Bekannt für",
+    "f2": "Selbst gemachte Füllungen und vegetarische und vegane Brote",
+    "f3T": "Adresse",
+    "f3": "Porfiriou 11, Kos-Stadt (Richtung Lambi)",
+    "f4T": "Öffnungszeiten",
+    "f4": "Jeden Tag 10:00 – 18:00",
+    "f5T": "Gut zu wissen",
+    "f5": "Charity-Shop für Straßenkatzen auf Kos",
+    "btn1": "Anrufen",
+    "btn2": "Instagram",
+    "btn3": "Facebook",
+    "altHero": "Neue Vorderseite von N-Joy mit Kreidetafel und Katze",
+    "alt1": "Belegtes Brot bei N-Joy",
+    "alt2": "Offene Brote mit verschiedenen Belägen bei N-Joy",
+    "alt3": "Baguette mit Lachs bei N-Joy",
+    "alt4": "Belegtes Brot und Getränk bei N-Joy",
+    "alt5": "Mittagessen mit Brot bei N-Joy",
+    "alt6": "Korb mit frischem Brot bei N-Joy",
+    "alt7": "Theke von N-Joy",
+    "alt8": "Innenraum von N-Joy",
+    "alt10": "Dunkles Mehrkornbaguette mit Schinken, Käse, Ei und Gemüse bei N-Joy",
+    "alt11": "Zwei halbe Baguettes auf einem blauen Teller bei N-Joy",
+    "alt12": "Warmes Satay-Baguette mit Erdnusssauce bei N-Joy",
+    "alt13": "Dunkles Baguette mit Brie, Rucola, Gurke und Honig bei N-Joy",
+    "alt14": "Baguette mit Filet américain und Ei bei N-Joy",
+    "alt15": "Zwei gefüllte Baguettes in Mitnahmeboxen bei N-Joy",
+    "closePhoto": "Schließen"
+  },
+  "en": {
+    "title": "N-Joy",
+    "hStory": "Dutch sandwiches with homemade fillings",
+    "hFacts": "At a glance",
+    "hLoc": "Location",
+    "hPhotos": "Photos",
+    "galHint": "Tap a photo to view it larger",
+    "s1": "N-Joy is a Dutch sandwich shop that has moved within Kos Town to Porfiriou 11, towards Lambi. They make many of their spreads, salads and fillings themselves.",
+    "s2": "Besides meat sandwiches, there are plenty of vegetarian and vegan choices, for example with grilled vegetables, hummus, falafel or avocado.",
+    "s3": "As well as being a sandwich shop, N-Joy is also a charity shop: they sell small items there and also hold little charity markets. The proceeds go to stray cats on Kos.",
+    "f1T": "Type of place",
+    "f1": "Dutch sandwich shop",
+    "f2T": "Known for",
+    "f2": "Homemade fillings and vegetarian and vegan sandwiches",
+    "f3T": "Address",
+    "f3": "Porfiriou 11, Kos Town (towards Lambi)",
+    "f4T": "Opening hours",
+    "f4": "Every day 10:00 – 18:00",
+    "f5T": "Good to know",
+    "f5": "Charity shop for stray cats on Kos",
+    "btn1": "Call",
+    "btn2": "Instagram",
+    "btn3": "Facebook",
+    "altHero": "New front of N-Joy with a chalkboard and a cat",
+    "alt1": "Filled sandwich at N-Joy",
+    "alt2": "Open sandwiches with various toppings at N-Joy",
+    "alt3": "Baguette with salmon at N-Joy",
+    "alt4": "Sandwich and drink at N-Joy",
+    "alt5": "Lunch with bread at N-Joy",
+    "alt6": "Basket of fresh bread at N-Joy",
+    "alt7": "Counter at N-Joy",
+    "alt8": "Interior of N-Joy",
+    "alt10": "Dark multigrain baguette with ham, cheese, egg and vegetables at N-Joy",
+    "alt11": "Two half baguettes on a blue plate at N-Joy",
+    "alt12": "Warm satay baguette with peanut sauce at N-Joy",
+    "alt13": "Dark baguette with brie, rocket, cucumber and honey at N-Joy",
+    "alt14": "Baguette with filet américain and egg at N-Joy",
+    "alt15": "Two filled baguettes in takeaway boxes at N-Joy",
+    "closePhoto": "Close"
+  },
+  "it": {
+    "title": "N-Joy",
+    "hStory": "Panini olandesi con farciture fatte in casa",
+    "hFacts": "In breve",
+    "hLoc": "Posizione",
+    "hPhotos": "Foto",
+    "galHint": "Tocca una foto per ingrandirla",
+    "s1": "N-Joy è una paninoteca olandese che si è trasferita all'interno della città di Kos, in Porfiriou 11, in direzione di Lambi. Molte creme spalmabili, insalate e farciture sono fatte in casa.",
+    "s2": "Oltre ai panini con carne, ci sono molte scelte vegetariane e vegane, per esempio con verdure grigliate, hummus, falafel o avocado.",
+    "s3": "Oltre a essere una paninoteca, N-Joy è anche un negozio di beneficenza: vende oggettini e organizza piccoli mercatini. Il ricavato va ai gatti randagi di Kos.",
+    "f1T": "Tipo di locale",
+    "f1": "Paninoteca olandese",
+    "f2T": "Noto per",
+    "f2": "Farciture fatte in casa e panini vegetariani e vegani",
+    "f3T": "Indirizzo",
+    "f3": "Porfiriou 11, Città di Kos (direzione Lambi)",
+    "f4T": "Orari di apertura",
+    "f4": "Tutti i giorni 10:00 – 18:00",
+    "f5T": "Utile da sapere",
+    "f5": "Negozio di beneficenza per i gatti randagi di Kos",
+    "btn1": "Chiama",
+    "btn2": "Instagram",
+    "btn3": "Facebook",
+    "altHero": "Nuova facciata di N-Joy con lavagna e gatto",
+    "alt1": "Panino farcito da N-Joy",
+    "alt2": "Panini aperti con diverse farciture da N-Joy",
+    "alt3": "Baguette con salmone da N-Joy",
+    "alt4": "Panino e bevanda da N-Joy",
+    "alt5": "Pranzo con pane da N-Joy",
+    "alt6": "Cestino di pane fresco da N-Joy",
+    "alt7": "Bancone di N-Joy",
+    "alt8": "Interno di N-Joy",
+    "alt10": "Baguette scura multicereali con prosciutto, formaggio, uovo e verdure da N-Joy",
+    "alt11": "Due mezze baguette su un piatto blu da N-Joy",
+    "alt12": "Baguette calda al satay con salsa di arachidi da N-Joy",
+    "alt13": "Baguette scura con brie, rucola, cetriolo e miele da N-Joy",
+    "alt14": "Baguette con filet américain e uovo da N-Joy",
+    "alt15": "Due baguette farcite in contenitori da asporto da N-Joy",
+    "closePhoto": "Chiudi"
+  },
+  "tr": {
+    "title": "N-Joy",
+    "hStory": "Ev yapımı iç malzemeli Hollanda sandviçleri",
+    "hFacts": "Kısaca",
+    "hLoc": "Konum",
+    "hPhotos": "Fotoğraflar",
+    "galHint": "Büyütmek için bir fotoğrafa dokunun",
+    "s1": "N-Joy, Kos şehri içinde Lambi yönündeki Porfiriou 11 adresine taşınan bir Hollanda sandviç dükkânıdır. Sürülebilir ürünlerin, salataların ve iç malzemelerin çoğunu kendileri hazırlar.",
+    "s2": "Etli sandviçlerin yanı sıra ızgara sebzeli, humuslu, falafel veya avokadolu gibi birçok vejetaryen ve vegan seçenek bulunur.",
+    "s3": "N-Joy, sandviç dükkânının yanı sıra bir yardım dükkânıdır: burada küçük eşyalar satılır ve küçük kermesler düzenlenir. Elde edilen gelir Kos'taki sokak kedilerine gider.",
+    "f1T": "Mekan türü",
+    "f1": "Hollanda sandviç dükkânı",
+    "f2T": "Bilinen özelliği",
+    "f2": "Ev yapımı iç malzemeler, vejetaryen ve vegan sandviçler",
+    "f3T": "Adres",
+    "f3": "Porfiriou 11, Kos şehri (Lambi yönü)",
+    "f4T": "Açılış saatleri",
+    "f4": "Her gün 10:00 – 18:00",
+    "f5T": "Bilmekte fayda var",
+    "f5": "Kos'taki sokak kedileri için yardım dükkânı",
+    "btn1": "Ara",
+    "btn2": "Instagram",
+    "btn3": "Facebook",
+    "altHero": "N-Joy'un kara tahta ve kedi bulunan yeni ön cephesi",
+    "alt1": "N-Joy'da sandviç",
+    "alt2": "N-Joy'da çeşitli malzemeli açık sandviçler",
+    "alt3": "N-Joy'da somonlu baget",
+    "alt4": "N-Joy'da sandviç ve içecek",
+    "alt5": "N-Joy'da ekmekli öğle yemeği",
+    "alt6": "N-Joy'da taze ekmek sepeti",
+    "alt7": "N-Joy'un tezgâhı",
+    "alt8": "N-Joy'un iç mekânı",
+    "alt10": "N-Joy'da jambon, peynir, yumurta ve sebzeli koyu renkli çok tahıllı baget",
+    "alt11": "N-Joy'da mavi tabakta iki yarım baget",
+    "alt12": "N-Joy'da yer fıstığı soslu sıcak satay baget",
+    "alt13": "N-Joy'da brie, roka, salatalık ve ballı koyu renkli baget",
+    "alt14": "N-Joy'da filet américain ve yumurtalı baget",
+    "alt15": "N-Joy'da paket kutularında iki dolgulu baget",
+    "closePhoto": "Kapat"
+  },
+  "es": {
+    "title": "N-Joy",
+    "hStory": "Bocadillos neerlandeses con rellenos caseros",
+    "hFacts": "En breve",
+    "hLoc": "Ubicación",
+    "hPhotos": "Fotos",
+    "galHint": "Toca una foto para ampliarla",
+    "s1": "N-Joy es una bocadillería neerlandesa que se ha mudado dentro de la ciudad de Kos a Porfiriou 11, en dirección a Lambi. Preparan ellos mismos muchas de las cremas para untar, ensaladas y rellenos.",
+    "s2": "Además de bocadillos con carne, hay muchas opciones vegetarianas y veganas, por ejemplo con verduras a la parrilla, hummus, falafel o aguacate.",
+    "s3": "Además de una bocadillería, N-Joy es también una tienda benéfica: allí venden pequeños artículos y organizan mercadillos. Lo recaudado se destina a los gatos callejeros de Kos.",
+    "f1T": "Tipo de local",
+    "f1": "Bocadillería neerlandesa",
+    "f2T": "Conocido por",
+    "f2": "Rellenos caseros y bocadillos vegetarianos y veganos",
+    "f3T": "Dirección",
+    "f3": "Porfiriou 11, Ciudad de Kos (dirección Lambi)",
+    "f4T": "Horario",
+    "f4": "Todos los días 10:00 – 18:00",
+    "f5T": "Conviene saber",
+    "f5": "Tienda benéfica para los gatos callejeros de Kos",
+    "btn1": "Llamar",
+    "btn2": "Instagram",
+    "btn3": "Facebook",
+    "altHero": "Nueva fachada de N-Joy con una pizarra y un gato",
+    "alt1": "Bocadillo en N-Joy",
+    "alt2": "Bocadillos abiertos con distintos ingredientes en N-Joy",
+    "alt3": "Baguette de salmón en N-Joy",
+    "alt4": "Bocadillo y bebida en N-Joy",
+    "alt5": "Almuerzo con pan en N-Joy",
+    "alt6": "Cesta de pan fresco en N-Joy",
+    "alt7": "Mostrador de N-Joy",
+    "alt8": "Interior de N-Joy",
+    "alt10": "Baguette oscura multicereal con jamón, queso, huevo y verduras en N-Joy",
+    "alt11": "Dos medias baguettes en un plato azul en N-Joy",
+    "alt12": "Baguette caliente de satay con salsa de cacahuete en N-Joy",
+    "alt13": "Baguette oscura con brie, rúcula, pepino y miel en N-Joy",
+    "alt14": "Baguette de filet américain y huevo en N-Joy",
+    "alt15": "Dos baguettes rellenas en cajas para llevar en N-Joy",
+    "closePhoto": "Cerrar"
   }
-  var langBtn = document.getElementById('langBtn');
-  var langMenu = document.getElementById('langMenu');
-  function openMenu(){ langMenu.classList.add('open'); }
-  function closeMenu(){ langMenu.classList.remove('open'); }
-  langBtn.addEventListener('click', function(e){
-    e.stopPropagation();
-    langMenu.classList.contains('open') ? closeMenu() : openMenu();
+};
+</script>
+<script src="home-dict.js?v=67"></script>
+<script>Object.keys(window.HK_PAGE).forEach(function (l) { window.HK_DICT[l] = Object.assign(window.HK_DICT[l] || {}, window.HK_PAGE[l]); });</script>
+<script src="hello-kos-i18n.js?v=20261208a"></script>
+<script src="hk-hero.js?v=1"></script>
+<script src="home.js?v=67"></script>
+<script>
+(function () {
+  var KEY = "hk-favorites", ID = "broodjes-n-joy";
+  var ITEM = { id: ID, name: "N-Joy", photo: "img/hk/broodjes-preview-n-joy-hero.svg", link: "broodjes-n-joy.html" };
+  var btn = document.getElementById("favBtn");
+  function list() { try { var r = JSON.parse(localStorage.getItem(KEY) || "[]"); return Array.isArray(r) ? r : []; } catch (e) { return []; } }
+  function has() { return list().some(function (x) { return x && x.id === ID; }); }
+  function label() { var d = window.HK_DICT, l = document.documentElement.lang || "nl"; return (d && d[l] && d[l].favAdd) || "Bewaar als favoriet"; }
+  function render() { var on = has(); btn.classList.toggle("on", on); btn.setAttribute("aria-pressed", on ? "true" : "false"); btn.setAttribute("aria-label", label()); }
+  btn.addEventListener("click", function (e) {
+    e.preventDefault(); e.stopPropagation();
+    var on = has(), items = list().filter(function (x) { return x && x.id !== ID; });
+    if (!on) items.push(ITEM);
+    try { localStorage.setItem(KEY, JSON.stringify(items)); } catch (err) {}
+    try { document.dispatchEvent(new CustomEvent("hk-fav")); } catch (err) {}
+    render();
   });
-  document.addEventListener('click', closeMenu);
-  document.querySelectorAll('.lang-option').forEach(function(btn){
-    btn.addEventListener('click', function(){ setLang(btn.getAttribute('data-lang')); });
-  });
-  setLang(localStorage.getItem('hk-lang') || 'nl');
+  document.addEventListener("hk-fav", render);
+  document.addEventListener("hk-lang", render);
+  window.addEventListener("storage", function (e) { if (e.key === KEY) render(); });
+  render();
+  var lb = document.getElementById("lbLb"), lbImg = document.getElementById("lbLbImg");
+  document.querySelectorAll("img.hk-zoom").forEach(function (im) { im.addEventListener("click", function () { lbImg.src = im.src; lb.hidden = false; }); });
+  document.getElementById("lbLbClose").addEventListener("click", function () { lb.hidden = true; });
+  lb.addEventListener("click", function (e) { if (e.target === lb) lb.hidden = true; });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !lb.hidden) lb.hidden = true; });
 })();
 </script>
-<script src="hello-kos-i18n.js?v=20261208a"></script>
 <script src="hk-click.js?v=2" defer></script>
+<script>
+(function(){function setAlt(){var d=(window.HK_PAGE||{})[document.documentElement.lang]||window.HK_PAGE.nl;document.querySelectorAll("img[data-alt]").forEach(function(im){var v=d[im.getAttribute("data-alt")];if(v)im.alt=v;});}
+setAlt();new MutationObserver(setAlt).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});})();
+</script>
+<script>
+(function(){function setClose(){var d=(window.HK_PAGE||{})[document.documentElement.lang]||window.HK_PAGE.nl;document.getElementById("lbLbClose").setAttribute("aria-label",d.closePhoto);}
+setClose();new MutationObserver(setClose).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});})();
+</script>
 </body>
 </html>
