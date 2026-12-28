@@ -1,154 +1,701 @@
 <!DOCTYPE html>
-<html lang="nl" data-hk-own="1">
+<html lang="nl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1">
-  <meta name="theme-color" content="#0D1F1F">
-  <title>Burger King – Hello Kos</title>
-  <style>
-    :root {
-      --petrol: #3A9A9A; --petrol-dark: #2A7A7A; --petrol-deep: #1A4A4A;
-      --bg: #0D1A1A; --bg-card: #152525; --bg-header: rgba(13, 26, 26, 0.92);
-      --text: #E8EDE8; --text-soft: #A0B0A0;
-      --border: rgba(58, 154, 154, 0.18); --gold: #E0B040; --gold-dark: #C4920F;
-      --safe-top: env(safe-area-inset-top, 0px); --safe-bottom: env(safe-area-inset-bottom, 0px);
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: var(--bg); color: var(--text); line-height: 1.55;
-      padding-top: var(--safe-top); padding-bottom: var(--safe-bottom);
-    }
-    .app-header {
-      position: sticky; top: 0; z-index: 100;
-      display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
-      padding: 14px 16px; background: var(--bg-header);
-      backdrop-filter: blur(18px); border-bottom: 1px solid var(--border);
-    }
-    .logo { grid-column: 2; justify-self: center; display: flex; align-items: center; gap: 8px; text-decoration: none; }
-    .logo-icon { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(145deg, #F0C040, #D4A017); display: flex; align-items: center; justify-content: center; color: #FFFDF5; font-size: 20px; }
-    .logo-text { font-size: 1.2rem; font-weight: 700; color: var(--gold); font-family: Georgia, serif; }
-    .logo-text span { color: var(--gold-dark); font-style: italic; }
-    .lang-wrap { grid-column: 3; justify-self: end; position: relative; }
-    .lang-btn { display: flex; align-items: center; gap: 6px; background: rgba(58,154,154,0.15); border: 1px solid var(--border); color: var(--text); font-weight: 700; font-size: 0.85rem; padding: 6px 10px; border-radius: 20px; cursor: pointer; }
-    .lang-menu { display: none; position: absolute; right: 0; top: 44px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; min-width: 140px; box-shadow: 0 8px 24px rgba(0,0,0,0.4); z-index: 200; }
-    .lang-menu.open { display: block; }
-    .lang-option { display: flex; align-items: center; gap: 8px; width: 100%; padding: 10px 14px; background: none; border: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
-    .lang-option:hover, .lang-option.active { background: rgba(58,154,154,0.18); }
-    .main { max-width: 480px; margin: 0 auto; padding: 0 0 40px; }
-    .hero { position: relative; width: 100%; aspect-ratio: 16/11; overflow: hidden; background: #1a2525; }
-    .hero img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .hero-cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 28px 16px 14px; background: linear-gradient(to top, rgba(0,0,0,0.6), transparent); color: #fff; }
-    .hero-cap h1 { font-size: 1.5rem; font-weight: 800; margin-top: 2px; letter-spacing: -0.02em; }
-    .content { padding: 16px 16px 0; }
-    .block { background: var(--bg-card); border-radius: 16px; padding: 15px 16px; margin-bottom: 12px; border: 1px solid var(--border); }
-    .block h2 { font-size: 1rem; color: var(--text); margin-bottom: 8px; }
-    .block p { font-size: 0.92rem; color: var(--text); margin-bottom: 0; }
-    .img-full { margin: 0 0 12px; border-radius: 16px; overflow: hidden; border: 1px solid var(--border); }
-    .img-full img { width: 100%; display: block; max-height: 210px; object-fit: cover; }
-    .h-row { display: flex; justify-content: space-between; gap: 8px; padding: 5px 0; border-bottom: 1px solid var(--border); font-size: 0.86rem; }
-    .btn { display: flex; align-items: center; justify-content: center; width: 100%; padding: 13px 16px; border-radius: 14px; font-weight: 700; font-size: 0.9rem; text-decoration: none; }
-    .btn-map { background: var(--bg-card); color: var(--text); border: 2px solid var(--petrol); }
-    .map-row { display: flex; flex-direction: row; flex-wrap: nowrap; gap: 8px; width: 100%; margin: 8px 0 12px; }
-    .map-row .btn { flex: 1 1 0; width: 0; min-width: 0; gap: 6px; padding: 12px 8px; font-size: 0.82rem; }
-    .map-row .pin { flex: 0 0 16px; width: 16px; height: 16px; }
-    .footer { text-align: center; padding: 16px; font-size: 0.75rem; color: var(--text-soft); }
-    .footer a { color: var(--petrol); text-decoration: none; }
-    .act-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; margin: 4px 0 12px; max-width: 100%; }
-    .act-row .pill { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: auto; max-width: 100%; box-sizing: border-box; padding: 10px 16px; border-radius: 999px; font-weight: 700; font-size: 0.92rem; line-height: 1.15; text-decoration: none; }
-    .act-row .pill svg { width: 18px; height: 18px; flex: 0 0 18px; display: block; }
-    .act-row .pill-call, .act-row .pill-book { background: var(--petrol); color: #fff; }
-    .act-row .pill-wa { background: #25D366; color: #fff; }
-  
-    .photo-gallery { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 12px; }
-    .photo-gallery img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; display: block; border: 1px solid var(--border); }
-    .photo-gallery img.wide { grid-column: 1 / -1; aspect-ratio: 16/10; }
-  </style>
-<link rel="stylesheet" href="hello-kos.css">
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#efe2c6">
+<title>Burger King – Fastfood &amp; ketens – Hello Kos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="home.css?v=68">
+<link rel="stylesheet" href="hk-hero.css?v=1">
+<link rel="stylesheet" href="hk-phone-deck.css?v=7">
+<style>
+html, body { background: #efe2c6; color-scheme: light; }
+.phone.tn-page.lb-page { background: #efe2c6; }
+.phone.lb-page .banner.banner-tn > img {
+  object-position: center 40%;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 82%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 82%, transparent 100%);
+}
+.phone.lb-page .banner.banner-tn .brand { left: 4%; right: auto; transform: none; top: 0; width: 50%; filter: none; }
+.phone.lb-page .banner.banner-tn .hero-title {
+  position: absolute; left: 14px; right: auto; bottom: 14%; top: auto; z-index: 4; margin: 0; max-width: 65%;
+  text-align: left; color: #fff; font-family: "Manrope", "Segoe UI", sans-serif;
+  font-size: 1.45rem; font-weight: 700; line-height: 1.2;
+  text-shadow: none;
+}
+.phone.lb-page .tn h2 { font-size: 1.05rem; font-weight: 800; line-height: 1.3; color: #111; }
+.phone.lb-page .tn p { font-size: 0.96rem; font-weight: 500; line-height: 1.55; color: #1b1b1b; }
+.phone.tn-page.lb-page > .sheet { margin-top: -16px !important; padding-top: 0; background: transparent; }
+.phone.lb-page .tn { padding-top: 0; }
+.phone.lb-page .tn-bleed,
+.phone.lb-page .tn-bleed.hk-hero-bleed {
+  position: absolute; left: 0; right: 0; top: 51.25cqw; height: calc(11.25cqw + 230px); z-index: 0;
+  background: none !important; overflow: hidden; pointer-events: none;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 35%, rgba(0,0,0,.45) 65%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 35%, rgba(0,0,0,.45) 65%, transparent 100%);
+}
+.phone.lb-page .tn-bleed::before { display: none; }
+.phone.lb-page .tn-bleed .ext {
+  position: absolute; left: -6%; width: 112%; top: 0; height: 62.5cqw;
+  object-fit: cover; object-position: center 50%;
+  transform: scaleY(-1); filter: blur(22px) saturate(1.15); pointer-events: none;
+}
+.phone.lb-page .map-row { display: flex; flex-direction: row; flex-wrap: nowrap; gap: 8px; margin: 10px 0 0; }
+.phone.lb-page .map-btn {
+  flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 10px 8px; background: #c2bba9; color: #12393b; border: 1px solid #b7b09a; border-radius: 14px;
+  font-weight: 800; font-size: .95rem; text-decoration: none; box-shadow: 0 3px 0 #a89f88;
+}
+.phone.lb-page .map-btn:active, .phone.lb-page .map-btn.hk-pressed {
+  background: #7a6b50; color: #fff; transform: translateY(2px); box-shadow: inset 0 2px 5px rgba(0,0,0,.16);
+}
+.phone.lb-page .map-logo { width: 24px; height: 24px; flex: 0 0 24px; display: block; object-fit: contain; background: transparent; }
+.phone.lb-page .hero-tools { position: absolute; top: 10px; right: 10px; z-index: 6; display: flex; gap: 8px; }
+.phone.lb-page .fav-btn { width: 38px; height: 38px; border: 0; padding: 0; border-radius: 50%; background: rgba(255,255,255,.94); box-shadow: 0 2px 8px rgba(0,0,0,.28); display: flex; align-items: center; justify-content: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.phone.lb-page .fav-btn svg { width: 21px; height: 21px; display: block; }
+.phone.lb-page .fav-btn path { fill: none; stroke: #c81e4f; stroke-width: 2.2; }
+.phone.lb-page .fav-btn.on path { fill: #e0245e; stroke: #e0245e; }
+.phone.lb-page .fav-btn:active { transform: scale(.9); }
+.phone.lb-page .lb-intro { position: relative; margin: 0 0 14px; padding: 15px 16px; background: #fbf3dc; border: 1px solid #c2bba9; border-left: 5px solid #e6a825; border-radius: 18px; color: #1b1b1b; box-shadow: 0 2px 6px rgba(0,0,0,.06); }
+.phone.lb-page .lb-intro h2 { margin: 0 0 8px; }
+.phone.lb-page .lb-intro p { margin: 0; }
+.phone.lb-page .facts { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 10px; }
+.phone.lb-page .facts li { display: flex; gap: 10px; align-items: flex-start; font-size: .92rem; line-height: 1.45; color: #1b1b1b; }
+.phone.lb-page .facts b { display: block; font-size: .82rem; letter-spacing: .01em; color: #5a5340; font-weight: 800; }
+.phone.lb-page .f-ic { width: 32px; height: 32px; flex: 0 0 32px; border-radius: 10px; background: #efe2c6; border: 1px solid #d5cebe; display: flex; align-items: center; justify-content: center; font-size: 1rem; }
+#lbLb {
+  position: fixed; inset: 0; z-index: 9999; background: rgba(0,0,0,.92);
+  display: flex; align-items: center; justify-content: center; padding: 16px;
+}
+#lbLb[hidden] { display: none; }
+#lbLb img { max-width: 100%; max-height: 92vh; border-radius: 10px; object-fit: contain; }
+#lbLbClose {
+  position: fixed; top: 14px; right: 14px; width: 42px; height: 42px; border-radius: 50%;
+  background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.35); color: #fff;
+  font-size: 1.3rem; font-weight: 800; cursor: pointer;
+}
+.phone.lb-page .lb-intro p + p { margin-top: 10px; }
+.phone.lb-page .story-photo { margin: 12px 0; border-radius: 14px; overflow: hidden; border: 1px solid #d5cebe; background: #fff; }
+.phone.lb-page .story-photo img { width: 100%; height: auto; display: block; cursor: zoom-in; }
+.phone.lb-page .banner.banner-tn .brand { filter: none !important; }
+.phone.lb-page .banner.banner-tn .hk-brand-tagline text { fill: #111 !important; }
+.phone.lb-page .f-ic svg { width: 18px; height: 18px; display: block; }
+.phone.lb-page .tn-card { margin: 0 0 14px; padding: 15px 16px; background: #fbf3dc; border: 1px solid #c2bba9; border-radius: 18px; color: #1b1b1b; box-shadow: 0 2px 6px rgba(0,0,0,.06); }
+.phone.lb-page .tn-card h2 { margin: 0 0 6px; }
+.phone.lb-page .contact-row { display: flex; flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 12px 0 0; }
+.phone.lb-page .contact-row .map-btn { color: #1b1a17; white-space: nowrap; flex: 0 1 auto; min-width: 0; padding: 10px 14px; }
+.phone.lb-page .contact-row .map-btn span { white-space: nowrap; }
+.phone.lb-page .contact-row .map-btn svg { color: #1b1a17; }
+.phone.lb-page .gal-hint { margin: 0 0 10px; font-size: .82rem; font-weight: 600; color: #5a5340; }
+.phone.lb-page .photo-gallery { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.phone.lb-page .photo-gallery img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; display: block; border: 1px solid #d5cebe; cursor: zoom-in; background: #fff; }
+.phone.lb-page .banner.banner-tn .brand,
+.phone.lb-page .banner.banner-tn .brand img { filter: none !important; -webkit-filter: none !important; box-shadow: none !important; }
+
+.phone.lb-page .banner.banner-tn > img { object-position: center 50%; }
+.phone.lb-page .banner.banner-tn .hero-title { text-shadow: none !important; -webkit-text-stroke: 0 !important; filter: none !important; color: #111; }
+.phone.lb-page .banner.banner-tn .brand, .phone.lb-page .banner.banner-tn .brand * { filter: none !important; -webkit-filter: none !important; box-shadow: none !important; text-shadow: none !important; }
+.phone.lb-page .contact-row .map-btn { color: #111; }
+.phone.tn-page.lb-page .banner.banner-tn > img { object-position: 50% 50%; }
+.phone.tn-page.lb-page .banner.banner-tn .hero-title { text-shadow: none !important; -webkit-text-stroke: 0 !important; filter: none !important; color: #fff !important; background: none !important; }
+.phone.tn-page.lb-page .banner.banner-tn .brand, .phone.tn-page.lb-page .banner.banner-tn .brand * { filter: none !important; -webkit-filter: none !important; box-shadow: none !important; text-shadow: none !important; z-index: 3; }
+.phone.lb-page .contact-row .map-btn, .phone.lb-page .contact-row .map-btn svg { color: #111; }
+.phone.tn-page.lb-page .banner.banner-tn { height: 130cqw; aspect-ratio: auto; }
+.phone.tn-page.lb-page .banner.banner-tn > img {
+ object-position: 50% 50%;
+ -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 88%, rgba(0,0,0,.82) 92%, rgba(0,0,0,.45) 96%, transparent 100%);
+ mask-image: linear-gradient(180deg, #000 0%, #000 88%, rgba(0,0,0,.82) 92%, rgba(0,0,0,.45) 96%, transparent 100%);
+}
+.phone.tn-page.lb-page .tn-bleed,
+.phone.tn-page.lb-page .tn-bleed.hk-hero-bleed {
+ top: 114cqw;
+ height: calc(16cqw + 230px);
+ -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 12%, #000 35%, rgba(0,0,0,.78) 52%, rgba(0,0,0,.45) 70%, rgba(0,0,0,.18) 86%, transparent 100%);
+ mask-image: linear-gradient(180deg, transparent 0%, #000 12%, #000 35%, rgba(0,0,0,.78) 52%, rgba(0,0,0,.45) 70%, rgba(0,0,0,.18) 86%, transparent 100%);
+}
+.phone.tn-page.lb-page .tn-bleed .ext {
+ top: -20px; height: calc(100% + 40px);
+ object-position: center 100%;
+ transform: scaleY(-1);
+}
+.phone.tn-page.lb-page .banner.banner-tn .hero-title { bottom: 25px; left: 16px; right: auto; text-align: left; font-size: 1.8rem; font-weight: 800; }
+
+.phone.tn-page.lb-page .banner.banner-tn .banner-shade {
+ display: block; z-index: 1;
+ background:
+   linear-gradient(180deg, rgba(255,250,238,.70) 0%, rgba(255,250,238,.45) 18%, rgba(255,250,238,0) 36%),
+   radial-gradient(ellipse 65% 24% at 0% 91%, rgba(20,24,28,.78) 0%, rgba(20,24,28,.65) 30%, rgba(20,24,28,.30) 65%, rgba(20,24,28,0) 100%);
+}
+
+.phone.tn-page.lb-page .banner.banner-tn > img { object-position: 50% 50%; }
+.phone.tn-page.lb-page .banner.banner-tn .hero-title { text-shadow: none !important; -webkit-text-stroke: 0 !important; filter: none !important; color: #fff !important; background: none !important; left: 16px; right: auto; text-align: left; max-width: calc(100% - 32px); }
+.phone.lb-page .contact-row .map-btn { box-sizing: border-box; min-height: 44px; white-space: nowrap; font-size: .86rem; padding: 10px 10px; gap: 6px; }
+.phone.lb-page .contact-row .map-btn svg { width: 20px; height: 20px; flex: 0 0 20px; }
+.phone.tn-page.lb-page .banner.banner-tn { height: 120cqw; aspect-ratio: auto; }
+.phone.tn-page.lb-page .banner.banner-tn > img { object-position: 50% 50%; }
+.phone.tn-page.lb-page .tn-bleed,
+.phone.tn-page.lb-page .tn-bleed.hk-hero-bleed { top: 105.60cqw; height: calc(14.40cqw + 230px); }
+.phone.tn-page.lb-page .banner.banner-tn .hero-title { text-shadow: none !important; -webkit-text-stroke: 0 !important; filter: none !important; color: #fff !important; background: none !important; left: 16px; right: auto; text-align: left; max-width: calc(100% - 32px); }
+.phone.lb-page .contact-row .map-btn { box-sizing: border-box; min-height: 44px; white-space: nowrap; font-size: .86rem; padding: 10px 10px; gap: 6px; }
+.phone.lb-page .contact-row .map-btn svg { width: 20px; height: 20px; flex: 0 0 20px; }
+.phone.lb-page .contact-row { display: flex; flex-wrap: wrap; justify-content: center; }
+.phone.lb-page .contact-row .map-btn, .phone.lb-page .contact-row .map-btn svg { color: #111; }
+.phone.lb-page .contact-row .map-btn { white-space: nowrap; }
+.phone.tn-page.lb-page .contact-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.phone.tn-page.lb-page .contact-row .map-btn { padding: 10px 7px; gap: 4px; font-size: .82rem; }
+.phone.tn-page.lb-page .contact-row .map-btn svg { width: 17px; height: 17px; flex: 0 0 17px; }
+.phone.tn-page.lb-page .banner.banner-tn { height: 120cqw; aspect-ratio: auto; }
+.phone.tn-page.lb-page .banner.banner-tn > img { object-position: 50% 50%; }
+.phone.tn-page.lb-page .tn-bleed,
+.phone.tn-page.lb-page .tn-bleed.hk-hero-bleed { top: 105.60cqw; height: calc(14.40cqw + 230px); }
+.phone.tn-page.lb-page .banner.banner-tn .hero-title { text-shadow: none !important; -webkit-text-stroke: 0 !important; filter: none !important; color: #fff !important; background: none !important; left: 16px; right: auto; text-align: left; max-width: calc(100% - 32px); overflow-wrap: normal; }
+.phone.lb-page .contact-row { display: flex; flex-wrap: wrap; justify-content: center; }
+.phone.lb-page .contact-row .map-btn, .phone.lb-page .contact-row .map-btn svg { color: #111; }
+.phone.lb-page .contact-row .map-btn { white-space: nowrap; }
+.phone.lb-page .back-overview { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; margin: 0 0 14px; padding: 10px 14px; border-radius: 14px; background: #c2bba9; color: #111; font-weight: 800; text-decoration: none; white-space: nowrap; }
+.phone.lb-page .hero-back { position: absolute; left: 12px; bottom: auto; top: auto; }
+.phone.lb-page .hero-back-link { width: 38px; height: 38px; border-radius: 50%; background: rgba(255,255,255,.94); box-shadow: 0 2px 8px rgba(0,0,0,.28); display: flex; align-items: center; justify-content: center; color: #111; text-decoration: none; }
+.phone .banner .hero-title, .phone .lk-title { text-shadow: none !important; -webkit-text-stroke: 0 !important; filter: none !important; }
+.phone.tn-page.lb-page .banner.banner-tn { height: 75.0cqw; aspect-ratio: auto; }
+.phone.tn-page.lb-page .banner.banner-tn > img { object-position: 50% 50%; }
+.phone.tn-page.lb-page .tn-bleed,
+.phone.tn-page.lb-page .tn-bleed.hk-hero-bleed { top: 66.00cqw; height: calc(9.00cqw + 230px); }
+.phone.tn-page.lb-page .banner.banner-tn .banner-shade {
+ background: linear-gradient(180deg, rgba(20,24,28,.30) 0%, rgba(20,24,28,0) 30%, rgba(20,24,28,0) 65%, rgba(20,24,28,.35) 100%);
+}
+.phone.tn-page.lb-page .banner.banner-tn .brand,
+.phone.tn-page.lb-page .banner.banner-tn .brand * { filter: none !important; -webkit-filter: none !important; box-shadow: none !important; text-shadow: none !important; }
+.phone.tn-page.lb-page .banner.banner-tn .hk-brand-tagline text { fill: #fff !important; }
+.phone.tn-page.lb-page .banner.banner-tn { height: 54.25cqw; aspect-ratio: auto; }
+.phone.tn-page.lb-page .banner.banner-tn > img { object-fit: cover; object-position: 50% 50%; }
+.phone.tn-page.lb-page .tn-bleed,
+.phone.tn-page.lb-page .tn-bleed.hk-hero-bleed { top: 47.74cqw; height: calc(6.51cqw + 230px); }
+.phone.tn-page.lb-page .banner.banner-tn .banner-shade {
+ background: linear-gradient(180deg, rgba(20,24,28,.30) 0%, rgba(20,24,28,0) 30%, rgba(20,24,28,0) 65%, rgba(20,24,28,.35) 100%);
+}
+.phone.tn-page.lb-page .banner.banner-tn .brand,
+.phone.tn-page.lb-page .banner.banner-tn .brand * { filter: none !important; -webkit-filter: none !important; box-shadow: none !important; text-shadow: none !important; }
+.phone.tn-page.lb-page .banner.banner-tn .hk-brand-tagline text { fill: #fff !important; }
+.phone.tn-page.lb-page .banner.banner-tn .banner-shade {
+ -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 88%, rgba(0,0,0,.82) 92%, rgba(0,0,0,.45) 96%, transparent 100%);
+ mask-image: linear-gradient(180deg, #000 0%, #000 88%, rgba(0,0,0,.82) 92%, rgba(0,0,0,.45) 96%, transparent 100%);
+}
+
+.phone.tn-page.lb-page .airport-notice {
+ display: flex; align-items: flex-start; gap: 11px;
+ margin: 0 0 16px; padding: 13px 13px;
+ background: #fff0c2; border: 1px solid #e5bd62; border-left: 4px solid #c98208;
+ border-radius: 12px; color: #4b3005;
+}
+.phone.tn-page.lb-page .airport-notice .airport-notice-icon { flex: 0 0 26px; width: 26px; height: 26px; margin-top: 1px; color: #a65d00; }
+.phone.tn-page.lb-page .airport-notice strong { display: block; font-size: .98rem; line-height: 1.3; font-weight: 800; color: #4b3005; margin-bottom: 4px; }
+.phone.tn-page.lb-page .tn .airport-notice p { margin: 0; font-size: .9rem; line-height: 1.45; font-weight: 500; color: #4b3005; }
+
+/* Volledige bovenfoto; alleen de onderste rand loopt zacht door. */
+.phone.tn-page.lb-page .banner.banner-tn { height: 54.250cqw; aspect-ratio: auto; overflow: visible; }
+.phone.tn-page.lb-page .banner.banner-tn > img { object-fit: contain; object-position: 50% 50%; -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,1.000) 92.0%, rgba(0,0,0,0.962) 93.0%, rgba(0,0,0,0.854) 94.0%, rgba(0,0,0,0.691) 95.0%, rgba(0,0,0,0.500) 96.0%, rgba(0,0,0,0.309) 97.0%, rgba(0,0,0,0.146) 98.0%, rgba(0,0,0,0.038) 99.0%, rgba(0,0,0,0.000) 100.0%); mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,1.000) 92.0%, rgba(0,0,0,0.962) 93.0%, rgba(0,0,0,0.854) 94.0%, rgba(0,0,0,0.691) 95.0%, rgba(0,0,0,0.500) 96.0%, rgba(0,0,0,0.309) 97.0%, rgba(0,0,0,0.146) 98.0%, rgba(0,0,0,0.038) 99.0%, rgba(0,0,0,0.000) 100.0%); }
+.phone.tn-page.lb-page .banner.banner-tn .banner-shade {
+ background: linear-gradient(180deg, rgba(20,24,28,.30) 0%, rgba(20,24,28,0) 30%, rgba(20,24,28,0) 100%);
+ -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,1.000) 92.0%, rgba(0,0,0,0.962) 93.0%, rgba(0,0,0,0.854) 94.0%, rgba(0,0,0,0.691) 95.0%, rgba(0,0,0,0.500) 96.0%, rgba(0,0,0,0.309) 97.0%, rgba(0,0,0,0.146) 98.0%, rgba(0,0,0,0.038) 99.0%, rgba(0,0,0,0.000) 100.0%); mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,1.000) 92.0%, rgba(0,0,0,0.962) 93.0%, rgba(0,0,0,0.854) 94.0%, rgba(0,0,0,0.691) 95.0%, rgba(0,0,0,0.500) 96.0%, rgba(0,0,0,0.309) 97.0%, rgba(0,0,0,0.146) 98.0%, rgba(0,0,0,0.038) 99.0%, rgba(0,0,0,0.000) 100.0%);
+}
+.phone.tn-page.lb-page .tn-bleed,
+.phone.tn-page.lb-page .tn-bleed.hk-hero-bleed {
+ top: 48.825cqw; height: calc(5.425cqw + 300px);
+ -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 35%, rgba(0,0,0,.85) 48%, rgba(0,0,0,.62) 62%, rgba(0,0,0,.35) 76%, rgba(0,0,0,.12) 89%, transparent 100%);
+ mask-image: linear-gradient(180deg, #000 0%, #000 35%, rgba(0,0,0,.85) 48%, rgba(0,0,0,.62) 62%, rgba(0,0,0,.35) 76%, rgba(0,0,0,.12) 89%, transparent 100%);
+}
+.phone.tn-page.lb-page .tn-bleed .ext {
+ left: -6%; width: 112%;
+ top: -4.745cqw;
+ height: calc(100% + 80px);
+ object-fit: cover; object-position: center 100%;
+ transform: scaleY(-1);
+ filter: blur(18px) saturate(1.1);
+}
+.phone.tn-page.lb-page .banner.banner-tn .hero-title {
+ top: calc(100% + 5px); bottom: auto; color: #1c1914 !important;
+}
+.phone.tn-page.lb-page > .sheet { margin-top: 50px !important; padding-top: 0; background: transparent; }
+
+/* Heldere bovenfoto met een aansluitend, wazig spiegelbeeld eronder. */
+.phone.tn-page.lb-page { --ff-ratio: 0.542500; }
+.phone.tn-page.lb-page .banner.banner-tn { position: relative; height: auto; aspect-ratio: 1200 / 651; overflow: visible; background: transparent; z-index: 1; }
+.phone.tn-page.lb-page .banner.banner-tn > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 50%; filter: none !important; -webkit-filter: none !important; transform: none; background: transparent;
+ -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,1.000) 87.00%, rgba(0,0,0,0.972) 88.30%, rgba(0,0,0,0.896) 89.60%, rgba(0,0,0,0.784) 90.90%, rgba(0,0,0,0.648) 92.20%, rgba(0,0,0,0.500) 93.50%, rgba(0,0,0,0.352) 94.80%, rgba(0,0,0,0.216) 96.10%, rgba(0,0,0,0.104) 97.40%, rgba(0,0,0,0.028) 98.70%, rgba(0,0,0,0.000) 100.00%); mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,1.000) 87.00%, rgba(0,0,0,0.972) 88.30%, rgba(0,0,0,0.896) 89.60%, rgba(0,0,0,0.784) 90.90%, rgba(0,0,0,0.648) 92.20%, rgba(0,0,0,0.500) 93.50%, rgba(0,0,0,0.352) 94.80%, rgba(0,0,0,0.216) 96.10%, rgba(0,0,0,0.104) 97.40%, rgba(0,0,0,0.028) 98.70%, rgba(0,0,0,0.000) 100.00%); }
+.phone.tn-page.lb-page .tn-bleed.hk-hero-bleed.ff-bleed { position: absolute; left: 0; right: 0; top: var(--ff-bleed-top, 47.197cqw); width: 100%; margin: 0;
+ height: var(--ff-bleed-height, 250px); max-height: none; overflow: hidden; z-index: 0; background: none !important; pointer-events: none;
+ -webkit-mask-image: linear-gradient(180deg, #000 0px, #000 var(--ff-fade-start, 60px), rgba(0,0,0,0.972) calc(var(--ff-fade-start, 60px) + (var(--ff-bleed-height, 250px) - var(--ff-fade-start, 60px)) * 0.1), rgba(0,0,0,0.896) calc(var(--ff-fade-start, 60px) + (var(--ff-bleed-height, 250px) - var(--ff-fade-start, 60px)) * 0.2), rgba(0,0,0,0.784) calc(var(--ff-fade-start, 60px) + (var(--ff-bleed-height, 250px) - var(--ff-fade-start, 60px)) * 0.3), rgba(0,0,0,0.648) calc(var(--ff-fade-start, 60px) + (var(--ff-bleed-height, 250px) - var(--ff-fade-start, 60px)) * 0.4), rgba(0,0,0,0.500) calc(var(--ff-fade-start, 60px) + (var(--ff-bleed-height, 250px) - var(--ff-fade-start, 60px)) * 0.5), rgba(0,0,0,0.352) calc(var(--ff-fade-start, 60px) + (var(--ff-bleed-height, 250px) - var(--ff-fade-start, 60px)) * 0.6), rgba(0,0,0,0.216) calc(var(--ff-fade-start, 60px) + (var(--ff-bleed-height, 250px) - var(--ff-fade-start, 60px)) * 0.7), rgba(0,0,0,0.104) calc(var(--ff-fade-start, 60px) + (var(--ff-bleed-height, 250px) - var(--ff-fade-start, 60px)) * 0.8), rgba(0,0,0,0.028) calc(var(--ff-fade-start, 60px) + (var(--ff-bleed-height, 250px) - var(--ff-fade-start, 60px)) * 0.9), rgba(0,0,0,0.000) calc(var(--ff-fade-start, 60px) + (var(--ff-bleed-height, 250px) - var(--ff-fade-start, 60px)) * 1.0)); mask-image: linear-gradient(180deg, #000 0px, #000 var(--ff-fade-start, 60px), rgba(0,0,0,0.972) calc(var(--ff-fade-start, 60px) + (var(--ff-bleed-height, 250px) - var(--ff-fade-start, 60px)) * 0.1), rgba(0,0,0,0.896) calc(var(--ff-fade-start, 60px) + (var(--ff-bleed-height, 250px) - var(--ff-fade-start, 60px)) * 0.2), rgba(0,0,0,0.784) calc(var(--ff-fade-start, 60px) + (var(--ff-bleed-height, 250px) - var(--ff-fade-start, 60px)) * 0.3), rgba(0,0,0,0.648) calc(var(--ff-fade-start, 60px) + (var(--ff-bleed-height, 250px) - var(--ff-fade-start, 60px)) * 0.4), rgba(0,0,0,0.500) calc(var(--ff-fade-start, 60px) + (var(--ff-bleed-height, 250px) - var(--ff-fade-start, 60px)) * 0.5), rgba(0,0,0,0.352) calc(var(--ff-fade-start, 60px) + (var(--ff-bleed-height, 250px) - var(--ff-fade-start, 60px)) * 0.6), rgba(0,0,0,0.216) calc(var(--ff-fade-start, 60px) + (var(--ff-bleed-height, 250px) - var(--ff-fade-start, 60px)) * 0.7), rgba(0,0,0,0.104) calc(var(--ff-fade-start, 60px) + (var(--ff-bleed-height, 250px) - var(--ff-fade-start, 60px)) * 0.8), rgba(0,0,0,0.028) calc(var(--ff-fade-start, 60px) + (var(--ff-bleed-height, 250px) - var(--ff-fade-start, 60px)) * 0.9), rgba(0,0,0,0.000) calc(var(--ff-fade-start, 60px) + (var(--ff-bleed-height, 250px) - var(--ff-fade-start, 60px)) * 1.0)); }
+.phone.tn-page.lb-page .tn-bleed.hk-hero-bleed.ff-bleed::before, .phone.tn-page.lb-page .tn-bleed.hk-hero-bleed.ff-bleed::after { content: none; display: none; }
+.phone.tn-page.lb-page .tn-bleed.hk-hero-bleed.ff-bleed .ff-reflection { position: absolute; left: 0; top: var(--ff-reflection-top, -47.197cqw); width: 100%; height: var(--ff-hero-height, 54.250cqw); filter: blur(11px); -webkit-filter: blur(11px); }
+.phone.tn-page.lb-page .tn-bleed.hk-hero-bleed.ff-bleed .ff-reflection img { position: absolute; display: block; left: 0; top: 0; width: 100%; height: 100%; max-width: none; object-fit: fill; object-position: 50% 50%; filter: none; -webkit-filter: none; transform: none; border: 0; }
+.phone.tn-page.lb-page .tn-bleed.hk-hero-bleed.ff-bleed .ff-reflection .ff-lower { top: 100%; transform: scaleY(-1); }
+.phone.tn-page.lb-page .tn-bleed.hk-hero-bleed.ff-bleed .ff-reflection .ff-side-l { left: -100%; transform: scaleX(-1); }
+.phone.tn-page.lb-page .tn-bleed.hk-hero-bleed.ff-bleed .ff-reflection .ff-side-r { left: 100%; transform: scaleX(-1); }
+.phone.tn-page.lb-page .tn-bleed.hk-hero-bleed.ff-bleed .ff-reflection .ff-side-l.ff-lower-side,
+.phone.tn-page.lb-page .tn-bleed.hk-hero-bleed.ff-bleed .ff-reflection .ff-side-r.ff-lower-side { top: 100%; transform: scale(-1,-1); }
+.phone.tn-page.lb-page .banner.banner-tn .hero-title { top: calc(100% + 7px); bottom: auto; color: #1c1914 !important; text-shadow: none !important; filter: none !important; }
+.phone.tn-page.lb-page .banner.banner-tn .banner-shade { display: none; background: none; }
+.phone.tn-page.lb-page > .sheet { margin-top: 50px !important; padding-top: 0; background: transparent; z-index: 2; }
+.phone.tn-page.lb-page .airport-notice {
+ display: flex; align-items: center; gap: 5px;
+ margin: 0 -10px 12px; padding: 4px 6px;
+ background: #fff0c2; border: 1px solid #e5bd62; border-radius: 7px;
+ color: #4b3005; min-height: 0;
+}
+.phone.tn-page.lb-page .airport-notice .airport-notice-icon { flex: 0 0 14px; width: 14px; height: 14px; margin: 0; color: #a65d00; }
+.phone.tn-page.lb-page .airport-notice strong { display: block; margin: 0; font-size: min(11px, 2.82cqw); line-height: 16px; font-weight: 700; color: #4b3005; white-space: nowrap; letter-spacing: -.15px; }
+
+.phone.tn-page.lb-page .banner.banner-tn .banner-shade {
+ display: block;
+ background: linear-gradient(180deg, rgba(20,24,28,.16) 0%, rgba(20,24,28,.08) 18%, rgba(20,24,28,0) 38%);
+ -webkit-mask-image: none; mask-image: none;
+}
+</style>
 <link rel="stylesheet" href="hk-click.css?v=2">
-</head>
+<link rel="icon" href="data:,"></head>
 <body>
-  <header class="app-header">
-  <div class="nav-btns">
-    <a class="nav-btn" href="index.html" title="Home">🏠</a>
-    <a class="nav-btn" href="javascript:history.back()" title="Terug">←</a>
-  </div>
-  <a class="logo" href="index.html"><span class="logo-icon">🔅</span><span class="logo-text">Hello <span>Kos</span></span></a>
-  <div class="lang-wrap">
-    <button class="lang-btn" id="langBtn" type="button" aria-haspopup="true" aria-expanded="false"><span id="flag">🇳🇱</span> <span id="code">NL</span></button>
-    <div class="lang-menu" id="langMenu">
-      <button class="lang-option" data-lang="nl" data-flag="🇳🇱" type="button">🇳🇱 Nederlands</button>
-      <button class="lang-option" data-lang="de" data-flag="🇩🇪" type="button">🇩🇪 Deutsch</button>
-      <button class="lang-option" data-lang="en" data-flag="🇬🇧" type="button">🇬🇧 English</button>
-      <button class="lang-option" data-lang="it" data-flag="🇮🇹" type="button">🇮🇹 Italiano</button>
-      <button class="lang-option" data-lang="tr" data-flag="🇹🇷" type="button">🇹🇷 Türkçe</button>
-      <button class="lang-option" data-lang="es" data-flag="🇪🇸" type="button">🇪🇸 Español</button>
+<div class="phone tn-page lb-page hk-hero-host">
+  <header class="banner banner-tn">
+    <img src="img/hk/fastfood-preview-burger-king-hero-v2.svg" class="hk-zoom" alt="Voorkant van Burger King op het vliegveld van Kos" data-alt="altHero">
+    <div class="banner-shade"></div>
+    <div class="brand brand--tl">
+      <img src="img/hk/logo-header-white.svg" data-hk-logo="1" width="977" height="418" alt="Hello Kos">
+      <svg class="brand-tagline hk-brand-tagline" viewBox="0 0 977 418" aria-hidden="true" focusable="false"><text data-i18n="tagline" x="524" y="374" text-anchor="middle" dominant-baseline="central">Kos in je broekzak</text></svg>
     </div>
-  </div>
-</header>
-<div class="overlay" id="overlay"></div>
-    <main class="main">
-    <div class="hero"><img src="img/hk/cat-bk-hero.jpg" alt="" loading="eager"><div class="hero-cap"><h1>Burger King</h1></div></div>
-    <div class="content">
-      <div class="block"><h2 data-i18n="h1"></h2><p data-i18n="p1"></p></div>
-      <div class="img-full"><img src="img/hk/cat-bk-01.jpg" alt="" loading="lazy"></div>
-      <div class="block"><h2 data-i18n="hoursH"></h2>
-        <div class="hours">
-        <div class="h-row"><span data-i18n="d0"></span><span>24h</span></div>
-        <div class="h-row"><span data-i18n="d1"></span><span>24h</span></div>
-        <div class="h-row"><span data-i18n="d2"></span><span>24h</span></div>
-        <div class="h-row"><span data-i18n="d3"></span><span>24h</span></div>
-        <div class="h-row"><span data-i18n="d4"></span><span>24h</span></div>
-        <div class="h-row"><span data-i18n="d5"></span><span>24h</span></div>
-        <div class="h-row"><span data-i18n="d6"></span><span>24h</span></div>
+    <div class="hero-tools"><button type="button" class="fav-btn" id="favBtn" data-fav="fastfood-burger-king" aria-pressed="false" aria-label="Bewaar als favoriet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.7-9.4-9.3C1.2 8.3 3.4 5 6.8 5c2 0 3.5 1.1 4.2 2.6h2C13.7 6.1 15.2 5 17.2 5c3.4 0 5.6 3.3 4.2 6.7C19.5 16.3 12 21 12 21z"/></svg></button>
+    </div>
+    <h1 class="hero-title" data-i18n="title">Burger King</h1>
+  </header>
+  <div class="tn-bleed hk-hero-bleed ff-bleed" aria-hidden="true"><div class="ff-reflection" aria-hidden="true">
+    <img class="ff-upper" src="img/hk/fastfood-preview-burger-king-hero-v2.svg" alt="">
+    <img class="ext ff-lower" src="img/hk/fastfood-preview-burger-king-hero-v2.svg" alt="">
+    <img class="ff-side ff-side-l ff-upper-side" src="img/hk/fastfood-preview-burger-king-hero-v2.svg" alt="">
+    <img class="ff-side ff-side-r ff-upper-side" src="img/hk/fastfood-preview-burger-king-hero-v2.svg" alt="">
+    <img class="ff-side ff-side-l ff-lower-side" src="img/hk/fastfood-preview-burger-king-hero-v2.svg" alt="">
+    <img class="ff-side ff-side-r ff-lower-side" src="img/hk/fastfood-preview-burger-king-hero-v2.svg" alt="">
+   </div></div>
+  <div class="sheet">
+    <main class="tn">
+      <section class="lb-intro">
+        <aside class="airport-notice" role="note" aria-label="Let op: achter de veiligheidscontrole op het vliegveld.">
+          <svg class="airport-notice-icon" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          <strong data-i18n="noticeTitle">Let op: achter de veiligheidscontrole op het vliegveld.</strong>
+        </aside>
+        <h2 data-i18n="hStory">Een Whopper voordat je vliegt</h2>
+        <div id="readText">
+          <p data-i18n="s1">Burger King op het vliegveld van Kos is vooral bekend van de Whopper, een burger met rundvlees van de grill. Je kunt bestellen aan de balie of bij een zelfbedieningszuil.</p>
+          <figure class="story-photo"><img src="img/hk/fastfood-preview-burger-king-01.svg" class="hk-zoom" alt="Burger en friet van Burger King" loading="lazy" data-alt="alt1"></figure>
+          <p data-i18n="s2">Burger King ligt in het vertrekgebied, achter de veiligheidscontrole, in het Schengen-gedeelte. Volgens het vliegveld kunnen alle vertrekkende passagiers er komen, ook als je naar een land buiten Schengen vliegt. Je vindt het restaurant niet in de openbare hal vóór de controle. Wie iemand wegbrengt of ophaalt, kan hier dus niet naar binnen.</p>
+          <figure class="story-photo"><img src="img/hk/fastfood-preview-burger-king-02.svg" class="hk-zoom" alt="Eetgedeelte van Burger King op het vliegveld" loading="lazy" data-alt="alt2"></figure>
+          <p data-i18n="s3">Er zijn zitplaatsen om te wachten op je vlucht en je kunt je eten ook meenemen. Voor wie geen vlees eet, zijn er plantaardige opties.</p>
         </div>
-      </div>
-      <div class="map-row">
-        <a class="btn btn-map" href="https://maps.app.goo.gl/f631sSRLX74jzemMA" target="_blank" rel="noopener"><svg class="pin" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg><span data-i18n="gmaps"></span></a>
-        <a class="btn btn-map" href="https://maps.apple.com/?q=Burger%20King%20Kos%20Airport" target="_blank" rel="noopener"><svg class="pin" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg><span data-i18n="iphone"></span></a>
-      </div>
-      <div class="photo-gallery"><img src="img/hk/cat-bk-02.jpg" alt="" loading="lazy"><img src="img/hk/cat-bk-03.jpg" alt="" loading="lazy"></div>
-    </div>
-  </main>
-    <footer class="footer"><div>Hello Kos</div><p><a href="mailto:info@hellokos.com">info@hellokos.com</a></p></footer>
-<script>window.HK_DICT = {"nl": {"hoursH": "Openingstijden", "gmaps": "Google Maps", "iphone": "iPhone", "callBtn": "Bellen", "waBtn": "Reserveren", "closed": "Gesloten", "title": "Burger King", "h1": "Het eten", "p1": "Burger King is de enige internationaal bekende fastfoodketen op Kos. Het bevindt zich achter de douane op het vliegveld. Dit betekent dat je alleen van hun bekende burgers en frietjes kunt genieten als je op het punt staat om te vertrekken.", "d0": "Maandag", "d1": "Dinsdag", "d2": "Woensdag", "d3": "Donderdag", "d4": "Vrijdag", "d5": "Zaterdag", "d6": "Zondag"}, "de": {"hoursH": "Öffnungszeiten", "gmaps": "Google Maps", "iphone": "iPhone", "callBtn": "Anrufen", "waBtn": "Reservieren", "closed": "Geschlossen", "title": "Burger King", "h1": "Das Essen", "p1": "Burger King ist die einzige international bekannte Fastfoodkette auf Kos. Sie befindet sich hinter dem Zoll am Flughafen. Das bedeutet, dass du ihre bekannten Burger und Pommes nur genießen kannst, wenn du im Begriff bist abzureisen.", "d0": "Montag", "d1": "Dienstag", "d2": "Mittwoch", "d3": "Donnerstag", "d4": "Freitag", "d5": "Samstag", "d6": "Sonntag"}, "en": {"hoursH": "Opening hours", "gmaps": "Google Maps", "iphone": "iPhone", "callBtn": "Call", "waBtn": "Book", "closed": "Closed", "title": "Burger King", "h1": "The food", "p1": "Burger King is the only internationally known fast-food chain on Kos. It is behind customs at the airport. That means you can only enjoy their familiar burgers and fries when you are about to leave.", "d0": "Monday", "d1": "Tuesday", "d2": "Wednesday", "d3": "Thursday", "d4": "Friday", "d5": "Saturday", "d6": "Sunday"}, "it": {"hoursH": "Orari", "gmaps": "Google Maps", "iphone": "iPhone", "callBtn": "Chiama", "waBtn": "Prenota", "closed": "Chiuso", "title": "Burger King", "h1": "Il cibo", "p1": "Burger King è l'unica catena di fast food nota a livello internazionale a Kos. Si trova dietro la dogana all'aeroporto. Questo significa che puoi goderti i loro famosi burger e le patatine solo quando stai per partire.", "d0": "Lunedì", "d1": "Martedì", "d2": "Mercoledì", "d3": "Giovedì", "d4": "Venerdì", "d5": "Sabato", "d6": "Domenica"}, "tr": {"hoursH": "Çalışma saatleri", "gmaps": "Google Maps", "iphone": "iPhone", "callBtn": "Ara", "waBtn": "Rezerve et", "closed": "Kapalı", "title": "Burger King", "h1": "Yemek", "p1": "Burger King, Kos'ta uluslararası bilinen tek fast-food zinciridir. Havalimanında gümrüğün arkasındadır. Bu, bilinen burger ve patateslerinin tadına ancak ayrılmak üzereyken varabileceğin anlamına gelir.", "d0": "Pazartesi", "d1": "Salı", "d2": "Çarşamba", "d3": "Perşembe", "d4": "Cuma", "d5": "Cumartesi", "d6": "Pazar"}, "es": {"hoursH": "Horarios", "gmaps": "Google Maps", "iphone": "iPhone", "callBtn": "Llamar", "waBtn": "Reservar", "closed": "Cerrado", "title": "Burger King", "h1": "La comida", "p1": "Burger King es la única cadena de comida rápida conocida internacionalmente en Kos. Está detrás de la aduana en el aeropuerto. Eso significa que solo puedes disfrutar de sus conocidas hamburguesas y patatas cuando estás a punto de salir.", "d0": "Lunes", "d1": "Martes", "d2": "Miércoles", "d3": "Jueves", "d4": "Viernes", "d5": "Sábado", "d6": "Domingo"}};</script>
+      </section>
+
+      <section class="tn-card">
+        <h2 data-i18n="hFacts">In het kort</h2>
+        <ul class="facts">
+          <li><span aria-hidden="true" class="f-ic"><svg viewbox="0 0 24 24"><path d="M7 3v7a2 2 0 0 0 4 0V3M9 10v11M16 3c-1.5 1.5-2 4-2 6.5 0 1.5.8 2.5 2 2.5v9" fill="none" stroke="#12393b" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path></svg></span><span><b data-i18n="f1T">Soort zaak</b><span data-i18n="f1">Internationale fastfoodketen</span></span></li>
+          <li><span aria-hidden="true" class="f-ic"><svg viewbox="0 0 24 24"><path d="M19 4C11 4 6 9 6 17c0 1.5.3 2.5.8 3C13.5 20 19 14.5 19 4zM6 20l7-7" fill="none" stroke="#12393b" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path></svg></span><span><b data-i18n="f2T">Bekend om</b><span data-i18n="f2">Whopper en andere burgers van de grill</span></span></li>
+          <li><span aria-hidden="true" class="f-ic"><svg viewbox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 1 1 13 0c0 5.4-6.5 11-6.5 11z" fill="none" stroke="#12393b" stroke-linejoin="round" stroke-width="1.8"></path><circle cx="12" cy="10" fill="none" r="2.2" stroke="#12393b" stroke-width="1.8"></circle></svg></span><span><b data-i18n="f3T">Adres</b><span data-i18n="f3">Vliegveld Kos Hippocrates, Antimachia, 85302 Kos</span></span></li>
+          <li><span aria-hidden="true" class="f-ic"><svg viewbox="0 0 24 24"><circle cx="12" cy="12" fill="none" r="8.5" stroke="#12393b" stroke-width="1.8"></circle><path d="M12 7.5V12l3 2" fill="none" stroke="#12393b" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path></svg></span><span><b data-i18n="f4T">Openingstijden</b><span data-i18n="f4">Elke dag 24 uur open</span></span></li>
+          <li><span aria-hidden="true" class="f-ic"><svg viewbox="0 0 24 24"><rect fill="none" height="15" rx="2" stroke="#12393b" stroke-width="1.8" width="16" x="4" y="5"></rect><path d="M4 10h16M8 3v4M16 3v4M8.5 15l2.5 2.5 4.5-4.5" fill="none" stroke="#12393b" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path></svg></span><span><b data-i18n="f5T">Handig om te weten</b><span data-i18n="f5">Achter de veiligheidscontrole, in het Schengen-gedeelte. Toegankelijk voor alle vertrekkende passagiers.</span></span></li>
+        </ul>
+        <div class="contact-row">
+          <a class="map-btn" href="https://www.kgs-airport.gr/en/shop-detailed-page/shop_id-249/nd_id-1051" target="_blank" rel="noopener"><svg class="map-logo" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="8.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.8 12h16.4M12 3.8c2.4 2.3 2.4 14.1 0 16.4M12 3.8c-2.4 2.3-2.4 14.1 0 16.4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span data-i18n="btn1">Website</span></a>
+          <a class="map-btn" href="https://www.instagram.com/burgerking.greece/" target="_blank" rel="noopener"><svg class="map-logo" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="3.4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="16.6" cy="7.4" r="1" fill="currentColor"/></svg><span data-i18n="btn2">Instagram</span></a>
+        </div>
+      </section>
+<section class="tn-card">
+<h2 data-i18n="hLoc">Locatie</h2>
+<div class="map-row">
+<a class="map-btn" href="https://www.google.com/maps/search/?api=1&amp;query=36.8013741%2C27.0905256" rel="noopener" target="_blank"><img alt="" class="map-logo" height="24" src="img/icons/google-maps.png" width="24"/><span>Google</span></a>
+<a class="map-btn" href="https://maps.apple.com/?ll=36.8013741,27.0905256&amp;q=Burger%20King" rel="noopener" target="_blank"><img alt="" class="map-logo" height="24" src="img/icons/apple-maps.png" width="24"/><span>Apple</span></a>
+</div>
+</section>
+      <section class="tn-card">
+        <h2 data-i18n="hPhotos">Foto’s</h2>
+        <p class="gal-hint" data-i18n="galHint">Tik op een foto om hem groter te bekijken</p>
+        <div class="photo-gallery">
+          <img src="img/hk/fastfood-preview-burger-king-03.svg" class="hk-zoom" alt="Bestelbalie van Burger King" loading="lazy" data-alt="alt3">
+          <img src="img/hk/fastfood-preview-burger-king-04.svg" class="hk-zoom" alt="Ingang en zitplaatsen bij Burger King" loading="lazy" data-alt="alt4">
+          <img src="img/hk/fastfood-preview-burger-king-05.svg" class="hk-zoom" alt="Burger King langs de vertrekhal" loading="lazy" data-alt="alt5">
+          <img src="img/hk/fastfood-preview-burger-king-06.svg" class="hk-zoom" alt="Tafels en stoelen bij Burger King" loading="lazy" data-alt="alt6">
+          <img src="img/hk/fastfood-preview-burger-king-07.svg" class="hk-zoom" alt="Banken en tafels in het restaurant" loading="lazy" data-alt="alt7">
+          <img src="img/hk/fastfood-preview-burger-king-08.svg" class="hk-zoom" alt="Doorgang langs Burger King in de vertrekhal" loading="lazy" data-alt="alt8">
+          <img src="img/hk/fastfood-preview-burger-king-09.svg" class="hk-zoom" alt="Oranje krukken bij Burger King" loading="lazy" data-alt="alt9">
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<div id="lbLb" hidden role="dialog" aria-modal="true">
+  <button type="button" id="lbLbClose" aria-label="Sluiten">✕</button>
+  <img id="lbLbImg" src="" alt="">
+</div>
+
+<nav class="dock">
+  <a href="index.html"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1v-9.5z"/></svg></span><span data-i18n="navHome">Home</span></a>
+  <a href="account.html"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4zm0 2c-4.2 0-7 2.1-7 4.2V20h14v-1.8C19 16.1 16.2 14 12 14z"/></svg></span><span data-i18n="navAccount">Mijn account</span></a>
+  <a href="verlanglijst.html"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 4.6-7 9-7 9z"/></svg></span><span data-i18n="navFav">Favorieten</span></a>
+  <button type="button" id="homeSettings"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm9 4-2.1.6a7.7 7.7 0 0 1-.8 1.9l1.2 1.8-1.8 1.8-1.8-1.2a7.7 7.7 0 0 1-1.9.8L12 21l-.6-2.1a7.7 7.7 0 0 1-1.9-.8l-1.8 1.2-1.8-1.8 1.2-1.8a7.7 7.7 0 0 1-.8-1.9L3 12l2.1-.6a7.7 7.7 0 0 1 .8-1.9L4.7 7.7 6.5 5.9l1.8 1.2a7.7 7.7 0 0 1 1.9-.8L12 3l.6 2.1c.7.1 1.3.4 1.9.8l1.8-1.2 1.8 1.8-1.2 1.8c.4.6.7 1.2.8 1.9L21 12z"/></svg></span><span data-i18n="navSet">Instellingen</span></button>
+  <button type="button" id="langBtn" aria-haspopup="true" aria-expanded="false"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 12h16M12 4c2.5 2.4 2.5 13.6 0 16M12 4c-2.5 2.4-2.5 13.6 0 16" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span><span><span id="flag">🇳🇱</span> <span data-i18n="navLang">Taal</span></span></button>
+</nav>
+<div class="overlay" id="overlay"></div>
+<div class="lang-menu" id="langMenu">
+  <button class="lang-option" data-lang="nl" data-flag="🇳🇱" type="button">🇳🇱 Nederlands</button>
+  <button class="lang-option" data-lang="de" data-flag="🇩🇪" type="button">🇩🇪 Deutsch</button>
+  <button class="lang-option" data-lang="en" data-flag="🇬🇧" type="button">🇬🇧 English</button>
+  <button class="lang-option" data-lang="it" data-flag="🇮🇹" type="button">🇮🇹 Italiano</button>
+  <button class="lang-option" data-lang="tr" data-flag="🇹🇷" type="button">🇹🇷 Türkçe</button>
+  <button class="lang-option" data-lang="es" data-flag="🇪🇸" type="button">🇪🇸 Español</button>
+</div>
+
 <script>
-(function(){
-  function setLang(l) {
-    if (!window.HK_DICT[l]) l = 'nl';
-    localStorage.setItem('hk-lang', l);
-    document.documentElement.lang = l;
-    var d = window.HK_DICT[l];
-    document.querySelectorAll('[data-i18n]').forEach(function(el){
-      var k = el.getAttribute('data-i18n');
-      if (d[k]) el.textContent = d[k];
-    });
-    var opt = document.querySelector('.lang-option[data-lang="'+l+'"]');
-    if (opt) {
-      document.getElementById('flag').textContent = opt.getAttribute('data-flag');
-      document.getElementById('code').textContent = l.toUpperCase();
-    }
-    document.querySelectorAll('.lang-option').forEach(function(o){
-      o.classList.toggle('active', o.getAttribute('data-lang') === l);
-    });
-    closeMenu();
+window.HK_PAGE = {
+  "nl": {
+    "title": "Burger King",
+    "hStory": "Een Whopper voordat je vliegt",
+    "hFacts": "In het kort",
+    "hLoc": "Locatie",
+    "hPhotos": "Foto’s",
+    "galHint": "Tik op een foto om hem groter te bekijken",
+    "s1": "Burger King op het vliegveld van Kos is vooral bekend van de Whopper, een burger met rundvlees van de grill. Je kunt bestellen aan de balie of bij een zelfbedieningszuil.",
+    "s2": "Burger King ligt in het vertrekgebied, achter de veiligheidscontrole, in het Schengen-gedeelte. Volgens het vliegveld kunnen alle vertrekkende passagiers er komen, ook als je naar een land buiten Schengen vliegt. Je vindt het restaurant niet in de openbare hal vóór de controle. Wie iemand wegbrengt of ophaalt, kan hier dus niet naar binnen.",
+    "s3": "Er zijn zitplaatsen om te wachten op je vlucht en je kunt je eten ook meenemen. Voor wie geen vlees eet, zijn er plantaardige opties.",
+    "f1T": "Soort zaak",
+    "f1": "Internationale fastfoodketen",
+    "f2T": "Bekend om",
+    "f2": "Whopper en andere burgers van de grill",
+    "f3T": "Adres",
+    "f3": "Vliegveld Kos Hippocrates, Antimachia, 85302 Kos",
+    "f4T": "Openingstijden",
+    "f4": "Elke dag 24 uur open",
+    "f5T": "Handig om te weten",
+    "f5": "Achter de veiligheidscontrole, in het Schengen-gedeelte. Toegankelijk voor alle vertrekkende passagiers.",
+    "btn1": "Website",
+    "btn2": "Instagram",
+    "altHero": "Voorkant van Burger King op het vliegveld van Kos",
+    "alt1": "Burger en friet van Burger King",
+    "alt2": "Eetgedeelte van Burger King op het vliegveld",
+    "alt3": "Bestelbalie van Burger King",
+    "alt4": "Ingang en zitplaatsen bij Burger King",
+    "alt5": "Burger King langs de vertrekhal",
+    "alt6": "Tafels en stoelen bij Burger King",
+    "alt7": "Banken en tafels in het restaurant",
+    "alt8": "Doorgang langs Burger King in de vertrekhal",
+    "alt9": "Oranje krukken bij Burger King",
+    "noticeTitle": "Let op: achter de veiligheidscontrole op het vliegveld.",
+    "noticeText": "Burger King ligt op het vliegveld van Kos, achter de veiligheidscontrole in het vertrekgebied. Alleen vertrekkende passagiers met een instapkaart kunnen hier komen.",
+    "tagline": "Kos in je broekzak",
+    "navHome": "Home",
+    "navAccount": "Mijn account",
+    "navFav": "Favorieten",
+    "navSet": "Instellingen",
+    "navLang": "Taal",
+    "closePhoto": "Sluiten"
+  },
+  "de": {
+    "title": "Burger King",
+    "hStory": "Ein Whopper vor dem Abflug",
+    "hFacts": "Auf einen Blick",
+    "hLoc": "Standort",
+    "hPhotos": "Fotos",
+    "galHint": "Tippe auf ein Foto, um es zu vergrößern",
+    "s1": "Burger King am Flughafen von Kos ist vor allem für den Whopper bekannt, einen Burger mit gegrilltem Rindfleisch. Du kannst am Tresen oder an einem Selbstbedienungsterminal bestellen.",
+    "s2": "Burger King liegt im Abflugbereich, hinter der Sicherheitskontrolle, im Schengen-Bereich. Laut Flughafen können alle abfliegenden Passagiere dorthin gelangen, auch bei Flügen in Länder außerhalb des Schengen-Raums. In der öffentlichen Halle vor der Kontrolle gibt es kein Restaurant – wer jemanden bringt oder abholt, kommt hier also nicht hinein.",
+    "s3": "Es gibt Sitzplätze zum Warten auf den Flug, und du kannst dein Essen auch mitnehmen. Für alle, die kein Fleisch essen, gibt es pflanzliche Optionen.",
+    "f1T": "Art des Lokals",
+    "f1": "Internationale Fastfood-Kette",
+    "f2T": "Bekannt für",
+    "f2": "Whopper und andere Burger vom Grill",
+    "f3T": "Adresse",
+    "f3": "Flughafen Kos Hippocrates, Antimachia, 85302 Kos",
+    "f4T": "Öffnungszeiten",
+    "f4": "Täglich rund um die Uhr geöffnet",
+    "f5T": "Gut zu wissen",
+    "f5": "Hinter der Sicherheitskontrolle, im Schengen-Bereich. Zugänglich für alle abfliegenden Passagiere.",
+    "btn1": "Website",
+    "btn2": "Instagram",
+    "altHero": "Frontansicht von Burger King am Flughafen von Kos",
+    "alt1": "Burger und Pommes von Burger King",
+    "alt2": "Essbereich von Burger King am Flughafen",
+    "alt3": "Bestelltheke von Burger King",
+    "alt4": "Eingang und Sitzplätze bei Burger King",
+    "alt5": "Burger King entlang der Abflughalle",
+    "alt6": "Tische und Stühle bei Burger King",
+    "alt7": "Bänke und Tische im Restaurant",
+    "alt8": "Durchgang an Burger King vorbei in der Abflughalle",
+    "alt9": "Orangefarbene Hocker bei Burger King",
+    "noticeTitle": "Achtung: hinter der Sicherheitskontrolle am Flughafen.",
+    "noticeText": "Burger King befindet sich am Flughafen von Kos, hinter der Sicherheitskontrolle im Abflugbereich. Nur abfliegende Passagiere mit Bordkarte haben Zutritt.",
+    "tagline": "Kos in der Hosentasche",
+    "navHome": "Home",
+    "navAccount": "Mein Konto",
+    "navFav": "Favoriten",
+    "navSet": "Einstellungen",
+    "navLang": "Sprache",
+    "closePhoto": "Schließen"
+  },
+  "en": {
+    "title": "Burger King",
+    "hStory": "A Whopper before your flight",
+    "hFacts": "At a glance",
+    "hLoc": "Location",
+    "hPhotos": "Photos",
+    "galHint": "Tap a photo to view it larger",
+    "s1": "Burger King at Kos Airport is best known for the Whopper, a flame-grilled beef burger. You can order at the counter or at a self-service kiosk.",
+    "s2": "Burger King is located in the departures area, past security, in the Schengen zone. According to the airport, all departing passengers can reach it, even when flying to a non-Schengen destination. It is not in the public hall before security, so anyone dropping off or picking up cannot enter.",
+    "s3": "There is seating while you wait for your flight, and you can also take your food to go. Plant-based options are available if you don't eat meat.",
+    "f1T": "Type of place",
+    "f1": "International fast food chain",
+    "f2T": "Known for",
+    "f2": "Whopper and other flame-grilled burgers",
+    "f3T": "Address",
+    "f3": "Kos International Airport Hippocrates, Antimachia, 85302 Kos",
+    "f4T": "Opening hours",
+    "f4": "Open 24 hours daily",
+    "f5T": "Good to know",
+    "f5": "Past security, in the Schengen area. Accessible to all departing passengers.",
+    "btn1": "Website",
+    "btn2": "Instagram",
+    "altHero": "Front of Burger King at Kos Airport",
+    "alt1": "Burger and fries from Burger King",
+    "alt2": "Dining area of Burger King at the airport",
+    "alt3": "Order counter at Burger King",
+    "alt4": "Entrance and seating at Burger King",
+    "alt5": "Burger King along the departures hall",
+    "alt6": "Tables and chairs at Burger King",
+    "alt7": "Booths and tables inside the restaurant",
+    "alt8": "Walkway past Burger King in the departures hall",
+    "alt9": "Orange stools at Burger King",
+    "noticeTitle": "Note: past security at the airport.",
+    "noticeText": "Burger King is located at Kos Airport, past security in the departures area. Only departing passengers with a boarding pass can access it.",
+    "tagline": "Kos in your pocket",
+    "navHome": "Home",
+    "navAccount": "My account",
+    "navFav": "Favourites",
+    "navSet": "Settings",
+    "navLang": "Language",
+    "closePhoto": "Close"
+  },
+  "it": {
+    "title": "Burger King",
+    "hStory": "Un Whopper prima del volo",
+    "hFacts": "In breve",
+    "hLoc": "Posizione",
+    "hPhotos": "Foto",
+    "galHint": "Tocca una foto per ingrandirla",
+    "s1": "Burger King all'aeroporto di Kos è conosciuto soprattutto per il Whopper, un burger di manzo alla griglia. Puoi ordinare al banco o ai chioschi self-service.",
+    "s2": "Burger King si trova nell'area partenze, dopo i controlli di sicurezza, nella zona Schengen. Secondo l'aeroporto possono accedervi tutti i passeggeri in partenza, anche con voli verso Paesi extra-Schengen. Non si trova nella hall pubblica prima dei controlli, quindi chi accompagna o viene a prendere qualcuno non può entrare.",
+    "s3": "Ci sono posti a sedere per attendere il volo e puoi anche portare via il cibo. Per chi non mangia carne ci sono opzioni vegetali.",
+    "f1T": "Tipo di locale",
+    "f1": "Catena internazionale di fast food",
+    "f2T": "Noto per",
+    "f2": "Whopper e altri burger alla griglia",
+    "f3T": "Indirizzo",
+    "f3": "Aeroporto di Kos Ippocrate, Antimachia, 85302 Kos",
+    "f4T": "Orari di apertura",
+    "f4": "Aperto 24 ore su 24 tutti i giorni",
+    "f5T": "Utile da sapere",
+    "f5": "Dopo i controlli di sicurezza, nell'area Schengen. Accessibile a tutti i passeggeri in partenza.",
+    "btn1": "Sito web",
+    "btn2": "Instagram",
+    "altHero": "Ingresso di Burger King all'aeroporto di Kos",
+    "alt1": "Burger e patatine di Burger King",
+    "alt2": "Area ristorazione di Burger King in aeroporto",
+    "alt3": "Banco ordini di Burger King",
+    "alt4": "Ingresso e posti a sedere da Burger King",
+    "alt5": "Burger King lungo la sala partenze",
+    "alt6": "Tavoli e sedie da Burger King",
+    "alt7": "Panche e tavoli nel ristorante",
+    "alt8": "Passaggio davanti a Burger King nella sala partenze",
+    "alt9": "Sgabelli arancioni da Burger King",
+    "noticeTitle": "Attenzione: dopo i controlli di sicurezza in aeroporto.",
+    "noticeText": "Burger King si trova all'aeroporto di Kos, dopo i controlli di sicurezza nell'area partenze. Solo i passeggeri in partenza con carta d'imbarco possono accedere.",
+    "tagline": "Kos in tasca",
+    "navHome": "Home",
+    "navAccount": "Il mio account",
+    "navFav": "Preferiti",
+    "navSet": "Impostazioni",
+    "navLang": "Lingua",
+    "closePhoto": "Chiudi"
+  },
+  "tr": {
+    "title": "Burger King",
+    "hStory": "Uçuştan önce bir Whopper",
+    "hFacts": "Kısaca",
+    "hLoc": "Konum",
+    "hPhotos": "Fotoğraflar",
+    "galHint": "Büyütmek için bir fotoğrafa dokunun",
+    "s1": "Kos Havalimanı'ndaki Burger King en çok ızgara dana etli Whopper burgeriyle bilinir. Kasadan veya self-servis kiosklardan sipariş verebilirsin.",
+    "s2": "Burger King, gidiş katında, güvenlik kontrolünden sonra, Schengen bölümünde yer alır. Havalimanına göre Schengen dışı bir ülkeye uçsan bile tüm giden yolcular buraya ulaşabilir. Güvenlik öncesi halka açık alanda restoran yoktur; yani yolcu uğurlayanlar veya karşılayanlar içeri giremez.",
+    "s3": "Uçuşunu beklerken oturabileceğin alanlar vardır, yemeğini yanına da alabilirsin. Et yemeyenler için bitkisel seçenekler bulunur.",
+    "f1T": "Mekan türü",
+    "f1": "Uluslararası fast food zinciri",
+    "f2T": "Bilinen özelliği",
+    "f2": "Whopper ve diğer ızgara burgerler",
+    "f3T": "Adres",
+    "f3": "Kos Hippocrates Havalimanı, Antimachia, 85302 Kos",
+    "f4T": "Açılış saatleri",
+    "f4": "Her gün 24 saat açık",
+    "f5T": "Bilmekte fayda var",
+    "f5": "Güvenlik kontrolünden sonra, Schengen bölümünde. Tüm giden yolcular erişebilir.",
+    "btn1": "Web sitesi",
+    "btn2": "Instagram",
+    "altHero": "Kos Havalimanı'ndaki Burger King ön görünümü",
+    "alt1": "Burger King burgeri ve patates kızartması",
+    "alt2": "Havalimanındaki Burger King yemek alanı",
+    "alt3": "Burger King sipariş bankosu",
+    "alt4": "Burger King girişi ve oturma alanı",
+    "alt5": "Gidiş salonu boyunca Burger King",
+    "alt6": "Burger King'de masa ve sandalyeler",
+    "alt7": "Restoranda banklar ve masalar",
+    "alt8": "Gidiş salonunda Burger King önündeki geçit",
+    "alt9": "Burger King'de turuncu tabureler",
+    "noticeTitle": "Dikkat: havalimanında güvenlik kontrolünden sonra.",
+    "noticeText": "Burger King, Kos Havalimanı'nda güvenlik kontrolünden sonra gidiş alanındadır. Yalnızca biniş kartı olan giden yolcular girebilir.",
+    "tagline": "Kos cebinde",
+    "navHome": "Ana Sayfa",
+    "navAccount": "Hesabım",
+    "navFav": "Favoriler",
+    "navSet": "Ayarlar",
+    "navLang": "Dil",
+    "closePhoto": "Kapat"
+  },
+  "es": {
+    "title": "Burger King",
+    "hStory": "Un Whopper antes de volar",
+    "hFacts": "En breve",
+    "hLoc": "Ubicación",
+    "hPhotos": "Fotos",
+    "galHint": "Toca una foto para ampliarla",
+    "s1": "Burger King en el aeropuerto de Kos es famoso sobre todo por el Whopper, una hamburguesa de vacuno a la parrilla. Puedes pedir en el mostrador o en las pantallas de autoservicio.",
+    "s2": "Burger King está en la zona de salidas, después del control de seguridad, en el área Schengen. Según el aeropuerto, todos los pasajeros que salen pueden acceder, incluso si vuelan fuera de Schengen. No está en la zona pública antes del control, así que quienes acompañan o recogen a alguien no pueden entrar.",
+    "s3": "Hay asientos para esperar tu vuelo y también puedes llevar la comida. Para quienes no comen carne hay opciones vegetales.",
+    "f1T": "Tipo de local",
+    "f1": "Cadena internacional de comida rápida",
+    "f2T": "Conocido por",
+    "f2": "Whopper y otras hamburguesas a la parrilla",
+    "f3T": "Dirección",
+    "f3": "Aeropuerto de Kos Hipócrates, Antimachia, 85302 Kos",
+    "f4T": "Horario",
+    "f4": "Abierto las 24 horas todos los días",
+    "f5T": "Conviene saber",
+    "f5": "Después del control de seguridad, en la zona Schengen. Accesible para todos los pasajeros que salen.",
+    "btn1": "Sitio web",
+    "btn2": "Instagram",
+    "altHero": "Fachada de Burger King en el aeropuerto de Kos",
+    "alt1": "Hamburguesa y patatas de Burger King",
+    "alt2": "Zona de comedor de Burger King en el aeropuerto",
+    "alt3": "Mostrador de pedidos de Burger King",
+    "alt4": "Entrada y asientos en Burger King",
+    "alt5": "Burger King en la sala de salidas",
+    "alt6": "Mesas y sillas en Burger King",
+    "alt7": "Bancos y mesas en el restaurante",
+    "alt8": "Pasillo junto a Burger King en la sala de salidas",
+    "alt9": "Taburetes naranjas en Burger King",
+    "noticeTitle": "Atención: después del control de seguridad en el aeropuerto.",
+    "noticeText": "Burger King está en el aeropuerto de Kos, después del control de seguridad en la zona de salidas. Solo pueden acceder los pasajeros que salen con tarjeta de embarque.",
+    "tagline": "Kos en tu bolsillo",
+    "navHome": "Inicio",
+    "navAccount": "Mi cuenta",
+    "navFav": "Favoritos",
+    "navSet": "Ajustes",
+    "navLang": "Idioma",
+    "closePhoto": "Cerrar"
   }
-  var langBtn = document.getElementById('langBtn');
-  var langMenu = document.getElementById('langMenu');
-  function openMenu(){ langMenu.classList.add('open'); }
-  function closeMenu(){ langMenu.classList.remove('open'); }
-  langBtn.addEventListener('click', function(e){
-    e.stopPropagation();
-    langMenu.classList.contains('open') ? closeMenu() : openMenu();
+};
+</script>
+<script src="home-dict.js?v=67"></script>
+<script>Object.keys(window.HK_PAGE).forEach(function (l) { window.HK_DICT[l] = Object.assign(window.HK_DICT[l] || {}, window.HK_PAGE[l]); });</script>
+<script src="hello-kos-i18n.js?v=20261208a"></script>
+<script src="hk-hero.js?v=1"></script>
+<script src="home.js?v=67"></script>
+<script>
+(function () {
+  var KEY = "hk-favorites", ID = "fastfood-burger-king";
+  var ITEM = { id: ID, name: "Burger King", photo: "img/hk/fastfood-preview-burger-king-hero-v2.svg", link: "fastfood-burger-king.html" };
+  var btn = document.getElementById("favBtn");
+  function list() { try { var r = JSON.parse(localStorage.getItem(KEY) || "[]"); return Array.isArray(r) ? r : []; } catch (e) { return []; } }
+  function has() { return list().some(function (x) { return x && x.id === ID; }); }
+  function label() { var d = window.HK_DICT, l = document.documentElement.lang || "nl"; return (d && d[l] && d[l].favAdd) || "Bewaar als favoriet"; }
+  function render() { var on = has(); btn.classList.toggle("on", on); btn.setAttribute("aria-pressed", on ? "true" : "false"); btn.setAttribute("aria-label", label()); }
+  btn.addEventListener("click", function (e) {
+    e.preventDefault(); e.stopPropagation();
+    var on = has(), items = list().filter(function (x) { return x && x.id !== ID; });
+    if (!on) items.push(ITEM);
+    try { localStorage.setItem(KEY, JSON.stringify(items)); } catch (err) {}
+    try { document.dispatchEvent(new CustomEvent("hk-fav")); } catch (err) {}
+    render();
   });
-  document.addEventListener('click', closeMenu);
-  document.querySelectorAll('.lang-option').forEach(function(btn){
-    btn.addEventListener('click', function(){ setLang(btn.getAttribute('data-lang')); });
-  });
-  setLang(localStorage.getItem('hk-lang') || 'nl');
+  document.addEventListener("hk-fav", render);
+  document.addEventListener("hk-lang", render);
+  window.addEventListener("storage", function (e) { if (e.key === KEY) render(); });
+  render();
+  var lb = document.getElementById("lbLb"), lbImg = document.getElementById("lbLbImg");
+  document.querySelectorAll("img.hk-zoom").forEach(function (im) { im.addEventListener("click", function () { lbImg.src = im.src; lb.hidden = false; }); });
+  document.getElementById("lbLbClose").addEventListener("click", function () { lb.hidden = true; });
+  lb.addEventListener("click", function (e) { if (e.target === lb) lb.hidden = true; });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !lb.hidden) lb.hidden = true; });
 })();
 </script>
-<script src="hello-kos-i18n.js?v=20261208a"></script>
 <script src="hk-click.js?v=2" defer></script>
+<script>
+(function(){function setAlt(){var d=(window.HK_PAGE||{})[document.documentElement.lang]||window.HK_PAGE.nl;document.querySelectorAll("img[data-alt]").forEach(function(im){var v=d[im.getAttribute("data-alt")];if(v)im.alt=v;});}
+setAlt();new MutationObserver(setAlt).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});})();
+</script>
+<script>
+(function () {
+  var phone = document.querySelector('.phone');
+  var header = phone && phone.querySelector('header');
+  var bleed = phone && phone.querySelector('.ff-bleed');
+  var first = phone && (phone.querySelector('.lb-intro') || phone.querySelector('details.place > summary'));
+  if (!phone || !header || !bleed || !first) return;
+  function layoutHero() {
+    var p = phone.getBoundingClientRect();
+    var h = header.getBoundingClientRect();
+    var b = first.getBoundingClientRect();
+    var top = h.top - p.top + h.height * .87;
+    var end;
+    if (first.matches('summary')) {
+      end = b.top - p.top + b.height / 2;
+    } else {
+      /* Het openingsgedeelte van de kaart loopt tot de eerste foto in het verhaal. */
+      var photo = first.querySelector('.story-photo');
+      var openingEnd = photo ? photo.getBoundingClientRect().top : b.bottom;
+      end = b.top - p.top + (openingEnd - b.top) / 2;
+    }
+    var height = Math.max(1, end - top);
+    bleed.style.setProperty('--ff-bleed-top', top + 'px');
+    bleed.style.setProperty('--ff-bleed-height', height + 'px');
+    bleed.style.setProperty('--ff-reflection-top', (h.top - p.top - top) + 'px');
+    bleed.style.setProperty('--ff-hero-height', h.height + 'px');
+    bleed.style.setProperty('--ff-fade-start', Math.max(h.height * .13, b.top - p.top - top) + 'px');
+  }
+  layoutHero();
+  window.addEventListener('resize', layoutHero);
+  window.addEventListener('load', layoutHero);
+  if (window.ResizeObserver) {
+    var ro = new ResizeObserver(layoutHero);
+    ro.observe(phone); ro.observe(header); ro.observe(first);
+  }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(layoutHero);
+})();
+</script>
+<script>
+(function(){function setAlt(){var d=(window.HK_PAGE||{})[document.documentElement.lang]||window.HK_PAGE.nl;document.querySelectorAll("img[data-alt]").forEach(function(im){var v=d[im.getAttribute("data-alt")];if(v)im.alt=v;});}
+setAlt();new MutationObserver(setAlt).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});})();
+</script>
+<script>
+(function(){function setClose(){var d=(window.HK_PAGE||{})[document.documentElement.lang]||window.HK_PAGE.nl;var b=document.getElementById("lbLbClose");if(b&&d.closePhoto)b.setAttribute("aria-label",d.closePhoto);}
+setClose();new MutationObserver(setClose).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});})();
+</script>
 </body>
 </html>
