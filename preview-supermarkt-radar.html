@@ -735,12 +735,9 @@ body:has(.radar-page) .phone.bez-page.radar-page [hidden], .phone.bez-page.radar
         render();
         var el=document.getElementById('markt-'+s.id);
         if(el) {
-          var dock=document.querySelector('.dock');
-          var bottom=dock?dock.getBoundingClientRect().top:window.innerHeight;
-          if(el.getBoundingClientRect().bottom>bottom) {
-            var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-            el.scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'});
-          }
+          stopRadarScroll(false);
+          radarScroll={active:false,cancelled:false,pending:false};
+          if(cardNeedsScroll())scrollRadar();
         }
       });
     });
@@ -801,9 +798,82 @@ body:has(.radar-page) .phone.bez-page.radar-page [hidden], .phone.bez-page.radar
       });
     } catch(e) {}
   }
+  // The page stays at the top on load. Scroll only after the visitor uses the radar.
+  var radarMotion=window.matchMedia?window.matchMedia('(prefers-reduced-motion: reduce)'):null;
+  var radarScrollFrame=null, radarScroll={active:false,cancelled:false};
+  function radarTarget() {
+    var controls=document.querySelector('.radar-controls');
+    var target=Math.max(0,controls.getBoundingClientRect().top+window.scrollY-8);
+    var card=list.querySelector('.market-card');
+    if(card) {
+      var dock=document.querySelector('.dock');
+      var bottom=dock?dock.getBoundingClientRect().top:window.innerHeight;
+      var r=card.getBoundingClientRect();
+      var needed=r.bottom+window.scrollY-(bottom-8);
+      if(needed>target)target=Math.max(target,Math.min(needed,r.top+window.scrollY-8));
+    }
+    return Math.max(0,target);
+  }
+  function stopRadarScroll(cancelled) {
+    if(radarScrollFrame!==null)cancelAnimationFrame(radarScrollFrame);
+    radarScrollFrame=null;
+    radarScroll.active=false;
+    if(cancelled)radarScroll.cancelled=true;
+  }
+  function cancelByVisitor() {
+    if(radarScroll.active||radarScroll.pending)stopRadarScroll(true);
+    radarScroll.cancelled=true;
+    radarScroll.pending=false;
+  }
+  ['touchstart','touchmove','wheel','pointerdown','mousedown','keydown','hashchange'].forEach(function(e){
+    window.addEventListener(e,cancelByVisitor,{capture:true,passive:true});
+  });
+  function radarJump(y){window.scrollTo({top:y,left:0,behavior:'instant'});}
+  if(radarMotion) {
+    var motionChanged=function(){
+      if(radarMotion.matches&&radarScroll.active) {
+        var y=radarTarget();
+        stopRadarScroll(false);
+        radarJump(y);
+      }
+    };
+    if(radarMotion.addEventListener)radarMotion.addEventListener('change',motionChanged);
+    else if(radarMotion.addListener)radarMotion.addListener(motionChanged);
+  }
+  function scrollRadar() {
+    stopRadarScroll(false);
+    var from=window.scrollY, target=radarTarget();
+    if(Math.abs(target-from)<2)return;
+    if(radarMotion&&radarMotion.matches){radarJump(target);return;}
+    radarScroll.active=true;
+    var start=null;
+    function step(t) {
+      if(!radarScroll.active)return;
+      if(start===null)start=t;
+      var progress=Math.min(1,(t-start)/900);
+      var eased=progress<.5?4*progress*progress*progress:1-Math.pow(-2*progress+2,3)/2;
+      radarJump(from+(radarTarget()-from)*eased);
+      if(progress<1)radarScrollFrame=requestAnimationFrame(step);
+      else {radarScrollFrame=null;radarScroll.active=false;}
+    }
+    radarScrollFrame=requestAnimationFrame(step);
+  }
+  function cardNeedsScroll() {
+    var card=list.querySelector('.market-card');
+    if(!card)return false;
+    var dock=document.querySelector('.dock');
+    var bottom=dock?dock.getBoundingClientRect().top:window.innerHeight;
+    var r=card.getBoundingClientRect();
+    return r.bottom>bottom||r.top<0;
+  }
+
   gps.addEventListener('click',function(){
     radarPing();
     var id=++requestId;
+    stopRadarScroll(false);
+    radarScroll={active:false,cancelled:false,pending:true};
+    var scrollRequest=radarScroll;
+    scrollRadar();
     if(!navigator.geolocation) {
       statusEl.textContent='Locatie bepalen is niet beschikbaar. Tik op een pin op de kaart.';
       return;
@@ -823,6 +893,8 @@ body:has(.radar-page) .phone.bez-page.radar-page [hidden], .phone.bez-page.radar
         if(id!==requestId)return;
         gpsLabel();
         setOrigin({lat:pos.coords.latitude,lon:pos.coords.longitude,type:'gps',label:'Jouw locatie'});
+        scrollRequest.pending=false;
+        if(scrollRequest===radarScroll&&!scrollRequest.cancelled&&!radarScroll.active&&cardNeedsScroll())scrollRadar();
       },fail,{enableHighAccuracy:true,timeout:12000,maximumAge:30000});
     } catch(e){fail(e);}
   });
@@ -863,59 +935,6 @@ body:has(.radar-page) .phone.bez-page.radar-page [hidden], .phone.bez-page.radar
   },60000);
   document.addEventListener('visibilitychange',function(){if(!document.hidden)render();});
 
-  // Briefly show the hero, then glide down to the radar unless the visitor intervenes.
-  (function(){
-    var motion=window.matchMedia?window.matchMedia('(prefers-reduced-motion: reduce)'):null;
-    if(motion&&motion.matches)return;
-    var timer=null, frame=null, stopped=false, started=false;
-    var events=['touchstart','touchmove','wheel','pointerdown','mousedown','keydown'];
-    function stop() {
-      stopped=true;
-      if(timer!==null)clearTimeout(timer);
-      if(frame!==null)cancelAnimationFrame(frame);
-      events.forEach(function(e){window.removeEventListener(e,stop,{capture:true});});
-      window.removeEventListener('hashchange',stop);
-      if(motion) {
-        if(motion.removeEventListener)motion.removeEventListener('change',changed);
-        else if(motion.removeListener)motion.removeListener(changed);
-      }
-    }
-    function changed(){if(motion.matches)stop();}
-    events.forEach(function(e){window.addEventListener(e,stop,{capture:true,passive:true});});
-    window.addEventListener('hashchange',stop);
-    if(motion) {
-      if(motion.addEventListener)motion.addEventListener('change',changed);
-      else if(motion.addListener)motion.addListener(changed);
-    }
-    function jump(y){window.scrollTo({top:y,left:0,behavior:'instant'});}
-    function begin() {
-      if(stopped)return;
-      // Do not override a position the visitor or browser has already moved to.
-      if(window.scrollY>2 || location.hash){stop();return;}
-      var controls=document.querySelector('.radar-controls');
-      var start=null, from=window.scrollY;
-      function step(t) {
-        if(stopped)return;
-        if(start===null)start=t;
-        var progress=Math.min(1,(t-start)/900);
-        var eased=progress<.5?4*progress*progress*progress:1-Math.pow(-2*progress+2,3)/2;
-        var target=Math.max(0,controls.getBoundingClientRect().top+window.scrollY-8);
-        jump(from+(target-from)*eased);
-        if(progress<1)frame=requestAnimationFrame(step);
-        else stop();
-      }
-      frame=requestAnimationFrame(step);
-    }
-    function schedule() {
-      if(started||stopped)return;
-      started=true;
-      requestAnimationFrame(function(){
-        if(!stopped)timer=setTimeout(begin,700);
-      });
-    }
-    if(document.readyState==='complete')schedule();
-    else window.addEventListener('load',schedule,{once:true});
-  })();
 })();
 
 </script>
