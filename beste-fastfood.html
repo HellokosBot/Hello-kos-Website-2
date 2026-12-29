@@ -396,6 +396,18 @@ window.HK_PAGE = {
   var first = phone && (phone.querySelector('.lb-intro') || phone.querySelector('details.place > summary') || phone.querySelector('.grid'));
   if (!phone || !header || !bleed || !first) return;
   function layoutHero() {
+    var burgerShift = 0;
+    /* Burger King op mobiel direct onder Goody's plaatsen. */
+    var layoutCards = phone.querySelectorAll('.grid .card');
+    if (layoutCards.length === 3) {
+      var goody = layoutCards[0].parentElement.matches('.card-slot') ? layoutCards[0].parentElement : layoutCards[0];
+      var mcdonalds = layoutCards[1].parentElement.matches('.card-slot') ? layoutCards[1].parentElement : layoutCards[1];
+      var burger = layoutCards[2].parentElement.matches('.card-slot') ? layoutCards[2].parentElement : layoutCards[2];
+      var mobile = window.matchMedia('(max-width: 699px)').matches;
+      var shift = mobile ? Math.max(0, mcdonalds.getBoundingClientRect().height - goody.getBoundingClientRect().height) : 0;
+      burger.style.marginTop = shift > 0 ? (-shift) + 'px' : '';
+      burgerShift = shift;
+    }
     var p = phone.getBoundingClientRect();
     var h = header.getBoundingClientRect();
     var b = first.getBoundingClientRect();
@@ -406,7 +418,7 @@ window.HK_PAGE = {
     } else {
       /* Het openingsgedeelte van de kaart loopt tot de eerste foto in het verhaal. */
       var photo = first.querySelector('.story-photo');
-      var openingEnd = photo ? photo.getBoundingClientRect().top : b.bottom;
+      var openingEnd = photo ? photo.getBoundingClientRect().top : b.bottom + burgerShift;
       end = b.top - p.top + (openingEnd - b.top) / 2;
     }
     var height = Math.max(1, end - top);
@@ -422,6 +434,7 @@ window.HK_PAGE = {
   if (window.ResizeObserver) {
     var ro = new ResizeObserver(layoutHero);
     ro.observe(phone); ro.observe(header); ro.observe(first);
+    phone.querySelectorAll('.grid .card').forEach(function (card) { ro.observe(card); });
   }
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(layoutHero);
 })();
