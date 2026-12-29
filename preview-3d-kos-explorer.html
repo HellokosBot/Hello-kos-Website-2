@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#f7f1e4">
+<title>3D Kos Explorer | Hello Kos</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<style>
+:root{--blue:#1d5c96;--blue-d:#164a7a;--beige:#f7f1e4;--sand:#efe2c6;--line:#e4d8c4;--ink:#1b1b1b;--muted:#5e5648;--sh:0 4px 16px rgba(30,40,50,.18)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#a9d3ea;font-family:Manrope,system-ui,sans-serif;color:var(--ink)}
+#app{position:fixed;inset:0;height:100vh;height:100dvh;overflow:hidden}
+#map{position:absolute;inset:0;z-index:0;isolation:isolate}
+button{font:inherit;cursor:pointer;border:0;color:inherit}
+.top{position:absolute;top:0;left:0;right:0;z-index:5;padding:calc(10px + env(safe-area-inset-top)) 0 0;pointer-events:none}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 12px}
+.brand{pointer-events:auto;display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.95);border-radius:18px;padding:6px 12px 6px 10px;box-shadow:var(--sh)}
+.brand img{height:40px;width:auto;display:block}
+.badge{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--blue-d);background:var(--sand);padding:5px 9px;border-radius:999px;white-space:nowrap}
+.chips{pointer-events:auto;display:flex;gap:7px;overflow-x:auto;padding:10px 12px 12px;scrollbar-width:none;margin-bottom:-8px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;display:flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:999px;background:#fff;font-size:13.5px;font-weight:700;box-shadow:0 2px 8px rgba(30,40,50,.18);white-space:nowrap}
+.chip i{width:9px;height:9px;border-radius:50%}
+.chip.on{background:var(--blue);color:#fff}
+.chip.on i{box-shadow:0 0 0 2px #fff}
+.sep{flex:none;width:2px;margin:8px 2px;background:rgba(255,255,255,.9);border-radius:2px}
+.ctrls{position:absolute;right:12px;top:calc(122px + env(safe-area-inset-top));z-index:4;display:flex;flex-direction:column;gap:8px}
+.ctl{width:58px;height:54px;border-radius:16px;background:#fff;box-shadow:var(--sh);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10.5px;font-weight:800;padding:0}
+.ctl svg{width:21px;height:21px;stroke:var(--blue);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ctl b{font-size:17px;line-height:21px;color:var(--blue)}
+.ctl.on{background:var(--blue);color:#fff}.ctl.on svg{stroke:#fff}
+.pin{width:34px;height:44px;cursor:pointer}
+.pin-in{position:absolute;inset:0;transform-origin:50% 100%;transition:transform .2s}
+.pin svg{width:34px;height:44px;display:block;filter:drop-shadow(0 3px 3px rgba(0,0,0,.3))}
+.far .pin-in{transform:scale(.68)}
+.pin.sel .pin-in{transform:scale(1.25)}
+.pin.hide{display:none}
+.lbl{position:absolute;left:50%;bottom:calc(100% + 4px);transform:translateX(-50%);background:#fff;color:var(--ink);font-size:12px;font-weight:800;padding:4px 9px;border-radius:999px;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.22);display:none;pointer-events:none}
+.pin.lab .lbl,.pin.sel .lbl{display:block}
+.pin.sel .lbl{bottom:calc(100% + 15px);background:var(--blue);color:#fff}
+.bottom{position:absolute;left:0;right:0;bottom:calc(26px + env(safe-area-inset-bottom));z-index:4;pointer-events:none;transition:opacity .2s}
+.hint{margin:0 auto 0;width:max-content;max-width:calc(100% - 24px);background:rgba(255,255,255,.92);border-radius:999px;padding:7px 14px;font-size:12.5px;font-weight:700;box-shadow:var(--sh);text-align:center}
+.bottom .chips{padding-bottom:8px;margin:0}
+.open .bottom{opacity:0}.open .bottom .chips{pointer-events:none}
+.sheet{position:absolute;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:440px;margin:0 auto;z-index:6;background:#fff;border-radius:24px;overflow:hidden;box-shadow:0 10px 40px rgba(20,30,40,.35);transform:translateY(115%);visibility:hidden;transition:transform .35s cubic-bezier(.2,.8,.2,1),visibility .35s;touch-action:none}
+.open .sheet{transform:none;visibility:visible}
+.ph{position:relative;height:min(24dvh,210px);background:var(--sand)}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.grab{position:absolute;top:8px;left:50%;width:40px;height:5px;margin-left:-20px;border-radius:9px;background:rgba(255,255,255,.9);box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.x{position:absolute;top:10px;right:10px;width:38px;height:38px;border-radius:50%;background:#fff;font-size:24px;line-height:1;display:grid;place-items:center;box-shadow:var(--sh);padding:0 0 3px}
+.sb{padding:14px 16px 16px}
+.cat{display:inline-flex;align-items:center;gap:6px;background:var(--beige);border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.cat i{width:8px;height:8px;border-radius:50%}
+.sb h2{margin:8px 0 5px;font-size:21px;line-height:1.2;font-weight:800}
+.sb p{margin:0 0 14px;font-size:14.5px;line-height:1.45;font-weight:500;color:var(--muted)}
+.acts{display:flex;gap:8px}
+.btn{display:flex;align-items:center;justify-content:center;gap:6px;height:48px;border-radius:14px;font-weight:800;font-size:15px;text-decoration:none;white-space:nowrap}
+.b1{flex:1;background:var(--blue);color:#fff}
+.b2{padding:0 16px;background:var(--sand);color:var(--ink)}
+.b2 svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linejoin:round}
+#load{position:absolute;inset:0;z-index:9;display:grid;place-items:center;background:var(--beige);font-weight:800;transition:opacity .5s;text-align:center;padding:24px}
+#load.done{opacity:0;pointer-events:none}
+.maplibregl-ctrl-attrib{font-size:10px}
+.maplibregl-ctrl-attrib.maplibregl-compact{min-height:22px}
+.open .maplibregl-ctrl-bottom-right{display:none}
+</style>
+</head>
+<body>
+<div id="app">
+<div id="map" class="far"></div>
+<div class="top">
+  <div class="bar"><div class="brand"><a href="index.html" aria-label="Hello Kos"><img src="img/hk/logo-header-darksun.svg" alt="Hello Kos" width="94" height="40"></a><span class="badge">3D Kos Explorer</span></div></div>
+  <div class="chips" id="filters"></div>
+</div>
+<div class="ctrls">
+  <button class="ctl" id="tilt" aria-label="Wissel tussen 2D en 3D"><b>2D</b><span>Plat</span></button>
+  <button class="ctl" id="sat"><svg viewBox="0 0 24 24"><path d="M12 3 2 8l10 5 10-5-10-5Z"/><path d="m2 13 10 5 10-5"/><path d="m2 17.5 10 5 10-5"/></svg><span>Satelliet</span></button>
+  <button class="ctl" id="tour"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg><span>360°</span></button>
+  <button class="ctl" id="reset"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Overzicht</span></button>
+</div>
+<div class="bottom"><div class="hint">Tik op een punt · draai en kantel met 2 vingers</div><div class="chips" id="jumps"></div></div>
+<section class="sheet" id="sheet" aria-live="polite">
+  <div class="ph"><img id="sImg" alt=""><div class="grab"></div><button class="x" id="close" aria-label="Sluiten">×</button></div>
+  <div class="sb"><span class="cat"><i id="sDot"></i><span id="sCat"></span></span><h2 id="sT"></h2><p id="sD"></p>
+  <div class="acts"><a class="btn b1" id="sLink" href="bezienswaardigheden.html">Bekijk op Hello Kos</a><a class="btn b2" id="sRoute" target="_blank" rel="noopener" href="#"><svg viewBox="0 0 24 24"><path d="M3 11 21 3l-8 18-2-8-8-2Z"/></svg>Route</a></div></div>
+</section>
+<div id="load">Kos wordt in 3D geladen…</div>
+</div>
+<script>
+(function(){
+var S=[
+ {
+  "id": "neratzia",
+  "t": "Kasteel Neratzia",
+  "c": "Kastelen",
+  "lat": 36.8962997,
+  "lng": 27.2903831,
+  "img": "img/hk/sight-kasteel-neratzia-entree.svg",
+  "z": 16.2,
+  "b": 150,
+  "d": "Het kasteel van de Ridders van Sint-Jan ligt direct aan de haven van Kos-stad. Je herkent het meteen als je de haven binnenkomt."
+ },
+ {
+  "id": "boom-hippocrates",
+  "t": "Boom Hippocrates",
+  "c": "Oudheid",
+  "lat": 36.8947229,
+  "lng": 27.2909721,
+  "img": "img/hk/sight-boom-hippocrates-card.jpg",
+  "z": 16.8,
+  "b": 200,
+  "d": "Een van de grootste en oudste platanen van Europa. Volgens de legende gaf Hippocrates hier in de schaduw les aan zijn studenten."
+ },
+ {
+  "id": "odeon",
+  "t": "Odeon",
+  "c": "Oudheid",
+  "lat": 36.8895778,
+  "lng": 27.2847775,
+  "img": "img/hk/sight-odeon-card.jpg",
+  "z": 16.5,
+  "b": 30,
+  "d": "Een klein Romeins theater uit de 2e eeuw na Christus, gebouwd voor muziek, voordrachten en toespraken."
+ },
+ {
+  "id": "asklepion",
+  "t": "Asklepion",
+  "c": "Oudheid",
+  "lat": 36.8763106,
+  "lng": 27.2592862,
+  "img": "img/gids/sight-asklepion-07.jpg",
+  "z": 15.6,
+  "b": 200,
+  "d": "Een van de beroemdste genezingsplekken uit de Griekse oudheid, met terrassen op een groene helling en uitzicht over zee."
+ },
+ {
+  "id": "therma",
+  "t": "Therma Hot Springs",
+  "c": "Natuur",
+  "lat": 36.8452839,
+  "lng": 27.3195524,
+  "img": "img/gids/sight-therma-01.jpg",
+  "z": 15.2,
+  "b": 300,
+  "d": "Een natuurlijke warmwaterbron aan zee, met water van 40 tot 45 graden. Doe je sieraden af, want zwavel kan ze laten verkleuren."
+ },
+ {
+  "id": "zoutmeer-tigaki",
+  "t": "Zoutmeer Alikes & flamingo's",
+  "c": "Natuur",
+  "lat": 36.8888846,
+  "lng": 27.1748298,
+  "img": "img/hk/sight-zoutmeer-tigaki-flamingo-02.svg",
+  "z": 14,
+  "b": 150,
+  "d": "Staat er water in dit zoutmeer bij Tigaki, dan maak je kans op flamingo's. Van juni tot september zie je een witte zoutvlakte."
+ },
+ {
+  "id": "zia",
+  "t": "Zia",
+  "c": "Dorpen",
+  "lat": 36.846113,
+  "lng": 27.204109,
+  "img": "img/hk/sight-zia.jpg",
+  "z": 15.3,
+  "b": 165,
+  "d": "Het hoogste bewoonde dorp van Kos, op de helling van de Dikeos. Gezellige straatjes vol winkeltjes en taverna's."
+ },
+ {
+  "id": "dikaios-christos",
+  "t": "Dikaíos-berg & Christos-kapel",
+  "c": "Natuur",
+  "lat": 36.834464,
+  "lng": 27.20717,
+  "img": "img/hk/sight-dikaios-christos-card.svg",
+  "z": 13.8,
+  "b": 150,
+  "d": "Met 846 meter de hoogste berg van Kos. Na ruim een uur klimmen vanaf Zia kijk je op een heldere dag over het hele eiland."
+ },
+ {
+  "id": "kasteel-palio-pyli",
+  "t": "Kasteel Palio Pyli",
+  "c": "Kastelen",
+  "lat": 36.8383825,
+  "lng": 27.1851318,
+  "img": "img/gids/sight-kasteel-palio-pyli-01.jpg",
+  "z": 14.8,
+  "b": 160,
+  "d": "Een kasteelruïne boven het verlaten dorp Palio Pyli, alleen te voet bereikbaar. Boven wacht uitzicht op zee, Kalymnos en Pserimos."
+ },
+ {
+  "id": "kasteel-antimachia",
+  "t": "Kasteel Antimachia",
+  "c": "Kastelen",
+  "lat": 36.8028654,
+  "lng": 27.1280434,
+  "img": "img/hk/sight-kasteel-antimachia-card.jpg",
+  "z": 15.3,
+  "b": 330,
+  "d": "Een ridderfort uit de 14e eeuw met dikke muren, op een heuvel midden op het eiland. Je kijkt uit over het binnenland en de zee."
+ },
+ {
+  "id": "plaka",
+  "t": "Plaka pauwenbos",
+  "c": "Natuur",
+  "lat": 36.7892304,
+  "lng": 27.0672551,
+  "img": "img/hk/sight-plaka.jpg",
+  "z": 15,
+  "b": 320,
+  "d": "Een van de weinige echte dennenbossen op Kos. Tussen de bomen lopen tientallen pauwen en ook schildpadden rond."
+ },
+ {
+  "id": "agios-stefanos-kefalos",
+  "t": "Agios Stefanos",
+  "c": "Oudheid",
+  "lat": 36.7525814,
+  "lng": 26.9887865,
+  "img": "img/hk/sight-agios-stefanos-kefalos-card.jpg",
+  "z": 15.2,
+  "b": 250,
+  "d": "Ruïnes van twee vroegchristelijke basilieken liggen hier direct aan het zand, in de baai van Kefalos."
+ }
+];
+var C={"Oudheid":"#1d5c96","Kastelen":"#b5562f","Natuur":"#3f7d4e","Dorpen":"#c98a1b"};
+var I={"Oudheid":"M4 9 12 4l8 5ZM6 11v6M10 11v6M14 11v6M18 11v6M4 20h16","Kastelen":"M5 20V6h3v3h2.5V6h3v3H16V6h3v14ZM10 20v-4a2 2 0 0 1 4 0v4","Natuur":"m3 19 6-11 4 7 2-3 6 7Z","Dorpen":"M4 11 12 4l8 7M6 10v10h12V10M10 20v-5h4v5"};
+var J=[["Kos-stad",[27.2885,36.8925],15.3,150],["Asklepion",null,0,0,"asklepion"],["Zia",[27.2041,36.8445],14.2,165],["Kardamena",[27.1425,36.7845],15,-20],["Kefalos",[26.982,36.752],13.6,240]];
+var $=function(i){return document.getElementById(i)};
+var app=$('app'),flat=false,sat=false,sel=null,tour=0,filter='Alles';
+function fail(m){$('load').className='';$('load').textContent=m}
+if(!window.maplibregl){fail('De 3D-kaart kon niet laden. Controleer je internetverbinding.');return}
+function home(){
+  var portrait=innerHeight>innerWidth;
+  if(portrait)return {center:[27.125,36.80],zoom:flat?9.75:10.25,pitch:flat?0:58,bearing:flat?0:62};
+  return {center:[27.14,36.81],zoom:10.6,pitch:flat?0:58,bearing:flat?0:-18};
+}
+$('sImg').src=S[0].img;
+var DEM='https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png';
+// Keep the sea floor flat so only the land shows relief.
+maplibregl.addProtocol('hkdem',function(p,ac){
+  return fetch(p.url.replace('hkdem://',DEM.replace('{z}/{x}/{y}.png',''))).then(function(r){
+    if(!r.ok)throw new Error('DEM '+r.status);return r.blob()}).then(createImageBitmap).then(function(bm){
+    var cv=document.createElement('canvas');cv.width=bm.width;cv.height=bm.height;
+    var cx=cv.getContext('2d',{willReadFrequently:true});cx.drawImage(bm,0,0);
+    var im=cx.getImageData(0,0,cv.width,cv.height),d=im.data;
+    for(var i=0;i<d.length;i+=4){if(d[i]<128){d[i]=128;d[i+1]=0;d[i+2]=0}}
+    cx.putImageData(im,0,0);
+    return new Promise(function(res){cv.toBlob(function(b){b.arrayBuffer().then(function(a){res({data:a})})},'image/png')});
+  });
+});
+var map,baseLayers=[],placeLayers=[];
+fetch('https://tiles.openfreemap.org/styles/liberty').then(function(r){return r.json()}).then(start).catch(function(e){console.error(e);fail('De 3D-kaart kon niet starten op dit apparaat.')});
+function start(st){
+  var dem={type:'raster-dem',tiles:['hkdem://{z}/{x}/{y}.png'],encoding:'terrarium',tileSize:256,maxzoom:13,attribution:'Terrain: Mapzen / AWS'};
+  st.sources={openmaptiles:st.sources.openmaptiles,terrain:dem,shade:JSON.parse(JSON.stringify(dem)),
+    sat:{type:'raster',tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],tileSize:256,maxzoom:18,attribution:'Imagery © Esri, Maxar, Earthstar Geographics'}};
+  var col={park:'#c9d6a8',landuse_residential:'#eadfc8',landcover_wood:'#a9bf86',landcover_grass:'#cfd8a6',water:'#8fc8e6',landcover_sand:'#f3e3b8'};
+  var out=[],labels=[];
+  st.layers.forEach(function(l){
+    if(l.id==='natural_earth'||l.id==='building-3d'||/^boundary|tunnel|rail/.test(l.id))return;
+    if(l.type==='symbol'){
+      if(!/^label_(village|town|city)/.test(l.id))return;
+      l.layout['text-field']=['coalesce',['get','name:latin'],['get','name_en'],['get','name']];
+      l.layout['text-font']=['Noto Sans Bold'];delete l.layout['icon-image'];
+      l.paint={'text-color':'#3d3527','text-halo-color':'rgba(255,255,255,.9)','text-halo-width':1.5};
+      labels.push(l);placeLayers.push(l.id);return;
+    }
+    if(l.id==='background')l.paint={'background-color':'#e6dcc0'};
+    else{if(col[l.id]){l.paint=l.paint||{};l.paint['fill-color']=col[l.id];if(l.id==='landuse_residential')l.paint['fill-opacity']=.8}baseLayers.push(l.id)}
+    out.push(l);
+    if(l.id==='water')out.push({id:'hill',type:'hillshade',source:'shade',paint:{'hillshade-exaggeration':.7,'hillshade-shadow-color':'#6b5636','hillshade-highlight-color':'#fffaf0','hillshade-accent-color':'#7d6a48','hillshade-illumination-direction':300}});
+  });
+  out.push({id:'sat',type:'raster',source:'sat',layout:{visibility:'none'},paint:{'raster-saturation':.15,'raster-fade-duration':150}});
+  out.push({id:'b3d',type:'fill-extrusion',source:'openmaptiles','source-layer':'building',minzoom:13.5,filter:['!',['has','hide_3d']],paint:{
+    'fill-extrusion-color':['interpolate',['linear'],['coalesce',['get','render_height'],5],0,'#fffaf0',12,'#f7ecd6',30,'#efdcbc'],
+    'fill-extrusion-height':['interpolate',['linear'],['zoom'],13.5,0,14.5,['max',6,['*',1.4,['coalesce',['get','render_height'],5]]]],
+    'fill-extrusion-base':['coalesce',['get','render_min_height'],0],'fill-extrusion-opacity':.95}});
+  st.layers=out.concat(labels);
+  st.terrain={source:'terrain',exaggeration:1.8};
+  st.sky={'sky-color':'#6fb3e8','horizon-color':'#e4f1f8','fog-color':'#d6eaf5','sky-horizon-blend':.6,'horizon-fog-blend':.6,'fog-ground-blend':.35,'atmosphere-blend':0};
+  st.light={anchor:'map',color:'#fff6e6',intensity:.25,position:[1.4,210,30]};
+  var h=home();
+  map=new maplibregl.Map({container:'map',style:st,center:h.center,zoom:h.zoom,pitch:h.pitch,bearing:h.bearing,maxPitch:75,minZoom:8.5,maxZoom:18.5,maxBounds:[[26.2,36.2],[28.1,37.5]],attributionControl:{compact:true},pixelRatio:Math.min(devicePixelRatio,2)});
+  window.hkMap=map;
+  map.on('load',function(){map.setTerrain({source:'terrain',exaggeration:1.8});var a=document.querySelector('.maplibregl-ctrl-attrib');if(a){a.classList.remove('maplibregl-compact-show');a.removeAttribute('open')}});
+  map.once('idle',function(){$('load').className='done'});
+  setTimeout(function(){$('load').className='done'},6000);
+  pins();ui();
+  map.on('click',close);
+  map.on('moveend',layout);
+  ['mousedown','touchstart','wheel'].forEach(function(e){map.on(e,stopTour)});
+}
+function pins(){
+  S.forEach(function(s){
+    var el=document.createElement('div');el.className='pin';el.dataset.id=s.id;el.setAttribute('role','button');el.setAttribute('aria-label',s.t);
+    el.innerHTML='<div class="pin-in"><svg viewBox="0 0 34 44"><path d="M17 42C14 36 2 27 2 17a15 15 0 0 1 30 0c0 10-12 19-15 25Z" fill="'+C[s.c]+'" stroke="#fff" stroke-width="2.5"/><path transform="translate(8.6 8.6) scale(.7)" d="'+I[s.c]+'" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/></svg></div><span class="lbl"></span>';
+    el.querySelector('.lbl').textContent=s.t;
+    el.addEventListener('click',function(e){e.stopPropagation();open(s)});
+    s.el=el;new maplibregl.Marker({element:el,anchor:'bottom'}).setLngLat([s.lng,s.lat]).addTo(map);
+  });
+}
+function layout(){
+  var z=map.getZoom();$('map').classList.toggle('far',z<12.5);
+  var boxes=[];
+  S.slice().sort(function(a,b){return (b===sel)-(a===sel)}).forEach(function(s){
+    s.el.classList.remove('lab');s.el.style.zIndex=s===sel?1000:Math.round(map.project([s.lng,s.lat]).y/2);
+    if(s.el.classList.contains('hide')||(z<12.5&&s!==sel))return;
+    if(s!==sel){var q=map.project([s.lng,s.lat]);if(q.y<170||(sel&&q.y>innerHeight-$('sheet').offsetHeight))return}
+    var p=map.project([s.lng,s.lat]),w=s.t.length*7+24,bx=[p.x-w/2,p.y-75,p.x+w/2,p.y-40];
+    if(s!==sel&&boxes.some(function(o){return bx[0]<o[2]&&bx[2]>o[0]&&bx[1]<o[3]&&bx[3]>o[1]}))return;
+    boxes.push(bx);s.el.classList.add('lab');
+  });
+}
+function fly(o){o.duration=o.duration||1800;o.essential=true;if(flat)o.pitch=0;map.flyTo(o)}
+function open(s){
+  stopTour();if(sel)sel.el.classList.remove('sel');sel=s;s.el.classList.add('sel');
+  $('sImg').src=s.img;$('sImg').alt=s.t;$('sT').textContent=s.t;$('sD').textContent=s.d;$('sCat').textContent=s.c;$('sDot').style.background=C[s.c];
+  $('sLink').href='sight-'+s.id+'.html';
+  $('sRoute').href='https://www.google.com/maps/dir/?api=1&destination='+s.lat+','+s.lng;
+  app.classList.add('open');
+  var off=Math.max(0,innerHeight/2-(150+innerHeight-$('sheet').offsetHeight-10)/2);
+  var mpp=40075016*Math.cos(s.lat*Math.PI/180)/(512*Math.pow(2,s.z))*(flat?1:0.8),d=off*mpp,br=s.b*Math.PI/180;
+  var c=[s.lng-Math.sin(br)*d/(111320*Math.cos(s.lat*Math.PI/180)),s.lat-Math.cos(br)*d/111320];
+  fly({center:c,zoom:s.z,pitch:62,bearing:s.b});
+  setTimeout(function(){var fix=function(){if(sel!==s)return;var p=map.project([s.lng,s.lat]),dy=p.y-(innerHeight/2-off),dx=p.x-innerWidth/2;if(Math.abs(dy)>25||Math.abs(dx)>25)map.panBy([dx,dy],{duration:500})};if(map.isMoving())map.once('moveend',fix);else fix()},50);
+}
+function close(){if(!sel)return;stopTour();sel.el.classList.remove('sel');sel=null;app.classList.remove('open');layout()}
+function chip(parent,txt,fn,color){var b=document.createElement('button');b.className='chip';if(color){var i=document.createElement('i');i.style.background=color;b.appendChild(i)}b.appendChild(document.createTextNode(txt));b.onclick=fn;parent.appendChild(b);return b}
+function setFilter(c){
+  filter=c;[].forEach.call($('filters').children,function(b){b.classList.toggle('on',b.textContent===c)});
+  S.forEach(function(s){s.el.classList.toggle('hide',c!=='Alles'&&s.c!==c)});
+  if(sel&&c!=='Alles'&&sel.c!==c)close();layout();
+}
+function stopTour(){if(tour){cancelAnimationFrame(tour);tour=0;$('tour').classList.remove('on');$('tour').lastChild.textContent='360°'}}
+function ui(){
+  ['Alles'].concat(Object.keys(C)).forEach(function(c){chip($('filters'),c,function(){setFilter(c);if(c!=='Alles'){stopTour();close();fly(home())}},C[c])});
+  setFilter('Alles');
+  J.forEach(function(j){chip($('jumps'),j[0],function(){stopTour();close();
+    if(j[4]){setFilter('Alles');open(S.filter(function(s){return s.id===j[4]})[0]);return}
+    fly({center:j[1],zoom:j[2],pitch:62,bearing:j[3]})})});
+  $('tilt').onclick=function(){stopTour();flat=!flat;this.firstChild.textContent=flat?'3D':'2D';this.lastChild.textContent=flat?'Kantelen':'Plat';
+    map.easeTo({pitch:flat?0:60,bearing:flat?0:map.getBearing(),duration:900})};
+  $('sat').onclick=function(){sat=!sat;this.lastChild.textContent=sat?'Kaart':'Satelliet';
+    map.setLayoutProperty('sat','visibility',sat?'visible':'none');map.setLayoutProperty('hill','visibility',sat?'none':'visible');
+    baseLayers.forEach(function(id){map.setLayoutProperty(id,'visibility',sat?'none':'visible')});
+    map.setPaintProperty('b3d','fill-extrusion-opacity',sat?.75:.95);
+    placeLayers.forEach(function(id){map.setPaintProperty(id,'text-color',sat?'#fff':'#3d3527');map.setPaintProperty(id,'text-halo-color',sat?'rgba(0,0,0,.75)':'rgba(255,255,255,.9)')})};
+  $('reset').onclick=function(){stopTour();close();fly(home())};
+  $('tour').onclick=function(){
+    if(tour){stopTour();return}
+    if(flat)$('tilt').click();
+    this.classList.add('on');this.lastChild.textContent='Stop';
+    var last=performance.now(),done=0;
+    function step(t){var d=Math.min(t-last,50)*.012;last=t;done+=d;map.setBearing(map.getBearing()+d);if(done>=360){stopTour();return}tour=requestAnimationFrame(step)}
+    var go=function(){if(!$('tour').classList.contains('on'))return;last=performance.now();tour=requestAnimationFrame(step)};
+    tour=requestAnimationFrame(function(){});
+    if(map.isMoving())map.once('moveend',go);else go();
+  };
+  $('close').onclick=close;
+  var y0=null,sh=$('sheet');
+  sh.addEventListener('touchstart',function(e){y0=e.touches[0].clientY;sh.style.transition='none'},{passive:true});
+  sh.addEventListener('touchmove',function(e){if(y0===null)return;var d=Math.max(0,e.touches[0].clientY-y0);sh.style.transform='translateY('+d+'px)'},{passive:true});
+  sh.addEventListener('touchend',function(e){if(y0===null)return;var d=e.changedTouches[0].clientY-y0;y0=null;sh.style.transition='';sh.style.transform='';if(d>60)close()});
+}
+})();
+</script>
+</body>
+</html>
