@@ -356,6 +356,29 @@ body:has(.radar-page) .phone.bez-page.radar-page [hidden], .phone.bez-page.radar
 .phone.bez-page.radar-page .status.is-holiday {max-width:none;white-space:normal;text-align:left;}
 .phone.bez-page.radar-page:has(.holiday-banner:not([hidden])) .radar-map {height:280px;}
 
+.phone.bez-page.radar-page #marketList:empty {display:none;}
+.phone.bez-page.radar-page #marketList:empty + .empty-list[hidden] + .more-markets {margin-top:10px;}
+.phone.bez-page.radar-page .next-market {
+ display:flex;align-items:center;justify-content:center;gap:6px;width:100%;
+ min-height:36px;margin-top:7px;padding:6px 10px;border:1px solid #ded1ba;
+ border-radius:10px;background:#fff;color:#12393b;font-size:.8rem;font-weight:800;cursor:pointer;
+}
+.phone.bez-page.radar-page .next-market:active {background:#f0e7d5;}
+
+.phone.bez-page.radar-page .market-travel {
+ display:flex;align-items:center;flex-wrap:wrap;gap:3px 6px;margin-top:7px;
+ color:#3f392f;font-size:.76rem;line-height:1.3;font-weight:650;
+}
+.phone.bez-page.radar-page .market-travel strong {color:#12393b;font-weight:800;font-size:.86rem;}
+.phone.bez-page.radar-page .market-travel span {white-space:nowrap;}
+.phone.bez-page.radar-page .nearest-label {min-height:28px;margin-bottom:5px;gap:8px;}
+.phone.bez-page.radar-page .next-market {
+ display:inline-flex;width:auto;flex:0 0 auto;min-height:30px;margin:0;padding:4px 9px;
+ background:#f8f2e6;text-transform:none;letter-spacing:0;font-size:.74rem;white-space:nowrap;
+}
+
+.phone.bez-page.radar-page .bez-main {padding-bottom:max(100px,calc(100vh - 420px)) !important;}
+
 .phone.bez-page .bez-hero::before { display:none !important; }
 </style>
 <link rel="icon" href="data:,">
@@ -389,11 +412,11 @@ body:has(.radar-page) .phone.bez-page.radar-page [hidden], .phone.bez-page.radar
 </section>
 <h2 class="radar-sr-only" id="listTitle">Grote supermarkten</h2>
 <p class="list-note" id="distanceNote" hidden></p>
-<div id="marketList" class="market-list"></div>
+<div id="marketList" class="market-list" aria-live="polite"></div>
 <p class="empty-list" id="emptyList" hidden>Geen supermarkten gevonden die nu open zijn.</p>
 <button type="button" class="more-markets" id="moreMarkets" aria-expanded="false" aria-controls="restList" hidden></button>
 <div id="restList" class="market-list rest-list" hidden></div>
-<p class="hours-note">Afstanden in vogelvlucht; rijtijden zijn een schatting. Openingstijden zijn volgens de tijd op Kos. Op feestdagen kunnen ze afwijken.</p>
+<p class="hours-note">Openingstijden zijn de standaard tijden en kunnen afwijken op feestdagen of bijzondere dagen.</p>
 </main>
 </div>
 <nav class="dock">
@@ -477,11 +500,11 @@ body:has(.radar-page) .phone.bez-page.radar-page [hidden], .phone.bez-page.radar
     if(d<1000) return Math.round(d/10)*10+' m';
     return (d/1000).toLocaleString('nl-NL',{minimumFractionDigits:1,maximumFractionDigits:1})+' km';
   }
-  function drive(d) {
-    if(d<100) return 'Minder dan 1 min';
-    var km=d*1.25/1000;
-    var speed=km<3?28:(km<10?38:48);
-    return 'ca. '+Math.max(1,Math.round(km/speed*60))+' min rijden';
+  function travelMinutes(d,speed) {
+    return Math.max(1,Math.round(d/1000/speed*60)).toLocaleString('nl-NL');
+  }
+  function travelHtml(d) {
+    return '<div class="market-travel"><strong>'+fmtDistance(d)+'</strong><span aria-hidden="true">·</span><span>±'+travelMinutes(d,4.8)+' min lopen</span><span aria-hidden="true">·</span><span>±'+travelMinutes(d,35)+' min rijden</span></div>';
   }
   function onKos(p) {
     return p.lat>=36.65 && p.lat<=36.96 && p.lon>=26.90 && p.lon<=27.40;
@@ -558,46 +581,79 @@ body:has(.radar-page) .phone.bez-page.radar-page [hidden], .phone.bez-page.radar
   var googleIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 1 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>';
   var appleIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15m6-12v15"/></svg>';
 
+  var featuredId=null;
+  function filtered() {
+    var visible=[];
+    sorted().forEach(function(x,i){x.rank=i+1; if(!filterOpen || openState(x.s)===true) visible.push(x);});
+    return visible;
+  }
+  function reduceMotion() {
+    return !!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+  function panToStore(id) {
+    if(!map)return;
+    var s=stores.find(function(x){return x.id===id;});
+    if(s)map.panTo([s.lat,s.lon],{animate:!reduceMotion(),duration:.4});
+  }
   function render() {
-    var a=sorted(), visible=[];
+    var visible=filtered();
     var info=holidayInfo(nowKos());
     var holiday=!!info && info.type==='holiday';
     renderHoliday(info);
-    a.forEach(function(x,i){x.rank=i+1; if(!filterOpen || openState(x.s)===true) visible.push(x);});
     if(selected!==null && !visible.some(function(x){return x.s.id===selected;})) selected=null;
-    var primaryIndex=0;
-    if(selected!==null) primaryIndex=visible.findIndex(function(x){return x.s.id===selected;});
-    else if(!origin && !holiday) {
-      var firstOpen=visible.findIndex(function(x){return openState(x.s)===true;});
-      if(firstOpen>=0) primaryIndex=firstOpen;
+    var primaryIndex=-1;
+    if(visible.length) {
+      if(selected!==null) primaryIndex=visible.findIndex(function(x){return x.s.id===selected;});
+      else if(origin) primaryIndex=0;
     }
-    if(visible.length&&primaryIndex>0) visible.unshift(visible.splice(primaryIndex,1)[0]);
+    visible.forEach(function(x,i){x.order=i;});
+    if(primaryIndex>0) visible.unshift(visible.splice(primaryIndex,1)[0]);
+    var featured=primaryIndex>=0;
+    featuredId=featured?visible[0].s.id:null;
 
     var cards=visible.map(function(x,index){
       var s=x.s, st=openState(s), ll=s.lat+','+s.lon;
       var google='https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(ll)+'&travelmode=driving';
       var apple='https://maps.apple.com/?daddr='+encodeURIComponent(ll)+'&dirflg=d&q='+encodeURIComponent(s.name);
+      var isFeatured=featured&&index===0;
       var label='';
-      if(index===0) {
-        if(selected!==null) label='Gekozen op de kaart';
-        else if(origin) label=filterOpen&&!holiday?'Dichtstbijzijnde open supermarkt':'Dichtstbijzijnde supermarkt';
+      if(isFeatured) {
+        if(selected===null) label=filterOpen&&!holiday?'Dichtstbijzijnde open':'Dichtstbijzijnde';
+        else if(origin) {
+          var position=x.order+1;
+          label=(position===1?'Dichtstbijzijnde':position+'e dichtstbijzijnde')+(filterOpen&&!holiday?' open':'');
+        }
+        else label='Gekozen supermarkt';
       }
-      return '<article class="market-card'+(index===0?' nearest':'')+'" id="markt-'+s.id+'">'+
-        (label?'<div class="nearest-label">'+label+(selected!==null&&origin?'<button type="button" id="resetSelection">Toon dichtstbijzijnde</button>':'')+'</div>':'')+
+      return '<article class="market-card'+(isFeatured?' nearest':'')+'" id="markt-'+s.id+'">'+
+        (label?'<div class="nearest-label"><span>'+label+'</span>'+(isFeatured&&visible.length>1?'<button type="button" class="next-market" id="nextMarket">Volgende supermarkt <span aria-hidden="true">→</span></button>':'')+'</div>':'')+
         '<div class="market-top"><div class="market-identity"><h3>'+esc(s.name)+'</h3>'+
         '<div class="market-meta"><span>'+esc(s.address)+'</span>'+
         (s.former?'<span class="tag">voorheen '+esc(s.former)+'</span>':'')+
         (s.dear?'<span class="tag">duurder</span>':'')+'</div></div>'+
-        (origin?'<div class="market-distance"><strong>'+fmtDistance(x.d)+'</strong><span>'+drive(x.d)+'</span></div>':'')+
-        '</div><div class="hours-row"><div class="hours">'+hoursHtml(s)+'</div>'+
+        ''+
+        '</div>'+(origin?travelHtml(x.d):'')+'<div class="hours-row"><div class="hours">'+hoursHtml(s)+'</div>'+
         (holiday?'<span class="status is-holiday">Feestdag – tijden kunnen afwijken</span>':st===null?'':'<span class="status '+(st?'is-open':'is-closed')+'">'+(st?'Open':'Gesloten')+'</span>')+
         '</div><div class="radar-routes"><a target="_blank" rel="noopener" href="'+esc(google)+'" aria-label="Google Maps route naar '+esc(s.name+', '+s.town)+'">'+googleIcon+'Google Maps</a>'+
-        '<a target="_blank" rel="noopener" href="'+esc(apple)+'" aria-label="Apple Maps route naar '+esc(s.name+', '+s.town)+'">'+appleIcon+'Apple Maps</a></div></article>';
+        '<a target="_blank" rel="noopener" href="'+esc(apple)+'" aria-label="Apple Maps route naar '+esc(s.name+', '+s.town)+'">'+appleIcon+'Apple Maps</a></div>'+
+        '</article>';
     });
-    list.innerHTML=cards.length?cards[0]:'';
-    rest.innerHTML=cards.slice(1).join('');
+    list.innerHTML=featured?cards[0]:'';
+    rest.innerHTML=(featured?cards.slice(1):cards).join('');
+    var next=document.getElementById('nextMarket');
+    if(next)next.addEventListener('click',function(){
+      var current=filtered();
+      var i=current.findIndex(function(x){return x.s.id===featuredId;});
+      if(current.length<2)return;
+      var nextStore=current[(i+1)%current.length].s;
+      selected=nextStore.id;
+      render();
+      panToStore(nextStore.id);
+      var again=document.getElementById('nextMarket');
+      if(again)again.focus({preventScroll:true});
+    });
     var reset=document.getElementById('resetSelection');
-    if(reset) reset.addEventListener('click',function(){selected=null;render();});
+    if(reset) reset.addEventListener('click',function(){selected=null;render();if(featuredId!==null)panToStore(featuredId);});
     var empty=document.getElementById('emptyList');
     empty.hidden=visible.length>0;
     empty.textContent=holiday?'Geen supermarkten die volgens de gewone openingstijden nu open zijn. Controleer de tijden vanwege de feestdag.':'Geen supermarkten gevonden die nu open zijn.';
@@ -610,13 +666,18 @@ body:has(.radar-page) .phone.bez-page.radar-page [hidden], .phone.bez-page.radar
   }
 
   function updateExpansion(count) {
-    if(typeof count!=='number') count=rest.children.length+list.children.length;
-    var remaining=Math.max(0,count-1);
+    var remaining=rest.children.length;
+    var featured=list.children.length>0;
     more.hidden=remaining===0;
     rest.hidden=!expanded || remaining===0;
     more.setAttribute('aria-expanded',String(expanded&&remaining>0));
-    more.textContent=expanded?'Toon alleen de eerste supermarkt ▴':
-      (remaining===1?'Toon de overige supermarkt ▾':'Toon overige '+remaining+' supermarkten ▾');
+    if(expanded) {
+      more.textContent=featured?'Toon alleen deze supermarkt ▴':'Verberg alle supermarkten ▴';
+    } else if(!featured) {
+      more.textContent=remaining===1?'Toon 1 supermarkt ▾':'Toon alle '+remaining+' supermarkten ▾';
+    } else {
+      more.textContent=remaining===1?'Toon de overige supermarkt ▾':'Toon overige '+remaining+' supermarkten ▾';
+    }
   }
   more.addEventListener('click',function(){
     expanded=!expanded;
@@ -632,13 +693,14 @@ body:has(.radar-page) .phone.bez-page.radar-page [hidden], .phone.bez-page.radar
     storeLayer.clearLayers();userLayer.clearLayers();
     visible.slice().sort(function(x,y){return x.rank-y.rank;}).forEach(function(x){
       var s=x.s;
-      var active=visible.length&&visible[0].s.id===s.id;
+      var active=featuredId!==null&&featuredId===s.id;
       var marker=L.marker([s.lat,s.lon],{
         title:s.name+' – '+s.town,alt:s.name+' – '+s.town,
         icon:L.divIcon({className:'',html:'<div class="store-pin'+(active?' nearest':'')+'">'+x.rank+'</div>',iconSize:[28,28],iconAnchor:[14,14]}),
         zIndexOffset:active?1000:0
       }).addTo(storeLayer);
       marker.on('click',function(){
+        if(featuredId===null)expanded=false;
         selected=s.id;
         render();
         var el=document.getElementById('markt-'+s.id);
@@ -679,7 +741,38 @@ body:has(.radar-page) .phone.bez-page.radar-page [hidden], .phone.bez-page.radar
     gps.disabled=false;
     gps.querySelector('span').textContent='Gebruik mijn locatie';
   }
+  var audioContext=null;
+  function radarPing() {
+    try {
+      var AudioCtx=window.AudioContext||window.webkitAudioContext;
+      if(!AudioCtx)return;
+      if(!audioContext||audioContext.state==='closed')audioContext=new AudioCtx();
+      var ctx=audioContext;
+      if(ctx.state==='suspended') {
+        var resumed=ctx.resume();
+        if(resumed&&resumed.catch)resumed.catch(function(){});
+      }
+      var t=ctx.currentTime+.005;
+      [[0,.085],[.12,.025]].forEach(function(part){
+        var osc=ctx.createOscillator();
+        var gain=ctx.createGain();
+        var start=t+part[0];
+        osc.type='sine';
+        osc.frequency.setValueAtTime(1180,start);
+        osc.frequency.exponentialRampToValueAtTime(980,start+.23);
+        gain.gain.setValueAtTime(.0001,start);
+        gain.gain.exponentialRampToValueAtTime(part[1],start+.012);
+        gain.gain.exponentialRampToValueAtTime(.0001,start+.23);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(start);
+        osc.stop(start+.24);
+        osc.onended=function(){try{osc.disconnect();gain.disconnect();}catch(e){}};
+      });
+    } catch(e) {}
+  }
   gps.addEventListener('click',function(){
+    radarPing();
     var id=++requestId;
     if(!navigator.geolocation) {
       statusEl.textContent='Locatie bepalen is niet beschikbaar. Tik op een pin op de kaart.';
@@ -704,9 +797,12 @@ body:has(.radar-page) .phone.bez-page.radar-page [hidden], .phone.bez-page.radar
     } catch(e){fail(e);}
   });
   openOnly.addEventListener('change',function(){
+    var previous=featuredId;
     filterOpen=openOnly.checked;
     selected=null;
     expanded=false;
+    // Keep a previously chosen supermarket if it still matches and GPS was not used.
+    if(!origin&&previous!==null&&filtered().some(function(x){return x.s.id===previous;}))selected=previous;
     render();
     if(origin)focusMap();
   });
@@ -736,27 +832,6 @@ body:has(.radar-page) .phone.bez-page.radar-page [hidden], .phone.bez-page.radar
     render();
   },60000);
   document.addEventListener('visibilitychange',function(){if(!document.hidden)render();});
-
-  // Ensure the main radar section can reach the top even when the list is collapsed.
-  (function(){
-    var main=document.querySelector('.radar-page .bez-main');
-    var controls=document.querySelector('.radar-controls');
-    function ensureScrollSpace() {
-      main.style.paddingBottom='80px';
-      var needed=controls.getBoundingClientRect().top+window.scrollY-8;
-      var available=document.documentElement.scrollHeight-window.innerHeight;
-      if(available<needed) main.style.paddingBottom=Math.ceil(80+needed-available)+'px';
-    }
-    ensureScrollSpace();
-    window.addEventListener('resize',ensureScrollSpace);
-    window.addEventListener('load',ensureScrollSpace);
-    if(window.ResizeObserver) {
-      var ro=new ResizeObserver(ensureScrollSpace);
-      ro.observe(document.getElementById('marketList'));
-      ro.observe(document.getElementById('restList'));
-      ro.observe(document.getElementById('holidayBanner'));
-    }
-  })();
 
   // Briefly show the hero, then glide down to the radar unless the visitor intervenes.
   (function(){
