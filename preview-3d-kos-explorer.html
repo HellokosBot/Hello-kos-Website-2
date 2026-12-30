@@ -425,7 +425,7 @@ maplibregl.addProtocol('hkv',function(p,ac){var m=p.url.replace('hkv://','').spl
 var map,baseLayers=[],placeLayers=[];
 fetch('https://tiles.openfreemap.org/planet').then(function(r){return r.json()}).then(start).catch(function(e){console.error(e);fail('De 3D-kaart kon niet starten op dit apparaat.')});
 
-function city(){return {center:[27.2912,36.8950],zoom:17,pitch:flat?0:68,bearing:flat?0:-40}}
+function city(){return {center:[27.2909,36.8953],zoom:17.2,pitch:flat?0:52,bearing:flat?0:-22}}
 // Three.js custom layer: instanced natural palm trees.
 var threeP=import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js').catch(function(){return null});
 function palmGeo(T,v){
@@ -469,6 +469,59 @@ function palmGeo(T,v){
   var g=new T.BufferGeometry();
   g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('color',new T.Float32BufferAttribute(C,3));g.setAttribute('normal',new T.Float32BufferAttribute(N,3));
   return g}
+// One-way traffic on the short stretch in front of Kasteel Neratzia: from Psalidi (east) toward Kos-stad (west).
+var ROAD_BASE=[[27.291832,36.894865],[27.291635,36.895051],[27.291576,36.895077],[27.29138,36.895086],[27.291183,36.895084],[27.290996,36.895081],[27.290768,36.895069],[27.290624,36.895046],[27.290483,36.89499],[27.290146,36.894757],[27.29006,36.894706],[27.289984,36.894659]];
+var ROAD=[[27.291832,36.894865],[27.291776,36.894918],[27.291719,36.894971],[27.291663,36.895023],[27.291603,36.895064],[27.291525,36.895087],[27.291429,36.895098],[27.291331,36.895105],[27.291232,36.895107],[27.291136,36.895107],[27.291042,36.895106],[27.290949,36.8951],[27.290857,36.895092],[27.290764,36.89508],[27.290668,36.895064],[27.290571,36.895037],[27.290479,36.895001],[27.2904,36.89496],[27.290328,36.894916],[27.29026,36.89487],[27.290194,36.894822],[27.290126,36.894771],[27.290051,36.894719],[27.289976,36.894668]];
+function vehGeo(T,kind,body,shirt){
+  var P=[],C=[],N=[],tmp=new T.Color();
+  function add(g,h,x,y,z,rx,rz){g=g.index?g.toNonIndexed():g;if(rz)g.rotateZ(rz);if(rx)g.rotateX(rx);g.translate(x,y,z);tmp.set(h);
+    var p=g.attributes.position,n=g.attributes.normal;for(var i=0;i<p.count;i++){P.push(p.getX(i),p.getY(i),p.getZ(i));N.push(n.getX(i),n.getY(i),n.getZ(i));C.push(tmp.r,tmp.g,tmp.b)}g.dispose()}
+  function bx(w,h,d,c,x,y,z,rz){add(new T.BoxGeometry(w,h,d),c,x,y,z,0,rz)}
+  function wh(r,w,x,z){add(new T.CylinderGeometry(r,r,w,10),'#23262b',x,r,z,Math.PI/2);add(new T.CylinderGeometry(r*.5,r*.5,w+.04,8),'#c9ced4',x,r,z,Math.PI/2)}
+  function taper(w,h,d,front,back,side,c,x,y){var g=new T.BoxGeometry(w,h,d),p=g.attributes.position;
+    for(var i=0;i<p.count;i++)if(p.getY(i)>0){p.setX(i,p.getX(i)>0?p.getX(i)-front:p.getX(i)+back);p.setZ(i,p.getZ(i)*side)}g.computeVertexNormals();add(g,c,x,y,0)}
+  function ball(r,c,x,y,z,sx){var g=new T.IcosahedronGeometry(r,1);if(sx)g.scale(sx,1,1);add(g,c,x,y,z)}
+  // +x is the front of the vehicle
+  if(kind==='car'){
+    bx(3.9,.62,1.8,body,0,.62,0);bx(3.6,.14,1.7,body,-.05,1,0);bx(4.02,.2,1.84,'#3a3f46',0,.4,0);
+    taper(2.5,.62,1.62,.62,.3,.84,'#26323f',-.3,1.36);bx(1.6,.12,1.38,body,-.46,1.7,0);
+    [-1,1].forEach(function(s){wh(.36,.3,1.25,s*.82);wh(.36,.3,-1.25,s*.82);
+      bx(.08,.2,.42,'#fff6c8',1.97,.74,s*.58);bx(.08,.2,.4,'#e0242b',-1.97,.76,s*.6);bx(.12,.56,1.6,body,-.4,1.36,0)});
+  }else{
+    wh(.3,.2,.78,0);wh(.3,.2,-.7,0);
+    bx(1.1,.14,.46,body,.05,.36,0);ball(.42,body,-.55,.66,0,1.5);bx(.8,.14,.42,'#3b2f2a',-.45,1.06,0);
+    bx(.16,.95,.62,body,.62,.82,0,-.22);bx(.5,.14,.3,body,.8,.64,0);bx(.12,.12,.86,'#2b2f35',.52,1.34,0);bx(.14,.2,.24,'#fff6c8',.72,1.3,0);bx(.08,.14,.24,'#e0242b',-1.17,.7,0);
+    bx(.36,.62,.5,shirt,-.3,1.44,0,-.12);ball(.17,'#d9a57c',-.24,1.9,0);ball(.23,'#f5f5f2',-.27,2.0,0);bx(.1,.1,.3,'#26323f',-.06,1.92,0);
+    [-1,1].forEach(function(s){bx(.5,.18,.18,'#34465e',-.1,1.16,s*.2);bx(.16,.62,.16,'#34465e',.14,.82,s*.24);bx(.78,.13,.13,shirt,.12,1.5,s*.32,-.42)});
+  }
+  var g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(N,3));g.setAttribute('color',new T.Float32BufferAttribute(C,3));return g}
+function addTraffic(T,scene,mat,O,sc){
+  var pts=ROAD.map(function(c){var m=maplibregl.MercatorCoordinate.fromLngLat(c,0);return {c:c,x:(m.x-O.x)/sc,z:(m.y-O.y)/sc,d:0,e:0}});
+  for(var i=1;i<pts.length;i++)pts[i].d=pts[i-1].d+Math.hypot(pts[i].x-pts[i-1].x,pts[i].z-pts[i-1].z);
+  var LEN=pts[pts.length-1].d;
+  function at(d){d=Math.max(0,Math.min(LEN,d));var i=1;while(i<pts.length-1&&pts[i].d<d)i++;var a=pts[i-1],b=pts[i],t=(d-a.d)/(b.d-a.d);return [a.x+(b.x-a.x)*t,a.e+(b.e-a.e)*t,a.z+(b.z-a.z)*t]}
+  var cv=document.createElement('canvas');cv.width=cv.height=64;var cx=cv.getContext('2d'),gr=cx.createRadialGradient(32,32,4,32,32,32);gr.addColorStop(0,'rgba(20,24,30,.55)');gr.addColorStop(1,'rgba(20,24,30,0)');cx.fillStyle=gr;cx.fillRect(0,0,64,64);
+  var shm=new T.MeshBasicMaterial({map:new T.CanvasTexture(cv),transparent:true,depthWrite:false}),shg=new T.PlaneGeometry(1,1).rotateX(-Math.PI/2);
+  var spec=[['car','#d9534f',0],['scoot','#7fd1c0',.15,'#f2b134'],['car','#ffffff',.29],['car','#2f7fc1',.5],['scoot','#f4c542',.64,'#2f5d8a'],['car','#b7b2a8',.78],['scoot','#e8705a',.9,'#f4f1ea']];
+  var V=spec.map(function(s,i){var car=s[0]==='car',g=new T.Group(),m=new T.Mesh(vehGeo(T,s[0],s[1],s[3]),mat);m.frustumCulled=false;g.add(m);
+    var sh=new T.Mesh(shg,shm);sh.frustumCulled=false;sh.scale.set(car?5.6:3.2,1,car?3.2:1.6);sh.position.y=.12;g.add(sh);scene.add(g);
+    return {g:g,o:s[2]*LEN,s:car?1.95:2.6,lane:car?0:(i%2?1.3:-1.3)}});
+  function ground(){pts.forEach(function(p){p.e=map.queryTerrainElevation(p.c)||0})}
+  var t0=performance.now(),lastG=-1e9,SPEED=6.5;
+  function update(now){
+    if(now-lastG>1500){lastG=now;ground()}
+    var run=(now-t0)/1000*SPEED;
+    V.forEach(function(v){var d=(v.o+run)%LEN,p=at(d),a=at(d-3),b=at(d+3),dx=b[0]-a[0],dz=b[2]-a[2],l=Math.hypot(dx,dz)||1;
+      var f=Math.max(0,Math.min(1,d/12,(LEN-d)/12));f=f*f*(3-2*f);
+      v.g.position.set(p[0]-dz/l*v.lane,p[1]+.15,p[2]+dx/l*v.lane);v.g.rotation.y=Math.atan2(-dz,dx);v.g.scale.setScalar(Math.max(.001,v.s*f))})}
+  var on=false,raf=0,live=false,last=0;
+  function near(){if(map.getZoom()<15)return false;var c=map.getCenter();return Math.abs(c.lng-27.2909)<.012&&Math.abs(c.lat-36.895)<.01}
+  function tick(now){raf=0;if(!live||!near())return;if(now-last>30){last=now;map.triggerRepaint()}raf=requestAnimationFrame(tick)}
+  function wake(){if(live&&!raf&&near())raf=requestAnimationFrame(tick)}
+  function go(){if(live)return;live=true;wake()}
+  map.once('idle',go);setTimeout(go,4000);map.on('moveend',wake);map.on('move',wake);
+  return function(){on=near();V.forEach(function(v){v.g.visible=on});if(on)update(performance.now())};
+}
 function addPalms(T){
   if(!T){map.getSource('mini').setData({type:'FeatureCollection',features:F.concat(OLDF)});map.getSource('mshadow').setData({type:'FeatureCollection',features:G2.concat(OLDG)});return}
   var O=maplibregl.MercatorCoordinate.fromLngLat([27.2906,36.895],0),sc=O.meterInMercatorCoordinateUnits();
@@ -484,9 +537,10 @@ function addPalms(T){
   var d=new T.Object3D();
   function ground(){var ch=false;groups.forEach(function(g,v){var c2=false;g.forEach(function(o,i){var e=map.queryTerrainElevation(o.p)||0;if(o.e!==null&&Math.abs(e-o.e)<.05)return;
       o.e=e;c2=ch=true;d.position.set(o.x,e,o.z);d.rotation.set(0,o.r,0);d.scale.setScalar(o.s);d.updateMatrix();meshes[v].setMatrixAt(i,d.matrix)});if(c2)meshes[v].instanceMatrix.needsUpdate=true});return ch}
+  var traffic=addTraffic(T,scene,mat,O,sc);
   map.addLayer({id:'palms3d',type:'custom',renderingMode:'3d',
     onAdd:function(m,gl){ren=new T.WebGLRenderer({canvas:m.getCanvas(),context:gl,antialias:true});ren.autoClear=false;ground()},
-    render:function(gl,o){if(map.getZoom()<13.5)return;cam.projectionMatrix.fromArray(o.defaultProjectionData.mainMatrix).multiply(L);ren.resetState();ren.render(scene,cam)}},'rname');
+    render:function(gl,o){if(map.getZoom()<13.5)return;traffic();cam.projectionMatrix.fromArray(o.defaultProjectionData.mainMatrix).multiply(L);ren.resetState();ren.render(scene,cam)}},'rname');
   var again=function(){if(map.getZoom()>=13.5&&ground())map.triggerRepaint()};
   map.on('idle',again);map.on('moveend',again);
   map.on('sourcedata',function(e){if(e.sourceId==='terrain'&&e.isSourceLoaded)again()});
@@ -510,6 +564,7 @@ function start(tj){
     openmaptiles:{type:'vector',tiles:['hkv://{z}/{x}/{y}'],maxzoom:14,attribution:'<a href="https://openfreemap.org" target="_blank">OpenFreeMap</a> © <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>'},
     terrain:dem,shade:JSON.parse(JSON.stringify(dem)),
     mini:{type:'geojson',data:{type:'FeatureCollection',features:F},maxzoom:16,tolerance:.5},
+    asphalt:{type:'geojson',maxzoom:18,tolerance:0,data:{type:'FeatureCollection',features:[{type:'Feature',properties:{k:'b'},geometry:{type:'LineString',coordinates:ROAD_BASE}},{type:'Feature',properties:{k:'r'},geometry:{type:'LineString',coordinates:ROAD}}]}},
     mshadow:{type:'geojson',data:{type:'FeatureCollection',features:G2},maxzoom:15},
     sat:{type:'raster',tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],tileSize:256,maxzoom:18,attribution:'Imagery © Esri, Maxar, Earthstar Geographics'}}};
   var minor=cls(['minor']),serv=cls(['service']),mid=cls(['secondary','tertiary']),maj=cls(['primary','trunk','motorway']);
@@ -543,6 +598,9 @@ function start(tj){
     road('r-minor',minor,'#FFFFFF',wz(8,0,.6),{minzoom:12}),
     road('r-mid',mid,'#FBE6B8',wz(11,0,.6),{minzoom:10}),
     road('r-maj',maj,'#F7D794',wz(13,0,1)),
+    {id:'asph-curb',type:'line',source:'asphalt',minzoom:14,layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#9DA4AE','line-width':wz(12.4,3)}},
+    {id:'asph',type:'line',source:'asphalt',minzoom:14,layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#B9BFC7','line-width':wz(11.4)}},
+    {id:'asph-line',type:'line',source:'asphalt',minzoom:15.5,filter:['==',['get','k'],'r'],layout:{'line-cap':'butt','line-join':'round'},paint:{'line-color':'#ffffff','line-opacity':.9,'line-width':wz(.6),'line-dasharray':[5,6]}},
     L('bshadow','fill','building',null,{'fill-color':'#8a7450','fill-opacity':.28,'fill-translate':[5,6],'fill-translate-anchor':'map','fill-antialias':false},{minzoom:14.5}),
     {id:'tshadow',type:'fill',source:'mshadow',minzoom:14.5,paint:{'fill-color':'#6f6440','fill-opacity':.22,'fill-antialias':false}}
   ];
@@ -600,7 +658,7 @@ var flyId=0;
 function fly(o,settle){o.duration=o.duration||1800;o.essential=true;if(flat)o.pitch=0;var id=++flyId;map.flyTo(o);
   if(!settle)return;var c=o.center;
   var fix=function(){if(id!==flyId||map.isMoving())return;var p=map.project(c);if(Math.abs(p.y-innerHeight/2)>20||Math.abs(p.x-innerWidth/2)>20){map.setCenterClampedToGround&&map.setCenterClampedToGround(true);map.jumpTo({center:c});var p2=map.project(c);if(Math.abs(p2.y-innerHeight/2)>20)map.panBy([p2.x-innerWidth/2,p2.y-innerHeight/2],{duration:400})}};
-  map.once('moveend',function(){setTimeout(fix,60);map.once('idle',fix)})}
+  map.once('moveend',function(){setTimeout(fix,60);map.once('idle',fix);setTimeout(fix,700)})}
 ['mousedown','touchstart','wheel'].forEach(function(e){document.getElementById('map').addEventListener(e,function(){flyId++},{passive:true})});
 function open(s){
   stopTour();if(sel)sel.el.classList.remove('sel');sel=s;s.el.classList.add('sel');
