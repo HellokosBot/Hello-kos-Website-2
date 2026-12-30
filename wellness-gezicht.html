@@ -172,10 +172,6 @@ html, body { background: #efe2c6; color-scheme: light; }
 }
 .phone.bez-page a.row.place-direct:focus-visible { outline: 2px solid #12393b; outline-offset: 2px; }
 </style>
-<style id="wellness-row-fav">
-.phone.bez-page a.row.place-direct { padding-right: 92px; }
-.phone.bez-page a.row.place-direct > .fav-btn { position: absolute; right: 48px; top: 50%; margin-top: -17px; z-index: 4; }
-</style>
 </head>
 <body data-page="wellness-gezicht">
 <div class="phone bez-page">
@@ -188,7 +184,7 @@ html, body { background: #efe2c6; color-scheme: light; }
 </header>
 <div aria-hidden="true" class="hero-mirror"><img alt="" src="img/hk/wellness-preview-gezicht-hero-v5.svg"/></div>
 <main class="bez-main">
-<div class="list"><a class="row place-direct" href="wellness-gezicht-opsis.html" id="p-kos-stad" data-fav="wellness-gezicht-opsis" data-fav-name="Opsis Beauty Salon" data-fav-photo="img/hk/wellness-preview-opsis-voorkant-v6.svg"><img alt="" loading="lazy" src="img/hk/sight-witte-trappen-card.jpg"/><span class="txt"><strong data-i18n="w2">Kos-stad</strong><em data-i18n="w3">1 salon</em></span></a><a class="row place-direct" href="wellness-gezicht-naos.html" id="p-kardamena" data-fav="wellness-gezicht-naos" data-fav-name="Naós" data-fav-photo="img/hk/wellness-preview-naos-voorkant-v6.svg"><img alt="" loading="lazy" src="img/hk/sight-kardamena.jpg"/><span class="txt"><strong>Kardamena</strong><em data-i18n="w4">1 studio</em></span></a><a class="row place-direct" href="wellness-gezicht-ef.html" id="p-marmari" data-fav="wellness-gezicht-ef" data-fav-name="Ef Massage and Wellness" data-fav-photo="img/hk/wellness-preview-ef-voorkant-v6.svg"><img alt="" loading="lazy" src="img/hk/sight-marmari.jpg"/><span class="txt"><strong>Marmari</strong><em data-i18n="w5">1 studio</em></span></a></div>
+<div class="list"><a class="row place-direct" href="wellness-gezicht-opsis.html" id="p-kos-stad"><img alt="" loading="lazy" src="img/hk/sight-witte-trappen-card.jpg"/><span class="txt"><strong data-i18n="w2">Kos-stad</strong><em data-i18n="w3">1 salon</em></span></a><a class="row place-direct" href="wellness-gezicht-naos.html" id="p-kardamena"><img alt="" loading="lazy" src="img/hk/sight-kardamena.jpg"/><span class="txt"><strong>Kardamena</strong><em data-i18n="w4">1 studio</em></span></a><a class="row place-direct" href="wellness-gezicht-ef.html" id="p-marmari"><img alt="" loading="lazy" src="img/hk/sight-marmari.jpg"/><span class="txt"><strong>Marmari</strong><em data-i18n="w5">1 studio</em></span></a></div>
 </main>
 <div aria-hidden="true" class="bars-bottom">
 <img alt="" class="bars-bottom-blur" src="img/hk/printen-preview-papier-onderkant.svg"/>
@@ -237,7 +233,6 @@ html, body { background: #efe2c6; color-scheme: light; }
   function itemOf(a) {
     var href = a.getAttribute("href") || "";
     var fid = a.getAttribute("data-fav") || href.replace(/\.html$/, "");
-    if (a.hasAttribute("data-fav-name")) { return { id: fid, name: a.getAttribute("data-fav-name"), photo: a.getAttribute("data-fav-photo") || "", link: href }; }
     var t = a.querySelector(".card-title");
     var n = t ? t.childNodes[0] : null;
     var srcEl = a.querySelector(".card-photo") || a;
@@ -255,21 +250,19 @@ html, body { background: #efe2c6; color-scheme: light; }
     });
   }
   function mount() {
-    document.querySelectorAll(".grid > a.card, a.row.place-direct[data-fav]").forEach(function (a) {
+    document.querySelectorAll(".grid > a.card").forEach(function (a) {
       if (a.dataset.favReady === "1") return;
       a.dataset.favReady = "1";
+      var wrap = document.createElement("div");
+      wrap.className = "card-slot";
+      a.parentNode.insertBefore(wrap, a);
+      wrap.appendChild(a);
       var btn = document.createElement("button");
-      if (!a.matches("a.row.place-direct")) {
-        var wrap = document.createElement("div");
-        wrap.className = "card-slot";
-        a.parentNode.insertBefore(wrap, a);
-        wrap.appendChild(a);
-      }
       btn.type = "button";
       btn.className = "fav-btn";
       btn.innerHTML = HEART;
       btn.setAttribute("data-fav", itemOf(a).id);
-      if (a.matches("a.row.place-direct")) a.appendChild(btn); else wrap.appendChild(btn);
+      wrap.appendChild(btn);
       btn.addEventListener("click", function (e) {
         e.preventDefault();
         e.stopPropagation();
