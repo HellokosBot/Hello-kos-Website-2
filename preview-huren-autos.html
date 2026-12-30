@@ -75,7 +75,8 @@ html, body { background: #fff; color-scheme: light; font-family: "Manrope", "Seg
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
-  cursor: grab;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
   will-change: transform;
 }
 .car-card.is-active { display: block; }
@@ -85,7 +86,7 @@ html, body { background: #fff; color-scheme: light; font-family: "Manrope", "Seg
 .card-photo {
   position: relative;
   width: 100%;
-  height: 196px;
+  height: 250px;
   background: #e9e2d2;
   overflow: hidden;
 }
@@ -220,7 +221,7 @@ html, body { background: #fff; color-scheme: light; font-family: "Manrope", "Seg
 .book-btn:disabled { opacity: .6; }
 
 @media (max-width: 375px) {
-  .card-photo { height: 160px; }
+  .card-photo { height: 214px; }
   .card-cols { gap: 5px; }
   .col-box { padding: 6px 6px; }
   .p-row { font-size: .7rem; gap: 3px; }
@@ -792,6 +793,61 @@ html, body { background: #fff; color-scheme: light; font-family: "Manrope", "Seg
     card.addEventListener("pointercancel", endPointer);
   }
 
+  /* Tikken op de foto of de informatie opent de auto; swipen blijft swipen */
+  var lastCardDrag = 0;
+  function attachTap(card, idx) {
+    var x = 0, y = 0, tracking = false, moved = false;
+    function control(target) {
+      return target && target.closest && target.closest("button, a, input, [data-no-swipe]");
+    }
+    function track(point) {
+      if (!tracking || !point) return;
+      if (Math.abs(point.clientX - x) > 10 || Math.abs(point.clientY - y) > 10) {
+        moved = true;
+        lastCardDrag = Date.now();
+      }
+    }
+    function begin(e, point) {
+      x = point.clientX; y = point.clientY;
+      tracking = true;
+      moved = !!control(e.target) || !!state.busy || !card.classList.contains("is-active");
+    }
+    card.addEventListener("pointerdown", function (e) {
+      if (e.isPrimary === false) { moved = true; return; }
+      begin(e, e);
+    });
+    card.addEventListener("pointermove", track);
+    card.addEventListener("pointerup", track);
+    card.addEventListener("pointercancel", function () {
+      moved = true;
+      lastCardDrag = Date.now();
+    });
+    card.addEventListener("touchstart", function (e) {
+      if (e.touches.length !== 1) moved = true;
+    }, { passive: true });
+    card.addEventListener("touchmove", function (e) { track(e.touches[0]); }, { passive: true });
+    card.addEventListener("touchend", function (e) {
+      if (e.changedTouches && e.changedTouches.length) track(e.changedTouches[0]);
+    }, { passive: true });
+    card.addEventListener("touchcancel", function () {
+      moved = true;
+      lastCardDrag = Date.now();
+    }, { passive: true });
+    card.addEventListener("click", function (e) {
+      if (control(e.target) || state.busy || !card.classList.contains("is-active")) return;
+      if (e.detail !== 0) {
+        if (moved || Date.now() - lastCardDrag < 450) return;
+        if (tracking && (Math.abs(e.clientX - x) > 10 || Math.abs(e.clientY - y) > 10)) return;
+      }
+      openDetail(idx);
+    });
+    card.addEventListener("keydown", function (e) {
+      if (e.target !== card || (e.key !== "Enter" && e.key !== " ")) return;
+      e.preventDefault();
+      if (!state.busy && card.classList.contains("is-active")) openDetail(idx);
+    });
+  }
+
   function renderDeck() {
     var stage = document.getElementById("deckStage");
     var dots = document.getElementById("deckDots");
@@ -817,11 +873,12 @@ html, body { background: #fff; color-scheme: light; font-family: "Manrope", "Seg
           + (sub.length ? '<p class="card-sub">' + esc(sub.join(" · ")) + '</p>' : "")
           + factsHtml(item)
           + '<div class="card-foot">' + footHtml(raw, true) + '</div>'
-          + '<button type="button" class="book-btn" data-no-swipe="1">' + esc(T.rent) + '</button>'
         + '</div>';
       card.querySelector(".card-fav-btn").addEventListener("click", function (ev) { ev.stopPropagation(); toggleFav(item); syncFavButtons(); });
-      card.querySelector(".book-btn").addEventListener("click", function (ev) { ev.stopPropagation(); openDetail(idx); });
       attachSwipe(card);
+      attachTap(card, idx);
+      card.tabIndex = 0;
+      card.setAttribute("aria-label", name);
       stage.appendChild(card);
       var dot = document.createElement("button");
       dot.type = "button";
