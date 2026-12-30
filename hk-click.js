@@ -13,11 +13,7 @@
     return ctx;
   }
 
-  function tick() {
-    var now = Date.now();
-    if (now - last < 280) return;
-    last = now;
-    var ac = audio();
+  function playClickSound(ac) {
     if (ac) {
       var dur = 0.02;
       var n = Math.max(1, Math.floor(ac.sampleRate * dur));
@@ -42,10 +38,55 @@
       src.start();
       src.stop(ac.currentTime + dur);
     }
+  }
+
+  function tick(deferUntilRunning) {
+    var now = Date.now();
+    if (now - last < 280) return;
+    last = now;
+    var ac = audio();
+    if (ac) {
+      if (deferUntilRunning === true && ac.state !== "running") {
+        var resumed = ac.resume();
+        if (resumed && resumed.then) {
+          resumed.then(function () {
+            if (ac.state === "running" && Date.now() - now < 1000) playClickSound(ac);
+          }).catch(function () {});
+        }
+      } else {
+        playClickSound(ac);
+      }
+    }
     if (navigator.vibrate) {
       try { navigator.vibrate(10); } catch (e) {}
     }
   }
+
+  function unlockSwipeAudio() {
+    try {
+      var ac = audio();
+      if (!ac) return;
+      if (ac.state !== "running") {
+        var resumed = ac.resume();
+        if (resumed && resumed.catch) resumed.catch(function () {});
+        /* Silent sample unlocks Web Audio on iOS during a user gesture. */
+        var silent = ac.createBufferSource();
+        silent.buffer = ac.createBuffer(1, 1, ac.sampleRate);
+        silent.connect(ac.destination);
+        silent.start(0);
+      }
+    } catch (e) {}
+  }
+
+  window.HKClickSound = {
+    unlock: unlockSwipeAudio,
+    playSwipe: function () {
+      try {
+        unlockSwipeAudio();
+        tick(true);
+      } catch (e) {}
+    }
+  };
 
   function pressable(node) {
     if (!node || !node.closest) return null;
