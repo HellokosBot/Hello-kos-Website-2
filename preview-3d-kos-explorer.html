@@ -262,6 +262,21 @@ html,body{background:#fff}
 .lang-menu{bottom:calc(var(--hk-dock-h) + 10px)}
 
 </style>
+<style>
+#myLocation{width:44px;height:44px;align-self:flex-end;line-height:10px;text-align:center;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+#myLocation span{max-width:44px;white-space:nowrap}
+#myLocation.gps-searching svg{animation:gpsSearch 1s ease-in-out infinite}
+.gps-user{position:relative;width:22px;height:22px;pointer-events:none;z-index:5}
+.gps-halo,.gps-pulse,.gps-dot{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none}
+.gps-halo{width:64px;height:64px;background:rgba(37,132,255,.18);border:1px solid rgba(37,132,255,.28)}
+.gps-pulse{width:24px;height:24px;background:rgba(24,119,242,.35);animation:gpsPulse 1.8s ease-out infinite}
+.gps-dot{width:18px;height:18px;box-sizing:border-box;background:#1473f5;border:3px solid #fff;box-shadow:0 1px 6px rgba(0,40,100,.45)}
+#gpsToast{position:fixed;left:50%;bottom:calc(var(--hk-dock-h,90px) + 62px);transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);box-sizing:border-box;padding:10px 15px;border-radius:14px;background:rgba(20,35,52,.94);color:#fff;font-size:13px;font-weight:600;line-height:1.35;text-align:center;z-index:30;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .18s}
+#gpsToast.show{opacity:1;visibility:visible}
+@keyframes gpsPulse{0%{transform:translate(-50%,-50%) scale(.7);opacity:.9}100%{transform:translate(-50%,-50%) scale(2.5);opacity:0}}
+@keyframes gpsSearch{50%{opacity:.4}}
+@media(prefers-reduced-motion:reduce){.gps-pulse,#myLocation.gps-searching svg{animation:none}}
+</style>
 </head>
 <body>
 <div id="app">
@@ -280,6 +295,7 @@ html,body{background:#fff}
   <button class="ctl" id="tilt" aria-label="Wissel tussen 2D en 3D"><b>2D</b><span>Plat</span></button>
   <button class="ctl" id="sat" aria-label="Satelliet of kaart"><svg viewBox="0 0 24 24"><path d="M12 3 2 8l10 5 10-5-10-5Z"/><path d="m2 13 10 5 10-5"/><path d="m2 17.5 10 5 10-5"/></svg><span>Satelliet</span></button>
   <button class="ctl" id="reset" aria-label="Heel Kos overzicht"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Kos</span></button>
+  <button class="ctl" id="myLocation" type="button" aria-label="Mijn locatie tonen" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3.5M12 18.5V22M2 12h3.5M18.5 12H22"/></svg><span>Mijn locatie</span></button>
 </div>
 <div class="bottom"><div class="chips" id="jumps"></div></div>
 <section class="sheet" id="sheet" aria-live="polite">
@@ -3666,7 +3682,7 @@ function archeologischMuseumGeo(T){
 }
 
 
-// Eleven excursion ships in Mandraki Harbour: excursion ships in Mandraki Harbour.
+// Thirteen excursion ships in Mandraki Harbour: excursion ships in Mandraki Harbour.
 function harbourShipGeo(T,kind){
  return mkGeo(T,function(g){
   var eva=kind==='de-eva',hook=kind==='captain-hook',ody=kind==='de-odyssey',chr=kind==='christina';
@@ -5579,8 +5595,261 @@ function princessDianaGeo(T){
  });
 }
 
+// The Yellow Submarine and Dory Safari Glass Bottom: compact passenger boats without masts.
+function compactBoatGeo(T,dory){
+return mkGeo(T,function(g){
+ var Y=dory?'#F0A618':'#FFD200',BLUE=dory?'#163C7A':'#1552C0';
+ var SILVER='#D5D9D8',ORANGE='#F69A16',DARK='#263746',WHITE='#F8F6ED';
+ function beam(a,b,r,c,r2,n){
+  var A=new T.Vector3(a[0],a[1],a[2]),B=new T.Vector3(b[0],b[1],b[2]);
+  var d=B.clone().sub(A),len=d.length();
+  var geo=new T.CylinderGeometry(r2===undefined?r:r2,r,len,n||6);
+  geo.applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),d.normalize()));
+  var m=A.add(B).multiplyScalar(.5);g.add(geo,c,m.x,m.y,m.z);
+ }
+ function ball(x,y,z,rx,ry,rz,c){
+  var o=new T.SphereGeometry(1,10,8);o.scale(rx,ry,rz);g.add(o,c,x,y,z);
+ }
+ var outline=dory?
+  [[-7.5,-2.2],[-6.8,-2.65],[3.8,-2.65],[5.8,-2.15],[7.3,-1.0],[7.5,0],[7.3,1.0],[5.8,2.15],[3.8,2.65],[-6.8,2.65],[-7.5,2.2]]:
+  [[-7.0,-2.55],[5.2,-2.65],[6.5,-2.15],[7.2,-1.1],[7.3,0],[7.2,1.1],[6.5,2.15],[5.2,2.65],[-7.0,2.55]];
+ function ring(y,f){return outline.map(function(p){return [p[0]*f,y,p[1]*(.92+.08*f)]});}
+ var levels=dory?
+  [[-.85,BLUE],[.02,'#F0B72D'],[.16,BLUE],[1.65,'#DDA01D'],[1.83,Y],[2.05,Y]]:
+  [[-.85,'#103D87'],[.12,Y],[1.95,Y]];
+ // Interpolate wall edges; Dory's lower hull narrows slightly.
+ for(var j=0;j<levels.length-1;j++){
+  var lo=ring(levels[j][0],j===0?.96:1),hi=ring(levels[j+1][0],1);
+  for(var i=0;i<outline.length;i++){
+   var n=(i+1)%outline.length;
+   g.quad(lo[i],lo[n],hi[n],hi[i],levels[j][1]);
+  }
+ }
+ var deck=1.65,top=dory?2.05:1.95;
+ for(var i=0;i<outline.length;i++){
+  var a=outline[i],b=outline[(i+1)%outline.length];
+  g.tri([0,deck,0],[a[0],deck,a[1]],[b[0],deck,b[1]],i%2?'#D9D2BB':'#E3DCC6');
+  g.quad([a[0],top,a[1]],[b[0],top,b[1]],[b[0]*.97,deck,b[1]*.94],[a[0]*.97,deck,a[1]*.94],Y);
+ }
+
+ function railing(points,y,h){
+  for(var i=0;i<points.length-1;i++){
+   var a=points[i],b=points[i+1];
+   var len=Math.hypot(b[0]-a[0],b[1]-a[1]);
+   var n=Math.max(1,Math.ceil(len/1.5));
+   [.5,1].forEach(function(q){
+    beam([a[0],y+h*q,a[1]],[b[0],y+h*q,b[1]],.045,SILVER,undefined,5);
+   });
+   for(var k=0;k<=n;k++){
+    var t=k/n,x=a[0]+(b[0]-a[0])*t,z=a[1]+(b[1]-a[1])*t;
+    beam([x,y,z],[x,y+h,z],.045,SILVER,undefined,5);
+   }
+  }
+ }
+ railing(outline.concat([outline[0]]).map(function(p){return [p[0]*.98,p[1]*.98]}),top,.90);
+
+ function canopy(x0,x1,z,base,h,c){
+  [x0+.15,x1-.15].forEach(function(x){
+   [-1,1].forEach(function(side){beam([x,base,side*(z-.15)],[x,h,side*(z-.15)],.065,SILVER);});
+  });
+  // Slightly pitched fabric canopy with curved outer edges.
+  var zs=[-z,-z*.65,0,z*.65,z];
+  for(var k=0;k<zs.length-1;k++){
+   function yy(v){return h+.18*(1-Math.abs(v/z));}
+   g.quad([x0,yy(zs[k]),zs[k]],[x1,yy(zs[k]),zs[k]],[x1,yy(zs[k+1]),zs[k+1]],[x0,yy(zs[k+1]),zs[k+1]],c);
+  }
+  [-1,1].forEach(function(side){beam([x0,h,side*z],[x1,h,side*z],.065,c);});
+ }
+ function benches(x0,x1){
+  [-1,1].forEach(function(side){
+   g.box(x0,deck,side*1.85-.25,x1,deck+.48,side*1.85+.25,dory?BLUE:'#E8E5D8');
+  });
+ }
+ function buoy(x,y,z){
+  g.add(new T.TorusGeometry(.36,.11,7,14),'#EF792E',x,y,z);
+  [-1,1].forEach(function(q){g.box(x+q*.36-.07,y-.1,z-.12,x+q*.36+.07,y+.1,z+.12,WHITE);});
+ }
+ function flag(fx,fy){
+  beam([fx,deck,1.4],[fx,fy+.1,1.4],.05,SILVER);
+  var fw=1.35,fh=.90,sh=fh/9,fz=1.4;
+  for(var k=0;k<9;k++){
+   var y1=fy-k*sh,y0=y1-sh;
+   g.quad([fx,y0,fz],[fx-fw,y0,fz+.08],[fx-fw,y1,fz+.08],[fx,y1,fz],k%2?WHITE:'#1256A8');
+  }
+  var cw=sh*5;
+  [-1,1].forEach(function(side){
+   function fq(u0,y0,u1,y1,c,extra){
+    function p(u,y){return [fx-u,y,fz+.08*u/fw+side*extra];}
+    g.quad(p(u0,y0),p(u1,y0),p(u1,y1),p(u0,y1),c);
+   }
+   fq(0,fy-cw,cw,fy,'#1256A8',.025);
+   fq(cw*.4,fy-cw,cw*.6,fy,WHITE,.045);
+   fq(0,fy-cw*.6,cw,fy-cw*.4,WHITE,.045);
+  });
+ }
+
+ // Stern ladder and boarding platform.
+ var stern=dory?-7.5:-7.0;
+ if(dory){
+  g.quad([stern,.45,-1.2],[stern-1.65,.25,-1.2],[stern-1.65,.25,1.2],[stern,.45,1.2],'#C9CECB');
+  g.quad([stern,.30,-1.2],[stern-1.65,.10,-1.2],[stern-1.65,.25,1.2],[stern,.45,1.2],BLUE);
+  [-1,1].forEach(function(side){
+   beam([stern,.45,side*1.2],[stern-1.65,.25,side*1.2],.07,SILVER);
+  });
+  // Sloped boarding ramp down from the aft deck.
+  g.quad([stern+.05,deck,-.85],[stern-1.6,.3,-.85],[stern-1.6,.3,.85],[stern+.05,deck,.85],'#B9C2C2');
+ }else{
+  g.box(stern-1.0,.20,-1.35,stern,.35,1.35,SILVER);
+  [-.4,.4].forEach(function(z){beam([stern-1.1,-.35,z],[stern-.8,2.35,z],.055,SILVER);});
+  for(var k=0;k<7;k++){
+   var y=-.2+k*.38,x=stern-1.1+(y+.35)/2.7*.3;
+   beam([x,y,-.4],[x,y,.4],.045,SILVER);
+  }
+ }
+
+ if(!dory){
+  // Central yellow cabin with white hatches.
+  g.box(-2.7,1.65,-1.95,3.0,4.15,1.95,Y);
+  g.box(-3.0,4.15,-2.5,3.3,4.38,2.5,'#FFD719');
+  [-1,1].forEach(function(side){
+   [-1.45,1.25].forEach(function(x){
+    g.box(x-.48,1.85,side*1.97-.035,x+.48,3.75,side*1.97+.035,WHITE);
+    g.box(x+.25,2.7,side*2.01-.035,x+.36,2.82,side*2.01+.035,DARK);
+   });
+   g.box(-.65,2.9,side*1.98-.03,.45,3.65,side*1.98+.03,DARK);
+  });
+  [-6.8,3.2].forEach(function(x,idx){
+   var end=idx===0?-2.9:6.7;
+   benches(x+.4,end-.4);
+   canopy(x,end,2.65,1.95,4.05,'#FFAE12');
+  });
+
+  // Upper sun deck, canopy and orange safety equipment.
+  railing([[-2.9,-2.4],[3.2,-2.4],[3.2,2.4],[-2.9,2.4],[-2.9,-2.4]],4.38,.88);
+  canopy(-3.1,3.25,2.5,4.38,6.65,'#FFA400');
+  g.box(1.6,4.38,-2.25,2.85,5.25,-1.65,'#EF7D16');
+  g.box(-2.55,4.38,1.45,-1.0,5.05,2.2,'#EF7D16');
+  beam([-.2,4.85,1.55],[1.2,4.85,1.55],.36,ORANGE,.36,10);
+  buoy(-.2,4.95,-2.53);
+  g.box(2.0,4.38,.7,2.9,5.15,1.65,WHITE);
+
+  // Ladder to upper deck.
+  [-.45,.45].forEach(function(z){beam([-3.65,1.65,z],[-3.0,5.0,z],.05,SILVER);});
+  for(var k=0;k<8;k++){
+   var t=k/7;
+   beam([-3.65+.65*t,1.65+3.35*t,-.45],[-3.65+.65*t,1.65+3.35*t,.45],.04,SILVER);
+  }
+  beam([-2.0,4.38,-.6],[-2.0,8.4,-.6],.035,'#E8E8E2');
+  beam([-1.5,4.38,.6],[-1.5,8.0,.6],.035,'#E8E8E2');
+
+  [-1,1].forEach(function(side){
+   var z=side*2.68;
+   // Royal-blue decorative waves and marine shapes.
+   for(var j=0;j<2;j++){
+    var cx=j===0?-3.8:3.6;
+    for(var k=0;k<10;k++){
+     var x0=cx-1.7+k*.34,x1=x0+.34;
+     var y0=1.05+.22*Math.sin(k*.8),y1=1.05+.22*Math.sin((k+1)*.8);
+     g.quad([x0,y0-.24,z],[x1,y1-.24,z],[x1,y1+.24,z],[x0,y0+.24,z],BLUE);
+    }
+   }
+   ball(-1.1,1.0,side*2.69,.38,.48,.07,'#D93636');
+   g.tri([4.9,.65,z],[5.65,1.55,z],[5.8,.7,z],BLUE);
+   g.tri([5.8,.7,z],[6.25,1.25,z],[6.45,.55,z],BLUE);
+   [-4.9,.0,5.0].forEach(function(x){
+    beam([x,2.0,side*2.66],[x,1.25,side*2.85],.035,DARK);
+    ball(x,.85,side*2.9,.36,.48,.32,'#202326');
+   });
+  });
+  flag(-6.8,4.65);
+ }else{
+  // Sloped panoramic wheelhouse and amber cabin.
+  var bottom=[[-3.0,-2.35],[6.7,-1.85],[6.7,1.85],[-3.0,2.35]];
+  var upper=[[-3.0,-1.8],[5.65,-1.5],[5.65,1.5],[-3.0,1.8]];
+  function pt(q,y){return [q[0],y,q[1]];}
+  for(var i=0;i<4;i++){
+   var n=(i+1)%4;
+   g.quad(pt(bottom[i],1.65),pt(bottom[n],1.65),pt(upper[n],3.85),pt(upper[i],3.85),Y);
+  }
+  g.quad(pt(upper[0],3.85),pt(upper[1],3.85),pt(upper[2],3.85),pt(upper[3],3.85),Y);
+  g.box(-3.2,3.85,-1.95,5.85,4.02,1.95,Y);
+
+  function lerp(a,b,t){return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];}
+  for(var i=0;i<4;i++){
+   if(i===3)continue;
+   var n=(i+1)%4,count=i===1?3:5;
+   for(var k=0;k<count;k++){
+    function wp(u,v){
+     var a=lerp(bottom[i],bottom[n],u),b=lerp(upper[i],upper[n],u);
+     var q=lerp(a,b,v);
+     return [q[0]+(i===1?.035:0),1.65+2.2*v,q[1]+(i===0?-.035:i===2?.035:0)];
+    }
+    var u0=(k+.10)/count,u1=(k+.90)/count;
+    g.quad(wp(u0,.30),wp(u1,.30),wp(u1,.88),wp(u0,.88),k%2?'#344957':'#263A48');
+   }
+  }
+
+  // Aft cabin with turquoise roof and solar panel.
+  g.box(-7.25,1.65,-2.25,-3.0,4.25,2.25,Y);
+  g.box(-7.55,4.25,-2.5,-2.8,4.48,2.5,'#16C8D5','#16C8D5');
+  g.box(-6.5,4.48,-1.25,-4.15,4.60,1.25,'#18304C');
+  for(var k=0;k<=4;k++){
+   var x=-6.5+k*.47;
+   beam([x,4.615,-1.25],[x,4.615,1.25],.018,'#6D8297',undefined,4);
+  }
+  beam([-6.5,4.615,0],[-4.15,4.615,0],.018,'#6D8297',undefined,4);
+  [-1,1].forEach(function(side){
+   [[-6.4,3.35],[-4.8,3.35],[-5.6,2.35],[-3.65,2.65]].forEach(function(p,idx){
+    g.add(new T.CylinderGeometry(.46,.46,.08,12),idx===3?'#E8E4D4':DARK,p[0],p[1],side*2.29,Math.PI/2,0,0);
+   });
+
+   for(var k=0;k<20;k++){
+    var x=-5.8+k*.48;
+    if(k===4||k===10||k===15)continue;
+    var z=side*2.69;
+    g.box(x,.85,z-.015,x+.30,1.35,z+.015,'#F0B72D');
+    g.box(x+.09,1.0,z-.025,x+.21,1.20,z+.025,BLUE);
+   }
+   [-5.8,-1.6,2.6,5.7].forEach(function(x,idx){
+    var z=side*(x>5?2.25:2.65);
+    beam([x,2.2,z],[x,1.65,z+side*.12],.035,DARK);
+    ball(x,1.25,z+side*.22,.38,.48,.32,idx===1||idx===3?WHITE:'#22262A');
+   });
+  });
+
+  railing([[-2.8,-1.9],[3.4,-1.65],[5.7,0],[3.4,1.65],[5.7,1.65],[5.7,-1.65]],4.02,.85);
+  railing([[-2.8,1.9],[5.7,1.65]],4.02,.85);
+  canopy(-.1,4.9,1.9,4.02,6.15,'#163C7A');
+  g.box(-2.0,4.02,-1.95,-.55,5.25,-1.45,'#E3262B');
+  g.box(-2.0,4.02,1.45,-.55,5.25,1.95,'#E3262B');
+  buoy(-1.2,4.85,1.98);
+  buoy(4.8,4.85,-1.8);
+
+  // Red folding boarding ramp / drawbridge at the bow.
+  var start=[5.65,4.02],end=[8.05,2.15];
+  function ramp(t,z,lift){
+   return [start[0]+(end[0]-start[0])*t,start[1]+(end[1]-start[1])*t+(lift||0),z];
+  }
+  g.quad(ramp(0,-.65),ramp(1,-.65),ramp(1,.65),ramp(0,.65),'#D92B2B');
+  g.quad(ramp(0,-.68,-.14),ramp(1,-.68,-.14),ramp(1,.68,-.14),ramp(0,.68,-.14),'#A91E20');
+  for(var k=1;k<10;k++){
+   var t=k/10;
+   beam(ramp(t,-.61,.025),ramp(t,.61,.025),.045,'#F04A3D',undefined,4);
+  }
+  [-.68,.68].forEach(function(z){
+   beam(ramp(0,z),ramp(1,z),.09,'#E3262B');
+   beam(ramp(0,z),ramp(0,z,.8),.055,'#E3262B');
+   beam(ramp(1,z),ramp(1,z,.8),.055,'#E3262B');
+   beam(ramp(0,z,.8),ramp(1,z,.8),.05,'#E3262B');
+  });
+  beam(ramp(0,-.8),ramp(0,.8),.12,'#8E2020');
+  flag(-7.1,5.8);
+ }
+});
+}
+
 function addHarbourShips(T,scene,mat,O,sc,getGround,setGround){
- var ships=[{"id": "nikitas", "p": [27.2866957, 36.8953694], "r": 0.922464}, {"id": "barco-de-pirata", "p": [27.286905, 36.8952481], "r": 0.922464}, {"id": "poseidon", "p": [27.2870975, 36.8951089], "r": 0.922464}, {"id": "captain-morgan", "p": [27.2873295, 36.8950115], "r": 0.922464}, {"id": "christina", "p": [27.2875094, 36.8948591], "r": 0.922464}, {"id": "pirates-of-kos", "p": [27.287727, 36.8947464], "r": 0.922464}, {"id": "de-odyssey", "p": [27.2879214, 36.8946963], "r": 1.585765}, {"id": "captain-hook", "p": [27.2881798, 36.8946994], "r": 1.585765}, {"id": "de-eva", "p": [27.2884382, 36.8947025], "r": 1.585765}, {"id": "jasmine", "p": [27.2886972, 36.8946732], "r": 1.585765}, {"id": "princess-diana", "p": [27.2889135, 36.894747], "r": 2.022492}];
+ var ships=[{"id": "nikitas", "p": [27.2866957, 36.8953694], "r": 0.922464}, {"id": "barco-de-pirata", "p": [27.286905, 36.8952481], "r": 0.922464}, {"id": "poseidon", "p": [27.2870975, 36.8951089], "r": 0.922464}, {"id": "captain-morgan", "p": [27.2873295, 36.8950115], "r": 0.922464}, {"id": "christina", "p": [27.2875094, 36.8948591], "r": 0.922464}, {"id": "pirates-of-kos", "p": [27.287727, 36.8947464], "r": 0.922464}, {"id": "de-odyssey", "p": [27.2879214, 36.8946963], "r": 1.585765}, {"id": "captain-hook", "p": [27.2881798, 36.8946994], "r": 1.585765}, {"id": "de-eva", "p": [27.2884382, 36.8947025], "r": 1.585765}, {"id": "jasmine", "p": [27.2886972, 36.8946732], "r": 1.585765}, {"id": "princess-diana", "p": [27.2889135, 36.894747], "r": 2.022492}, {"id": "yellow-submarine", "p": [27.2891242, 36.8948523], "r": 2.022492}, {"id": "dory-safari-glass-bottom", "p": [27.2893023, 36.8949165], "r": 2.022492}];
 function harbourGeometry(q){
   switch(q.id){
    case 'pirates-of-kos':return piratesOfKosGeo(T);
@@ -5590,6 +5859,8 @@ function harbourGeometry(q){
    case 'barco-de-pirata':return barcoDePirataGeo(T);
    case 'nikitas':return nikitasGeo(T);
    case 'princess-diana':return princessDianaGeo(T);
+   case 'yellow-submarine':return compactBoatGeo(T,false);
+   case 'dory-safari-glass-bottom':return compactBoatGeo(T,true);
    default:return harbourShipGeo(T,q.id);
   }
  }
@@ -7678,6 +7949,130 @@ function ui(){
     placeLayers.forEach(function(id){map.setPaintProperty(id,'text-color',sat?'#fff':'#3d3527');map.setPaintProperty(id,'text-halo-color',sat?'rgba(0,0,0,.75)':'rgba(255,255,255,.9)')})};
   $('reset').onclick=function(){close();if(window.hkCloseRadar)window.hkCloseRadar();fly(home())};
   $('close').onclick=close;
+  // Live location of the visitor, started only when the visitor taps the button.
+  (function(){
+   var btn=$('myLocation');
+   var TEXT={
+    nl:{short:'Locatie',label:'Mijn locatie',aria:'Mijn locatie tonen',stop:'Mijn locatie volgen stoppen',search:'Je locatie wordt gezocht…',found:'Je huidige locatie wordt getoond',denied:'Locatietoegang geweigerd. Sta locatietoegang toe in de instellingen van je browser.',unavailable:'Je locatie is nu niet beschikbaar. Probeer het opnieuw.',timeout:'Het zoeken naar je locatie duurde te lang. Probeer het opnieuw.'},
+    de:{short:'Standort',label:'Mein Standort',aria:'Meinen Standort anzeigen',stop:'Standortverfolgung beenden',search:'Dein Standort wird gesucht…',found:'Dein aktueller Standort wird angezeigt',denied:'Standortzugriff verweigert. Erlaube den Standortzugriff in deinen Browsereinstellungen.',unavailable:'Dein Standort ist derzeit nicht verfügbar. Versuche es erneut.',timeout:'Die Suche nach deinem Standort hat zu lange gedauert. Versuche es erneut.'},
+    en:{short:'Location',label:'My location',aria:'Show my location',stop:'Stop following my location',search:'Finding your location…',found:'Showing your current location',denied:'Location access denied. Allow location access in your browser settings.',unavailable:'Your location is currently unavailable. Please try again.',timeout:'Finding your location took too long. Please try again.'},
+    it:{short:'Posizione',label:'La mia posizione',aria:'Mostra la mia posizione',stop:'Interrompi il rilevamento della posizione',search:'Ricerca della tua posizione…',found:'Viene mostrata la tua posizione attuale',denied:'Accesso alla posizione negato. Consenti l’accesso alla posizione nelle impostazioni del browser.',unavailable:'La tua posizione non è al momento disponibile. Riprova.',timeout:'La ricerca della tua posizione ha richiesto troppo tempo. Riprova.'},
+    tr:{short:'Konum',label:'Konumum',aria:'Konumumu göster',stop:'Konumumu takip etmeyi durdur',search:'Konumun aranıyor…',found:'Güncel konumun gösteriliyor',denied:'Konum erişimi reddedildi. Tarayıcı ayarlarından konum erişimine izin ver.',unavailable:'Konumun şu anda kullanılamıyor. Tekrar dene.',timeout:'Konumunu bulmak çok uzun sürdü. Tekrar dene.'},
+    es:{short:'Ubicación',label:'Mi ubicación',aria:'Mostrar mi ubicación',stop:'Dejar de seguir mi ubicación',search:'Buscando tu ubicación…',found:'Se muestra tu ubicación actual',denied:'Acceso a la ubicación denegado. Permite el acceso a la ubicación en la configuración del navegador.',unavailable:'Tu ubicación no está disponible en este momento. Inténtalo de nuevo.',timeout:'La búsqueda de tu ubicación ha tardado demasiado. Inténtalo de nuevo.'}
+   };
+   var watch=null,active=false,session=0,marker=null,halo=null,follow=true,accuracy=20,last=null,toastTimer=null,toastKey=null,expanded=false;
+   var kosBounds=[[26.2,36.2],[28.1,37.5]];
+   var toast=document.createElement('div');
+   toast.id='gpsToast';toast.setAttribute('role','status');toast.setAttribute('aria-live','polite');
+   (document.getElementById('app')||document.body).appendChild(toast);
+   function t(){var l=(document.documentElement.lang||'nl').slice(0,2);return TEXT[l]||TEXT.nl;}
+   function paint(){
+    var x=t();
+    btn.lastElementChild.textContent=x.short;
+    btn.setAttribute('aria-label',active?x.stop:x.aria);
+    btn.title=active?x.stop:x.aria;
+    btn.setAttribute('aria-pressed',active?'true':'false');
+    btn.classList.toggle('on',active);
+    if(marker)marker.getElement().setAttribute('aria-label',x.label);
+    if(toastKey)toast.textContent=x[toastKey];
+   }
+   function notify(key){
+    toastKey=key;toast.textContent=t()[key];toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer=setTimeout(function(){toast.classList.remove('show');toastKey=null;},2800);
+   }
+   function resizeHalo(){
+    if(!halo||!last)return;
+    var meters=40075016.686*Math.cos(last[1]*Math.PI/180)/(512*Math.pow(2,map.getZoom()));
+    var diameter=Math.max(34,Math.min(140,2*accuracy/Math.max(meters,.0001)));
+    halo.style.width=diameter+'px';halo.style.height=diameter+'px';
+   }
+   function stop(){
+    active=false;session++;
+    if(watch!==null){
+     try{navigator.geolocation.clearWatch(watch);}catch(e){}
+     watch=null;
+    }
+    if(marker){marker.remove();marker=null;halo=null;}
+    last=null;btn.classList.remove('gps-searching');paint();
+   }
+   function fail(key){
+    stop();notify(key);
+   }
+   function success(pos,id){
+    if(!active||id!==session)return;
+    var c=pos&&pos.coords;
+    if(!c||!Number.isFinite(c.latitude)||!Number.isFinite(c.longitude)){fail('unavailable');return;}
+    try{
+     var p=[c.longitude,c.latitude],first=!marker;
+     last=p;accuracy=Math.max(0,Number(c.accuracy)||0);
+     if(first){
+      var el=document.createElement('div');el.className='gps-user';el.setAttribute('role','img');
+      halo=document.createElement('div');halo.className='gps-halo';
+      var pulse=document.createElement('div');pulse.className='gps-pulse';
+      var dot=document.createElement('div');dot.className='gps-dot';
+      el.appendChild(halo);el.appendChild(pulse);el.appendChild(dot);
+      marker=new maplibregl.Marker({element:el,anchor:'center'}).setLngLat(p).addTo(map);
+     }else marker.setLngLat(p);
+     btn.classList.remove('gps-searching');paint();resizeHalo();
+     var near=p[0]>=26.55&&p[0]<=27.65&&p[1]>=36.55&&p[1]<=37.15;
+     var within=p[0]>=26.35&&p[0]<=27.95&&p[1]>=36.3&&p[1]<=37.4;
+     if(!within){
+      map.setMaxBounds(null);map.setMinZoom(0);expanded=true;
+     }else if(expanded&&first){
+      map.setMinZoom(8.5);map.setMaxBounds(kosBounds);expanded=false;
+     }
+     if(first){
+      close();if(window.hkCloseRadar)window.hkCloseRadar();
+      fly({center:p,zoom:16.5,pitch:flat?0:map.getPitch(),padding:{top:0,bottom:0,left:0,right:0},duration:1600},true);
+      notify('found');
+     }else if(follow){
+      fly({center:p,zoom:map.getZoom(),duration:700});
+     }
+    }catch(e){fail('unavailable');}
+   }
+   function start(){
+    if(!navigator.geolocation||typeof navigator.geolocation.watchPosition!=='function'){
+     fail('unavailable');return;
+    }
+    active=true;follow=true;
+    var id=++session;
+    btn.classList.add('gps-searching');paint();notify('search');
+    try{
+     var w=navigator.geolocation.watchPosition(function(pos){success(pos,id);},function(err){
+      if(!active||id!==session)return;
+      fail(err&&err.code===1?'denied':err&&err.code===3?'timeout':'unavailable');
+     },{enableHighAccuracy:true,maximumAge:5000,timeout:12000});
+     if(active&&id===session)watch=w;
+     else if(w!==null&&w!==undefined){try{navigator.geolocation.clearWatch(w);}catch(e){}}
+    }catch(e){fail(e&&e.name==='SecurityError'?'denied':'unavailable');}
+   }
+   btn.addEventListener('click',function(){
+    if(active){stop();toast.classList.remove('show');toastKey=null;}
+    else start();
+   });
+   ['dragstart','zoomstart','rotatestart','pitchstart'].forEach(function(ev){
+    map.on(ev,function(e){if(e.originalEvent)follow=false;});
+   });
+   map.on('zoom',resizeHalo);
+   $('reset').addEventListener('click',function(){
+    if(active)stop();
+    if(expanded){
+     // Fly home first; restore the regional limits afterwards to avoid a jump.
+     map.once('moveend',function restore(){
+      if(active)return;
+      var c=map.getCenter();
+      if(c.lng>=26.2&&c.lng<=28.1&&c.lat>=36.2&&c.lat<=37.5){
+       map.setMinZoom(8.5);map.setMaxBounds(kosBounds);expanded=false;
+      }
+     });
+    }
+   });
+   document.addEventListener('hk-lang',function(){setTimeout(paint,0);});
+   new MutationObserver(paint).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+   window.addEventListener('pagehide',function(){if(active)stop();});
+   paint();
+  })();
   var y0=null,sh=$('sheet');
   sh.addEventListener('touchstart',function(e){y0=e.touches[0].clientY;sh.style.transition='none'},{passive:true});
   sh.addEventListener('touchmove',function(e){if(y0===null)return;var d=Math.max(0,e.touches[0].clientY-y0);sh.style.transform='translateY('+d+'px)'},{passive:true});
