@@ -102,25 +102,37 @@ html, body { background: #fff; color-scheme: light; font-family: "Manrope", "Seg
   pointer-events: none;
 }
 .detail-photo-wrap { overflow: hidden; }
+/* De Suzuki vult bijna de hele foto: iets kleiner en lager tonen onder de labels */
+.card-photo > img.photo-inset,
+.detail-photo-wrap > img.photo-inset {
+  transform: translateY(11px) scale(.87);
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 4%, #000 96%, transparent 100%), linear-gradient(to bottom, transparent 0%, #000 6%, #000 96%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to right, transparent 0%, #000 4%, #000 96%, transparent 100%), linear-gradient(to bottom, transparent 0%, #000 6%, #000 96%, transparent 100%);
+  mask-composite: intersect;
+}
 .card-photo::after {
   content: ""; position: absolute; inset: 0; pointer-events: none;
   background: linear-gradient(180deg, rgba(0,0,0,.28) 0%, rgba(0,0,0,0) 45%, rgba(0,0,0,.16) 100%);
 }
 
-/* Compacte auto-labels in de vier hoeken, zodat de auto goed zichtbaar blijft */
+/* Compacte auto-labels in twee symmetrische rijen bovenaan */
+.photo-flags {
+  position: absolute; top: 7px; left: 7px; right: 7px; z-index: 6;
+  display: flex; flex-direction: column; gap: 4px;
+  pointer-events: none;
+}
+.photo-flags-row { display: flex; align-items: center; justify-content: space-between; gap: 4px; max-width: 100%; }
 .flag {
-  position: absolute; top: 7px; z-index: 6; max-width: 48%;
+  position: relative; max-width: 100%;
   display: inline-flex; align-items: center; gap: 3px;
   color: #fff; font-size: 10.5px; font-weight: 700; line-height: 1;
   padding: 3px 7px 3px 3px; border-radius: 999px; pointer-events: none;
   white-space: nowrap;
   box-shadow: 0 1px 4px rgba(0,0,0,.22);
 }
-.flag.all { left: 7px; background: rgba(22, 132, 70, .95); }
-.flag.del { right: 49px; background: rgba(37, 99, 235, .95); }
-.flag.excess { top: auto; bottom: 7px; left: 7px; background: rgba(22, 132, 70, .95); }
-.flag.km { top: auto; bottom: 7px; right: 7px; background: rgba(37, 99, 235, .95); }
-.detail-photo-wrap .flag.del { right: 7px; }
+.flag.all { background: rgba(22, 132, 70, .95); }
+.flag.del { background: rgba(37, 99, 235, .95); }
 .pip { width: 15px; height: 15px; border-radius: 50%; background: #fff; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; }
 .pip svg, .flag .van { display: block; }
 .flag .van { display: none; }
@@ -128,7 +140,7 @@ html, body { background: #fff; color-scheme: light; font-family: "Manrope", "Seg
 .flag.km .van { display: none; }
 
 .card-fav-btn {
-  position: absolute; top: 9px; right: 9px; z-index: 7;
+  position: absolute; top: auto; bottom: 9px; right: 9px; z-index: 7;
   width: 36px; height: 36px; border: 0; padding: 0; border-radius: 50%;
   background: rgba(255,255,255,.94);
   box-shadow: 0 2px 8px rgba(0,0,0,.28);
@@ -269,7 +281,7 @@ html, body { background: #fff; color-scheme: light; font-family: "Manrope", "Seg
   box-shadow: 0 2px 0 #b7b09a; cursor: pointer;
 }
 .detail-photo-wrap { position: relative; }
-.detail-photo { position: relative; width: 100%; height: 220px; object-fit: contain; display: block; background: transparent; }
+.detail-photo { position: relative; width: 100%; height: 250px; object-fit: contain; display: block; background: transparent; }
 .detail-body { padding: 12px 12px 14px; }
 .detail h2 { margin: 0 0 3px; font-size: 1.18rem; font-weight: 800; color: #111; }
 .phone.lb-page .tn .detail .supplier { margin: 0 0 8px; color: #4a4332; font-size: .82rem; font-weight: 700; }
@@ -561,13 +573,16 @@ html, body { background: #fff; color-scheme: light; font-family: "Manrope", "Seg
     if (item.km_included != null && item.km_included !== "") return { on: false, text: T.kmLimitedLine.replace("{n}", String(item.km_included)) };
     return null;
   }
+  function needsPhotoInset(item) {
+    return /suzuki\s+celerio/i.test(cleanTitle(item.title));
+  }
   function flagsHtml(item) {
-    var html = flagHtml("all", T.allRisk, item.all_risk_included === true) + flagHtml("del", T.deliver, item.delivery_available === true);
+    var first = flagHtml("all", T.allRisk, item.all_risk_included === true) + flagHtml("del", T.deliver, item.delivery_available === true);
     var ex = excessFlag(item);
-    html += flagHtml("all excess", ex.text, ex.on);
+    var second = flagHtml("all excess", ex.text, ex.on);
     var km = kmFlag(item);
-    if (km) html += flagHtml("del km", km.text, km.on);
-    return html;
+    if (km) second += flagHtml("del km", km.text, km.on);
+    return '<div class="photo-flags"><div class="photo-flags-row">' + first + '</div><div class="photo-flags-row">' + second + '</div></div>';
   }
   function specText(spec, fallback) {
     if (spec.kind === "amount" || spec.kind === "words") return spec.extra === T.noDeposit ? "Geen" : String(spec.extra);
@@ -864,7 +879,7 @@ html, body { background: #fff; color-scheme: light; font-family: "Manrope", "Seg
       if (item.description) sub.push(String(item.description).trim());
       card.innerHTML =
         '<div class="card-photo">' + '<img class="photo-backdrop" aria-hidden="true" src="' + esc(safeSrc(item.photo_url)) + '" alt="">'
-          + '<img src="' + esc(safeSrc(item.photo_url)) + '" alt="' + esc(name) + '">'
+          + '<img class="' + (needsPhotoInset(item) ? "photo-inset" : "") + '" src="' + esc(safeSrc(item.photo_url)) + '" alt="' + esc(name) + '">'
           + flagsHtml(item)
           + '<button type="button" class="card-fav-btn' + (favOn ? " on" : "") + '" data-item-id="' + esc(item.id) + '" data-no-swipe="1" aria-pressed="' + (favOn ? "true" : "false") + '" aria-label="' + esc(favOn ? T.favRemove : T.favAdd) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.4 4.8 13.7a4.7 4.7 0 0 1 6.7-6.6l.5.6.5-.6a4.7 4.7 0 0 1 6.7 6.6L12 20.4z"/></svg></button>'
         + '</div>'
@@ -902,6 +917,7 @@ html, body { background: #fff; color-scheme: light; font-family: "Manrope", "Seg
     document.getElementById("detailPhoto").src = safeSrc(item.photo_url);
     document.getElementById("detailBackdrop").src = safeSrc(item.photo_url);
     document.getElementById("detailPhoto").alt = cleanTitle(item.title);
+    document.getElementById("detailPhoto").classList.toggle("photo-inset", needsPhotoInset(item));
     document.getElementById("detailFlags").innerHTML = flagsHtml(item);
     document.getElementById("detailTitle").textContent = cleanTitle(item.title) || T.none;
     var sub = [];
