@@ -293,7 +293,7 @@ W.prototype.str=function(f,s){var b=[];for(var i=0;i<s.length;i++)b.push(s.charC
 function str(b,s,e){var o='';for(;s<e;s++)o+=String.fromCharCode(b[s]);return o}
 function zz(n){return n<0?(-n)*2-1:n*2}
 function unz(n){return n%2?-(n+1)/2:n/2}
-var CLEAR=[[27.288187,36.89265,20],[27.288075,36.892542,6],[27.28881,36.89333,12],[27.28861,36.89292,14],[27.28821,36.89322,12],[27.287305,36.894413,6],[27.2901,36.8963,150],[27.29097,36.89472,16],[27.29079,36.89457,16],[27.29159,36.89481,28],[26.98781,36.75022,25],[27.09594,36.80786,30],[27.2572,36.8757,95],[27.316876,36.844935,12],[27.316478,36.844688,8],[27.316597,36.844714,8]];
+var CLEAR=[[27.29032,36.89328,28],[27.29045,36.892995,12],[27.284772,36.88968,24],[27.28850,36.88994,34],[27.28464,36.89070,38],[27.288503,36.893653,17],[27.288187,36.89265,20],[27.288075,36.892542,6],[27.28881,36.89333,12],[27.28861,36.89292,14],[27.28821,36.89322,12],[27.287305,36.894413,6],[27.2901,36.8963,150],[27.29097,36.89472,16],[27.29079,36.89457,16],[27.29159,36.89481,28],[26.98781,36.75022,25],[27.09594,36.80786,30],[27.2572,36.8757,95],[27.316876,36.844935,12],[27.316478,36.844688,8],[27.316597,36.844714,8]];
 function splitBuildings(buf,z,tx,ty){
   var b=new Uint8Array(buf),r=pbR(b,0,b.length),keep=[],lay=null,cl=null;
   while(r.p<r.e){var st=r.p,k=vi(r);if(k===26){var l=vi(r),s=r.p;r.p+=l;var q=pbR(b,s,s+l),nm='';
@@ -398,13 +398,7 @@ Object.keys(TR).forEach(function(k){TR[k].forEach(function(g){for(var i=2;i<g.le
 // Plane tree of Hippocrates
 var HP=[27.29095,36.89476];shadow(HP,12);
 var ST='#d9c29a',ST2='#c8ad82',ST3='#ead8b6';
-// Kasteel Neratzia
-var NZ=[[27.29027,36.89732],[27.29013,36.89738],[27.28913,36.89671],[27.28897,36.89665],[27.28898,36.89653],[27.28993,36.89557],[27.29013,36.89547],[27.29016,36.89533],[27.29028,36.89523],[27.2909,36.89527],[27.29138,36.8954],[27.29135,36.89559],[27.291,36.89597],[27.29066,36.89654],[27.2906,36.89684],[27.29027,36.89732]];
-walls(NZ,7,13,ST,ST3);
-[[27.2902,36.89735],[27.28899,36.89659],[27.29022,36.89527],[27.29136,36.89548],[27.29063,36.8967]].forEach(function(c){tower(c,12,19,ST2,ST3)});
-var NI=[[27.29089,36.89604],[27.2904,36.8957],[27.28981,36.89643],[27.2901,36.8967],[27.2905,36.8966],[27.29089,36.89604]];
-walls(NI,6,18,ST2,ST3);tower([27.28983,36.89643],9,24,ST,ST3);tower([27.2904,36.89572],9,24,ST,ST3);
-box([27.29038,36.89622],0,0,26,26,0,26,ST,40);box([27.29038,36.89622],0,0,29,29,26,29,ST3,40);cyl([27.29038,36.89622],.8,29,42,'#6b5a48',4);box([27.29038,36.89622],5,0,10,1.2,36,42,'#2f6fc0',40);
+// Kasteel Neratzia is rendered as a detailed custom Three.js 3D model (neratziaGeo)
 // Asklepieion: three marble terraces climbing to the south-west
 var AK=[27.2572,36.8757],R=30,MB='#fbf8f1',MB2='#efe8da';
 box(AK,0,62,120,60,0,7,MB2,R);box(AK,0,8,108,50,0,14,MB,R);box(AK,0,-52,100,72,0,21,MB,R);
@@ -2331,6 +2325,693 @@ function thermaBathhouseGeo(T){
   return geo;
 }
 
+
+// ===== BATCH 1 KOS-STAD CUSTOM 3D LANDMARKS =====
+
+// 1. Kasteel van Neratzia (Castle of the Knights) — double-walled medieval sandstone fortress
+function neratziaGeo(T){
+  var P=[],C=[],N=[],tmp=new T.Color();
+  function col(h,m){tmp.set(h);m=m||1;return [tmp.r*m,tmp.g*m,tmp.b*m]}
+  function tri(a,b,c,h,m){
+    var ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],wx=c[0]-a[0],wy=c[1]-a[1],wz=c[2]-a[2];
+    var nx=uy*wz-uz*wy,ny=uz*wx-ux*wz,nz=ux*wy-uy*wx,l=Math.hypot(nx,ny,nz)||1;
+    nx/=l;ny/=l;nz/=l;var cl=col(h,m);
+    P.push(a[0],a[1],a[2],b[0],b[1],b[2],c[0],c[1],c[2]);
+    C.push(cl[0],cl[1],cl[2],cl[0],cl[1],cl[2],cl[0],cl[1],cl[2]);
+    N.push(nx,ny,nz,nx,ny,nz,nx,ny,nz);
+  }
+  function quad(a,b,c,d,h,m){tri(a,b,c,h,m);tri(a,c,d,h,m)}
+  function box(x0,y0,z0,x1,y1,z1,h,topH){
+    var th=topH||h;
+    quad([x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1],h);
+    quad([x1,y0,z0],[x0,y0,z0],[x0,y1,z0],[x1,y1,z0],h,1.03);
+    quad([x1,y0,z1],[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],h,1.05);
+    quad([x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0],h,.97);
+    quad([x0,y1,z1],[x1,y1,z1],[x1,y1,z0],[x0,y1,z0],th);
+    quad([x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1],h,.8);
+  }
+  function add(g,h,x,y,z,rx,ry,rz,sx,sy,sz){
+    g=g.index?g.toNonIndexed():g;
+    if(sx||sy||sz)g.scale(sx||1,sy||1,sz||1);
+    if(rz)g.rotateZ(rz);if(rx)g.rotateX(rx);if(ry)g.rotateY(ry);
+    g.translate(x,y,z);tmp.set(h);
+    var p=g.attributes.position,n=g.attributes.normal;
+    for(var i=0;i<p.count;i++){P.push(p.getX(i),p.getY(i),p.getZ(i));N.push(n.getX(i),n.getY(i),n.getZ(i));C.push(tmp.r,tmp.g,tmp.b)}
+    g.dispose();
+  }
+  var ST='#D4BD95', ST2='#C2A87E', ST3='#E5D5B5', ST4='#B3986F', DK='#2B231C', PAV='#CFC1A5', GR='#5D7448', MB='#F2ECE0', FLB='#1D5FB8', FLW='#FAF8F4';
+  var OX=27.2903831, OY=36.8962997;
+  function toLoc(p){return [(p[0]-OX)*89000, (OY-p[1])*111320]}
+
+  // Exact OSM outer curtain polygon (NZ) & inner citadel (NI)
+  var NZ=[[27.29027,36.89732],[27.29013,36.89738],[27.28913,36.89671],[27.28897,36.89665],[27.28898,36.89653],[27.28993,36.89557],[27.29013,36.89547],[27.29016,36.89533],[27.29028,36.89523],[27.2909,36.89527],[27.29138,36.8954],[27.29135,36.89559],[27.291,36.89597],[27.29066,36.89654],[27.2906,36.89684]].map(toLoc);
+  var NI=[[27.29089,36.89604],[27.2904,36.8957],[27.28981,36.89643],[27.2901,36.8967],[27.2905,36.8966]].map(toLoc);
+
+  // Fill polygon floor via fan from centroid
+  function fillFloor(pts,y,colH){
+    var cx=0,cz=0;pts.forEach(function(p){cx+=p[0];cz+=p[1]});cx/=pts.length;cz/=pts.length;
+    for(var i=0;i<pts.length;i++){
+      var a=pts[i],b=pts[(i+1)%pts.length];
+      tri([cx,y,cz],[b[0],y,b[1]],[a[0],y,a[1]],colH);
+    }
+  }
+  // Fortress courtyard & raised inner citadel terrace (trimmed to stay strictly inside the walls)
+  var NZfloor=NZ.filter(function(p,idx){return idx!==6&&idx!==7});
+  fillFloor(NZfloor, 0.8, PAV);
+  fillFloor(NI, 2.2, '#D8CCB4');
+
+  // Build thick battered curtain wall with cornice band & crenellated merlons
+  function curtainWall(a,b,w,h,wallC,trimC,merlonStep){
+    var dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz);
+    if(L<1.5)return;
+    var ang=Math.atan2(-dz,dx),mx=(a[0]+b[0])/2,mz=(a[1]+b[1])/2;
+    // Lower battered plinth & main wall body
+    add(new T.BoxGeometry(L+w*.45, h+2.8, w), wallC, mx, (h-2.8)/2, mz, 0, ang, 0);
+    // Pale limestone string-course cornice near top
+    add(new T.BoxGeometry(L+w*.52, 0.55, w+0.5), trimC, mx, h-0.35, mz, 0, ang, 0);
+    // Outer parapet + merlons along segment
+    var nx=-dz/L, nz=dx/L; // outward normal
+    var cnt=Math.max(2, Math.floor(L/merlonStep));
+    for(var i=0;i<cnt;i++){
+      var t=(i+0.5)/cnt, px=a[0]+dx*t, pz=a[1]+dz*t;
+      add(new T.BoxGeometry(merlonStep*0.52, 1.35, 1.15), trimC, px+nx*(w*0.36), h+0.68, pz+nz*(w*0.36), 0, ang, 0);
+    }
+  }
+
+  for(var i=0;i<NZ.length;i++) curtainWall(NZ[i], NZ[(i+1)%NZ.length], 4.8, 10.6, ST, ST3, 4.4);
+  for(var i=0;i<NI.length;i++) curtainWall(NI[i], NI[(i+1)%NI.length], 4.2, 15.8, ST2, ST3, 3.8);
+
+  // Massive cylindrical corner bastions on outer wall (exact 5 bastion locations)
+  function bastion(p,r,h,cBody,cTop){
+    var loc=toLoc(p);
+    // Battered foundation drum
+    add(new T.CylinderGeometry(r*0.97, r*1.12, h+3.0, 18), cBody, loc[0], (h-3.0)/2, loc[1]);
+    // Stone torus cornice band
+    add(new T.CylinderGeometry(r*1.04, r*1.04, 0.7, 18), cTop, loc[0], h-0.3, loc[1]);
+    // Recessed parapet terrace
+    add(new T.CylinderGeometry(r*0.86, r*0.86, 0.5, 16), PAV, loc[0], h+0.15, loc[1]);
+    // Ring of merlons around bastion crown
+    var mc=12;
+    for(var k=0;k<mc;k++){
+      var an=k/mc*Math.PI*2;
+      add(new T.BoxGeometry(r*0.28, 1.4, 1.2), cTop, loc[0]+Math.cos(an)*r*0.9, h+0.75, loc[1]+Math.sin(an)*r*0.9, 0, -an+Math.PI/2, 0);
+    }
+    // Dark recessed cannon embrasures around upper drum
+    for(var k=0;k<6;k++){
+      var an=k/6*Math.PI*2+0.3;
+      add(new T.BoxGeometry(1.1, 1.4, 0.6), DK, loc[0]+Math.cos(an)*(r*0.98), h-2.4, loc[1]+Math.sin(an)*(r*0.98), 0, -an+Math.PI/2, 0);
+    }
+  }
+  bastion([27.29136,36.89548], 13.0, 14.5, ST2, ST3); // Iconic Del Carretto SE bastion facing harbor & bridge
+  bastion([27.28899,36.89659], 12.2, 13.8, ST2, ST3); // NW harbor-mouth bastion
+  bastion([27.29020,36.89735], 11.4, 13.5, ST2, ST3); // North sea bastion
+  bastion([27.29022,36.89527], 10.6, 13.2, ST,  ST3); // SW bastion
+  bastion([27.29063,36.89670], 10.2, 13.2, ST,  ST3); // NE bastion
+
+  // 4 Tall inner citadel corner towers
+  [[27.28983,36.89643,8.2,19.8],[27.29040,36.89572,8.0,19.6],[27.29089,36.89604,7.4,18.8],[27.29010,36.89670,7.4,18.8]].forEach(function(t){
+    bastion([t[0],t[1]], t[2], t[3], ST, ST3);
+  });
+
+  // South Gatehouse Archway right where Kasteelbrug enters the fortress ([27.2909, 36.89527])
+  var gp=toLoc([27.29086,36.89527]);
+  add(new T.BoxGeometry(9.5, 13.4, 6.2), ST3, gp[0], 6.4, gp[1], 0, -0.22, 0);
+  add(new T.BoxGeometry(3.8, 5.4, 6.6), DK, gp[0], 2.7, gp[1], 0, -0.22, 0);
+  add(new T.CylinderGeometry(1.9, 1.9, 6.6, 12, 1, false, 0, Math.PI), DK, gp[0], 5.4, gp[1], Math.PI/2, -0.22, 0);
+  add(new T.BoxGeometry(2.8, 1.8, 0.5), MB, gp[0]+0.5, 8.8, gp[1]+3.1, 0, -0.22, 0); // Knights' marble shield plaque
+
+  // Central Knights' Keep / Vaulted Hall inside inner citadel
+  var kp=toLoc([27.29036,36.89624]);
+  add(new T.BoxGeometry(21, 16.5, 18), ST, kp[0], 8.25, kp[1], 0, 0.68, 0);
+  add(new T.BoxGeometry(22.2, 1.1, 19.2), ST3, kp[0], 16.7, kp[1], 0, 0.68, 0);
+  // Keep roof parapet & arched entrance
+  add(new T.BoxGeometry(19.6, 0.6, 16.6), PAV, kp[0], 17.3, kp[1], 0, 0.68, 0);
+  add(new T.BoxGeometry(3.4, 5.2, 1.2), DK, kp[0]+6.2, 4.8, kp[1]+6.6, 0, 0.68, 0);
+  // Greek flag on tall flagpole atop the keep
+  add(new T.CylinderGeometry(0.28, 0.35, 12.5, 8), '#5E5144', kp[0], 23.4, kp[1]);
+  add(new T.BoxGeometry(6.8, 4.2, 0.25), FLB, kp[0]+3.5, 27.2, kp[1], 0, 0.4, 0);
+  add(new T.BoxGeometry(6.8, 0.7, 0.3), FLW, kp[0]+3.5, 27.9, kp[1], 0, 0.4, 0);
+  add(new T.BoxGeometry(6.8, 0.7, 0.3), FLW, kp[0]+3.5, 26.5, kp[1], 0, 0.4, 0);
+
+  // Open-air lapidarium: marble column drums & Mediterranean cypress accents in outer bailey
+  [[-16,22],[-11,26],[-22,12],[18,16],[22,8],[-18,-18]].forEach(function(d){
+    add(new T.CylinderGeometry(0.75, 0.78, 2.2, 10), MB, d[0], 1.9, d[1]);
+  });
+  [[-26,18],[-20,30],[28,-12],[14,-36],[-14,-44]].forEach(function(t){
+    add(new T.ConeGeometry(2.1, 8.5, 8), GR, t[0], 5.1, t[1]);
+    add(new T.CylinderGeometry(0.35, 0.45, 2.0, 6), '#6F5841', t[0], 1.2, t[1]);
+  });
+
+  var geo=new T.BufferGeometry();
+  geo.setAttribute('position',new T.Float32BufferAttribute(P,3));
+  geo.setAttribute('color',new T.Float32BufferAttribute(C,3));
+  geo.setAttribute('normal',new T.Float32BufferAttribute(N,3));
+  return geo;
+}
+
+// 2. Antieke Agora (Oude Markt) — marble stoa colonnade, temple podium & ancient market foundations
+function agoraGeo(T){
+  var P=[],C=[],N=[],tmp=new T.Color();
+  function col(h,m){tmp.set(h);m=m||1;return [tmp.r*m,tmp.g*m,tmp.b*m]}
+  function tri(a,b,c,h,m){
+    var ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],wx=c[0]-a[0],wy=c[1]-a[1],wz=c[2]-a[2];
+    var nx=uy*wz-uz*wy,ny=uz*wx-ux*wz,nz=ux*wy-uy*wx,l=Math.hypot(nx,ny,nz)||1;
+    nx/=l;ny/=l;nz/=l;var cl=col(h,m);
+    P.push(a[0],a[1],a[2],b[0],b[1],b[2],c[0],c[1],c[2]);
+    C.push(cl[0],cl[1],cl[2],cl[0],cl[1],cl[2],cl[0],cl[1],cl[2]);
+    N.push(nx,ny,nz,nx,ny,nz,nx,ny,nz);
+  }
+  function quad(a,b,c,d,h,m){tri(a,b,c,h,m);tri(a,c,d,h,m)}
+  function box(x0,y0,z0,x1,y1,z1,h,topH){
+    var th=topH||h;
+    quad([x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1],h);
+    quad([x1,y0,z0],[x0,y0,z0],[x0,y1,z0],[x1,y1,z0],h,1.03);
+    quad([x1,y0,z1],[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],h,1.05);
+    quad([x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0],h,.97);
+    quad([x0,y1,z1],[x1,y1,z1],[x1,y1,z0],[x0,y1,z0],th);
+    quad([x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1],h,.8);
+  }
+  function add(g,h,x,y,z,rx,ry,rz,sx,sy,sz){
+    g=g.index?g.toNonIndexed():g;
+    if(sx||sy||sz)g.scale(sx||1,sy||1,sz||1);
+    if(rz)g.rotateZ(rz);if(rx)g.rotateX(rx);if(ry)g.rotateY(ry);
+    g.translate(x,y,z);tmp.set(h);
+    var p=g.attributes.position,n=g.attributes.normal;
+    for(var i=0;i<p.count;i++){P.push(p.getX(i),p.getY(i),p.getZ(i));N.push(n.getX(i),n.getY(i),n.getZ(i));C.push(tmp.r,tmp.g,tmp.b)}
+    g.dispose();
+  }
+  var MB='#F6F2E8', MB2='#E5DEC9', ST='#CBB896', ST2='#B8A37E', GND='#DDD2BA', PAV='#E4DAC4', GR='#7A8D5E';
+
+  // Archaeological precinct base (46m x 42m)
+  box(-23,-2.2,-21, 23,0.35,21, GND, GND);
+  // Central ancient stone-paved market courtyard
+  box(-12,0.35,-12, 10,0.52,12, PAV, PAV);
+
+  // Iconic reconstructed East Stoa Colonnade (8 tall white marble columns + partial architrave)
+  box(10.5,0.35,-16.5, 19.5,1.15,16.5, MB2, MB); // 2-stepped stylobate
+  box(11.3,1.15,-15.7, 18.7,1.55,15.7, MB, MB);
+  for(var i=0;i<8;i++){
+    var cz=-13.5+i*3.85;
+    var ch=(i===0||i===7)?4.2:6.3;
+    // Column plinth + shaft
+    box(12.3,1.55,cz-0.65, 13.7,1.88,cz+0.65, MB2, MB);
+    add(new T.CylinderGeometry(0.42, 0.50, ch, 12), MB, 13.0, 1.88+ch/2, cz);
+    if(ch>5.5){
+      // Capital
+      add(new T.CylinderGeometry(0.68, 0.46, 0.42, 10), MB2, 13.0, 1.88+ch+0.2, cz);
+      box(12.3,1.88+ch+0.38,cz-0.7, 13.7,1.88+ch+0.65,cz+0.7, MB, MB);
+    }
+  }
+  // Carved marble architrave / entablature spanning the central 5 standing columns
+  box(12.25,8.78,-10.2, 13.75,9.72,10.2, MB, '#FAF7F0');
+  box(12.1,9.72,-10.35, 13.9,10.12,10.35, MB2, MB);
+  // Low back wall of East Stoa shops
+  box(18.0,1.55,-15.5, 19.2,3.4,15.5, ST, ST2);
+  [-10,-3.5,3,9.5].forEach(function(z){box(15.2,1.55,z-0.35, 18.0,2.8,z+0.35, ST2, ST)});
+
+  // Raised Temple of Aphrodite / Hercules Podium (NW quadrant)
+  box(-19.5,0.35,-16.5, -5.5,1.35,-5.5, ST, MB2);
+  box(-18.7,1.35,-15.7, -6.3,2.05,-6.3, MB2, MB);
+  // Temple entrance steps facing east
+  for(var s=0;s<4;s++) box(-6.3+s*0.45,0.35,-13.0, -5.5+s*0.45,1.9-s*0.35,-9.0, MB, MB);
+  // Standing temple columns (2 full + 2 half-broken)
+  [[-8.0,-14.0,5.8],[-8.0,-11.0,5.8],[-8.0,-8.0,3.2],[-12.5,-14.0,2.6],[-16.8,-14.0,4.5]].forEach(function(c){
+    add(new T.CylinderGeometry(0.45,0.52,c[2],12), MB, c[0], 2.05+c[2]/2, c[1]);
+    if(c[2]>5) box(c[0]-0.65,2.05+c[2],c[1]-0.65, c[0]+0.65,2.05+c[2]+0.45,c[1]+0.65, MB2, MB);
+  });
+  // Partial temple lintel over the 2 tall front columns
+  box(-8.65,8.25,-14.6, -7.35,9.05,-10.4, MB, '#FAF7F0');
+
+  // West & South ancient market tabernae (low rectangular ruin walls)
+  box(-20.5,0.35,-2.0, -19.2,2.3,17.5, ST, ST2);
+  box(-20.5,0.35,16.2, 6.5,2.0,17.5, ST, ST2);
+  [-2,4.5,11].forEach(function(z){box(-19.2,0.35,z, -13.0,1.9,z+1.0, ST2, ST)});
+  [-12,-5,2].forEach(function(x){box(x,0.35,11.5, x+1.0,1.75,16.2, ST2, ST)});
+
+  // Early Christian Basilica semicircular apse ruin (SE corner)
+  add(new T.CylinderGeometry(4.2, 4.2, 2.2, 16, 1, true, -Math.PI/2, Math.PI), ST, 5.0, 1.45, 13.0);
+  box(3.8,0.35,12.2, 6.2,1.3,13.8, MB2, MB);
+
+  // Fallen marble column drums & subtle olive-green grass patches
+  [[-3,2],[-1.2,3.5],[3,-5],[5.5,-3.2],[-10,6]].forEach(function(d){
+    add(new T.CylinderGeometry(0.42,0.44,1.6,10), MB2, d[0], 0.9, d[1], Math.PI/2, 0.4, 0);
+  });
+  [[-16,12],[8,-15],[-2,-16]].forEach(function(g){
+    add(new T.CylinderGeometry(2.4,2.8,0.2,10), GR, g[0], 0.42, g[1]);
+  });
+
+  var geo=new T.BufferGeometry();
+  geo.setAttribute('position',new T.Float32BufferAttribute(P,3));
+  geo.setAttribute('color',new T.Float32BufferAttribute(C,3));
+  geo.setAttribute('normal',new T.Float32BufferAttribute(N,3));
+  return geo;
+}
+
+// 3. Romeins Odeon — semicircular white marble cavea, arched brick-stone outer wall & stage
+function odeonGeo(T){
+  var P=[],C=[],N=[],tmp=new T.Color();
+  function col(h,m){tmp.set(h);m=m||1;return [tmp.r*m,tmp.g*m,tmp.b*m]}
+  function tri(a,b,c,h,m){
+    var ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],wx=c[0]-a[0],wy=c[1]-a[1],wz=c[2]-a[2];
+    var nx=uy*wz-uz*wy,ny=uz*wx-ux*wz,nz=ux*wy-uy*wx,l=Math.hypot(nx,ny,nz)||1;
+    nx/=l;ny/=l;nz/=l;var cl=col(h,m);
+    P.push(a[0],a[1],a[2],b[0],b[1],b[2],c[0],c[1],c[2]);
+    C.push(cl[0],cl[1],cl[2],cl[0],cl[1],cl[2],cl[0],cl[1],cl[2]);
+    N.push(nx,ny,nz,nx,ny,nz,nx,ny,nz);
+  }
+  function quad(a,b,c,d,h,m){tri(a,b,c,h,m);tri(a,c,d,h,m)}
+  function box(x0,y0,z0,x1,y1,z1,h,topH){
+    var th=topH||h;
+    quad([x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1],h);
+    quad([x1,y0,z0],[x0,y0,z0],[x0,y1,z0],[x1,y1,z0],h,1.03);
+    quad([x1,y0,z1],[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],h,1.05);
+    quad([x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0],h,.97);
+    quad([x0,y1,z1],[x1,y1,z1],[x1,y1,z0],[x0,y1,z0],th);
+    quad([x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1],h,.8);
+  }
+  function add(g,h,x,y,z,rx,ry,rz,sx,sy,sz){
+    g=g.index?g.toNonIndexed():g;
+    if(sx||sy||sz)g.scale(sx||1,sy||1,sz||1);
+    if(rz)g.rotateZ(rz);if(rx)g.rotateX(rx);if(ry)g.rotateY(ry);
+    g.translate(x,y,z);tmp.set(h);
+    var p=g.attributes.position,n=g.attributes.normal;
+    for(var i=0;i<p.count;i++){P.push(p.getX(i),p.getY(i),p.getZ(i));N.push(n.getX(i),n.getY(i),n.getZ(i));C.push(tmp.r,tmp.g,tmp.b)}
+    g.dispose();
+  }
+  var MB='#F6F3EC', MB2='#E5DEC9', ORCH='#EAE1CE', BRK='#C49A74', BRK2='#B08660', ST='#CFC2A8', DK='#29211B', GND='#D9CEB6';
+
+  // Precinct foundation pad (36m E-W x 38m N-S; cavea curves to -Z North, faces +Z South)
+  box(-18,-2.5,-19, 18,0.3,19, GND, GND);
+
+  // Semicircular marble orchestra floor (center at x=0, z=2)
+  var OZ=2.0;
+  add(new T.CylinderGeometry(6.4, 6.4, 0.28, 24, 1, false, Math.PI/2, Math.PI), ORCH, 0, 0.42, OZ);
+  add(new T.CylinderGeometry(4.2, 4.2, 0.32, 20, 1, false, Math.PI/2, Math.PI), MB, 0, 0.44, OZ);
+
+  // 9 Concentric semicircular white marble seating tiers (cavea) curving North (-Z)
+  var segs=22;
+  for(var t=0;t<9;t++){
+    var rIn=6.5+t*1.05, rOut=rIn+1.1, y0=0.45+t*0.66, y1=y0+0.68;
+    var rowCol=(t%2===0)?MB:MB2;
+    for(var s=0;s<segs;s++){
+      var a0=Math.PI + (s/segs)*Math.PI, a1=Math.PI + ((s+1)/segs)*Math.PI;
+      var x0i=Math.cos(a0)*rIn, z0i=OZ+Math.sin(a0)*rIn;
+      var x1i=Math.cos(a1)*rIn, z1i=OZ+Math.sin(a1)*rIn;
+      var x0o=Math.cos(a0)*rOut, z0o=OZ+Math.sin(a0)*rOut;
+      var x1o=Math.cos(a1)*rOut, z1o=OZ+Math.sin(a1)*rOut;
+      // Front vertical riser facing orchestra
+      quad([x0i,y0,z0i],[x1i,y0,z1i],[x1i,y1,z1i],[x0i,y1,z0i], rowCol, 0.96);
+      // Top horizontal marble seat tread
+      quad([x0i,y1,z0i],[x1i,y1,z1i],[x1o,y1,z1o],[x0o,y1,z0o], MB, 1.03);
+    }
+  }
+
+  // 5 Radial stone stair aisles (klimakes) cutting across the seating tiers
+  for(var k=1;k<=5;k++){
+    var ang=Math.PI + (k/6)*Math.PI;
+    for(var t=0;t<9;t++){
+      var rr=7.0+t*1.05, yy=0.8+t*0.66;
+      add(new T.BoxGeometry(0.95, 0.42, 1.05), ST, Math.cos(ang)*rr, yy, OZ+Math.sin(ang)*rr, 0, -ang+Math.PI/2, 0);
+    }
+  }
+
+  // Arched exterior Roman masonry retaining wall wrapping the North semicircle (r=16.0..17.5, h=7.4m)
+  var wSegs=18;
+  for(var s=0;s<wSegs;s++){
+    var a0=Math.PI + (s/wSegs)*Math.PI, a1=Math.PI + ((s+1)/wSegs)*Math.PI;
+    var rIn=15.9, rOut=17.4, hW=7.4;
+    var x0i=Math.cos(a0)*rIn, z0i=OZ+Math.sin(a0)*rIn;
+    var x1i=Math.cos(a1)*rIn, z1i=OZ+Math.sin(a1)*rIn;
+    var x0o=Math.cos(a0)*rOut, z0o=OZ+Math.sin(a0)*rOut;
+    var x1o=Math.cos(a1)*rOut, z1o=OZ+Math.sin(a1)*rOut;
+    // Outer wall face, inner face & top coping
+    quad([x1o,0.3,z1o],[x0o,0.3,z0o],[x0o,hW,z0o],[x1o,hW,z1o], BRK);
+    quad([x0i,6.3,z0i],[x1i,6.3,z1i],[x1i,hW,z1i],[x0i,hW,z0i], BRK2);
+    quad([x0i,hW,z0i],[x1i,hW,z1i],[x1o,hW,z1o],[x0o,hW,z0o], ST);
+    // Recessed dark arched vomitoria openings on alternating bays
+    if(s%2===1 && s>0 && s<wSegs-1){
+      var am=(a0+a1)/2, ax=Math.cos(am)*17.45, az=OZ+Math.sin(am)*17.45;
+      add(new T.BoxGeometry(1.5, 3.2, 0.35), DK, ax, 2.0, az, 0, -am+Math.PI/2, 0);
+      add(new T.CylinderGeometry(0.75, 0.75, 0.38, 10, 1, false, 0, Math.PI), DK, ax, 3.6, az, Math.PI/2, -am+Math.PI/2, 0);
+    }
+  }
+
+  // Side retaining walls (analemmata) closing east & west ends of the cavea
+  box(-17.4,0.3,OZ-0.6, -6.5,6.8,OZ+1.2, BRK, ST);
+  box(6.5,0.3,OZ-0.6, 17.4,6.8,OZ+1.2, BRK, ST);
+
+  // Raised Stage Platform (Proskenion & Scaenae Frons) on South side (+Z)
+  box(-13.5,0.3,OZ+3.2, 13.5,1.65,OZ+8.2, MB2, MB);
+  // Decorative recessed niches along front of stage
+  for(var x=-10;x<=10;x+=4) box(x-0.9,0.5,OZ+3.05, x+0.9,1.45,OZ+3.28, DK);
+  // Back stage wall (Scaenae Frons) ruin with central doorway & flanking standing marble columns
+  box(-14.5,0.3,OZ+8.2, -3.2,4.2,OZ+9.8, BRK, ST);
+  box(3.2,0.3,OZ+8.2, 14.5,4.2,OZ+9.8, BRK, ST);
+  [-5.5,-2.5,2.5,5.5].forEach(function(x){
+    add(new T.CylinderGeometry(0.38,0.44,4.4,10), MB, x, 3.85, OZ+7.4);
+    box(x-0.55,6.05,OZ+6.85, x+0.55,6.4,OZ+7.95, MB2, MB);
+  });
+  // Flanking vaulted side entrance passages (parodoi)
+  box(-16.8,0.3,OZ+8.2, -14.5,3.2,OZ+15.0, BRK2, ST);
+  box(14.5,0.3,OZ+8.2, 16.8,3.2,OZ+15.0, BRK2, ST);
+
+  var geo=new T.BufferGeometry();
+  geo.setAttribute('position',new T.Float32BufferAttribute(P,3));
+  geo.setAttribute('color',new T.Float32BufferAttribute(C,3));
+  geo.setAttribute('normal',new T.Float32BufferAttribute(N,3));
+  return geo;
+}
+
+// 4. Casa Romana — restored terracotta/ochre Roman villa with pitched tile roofs & colonnaded peristyle atrium
+function casaRomanaGeo(T){
+  var P=[],C=[],N=[],tmp=new T.Color();
+  function col(h,m){tmp.set(h);m=m||1;return [tmp.r*m,tmp.g*m,tmp.b*m]}
+  function tri(a,b,c,h,m){
+    var ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],wx=c[0]-a[0],wy=c[1]-a[1],wz=c[2]-a[2];
+    var nx=uy*wz-uz*wy,ny=uz*wx-ux*wz,nz=ux*wy-uy*wx,l=Math.hypot(nx,ny,nz)||1;
+    nx/=l;ny/=l;nz/=l;var cl=col(h,m);
+    P.push(a[0],a[1],a[2],b[0],b[1],b[2],c[0],c[1],c[2]);
+    C.push(cl[0],cl[1],cl[2],cl[0],cl[1],cl[2],cl[0],cl[1],cl[2]);
+    N.push(nx,ny,nz,nx,ny,nz,nx,ny,nz);
+  }
+  function quad(a,b,c,d,h,m){tri(a,b,c,h,m);tri(a,c,d,h,m)}
+  function box(x0,y0,z0,x1,y1,z1,h,topH){
+    var th=topH||h;
+    quad([x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1],h);
+    quad([x1,y0,z0],[x0,y0,z0],[x0,y1,z0],[x1,y1,z0],h,1.03);
+    quad([x1,y0,z1],[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],h,1.05);
+    quad([x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0],h,.97);
+    quad([x0,y1,z1],[x1,y1,z1],[x1,y1,z0],[x0,y1,z0],th);
+    quad([x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1],h,.8);
+  }
+  function add(g,h,x,y,z,rx,ry,rz,sx,sy,sz){
+    g=g.index?g.toNonIndexed():g;
+    if(sx||sy||sz)g.scale(sx||1,sy||1,sz||1);
+    if(rz)g.rotateZ(rz);if(rx)g.rotateX(rx);if(ry)g.rotateY(ry);
+    g.translate(x,y,z);tmp.set(h);
+    var p=g.attributes.position,n=g.attributes.normal;
+    for(var i=0;i<p.count;i++){P.push(p.getX(i),p.getY(i),p.getZ(i));N.push(n.getX(i),n.getY(i),n.getZ(i));C.push(tmp.r,tmp.g,tmp.b)}
+    g.dispose();
+  }
+  // Pitched gabled roof helper along X or Z
+  function pitchedRoof(x0,z0,x1,z1,yEave,yRidge,alongZ,colA,colB){
+    var xm=(x0+x1)/2, zm=(z0+z1)/2;
+    if(alongZ){
+      quad([x0,yEave,z1],[xm,yRidge,z1],[xm,yRidge,z0],[x0,yEave,z0],colA);
+      quad([xm,yRidge,z1],[x1,yEave,z1],[x1,yEave,z0],[xm,yRidge,z0],colB);
+      tri([x0,yEave,z1],[x1,yEave,z1],[xm,yRidge,z1],colA,0.92);
+      tri([x1,yEave,z0],[x0,yEave,z0],[xm,yRidge,z0],colB,0.92);
+    }else{
+      quad([x0,yEave,z1],[x1,yEave,z1],[x1,yRidge,zm],[x0,yRidge,zm],colA);
+      quad([x1,yEave,z0],[x0,yEave,z0],[x0,yRidge,zm],[x1,yRidge,zm],colB);
+      tri([x0,yEave,z0],[x0,yEave,z1],[x0,yRidge,zm],colA,0.92);
+      tri([x1,yEave,z1],[x1,yEave,z0],[x1,yRidge,zm],colB,0.92);
+    }
+  }
+  var OC='#CC835C', OC2='#DC9972', ST='#CFC2A8', MB='#F5F0E6', RF='#A84F35', RF2='#BA5F42', POOL='#3E9BB8', GR='#5A7D47', DK='#2A211A', PAV='#E2D7C1';
+
+  // Archaeological enclosure terrace (44m E-W x 54m N-S)
+  box(-22,-2.5,-27, 22,0.35,27, '#D8CCB4', '#D8CCB4');
+
+  // Main Roman Villa perimeter wings around open central Peristyle Atrium (inner court: x -8..+8, z -10..+6)
+  // North Wing (grand dining hall / triclinium, taller)
+  box(-18,0.35,-22, 18,7.2,-10, OC, ST);
+  box(-18.3,0.35,-22.3, 18.3,1.5,-9.7, ST, ST); // stone plinth
+  pitchedRoof(-18.6,-22.6, 18.6,-9.4, 7.2, 10.4, false, RF, RF2);
+
+  // West Wing
+  box(-18,0.35,-10, -8.2,6.2,12, OC, ST);
+  pitchedRoof(-18.5,-10.2, -7.8,12.2, 6.2, 8.6, true, RF, RF2);
+
+  // East Wing
+  box(8.2,0.35,-10, 18,6.2,12, OC2, ST);
+  pitchedRoof(7.8,-10.2, 18.5,12.2, 6.2, 8.6, true, RF2, RF);
+
+  // South Wing (between main atrium and secondary south garden court)
+  box(-18,0.35,6.0, 18,5.8,12.5, OC, ST);
+  pitchedRoof(-18.5,5.6, 18.5,12.9, 5.8, 8.0, false, RF, RF2);
+
+  // Central Open Colonnaded Peristyle Courtyard (x: -8.2..+8.2, z: -10..+6)
+  box(-8.2,0.35,-10.0, 8.2,0.65,6.0, PAV, PAV);
+  // Peristyle stylobate & 12 white marble columns framing the open atrium
+  box(-6.0,0.65,-7.6, 6.0,0.95,3.6, MB, MB);
+  var colPts=[[-5.4,-7.0],[-1.8,-7.0],[1.8,-7.0],[5.4,-7.0], [-5.4,-3.5],[5.4,-3.5], [-5.4,0.0],[5.4,0.0], [-5.4,3.0],[-1.8,3.0],[1.8,3.0],[5.4,3.0]];
+  colPts.forEach(function(c){
+    add(new T.CylinderGeometry(0.28,0.33,4.2,10), MB, c[0], 3.05, c[1]);
+    box(c[0]-0.42,5.15,c[1]-0.42, c[0]+0.42,5.42,c[1]+0.42, '#EAE3D5', MB);
+  });
+  // Peristyle inward-sloping terracotta eaves over colonnade walkway
+  box(-6.1,5.42,-7.7, 6.1,5.85,-6.3, RF2, RF);
+  box(-6.1,5.42,2.3, 6.1,5.85,3.7, RF2, RF);
+  box(-6.1,5.42,-6.3, -4.7,5.85,2.3, RF, RF2);
+  box(4.7,5.42,-6.3, 6.1,5.85,2.3, RF, RF2);
+
+  // Central Turquoise Impluvium Water Basin & Marble Rim inside the Atrium
+  box(-3.2,0.65,-4.4, 3.2,1.18,0.6, MB, MB);
+  box(-2.6,0.95,-3.8, 2.6,1.16,0.0, POOL, POOL);
+
+  // Secondary South Peristyle Garden Court (z: +12.5..+22.5)
+  box(-14,0.35,12.5, 14,0.6,22.5, PAV, PAV);
+  box(-14,0.35,21.5, 14,2.8,22.7, OC2, ST);
+  box(-14,0.35,12.5, -12.8,2.8,22.5, OC, ST);
+  box(12.8,0.35,12.5, 14,2.8,22.5, OC, ST);
+  // 6 columns + central Roman garden bed with cypresses
+  [-8,-3,3,8].forEach(function(x){
+    add(new T.CylinderGeometry(0.26,0.30,3.6,10), MB, x, 2.4, 14.2);
+  });
+  box(-5.5,0.6,15.8, 5.5,0.95,19.8, GR, GR);
+  [[-3.2,17.8],[3.2,17.8]].forEach(function(t){
+    add(new T.ConeGeometry(1.1, 4.8, 8), '#476A39', t[0], 3.3, t[1]);
+  });
+
+  // Exterior Roman arched entrance & dark recessed windows on facades
+  [-12,-6,0,6,12].forEach(function(x){
+    box(x-0.9,2.8,-22.15, x+0.9,5.0,-21.95, DK);
+    box(x-0.8,2.6,12.45, x+0.8,4.6,12.65, DK);
+  });
+  [-14,-6,2].forEach(function(z){
+    box(-18.15,2.6,z-0.8, -17.95,4.6,z+0.8, DK);
+    box(17.95,2.6,z-0.8, 18.15,4.6,z+0.8, DK);
+  });
+  // Main south arched entrance doorway
+  box(-2.0,0.4,12.4, 2.0,4.2,12.7, DK);
+  add(new T.CylinderGeometry(2.0,2.0,0.35,12,1,false,0,Math.PI), DK, 0, 4.2, 12.55, Math.PI/2, 0, 0);
+
+  var geo=new T.BufferGeometry();
+  geo.setAttribute('position',new T.Float32BufferAttribute(P,3));
+  geo.setAttribute('color',new T.Float32BufferAttribute(C,3));
+  geo.setAttribute('normal',new T.Float32BufferAttribute(N,3));
+  return geo;
+}
+
+// 5. Westelijke opgravingen (Xystos Gymnasium colonnade, Decumanus street & Roman Baths)
+function westelijkeOpgravingGeo(T){
+  var P=[],C=[],N=[],tmp=new T.Color();
+  function col(h,m){tmp.set(h);m=m||1;return [tmp.r*m,tmp.g*m,tmp.b*m]}
+  function tri(a,b,c,h,m){
+    var ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],wx=c[0]-a[0],wy=c[1]-a[1],wz=c[2]-a[2];
+    var nx=uy*wz-uz*wy,ny=uz*wx-ux*wz,nz=ux*wy-uy*wx,l=Math.hypot(nx,ny,nz)||1;
+    nx/=l;ny/=l;nz/=l;var cl=col(h,m);
+    P.push(a[0],a[1],a[2],b[0],b[1],b[2],c[0],c[1],c[2]);
+    C.push(cl[0],cl[1],cl[2],cl[0],cl[1],cl[2],cl[0],cl[1],cl[2]);
+    N.push(nx,ny,nz,nx,ny,nz,nx,ny,nz);
+  }
+  function quad(a,b,c,d,h,m){tri(a,b,c,h,m);tri(a,c,d,h,m)}
+  function box(x0,y0,z0,x1,y1,z1,h,topH){
+    var th=topH||h;
+    quad([x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1],h);
+    quad([x1,y0,z0],[x0,y0,z0],[x0,y1,z0],[x1,y1,z0],h,1.03);
+    quad([x1,y0,z1],[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],h,1.05);
+    quad([x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0],h,.97);
+    quad([x0,y1,z1],[x1,y1,z1],[x1,y1,z0],[x0,y1,z0],th);
+    quad([x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1],h,.8);
+  }
+  function add(g,h,x,y,z,rx,ry,rz,sx,sy,sz){
+    g=g.index?g.toNonIndexed():g;
+    if(sx||sy||sz)g.scale(sx||1,sy||1,sz||1);
+    if(rz)g.rotateZ(rz);if(rx)g.rotateX(rx);if(ry)g.rotateY(ry);
+    g.translate(x,y,z);tmp.set(h);
+    var p=g.attributes.position,n=g.attributes.normal;
+    for(var i=0;i<p.count;i++){P.push(p.getX(i),p.getY(i),p.getZ(i));N.push(n.getX(i),n.getY(i),n.getZ(i));C.push(tmp.r,tmp.g,tmp.b)}
+    g.dispose();
+  }
+  var MB='#F7F3EA', MB2='#E5DEC9', ST='#C9B796', BRK='#C2936E', PAV='#DFD6C3', RD='#CFC8BA', GND='#DCD1BA', GR='#718655', MOS='#B99E7A';
+
+  // Archaeological zone terrace (46m E-W x 66m N-S)
+  box(-23,-2.5,-33, 23,0.3,33, GND, GND);
+
+  // 1. Iconic Xystos Gymnasium Long White Marble Colonnade (west side, 16 columns running N-S!)
+  box(-19.5,0.3,-28, -11.5,1.0,22, MB2, MB); // stepped stylobate
+  box(-18.6,1.0,-27, -12.4,1.45,21, MB, MB);
+  for(var i=0;i<16;i++){
+    var cz=-25.5+i*3.0;
+    var ch=(i===0||i===14||i===15)?3.8:6.0;
+    box(-14.6,1.45,cz-0.55, -13.4,1.78,cz+0.55, MB2, MB);
+    add(new T.CylinderGeometry(0.38,0.46,ch,12), MB, -14.0, 1.78+ch/2, cz);
+    if(ch>5.5){
+      add(new T.CylinderGeometry(0.62,0.42,0.36,10), MB2, -14.0, 1.78+ch+0.18, cz);
+      box(-14.6,1.78+ch+0.34,cz-0.6, -13.4,1.78+ch+0.6,cz+0.6, MB, MB);
+    }
+  }
+  // Continuous white marble architrave / entablature along the central 11 tall columns
+  box(-14.65,8.35,-23.0, -13.35,9.25,11.0, MB, '#FAF8F2');
+  box(-14.8,9.25,-23.15, -13.2,9.62,11.15, MB2, MB);
+  // Low back wall of Xystos gallery
+  box(-19.2,1.45,-26.5, -18.2,3.1,20.5, ST, MB2);
+
+  // 2. Paved Ancient Decumanus Maximus Street (E-W across south side)
+  box(-22,0.3,23.0, 22,0.58,31.0, RD, RD);
+  box(-22,0.58,23.0, 22,0.92,23.8, ST, PAV); // north curb
+  box(-22,0.58,30.2, 22,0.92,31.0, ST, PAV); // south curb
+  // 4 flanking street columns along Decumanus
+  [-12,-4,4,12].forEach(function(x){
+    add(new T.CylinderGeometry(0.36,0.42,4.2,10), MB, x, 2.7, 22.0);
+  });
+
+  // 3. Roman Baths (Thermae) brick & stone arched ruins (east-center)
+  box(4.0,0.3,-14.0, 19.0,0.65,14.0, PAV, PAV);
+  // Iconic arched Roman brick wall facing west
+  box(4.0,0.65,-13.0, 5.4,4.8,13.0, BRK, ST);
+  [-7,0,7].forEach(function(z){
+    // Arched openings punched with dark recess + brick voussoir ring
+    box(3.85,0.65,z-1.6, 5.55,3.1,z+1.6, '#30251D');
+    add(new T.CylinderGeometry(1.6,1.6,1.72,12,1,false,0,Math.PI), '#30251D', 4.7, 3.1, z, Math.PI/2, Math.PI/2, 0);
+  });
+  // Transverse bath hall ruin walls
+  box(5.4,0.65,-13.0, 18.5,3.4,-11.8, BRK, ST);
+  box(5.4,0.65,11.8, 18.5,3.2,13.0, BRK, ST);
+  box(17.3,0.65,-11.8, 18.5,3.6,11.8, ST, BRK);
+  box(5.4,0.65,-1.5, 14.5,2.4,-0.5, ST, ST);
+
+  // 4. Semicircular Nymphaeum Fountain Apse (south-east)
+  add(new T.CylinderGeometry(4.5, 4.5, 3.2, 16, 1, true, 0, Math.PI), BRK, 12.0, 1.9, 17.5);
+  box(9.5,0.3,16.5, 14.5,1.0,19.5, MB2, '#5BA3B8');
+
+  // 5. House of Europa Mosaic Courtyard (NE corner)
+  box(4.5,0.3,-29.0, 18.5,0.75,-17.5, ST, MOS);
+  box(4.5,0.75,-29.0, 18.5,1.9,-28.1, ST, MB2);
+  box(17.6,0.75,-29.0, 18.5,1.9,-17.5, ST, MB2);
+  box(4.5,0.75,-29.0, 5.4,1.9,-17.5, ST, MB2);
+
+  // Mediterranean cypress accents along archaeological park edge
+  [[-6,-24],[-5,8],[0,-6]].forEach(function(t){
+    add(new T.ConeGeometry(1.4, 5.8, 8), GR, t[0], 3.3, t[1]);
+  });
+
+  var geo=new T.BufferGeometry();
+  geo.setAttribute('position',new T.Float32BufferAttribute(P,3));
+  geo.setAttribute('color',new T.Float32BufferAttribute(C,3));
+  geo.setAttribute('normal',new T.Float32BufferAttribute(N,3));
+  return geo;
+}
+
+// 6. Archeologisch Museum Kos (Eleftherias Plein — Rodolfo Petracco, 1935 Italian neoclassical)
+function archeologischMuseumGeo(T){
+  var P=[],C=[],N=[],tmp=new T.Color();
+  function col(h,m){tmp.set(h);m=m||1;return [tmp.r*m,tmp.g*m,tmp.b*m]}
+  function tri(a,b,c,h,m){
+    var ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],wx=c[0]-a[0],wy=c[1]-a[1],wz=c[2]-a[2];
+    var nx=uy*wz-uz*wy,ny=uz*wx-ux*wz,nz=ux*wy-uy*wx,l=Math.hypot(nx,ny,nz)||1;
+    nx/=l;ny/=l;nz/=l;var cl=col(h,m);
+    P.push(a[0],a[1],a[2],b[0],b[1],b[2],c[0],c[1],c[2]);
+    C.push(cl[0],cl[1],cl[2],cl[0],cl[1],cl[2],cl[0],cl[1],cl[2]);
+    N.push(nx,ny,nz,nx,ny,nz,nx,ny,nz);
+  }
+  function quad(a,b,c,d,h,m){tri(a,b,c,h,m);tri(a,c,d,h,m)}
+  function box(x0,y0,z0,x1,y1,z1,h,topH){
+    var th=topH||h;
+    quad([x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1],h);
+    quad([x1,y0,z0],[x0,y0,z0],[x0,y1,z0],[x1,y1,z0],h,1.03);
+    quad([x1,y0,z1],[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],h,1.05);
+    quad([x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0],h,.97);
+    quad([x0,y1,z1],[x1,y1,z1],[x1,y1,z0],[x0,y1,z0],th);
+    quad([x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1],h,.8);
+  }
+  function add(g,h,x,y,z,rx,ry,rz,sx,sy,sz){
+    g=g.index?g.toNonIndexed():g;
+    if(sx||sy||sz)g.scale(sx||1,sy||1,sz||1);
+    if(rz)g.rotateZ(rz);if(rx)g.rotateX(rx);if(ry)g.rotateY(ry);
+    g.translate(x,y,z);tmp.set(h);
+    var p=g.attributes.position,n=g.attributes.normal;
+    for(var i=0;i<p.count;i++){P.push(p.getX(i),p.getY(i),p.getZ(i));N.push(n.getX(i),n.getY(i),n.getZ(i));C.push(tmp.r,tmp.g,tmp.b)}
+    g.dispose();
+  }
+  var CR='#EAE1CE', CR2='#DCD0B8', ST='#CFC2AA', WH='#F7F4EC', DK='#25201B', GL='#88A7B8', RF='#B45E42', RF2='#C36D4F';
+
+  // Footprint matches OSM Way 427018213: 28.4m E-W (x: -14.2..+14.2) x 24.4m N-S (z: -12.2..+12.2), South front faces Eleftherias Plein (+Z)
+  // 1. Main neoclassical two-story building block + subterranean skirt
+  box(-14.2,-2.5,-11.5, 14.2,10.8,11.5, CR, CR2);
+  // Heavy pale stone ground plinth & horizontal string-course & roof cornice
+  box(-14.45,-0.2,-11.75, 14.45,1.45,11.75, ST, ST);
+  box(-14.4,5.45,-11.7, 14.4,5.9,11.7, WH, WH);
+  box(-14.55,10.45,-11.85, 14.55,11.15,11.85, WH, ST);
+
+  // 2. Projecting Monumental South Entrance Portico (facing Eleftherias Plein, z: +11.5..+13.1)
+  box(-7.6,0.0,11.5, 7.6,11.6,13.1, CR, WH);
+  box(-7.9,11.35,11.4, 7.9,12.15,13.35, WH, ST); // elevated portico cornice / attic
+  // Wide white marble entrance steps leading up from Eleftherias Plein
+  box(-7.2,0.0,13.1, 7.2,0.45,14.6, WH, WH);
+  box(-6.8,0.45,13.1, 6.8,0.9,14.0, WH, WH);
+  box(-6.4,0.9,13.1, 6.4,1.35,13.5, WH, WH);
+
+  // 3 Grand Tall Semicircular Arches of the Museum Entrance Portico!
+  [-4.4, 0, 4.4].forEach(function(ax){
+    box(ax-1.35,1.35,12.95, ax+1.35,6.2,13.2, DK);
+    add(new T.CylinderGeometry(1.35,1.35,0.28,12,1,false,0,Math.PI), DK, ax, 6.2, 13.08, Math.PI/2, 0, 0);
+    add(new T.TorusGeometry(1.42,0.18,6,12,Math.PI), WH, ax, 6.2, 13.16, 0, 0, 0);
+    // Upper story classical rectangular window above each arch
+    box(ax-0.95,8.0,13.02, ax+0.95,10.0,13.2, DK);
+    box(ax-1.15,10.0,13.0, ax+1.15,10.28,13.26, WH, WH);
+  });
+
+  // 3. Flanking Symmetrical Wings on South Facade (+Z): recessed arched lower windows + square upper windows + pilasters
+  [-11.2, 11.2].forEach(function(wx){
+    // Lower arched window
+    box(wx-1.05,2.2,11.42, wx+1.05,4.4,11.62, DK);
+    add(new T.CylinderGeometry(1.05,1.05,0.22,10,1,false,0,Math.PI), DK, wx, 4.4, 11.52, Math.PI/2, 0, 0);
+    add(new T.TorusGeometry(1.1,0.14,6,10,Math.PI), WH, wx, 4.4, 11.58, 0, 0, 0);
+    // Upper window
+    box(wx-0.95,7.2,11.42, wx+0.95,9.3,11.62, DK);
+    box(wx-1.15,9.3,11.4, wx+1.15,9.56,11.68, WH, WH);
+  });
+  // Corner pilasters on south facade
+  [-14.1,-8.4,8.4,14.1].forEach(function(px){
+    box(px-0.38,1.45,11.45, px+0.38,10.5,11.72, WH, WH);
+  });
+
+  // East & West facade window rhythm
+  [-7.5,-2.5,2.5,7.5].forEach(function(wz){
+    box(-14.32,2.4,wz-0.85, -14.12,4.8,wz+0.85, DK);
+    box(-14.32,7.2,wz-0.85, -14.12,9.2,wz+0.85, DK);
+    box(14.12,2.4,wz-0.85, 14.32,4.8,wz+0.85, DK);
+    box(14.12,7.2,wz-0.85, 14.32,9.2,wz+0.85, DK);
+  });
+
+  // 4. Rounded NW Rotunda / Apse Wing (matching exact OSM Way 427018213 north-west curve!)
+  add(new T.CylinderGeometry(4.8, 4.8, 10.6, 16), CR2, -8.5, 5.1, -11.4);
+  add(new T.CylinderGeometry(5.05, 5.05, 0.55, 16), WH, -8.5, 10.55, -11.4);
+  add(new T.ConeGeometry(4.95, 2.2, 16), RF, -8.5, 11.9, -11.4);
+
+  // 5. Pitched Terracotta Perimeter Roofs + Raised Central Glass Atrium Skylight (Hippocrates courtyard!)
+  // Perimeter terracotta roof frame
+  box(-14.1,11.15,-11.4, 14.1,12.15,-6.2, RF, RF2);
+  box(-14.1,11.15,6.2, 14.1,12.15,11.4, RF, RF2);
+  box(-14.1,11.15,-6.2, -7.2,12.15,6.2, RF2, RF);
+  box(7.2,11.15,-6.2, 14.1,12.15,6.2, RF2, RF);
+  // Central atrium clerestory & pitched glass skylight
+  box(-7.2,11.15,-6.2, 7.2,12.5,6.2, WH, ST);
+  quad([-7.0,12.5,6.0],[7.0,12.5,6.0],[5.2,14.0,0.0],[-5.2,14.0,0.0], GL);
+  quad([7.0,12.5,-6.0],[-7.0,12.5,-6.0],[-5.2,14.0,0.0],[5.2,14.0,0.0], GL, 1.05);
+  tri([-7.0,12.5,-6.0],[-7.0,12.5,6.0],[-5.2,14.0,0.0], WH);
+  tri([7.0,12.5,6.0],[7.0,12.5,-6.0],[5.2,14.0,0.0], WH);
+
+  var geo=new T.BufferGeometry();
+  geo.setAttribute('position',new T.Float32BufferAttribute(P,3));
+  geo.setAttribute('color',new T.Float32BufferAttribute(C,3));
+  geo.setAttribute('normal',new T.Float32BufferAttribute(N,3));
+  return geo;
+}
+
   // Mount Gazi Hasan-moskee, Belastingpoort, I Love Kos bord & Witte trappen
   var extraLms=[
     {p:[27.290788,36.894565],r:-37.0*Math.PI/180,geo:gaziHasanGeo(T),s:1},
@@ -2343,7 +3024,13 @@ function thermaBathhouseGeo(T){
     {p:[27.288211,36.893215],r:-1.2*Math.PI/180,geo:casaDelFascioGeo(T),s:1},
     {p:[27.288187,36.892650],r:-16.6*Math.PI/180,geo:agiaParaskeviGeo(T),s:1},
     {p:[27.316563,36.844579],r:0,geo:thermaPoolGeo(T),s:1},
-    {p:[27.316876,36.844935],r:2.8*Math.PI/180,geo:thermaBathhouseGeo(T),s:1}
+    {p:[27.316876,36.844935],r:2.8*Math.PI/180,geo:thermaBathhouseGeo(T),s:1},
+    {p:[27.2903831,36.8962997],r:0,geo:neratziaGeo(T),s:1},
+    {p:[27.29032,36.89328],r:-6.0*Math.PI/180,geo:agoraGeo(T),s:1},
+    {p:[27.284772,36.88968],r:1.5*Math.PI/180,geo:odeonGeo(T),s:1},
+    {p:[27.28850,36.88994],r:1.3*Math.PI/180,geo:casaRomanaGeo(T),s:1},
+    {p:[27.28464,36.89070],r:-7.5*Math.PI/180,geo:westelijkeOpgravingGeo(T),s:1},
+    {p:[27.288535,36.893595],r:-0.5*Math.PI/180,geo:archeologischMuseumGeo(T),s:1}
   ].map(function(cfg){
     var m=maplibregl.MercatorCoordinate.fromLngLat(cfg.p,0);
     var mesh=new T.Mesh(cfg.geo,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}));
@@ -2374,9 +3061,8 @@ function thermaBathhouseGeo(T){
   registerMesh('palazzo-giustizia',palP,palMesh);
   registerMesh('boom-hippocrates',plP,plMesh);
   registerMesh('kasteelbrug',brP,brMesh);
-  ['gazi-hasan','belastingpoort','i-love-kos','witte-trappen','witte-l-house','defterdar','markthal','casa-del-fascio','paraskevi','therma','therma'].forEach(function(id,i){registerMesh(id,extraLms[i].p,extraLms[i].mesh)});
-  [[ 'neratzia',[27.2902,36.8964],150],
-   ['asklepion',[27.2572,36.8757],125],
+  ['gazi-hasan','belastingpoort','i-love-kos','witte-trappen','witte-l-house','defterdar','markthal','casa-del-fascio','paraskevi','therma','therma','neratzia','agora','odeon','casa-romana','westelijke-opgraving','archeologisch-museum'].forEach(function(id,i){registerMesh(id,extraLms[i].p,extraLms[i].mesh)});
+  [['asklepion',[27.2572,36.8757],125],
    ['kasteel-antimachia',[27.1280434,36.8028654],150],
    ['molen-antimachia',[27.09594,36.80786],20],
    ['kapel-agios-nikolaos',[26.98785,36.75026],40]
