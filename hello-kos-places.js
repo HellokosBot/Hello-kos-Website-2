@@ -276,8 +276,8 @@ window.HK_PLACES = [
     "link": "vlag-hijsen.html",
     "photo": "wjd-vlag-ceremonie.jpg",
     "order": 27,
-    "lat": 36.8948481,
-    "lon": 27.2916055
+    "lat": 36.8948122,
+    "lon": 27.2918378
   },
   {
     "id": "sight-aquaduct-linopotas",

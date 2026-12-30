@@ -2604,7 +2604,7 @@
     return row;
   }
   function boot() {
-    fetch("data/bus/stadsbus.json?v=11").then(function (r) { return r.json(); }).then(function (json) {
+    fetch("data/bus/stadsbus.json?v=12").then(function (r) { return r.json(); }).then(function (json) {
       data = json;
       return loadKtel();
     }).then(function () {
