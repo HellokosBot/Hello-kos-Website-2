@@ -3666,7 +3666,7 @@ function archeologischMuseumGeo(T){
 }
 
 
-// Ten excursion ships in Mandraki Harbour: excursion ships in Mandraki Harbour.
+// Eleven excursion ships in Mandraki Harbour: excursion ships in Mandraki Harbour.
 function harbourShipGeo(T,kind){
  return mkGeo(T,function(g){
   var eva=kind==='de-eva',hook=kind==='captain-hook',ody=kind==='de-odyssey',chr=kind==='christina';
@@ -5339,8 +5339,248 @@ function nikitasGeo(T){
  });
 }
 
+// Princess Diana: cream-ivory two-masted passenger ship with a covered upper sun deck.
+function princessDianaGeo(T){
+ var kind='de-eva';
+ return mkGeo(T,function(g){
+  var eva=kind==='de-eva',hook=kind==='captain-hook',ody=kind==='de-odyssey';
+  var MAHOG='#713D22',DARK='#4B2E1D',WHITE='#F8F6ED',BLUE='#1554C0',RIG='#B8B09C',BURG='#742A3C';
+  var CREAM='#EFE7CC',IVORY='#E5DBB8';
+  var mastColor='#E5D8B5';
+  var rail='#4E3929';
+  function beam(a,b,r,c,r2,n){
+   var A=new T.Vector3(a[0],a[1],a[2]),B=new T.Vector3(b[0],b[1],b[2]);
+   var d=B.clone().sub(A),len=d.length();
+   var geo=new T.CylinderGeometry(r2===undefined?r:r2,r,len,n||6);
+   geo.applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),d.normalize()));
+   var m=A.add(B).multiplyScalar(.5);
+   g.add(geo,c,m.x,m.y,m.z);
+  }
+  function line(a,b,c){beam(a,b,.038,c||RIG,undefined,4)}
+  // Fixed waterline bands keep the hull colours straight while the bow rises.
+  var st=[[-11,2.3,2.65],[-10.3,2.7,2.55],[-8,3,2.4],[-5,3.15,2.3],[-2,3.2,2.28],[1,3.15,2.32],[4,2.92,2.48],[6.5,2.45,2.72],[8.5,1.72,3.05],[10,.9,3.4],[11.2,.08,3.78]];
+  function width(x){
+   for(var i=0;i<st.length-1;i++){
+    var a=st[i],b=st[i+1];
+    if(x<=b[0]){var t=Math.max(0,(x-a[0])/(b[0]-a[0]));return [a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t]}
+   }
+   return [st[st.length-1][1],st[st.length-1][2]];
+  }
+  function sideAt(x,y,side,extra){
+   var w=width(x)[0],top=width(x)[1];
+   var t=Math.max(0,Math.min(1,(y+1.15)/(top+1.15)));
+   var f=t<.3?.18+(.85-.18)*t/.3:.85+.15*(t-.3)/.7;
+   return side*(w*f+(extra||0));
+  }
+  function bands(s){
+   var top=s[2];
+   return [[-1.15,IVORY],[-.35,IVORY],[-.18,CREAM],[.82,DARK],[.94,CREAM],[1.65,DARK],[1.74,CREAM],[top-.12,DARK],[top,DARK]];
+  }
+  var NAV='#172434';
+  function point(s,y,side){return [s[0],y,sideAt(s[0],y,side)]}
+  // sideAt uses the first station matching x, so interpolate directly at endpoints.
+  for(var i=0;i<st.length-1;i++){
+   var a=st[i],b=st[i+1],ba=bands(a),bb=bands(b);
+   for(var j=0;j<ba.length-1;j++){
+    [-1,1].forEach(function(side){
+     g.quad(point(a,ba[j][0],side),point(b,bb[j][0],side),point(b,bb[j+1][0],side),point(a,ba[j+1][0],side),ba[j][1]);
+    });
+   }
+   var da=1.6,db=1.6;
+   [-1,1].forEach(function(side){
+    g.quad(point(a,a[2],side),point(b,b[2],side),[b[0],db,side*b[1]*.88],[a[0],da,side*a[1]*.88],CREAM);
+    beam(point(a,a[2]+.03,side),point(b,b[2]+.03,side),.09,eva?DARK:hook?DARK:'#86502C');
+    beam([a[0],a[2]+.72,side*a[1]],[b[0],b[2]+.72,side*b[1]],.055,rail,undefined,5);
+    beam([a[0],a[2]+.36,side*a[1]],[b[0],b[2]+.36,side*b[1]],.025,hook||ody?'#EDE8D9':rail,undefined,4);
+    beam([a[0],a[2],side*a[1]],[a[0],a[2]+.72,side*a[1]],.055,rail,undefined,5);
+   });
+   g.quad([a[0],da,a[1]*.88],[b[0],db,b[1]*.88],[b[0],db,-b[1]*.88],[a[0],da,-a[1]*.88],i%2?'#B58A59':'#C19663');
+   g.quad([a[0],-1.15,a[1]*.18],[b[0],-1.15,b[1]*.18],[b[0],-1.15,-b[1]*.18],[a[0],-1.15,-a[1]*.18],ba[0][1]);
+  }
+  var stern=bands(st[0]);
+  for(var j=0;j<stern.length-1;j++){
+   g.quad(point(st[0],stern[j][0],-1),point(st[0],stern[j][0],1),point(st[0],stern[j+1][0],1),point(st[0],stern[j+1][0],-1),stern[j][1]);
+  }
+  [-2.1,-1.05,0,1.05,2.1].forEach(function(z){beam([-10.9,2.5,z],[-10.9,3.35,z],.055,rail)});
+  beam([-10.9,3.35,-2.1],[-10.9,3.35,2.1],.06,rail);
+
+  // Stern cabin: close the transom above the deck.
+  g.box(-11.08,1.58,-2.3,-10.88,2.68,2.3,CREAM);
+
+  function cabin(x0,x1,y0,y1,w,c){
+   g.box(x0,y0,-w,x1,y1,w,c);
+   var n=Math.max(2,Math.round((x1-x0)/1.35));
+   for(var k=0;k<n;k++){
+    var a=x0+.2+k*(x1-x0-.4)/n,b=a+(x1-x0-.4)/n-.18;
+    [-1,1].forEach(function(side){
+     var z=side*(w+.025);
+     g.box(a,y0+(y1-y0)*.46,z-.025,b,y1-.3,z+.025,'#283744');
+    });
+   }
+   [-w+.2,.2].forEach(function(z){
+    g.box(x1,y0+(y1-y0)*.46,z,x1+.05,y1-.3,z+w-.4,'#283744');
+   });
+  }
+  function raft(x,y,z){
+   beam([x-.75,y,z],[x+.75,y,z],.43,'#ED742B',.43,10);
+   [-.38,.38].forEach(function(dx){beam([x+dx-.06,y,z],[x+dx+.06,y,z],.45,'#F5EFE0',.45,10)});
+  }
+  // Cream main cabin with an open aft passenger area.
+  g.box(-7.4,1.6,-2.25,3.2,4.05,2.25,CREAM);
+  [-1,1].forEach(function(side){
+   for(var k=0;k<6;k++){
+    var x=-7.0+k*1.7;
+    g.box(x,2.45,side*2.27-.025,x+1.35,3.8,side*2.27+.025,'#493D30');
+   }
+  });
+  g.box(-7.45,1.8,-1.9,-7.4,3.85,1.9,'#40362C');
+  g.box(3.2,2.65,-1.95,3.25,3.8,1.95,'#35424A');
+
+  // Tall open upper sun deck.
+  g.box(-8.4,4.05,-2.75,4.0,4.28,2.75,IVORY,'#B99B70');
+  [-1,1].forEach(function(side){
+   var z=side*2.7;
+   g.box(-8.3,4.28,z-.07,3.9,5.55,z+.07,IVORY);
+   for(var k=0;k<8;k++){
+    var x=-8.05+k*1.48;
+    var zz=side*2.79;
+    g.quad([x,4.43,zz],[x+1.30,4.43,zz],[x+1.30,5.40,zz],[x,5.40,zz],k===1&&side>0?'#B96C50':'#A9D8EE');
+    var z2=side*2.81;
+    // Small illustrated waves, islands and dolphins on the blue panels.
+    g.tri([x+.12,4.68,z2],[x+.65,5.12,z2],[x+1.15,4.68,z2],k%2?'#D9C79D':'#6FAFBF');
+    g.quad([x,4.43,z2],[x+1.3,4.43,z2],[x+1.3,4.66,z2],[x,4.66,z2],'#5BAAC9');
+    g.tri([x+.38,5.05,z2],[x+.95,5.22,z2],[x+.65,4.91,z2],'#315F83');
+   }
+   beam([-8.4,5.59,z],[4.0,5.59,z],.065,DARK);
+   [-8.0,-4.0,0,3.6].forEach(function(x){
+    beam([x,4.28,side*2.5],[x,7.15,side*2.5],.075,CREAM);
+   });
+   for(var k=0;k<5;k++){
+    var x=-7.0+k*2.15;
+    g.box(x,4.28,side*1.5-.28,x+1.45,4.78,side*1.5+.28,'#A78359');
+   }
+   g.add(new T.TorusGeometry(.43,.13,7,16),'#EF792E',k%2?2.0:-7.4,4.98,side*2.9);
+   g.add(new T.TorusGeometry(.43,.13,7,16),'#EF792E',2.7,4.98,side*2.9);
+  });
+  beam([-8.3,5.3,-2.7],[-8.3,5.3,2.7],.065,DARK);
+  beam([3.9,5.3,-2.7],[3.9,5.3,2.7],.065,DARK);
+
+  // Wide, gently arched cream-white canopy.
+  var roof=[[-3.05,7.05],[-2.2,7.28],[-1.1,7.43],[0,7.48],[1.1,7.43],[2.2,7.28],[3.05,7.05]];
+  for(var k=0;k<roof.length-1;k++){
+   var a=roof[k],b=roof[k+1];
+   g.quad([-8.8,a[1],a[0]],[4.4,a[1],a[0]],[4.4,b[1],b[0]],[-8.8,b[1],b[0]],'#FFF9E8');
+   beam([-8.8,a[1]-.08,a[0]],[-8.8,b[1]-.08,b[0]],.08,IVORY);
+   beam([4.4,a[1]-.08,a[0]],[4.4,b[1]-.08,b[0]],.08,IVORY);
+  }
+  [-1,1].forEach(function(side){
+   beam([-8.8,7.0,side*3.05],[4.4,7.0,side*3.05],.13,IVORY);
+  });
+
+  // White cylindrical life-raft beside the upper deck.
+  beam([4.1,4.55,1.3],[4.1,4.55,2.9],.58,'#FAFAF4',.58,12);
+  [1.7,2.5].forEach(function(z){beam([4.1,4.55,z-.05],[4.1,4.55,z+.05],.60,'#77736A',.60,12);});
+
+  // Open stern deck and dark wooden railings.
+  for(var k=0;k<5;k++){
+   var z=-2.2+k*1.1;
+   beam([-10.9,2.5,z],[-10.9,3.65,z],.075,'#3F2D22');
+  }
+  beam([-10.9,3.65,-2.2],[-10.9,3.65,2.2],.09,'#3F2D22');
+  [-1,1].forEach(function(side){
+   beam([-10.9,3.65,side*2.2],[-7.4,3.65,side*2.85],.085,'#3F2D22');
+   for(var k=0;k<5;k++){
+    var t=k/4;
+    var x=-10.9+3.5*t,z=side*(2.2+.65*t);
+    beam([x,2.4,z],[x,3.65,z],.065,'#3F2D22');
+   }
+  });
+
+  // Open forward deck with benches or blue cushions
+  [[7.5,-1.15],[7.5,1.15]].forEach(function(p){
+   if(hook&&p[0]<4)return;
+   g.box(p[0]-.8,1.6,p[1]-.25,p[0]+.8,2.08,p[1]+.25,'#754B2C');
+   g.box(p[0]-.9,2.08,p[1]-.3,p[0]+.9,2.23,p[1]+.3,ody?BLUE:hook?'#C19663':'#8D5B2E');
+  });
+  g.box(8.7,1.6,-.4,9.6,1.9,.4,'#8B5D35');
+
+  var bowLength=13.2;
+  beam([9.5,3.25,0],[bowLength,4.35,0],.16,IVORY,.08,8);
+  line([11.1,1.5,0],[bowLength-1,4.17,0]);
+
+  var fore=[5.5,21.0,0],main=[-5.8,20.0,0];
+  [fore,main].forEach(function(m,idx){
+   var x=m[0],h=m[1];
+   beam([x,1.45,0],[x,11.5,0],eva?.25:.21,mastColor,.17,10);
+   beam([x,11.5,0],[x,h,0],.17,mastColor,.08,8);
+   if(true){
+    var yy=ody&&idx===1?15.8:14.0;
+    var span=2.2;
+    if(!(ody&&idx===0))beam([x,yy,-span],[x,yy,span],.085,mastColor);
+   }
+   [-1,1].forEach(function(side){
+    var w=width(x)[0],top=width(x)[1];
+    var apex=[x,h-4.2,0];
+    var base1=[x-1.8,width(x-1.8)[1],side*width(x-1.8)[0]];
+    var base2=[x+1.5,width(x+1.5)[1],side*width(x+1.5)[0]];
+    line(apex,base1);line(apex,base2);
+    line([x,h-.5,0],[x,top,side*w]);
+    function lp(a,b,t){return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t]}
+    for(var k=1;k<10;k++){
+     var t=k/11;
+     beam(lp(base1,apex,t),lp(base2,apex,t),.022,RIG,undefined,4);
+    }
+   });
+  });
+  line(fore,[bowLength,4.35,0]);
+  line([fore[0],13,0],[11.2,3.8,0]);
+  line(fore,main);
+  line(main,[-10.8,3.3,0]);
+
+  [-1,1].forEach(function(side){
+   (hook?[-7.5,-5.9,.0,1.7]:[-7.2,-3,1.4,5.8]).forEach(function(x){
+    var w=width(x);
+    line([x,w[1],side*(w[0]+.08)],[x,1.35,side*(w[0]+.28)],'#493B2D');
+    var f=new T.SphereGeometry(1,10,8);f.scale(.48,.70,.40);
+    g.add(f,x<0?'#252628':'#FAF8F0',x,.95,side*(w[0]+.32));
+   });
+   var ports=[-9,-7.5,-6,-4.5,-3,-1.5,0,1.5,3,4.5,6,7.5,9];
+   ports.forEach(function(x){
+    var y=1.30;
+    g.add(new T.CylinderGeometry(.17,.17,.09,10),eva?'#6D4827':'#25303A',x,y,sideAt(x,y,side,.04),Math.PI/2,0,0);
+   });
+   beam([8.5,2.35,side*1.85],[8.5,1.35,side*1.88],.07,'#25282A');
+   beam([7.95,1.65,side*1.88],[8.5,1.3,side*1.92],.07,'#25282A');
+   beam([8.5,1.3,side*1.92],[9.05,1.65,side*1.88],.07,'#25282A');
+  });
+
+  // Greek flag
+  var fx=hook?fore[0]:ody?main[0]:-10.6;
+  var fy=hook?15.0:ody?15.7:5.65;
+  var fz=ody?2.7:0;
+  if(eva)beam([fx,1.9,0],[fx,fy+.12,0],.065,'#8D5B2E');
+  var fw=1.8,fh=1.2,sh=fh/9;
+  for(var k=0;k<9;k++){
+   var y1=fy-k*sh,y0=y1-sh;
+   g.quad([fx,y0,fz],[fx-fw,y0,fz+.12],[fx-fw,y1,fz+.12],[fx,y1,fz],k%2?WHITE:'#1256A8');
+  }
+  var cw=sh*5;
+  [-1,1].forEach(function(side){
+   var off=side*.025;
+   function flagQuad(u0,y0,u1,y1,c){
+    function p(u,y){return [fx-u,y,fz+.12*u/fw+off]}
+    g.quad(p(u0,y0),p(u1,y0),p(u1,y1),p(u0,y1),c);
+   }
+   flagQuad(0,fy-cw,cw,fy,'#1256A8');
+   off=side*.045;
+   flagQuad(cw*.4,fy-cw,cw*.6,fy,WHITE);
+   flagQuad(0,fy-cw*.6,cw,fy-cw*.4,WHITE);
+  });
+ });
+}
+
 function addHarbourShips(T,scene,mat,O,sc,getGround,setGround){
- var ships=[{"id": "nikitas", "p": [27.2866957, 36.8953694], "r": 0.922464}, {"id": "barco-de-pirata", "p": [27.286905, 36.8952481], "r": 0.922464}, {"id": "poseidon", "p": [27.2870975, 36.8951089], "r": 0.922464}, {"id": "captain-morgan", "p": [27.2873295, 36.8950115], "r": 0.922464}, {"id": "christina", "p": [27.2875094, 36.8948591], "r": 0.922464}, {"id": "pirates-of-kos", "p": [27.287727, 36.8947464], "r": 0.922464}, {"id": "de-odyssey", "p": [27.2879214, 36.8946963], "r": 1.585765}, {"id": "captain-hook", "p": [27.2881798, 36.8946994], "r": 1.585765}, {"id": "de-eva", "p": [27.2884382, 36.8947025], "r": 1.585765}, {"id": "jasmine", "p": [27.2886972, 36.8946732], "r": 1.585765}];
+ var ships=[{"id": "nikitas", "p": [27.2866957, 36.8953694], "r": 0.922464}, {"id": "barco-de-pirata", "p": [27.286905, 36.8952481], "r": 0.922464}, {"id": "poseidon", "p": [27.2870975, 36.8951089], "r": 0.922464}, {"id": "captain-morgan", "p": [27.2873295, 36.8950115], "r": 0.922464}, {"id": "christina", "p": [27.2875094, 36.8948591], "r": 0.922464}, {"id": "pirates-of-kos", "p": [27.287727, 36.8947464], "r": 0.922464}, {"id": "de-odyssey", "p": [27.2879214, 36.8946963], "r": 1.585765}, {"id": "captain-hook", "p": [27.2881798, 36.8946994], "r": 1.585765}, {"id": "de-eva", "p": [27.2884382, 36.8947025], "r": 1.585765}, {"id": "jasmine", "p": [27.2886972, 36.8946732], "r": 1.585765}, {"id": "princess-diana", "p": [27.2889135, 36.894747], "r": 2.022492}];
 function harbourGeometry(q){
   switch(q.id){
    case 'pirates-of-kos':return piratesOfKosGeo(T);
@@ -5349,6 +5589,7 @@ function harbourGeometry(q){
    case 'poseidon':return poseidonGeo(T);
    case 'barco-de-pirata':return barcoDePirataGeo(T);
    case 'nikitas':return nikitasGeo(T);
+   case 'princess-diana':return princessDianaGeo(T);
    default:return harbourShipGeo(T,q.id);
   }
  }
