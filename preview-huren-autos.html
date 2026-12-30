@@ -178,19 +178,17 @@ html, body { background: #fff; color-scheme: light; font-family: "Manrope", "Seg
 .p-amt { font-variant-numeric: tabular-nums; white-space: nowrap; font-weight: 800; font-size: .84rem; color: #12393b; }
 .p-row.is-first .p-who { font-weight: 800; }
 .p-row.is-first .p-amt { font-size: .95rem; }
+.col-extras { gap: 0; }
+.col-extras .col-h { margin-bottom: 0; }
 .x-row {
-  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 5px; align-items: center;
-  padding: 2px 0; font-size: .75rem; line-height: 1.22;
+  display: flex; flex-direction: column; align-items: flex-start; justify-content: center;
+  gap: 1px; padding: 6px 0; min-width: 0; line-height: 1.2;
+  border-bottom: 1px solid rgba(18, 57, 59, .10);
 }
-.x-lbl { font-weight: 600; color: #3d3627; min-width: 0; }
-.x-val { display: inline-flex; align-items: center; gap: 4px; font-weight: 800; color: #12393b; text-align: right; }
-.x-val svg { flex: 0 0 auto; }
-.phone.lb-page .tn .x-line { margin: 4px 0 0; font-size: .74rem; line-height: 1.3; color: #2a261c; font-weight: 700; display: flex; align-items: baseline; justify-content: space-between; gap: 4px; flex-wrap: wrap; }
-.phone.lb-page .tn .x-line .car-soft { font-weight: 600; color: #4a4332; }
-.x-line svg { flex: 0 0 auto; }
+.x-row:last-child { border-bottom: 0; padding-bottom: 1px; }
+.x-lbl { display: block; font-size: 12px; font-weight: 500; color: #746b5a; }
+.x-val { display: block; font-size: 14px; font-weight: 800; color: #12393b; text-align: left; overflow-wrap: anywhere; max-width: 100%; }
 
-.deliver-line { margin-top: 6px; padding: 5px 9px; border-radius: 10px; background: #f5f2ea; border: 1px solid #dfd7c5; display: flex; flex-wrap: wrap; gap: 2px 14px; }
-.deliver-line .x-line { margin: 0; font-size: .76rem; justify-content: flex-start; gap: 6px; }
 .card-foot { margin-top: 7px; display: flex; flex-direction: column; gap: 2px; }
 .phone.lb-page .tn .cash { margin: 0; font-size: 13px; font-weight: 500; line-height: 1.35; color: #2a261c; display: flex; align-items: center; gap: 5px; }
 .cash svg { flex: 0 0 auto; }
@@ -212,7 +210,7 @@ html, body { background: #fff; color-scheme: light; font-family: "Manrope", "Seg
   .card-photo { height: 160px; }
   .card-cols { gap: 5px; }
   .col-box { padding: 6px 6px; }
-  .p-row, .x-row { font-size: .7rem; gap: 3px; }
+  .p-row { font-size: .7rem; gap: 3px; }
   .p-amt { font-size: .78rem; }
   .p-row.is-first .p-amt { font-size: .88rem; }
 }
@@ -557,11 +555,13 @@ html, body { background: #fff; color-scheme: light; font-family: "Manrope", "Seg
     if (km) html += flagHtml("del km", km.text, km.on);
     return html;
   }
-  function specVal(spec) {
-    if (spec.kind === "amount" || spec.kind === "words") return '<span>' + esc(spec.extra) + '</span>';
-    if (spec.kind === "cross") return glyphSvg(false);
-    if (spec.kind === "included") return glyphSvg(true) + '<span>' + esc(T.included) + '</span>';
-    return "";
+  function specText(spec, fallback) {
+    if (spec.kind === "amount" || spec.kind === "words") return spec.extra === T.noDeposit ? "Geen" : String(spec.extra);
+    if (spec.kind === "included") return "Gratis";
+    return fallback;
+  }
+  function extraItem(label, value) {
+    return '<div class="x-row"><span class="x-lbl">' + esc(label) + '</span><span class="x-val">' + esc(value) + '</span></div>';
   }
   function factsHtml(item) {
     var map = dayPrices(item);
@@ -570,20 +570,28 @@ html, body { background: #fff; color-scheme: light; font-family: "Manrope", "Seg
       if (map[String(n)] == null || !isFinite(map[String(n)])) return;
       rows += '<div class="p-row' + (n === 1 ? " is-first" : "") + '"><span class="p-who">' + esc(dayCaption(n)) + '</span><span class="p-amt">' + esc(money(map[String(n)])) + '</span></div>';
     });
-    var extras = '<div class="x-row"><span class="x-lbl">' + esc(T.deposit) + '</span><span class="x-val">' + specVal(depositSpec(item)) + '</span></div>'
-      + '<div class="x-row"><span class="x-lbl">' + esc(T.childSeat) + '</span><span class="x-val">' + specVal(seatSpec(item)) + '</span></div>';
-    var trip = '<p class="x-line"><span class="car-soft">' + esc(T.deliverBoth) + '</span>';
-    if (item.delivery_available !== true) trip += glyphSvg(false);
-    else { var tt = carDeliveryText(item); if (tt) trip += '<span>' + esc(tt) + '</span>'; }
-    trip += '</p>';
-    var lic = "";
+    var deposit = depositSpec(item);
+    var seat = seatSpec(item);
+    var delivery;
+    if (item.delivery_available !== true) delivery = "Niet beschikbaar";
+    else {
+      delivery = carDeliveryText(item) || "Beschikbaar";
+      delivery = delivery.charAt(0).toUpperCase() + delivery.slice(1);
+      var amounts = deliveryAmounts(item);
+      if (deliveryMode(item) !== "always_free" && deliveryMode(item) !== "free_from" && amounts.length > 1 && Math.max.apply(null, amounts) !== Math.min.apply(null, amounts)) {
+        delivery = "Vanaf " + delivery;
+      }
+    }
+    var extras = extraItem(T.deposit, specText(deposit, "Niet bekend"))
+      + extraItem(T.childSeat, specText(seat, "Niet beschikbaar"))
+      + extraItem(T.deliverBoth, delivery);
     if (item.license_min_years) {
       var y = Number(item.license_min_years);
-      lic = '<p class="x-line"><span class="car-soft">' + esc(T.licenseMin) + '</span><span>' + esc(y + " " + (y === 1 ? T.yearOne : T.yearMany)) + '</span></p>';
+      extras += extraItem("Minimaal rijbewijs", y + " " + (y === 1 ? T.yearOne : T.yearMany));
     }
     return '<div class="card-cols">'
       + '<div class="col-box col-prices"><div class="col-h"><span>' + esc(T.pricesH) + '</span></div>' + rows + '</div>'
-      + '<div class="col-box col-extras"><div class="col-h"><span>' + esc(T.extrasH) + '</span></div>' + extras + trip + lic + '</div>'
+      + '<div class="col-box col-extras"><div class="col-h"><span>' + esc(T.extrasH) + '</span></div>' + extras + '</div>'
       + '</div>';
   }
   function footHtml(item, showSupplier) {
