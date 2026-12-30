@@ -530,7 +530,7 @@ W.prototype.str=function(f,s){var b=[];for(var i=0;i<s.length;i++)b.push(s.charC
 function str(b,s,e){var o='';for(;s<e;s++)o+=String.fromCharCode(b[s]);return o}
 function zz(n){return n<0?(-n)*2-1:n*2}
 function unz(n){return n%2?-(n+1)/2:n/2}
-var CLEAR=[[27.1875971,36.8371065,5],[27.2930417,36.8937479,18],[27.289403,36.8907246,14],[27.28612,36.8911518,12],[27.2857191,36.8883072,15],[27.2930376,36.8930511,18],[27.2917443,36.8944349,12],[27.291118,36.892766,10],[27.287592,36.892808,12],[27.289359,36.893987,12],[27.28918,36.87635,16],[27.2764,36.8808,16],[27.2665516,36.8746295,20],[27.2289296,36.8533873,15],[27.204109,36.846113,28],[27.1748298,36.8888846,22],[27.095753,36.8084185,14],[27.0557816,36.8108172,22],[26.9602035,36.7470663,14],[26.94687,36.70305,16],[27.1307,36.6107,22],[27.1816,36.5761,20],[27.1333,36.6111,22],[27.29032,36.89328,28],[27.29045,36.892995,12],[27.284772,36.88968,24],[27.28850,36.88994,34],[27.28464,36.89070,38],[27.288503,36.893653,17],[27.288187,36.89265,20],[27.288075,36.892542,6],[27.28881,36.89333,12],[27.28861,36.89292,14],[27.28821,36.89322,12],[27.287305,36.894413,6],[27.2901,36.8963,150],[27.29097,36.89472,16],[27.29079,36.89457,16],[27.29159,36.89481,28],[26.98781,36.75022,25],[27.09594,36.80786,30],[27.2572,36.8757,95],[27.316876,36.844935,12],[27.316478,36.844688,8],[27.316597,36.844714,8]];
+var CLEAR=[[26.9626012,36.7738561,18],[26.9490891,36.6839773,18],[27.1875971,36.8371065,5],[27.2930417,36.8937479,18],[27.289403,36.8907246,14],[27.28612,36.8911518,12],[27.2857191,36.8883072,15],[27.2930376,36.8930511,18],[27.2917443,36.8944349,12],[27.291118,36.892766,10],[27.287592,36.892808,12],[27.289359,36.893987,12],[27.28918,36.87635,16],[27.2764,36.8808,16],[27.2665516,36.8746295,20],[27.2289296,36.8533873,27],[27.204109,36.846113,28],[27.1748298,36.8888846,22],[27.095753,36.8084185,14],[27.0557816,36.8108172,22],[26.9602035,36.7470663,14],[26.94687,36.70305,16],[27.1307,36.6107,22],[27.1816,36.5761,20],[27.1333,36.6111,22],[27.29032,36.89328,28],[27.29045,36.892995,12],[27.284772,36.88968,24],[27.28850,36.88994,34],[27.28464,36.89070,38],[27.288503,36.893653,17],[27.288187,36.89265,20],[27.288075,36.892542,6],[27.28881,36.89333,12],[27.28861,36.89292,14],[27.28821,36.89322,12],[27.287305,36.894413,6],[27.2901,36.8963,150],[27.29097,36.89472,16],[27.29079,36.89457,16],[27.29159,36.89481,28],[26.98781,36.75022,25],[27.09594,36.80786,30],[27.2572,36.8757,95],[27.316876,36.844935,12],[27.316478,36.844688,8],[27.316597,36.844714,8]];
 function splitBuildings(buf,z,tx,ty){
   var b=new Uint8Array(buf),r=pbR(b,0,b.length),keep=[],lay=null,cl=null;
   while(r.p<r.e){var st=r.p,k=vi(r);if(k===26){var l=vi(r),s=r.p;r.p+=l;var q=pbR(b,s,s+l),nm='';
@@ -774,118 +774,531 @@ function vehGeo(T,kind,body,accent){
   var g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(N,3));g.setAttribute('color',new T.Float32BufferAttribute(C,3));return g}
 
 function addTraffic(T,scene,mat,O,sc){
-  var R=ISLAND_ROUTES.map(function(rt){
-    var oneWay=!!rt[0],f=rt[1],pts=[];
-    for(var i=0;i<f.length;i+=2){
-      var c=[f[i],f[i+1]],m=maplibregl.MercatorCoordinate.fromLngLat(c,0);
-      pts.push({c:c,x:(m.x-O.x)/sc,z:(m.y-O.y)/sc,d:0,e:null});
-    }
-    for(var i=1;i<pts.length;i++)pts[i].d=pts[i-1].d+Math.hypot(pts[i].x-pts[i-1].x,pts[i].z-pts[i-1].z);
-    return {oneWay:oneWay,pts:pts,len:pts[pts.length-1].d};
-  });
-  function at(rt,d){
-    var pts=rt.pts,L=rt.len;d=Math.max(0,Math.min(L,d));
-    var lo=0,hi=pts.length-1;while(lo+1<hi){var md=(lo+hi)>>1;if(pts[md].d<=d)lo=md;else hi=md}
-    var a=pts[lo],b=pts[hi],t=(d-a.d)/((b.d-a.d)||1);
-    return [a.x+(b.x-a.x)*t,(a.e||0)+((b.e||0)-(a.e||0))*t,a.z+(b.z-a.z)*t];
+  var R=[],grid=new Map(),chunks=[],V=[];
+  var seed=32617,loaded=false,last=0,lastRefresh=-1e9,lastFill=-1e9,epoch=1;
+  var lastX=1e9,lastZ=1e9,lastZoom=-1,readyTime=0;
+  function rnd(){seed=(seed*16807)%2147483647;return (seed-1)/2147483646}
+  function key(x,z){return x+','+z}
+  function city(c){return c[0]>=27.272&&c[0]<=27.304&&c[1]>=36.879&&c[1]<=36.908}
+  function coastal(c){return city(c)||c[1]>36.875&&c[0]>27.29||c[1]>36.845&&c[1]<36.895&&c[0]>27.07&&c[0]<27.23}
+
+  var palette=['#ffffff','#c2c7cc','#d9534f','#2f7fc1','#454b52','#f4c542','#ffffff','#c96a4b'];
+  var mobile=window.matchMedia&&window.matchMedia('(max-width: 768px)').matches;
+  var MAX=mobile?220:320;
+  var pools={},dummy=new T.Object3D();
+
+  function pool(name,kind,color,accent,capacity,scale){
+    var geo=vehGeo(T,kind,color,accent);
+    var mesh=new T.InstancedMesh(geo,mat,capacity);
+    mesh.name='traffic-'+name;
+    mesh.count=0;mesh.frustumCulled=false;
+    mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
+    scene.add(mesh);
+    return pools[name]={mesh:mesh,scale:scale,n:0,kind:kind};
   }
-  var cv=document.createElement('canvas');cv.width=cv.height=64;var cx=cv.getContext('2d'),gr=cx.createRadialGradient(32,32,4,32,32,32);gr.addColorStop(0,'rgba(20,24,30,.5)');gr.addColorStop(1,'rgba(20,24,30,0)');cx.fillStyle=gr;cx.fillRect(0,0,64,64);
-  var shm=new T.MeshBasicMaterial({map:new T.CanvasTexture(cv),transparent:true,depthWrite:false}),shg=new T.PlaneGeometry(1,1).rotateX(-Math.PI/2);
-
-  // Shared geometries cache so 50+ vehicles stay silky-smooth on mobile
-  var gCache={};
-  function getGeo(k,b,a){var key=k+'_'+b+'_'+(a||'');return gCache[key]||(gCache[key]=vehGeo(T,k,b,a))}
-
-  // Spread-out, natural fleet across ALL 9 island routes (never a clumped train!)
-  // [routeIdx, kind, bodyColor, accentColor, startFrac, dir(+1/-1), speedMps, laneOffset]
-  var fleet=[
-    // 0: Kos-stad harbor & Leoforos Finikon (STRICTLY ONE-WAY East->West under the castle bridge!)
-    [0,'car','#ffffff',0,.04,1,8.2,0.5],[0,'bike','#2f7fc1','#e8705a',.11,1,4.0,-3.9],[0,'scoot','#7fd1c0','#f2b134',.23,1,6.4,1.2],
-    [0,'suv','#5d7352',0,.37,1,8.8,0.4],[0,'bike','#e0534f','#ffffff',.48,1,3.8,-3.9],[0,'van','#f5f2ea','#2f7fc1',.61,1,7.4,0.5],
-    [0,'car','#d9534f',0,.74,1,9.0,0.4],[0,'scoot','#f4c542','#2f5d8a',.86,1,6.8,1.3],[0,'bus','#faf8f2','#1d63b8',.93,1,6.8,0.5],
-    // 1: Kos-stad inner streets
-    [1,'car','#2f7fc1',0,.08,1,7.8,2.1],[1,'scoot','#e8705a','#f4f1ea',.31,-1,6.2,2.1],[1,'van','#ffffff','#c96a4b',.55,1,7.2,2.1],
-    [1,'car','#dec89f',0,.76,-1,8.4,2.1],[1,'suv','#2f4858',0,.92,1,8.0,2.1],
-    // 2: Psalidi -> Agios Fokas -> Therma coastal road
-    [2,'car','#ffffff',0,.07,1,11.5,2.3],[2,'bus','#faf8f2','#c96a4b',.22,-1,9.2,2.3],[2,'bike','#4a9c6d','#f4c542',.35,1,4.4,3.8],
-    [2,'suv','#f4f2ec',0,.51,1,12.2,2.3],[2,'scoot','#6ab4e8','#ffffff',.66,-1,8.2,2.3],[2,'car','#d9534f',0,.82,1,11.8,2.3],
-    // 3: Main island highway (Kos-stad -> Zipari -> Pyli -> Antimachia -> Airport -> Kefalos)
-    [3,'bus','#faf8f2','#1d63b8',.03,1,15.5,2.5],[3,'car','#c2c7cc',0,.09,-1,18.0,2.5],[3,'suv','#5d7352',0,.15,1,17.2,2.5],
-    [3,'van','#f5f2ea','#1d63b8',.22,-1,15.8,2.5],[3,'car','#ffffff',0,.28,1,19.0,2.5],[3,'scoot','#f4c542','#2f5d8a',.35,-1,11.5,2.5],
-    [3,'bus','#faf8f2','#d47a46',.42,1,15.0,2.5],[3,'car','#2f7fc1',0,.49,-1,18.5,2.5],[3,'suv','#c96a4b',0,.56,1,17.8,2.5],
-    [3,'car','#d9534f',0,.63,-1,19.2,2.5],[3,'van','#ffffff',0,.70,1,16.0,2.5],[3,'car','#dec89f',0,.78,-1,18.4,2.5],
-    [3,'bus','#faf8f2','#1d63b8',.85,1,15.2,2.5],[3,'suv','#2f4858',0,.92,-1,17.5,2.5],
-    // 4: Tigaki road
-    [4,'car','#ffffff',0,.14,1,11.2,2.2],[4,'scoot','#7fd1c0','#f2b134',.45,-1,8.0,2.2],[4,'bus','#faf8f2','#1d63b8',.78,1,9.5,2.2],
-    // 5: Marmari road
-    [5,'suv','#f4f2ec',0,.21,1,11.0,2.2],[5,'car','#2f7fc1',0,.67,-1,11.8,2.2],
-    // 6: Mastichari road
-    [6,'bus','#faf8f2','#1d63b8',.16,1,11.0,2.3],[6,'car','#d9534f',0,.52,-1,12.5,2.3],[6,'van','#f5f2ea','#5d7352',.83,1,10.8,2.3],
-    // 7: Kardamena road
-    [7,'car','#ffffff',0,.12,1,12.2,2.3],[7,'bus','#faf8f2','#c96a4b',.38,-1,10.5,2.3],[7,'scoot','#e8705a','#ffffff',.64,1,8.5,2.3],[7,'suv','#5d7352',0,.88,-1,12.8,2.3],
-    // 8: Zia mountain road
-    [8,'suv','#c96a4b',0,.18,1,9.5,2.1],[8,'car','#ffffff',0,.49,-1,10.2,2.1],[8,'scoot','#f4c542','#2f5d8a',.79,1,7.8,2.1],
-    // Extra well-spaced island highway & village vehicles so every region of Kos feels alive
-    [0,'car','#c2c7cc',0,.17,1,8.5,0.5],[0,'bike','#f4c542','#2f5d8a',.69,1,3.9,-3.9],
-    [3,'car','#ffffff',0,.06,-1,18.2,2.5],[3,'van','#f5f2ea','#c96a4b',.12,1,16.2,2.5],[3,'car','#2f7fc1',0,.18,-1,18.8,2.5],
-    [3,'scoot','#7fd1c0','#f2b134',.25,1,11.8,2.5],[3,'suv','#2f4858',0,.31,-1,17.6,2.5],[3,'car','#d9534f',0,.38,1,19.1,2.5],
-    [3,'van','#ffffff','#1d63b8',.45,-1,15.6,2.5],[3,'car','#dec89f',0,.52,1,18.3,2.5],[3,'bus','#faf8f2','#1d63b8',.59,-1,15.0,2.5],
-    [3,'suv','#5d7352',0,.66,1,17.4,2.5],[3,'car','#ffffff',0,.74,-1,18.9,2.5],[3,'scoot','#e8705a','#ffffff',.81,1,11.2,2.5],
-    [3,'car','#c2c7cc',0,.88,-1,18.0,2.5],[3,'van','#f5f2ea','#5d7352',.96,1,15.9,2.5],
-    [4,'suv','#c96a4b',0,.31,1,11.5,2.2],[4,'car','#dec89f',0,.62,-1,12.0,2.2],
-    [6,'scoot','#6ab4e8','#ffffff',.34,1,8.8,2.3],[7,'van','#ffffff','#1d63b8',.25,1,11.0,2.3],[8,'bus','#faf8f2','#d47a46',.34,1,8.4,2.1]
+  var carPools=[];
+  palette.forEach(function(c,i){
+    if(i===6)return;
+    carPools.push(pool('car-'+i,i===3||i===7?'suv':'car',c,0,MAX,1.72));
+  });
+  // Give white a larger share, as on Kos.
+  carPools.push(carPools[0]);
+  var taxi=pool('taxi','car','#f4c542',0,70,1.72);
+  var scooters=[
+    pool('scooter-0','scoot','#7fd1c0','#f2b134',MAX,2.15),
+    pool('scooter-1','scoot','#e8705a','#f4f1ea',MAX,2.15),
+    pool('scooter-2','scoot','#f4f2ec','#2f5d8a',MAX,2.15)
   ];
+  var bus=pool('ktel','bus','#faf8f2','#1d63b8',32,1.35);
 
-  var V=fleet.map(function(s){
-    var rt=R[s[0]],k=s[1],g=new T.Group(),m=new T.Mesh(getGeo(k,s[2],s[3]),mat);m.frustumCulled=false;g.add(m);
-    var sh=new T.Mesh(shg,shm);sh.frustumCulled=false;
-    var sw=k==='bus'?10.2:k==='van'?6.2:k==='suv'?5.8:k==='car'?5.2:k==='bike'?2.6:3.0;
-    var sd=k==='bus'?3.8:k==='bike'?1.3:k==='scoot'?1.6:3.0;
-    sh.scale.set(sw,1,sd);sh.position.y=.12;g.add(sh);scene.add(g);
-    var baseS=k==='bus'?1.45:k==='van'?1.55:k==='suv'?1.62:k==='car'?1.68:k==='bike'?2.2:2.25;
-    return {g:g,rt:rt,o:s[4]*rt.len,dir:s[5],spd:s[6],lane:s[7],baseS:baseS,k:k};
-  });
+  var cv=document.createElement('canvas');cv.width=cv.height=64;
+  var cx=cv.getContext('2d'),gr=cx.createRadialGradient(32,32,4,32,32,32);
+  gr.addColorStop(0,'rgba(20,24,30,.48)');gr.addColorStop(1,'rgba(20,24,30,0)');
+  cx.fillStyle=gr;cx.fillRect(0,0,64,64);
+  var shm=new T.MeshBasicMaterial({map:new T.CanvasTexture(cv),transparent:true,depthWrite:false});
+  var shadows=new T.InstancedMesh(new T.PlaneGeometry(1,1).rotateX(-Math.PI/2),shm,MAX);
+  shadows.count=0;shadows.frustumCulled=false;shadows.name='traffic-shadows';
+  shadows.instanceMatrix.setUsage(T.DynamicDrawUsage);scene.add(shadows);
+  var uniquePools=Object.keys(pools).map(function(k){return pools[k]});
 
-  function groundNear(cx,cz){
-    var rad=2600;
-    R.forEach(function(rt){
-      rt.pts.forEach(function(p){
-        if(Math.abs(p.x-cx)<rad&&Math.abs(p.z-cz)<rad){
-          var e=map.queryTerrainElevation(p.c);
-          if(e!==null&&e!==undefined)p.e=e;
-        }
-      });
-    });
+  function makeRoute(k,coords,oneWay){
+    var pts=[];
+    for(var i=0;i<coords.length;i++){
+      var c=coords[i],m=maplibregl.MercatorCoordinate.fromLngLat(c,0);
+      var x=(m.x-O.x)/sc,z=(m.y-O.y)/sc,p=pts[pts.length-1];
+      var d=p?p.d+Math.hypot(x-p.x,z-p.z):0;
+      if(p&&d-p.d<.05)continue;
+      pts.push({c:c,x:x,z:z,d:d,e:0,epoch:0});
+    }
+    if(pts.length<2)return;
+    var rt={id:R.length,k:k,pts:pts,len:pts[pts.length-1].d,oneWay:!!oneWay,next:[],vehicles:[]};
+    R.push(rt);
   }
-  var t0=performance.now(),lastG=-1e9;
-  function update(now){
+
+  function segment(rt,d){
+    var pts=rt.pts,lo=0,hi=pts.length-1;
+    while(lo+1<hi){var md=(lo+hi)>>1;if(pts[md].d<=d)lo=md;else hi=md}
+    return lo;
+  }
+  function at(rt,d,height){
+    var pts=rt.pts;
+    d=Math.max(0,Math.min(rt.len,d));
+    var i=segment(rt,d),a=pts[i],b=pts[i+1],t=(d-a.d)/((b.d-a.d)||1);
+    var e=0;
+    if(height){
+      var x=a.x+(b.x-a.x)*t,z=a.z+(b.z-a.z)*t;
+      // Query between terrain samples rather than across long road segments.
+      // Cached samples every 12 metres keep this inexpensive.
+      var q=Math.floor(d/12),r=d/12-q;
+      var e0=elev(rt,q),e1=elev(rt,q+1);
+      e=e0+(e1-e0)*r;
+      return [x,e,z];
+    }
+    return [a.x+(b.x-a.x)*t,0,a.z+(b.z-a.z)*t];
+  }
+  function elev(rt,q){
+    if(!rt.heights)rt.heights=new Map();
+    var h=rt.heights.get(q);
+    if(h&&h.epoch===epoch)return h.e;
+    var d=Math.min(rt.len,q*12),pts=rt.pts,i=segment(rt,d),a=pts[i],b=pts[i+1];
+    var t=(d-a.d)/((b.d-a.d)||1);
+    var c=[a.c[0]+(b.c[0]-a.c[0])*t,a.c[1]+(b.c[1]-a.c[1])*t];
+    var e=map.queryTerrainElevation(c);
+    if(e===null||e===undefined){return h?h.e:0}
+    rt.heights.set(q,{e:e,epoch:epoch});
+    return e;
+  }
+
+  function init(data,fallback){
+    if(fallback){
+      data.forEach(function(row){
+        var f=row[1],cs=[];
+        for(var i=0;i<f.length;i+=2)cs.push([f[i],f[i+1]]);
+        var k=3;
+        makeRoute(k,cs,!!row[0]);
+        if(!row[0])makeRoute(k,cs.slice().reverse(),false);
+      });
+    }else{
+      data.forEach(function(row){
+        var f=row[1],cs=[],x=0,y=0;
+        for(var i=0;i<f.length;i+=2){x+=f[i];y+=f[i+1];cs.push([x/100000,y/100000])}
+        makeRoute(row[0],cs,!!row[2]);
+      });
+    }
+
+    var starts=new Map();
+    R.forEach(function(rt){
+      var p=rt.pts[0],k=key(Math.floor(p.x/8),Math.floor(p.z/8));
+      if(!starts.has(k))starts.set(k,[]);
+      starts.get(k).push(rt);
+
+      for(var d=0;d<rt.len;d+=140){
+        var end=Math.min(rt.len,d+140),mid=(d+end)/2,p0=at(rt,mid,false);
+        var i=segment(rt,mid),c=rt.pts[i].c;
+        var ca=rt.pts[i],cb=rt.pts[i+1],ct=(mid-ca.d)/((cb.d-ca.d)||1);
+        var cc=[ca.c[0]+(cb.c[0]-ca.c[0])*ct,ca.c[1]+(cb.c[1]-ca.c[1])*ct];
+        var ch={rt:rt,d0:d,d1:end,x:p0[0],z:p0[2],c:cc,index:Math.round(d/140),city:city(c),coast:coastal(c),active:false,slots:[],count:0};
+        var spacing=ch.city?(rt.k>=2?40:60):(rt.k>=3?70:rt.k===2?88:135);
+        ch.spacing=spacing;
+        for(var s=d+spacing*(.15+rnd()*.5);s<end;s+=spacing*(.8+rnd()*.4))ch.slots.push(s);
+        if(!ch.slots.length&&end-d>25&&rnd()<(end-d)/spacing+.15)ch.slots.push(mid);
+        if(rt.len<35)ch.slots=ch.slots.slice(0,0);
+        chunks.push(ch);if(!rt.chunks)rt.chunks=[];rt.chunks.push(ch);
+        var gk=key(Math.floor(ch.x/500),Math.floor(ch.z/500));
+        if(!grid.has(gk))grid.set(gk,[]);
+        grid.get(gk).push(ch);
+      }
+    });
+
+    R.forEach(function(rt){
+      var p=rt.pts[rt.pts.length-1],gx=Math.floor(p.x/8),gz=Math.floor(p.z/8);
+      var before=at(rt,rt.len-5,false),ux=p.x-before[0],uz=p.z-before[2],ul=Math.hypot(ux,uz)||1;
+      for(var i=-1;i<=1;i++)for(var j=-1;j<=1;j++){
+        (starts.get(key(gx+i,gz+j))||[]).forEach(function(n){
+          var a=n.pts[0];
+          if(Math.hypot(a.x-p.x,a.z-p.z)>4.5)return;
+          var after=at(n,5,false),vx=after[0]-a.x,vz=after[2]-a.z,vl=Math.hypot(vx,vz)||1;
+          var dot=(ux*vx+uz*vz)/(ul*vl);
+          if(dot<-.75)return;
+          var score=dot+(n.k===rt.k?.6:0)+(n.k>=2?.2:0);
+          rt.next.push({rt:n,score:score});
+        });
+      }
+      rt.next.sort(function(a,b){return b.score-a.score});
+    });
+    loaded=true;readyTime=performance.now();lastRefresh=-1e9;
+    map.triggerRepaint();
+  }
+
+  var activeChunks=[],radius=1200,view={minX:0,maxX:0,minZ:0,maxZ:0,cx:0,cz:0};
+  var spatial=new Map();
+
+  function buildSpatial(){
+    spatial.clear();
+    for(var i=0;i<V.length;i++){
+      var v=V[i];if(v.dead)continue;
+      var p=at(v.rt,v.d,false),k=key(Math.floor(p[0]/30),Math.floor(p[2]/30));
+      if(!spatial.has(k))spatial.set(k,[]);
+      spatial.get(k).push({v:v,x:p[0],z:p[2]});
+    }
+  }
+  function freeAt(rt,d){
+    var p=at(rt,d,false),gx=Math.floor(p[0]/30),gz=Math.floor(p[2]/30);
+    for(var i=-1;i<=1;i++)for(var j=-1;j<=1;j++){
+      var list=spatial.get(key(gx+i,gz+j));
+      if(!list)continue;
+      for(var n=0;n<list.length;n++){
+        var o=list[n];
+        var same=o.v.rt===rt;
+        // Opposing traffic can pass in the other lane, but don't stack vehicles.
+        var min=same?25:10;
+        if(Math.hypot(o.x-p[0],o.z-p[2])<min)return false;
+      }
+    }
+    for(var i=0;i<rt.vehicles.length;i++){
+      var v=rt.vehicles[i];
+      if(!v.dead&&Math.abs(v.d-d)<25)return false;
+    }
+    return true;
+  }
+
+  function chooseNext(v){
+    var ns=v.rt.next;
+    if(!ns.length)return null;
+    if(ns.length===1||rnd()<.72)return ns[0].rt;
+    return ns[Math.min(ns.length-1,1+Math.floor(rnd()*(ns.length-1)))].rt;
+  }
+
+  function laneFor(rt,po){
+    var lane=rt.k===1?1.85:rt.k===2?2.45:2.85;
+    if(rt.oneWay)lane=rt.k>=3?.65:.8;
+    if(po.kind==='scoot')lane+=rt.oneWay?1.0:.35;
+    return lane;
+  }
+
+  function spawn(ch,d,instant){
+    if(V.length>=MAX||!freeAt(ch.rt,d))return false;
+    var rt=ch.rt,r=rnd(),po;
+    var scooterChance=ch.city?.34:ch.coast?.27:.13;
+    if(rt.k>=3&&r<.065)po=bus;
+    else if(r<.065+scooterChance)po=scooters[Math.floor(rnd()*scooters.length)];
+    else if(rnd()<.09)po=taxi;
+    else po=carPools[Math.floor(rnd()*carPools.length)];
+
+    var speed=ch.city?8.5:rt.k>=3?14.5:rt.k===2?12:9.5;
+    speed*=.82+rnd()*.32;
+    if(po.kind==='bus')speed*=.85;
+    if(po.kind==='scoot')speed*=.9;
+    var p=at(rt,d,false);
+    var v={rt:rt,d:d,pool:po,speed:speed,desired:speed,lane:laneFor(rt,po),
+      angle:null,age:instant?1:0,dead:false,fade:1,x:p[0],z:p[2],next:null,wait:0};
+    v.next=chooseNext(v);
+    V.push(v);rt.vehicles.push(v);
+    var k=key(Math.floor(p[0]/30),Math.floor(p[2]/30));
+    if(!spatial.has(k))spatial.set(k,[]);
+    spatial.get(k).push({v:v,x:p[0],z:p[2]});
+    return true;
+  }
+
+  function refresh(now,force){
     var z=map.getZoom(),mc=map.getCenter(),mm=maplibregl.MercatorCoordinate.fromLngLat([mc.lng,mc.lat],0);
     var cx=(mm.x-O.x)/sc,cz=(mm.y-O.y)/sc;
-    if(now-lastG>1800){lastG=now;groundNear(cx,cz)}
-    var dt=(now-t0)/1000,cull=z>15.5?1400:z>14?2800:5200;
-    var zBoost=z<14.2?1.65:z<15.5?1.28:1.0;
-    V.forEach(function(v){
-      var L=v.rt.len,raw=(v.o+v.dir*dt*v.spd)%L;if(raw<0)raw+=L;
-      var p=at(v.rt,raw);
-      if(Math.abs(p[0]-cx)>cull||Math.abs(p[2]-cz)>cull){v.g.visible=false;return}
-      v.g.visible=true;
-      var step=Math.min(4,L*.02),a=at(v.rt,raw-step*v.dir),b=at(v.rt,raw+step*v.dir);
-      var dx=b[0]-a[0],dz=b[2]-a[2],l=Math.hypot(dx,dz)||1;
-      var f=Math.max(0,Math.min(1,raw/18,(L-raw)/18));f=f*f*(3-2*f);
-      // Right-hand-drive offset (+lane to the right of travel direction)
-      var rx=-dz/l,rz=dx/l;
-      v.g.position.set(p[0]+rx*v.lane,p[1]+.16,p[2]+rz*v.lane);
-      v.g.rotation.y=Math.atan2(-dz,dx);
-      v.g.scale.setScalar(Math.max(.001,v.baseS*zBoost*f));
+    var canvas=map.getCanvas(),w=canvas.clientWidth||390,h=canvas.clientHeight||844;
+    var minX=cx,maxX=cx,minZ=cz,maxZ=cz;
+    var limit=z>=17?650:z>=16?1100:z>=15?1900:z>=14?3200:5200;
+    [[0,0],[w*.5,0],[w,0],[0,h*.5],[w,h*.5],[0,h],[w*.5,h],[w,h]].forEach(function(q){
+      var ll=map.unproject(q),m=maplibregl.MercatorCoordinate.fromLngLat(ll,0);
+      var x=(m.x-O.x)/sc,zz=(m.y-O.y)/sc;
+      x=Math.max(cx-limit,Math.min(cx+limit,x));
+      zz=Math.max(cz-limit,Math.min(cz+limit,zz));
+      minX=Math.min(minX,x);maxX=Math.max(maxX,x);minZ=Math.min(minZ,zz);maxZ=Math.max(maxZ,zz);
     });
+    var margin=100;
+    minX-=margin;maxX+=margin;minZ-=margin;maxZ+=margin;
+    var jumped=Math.hypot(cx-lastX,cz-lastZ)>Math.max(300,limit*.65)||Math.abs(z-lastZoom)>1.5;
+    view={minX:minX,maxX:maxX,minZ:minZ,maxZ:maxZ,cx:cx,cz:cz};
+    lastX=cx;lastZ=cz;lastZoom=z;
+
+    V.forEach(function(v){
+      var p=at(v.rt,v.d,false);
+      if(p[0]<minX-180||p[0]>maxX+180||p[2]<minZ-180||p[2]>maxZ+180)v.dead=true;
+    });
+    clean();
+
+    activeChunks.forEach(function(ch){ch.active=false});
+    activeChunks=[];
+    for(var gx=Math.floor((minX-150)/500);gx<=Math.floor((maxX+150)/500);gx++){
+      for(var gz=Math.floor((minZ-150)/500);gz<=Math.floor((maxZ+150)/500);gz++){
+        (grid.get(key(gx,gz))||[]).forEach(function(ch){
+          var centerDist=Math.hypot(ch.x-cx,ch.z-cz);
+          var screen=map.project(ch.c);
+          var pxMargin=Math.max(70,180*Math.pow(2,z)/62600);
+          var onScreen=screen.x>-pxMargin&&screen.x<w+pxMargin&&screen.y>-pxMargin&&screen.y<h+pxMargin;
+          if(onScreen&&ch.x>=minX-70&&ch.x<=maxX+70&&ch.z>=minZ-70&&ch.z<=maxZ+70&&ch.slots.length){
+            ch.dist=centerDist-ch.rt.k*35-(ch.city?80:0);
+            ch.active=true;activeChunks.push(ch);
+          }
+        });
+      }
+    }
+
+    var total=0;
+    activeChunks.forEach(function(ch){total+=ch.slots.length});
+    // Thin traffic uniformly over wide views while retaining dense close-up traffic.
+    var fraction=Math.min(1,MAX*.88/Math.max(1,total));
+    activeChunks.sort(function(a,b){return a.dist-b.dist});
+    if(V.length>=MAX*.8){
+      V.forEach(function(v){
+        var ll=new maplibregl.MercatorCoordinate(O.x+v.x*sc,O.y+v.z*sc,0).toLngLat();
+        var pr=map.project(ll);
+        if(pr.x<-100||pr.x>w+100||pr.y<-100||pr.y>h+100)v.dead=true;
+      });
+      clean();
+    }
+
+    var counts=new Map();
+    // Index active vehicles by route and chunk.
+    var byRoute=new Map();
+    activeChunks.forEach(function(ch){
+      ch.count=0;
+      if(!byRoute.has(ch.rt.id))byRoute.set(ch.rt.id,[]);
+      byRoute.get(ch.rt.id).push(ch);
+    });
+    V.forEach(function(v){
+      var list=byRoute.get(v.rt.id);
+      if(!list)return;
+      var idx=Math.floor(v.d/140);
+      var ch=v.rt.chunks&&v.rt.chunks[idx];
+      if(ch&&ch.active)ch.count++;
+    });
+
+    buildSpatial();
+    // Multiple passes distribute vehicles across the view even when capped.
+    for(var pass=0;pass<4&&V.length<MAX;pass++){
+      for(var i=0;i<activeChunks.length&&V.length<MAX;i++){
+        var ch=activeChunks[i];
+        if(ch.target===undefined||force||jumped||Math.abs((ch.fraction||0)-fraction)>.15){
+          var exact=ch.slots.length*fraction;
+          ch.target=Math.floor(exact)+(rnd()<exact%1?1:0);
+          ch.fraction=fraction;
+        }
+        if(ch.count>=ch.target)continue;
+        var start=Math.floor(rnd()*ch.slots.length),spawned=false;
+        for(var j=0;j<ch.slots.length;j++){
+          var s=ch.slots[(start+j)%ch.slots.length];
+          var d=s;
+          if(pass>0)d=ch.d0+3+rnd()*Math.max(1,ch.d1-ch.d0-6);
+          // Initial population uses stable spatial distribution.
+          if(spawn(ch,d,force||jumped||now-readyTime<1200)){
+            ch.count++;spawned=true;break;
+          }
+        }
+      }
+    }
+    // Remove stale terrain cache entries periodically.
   }
-  var on=false,raf=0,live=false,last=0;
+
+  function clean(){
+    var touched=new Set();
+    for(var i=0;i<V.length;i++)if(V[i].dead)touched.add(V[i].rt);
+    V=V.filter(function(v){return !v.dead});
+    touched.forEach(function(rt){rt.vehicles=rt.vehicles.filter(function(v){return !v.dead&&v.rt===rt})});
+  }
+
+  function angleDiff(a,b){
+    var d=b-a;
+    while(d>Math.PI)d-=Math.PI*2;
+    while(d<-Math.PI)d+=Math.PI*2;
+    return d;
+  }
+
+  function update(now){
+    if(!loaded)return;
+    var dt=last?Math.min(.1,Math.max(0,(now-last)/1000)):0;
+    last=now;
+    if(now-lastRefresh>2500){
+      lastRefresh=now;epoch++;
+      // Bound cache memory after long navigation sessions.
+      R.forEach(function(rt){if(rt.heights&&rt.heights.size>0){
+        var first=rt.heights.values().next().value;
+        if(first&&first.epoch<epoch-8)rt.heights.clear();
+      }});
+    }
+    var mc=map.getCenter(),mm=maplibregl.MercatorCoordinate.fromLngLat([mc.lng,mc.lat],0);
+    var cx=(mm.x-O.x)/sc,cz=(mm.y-O.y)/sc,z=map.getZoom();
+    var moved=Math.hypot(cx-lastX,cz-lastZ);
+    if(lastFill<0){
+      refresh(now,true);lastFill=now;
+    }else if(moved>Math.max(60,radius*.08)||Math.abs(z-lastZoom)>.25||now-lastFill>1400){
+      refresh(now,false);lastFill=now;
+    }
+    radius=Math.max(300,Math.min(5000,Math.max(view.maxX-view.minX,view.maxZ-view.minZ)*.5));
+
+    // Keep a safe following distance; faster vehicles slow down behind others.
+    var routes=new Set();
+    for(var i=0;i<V.length;i++)routes.add(V[i].rt);
+    routes.forEach(function(rt){
+      rt.vehicles=rt.vehicles.filter(function(v){return !v.dead&&v.rt===rt});
+      rt.vehicles.sort(function(a,b){return a.d-b.d});
+    });
+
+    // Separate vehicles converging on the same junction from different routes.
+    var nearby=new Map();
+    V.forEach(function(v){
+      var p=at(v.rt,v.d,false);
+      v.cx=p[0];v.cz=p[2];
+      var k=key(Math.floor(p[0]/20),Math.floor(p[2]/20));
+      if(!nearby.has(k))nearby.set(k,[]);
+      nearby.get(k).push(v);
+    });
+
+    for(var i=0;i<V.length;i++){
+      var v=V[i];if(v.dead)continue;
+      var rt=v.rt,idx=rt.vehicles.indexOf(v),lead=idx>=0?rt.vehicles[idx+1]:null;
+      var target=v.desired*(1+.06*Math.sin(now*.00035+i*1.7));
+      var gap=Infinity;
+      if(lead&&!lead.dead)gap=lead.d-v.d;
+      else if(v.next){
+        for(var j=0;j<v.next.vehicles.length;j++){
+          var n=v.next.vehicles[j];
+          if(!n.dead&&n.rt===v.next)gap=Math.min(gap,rt.len-v.d+n.d);
+        }
+      }
+      if(gap>24&&dt>0){
+        var ahead=at(rt,Math.min(rt.len,v.d+4),false);
+        var fx=ahead[0]-v.cx,fz=ahead[2]-v.cz;
+        if(Math.hypot(fx,fz)<.5&&v.next){
+          var np=at(v.next,4,false);fx=np[0]-v.cx;fz=np[2]-v.cz;
+        }
+        var fl=Math.hypot(fx,fz)||1;fx/=fl;fz/=fl;
+        var gx=Math.floor(v.cx/20),gz=Math.floor(v.cz/20);
+        for(var ix=-1;ix<=1;ix++)for(var iz=-1;iz<=1;iz++){
+          var ns=nearby.get(key(gx+ix,gz+iz));
+          if(!ns)continue;
+          for(var ni=0;ni<ns.length;ni++){
+            var other=ns[ni];
+            if(other===v||other.dead||other.rt===rt)continue;
+            var ox=other.cx-v.cx,oz=other.cz-v.cz;
+            var along=ox*fx+oz*fz,side=Math.abs(-ox*fz+oz*fx);
+            if(along<=0||along>20||side>2.6)continue;
+            // Yield only to traffic travelling in a similar direction.
+            var oa=other.angle;
+            if(oa===null)continue;
+            var alignment=Math.cos(oa)*fx-Math.sin(oa)*fz;
+            if(alignment>.3)gap=Math.min(gap,along+3);
+          }
+        }
+      }
+      var safe=v.pool.kind==='bus'||lead&&lead.pool.kind==='bus'?23:17;
+      if(gap<safe+18){
+        target=Math.min(target,Math.max(0,(gap-safe)/18)*v.desired);
+      }
+      if(gap<safe+5)v.wait+=dt;else v.wait=0;
+      v.speed+=(target-v.speed)*Math.min(1,dt*3.5);
+      // Never allow a follower to drive through the vehicle ahead.
+      var advance=v.speed*dt;
+      if(gap<Infinity)advance=Math.min(advance,Math.max(0,gap-safe+3));
+      v.d+=advance;v.age+=dt;
+
+      if(v.d>=rt.len){
+        if(v.next){
+          var remain=v.d-rt.len;
+          var pos=rt.vehicles.indexOf(v);
+          if(pos>=0)rt.vehicles.splice(pos,1);
+          v.rt=v.next;v.d=Math.min(remain,v.rt.len);
+          v.rt.vehicles.push(v);v.next=chooseNext(v);
+        }else v.dead=true;
+      }
+      // Resolve rare intersection deadlocks by fading the waiting vehicle out.
+      if(v.wait>5)v.dead=true;
+    }
+    clean();
+
+    uniquePools.forEach(function(p){p.n=0});
+    var boost=z>=17?1:Math.min(3.0,Math.pow(2,(17-z)*.43));
+    var ns=0;
+    for(var i=0;i<V.length;i++){
+      var v=V[i],rt=v.rt;
+      var p=at(rt,v.d,true);
+      var a,b;
+      if(v.d<4||v.d>rt.len-4){
+        a=at(rt,Math.max(0,v.d-3),false);b=at(rt,Math.min(rt.len,v.d+3),false);
+      }else{
+        a=at(rt,v.d-4,false);b=at(rt,v.d+4,false);
+      }
+      var dx=b[0]-a[0],dz=b[2]-a[2],l=Math.hypot(dx,dz)||1;
+      var targetLane=laneFor(rt,v.pool);
+      v.lane+=(targetLane-v.lane)*Math.min(1,dt*3);
+      var rx=-dz/l,rz=dx/l;
+      v.x=p[0]+rx*v.lane;v.z=p[2]+rz*v.lane;
+      var angle=Math.atan2(-dz,dx);
+      if(v.angle===null)v.angle=angle;
+      else v.angle+=angleDiff(v.angle,angle)*Math.min(1,dt*9+dt*.0+(dt===0?1:0));
+
+      var fade=Math.min(1,v.age);
+      if(!v.next)fade=Math.min(fade,Math.max(0,(rt.len-v.d)/12));
+      if(v.wait>4)fade=Math.min(fade,Math.max(0,5-v.wait));
+      fade=fade*fade*(3-2*fade);
+      var po=v.pool;
+      if(po.n>=po.mesh.instanceMatrix.count)continue;
+
+      // In wide views enlarge vehicles for readability; close views keep them in lane.
+      var scale=Math.max(.001,po.scale*boost*fade);
+      dummy.position.set(v.x,p[1]+.22,v.z);
+      var qi=Math.floor(v.d/12);
+      var slope=Math.atan2(elev(rt,qi+1)-elev(rt,qi),Math.max(1,Math.min(12,rt.len-qi*12)));
+      dummy.rotation.set(0,v.angle,Math.max(-.3,Math.min(.3,slope)),'YXZ');
+      dummy.scale.set(scale,scale,scale);
+      dummy.updateMatrix();
+      po.mesh.setMatrixAt(po.n++,dummy.matrix);
+
+      dummy.position.y=p[1]+.12;
+      dummy.rotation.set(0,v.angle,0,'YXZ');
+      var busK=po.kind==='bus',scK=po.kind==='scoot';
+      dummy.scale.set((busK?10:scK?2.5:5.2)*scale,(1),(busK?3.5:scK?1.3:2.8)*scale);
+      dummy.updateMatrix();
+      shadows.setMatrixAt(ns++,dummy.matrix);
+    }
+    uniquePools.forEach(function(p){
+      p.mesh.count=p.n;p.mesh.visible=p.n>0;p.mesh.instanceMatrix.needsUpdate=true;
+    });
+    shadows.count=ns;shadows.instanceMatrix.needsUpdate=true;
+  }
+
+  var script=document.createElement('script');
+  script.src='hk-kos-traffic-roads.js?v=20';
+  script.async=true;
+  script.onload=function(){
+    try{
+      if(window.HK_KOS_TRAFFIC_ROADS&&window.HK_KOS_TRAFFIC_ROADS.length)init(window.HK_KOS_TRAFFIC_ROADS,false);
+      else init(ISLAND_ROUTES,true);
+    }catch(e){console.error('Traffic road data',e)}
+  };
+  script.onerror=function(){init(ISLAND_ROUTES,true)};
+  document.head.appendChild(script);
+
+  var raf=0,live=false,lastTick=0;
   function near(){return map.getZoom()>=12.8}
-  function tick(now){raf=0;if(!live||!near())return;if(now-last>32){last=now;map.triggerRepaint()}raf=requestAnimationFrame(tick)}
+  function tick(now){raf=0;if(!live||!near())return;if(now-lastTick>32){lastTick=now;map.triggerRepaint()}raf=requestAnimationFrame(tick)}
   function wake(){if(live&&!raf&&near())raf=requestAnimationFrame(tick)}
   function go(){if(live)return;live=true;wake()}
   map.once('idle',go);setTimeout(go,3500);map.on('moveend',wake);map.on('move',wake);
-  return function(){on=near();if(!on){V.forEach(function(v){v.g.visible=false});return}update(performance.now())};
+  var render=function(){
+    if(!near()){
+      uniquePools.forEach(function(p){p.mesh.count=0;p.mesh.visible=false});
+      shadows.count=0;return;
+    }
+    update(performance.now());
+  };
+  render.inspect=function(){
+    return {loaded:loaded,routes:R.length,vehicles:V.length,activeChunks:activeChunks.length,
+      drawCalls:uniquePools.filter(function(p){return p.n>0}).length,
+      types:V.reduce(function(o,v){o[v.pool.kind]=(o[v.pool.kind]||0)+1;return o},{}),
+      sample:V.map(function(v){return {route:v.rt.id,road:v.rt.k,d:v.d,x:v.x,z:v.z,angle:v.angle,lane:v.lane,speed:v.speed,kind:v.pool.kind}}),
+      finikon:V.filter(function(v){return v.rt.k===4}).map(function(v){return {d:v.d,x:v.x,z:v.z}}),
+      finikonRoutes:R.filter(function(r){return r.k===4}).map(function(r){return r.pts.map(function(p){return p.c})})};
+  };
+  return render;
 }
 
 // Custom 3D architectural model: Historic Stone Arched Bridge at Kasteel Neratzia (Het kasteelbruggetje)
@@ -3420,6 +3833,57 @@ function plakaTurkishPines(T,g,list,detail){
         });
       }
 
+
+    function hkBeach(T,g,len,depth,colors){
+      var N=40,prev=null;
+      function point(i,f){
+        var a=i/N*Math.PI*2;
+        var cs=Math.cos(a),sn=Math.sin(a);
+        // Rounded elongated beach strip
+        var x=Math.sign(cs)*Math.pow(Math.abs(cs),.65)*len*.5;
+        var z=Math.sign(sn)*Math.pow(Math.abs(sn),.75)*depth*.5;
+        return [x*f,z*f];
+      }
+      for(var ri=1;ri<=3;ri++){
+        var f=ri/3,ring=[];
+        for(var i=0;i<N;i++){
+          var p=point(i,f);
+          ring.push([p[0],ri===3?.12:.55,p[1]]);
+        }
+        for(var i=0;i<N;i++){
+          var j=(i+1)%N,c=(i+ri)%4===0?'#E6D2A8':'#EBD8B1';
+          if(!prev)g.tri([0,.55,0],ring[j],ring[i],c);
+          else {g.tri(prev[i],ring[j],ring[i],c);g.tri(prev[i],prev[j],ring[j],c)}
+          if(ri===3)g.quad(ring[i],ring[j],[ring[j][0],-5,ring[j][2]],[ring[i][0],-5,ring[i][2]],'#D8C39B');
+        }
+        prev=ring;
+      }
+      var xs=[-12,-6,0,6,12];
+      [-2.8,2.8].forEach(function(z,row){
+        xs.forEach(function(x,i){
+          var col=colors[(i+row)%colors.length];
+          [-.85,.85].forEach(function(off,j){
+            var bx=x+off;
+            // Wooden frame, legs, cushion, raised backrest and small pillow
+            g.box(bx-.57,.55,z-1.45,bx+.57,.95,z+1.35,'#A78055');
+            g.box(bx-.52,.95,z-1.4,bx+.52,1.12,z+.55,'#F7F3E8');
+            g.box(bx-.40,1.12,z-1.15,bx+.40,1.16,z+.35,j?'#F1E8D5':col);
+            g.add(new T.BoxGeometry(1.04,.17,1.05),'#F7F3E8',bx,1.35,z+.98,-.65,0,0);
+            g.add(new T.BoxGeometry(.65,.14,.38), '#FFFFFF',bx,1.66,z+1.25,-.65,0,0);
+          });
+          // Parasol centered just behind the pair
+          var px=x,pz=z+.15;
+          g.cyl(.07,.09,3.25,7,'#F4EFE3',px,2.15,pz+1.75);
+          for(var k=0;k<8;k++){
+            var a=k*Math.PI/4,b=(k+1)*Math.PI/4,r=2.35;
+            var p1=[px+Math.cos(a)*r,3.15,pz+1.75+Math.sin(a)*r];
+            var p2=[px+Math.cos(b)*r,3.15,pz+1.75+Math.sin(b)*r];
+            g.tri([px,4.05,pz+1.75],p2,p1,k%2?'#FAF5E8':col);
+          }
+          g.cyl(.02,.12,.25,6,'#F4EFE3',px,4.15,pz+1.75);
+        });
+      });
+    }
 function buildIslandLandmarks(T){
   var WH='#FAF7F0',CR='#EDE4D3',CR2='#DFD3BC',ST='#CBB795',ST2='#B8A17C',ST3='#E4D5B8',MB='#F7F4EC',MB2='#E6DFCD',
       RF='#B6593C',RF2='#C96A4A',BL='#1E64BE',BL2='#2C78D4',DK='#26201A',GR='#567846',PAV='#DDD2BC',OC='#D39169',
@@ -3758,17 +4222,193 @@ function buildIslandLandmarks(T){
       });
     })},
 
-    {id:'haihoutes', p:[27.2289296,36.8533873], r:10*Math.PI/180, s:1, geo:mkGeo(T,function(g){
-      // Haihoutes mountain hamlet: stone kafenion + ruined stone cottages + pine slope
-      g.box(-12,-5,-10, 12,0.4,10, '#C8BC9E');
-      g.box(-9,0.4,-7, -1,4.6,-1, ST, ST3);
-      g.roof(-9.4,-7.4, -0.6,-0.6, 4.6,6.8, false, RF, RF2);
-      // Shaded pergola terrace
-      g.box(-9,0.4,-1, -1,3.2,3.5, '#8A6744', '#5A7B47');
-      // Ruined mountain stone cottage
-      g.box(3,0.4,-6, 10,3.2,-5, ST2); g.box(3,0.4,1, 10,2.6,2, ST2); g.box(9,0.4,-6, 10,3.6,2, ST);
-      g.pine(-8,0.4,7,10); g.olive(6,0.4,6.5,2.6); g.cypress(10,0.4,-8,9);
+    {id:'haihoutes', p:[27.2289296,36.8533873], r:0, s:1, geo:mkGeo(T,function(g){
+      // Haihoutes: three flat-roofed buildings with solar panels, a paved courtyard
+      // shaded by a large tree, and surrounding roofless stone ruins.
+      (function(){
+        var seed=481;
+        function rnd(){seed=(seed*16807)%2147483647;return (seed-1)/2147483646}
+        function pick(a){return a[Math.floor(rnd()*a.length)]}
+        var stones=['#A9957C','#B6A184','#968570','#C1AC90','#A58C75','#B09A83'];
+        var pink='#D8B5A8',pale='#E5D8C5',stone='#B3A08A';
+        function H(x,z){return .8-.097*x+.367*z}
+        function box(x0,y0,z0,x1,y1,z1,c,t){g.box(x0,y0,z0,x1,y1,z1,c,t||c)}
+        function blob(x,y,z,sx,sy,sz,c){
+          g.add(new T.IcosahedronGeometry(1,1),c,x,y,z,0,rnd()*6.28,0,sx,sy,sz);
+        }
+        // Sloping dry ground and patches of grass
+        var N=28,prev=null;
+        for(var ri=1;ri<=4;ri++){
+          var f=ri/4,ring=[];
+          for(var i=0;i<N;i++){
+            var an=i/N*Math.PI*2,k=1+.05*Math.sin(an*3)+.035*Math.cos(an*5);
+            var x=Math.cos(an)*27*f*k,z=Math.sin(an)*20*f*k;
+            ring.push([x,H(x,z)-(ri===4?.5:0),z]);
+          }
+          for(var i=0;i<N;i++){
+            var j=(i+1)%N;
+            var c=pick(['#B7AA7D','#A9A575','#BEB084','#9FA16F','#B1A57A']);
+            if(prev){g.tri(prev[i],ring[j],ring[i],c);g.tri(prev[i],prev[j],ring[j],c)}
+            else g.tri([0,H(0,0),0],ring[j],ring[i],c);
+            if(ri===4){
+              var a=ring[i],b=ring[j];
+              g.quad(a,b,[b[0],-12,b[2]],[a[0],-12,a[2]],'#9D8D71');
+            }
+          }
+          prev=ring;
+        }
+        function wall(a,b,h,thick,base){
+          var dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz);
+          var n=Math.max(1,Math.ceil(len/1.8)),ang=Math.atan2(-dz,dx);
+          for(var i=0;i<n;i++){
+            var t=(i+.5)/n,x=a[0]+dx*t,z=a[1]+dz*t;
+            var y=base===undefined?H(x,z):base;
+            var hh=h*(.62+rnd()*.5);
+            g.add(new T.BoxGeometry(len/n+.05,hh+2.5,thick||.7),pick(stones),x,y+(hh-2.5)/2,z,0,ang,0);
+          }
+        }
+        function enclosure(x0,z0,x1,z1,h){
+          wall([x0,z0],[x1,z0],h,.7);
+          wall([x0,z0],[x0,z1],h*.85,.7);
+          wall([x1,z0],[x1,z1],h*.75,.7);
+          wall([x0,z1],[x0+(x1-x0)*.38,z1],h*.7,.7);
+          wall([x0+(x1-x0)*.7,z1],[x1,z1],h*.65,.7);
+        }
+        function solar(x0,z0,x1,z1,y,cols,rows){
+          box(x0-.12,y,z0-.12,x1+.12,y+.13,z1+.12,'#D5D6D0');
+          for(var i=0;i<cols;i++)for(var j=0;j<rows;j++){
+            var a=x0+(x1-x0)*i/cols,b=x0+(x1-x0)*(i+1)/cols;
+            var c=z0+(z1-z0)*j/rows,d=z0+(z1-z0)*(j+1)/rows;
+            box(a+.06,y+.13,c+.06,b-.06,y+.20,d-.06,(i+j)%3===0?'#293744':'#202D3B');
+          }
+        }
+        function building(x0,z0,x1,z1,y,h,upper,lower){
+          box(x0,y-5,z0,x1,y+h*.48,z1,lower||stone);
+          box(x0,y+h*.48,z0,x1,y+h,z1,upper);
+          // Exposed stone joints on the front and side facades
+          for(var yy=.35;yy<h-.2;yy+=.85){
+            for(var x=x0+.3;x<x1-.5;x+=1.45){
+              if(yy>h*.48&&upper!==stone)continue;
+              box(x,y+yy,z1,Math.min(x+1.05,x1-.1),y+yy+.36,z1+.045,pick(stones));
+            }
+            for(var z=z0+.3;z<z1-.5;z+=1.45){
+              if(yy>h*.48&&upper!==stone)continue;
+              box(x1,y+yy,z,x1+.045,y+yy+.36,Math.min(z+1.05,z1-.1),pick(stones));
+            }
+          }
+          box(x0-.22,y+h,z0-.22,x1+.22,y+h+.25,z1+.22,pale,'#E7E1D5');
+        }
+        function door(x,z,y,w,h){
+          box(x-w/2-.12,y,z,x+w/2+.12,y+h+.14,z+.10,pale);
+          box(x-w/2,y,z+.10,x+w/2,y+h,z+.16,'#795538');
+        }
+        function win(x,z,y){
+          box(x-.65,y-.1,z,x+.65,y+1.35,z+.10,'#E6DCCD');
+          box(x-.48,y,z+.1,x+.48,y+1.2,z+.16,'#46565A');
+          box(x-.9,y,z+.1,x-.52,y+1.2,z+.18,'#547D78');
+          box(x+.52,y,z+.1,x+.9,y+1.2,z+.18,'#547D78');
+        }
+
+        // Upper central building: raised dusty-pink rear block and lower front terrace.
+        var y1=H(-1,-12);
+        building(-6,-14,4,-9.8,y1,5.8,pink,stone);
+        solar(-5.6,-13.7,3.5,-10.2,y1+6.06,5,2);
+        building(-6,-9.8,4,-6.5,y1,3.25,stone,stone);
+        door(-1,-6.45,y1,1.25,2.25);win(-4.1,-6.45,y1+1.1);win(2,-6.45,y1+1.1);
+        [-4,-1.5,1,2.8].forEach(function(x){win(x,-9.75,y1+4.05)});
+        box(3.5,y1+3, -13.7,4.15,y1+6.8,-13,'#E0D8C9'); // chimney
+
+        // Side access steps at the upper building
+        for(var k=0;k<5;k++)box(-7.4,y1-.2,-8.8+k*.65,-6,y1+2.5-k*.45,-8.15+k*.65,pale);
+
+        // Right-hand stone house, flat roof with two rows of solar panels
+        var y2=H(12,-5);
+        building(8.5,-10,15,-.5,y2,5.0,stone,stone);
+        solar(9.1,-9.4,14.4,-5.8,y2+5.26,3,2);
+        solar(9.1,-4.8,14.4,-1.2,y2+5.26,3,2);
+        door(11.7,-.45,y2,1.4,2.4);win(9.8,-.45,y2+3.1);win(13.4,-.45,y2+3.1);
+        // Small pale annex behind/beside the right house
+        var ya=H(6.3,-12);
+        building(5.2,-14,8,-10.5,ya,2.6,pale,stone);
+        door(6.6,-10.45,ya,1.0,1.9);
+
+        // Lower central pink-washed stone building
+        var y3=H(7,10);
+        building(2,7.5,12,12.5,y3,3.5,pink,'#B99B86');
+        solar(2.8,8.2,11.2,10.9,y3+3.76,5,2);
+        box(4,y3,7.35,5.3,y3+2.25,7.5,'#795538');
+        box(8,y3+1,7.35,9.4,y3+2.25,7.5,'#526E6C');
+
+        // Roofless stone house adjoining the upper building on its left
+        enclosure(-14,-13.5,-6,-7.5,2.8);
+        enclosure(-21,3,-14,9,2.0);
+        enclosure(-21,11,-15,16,1.5);
+        enclosure(15,4,23,10,2.2);
+        enclosure(-24,-15,-19,-10,1.8);
+        enclosure(16,-13,21,-8,1.4);
+        [[-25,2],[-20,0],[-17,-3],[-13,-5],[-7,-5]].reduce(function(a,b){wall(a,b,1.1,.65);return b});
+        wall([-25,-4],[-24,2],1.1,.65);
+        wall([-24,-4],[-20,-6],1.1,.65);
+        wall([-20,-6],[-16,-11],1.2,.65);
+        wall([-16,-11],[-14,-15],1.2,.65);
+        wall([-14,-16],[-5,-16.5],1.1,.65);
+        wall([-5,-16.5],[3,-16.5],1.1,.65);
+        wall([15,0],[23,-2],1.2,.65);
+        wall([23,-2],[21,-8],1.1,.65);
+        wall([-12,11],[-6,12],.9,.65);
+        wall([12,10],[15,8],1.0,.65);
+        wall([12,13],[16,14],1.3,.65);
+        wall([16,14],[15,17],1.0,.65);
+
+        // Stone-paved courtyard terraces
+        var paving=['#C5AE99','#BDA38F','#CFB8A0','#B49C88','#C9B29B','#D2BDA6'];
+        for(var x=-12;x<14;x+=1.6)for(var z=-5.8;z<7;z+=1.4){
+          var xx=x+.8,zz=z+.7;
+          if(((xx+.5)/13.5)*((xx+.5)/13.5)+((zz-.4)/6.8)*((zz-.4)/6.8)>1)continue;
+          // Follow each paving stone using a sloped quad.
+          var pts=[[x,z],[x+1.52,z],[x+1.52,z+1.32],[x,z+1.32]].map(function(p){return [p[0],H(p[0],p[1])+.10,p[1]]});
+          g.quad(pts[0],pts[3],pts[2],pts[1],pick(paving));
+        }
+        wall([-11,2],[-6,3],.75,.55);
+        wall([2,6],[7,5.5],.7,.55);
+        wall([7,5.5],[8,0],.7,.55);
+
+        function tree(x,z,size,lush){
+          var y=H(x,z);
+          g.cyl(.18*size,.30*size,2.8*size,7,'#796047',x,y+1.4*size,z);
+          var cols=lush?['#3E7135','#4C8039','#35652F','#5A8B40','#46783A']:['#58703C','#657C43','#4B6437','#71804A'];
+          var n=lush?11:5;
+          for(var i=0;i<n;i++){
+            var an=i*2.399,rad=i===0?0:(.9+rnd()*1.25)*size;
+            blob(x+Math.cos(an)*rad,y+(3.1+rnd()*1.5)*size,z+Math.sin(an)*rad,
+              (1.1+rnd()*.5)*size,(.9+rnd()*.5)*size,(1.1+rnd()*.5)*size,pick(cols));
+          }
+        }
+        tree(-1,-.3,1.85,true);
+        [[-23,-7,1.1],[-17,17,.9],[-7,15,1.0],[1,16,.8],[23,14,1.2],[24,-12,1.3],[13,-17,1.1],[4,-18,.8],[-11,-17,.9],[-14,0,.85],[21,1,.75],[-25,12,1.1]].forEach(function(t){tree(t[0],t[1],t[2],false)});
+        g.cypress(-23,H(-23,16),16,7);
+
+        // Small café tables and wooden chairs
+        [[5,-3.5],[6,1],[-7,-3],[-8,1],[2,4.5],[-4,4.7],[10,2]].forEach(function(t){
+          var x=t[0],z=t[1],y=H(x,z)+.1;
+          g.cyl(.13,.18,.85,6,'#72513A',x,y+.425,z);
+          box(x-.65,y+.85,z-.5,x+.65,y+.97,z+.5,'#E2D8C3');
+          [-1,1].forEach(function(d){
+            var cx=x+d*1.05;
+            box(cx-.28,y+.43,z-.28,cx+.28,y+.52,z+.28,'#896344');
+            box(cx-.23,y,z-.23,cx+.23,y+.43,z+.23,'#795638');
+            box(cx+d*.23-.06,y+.5,z-.28,cx+d*.23+.06,y+1.05,z+.28,'#896344');
+          });
+        });
+        // Flower pots along the upper terrace
+        [[-5,-5.8],[3.3,-5.8],[8.1,-.1],[1.4,7.2]].forEach(function(t){
+          var x=t[0],z=t[1],y=H(x,z);
+          g.cyl(.38,.26,.6,8,'#B56E4D',x,y+.3,z);
+          blob(x,y+.85,z,.5,.45,.5,'#5B7C3E');
+        });
+      })();
     })},
+
 
     {id:'zia', p:[27.204109,36.846113], r:-18*Math.PI/180, s:1, geo:mkGeo(T,function(g){
       // Zia mountain village: tiered whitewashed hillside houses + iconic blue-domed church + cypresses!
@@ -3833,15 +4473,235 @@ function buildIslandLandmarks(T){
     })},
 
     {id:'kasteel-palio-pyli', p:[27.1846,36.8388], r:-15*Math.PI/180, s:1, geo:mkGeo(T,function(g){
-      // Hilltop Byzantine fortress of Palio Pyli crowning a steep rocky crag!
-      g.cyl(18,23,7.5,10,ROCK,0,-0.5,0);
-      var pts=[[-14,-10],[12,-12],[16,4],[8,13],[-12,11],[-16,-1]];
-      for(var i=0;i<pts.length;i++) g.wallSeg(pts[i],pts[(i+1)%pts.length],2.8,11.5,ST2,ST3,3.5);
-      // Ruined central watchtower keep & arched fortress gate
-      g.box(-5.5,3.0,-5.5, 5.5,15.5,4.5, ST, ST3);
-      g.box(-1.6,3.5,10.5, 1.6,8.2,13.5, DK);
-      g.cyl(3.8,4.2,13.5,10,ST2,-12,6.5,-9);
-      g.cyl(3.6,4.0,13.0,10,ST2,13,6.2,4);
+      // Palio Pyli Byzantine ruins: three broken rubble-stone walls, two openings on the left,
+      // low scattered remnants and a rocky, dry hillside. No intact castle remains.
+      (function(){
+        var seed=2026;
+        function rnd(){seed=(seed*16807)%2147483647;return (seed-1)/2147483646}
+        function pick(a){return a[Math.floor(rnd()*a.length)]}
+        var masonry=['#A89880','#B5A084','#928777','#C0A685','#AA9276','#82796D','#BBA68A','#C6AF8D','#998B79','#B18E6C'];
+        var rocks=['#9F9483','#B0A18A','#8E8578','#BDAA8D','#A69A87','#C4B197','#978E80'];
+        var earth=['#AF9878','#B9A181','#A58F71','#BFA989','#AC9475'];
+        var rot=-15*Math.PI/180;
+        function H(x,z){
+          var wx=x*Math.cos(rot)+z*Math.sin(rot),wz=-x*Math.sin(rot)+z*Math.cos(rot);
+          return .9+.133*wx+.245*wz;
+        }
+        function normalTri(a,b,c,col,out){
+          var u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],v=[c[0]-a[0],c[1]-a[1],c[2]-a[2]];
+          var n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];
+          if(out&&n[0]*out[0]+n[1]*out[1]+n[2]*out[2]<0)g.tri(a,c,b,col);else g.tri(a,b,c,col);
+        }
+        function face(a,b,c,d,col,out){normalTri(a,b,c,col,out);normalTri(a,c,d,col,out)}
+        function rock(x,y,z,sx,sy,sz,col){
+          var geo=new T.IcosahedronGeometry(1,0),p=geo.attributes.position;
+          for(var i=0;i<p.count;i++){
+            var a=p.getX(i),b=p.getY(i),c=p.getZ(i);
+            var k=1+.12*Math.sin(a*5.3+b*3.7+c*4.1+x);
+            p.setXYZ(i,a*k,b*k,c*k);
+          }
+          g.add(geo,col||pick(rocks),x,y,z,(rnd()-.5)*.35,rnd()*6.28,(rnd()-.5)*.35,sx,sy,sz);
+        }
+
+        // Irregular rocky outcrop following the hillside
+        var N=24,rings=[.25,.5,.72,.88,1],grid=[[0,0]];
+        function boundary(i,f){
+          var an=i/N*Math.PI*2;
+          var irregular=1+.07*Math.sin(an*3+.7)+.05*Math.sin(an*5+1.8)+.035*Math.cos(an*7);
+          return [Math.cos(an)*21*f*irregular,Math.sin(an)*17.5*f*irregular];
+        }
+        function surface(p,f){
+          var y=H(p[0],p[1]);
+          if(f>.88)y-=2.2;
+          return [p[0],y+.16*Math.sin(p[0]*.5+p[1]*.4),p[1]];
+        }
+        var center=surface([0,0],0);
+        for(var ri=0;ri<rings.length;ri++)for(var i=0;i<N;i++){
+          var j=(i+1)%N,f=rings[ri];
+          var pa=surface(boundary(i,f),f),pb=surface(boundary(j,f),f);
+          if(ri===0)normalTri(center,pb,pa,pick(earth),[0,1,0]);
+          else{
+            var pf=rings[ri-1],pc=surface(boundary(i,pf),pf),pd=surface(boundary(j,pf),pf);
+            face(pc,pd,pb,pa,ri===rings.length-1?pick(rocks):pick(earth),[0,1,0]);
+          }
+          if(ri===rings.length-1){
+            var ba=[pa[0],-12,pa[2]],bb=[pb[0],-12,pb[2]];
+            var out=[(pa[0]+pb[0])/2,0,(pa[2]+pb[2])/2];
+            face(pa,pb,bb,ba,pick(rocks),out);
+          }
+        }
+
+        // Rough stone blocks with uneven faces
+        function stone(frame,u,v,w,du,dh,dd,col,y0){
+          var geo=new T.IcosahedronGeometry(1,0),p=geo.attributes.position;
+          for(var i=0;i<p.count;i++){
+            var px=p.getX(i),py=p.getY(i),pz=p.getZ(i);
+            var jitter=1+.10*Math.sin(px*4.7+py*5.1+pz*3.3+u*2.1+v);
+            p.setXYZ(i,px*du*.64*jitter,py*dh*.72*jitter,pz*dd*.59*jitter);
+          }
+          var x=frame.x+frame.ux*u+frame.nx*w,z=frame.z+frame.uz*u+frame.nz*w;
+          g.add(geo,col,x,y0+v,z,(rnd()-.5)*.12,frame.angle+(rnd()-.5)*.16,(rnd()-.5)*.16);
+        }
+        function profile(vals,t){
+          var q=Math.max(0,Math.min(.99999,t))*(vals.length-1),i=Math.floor(q),f=q-i;
+          return vals[i]*(1-f)+vals[i+1]*f;
+        }
+        function wall(a,b,heights,thick,holes){
+          var dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz);
+          var fr={x:a[0],z:a[1],ux:dx/len,uz:dz/len,nx:-dz/len,nz:dx/len,angle:Math.atan2(-dz,dx)};
+          holes=holes||[];
+          function pos(u,v,w){
+            var x=fr.x+fr.ux*u+fr.nx*w,z=fr.z+fr.uz*u+fr.nz*w;
+            return [x,H(fr.x+fr.ux*u,fr.z+fr.uz*u)+v,z];
+          }
+          function solid(u,v){
+            if(u<0||u>len||v>profile(heights,u/len))return false;
+            for(var k=0;k<holes.length;k++){
+              var h=holes[k],du=(u-h.c)/h.rx;
+              if(Math.abs(du)<1){
+                var top=h.spring+h.ry*Math.sqrt(1-du*du);
+                if(v>=h.bottom&&v<top)return false;
+              }
+            }
+            return true;
+          }
+          // Core divided into small cells leaves the openings actually transparent.
+          var step=.65,cols=Math.ceil(len/step),cw=len/cols;
+          for(var c=0;c<cols;c++){
+            var u0=c*cw,u1=(c+1)*cw,um=(u0+u1)/2;
+            var hh=profile(heights,um/len);
+            var intervals=[[-1.2,hh]];
+            holes.forEach(function(h){
+              var du=(um-h.c)/h.rx;
+              if(Math.abs(du)>=1)return;
+              var top=h.spring+h.ry*Math.sqrt(1-du*du),next=[];
+              intervals.forEach(function(iv){
+                if(top<=iv[0]||h.bottom>=iv[1]){next.push(iv);return}
+                if(h.bottom>iv[0])next.push([iv[0],h.bottom]);
+                if(top<iv[1])next.push([top,iv[1]]);
+              });
+              intervals=next;
+            });
+            intervals.forEach(function(iv){
+              var lo=iv[0],hi=iv[1]-.08,d=thick*.39;
+              if(hi<=lo)return;
+              var col='#897B68';
+              face(pos(u0,lo,d),pos(u1,lo,d),pos(u1,hi,d),pos(u0,hi,d),col,[fr.nx,0,fr.nz]);
+              face(pos(u1,lo,-d),pos(u0,lo,-d),pos(u0,hi,-d),pos(u1,hi,-d),col,[-fr.nx,0,-fr.nz]);
+              face(pos(u0,hi,-d),pos(u1,hi,-d),pos(u1,hi,d),pos(u0,hi,d),pick(rocks),[0,1,0]);
+              face(pos(u0,lo,-d),pos(u0,lo,d),pos(u1,lo,d),pos(u1,lo,-d),'#75695A',[0,-1,0]);
+              face(pos(u0,lo,-d),pos(u0,lo,d),pos(u0,hi,d),pos(u0,hi,-d),col,[-fr.ux,0,-fr.uz]);
+              face(pos(u1,lo,-d),pos(u1,lo,d),pos(u1,hi,d),pos(u1,hi,-d),col,[fr.ux,0,-fr.uz]);
+            });
+          }
+          // Staggered courses of irregular limestone pieces on both faces
+          for(var row=0,v=-.25;v<Math.max.apply(null,heights);row++,v+=.92){
+            for(var u=-(row%2)*.55;u<len;){
+              var width=1.0+rnd()*.95,mid=u+width/2;
+              var sh=.70+rnd()*.30;
+              u+=width;
+              if(mid<.1||mid>len-.1)continue;
+              var top=profile(heights,mid/len);
+              if(v+.18>top)continue;
+              var y=v+sh/2;
+              var hw=Math.min(width,2*mid,2*(len-mid));
+              if(!solid(mid,y)||!solid(Math.max(.01,mid-hw*.42),y)||!solid(Math.min(len-.01,mid+hw*.42),y)||
+                 !solid(mid,Math.max(-1,y-sh*.4))||(!solid(mid,y+sh*.48)&&y+sh*.48<top))continue;
+              var xx=fr.x+fr.ux*mid,zz=fr.z+fr.uz*mid;
+              stone(fr,mid,Math.min(y,top-.22),(rnd()-.5)*.18,hw*1.03,Math.min(sh,Math.max(.35,top-v+.1)),thick*(.94+rnd()*.20),pick(masonry),H(xx,zz));
+            }
+          }
+          // Rough voussoir stones around each opening
+          holes.forEach(function(h){
+            for(var k=0;k<11;k++){
+              var an=(k+.5)/11*Math.PI;
+              var u=h.c+Math.cos(an)*(h.rx+.38),v=h.spring+Math.sin(an)*(h.ry+.38);
+              if(v>profile(heights,u/len))continue;
+              var x=fr.x+fr.ux*u,z=fr.z+fr.uz*u;
+              rock(x,H(x,z)+v,z,.62,.60,thick*.57,pick(masonry));
+            }
+          });
+          // Loose stones at the foot of the wall
+          for(var k=0;k<Math.ceil(len*.65);k++){
+            var uu=rnd()*len,off=(rnd()<.5?-1:1)*(thick*.7+rnd()*1.8);
+            var rx=fr.x+fr.ux*uu+fr.nx*off,rz=fr.z+fr.uz*uu+fr.nz*off,sz=.22+rnd()*.48;
+            rock(rx,H(rx,rz)+sz*.35,rz,sz*1.3,sz*.7,sz,pick(masonry));
+          }
+        }
+
+        // Main wall 1 on the left: thick ruined vault with two clearly separated openings.
+        wall([-16,-8],[-3,-9],[7.8,9.8,10.6,10.1,8.7,9.4,9.8,8.9],2.8,[
+          {c:4.0,rx:2.15,bottom:.0,spring:3.0,ry:2.35},
+          {c:9.6,rx:1.45,bottom:1.4,spring:4.0,ry:1.45}
+        ]);
+        // Remnant of the vault roof projecting inward over the large left opening.
+        (function(){
+          var ax=-16,az=-8,bx=-3,bz=-9,dx=bx-ax,dz=bz-az,len=Math.hypot(dx,dz);
+          var ux=dx/len,uz=dz/len,nx=-uz,nz=ux;
+          // Determine which normal points into the courtyard.
+          if(nz<0){nx=-nx;nz=-nz}
+          for(var depth=0;depth<3;depth++){
+            for(var k=1;k<10;k++){
+              if(depth===2&&(k<3||k>7))continue;
+              if(depth===1&&k===9)continue;
+              var an=k/10*Math.PI;
+              var u=4.0+Math.cos(an)*2.65,v=3.0+Math.sin(an)*2.85;
+              var w=1.1+depth*.95;
+              var xx=ax+ux*u+nx*w,zz=az+uz*u+nz*w;
+              rock(xx,H(ax+ux*u,az+uz*u)+v,zz,.85,.70,.85,pick(masonry));
+            }
+          }
+        })();
+        // Shaded interiors of the two ruined vaults, as seen in the reference photo.
+        (function(){
+          var ax=-16,az=-8,bx=-3,bz=-9,dx=bx-ax,dz=bz-az,len=Math.hypot(dx,dz);
+          var ux=dx/len,uz=dz/len,nx=-uz,nz=ux;
+          if(nz<0){nx=-nx;nz=-nz}
+          function pt(u,v,w){return [ax+ux*u+nx*w,H(ax+ux*u,az+uz*u)+v,az+uz*u+nz*w]}
+          [[4.0,2.15,0,3.0,2.35],[9.6,1.45,1.4,4.0,1.45]].forEach(function(h){
+            var c=h[0],rx=h[1],lo=h[2],sp=h[3],ry=h[4];
+            var outline=[[c-rx,lo],[c+rx,lo]];
+            for(var k=0;k<=12;k++){var an=k/12*Math.PI;outline.push([c+Math.cos(an)*rx,sp+Math.sin(an)*ry])}
+            // Face the dark inner recess toward the courtyard.
+            var center=pt(c,(lo+sp)/2,-1.8);
+            for(var i=0;i<outline.length;i++){
+              var a=outline[i],b=outline[(i+1)%outline.length];
+              normalTri(center,pt(a[0],a[1],-1.8),pt(b[0],b[1],-1.8),'#514638',[nx,0,nz]);
+              face(pt(a[0],a[1],-1.0),pt(b[0],b[1],-1.0),pt(b[0],b[1],-1.8),pt(a[0],a[1],-1.8),'#655641',[0,0,0]);
+            }
+          });
+        })();
+        // Main wall 2: long,jagged rear wall descending toward the right.
+        wall([-3,-9],[12,-8],[8.9,9.6,8.2,8.7,7.1,7.8,6.6,6.9,5.4,6.0,5.2],1.65);
+        // Main wall 3: broken right-hand return.
+        wall([12,-8],[14,3],[5.2,5.8,4.4,4.7,3.2,3.7,2.2],1.45);
+
+        // Low, half-collapsed wall remnants around the perimeter
+        [[ [14,3],[13,8],3 ],[ [10,11],[4,12.5],2 ],[ [-1,12.5],[-7,11],2 ],
+          [ [-10,10],[-14,7],3 ],[ [-17,-2],[-17.3,1],2 ],[ [3,3],[7,2],2 ],
+          [ [-3,-2],[-1,-3],1 ],[ [15,-8],[17,-4],2 ],[ [5,-13],[10,-13],2 ],
+          [ [8,6],[10,5],1 ],[ [-16,7],[-16.5,2],3 ]
+        ].forEach(function(w){
+          var h=w[2],vals=[];
+          for(var i=0;i<5;i++)vals.push(Math.max(.45,h*(.45+rnd()*.65)));
+          wall(w[0],w[1],vals,.95);
+        });
+
+        // Natural limestone boulders around the edge and inside the courtyard
+        for(var i=0;i<28;i++){
+          var an=rnd()*Math.PI*2,f=i<20?.76+rnd()*.18:.15+rnd()*.55;
+          var x=Math.cos(an)*20*f,z=Math.sin(an)*16.5*f,sz=i<20?1.0+rnd()*1.8:.45+rnd()*.8;
+          rock(x,H(x,z)+sz*.18,z,sz*1.3,sz*.8,sz,pick(rocks));
+        }
+        // Low dark-green Mediterranean scrub
+        [[-8,-5],[6,-6],[-5,5],[3,7],[16,5],[-16,4],[15,-12],[-3,-13],[9,-13],[-15,10],[1,14],[8,-.5]].forEach(function(p){
+          var sz=.65+rnd()*.55;
+          for(var j=0;j<3;j++){
+            var x=p[0]+(rnd()-.5)*1.2,z=p[1]+(rnd()-.5)*1.2;
+            rock(x,H(x,z)+sz*.45,z,sz*1.15,sz*.72,sz,pick(['#465C35','#526737','#3D5232','#5C6D3D']));
+          }
+        });
+      })();
     })},
 
     {id:'toilet-pyli', p:[27.187678,36.837093], r:25*Math.PI/180, s:1, geo:mkGeo(T,function(g){
@@ -4129,13 +4989,11 @@ function buildIslandLandmarks(T){
       g.cross(6.5,15.5,4.4,.7);
     })},
 
-    {id:'cavo-paradiso', p:[26.949015,36.6839132], r:0, s:1, geo:mkGeo(T,function(g){
-      // Cavo Paradiso: dramatic golden cliff cove, bright turquoise water & straw beach parasols
-      g.box(-14,-3,-10, 14,0.4,10, SAND);
-      g.box(-14,0.4,3.5, 14,0.55,10, TURQ);
-      g.box(-14,0.4,-10, 14,6.5,-4.5, '#C4A882', '#D4BC96'); // golden backdrop cliff
-      [-9,-4.5,0,4.5,9].forEach(function(x){g.umbrella(x,0.4,0.5,'#DFC58B')});
+    {id:'cavo-paradiso', p:[26.9490891,36.6839773], r:141.3*Math.PI/180, s:1, geo:mkGeo(T,function(g){
+      // Cavo Paradiso: sunbeds and parasols following the sandy shoreline
+      hkBeach(T,g,38,13,['#D9B779','#E58B64','#3F83B5']);
     })},
+
 
     {id:'mylotopi', p:[26.9602035,36.7470663], r:15*Math.PI/180, s:1, geo:mkGeo(T,function(g){
       // Mylotopi Kefalos: whitewashed cliffside windmill + stone cafe terrace overlooking the bay!
@@ -4198,14 +5056,11 @@ function buildIslandLandmarks(T){
       g.pine(-8.5,0.5,4.5,9.5); g.cypress(10,0.5,-8,9);
     })},
 
-    {id:'limnionas', p:[26.9626012,36.7738561], r:25*Math.PI/180, s:1, geo:mkGeo(T,function(g){
-      // Limnionas sheltered fishing cove: rocky breakwater pier, colorful kaiki boat & seaside taverna
-      g.box(-12,-2,-5, 12,0.6,5, ROCK, PAV);
-      g.box(-2.8,-2,-13, 2.8,0.8,-5, ROCK, ST3); // rocky breakwater
-      g.box(-10,0.6,0, -2,4.4,4.5, WH, BL2);
-      g.umbrella(4,0.6,2.5,BL2); g.umbrella(8.5,0.6,2.5,'#F2E4C2');
-      g.boat(6.5,0.2,-8.5, 0.5, WH, '#D44C38');
+    {id:'limnionas', p:[26.9626012,36.7738561], r:-90*Math.PI/180, s:1, geo:mkGeo(T,function(g){
+      // Limnionas: sandy beach with parasols and pairs of sunbeds; sea to the east
+      hkBeach(T,g,36,13,['#3F83B5','#E3B65B','#5C9C9A']);
     })},
+
 
     // === E. NISYROS VOLCANIC ISLAND (6) ===
     {id:'nisyros', p:[27.167,36.591], r:0, s:1, geo:mkGeo(T,function(g){
