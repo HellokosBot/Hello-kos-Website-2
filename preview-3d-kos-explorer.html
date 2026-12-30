@@ -144,6 +144,17 @@ button{font:inherit;cursor:pointer;border:0;color:inherit}
 .rtabs{display:flex;gap:6px;padding:10px 15px 8px;background:#fff}
 .rtab{flex:1;height:36px;border-radius:12px;background:var(--beige);font-size:12.5px;font-weight:800;color:var(--muted);display:flex;align-items:center;justify-content:center;gap:5px}
 .rtab.on{background:var(--blue);color:#fff}
+.rtab{font-size:11.5px;padding:0 3px;line-height:1.15;text-align:center}
+.rlive{display:inline-block;width:8px;height:8px;border-radius:50%;background:#1d9b4a;box-shadow:0 0 0 3px rgba(29,155,74,.18);flex:none}
+.ritem.islive{border-color:#9fd3b0;background:#f1faf4}
+.sbadge{display:inline-block;margin-top:3px;font-size:10.5px;font-weight:800;letter-spacing:.02em;padding:2px 7px;border-radius:999px;background:#eef1f4;color:#4b5563;white-space:nowrap}
+.sbadge.soon{background:#e6eefb;color:#1f4f9a}
+.sbadge.done{background:#e3f3e8;color:#1d6b3a}
+.sbadge.live{background:#e3f3e8;color:#1d6b3a}
+.sbadge.bad{background:#fbe4e4;color:#a12626}
+.sbadge.warn{background:#fff1cc;color:#7a5410}
+.rtime{font-size:14px;font-weight:800;color:var(--ink)}
+.rgo{font-size:10.5px;font-weight:800;color:#1d6b3a;margin-top:3px}
 .rbody{flex:1;overflow-y:auto;padding:4px 15px 12px;-webkit-overflow-scrolling:touch}
 .rlist{display:flex;flex-direction:column;gap:7px}
 .ritem{width:100%;text-align:left;background:var(--beige);border:1.5px solid var(--line);border-radius:14px;padding:9px 11px;display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -216,7 +227,8 @@ button{font:inherit;cursor:pointer;border:0;color:inherit}
   <div class="rhead"><div><h2>Live radar · Kos</h2><div class="rsub" id="rSub">Live vliegtuigen & vluchten vandaag</div></div><button class="fx" id="rClose" aria-label="Sluiten">×</button></div>
   <div class="rtabs">
     <button class="rtab on" id="rTabLive" type="button">Nu in de lucht</button>
-    <button class="rtab" id="rTabDay" type="button">Vandaag op Kos (KGS)</button>
+    <button class="rtab" id="rTabArr" type="button">Aankomsten vandaag</button>
+    <button class="rtab" id="rTabDep" type="button">Vertrekken vandaag</button>
   </div>
   <div class="rbody" id="rBody"></div>
   <div class="rfoot">
@@ -1264,14 +1276,17 @@ var FLIGHTS=(function(){
     $('fDemoNote').style.display=p.demo?'block':'none';
   }
 
-  // ---------- Live Radar bottom sheet (Live planes + Today's KGS flights) ----------
-  var radarOpen=false,radarTab='live',kgsDay=null,kgsLoading=false;
+  // ---------- Live Radar bottom sheet (Nu in de lucht + Aankomsten/Vertrekken vandaag) ----------
+  var radarOpen=false,radarTab='live',radarTabChosen=false,kgsDay=null,kgsLoading=false,kgsLoadedAt=0;
   function openRadar(){
     if(sel)close();
     closeFlight();
     radarOpen=true;app.classList.add('ropen');
+    radarTabChosen=false;
+    // Als er nu niets van of naar Kos in de lucht is, meteen de aankomsten van vandaag tonen
+    radarTab=(liveState!=='laden'&&!sortedPlanes().length)?'arr':'live';
     renderRadar();
-    if(!kgsDay&&!kgsLoading)loadKgsToday();
+    if(!kgsDay||Date.now()-kgsLoadedAt>120000)loadKgsToday();
     sortedPlanes().slice(0,6).forEach(function(p){
       if(p.cs)fetchRoute(p.cs).then(function(){if(radarOpen&&radarTab==='live')renderRadar()});
     });
@@ -1285,50 +1300,139 @@ var FLIGHTS=(function(){
       return aa-bb;
     });
   }
-  function decodeAllOrigins(j){
-    var c=j&&j.contents||'';
-    if(c.indexOf('base64,')>=0){
-      var b64=c.slice(c.indexOf('base64,')+7);
-      var bin=atob(b64),bytes=new Uint8Array(bin.length);
-      for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
-      return JSON.parse(new TextDecoder('utf-8').decode(bytes));
+  function flyToPlane(p){
+    closeRadar();
+    var pos=p.now||p;
+    if(pos&&pos.lon!=null&&pos.lat!=null){
+      fly({center:[pos.lon,pos.lat],zoom:Math.max(map.getZoom(),12.6),pitch:flat?0:58,bearing:map.getBearing()});
     }
-    return JSON.parse(c);
+    openFlight(p.id);
   }
-  function fetchKgsEndpoint(ep){
-    var url='https://www.kgs-airport.gr/en/_jcr_content.'+ep+'.json';
-    var ctl=new AbortController(),to=setTimeout(function(){ctl.abort()},12000);
-    return fetch('https://api.allorigins.win/get?url='+encodeURIComponent(url),{signal:ctl.signal})
-      .then(function(r){clearTimeout(to);if(!r.ok)throw new Error('HTTP '+r.status);return r.json()})
-      .then(decodeAllOrigins)
-      .then(function(j){return (j&&j.data)||[]},function(e){clearTimeout(to);throw e});
+
+  // Kos-tijd (Europe/Athens)
+  function athensParts(ms){
+    var o={};new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Athens',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).formatToParts(new Date(ms)).forEach(function(x){o[x.type]=x.value});
+    return o;
+  }
+  function athensDate(ts){var o=athensParts(ts*1000);return o.year+'-'+o.month+'-'+o.day}
+  function athensHM(ts){if(!ts)return '';var o=athensParts(ts*1000);return o.hour+':'+o.minute}
+  function athensMidnight(){
+    var now=Math.floor(Date.now()/1000),o=athensParts(now*1000);
+    return now-((+o.hour)*3600+(+o.minute)*60+(+o.second));
+  }
+  function frUrl(mode,ts,page){
+    return 'https://api.flightradar24.com/common/v1/airport.json?code=kgs&plugin[]=schedule&plugin-setting[schedule][mode]='+mode+'&plugin-setting[schedule][timestamp]='+ts+'&page='+page+'&limit=100';
+  }
+  function fetchFr(mode,ts,page){
+    var ctl=typeof AbortController!=='undefined'?new AbortController():null;
+    var to=ctl?setTimeout(function(){ctl.abort()},12000):null;
+    return fetch(frUrl(mode,ts,page),ctl?{signal:ctl.signal}:undefined).then(function(r){
+      if(to)clearTimeout(to);
+      if(!r.ok)throw new Error('HTTP '+r.status);
+      return r.json();
+    },function(e){if(to)clearTimeout(to);throw e}).then(function(j){
+      var sch=j&&j.result&&j.result.response&&j.result.response.airport&&j.result.response.airport.pluginData&&j.result.response.airport.pluginData.schedule;
+      var m=sch&&sch[mode];
+      if(!m)throw new Error('geen schema');
+      return {data:m.data||[],pages:(m.page&&m.page.total)||1};
+    });
+  }
+  function fetchFrAll(mode,ts){
+    return fetchFr(mode,ts,1).then(function(first){
+      var all=first.data.slice(),next=[];
+      for(var p=2;p<=Math.min(first.pages,6);p++)next.push(fetchFr(mode,ts,p));
+      return Promise.all(next).then(function(rest){rest.forEach(function(r){all=all.concat(r.data)});return all});
+    });
+  }
+  function normSched(list,isArr){
+    var today=athensDate(Math.floor(Date.now()/1000)),seen={},out=[];
+    list.forEach(function(it){
+      var fl=it&&it.flight;if(!fl)return;
+      var tm=fl.time||{},sch=(tm.scheduled||{})[isArr?'arrival':'departure'];
+      if(!sch)sch=(tm.real||{})[isArr?'arrival':'departure'];
+      if(!sch||athensDate(sch)!==today)return;
+      var num=(fl.identification&&fl.identification.number&&(fl.identification.number.default||fl.identification.number.alternative))||'';
+      var key=num+'|'+sch;if(seen[key])return;seen[key]=1;
+      var ap=(fl.airport&&(isArr?fl.airport.origin:fl.airport.destination))||{};
+      var pos=ap.position||{};
+      out.push({t:sch,num:num,cs:(fl.identification&&fl.identification.callsign)||'',airline:(fl.airline&&fl.airline.name)||'',
+        city:(pos.region&&pos.region.city)||'',country:(pos.country&&pos.country.name)||'',iata:(ap.code&&ap.code.iata)||'',
+        status:fl.status||{},real:tm.real||{},est:tm.estimated||{}});
+    });
+    out.sort(function(a,b){return a.t-b.t});
+    return out;
   }
   function loadKgsToday(){
-    kgsLoading=true;if(radarOpen&&radarTab==='day')renderRadar();
-    Promise.all([fetchKgsEndpoint('arrivals'),fetchKgsEndpoint('departures')])
-      .then(function(res){kgsDay={arr:res[0],dep:res[1],ok:true};kgsLoading=false;if(radarOpen&&radarTab==='day')renderRadar()})
-      .catch(function(){kgsDay={arr:[],dep:[],ok:false};kgsLoading=false;if(radarOpen&&radarTab==='day')renderRadar()});
+    if(kgsLoading)return;
+    kgsLoading=true;if(radarOpen)renderRadar();
+    var mid=athensMidnight(),now=Math.floor(Date.now()/1000);
+    function both(ts){return Promise.all([fetchFrAll('arrivals',ts),fetchFrAll('departures',ts)])}
+    both(mid).catch(function(){return both(now)}).then(function(res){
+      kgsDay={arr:normSched(res[0],true),dep:normSched(res[1],false),ok:true};
+      kgsLoading=false;kgsLoadedAt=Date.now();if(radarOpen)renderRadar();
+    },function(){
+      kgsLoading=false;if(!kgsDay)kgsDay={arr:[],dep:[],ok:false};kgsLoadedAt=0;if(radarOpen)renderRadar();
+    });
   }
-  function fmtKgsRow(f,isArr){
-    var tm=(f.sched||'').slice(11,16)||'—';
-    var city=nlCity(f.apname||'Onbekend');
-    var land=CITY_COUNTRY[f.apname||'']||'';
-    var place=land?(city+', '+land):city;
-    var st=(f.status||'').replace(/&nbsp;/g,'').trim();
-    return '<div class="ritem"><div class="rleft"><div class="rcs">'+(f.fnr||'Vlucht')+'</div><div class="ral">'+(f.alname||'')+'</div><div class="rrt">'+(isArr?'Van: ':'Naar: ')+place+'</div></div><div class="rright"><div class="ralt">'+tm+'</div>'+(st?'<div class="rst">'+st+'</div>':'')+'</div></div>';
+  function nlSchedStatus(f,isArr){
+    var st=f.status||{},txt=String(st.text||''),gen=(((st.generic||{}).status)||{}).text||'';
+    var low=(txt+' '+gen).toLowerCase();
+    var ev=((st.generic||{}).eventTime||{}).utc;
+    var m=txt.match(/(\d{1,2}:\d{2})/),hm=m?m[1]:(ev?athensHM(ev):'');
+    if(/cancel/.test(low))return {t:'Geannuleerd',k:'bad'};
+    if(/divert/.test(low))return {t:'Omgeleid',k:'warn'};
+    if(/landed/.test(low)){var la=f.real.arrival?athensHM(f.real.arrival):hm;return {t:la?'Geland '+la:'Geland',k:'done'}}
+    if(/departed|took off/.test(low)){
+      if(isArr)return {t:'Onderweg',k:'live'};
+      var ld=f.real.departure?athensHM(f.real.departure):hm;return {t:ld?'Vertrokken '+ld:'Vertrokken',k:'done'};
+    }
+    if(/delay/.test(low))return {t:hm?'Vertraagd '+hm:'Vertraagd',k:'warn'};
+    if(/estimat|expected/.test(low)){
+      var e=isArr?(f.est.arrival||0):(f.est.departure||0);
+      var eh=hm||(e?athensHM(e):'');
+      return {t:eh?'Verwacht '+eh:'Verwacht',k:'soon'};
+    }
+    if(st.live)return {t:'Onderweg',k:'live'};
+    return {t:'Gepland',k:'plan'};
+  }
+  function liveMatch(f){
+    var cs=csKey(f.cs);if(!cs)return null;
+    var list=kosPlanes();
+    for(var i=0;i<list.length;i++){if(csKey(list[i].cs)===cs)return list[i]}
+    return null;
+  }
+  function schedRow(f,isArr){
+    var live=liveMatch(f);
+    var city=nlCity(f.city||'')||f.iata||'Onbekend';
+    var land=nlCountry(f.country||'')||CITY_COUNTRY[f.city||'']||'';
+    var place=city+(f.iata?' ('+f.iata+')':'')+(land?', '+land:'');
+    var stt=nlSchedStatus(f,isArr);
+    var el=document.createElement(live?'button':'div');
+    if(live)el.type='button';
+    el.className='ritem'+(live?' islive':'');
+    el.innerHTML='<div class="rleft"><div class="rcs">'+(live?'<span class="rlive" title="Nu in de lucht"></span>':'')+esc(f.num||'Vlucht')+'</div><div class="ral">'+esc(f.airline||'')+'</div><div class="rrt">'+esc((isArr?'Van: ':'Naar: ')+place)+'</div></div>'+
+      '<div class="rright"><div class="rtime">'+esc(athensHM(f.t))+'</div><div><span class="sbadge '+stt.k+'">'+esc(stt.t)+'</span></div>'+(live?'<div class="rgo">Nu in de lucht ›</div>':'')+'</div>';
+    if(live)el.onclick=function(){flyToPlane(live)};
+    return el;
   }
   function renderRadar(){
     var list=sortedPlanes();
-    $('rTabLive').textContent='Van / naar Kos ('+list.length+')';
+    var nArr=kgsDay&&kgsDay.ok?String(kgsDay.arr.length):(kgsLoading?'…':'–');
+    var nDep=kgsDay&&kgsDay.ok?String(kgsDay.dep.length):(kgsLoading?'…':'–');
+    $('rTabLive').textContent='Nu ('+list.length+')';
+    $('rTabArr').textContent='Aankomsten ('+nArr+')';
+    $('rTabDep').textContent='Vertrekken ('+nDep+')';
+    $('rTabLive').setAttribute('aria-label','Nu in de lucht ('+list.length+')');
     $('rTabLive').classList.toggle('on',radarTab==='live');
-    $('rTabDay').classList.toggle('on',radarTab==='day');
-    var foot=document.querySelector('.rfoot');if(foot)foot.style.display=(radarTab==='live'&&!list.length)?'none':'flex';
+    $('rTabArr').classList.toggle('on',radarTab==='arr');
+    $('rTabDep').classList.toggle('on',radarTab==='dep');
+    var foot=document.querySelector('.rfoot');if(foot)foot.style.display='flex';
     $('rSub').textContent=liveState==='live'?(list.length===1?'1 live vlucht van of naar Kos':list.length+' live vluchten van of naar Kos'):'Vluchten van en naar Kos';
     var body=$('rBody');
     if(radarTab==='live'){
       if(!list.length){
-        var msg=liveState==='laden'?'Live radar wordt geladen…':'Op dit moment zijn er geen vluchten van of naar Kos in de lucht.';
-        body.innerHTML='<div class="rempty">'+msg+'</div><div class="rempty-acts"><button class="btn b1" id="rEmptyDemo" type="button">Demo-landing bekijken</button><a class="btn b2 rkgs-link" href="https://www.kgs-airport.gr/en/flight-list" target="_blank" rel="noopener">Bekijk alle vluchten vandaag (Kos Airport) ↗</a></div>';
+        var msg=liveState==='laden'?'Live radar wordt geladen…':'Op dit moment zijn er geen vluchten van of naar Kos in de lucht. Bekijk hierboven de aankomsten en vertrekken van vandaag.';
+        body.innerHTML='<div class="rempty">'+msg+'</div><div class="rempty-acts"><button class="btn b1" id="rEmptyDemo" type="button">Demo-landing bekijken</button></div>';
         var ed=$('rEmptyDemo');if(ed)ed.onclick=function(){$('rDemo').click()};
         return;
       }
@@ -1340,33 +1444,37 @@ var FLIGHTS=(function(){
         var altM=p.ground?0:(p.now&&p.now.alt!=null?p.now.alt:p.alt||0);
         var btn=document.createElement('button');btn.type='button';btn.className='ritem';
         btn.innerHTML='<div class="rleft"><div class="rcs">'+esc(cs)+(badgeHtml(p)?" "+badgeHtml(p):"")+'</div><div class="ral">'+esc((rt&&rt.airline)||airline(p.cs)||'Vlucht van of naar Kos')+'</div><div class="rrt">'+esc(routeLine(p))+'</div></div><div class="rright"><div class="ralt">'+(p.ground?'Grond':fmt(altM)+' m')+'</div><div class="rst">'+statusOf(p)+'</div></div>';
-        btn.onclick=function(){
-          closeRadar();
-          var pos=p.now||p;
-          if(pos&&pos.lon!=null&&pos.lat!=null){
-            fly({center:[pos.lon,pos.lat],zoom:Math.max(map.getZoom(),12.6),pitch:flat?0:58,bearing:map.getBearing()});
-          }
-          openFlight(p.id);
-        };
+        btn.onclick=function(){flyToPlane(p)};
         wrap.appendChild(btn);
       });
       body.innerHTML='';body.appendChild(wrap);
     }else{
-      var h='';
-      if(kgsLoading){
-        h='<div class="rempty">Vluchten vandaag op Kos Airport worden opgehaald…</div>';
-      }else if(kgsDay&&kgsDay.ok&&(kgsDay.arr.length||kgsDay.dep.length)){
-        h+='<div class="rsec">Aankomsten vandaag ('+kgsDay.arr.length+')</div><div class="rlist">';
-        h+=kgsDay.arr.length?kgsDay.arr.map(function(f){return fmtKgsRow(f,true)}).join(''):'<div class="rempty">Geen aankomsten meer vandaag.</div>';
-        h+='</div><div class="rsec">Vertrekken vandaag ('+kgsDay.dep.length+')</div><div class="rlist">';
-        h+=kgsDay.dep.length?kgsDay.dep.map(function(f){return fmtKgsRow(f,false)}).join(''):'<div class="rempty">Geen vertrekken meer vandaag.</div>';
-        h+='</div>';
-      }else{
-        h='<div class="rempty">Het dagoverzicht van Kos Airport kon nu niet direct worden geladen. Open het actuele vluchtschema direct bij Kos Airport:</div>';
+      var isArr=radarTab==='arr';
+      body.innerHTML='';
+      if(kgsLoading&&!kgsDay){
+        body.innerHTML='<div class="rempty">Vluchten van vandaag op Kos Airport worden opgehaald…</div>';
+        return;
       }
-      h+='<a class="rkgs-link" href="https://www.kgs-airport.gr/en/flight-list" target="_blank" rel="noopener">Bekijk alle vluchten vandaag (Kos Airport) ↗</a>';
-      body.innerHTML=h;
+      if(!kgsDay||!kgsDay.ok){
+        body.innerHTML='<div class="rempty">De vluchten van vandaag konden nu niet worden opgehaald.</div><div class="rempty-acts"><button class="btn b2" id="rRetry" type="button">Opnieuw proberen</button></div>';
+        var rb=$('rRetry');if(rb)rb.onclick=function(){loadKgsToday()};
+        return;
+      }
+      var rows=isArr?kgsDay.arr:kgsDay.dep;
+      var sec=document.createElement('div');sec.className='rsec';
+      sec.textContent=(isArr?'Aankomsten vandaag op Kos (':'Vertrekken vandaag vanaf Kos (')+rows.length+')';
+      body.appendChild(sec);
+      if(!rows.length){
+        var em=document.createElement('div');em.className='rempty';em.textContent=isArr?'Vandaag zijn er geen aankomsten op Kos.':'Vandaag zijn er geen vertrekken vanaf Kos.';
+        body.appendChild(em);return;
+      }
+      var w2=document.createElement('div');w2.className='rlist';
+      rows.forEach(function(f){w2.appendChild(schedRow(f,isArr))});
+      body.appendChild(w2);
     }
+  }
+  function radarAfterPoll(){
+    if(radarOpen&&!radarTabChosen&&radarTab==='live'&&liveState!=='laden'&&!sortedPlanes().length)radarTab='arr';
   }
 
   // ---------- data ----------
@@ -1391,7 +1499,7 @@ var FLIGHTS=(function(){
       var s=SRC[i];
       return getViaAllOrigins(s.url).catch(function(){return getJSON(RELAY+s.url)}).catch(function(){return getJSON(s.url)}).then(function(list){
         srcIdx=i;liveState='live';lastOk=Date.now();ingest(list,performance.now());window.hkFlightSource=s.name;setPill();
-        if(radarOpen&&radarTab==='live')renderRadar();
+        radarAfterPoll();if(radarOpen)renderRadar();
       }).catch(function(e){
         tried++;if(tried<SRC.length)return attempt((i+1)%SRC.length);
         liveState=lastOk?'stale':'fout';setPill();
@@ -1423,6 +1531,7 @@ var FLIGHTS=(function(){
     var again=function(){placeAirport();map.triggerRepaint()};
     map.on('idle',again);map.on('sourcedata',function(e){if(e.sourceId==='terrain')again()});
     loop();poll();setTimeout(function(){if(!kgsDay&&!kgsLoading)loadKgsToday()},2000);
+    setInterval(function(){if(radarOpen&&(radarTab==='arr'||radarTab==='dep'))loadKgsToday()},120000);
   }
 
   function flyAirport(){
@@ -1433,8 +1542,9 @@ var FLIGHTS=(function(){
   function ui(){
     $('radar').onclick=function(){if(radarOpen)closeRadar();else openRadar()};
     $('rClose').onclick=closeRadar;
-    $('rTabLive').onclick=function(){radarTab='live';renderRadar()};
-    $('rTabDay').onclick=function(){radarTab='day';renderRadar();if(!kgsDay&&!kgsLoading)loadKgsToday()};
+    $('rTabLive').onclick=function(){radarTab='live';radarTabChosen=true;renderRadar()};
+    $('rTabArr').onclick=function(){radarTab='arr';radarTabChosen=true;renderRadar();if(!kgsDay&&!kgsLoading)loadKgsToday()};
+    $('rTabDep').onclick=function(){radarTab='dep';radarTabChosen=true;renderRadar();if(!kgsDay&&!kgsLoading)loadKgsToday()};
     $('rDemo').onclick=function(){close();closeRadar();if(flat)$('tilt').click();demoStart();follow='demo';
       map.jumpTo({center:[apt.center[0],apt.center[1]],zoom:14.4,pitch:flat?0:62,bearing:-62})};
     $('rAirport').onclick=flyAirport;
