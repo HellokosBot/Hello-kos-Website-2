@@ -1,4 +1,2007 @@
-[... earlier output omitted: 2004 lines, 168291 characters dropped from the start ...]
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#f7f1e4">
+<title>3D Kos Explorer | Hello Kos</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.24.2/dist/maplibre-gl.css">
+<script src="https://unpkg.com/maplibre-gl@5.24.2/dist/maplibre-gl.js"></script>
+<script src="hello-kos-places.js"></script>
+<style>
+:root{--blue:#1d5c96;--blue-d:#164a7a;--beige:#f7f1e4;--sand:#efe2c6;--line:#e4d8c4;--ink:#1b1b1b;--muted:#5e5648;--sh:0 4px 16px rgba(30,40,50,.18)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#4BA3C7;font-family:Manrope,system-ui,sans-serif;color:var(--ink)}
+#app{position:fixed;inset:0;height:100vh;height:100dvh;overflow:hidden}
+#map{position:absolute;inset:0;z-index:0;isolation:isolate}
+button{font:inherit;cursor:pointer;border:0;color:inherit}
+
+/* Compact single-row top bar */
+.top{position:absolute;top:0;left:0;right:0;z-index:6;padding:calc(8px + env(safe-area-inset-top)) 10px 0;pointer-events:none}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.brand{pointer-events:auto;display:flex;align-items:center;background:rgba(255,255,255,.94);border-radius:14px;padding:5px 10px;box-shadow:var(--sh)}
+.brand img{height:28px;width:auto;display:block}
+.top-r{pointer-events:auto;display:flex;align-items:center;gap:6px}
+
+/* Clickable Live radar pill in top bar */
+.radar{display:flex;align-items:center;gap:7px;height:38px;padding:0 12px;border-radius:999px;background:rgba(255,255,255,.95);box-shadow:var(--sh);font-size:12.5px;font-weight:800;white-space:nowrap;color:var(--muted)}
+.radar::before{content:'';width:8px;height:8px;border-radius:50%;background:#c9a227;flex:none}
+.radar.live{color:#1d6b3a}.radar.live::before{background:#22a04b;box-shadow:0 0 0 3px rgba(34,160,75,.22)}
+.radar.off::before{background:#b5562f}
+
+/* Toggleable filter button + drawer */
+.fbtn{position:relative;width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.95);box-shadow:var(--sh);display:grid;place-items:center;color:var(--blue)}
+.fbtn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.fbtn.on{background:var(--blue);color:#fff}
+.fbtn.filtered::after{content:'';position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:#d87a1c;border:1.5px solid #fff}
+.chips{pointer-events:auto;display:flex;gap:6px;overflow-x:auto;padding:8px 2px 6px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+#filters{display:none;margin-top:4px}
+#filters.show{display:flex}
+.chip{flex:none;display:flex;align-items:center;gap:5px;height:32px;padding:0 12px;border-radius:999px;background:rgba(255,255,255,.95);font-size:12.5px;font-weight:700;box-shadow:0 2px 8px rgba(30,40,50,.18);white-space:nowrap}
+.chip i{width:8px;height:8px;border-radius:50%}
+.chip.on{background:var(--blue);color:#fff}
+.chip.on i{box-shadow:0 0 0 2px #fff}
+
+/* Compact 3-button right controls */
+.ctrls{position:absolute;right:10px;top:calc(58px + env(safe-area-inset-top));z-index:4;display:flex;flex-direction:column;gap:7px}
+.ctl{width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,.95);box-shadow:var(--sh);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:9px;font-weight:800;padding:0;color:var(--ink)}
+.ctl svg{width:18px;height:18px;stroke:var(--blue);fill:none;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.ctl b{font-size:14px;line-height:16px;color:var(--blue)}
+.ctl.on{background:var(--blue);color:#fff}.ctl.on svg{stroke:#fff}.ctl.on b{color:#fff}
+
+/* Sight pins */
+.pin.maplibregl-marker{opacity:1!important}
+.pin{width:28px;height:36px;cursor:pointer}
+.pin-in{position:absolute;inset:0;transform-origin:50% 100%;transition:transform .2s}
+.pin svg{width:28px;height:36px;display:block;filter:drop-shadow(0 2px 3px rgba(0,0,0,.3))}
+.far .pin-in{transform:scale(.62)}
+.pin.sel .pin-in{transform:scale(1.22)}
+.pin.hide{display:none}
+.lbl{display:none;position:absolute;left:50%;bottom:38px;transform:translateX(-50%);background:rgba(255,255,255,.96);color:var(--ink);font-size:11.5px;font-weight:800;padding:3px 9px;border-radius:999px;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.22);pointer-events:none}
+.pin.lab .lbl,.pin.sel .lbl{display:block}
+.pin.sel .lbl{background:var(--blue);color:#fff;bottom:44px}
+
+.pin-shift{position:absolute;inset:0}
+.pin-stem{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;pointer-events:none;display:none;filter:none!important}
+.pin.raised .lbl{margin-left:0!important}
+
+/* Slim bottom quick-jump strip */
+.bottom{position:absolute;left:0;right:0;bottom:calc(8px + env(safe-area-inset-bottom));z-index:4;padding:0 10px;pointer-events:none;transition:opacity .25s}
+.bottom .chips{padding:2px 0 4px}
+.open .bottom,.fopen .bottom,.ropen .bottom{opacity:0;pointer-events:none}
+.open .bottom .chips,.fopen .bottom .chips,.ropen .bottom .chips{pointer-events:none}
+
+/* Sight detail bottom sheet */
+.sheet{position:absolute;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:440px;margin:0 auto;z-index:7;background:#fff;border-radius:24px;box-shadow:0 10px 40px rgba(20,30,40,.35);overflow:hidden;transform:translateY(120%);visibility:hidden;transition:transform .35s cubic-bezier(.2,.8,.2,1),visibility .35s}
+.open .sheet{transform:none;visibility:visible}
+.ph{position:relative;height:148px;background:var(--sand)}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.grab{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:40px;height:4px;border-radius:4px;background:rgba(255,255,255,.85);box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.x{position:absolute;top:10px;right:10px;width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.94);font-size:22px;line-height:1;display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.25);padding:0 0 2px}
+.sb{padding:12px 15px 15px}
+.cat{display:inline-flex;align-items:center;gap:6px;background:var(--beige);border-radius:999px;padding:3px 10px;font-size:11.5px;font-weight:800;color:var(--muted)}
+.cat i{width:7px;height:7px;border-radius:50%}
+.sb h2{margin:6px 0 4px;font-size:20px;line-height:1.18;font-weight:800}
+.ttl{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.ttl h2{flex:1;min-width:0}
+.fav-btn{flex:0 0 auto;width:38px;height:38px;margin-top:3px;border-radius:50%;background:rgba(255,255,255,.96);border:1.5px solid #eadfd0;box-shadow:0 2px 8px rgba(0,0,0,.16);display:flex;align-items:center;justify-content:center;padding:0}
+.fav-btn svg{width:20px;height:20px;display:block}
+.fav-btn path{fill:none;stroke:#c81e4f;stroke-width:2.2}
+.fav-btn.on path{fill:#e0245e;stroke:#e0245e}
+.fav-btn:active{transform:scale(.9)}
+.sb p{margin:0 0 12px;font-size:13.5px;line-height:1.45;color:var(--muted)}
+.acts{display:flex;gap:8px}
+.btn{flex:1;height:42px;border-radius:13px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:13.5px;font-weight:800;text-decoration:none;white-space:nowrap}
+.b1{background:var(--blue);color:#fff}
+.b2{flex:0 0 auto;padding:0 14px;background:var(--beige);color:var(--ink);border:1.5px solid var(--line)}
+.b2 svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+
+/* Loading + MapLibre tweaks */
+#load{position:absolute;inset:0;z-index:9;background:var(--beige);display:grid;place-items:center;font-weight:800;color:var(--blue);transition:opacity .4s}
+#load.done{opacity:0;pointer-events:none}
+.maplibregl-ctrl-bottom-right{bottom:calc(48px + env(safe-area-inset-bottom))!important;right:8px!important}
+.maplibregl-ctrl-attrib{font-size:10px!important;background:rgba(255,255,255,.72)!important}
+
+/* Live 3D flight hit targets */
+#flights{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden}
+.fl{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;background:none;padding:0}
+.fl-hit{position:absolute;left:-26px;top:-26px;width:52px;height:52px;border-radius:50%;pointer-events:auto;cursor:pointer}
+.fl-lbl{display:none;position:absolute;left:0;bottom:16px;transform:translateX(-50%);background:#fff;color:var(--ink);font-size:11.5px;font-weight:800;padding:3px 8px;border-radius:999px;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.25);pointer-events:auto;cursor:pointer}
+.fl.lab .fl-lbl,.fl.sel .fl-lbl{display:block}
+.fl.sel .fl-lbl{background:var(--blue);color:#fff}
+.fl.demo .fl-lbl{background:#fff6df;color:#7a5410;border:1.5px dashed #d2a23a}
+
+/* Flight detail sheet */
+.fsheet{position:absolute;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:440px;margin:0 auto;z-index:7;background:#fff;border-radius:24px;box-shadow:0 10px 40px rgba(20,30,40,.35);transform:translateY(120%);visibility:hidden;transition:transform .35s cubic-bezier(.2,.8,.2,1),visibility .35s;padding:15px}
+.fopen .fsheet{transform:none;visibility:visible}
+.fhead{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.fhead h2{margin:1px 0 0;font-size:22px;font-weight:800;letter-spacing:.02em}
+.fair{font-size:13px;font-weight:700;color:var(--muted)}
+.fstat{display:inline-block;margin-top:6px;border-radius:999px;padding:3px 10px;font-size:11.5px;font-weight:800;background:#e6f0fa;color:#164a7a}
+.fstat.s-opstijgend{background:#e3f5e8;color:#1d6b3a}.fstat.s-dalend{background:#fff1d6;color:#8a5a00}.fstat.s-op{background:#eeeeea;color:#4a4a44}
+.fx{flex:none;width:36px;height:36px;border-radius:50%;background:var(--beige);font-size:22px;line-height:1;display:grid;place-items:center;padding:0 0 2px}
+.froute{margin:10px 0 8px;background:var(--beige);border:1.5px solid var(--line);border-radius:14px;padding:9px 11px;display:flex;flex-direction:column;gap:5px}
+.frow{display:flex;align-items:baseline;gap:8px;font-size:13px;line-height:1.35}
+.frow span{flex:0 0 38px;font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.frow b{font-weight:800;color:var(--ink)}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:8px 0 11px}
+.fcell{background:var(--beige);border-radius:13px;padding:7px 10px}
+.fcell span{display:block;font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.fcell b{display:block;margin-top:2px;font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fcell.wide{grid-column:1/-1}.fcell.wide b{white-space:normal}
+.fnote{display:none;margin:0 0 9px;font-size:12px;font-weight:700;color:#7a5410;background:#fff6df;border-radius:12px;padding:7px 10px}
+.facts2{display:flex;gap:8px}
+#fFollow.on{background:#1d6b3a}
+
+/* Live radar overview bottom sheet */
+.rsheet{position:absolute;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:440px;max-height:76dvh;margin:0 auto;z-index:8;background:#fff;border-radius:24px;box-shadow:0 12px 44px rgba(20,30,40,.38);transform:translateY(120%);visibility:hidden;transition:transform .35s cubic-bezier(.2,.8,.2,1),visibility .35s;display:flex;flex-direction:column;overflow:hidden}
+.ropen .rsheet{transform:none;visibility:visible}
+.rhead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 15px 8px;border-bottom:1px solid var(--line)}
+.rhead h2{margin:0;font-size:18px;font-weight:800}
+.rsub{font-size:12px;font-weight:700;color:var(--muted);margin-top:2px}
+.rtabs{display:flex;gap:6px;padding:10px 15px 8px;background:#fff}
+.rtab{flex:1;height:36px;border-radius:12px;background:var(--beige);font-size:12.5px;font-weight:800;color:var(--muted);display:flex;align-items:center;justify-content:center;gap:5px}
+.rtab.on{background:var(--blue);color:#fff}
+.rtab{font-size:11.5px;padding:0 3px;line-height:1.15;text-align:center}
+.rlive{display:inline-block;width:8px;height:8px;border-radius:50%;background:#1d9b4a;box-shadow:0 0 0 3px rgba(29,155,74,.18);flex:none}
+.ritem.islive{border-color:#9fd3b0;background:#f1faf4}
+.sbadge{display:inline-block;margin-top:3px;font-size:10.5px;font-weight:800;letter-spacing:.02em;padding:2px 7px;border-radius:999px;background:#eef1f4;color:#4b5563;white-space:nowrap}
+.sbadge.soon{background:#e6eefb;color:#1f4f9a}
+.sbadge.done{background:#e3f3e8;color:#1d6b3a}
+.sbadge.live{background:#e3f3e8;color:#1d6b3a}
+.sbadge.bad{background:#fbe4e4;color:#a12626}
+.sbadge.warn{background:#fff1cc;color:#7a5410}
+.rtime{font-size:14px;font-weight:800;color:var(--ink)}
+.rgo{font-size:10.5px;font-weight:800;color:#1d6b3a;margin-top:3px}
+.rbody{flex:1;overflow-y:auto;padding:4px 15px 12px;-webkit-overflow-scrolling:touch}
+.rlist{display:flex;flex-direction:column;gap:7px}
+.ritem{width:100%;text-align:left;background:var(--beige);border:1.5px solid var(--line);border-radius:14px;padding:9px 11px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ritem:active{background:var(--sand)}
+.rleft{min-width:0;flex:1}
+.rcs{font-size:14px;font-weight:800;color:var(--ink);display:flex;align-items:center;gap:6px}
+.ral{font-size:12px;font-weight:700;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rrt{font-size:12px;font-weight:700;color:var(--blue-d);margin-top:2px;line-height:1.35}
+.rbadge{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.03em;padding:2px 7px;border-radius:999px;background:#e3f3e8;color:#1d6b3a;white-space:nowrap}
+.rbadge.from{background:#e6eefb;color:#1f4f9a}
+.rbadge.unk{background:#f3ecdc;color:#7a5410}
+.rbadge.demo{background:#fff1cc;color:#7a5410}
+.rempty-acts{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.rempty-acts .btn,.rempty-acts .rkgs-link{display:flex;align-items:center;justify-content:center;height:42px;border-radius:14px;font-size:13.5px;font-weight:800;text-decoration:none}
+.fbadge{display:inline-block;margin-top:6px}
+.rright{flex:none;text-align:right}
+.ralt{font-size:12px;font-weight:800;color:var(--ink)}
+.rst{font-size:11px;font-weight:800;color:var(--muted);margin-top:2px}
+.rsec{font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:10px 0 6px}
+.rsec:first-child{margin-top:2px}
+.rempty{font-size:13px;font-weight:700;color:var(--muted);background:var(--beige);border-radius:14px;padding:12px;text-align:center}
+.rfoot{display:flex;gap:8px;padding:10px 15px 14px;border-top:1px solid var(--line);background:#fff}
+.rfoot .btn{height:40px;font-size:13px}
+.rkgs-link{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:10px;height:40px;border-radius:12px;background:var(--beige);border:1.5px solid var(--line);color:var(--blue-d);font-size:13px;font-weight:800;text-decoration:none}
+</style>
+</head>
+<body>
+<div id="app">
+<div id="map"></div>
+<div class="top">
+  <div class="bar">
+    <a class="brand" href="index.html" aria-label="Hello Kos"><img src="img/hk/logo-header-darksun.svg" alt="Hello Kos" width="66" height="28"></a>
+    <div class="top-r">
+      <button class="radar" id="radar" type="button" aria-label="Open Live radar">Live · laden…</button>
+      <button class="fbtn" id="fToggle" type="button" aria-label="Filter bezienswaardigheden"><svg viewBox="0 0 24 24"><path d="M3 5h18l-7 8v5l-4 2v-7L3 5Z"/></svg></button>
+    </div>
+  </div>
+  <div class="chips" id="filters"></div>
+</div>
+<div class="ctrls">
+  <button class="ctl" id="tilt" aria-label="Wissel tussen 2D en 3D"><b>2D</b><span>Plat</span></button>
+  <button class="ctl" id="sat" aria-label="Satelliet of kaart"><svg viewBox="0 0 24 24"><path d="M12 3 2 8l10 5 10-5-10-5Z"/><path d="m2 13 10 5 10-5"/><path d="m2 17.5 10 5 10-5"/></svg><span>Satelliet</span></button>
+  <button class="ctl" id="reset" aria-label="Heel Kos overzicht"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Kos</span></button>
+</div>
+<div class="bottom"><div class="chips" id="jumps"></div></div>
+<section class="sheet" id="sheet" aria-live="polite">
+  <div class="ph"><img id="sImg" alt=""><div class="grab"></div><button class="x" id="close" aria-label="Sluiten">×</button></div>
+  <div class="sb"><span class="cat"><i id="sDot"></i><span id="sCat"></span></span><div class="ttl"><h2 id="sT"></h2><button class="fav-btn" id="sFav" type="button" aria-pressed="false" aria-label="Bewaren"></button></div><p id="sD"></p>
+  <div class="acts"><a class="btn b1" id="sLink" href="bezienswaardigheden.html">Bekijk op Hello Kos</a><a class="btn b2" id="sRoute" target="_blank" rel="noopener" href="#"><svg viewBox="0 0 24 24"><path d="M3 11 21 3l-8 18-2-8-8-2Z"/></svg>Route</a></div></div>
+</section>
+<div id="flights"></div>
+<section class="fsheet" id="fsheet" aria-live="polite">
+  <div class="fhead"><div><div class="fair" id="fAir"></div><h2 id="fT"></h2><span class="fstat" id="fStat"></span></div><button class="fx" id="fClose" aria-label="Sluiten">×</button></div>
+  <div id="fBadge" class="fbadge"></div>
+  <div class="froute" id="fRoute">
+    <div class="frow"><span>Van</span><b id="fFrom">Route ophalen…</b></div>
+    <div class="frow"><span>Naar</span><b id="fTo">Route ophalen…</b></div>
+  </div>
+  <div class="fgrid">
+    <div class="fcell"><span>Hoogte</span><b id="fAlt"></b></div>
+    <div class="fcell"><span>Snelheid</span><b id="fSpd"></b></div>
+    <div class="fcell"><span>Koers</span><b id="fTrk"></b></div>
+    <div class="fcell"><span>Status</span><b id="fStat2"></b></div>
+    <div class="fcell wide"><span>Vliegtuigtype & registratie</span><b id="fType"></b></div>
+  </div>
+  <p class="fnote" id="fDemoNote">Voorbeeldvlucht (demo): geen echte vlucht. Zo ziet landen en opstijgen op baan 14/32 er in 3D uit.</p>
+  <div class="facts2"><button class="btn b1" id="fFollow" type="button">Volg vliegtuig</button><button class="btn b2" id="fAirport" type="button">Naar vliegveld</button></div>
+</section>
+<section class="rsheet" id="rsheet" aria-live="polite">
+  <div class="rhead"><div><h2>Live radar · Kos</h2><div class="rsub" id="rSub">Live vliegtuigen & vluchten vandaag</div></div><button class="fx" id="rClose" aria-label="Sluiten">×</button></div>
+  <div class="rtabs">
+    <button class="rtab on" id="rTabLive" type="button">Nu in de lucht</button>
+    <button class="rtab" id="rTabArr" type="button">Aankomsten vandaag</button>
+    <button class="rtab" id="rTabDep" type="button">Vertrekken vandaag</button>
+  </div>
+  <div class="rbody" id="rBody"></div>
+  <div class="rfoot">
+    <button class="btn b1" id="rDemo" type="button">Demo-landing bekijken</button>
+    <button class="btn b2" id="rAirport" type="button">Naar vliegveld</button>
+  </div>
+</section>
+<div id="load">Kos wordt in 3D geladen…</div>
+</div>
+<script>
+(function(){
+var S=[{"id":"witte-trappen","f":"sight-witte-trappen.html","t":"Witte trappen","c":"Cultuur","lat":36.89425,"lng":27.28732,"img":"img/jwwb/872a33fb4c-caption-2-high.jpg","z":18.4,"b":215,"d":"De Witte Trappen zijn een van de meest gefotografeerde plekjes op Kos. De blauw-witte treden ademen de typische charme van de Griekse eilanden."},{"id":"agora","f":"sight-agora.html","t":"Agora oude markt","c":"Oudheid","lat":36.892962,"lng":27.290266,"img":"img/hk/sight-agora-hero.svg","z":16.4,"b":155,"d":"De Agora was het kloppende hart van het oude Kos. Het woord betekent letterlijk verzamelplaats, en dat was het ook: het grootste marktplein in de hele omgeving, midden in de stad."},{"id":"albergo-gelsomino","f":"sight-albergo-gelsomino.html","t":"Albergo Gelsomino","c":"Cultuur","lat":36.8937479,"lng":27.2930417,"img":"img/hk/sight-albergo-hero.svg","z":16.4,"b":155,"d":"Albergo Gelsomino staat aan de boulevard van Kos-stad, direct aan zee. Het is een van de oudste en bekendste hotels van het eiland."},{"id":"altaar-dionysos","f":"sight-altaar-dionysos.html","t":"Altaar Dionysos","c":"Oudheid","lat":36.8907246,"lng":27.289403,"img":"img/hk/sight-altaar-dionysos-card.jpg","z":16.4,"b":155,"d":"Het Altaar van Dionysos is geen tempel met zuilen en een dak, maar een openluchtaltaar. Op deze plek brachten de oude Grieken offers en voerden ze rituelen uit."},{"id":"archeologisch-museum","f":"sight-archeologisch-museum.html","t":"Archeologisch museum","c":"Cultuur","lat":36.8935929,"lng":27.2886041,"img":"img/gids/sight-archeologisch-museum-01.jpg","z":16.4,"b":155,"d":"Archeologisch museum Het verhaal Voorlezen"},{"id":"belastingpoort","f":"sight-belastingpoort.html","t":"Belastingpoort","c":"Oudheid","lat":36.89365,"lng":27.28918,"img":"img/hk/sight-belastingpoort-card.jpg","z":18.2,"b":82,"d":"Test immersive audiotour De Belastingpoort is een middeleeuwse stadspoort uit het eind van de 14e eeuw, gebouwd door de Ridders van de Orde van Sint-Jan."},{"id":"boom-hippocrates","f":"sight-boom-hippocrates.html","t":"Boom Hippocrates","c":"Oudheid","lat":36.89476,"lng":27.29095,"img":"img/hk/sight-boom-hippocrates-card.jpg","z":17.5,"b":195,"d":"Op het Plein van de Plataan in Kos-stad staat een van de grootste en oudste platanen van Europa."},{"id":"casa-del-fascio","f":"sight-casa-del-fascio.html","t":"Casa del Fascio","c":"Cultuur","lat":36.8931859,"lng":27.288244,"img":"img/hk/sight-casa-del-fascio-card.jpg","z":16.4,"b":155,"d":"Aan het Eleftheriasplein, het centrale plein van Kos-stad, staat dit grote gebouw met zijn hoge klokkentoren: de Casa del Fascio."},{"id":"casa-romana","f":"sight-casa-romana.html","t":"Casa Romana","c":"Oudheid","lat":36.8899234,"lng":27.288418,"img":"img/hk/sight-casa-romana-card.jpg","z":16.4,"b":155,"d":"Casa Romana is een gerestaureerde Romeinse villa in Kos-stad."},{"id":"defterdar","f":"sight-defterdar.html","t":"Defterdar moskee","c":"Cultuur","lat":36.8933213,"lng":27.2888746,"img":"img/gids/sight-defterdar-07.jpg","z":16.4,"b":155,"d":"De Defterdar moskee staat midden op het Eleftheriasplein, het centrale plein van Kos-stad. Het is een Ottomaanse moskee uit de 18e eeuw, gebouwd rond 1780."},{"id":"eski-tzami","f":"sight-eski-tzami.html","t":"Eskitzami moskee","c":"Cultuur","lat":36.8911518,"lng":27.28612,"img":"img/jwwb/2126044505-493287811_9619227934781654_7184517507473617472_n-high.jpg","z":16.4,"b":155,"d":"Wat jullie hier zien is het restant van de Eski Tzami Moskee, oftewel de Oude Moskee. Dit was de oudste moskee in Kos-stad."},{"id":"i-love-kos","f":"sight-i-love-kos.html","t":"I love Kos","c":"Cultuur","lat":36.894614,"lng":27.289224,"img":"img/gids/sight-i-love-kos-06.jpg","z":18.2,"b":12,"d":"I Love Kos is een super populaire fotospot! Net als elke zichzelf respecterende populaire plek heeft Kos sinds 2021 z’n eigen grote ‘I Love Kos’-letters."},{"id":"katholieke-kerk","f":"sight-katholieke-kerk.html","t":"Katholieke kerk","c":"Cultuur","lat":36.8883072,"lng":27.2857191,"img":"img/jwwb/aad7ba833c-kosciol-od-glownego-wejscia-standard.jpg","z":16.4,"b":155,"d":"Dit is het Heilige Kruis, ook wel bekend als de Katholieke Kerk van het Heilig Kruis. Dit is de enige katholieke kerk op het hele eiland."},{"id":"neratzia","f":"sight-neratzia.html","t":"Kasteel Neratzia","c":"Kastelen","lat":36.8962997,"lng":27.2903831,"img":"img/gids/sight-neratzia-07.jpg","z":16.4,"b":155,"d":"Kasteel Neratzia, ook wel bekend als het kasteel van de Ridders van Sint-Jan (Johannieters), ligt direct aan de haven in het hart van Kos-stad."},{"id":"kathedraal","f":"sight-kathedraal.html","t":"Kathedraal","c":"Cultuur","lat":36.8930511,"lng":27.2930376,"img":"img/gids/sight-kathedraal-04.jpg","z":16.4,"b":155,"d":"De Italianen bouwden de katholieke kerk tussen 1926 en 1929 met de naam Agnus Dei (Lam Gods). Tegenwoordig is dit de Kathedraal van Kos en Nisyros, ook bekend als de Metropolis."},{"id":"paraskevi","f":"sight-paraskevi.html","t":"Agia Paraskevi","c":"Cultuur","lat":36.8926486,"lng":27.2882625,"img":"img/hk/sight-paraskevi.jpg","z":16.4,"b":155,"d":"Deze Italiaanse kerk heeft twee aardbevingen overleefd. De kerk werd van 1931 tot 1932 door de Italiaanse bezetters gebouwd en staat boven aan de herkenbare trap."},{"id":"markthal","f":"sight-markthal.html","t":"Markthal","c":"Cultuur","lat":36.8928987,"lng":27.2886799,"img":"img/gids/sight-markthal-04.jpg","z":16.4,"b":155,"d":"Kos-stad heeft geen markt zoals wij die kennen. Er is wel een markt in Kos-stad, maar daar verkoopt men echt letterlijk alleen meloenen en tomaten."},{"id":"old-town","f":"sight-old-town.html","t":"Old Town","c":"Dorpen","lat":36.892982,"lng":27.288004,"img":"img/hk/sight-old-town-card.jpg","z":16.4,"b":155,"d":"Old Town is vooral een levendige straat met winkels, markten en restaurants."},{"id":"palazzo-giustizia","f":"sight-palazzo-giustizia.html","t":"Palazzo di Giustizia","c":"Dorpen","lat":36.89481,"lng":27.29159,"img":"img/hk/sight-palazzo-giustizia-card.jpg","z":17.1,"b":205,"d":"Palazzo di Giustizia Het verhaal Voorlezen"},{"id":"palm-tree-lane","f":"sight-palm-tree-lane.html","t":"Palm Tree Lane","c":"Natuur","lat":36.8949551,"lng":27.2904592,"img":"img/hk/sight-palm-tree-lane-card.jpg","z":16.4,"b":155,"d":"Palm Tree Lane is een van de meest herkenbare plekken van Kos."},{"id":"turks-badhuis","f":"sight-turks-badhuis.html","t":"Turks badhuis","c":"Cultuur","lat":36.8944349,"lng":27.2917443,"img":"img/hk/sight-turks-badhuis-card.jpg","z":16.4,"b":155,"d":"Het Turks badhuis, ook wel hamam genoemd, staat pal in het centrum van Kos-stad. Het stamt uit de Ottomaanse tijd: van 1523 tot 1912 hoorde Kos bij het Turkse Ottomaanse Rijk."},{"id":"westelijke-opgraving","f":"sight-westelijke-opgraving.html","t":"Westelijke opgraving","c":"Oudheid","lat":36.890291,"lng":27.284461,"img":"img/hk/sight-westelijke-opgraving-card.jpg","z":16.4,"b":155,"d":"Westelijke opgraving Het verhaal Voorlezen"},{"id":"gazi-hasan","f":"sight-gazi-hasan.html","t":"Gazi Hasan-moskee","c":"Cultuur","lat":36.89457,"lng":27.29079,"img":"img/hk/sight-gazi-hasan-card.jpg","z":17.8,"b":145,"d":"De Gazi Hasan-moskee in Kos-stad staat pal op het plein bij de legendarische plataan, de Boom van Hippocrates."},{"id":"hatzi-pasha","f":"sight-hatzi-pasha.html","t":"Hatzi Pasha mausoleum","c":"Cultuur","lat":36.892766,"lng":27.291118,"img":"img/hk/sight-hatzi-pasha-hero.svg?v=2","z":16.4,"b":155,"d":"Hatzi Pasha mausoleum Het verhaal Voorlezen"},{"id":"morouk","f":"sight-morouk.html","t":"Morouk moskee","c":"Cultuur","lat":36.892808,"lng":27.287592,"img":"img/jwwb/270b776a98-morouk-tzami-03-standard.jpg","z":16.4,"b":155,"d":"De Morouk moskee staat midden in het oude centrum van Kos-stad (Old Town), verscholen tussen de vele bezoekerswinkeltjes."},{"id":"odeon","f":"sight-odeon.html","t":"Odeon","c":"Oudheid","lat":36.8895778,"lng":27.2847775,"img":"img/jwwb/7c0e0ff4d1-caption-29-standard.jpg","z":16.4,"b":155,"d":"Het Odeon ligt in de Romeinse wijk van Kos-stad, tussen de opgegraven resten van de oude stad."},{"id":"vlag-hijsen","f":"vlag-hijsen.html","t":"Zondag de vlag hijsen","c":"Cultuur","lat":36.8933,"lng":27.2899,"img":"img/hk/sight-casa-del-fascio-card.jpg","z":16.4,"b":155,"d":"Elke zondag komt Kos even tot rust voor een mooi, plechtig moment: het hijsen (en later neerhalen) van de nationale Griekse vlag bij het Palazzo del Governo in Kos-stad."},{"id":"kahal-shalom","f":"sight-kahal-shalom.html","t":"Kahal Shalom synagoge","c":"Cultuur","lat":36.893987,"lng":27.289359,"img":"img/hk/sight-kahal-shalom-hero.svg","z":16.4,"b":155,"d":"Kahal Shalom synagoge Het verhaal Voorlezen"},{"id":"agios-nektarios","f":"sight-agios-nektarios.html","t":"Klooster Agios Nektarios","c":"Cultuur","lat":36.87635,"lng":27.28918,"img":"img/hk/sight-agios-nektarios-hero.svg","z":15.2,"b":25,"d":"Klooster Agios Nektarios Het verhaal Voorlezen"},{"id":"therma","f":"sight-therma.html","t":"Therma","c":"Natuur","lat":36.8452839,"lng":27.3195524,"img":"img/gids/sight-therma-11.jpg","z":15.2,"b":25,"d":"Let op: sieraden af! Doe al uw sieraden af voordat u het water in gaat."},{"id":"platani","f":"sight-platani.html","t":"Platani","c":"Dorpen","lat":36.8808,"lng":27.2764,"img":"img/gids/sight-platani-01.jpg","z":15.2,"b":25,"d":"Platani ligt ongeveer 3 km van Kos-stad, langs de weg naar het beroemde Asklepion."},{"id":"waterval-platani","f":"sight-waterval-platani.html","t":"Waterval Platani","c":"Natuur","lat":36.8768,"lng":27.2727,"img":"img/hk/sight-waterval-platani-hero.svg","z":15.2,"b":25,"d":"De bekende waterval bij Platani is tegenwoordig helaas niet meer toegankelijk voor bezoekers, omdat de route erheen over privéterrein loopt."},{"id":"hippocratic-foundation","f":"sight-hippocratic-foundation.html","t":"Hippocratic Foundation","c":"Oudheid","lat":36.8746295,"lng":27.2665516,"img":"img/hk/sight-hippocratic-foundation-card.jpg","z":15.2,"b":25,"d":"Hippocratic Foundation Het verhaal Voorlezen"},{"id":"asklepion","f":"sight-asklepion.html","t":"Asklepion","c":"Oudheid","lat":36.8763106,"lng":27.2592862,"img":"img/gids/sight-asklepion-07.jpg","z":15.2,"b":25,"d":"Het Asklepieion op Kos is een van de beroemdste oude genezingsplekken uit de Griekse oudheid. Het was een heiligdom voor Asklepios, bij de oude Grieken de god van de geneeskunde."},{"id":"haihoutes","f":"sight-haihoutes.html","t":"Haihoutes","c":"Dorpen","lat":36.8533873,"lng":27.2289296,"img":"img/hk/sight-haihoutes-card.jpg","z":15.2,"b":25,"d":"Haihoutes, ook wel Agios Dimitrios genoemd, is een klein, voormalig bergdorpje op het Griekse eiland Kos."},{"id":"kasteel-antimachia","f":"sight-kasteel-antimachia.html","t":"Kasteel Antimachia","c":"Kastelen","lat":36.8028654,"lng":27.1280434,"img":"img/hk/sight-kasteel-antimachia-card.jpg","z":15.2,"b":25,"d":"Het Kasteel van Antimachia ligt op een heuvel bij het dorp Antimachia, midden op het eiland Kos."},{"id":"molen-antimachia","f":"sight-molen-antimachia.html","t":"Molen Antimachia","c":"Cultuur","lat":36.8078671,"lng":27.0960394,"img":"img/hk/sight-molen-antimachia-hero.svg","z":15.2,"b":25,"d":"De Molen van Antimachia staat midden in het dorp Antimachia, midden op het eiland Kos."},{"id":"traditioneel-huis-antimachia","f":"sight-traditioneel-huis-antimachia.html","t":"Traditioneel huis Antimachia","c":"Cultuur","lat":36.8084185,"lng":27.095753,"img":"img/hk/sight-traditioneel-huis-antimachia-card.jpg","z":15.2,"b":25,"d":"Traditioneel huis Antimachia Het verhaal Voorlezen"},{"id":"plaka","f":"sight-plaka.html","t":"Plaka pauwenbos","c":"Natuur","lat":36.7892304,"lng":27.0672551,"img":"img/hk/sight-plaka.jpg","z":15.2,"b":25,"d":"Plaka Forest, ook wel het Pauwenbos genoemd, is een van de weinige echte dennenbossen op het verder vrij droge en kale eiland."},{"id":"zia","f":"sight-zia.html","t":"Zia","c":"Dorpen","lat":36.846113,"lng":27.204109,"img":"img/hk/sight-zia.jpg","z":15.2,"b":25,"d":"Zia is een klein bergdorpje op de hellingen van de Dikeos-berg (de hoogste berg van Kos, met een top van 846 meter), op zo'n 350 meter hoogte."},{"id":"natuurpark-zia","f":"sight-natuurpark-zia.html","t":"Natuurpark Zia","c":"Natuur","lat":36.84716,"lng":27.20779,"img":"img/gids/sight-natuurpark-zia-02.jpg","z":15.2,"b":25,"d":"Natuurpark Zia ligt net buiten het bergdorpje Zia, aan de voet van de Dikeos-berg (de hoogste berg van Kos, met een top van 846 meter)."},{"id":"dikaios-christos","f":"sight-dikaios-christos.html","t":"Dikaíos-berg & Christos-kapel","c":"Natuur","lat":36.834464,"lng":27.20717,"img":"img/hk/sight-dikaios-christos-01.svg","z":15.2,"b":25,"d":"Dikaíos-berg & Christos-kapel Het verhaal Voorlezen"},{"id":"palio-pyli","f":"sight-palio-pyli.html","t":"Palio Pyli spookdorp","c":"Oudheid","lat":36.8374,"lng":27.186,"img":"img/hk/sight-palio-pyli-card.jpg","z":15.2,"b":25,"d":"Palio Pyli spookdorp Het verhaal Voorlezen"},{"id":"kasteel-palio-pyli","f":"sight-kasteel-palio-pyli.html","t":"Kasteel Palio Pyli","c":"Kastelen","lat":36.8388,"lng":27.1846,"img":"img/gids/sight-kasteel-palio-pyli-01.jpg","z":15.2,"b":25,"d":"Houd er rekening mee dat de locatie alleen te voet via een klim bereikbaar is."},{"id":"toilet-pyli","f":"sight-toilet-pyli.html","t":"De beroemde wc","c":"Cultuur","lat":36.837093,"lng":27.187678,"img":"img/hk/sight-toilet-pyli-02.svg","z":15.2,"b":25,"d":"Hoog in de bergen bij het verlaten spookdorp Palio Pyli staat de bekendste wc van Kos."},{"id":"graf-charmylos","f":"sight-graf-charmylos.html","t":"Graf van Charmylos","c":"Oudheid","lat":36.842447,"lng":27.162041,"img":"img/hk/sight-graf-charmylos-01.svg","z":15.2,"b":25,"d":"Aan de rand van het dorp Pyli ligt een van de bijzonderste archeologische plekken van Kos: het Graf van Charmylos, ook wel het Charmyleion genoemd."},{"id":"tigaki","f":"sight-tigaki.html","t":"Tigaki","c":"Dorpen","lat":36.889274,"lng":27.183299,"img":"img/hk/sight-tigaki.jpg","z":15.2,"b":25,"d":"Tigaki is een geliefde badplaats aan de noordkust van Kos."},{"id":"zoutmeer-tigaki","f":"sight-zoutmeer-tigaki.html","t":"Zoutmeer Alikes & flamingo's","c":"Natuur","lat":36.8888846,"lng":27.1748298,"img":"img/hk/sight-zoutmeer-tigaki-flamingo-02.svg","z":15.2,"b":25,"d":"Zoutmeer Alikes & flamingo's Het verhaal Voorlezen"},{"id":"aquaduct-linopotas","f":"sight-aquaduct-linopotas.html","t":"Aquaduct Linopotas","c":"Oudheid","lat":36.868747,"lng":27.171514,"img":"img/hk/sight-aquaduct-linopotas-card.jpg","z":15.2,"b":25,"d":"Het aquaduct van Linopotas is een meer dan 2000 jaar oude waterleiding uit de Romeinse tijd, gebouwd rond het begin van onze jaartelling."},{"id":"marmari","f":"sight-marmari.html","t":"Marmari","c":"Dorpen","lat":36.879402,"lng":27.1434928,"img":"img/hk/sight-marmari.jpg","z":15.2,"b":25,"d":"Marmari is een rustig, klein boerendorp aan de kust van Kos, op ongeveer twaalf kilometer van Kos-stad."},{"id":"mastichari","f":"sight-mastichari.html","t":"Mastichari","c":"Dorpen","lat":36.8479163,"lng":27.0741794,"img":"img/hk/sight-mastichari.jpg","z":15.2,"b":25,"d":"Mastichari is een sfeervol vissersdorp aan de kust van Kos met een van de langste stranden van het eiland: ongeveer 5 kilometer zacht zand."},{"id":"hippocrates-garden","f":"sight-hippocrates-garden.html","t":"Hippocrates Garden","c":"Oudheid","lat":36.8108172,"lng":27.0557816,"img":"img/hk/sight-hippocrates-garden-card.jpg","z":15.2,"b":25,"d":"Hippocrates Garden is een cultureel en educatief park bij Mastichari dat zich richt op het leven, de ideeën en de leefwereld van Hippocrates — de beroemde arts…"},{"id":"agios-stefanos-kefalos","f":"sight-agios-stefanos-kefalos.html","t":"Agios Stefanos","c":"Oudheid","lat":36.7525814,"lng":26.9887865,"img":"img/jwwb/10b9510840-agios_stefanos_one_of_the_most_photogenic_beaches_on_kos-1-high.jpg","z":15.2,"b":25,"d":"Agios Stefanos in Kefalos is een van de meest bijzondere stranden van Kos, gelegen in de grote baai van Kefalos."},{"id":"kapel-agios-nikolaos","f":"sight-kapel-agios-nikolaos.html","t":"Kastri / Agios Nikolaos","c":"Cultuur","lat":36.7502611,"lng":26.9877853,"img":"img/hk/sight-kapel-agios-nikolaos-card.jpg","z":15.2,"b":25,"d":"Kastri / Agios Nikolaos Het verhaal Voorlezen"},{"id":"cavo-paradiso","f":"sight-cavo-paradiso.html","t":"Cavo Paradiso","c":"Natuur","lat":36.6839132,"lng":26.949015,"img":"img/hk/sight-cavo-paradiso.jpg","z":15.2,"b":25,"d":"Cavo Paradiso is een rustig, natuurlijk strand in een afgelegen baai voorbij Kefalos."},{"id":"mylotopi","f":"sight-mylotopi.html","t":"Mylotopi","c":"Cultuur","lat":36.7470663,"lng":26.9602035,"img":"img/hk/sight-mylotopi-05.svg","z":15.2,"b":25,"d":"Midden in het dorp Kefalos en vlak bij de resten van het oude kasteel ligt Mylotopi."},{"id":"kasteel-kefalos","f":"sight-kasteel-kefalos.html","t":"Kasteel van Kefalos","c":"Kastelen","lat":36.744777,"lng":26.96231,"img":"img/hk/sight-kasteel-kefalos-01.svg","z":15.2,"b":25,"d":"Kasteel van Kefalos Het verhaal Voorlezen"},{"id":"aspri-petra","f":"sight-aspri-petra.html","t":"Aspri Petra","c":"Oudheid","lat":36.71868,"lng":26.97423,"img":"img/hk/sight-aspri-petra-card.svg","z":15.2,"b":25,"d":"Hoog op de helling van de berg Zini, vlak bij Kefalos en op ongeveer 260 meter boven zeeniveau, ligt Aspri Petra."},{"id":"agios-mamas","f":"sight-agios-mamas.html","t":"Kapel Agios Mamas","c":"Cultuur","lat":36.67822,"lng":26.96756,"img":"img/hk/sight-agios-mamas-01.svg","z":15.2,"b":25,"d":"Helemaal op het stille uiteinde van het schiereiland Kefalos, hoog op een groene klif boven de Egeïsche Zee, staat het kleine kapelletje Agios Mamas."},{"id":"agios-ioannis-thymianos","f":"sight-agios-ioannis-thymianos.html","t":"Klooster Agios Ioannis Thymianos","c":"Cultuur","lat":36.70305,"lng":26.94687,"img":"img/hk/sight-agios-ioannis-thymianos-01.svg","z":15.2,"b":25,"d":"Klooster Agios Ioannis Thymianos Het verhaal Voorlezen"},{"id":"kardamena","f":"sight-kardamena.html","t":"Kardamena","c":"Dorpen","lat":36.783135,"lng":27.142865,"img":"img/hk/sight-kardamena.jpg","z":15.2,"b":25,"d":"Kardamena is een van de populairste badplaatsen van Kos."},{"id":"limnionas","f":"sight-limnionas.html","t":"Limnionas","c":"Natuur","lat":36.7738561,"lng":26.9626012,"img":"img/hk/sight-limnionas.jpg","z":15.2,"b":25,"d":"Limnionas strand, een eindje voorbij het dorp Kefalos, is een verborgen parel en behoort tot de rustigste stranden van het eiland."},{"id":"nisyros","f":"sight-nisyros.html","t":"Nisyros vulkaaneiland","c":"Dorpen","lat":36.591,"lng":27.167,"img":"img/hk/sight-nisyros-card.svg","z":13.8,"b":25,"d":"Nisyros vulkaaneiland Het verhaal Voorlezen"},{"id":"nisyros-nikia","f":"sight-nisyros-nikia.html","t":"Nikia","c":"Dorpen","lat":36.5761,"lng":27.1816,"img":"img/hk/sight-nisyros-nikia-card.svg","z":13.8,"b":25,"d":"Hoog boven de grote vulkaankom van Nisyros ligt Nikia, een klein en opvallend rustig bergdorpje dat tegen de steile kraterrand aan is gebouwd."},{"id":"nisyros-mandraki","f":"sight-nisyros-mandraki.html","t":"Mandraki","c":"Dorpen","lat":36.6111,"lng":27.1333,"img":"img/hk/sight-nisyros-mandraki-card.svg","z":13.8,"b":25,"d":"Mandraki is de hoofdstad en belangrijkste haven van Nisyros. De excursieboten vanuit Kardamena leggen hier aan, waardoor dit het eerste is wat je van het eiland ziet."},{"id":"nisyros-vulkaan","f":"sight-nisyros-vulkaan.html","t":"Nisyros vulkaan","c":"Natuur","lat":36.5789,"lng":27.167,"img":"img/hk/sight-nisyros-vulkaan-card.svg","z":13.8,"b":25,"d":"Het hele eiland Nisyros is eigenlijk één grote vulkaan, met in het midden een uitgestrekte, komvormige kratervlakte die Lakki wordt genoemd."},{"id":"nisyros-panagia-spiliani","f":"sight-nisyros-panagia-spiliani.html","t":"Witte klooster Panagia Spiliani","c":"Cultuur","lat":36.6107,"lng":27.1307,"img":"img/hk/sight-nisyros-panagia-spiliani-card.svg","z":13.8,"b":25,"d":"Witte klooster Panagia Spiliani Het verhaal Voorlezen"},{"id":"nisyros-paleokastro","f":"sight-nisyros-paleokastro.html","t":"Paleokastro","c":"Kastelen","lat":36.606,"lng":27.1302,"img":"img/hk/sight-nisyros-paleokastro-card.svg","z":13.8,"b":25,"d":"Paleokastro Megalithische muren van enorme basaltblokken zonder mortel"}];
+var C={Oudheid:'#1d5c96',Kastelen:'#b5562f',Cultuur:'#7c4d8a',Natuur:'#2c7a4b',Dorpen:'#c77d1a'};
+var I={
+  Oudheid:'M3 20h18M5 20V10M10 20V10M14 20V10M19 20V10M2 10l10-6 10 6',
+  Kastelen:'M4 21V9h3v3h3V9h4v3h3V9h3v12H4ZM10 21v-5h4v5',
+  Cultuur:'M12 4c-3.5 2-6 5-6 8h12c0-3-2.5-6-6-8ZM4 20h16M6 12v8M18 12v8M12 12v8',
+  Natuur:'M3 19l6-10 4 6 3-4 5 8H3Z',
+  Dorpen:'M4 20V10l8-6 8 6v10H4ZM9 20v-6h6v6'
+};
+var J=[['Kos-stad',0],['Heel Kos',1],['Vliegveld',2],['Asklepieion',[27.2593,36.8763],15.4,15,'asklepion'],['Zia',[27.2041,36.8461],15.0,150,'zia'],['Kefalos',[26.9878,36.7503],14.2,300,'kapel-agios-nikolaos']];
+var $=function(i){return document.getElementById(i)};
+var app=$('app'),flat=false,sat=false,sel=null,tour=0,filter='Alles';
+function fail(m){$('load').className='';$('load').textContent=m}
+if(!window.maplibregl){fail('De 3D-kaart kon niet laden. Controleer je internetverbinding.');return}
+function home(){
+  var portrait=innerHeight>innerWidth;
+  if(portrait)return {center:[27.125,36.80],zoom:flat?9.75:10.25,pitch:flat?0:58,bearing:flat?0:62};
+  return {center:[27.14,36.81],zoom:10.6,pitch:flat?0:58,bearing:flat?0:-18};
+}
+$('sImg').src=S[0].img;
+var DEM='https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png';
+// Keep the sea floor flat so only the land shows relief.
+maplibregl.addProtocol('hkdem',function(p,ac){
+  return fetch(p.url.replace('hkdem://',DEM.replace('{z}/{x}/{y}.png',''))).then(function(r){
+    if(!r.ok)throw new Error('DEM '+r.status);return r.blob()}).then(createImageBitmap).then(function(bm){
+    var cv=document.createElement('canvas');cv.width=bm.width;cv.height=bm.height;
+    var cx=cv.getContext('2d',{willReadFrequently:true});cx.drawImage(bm,0,0);
+    var im=cx.getImageData(0,0,cv.width,cv.height),d=im.data;
+    for(var i=0;i<d.length;i+=4){if(d[i]<128){d[i]=128;d[i+1]=0;d[i+2]=0}}
+    cx.putImageData(im,0,0);
+    return new Promise(function(res){cv.toBlob(function(b){b.arrayBuffer().then(function(a){res({data:a})})},'image/png')});
+  });
+});
+
+// Split merged OSM building blocks into single buildings with varied heights.
+function pbR(b,s,e){return {b:b,p:s,e:e}}
+function vi(r){var v=0,m=1,c;do{c=r.b[r.p++];v+=(c&127)*m;m*=128}while(c>127);return v}
+function skip(r,w){if(w===0){while(r.b[r.p++]>127);}else if(w===1)r.p+=8;else if(w===5)r.p+=4;else{var l=vi(r);r.p+=l}}
+function W(){this.a=[]}
+W.prototype.v=function(v){while(v>127){this.a.push((v%128)|128);v=Math.floor(v/128)}this.a.push(v)};
+W.prototype.bytes=function(f,b){this.v(f*8+2);this.v(b.length);for(var i=0;i<b.length;i++)this.a.push(b[i])};
+W.prototype.str=function(f,s){var b=[];for(var i=0;i<s.length;i++)b.push(s.charCodeAt(i));this.bytes(f,b)};
+function str(b,s,e){var o='';for(;s<e;s++)o+=String.fromCharCode(b[s]);return o}
+function zz(n){return n<0?(-n)*2-1:n*2}
+function unz(n){return n%2?-(n+1)/2:n/2}
+var CLEAR=[[27.287305,36.894413,6],[27.2901,36.8963,150],[27.29097,36.89472,16],[27.29079,36.89457,16],[27.29159,36.89481,28],[26.98781,36.75022,25],[27.09594,36.80786,30],[27.2572,36.8757,95]];
+function splitBuildings(buf,z,tx,ty){
+  var b=new Uint8Array(buf),r=pbR(b,0,b.length),keep=[],lay=null,cl=null;
+  while(r.p<r.e){var st=r.p,k=vi(r);if(k===26){var l=vi(r),s=r.p;r.p+=l;var q=pbR(b,s,s+l),nm='';
+    while(q.p<q.e){var kk=vi(q);if(kk===10){var nl=vi(q);nm=str(b,q.p,q.p+nl);break}skip(q,kk&7)}
+    if(nm==='building'&&z>=13){lay=[s,s+l];continue}if(nm==='water')cl=coastLayer(b,s,s+l);}else skip(r,k&7);keep.push([st,r.p])}
+  if(!lay){if(!cl)return buf;var o2=new Uint8Array(b.length+cl.length);o2.set(b);o2.set(cl,b.length);return o2.buffer}
+  var q=pbR(b,lay[0],lay[1]),keys=[],vals=[],feats=[],ext=4096,dv=new DataView(buf);
+  while(q.p<q.e){var k=vi(q),f=k>>3,w=k&7;
+    if(w!==2){if(f===5)ext=vi(q);else skip(q,w);continue}
+    var l=vi(q),s=q.p;q.p+=l;
+    if(f===3)keys.push(str(b,s,s+l));else if(f===2)feats.push([s,s+l]);
+    else if(f===4){var v=pbR(b,s,s+l),val=0;while(v.p<v.e){var vk=vi(v),vf=vk>>3;
+      if(vf===2){val=dv.getFloat32(v.p,true);v.p+=4}else if(vf===3){val=dv.getFloat64(v.p,true);v.p+=8}
+      else if(vf===4||vf===5||vf===7)val=vi(v);else if(vf===6)val=unz(vi(v));else skip(v,vk&7)}vals.push(val)}}
+  var N=Math.pow(2,z),mpp=40075016*.8/N/ext;
+  var clr=CLEAR.map(function(c){var x=(c[0]+180)/360*N,la=c[1]*Math.PI/180,y=(1-Math.log(Math.tan(la)+1/Math.cos(la))/Math.PI)/2*N;return [(x-tx)*ext,(y-ty)*ext,c[2]/mpp]});
+  var buckets={};
+  feats.forEach(function(ft){
+    var q=pbR(b,ft[0],ft[1]),h=5,base=0,hide=0,g=null;
+    while(q.p<q.e){var k=vi(q),f=k>>3,w=k&7;if(w!==2){skip(q,w);continue}var l=vi(q),s=q.p;q.p+=l;
+      if(f===4)g=pbR(b,s,s+l);else if(f===2){var t=pbR(b,s,s+l);while(t.p<t.e){var ky=keys[vi(t)],vl=vals[vi(t)];if(ky==='render_height')h=vl;else if(ky==='render_min_height')base=vl;else if(ky==='hide_3d')hide=vl}}}
+    if(!g||hide)return;
+    var x=0,y=0,polys=[],cur=null;
+    while(g.p<g.e){var c=vi(g),cmd=c&7,n=c>>3;
+      if(cmd===7){if(cur&&cur.length>2){var A=0,cx=0,cy=0;for(var i=0;i<cur.length;i++){var p1=cur[i],p2=cur[(i+1)%cur.length];A+=p1[0]*p2[1]-p2[0]*p1[1];cx+=p1[0];cy+=p1[1]}
+        if(A>0)polys.push({r:[cur],a:A/2*mpp*mpp,x:cx/cur.length,y:cy/cur.length});else if(polys.length)polys[polys.length-1].r.push(cur)}cur=null;continue}
+      for(var i=0;i<n;i++){x+=unz(vi(g));y+=unz(vi(g));if(cmd===1)cur=[[x,y]];else if(cur)cur.push([x,y])}}
+    polys.forEach(function(P){
+      for(var i=0;i<clr.length;i++){var dx=P.x-clr[i][0],dy=P.y-clr[i][1];if(dx*dx+dy*dy<clr[i][2]*clr[i][2])return}
+      var gx=Math.round((tx*ext+P.x)/8),gy=Math.round((ty*ext+P.y)/8),hs=Math.abs(Math.sin(gx*12.9898+gy*78.233)*43758.5453)%1;
+      var H;
+      if(h===5||h<=0){H=P.a<70?5:P.a<160?7+Math.floor(hs*3)*1.5:P.a<450?9+Math.floor(hs*3)*2:12+Math.floor(hs*2)*2}
+      else H=Math.max(6,Math.round(h*1.25));
+      var roof=(P.a<220&&hs<.22)?3:Math.floor(((hs*7.31)%1)*3);
+      var key=H+'_'+roof+'_'+base;(buckets[key]=buckets[key]||{h:H,c:roof,b:base,p:[]}).p.push(P)});
+  });
+  var L=new W();L.v(15*8);L.v(2);L.str(1,'building');
+  var vlist=[],vidx={};function V(v){if(!(v in vidx)){vidx[v]=vlist.length;vlist.push(v)}return vidx[v]}
+  Object.keys(buckets).forEach(function(key){var B=buckets[key],F=new W(),T=new W(),Gm=new W(),x=0,y=0;
+    [0,V(B.h),1,V(B.c),2,V(B.b)].forEach(function(n){T.v(n)});F.bytes(2,T.a);F.v(24);F.v(3);
+    B.p.forEach(function(P){P.r.forEach(function(R){Gm.v(9);Gm.v(zz(R[0][0]-x));Gm.v(zz(R[0][1]-y));x=R[0][0];y=R[0][1];Gm.v(((R.length-1)<<3)|2);
+      for(var i=1;i<R.length;i++){Gm.v(zz(R[i][0]-x));Gm.v(zz(R[i][1]-y));x=R[i][0];y=R[i][1]}Gm.v(15)})});
+    F.bytes(4,Gm.a);L.bytes(2,F.a)});
+  ['h','c','b'].forEach(function(s){L.str(3,s)});
+  vlist.forEach(function(v){var o=new W();o.v(3*8+1);var d=new DataView(new ArrayBuffer(8));d.setFloat64(0,v,true);for(var i=0;i<8;i++)o.a.push(d.getUint8(i));L.bytes(4,o.a)});
+  L.v(40);L.v(ext);
+  var hd=new W();hd.v(26);hd.v(L.a.length);var tot=hd.a.length+L.a.length+(cl?cl.length:0);keep.forEach(function(k){tot+=k[1]-k[0]});
+  var out=new Uint8Array(tot),o=0;keep.forEach(function(k){out.set(b.subarray(k[0],k[1]),o);o+=k[1]-k[0]});out.set(hd.a,o);out.set(L.a,o+hd.a.length);if(cl)out.set(cl,o+hd.a.length+L.a.length);
+  return out.buffer;
+}
+
+function coastLayer(b,s0,e0){
+  var q=pbR(b,s0,e0),keys=[],vals=[],feats=[],ext=4096;
+  while(q.p<q.e){var k=vi(q),f=k>>3,w=k&7;if(w!==2){if(f===5)ext=vi(q);else skip(q,w);continue}
+    var l=vi(q),s=q.p;q.p+=l;
+    if(f===3)keys.push(str(b,s,s+l));else if(f===2)feats.push([s,s+l]);
+    else if(f===4){var v=pbR(b,s,s+l),val='';var vk=vi(v);if(vk===10){var vl=vi(v);val=str(b,v.p,v.p+vl)}vals.push(val)}}
+  var Gm=new W(),gx=0,gy=0,any=false,lo=2,hi=ext-2;
+  function emit(run){if(run.length<2)return;any=true;Gm.v(9);Gm.v(zz(run[0][0]-gx));Gm.v(zz(run[0][1]-gy));gx=run[0][0];gy=run[0][1];Gm.v(((run.length-1)<<3)|2);
+    for(var i=1;i<run.length;i++){Gm.v(zz(run[i][0]-gx));Gm.v(zz(run[i][1]-gy));gx=run[i][0];gy=run[i][1]}}
+  feats.forEach(function(ft){var q=pbR(b,ft[0],ft[1]),g=null,ok=false;
+    while(q.p<q.e){var k=vi(q),f=k>>3,w=k&7;if(w!==2){skip(q,w);continue}var l=vi(q),s=q.p;q.p+=l;
+      if(f===4)g=pbR(b,s,s+l);else if(f===2){var t=pbR(b,s,s+l);while(t.p<t.e){var ky=keys[vi(t)],vl=vals[vi(t)];if(ky==='class'&&vl==='ocean')ok=true}}}
+    if(!g||!ok)return;var x=0,y=0,cur=[];
+    while(g.p<g.e){var c=vi(g),cmd=c&7,n=c>>3;
+      if(cmd===7){var run=[];for(var i=0;i<cur.length;i++){var A=cur[i],B=cur[(i+1)%cur.length];
+        var edge=(A[0]<=lo&&B[0]<=lo)||(A[0]>=hi&&B[0]>=hi)||(A[1]<=lo&&B[1]<=lo)||(A[1]>=hi&&B[1]>=hi);
+        if(edge){emit(run);run=[]}else{if(!run.length)run.push(A);run.push(B)}}emit(run);cur=[];continue}
+      for(var i=0;i<n;i++){x+=unz(vi(g));y+=unz(vi(g));if(cmd===1)cur=[[x,y]];else cur.push([x,y])}}});
+  if(!any)return null;
+  var L=new W(),F=new W();L.v(120);L.v(2);L.str(1,'coast');F.v(24);F.v(2);F.bytes(4,Gm.a);L.bytes(2,F.a);L.v(40);L.v(ext);
+  var o=new W();o.bytes(3,L.a);return o.a;
+}
+
+var TR={palm:[[27.2865,36.8953,-3,-3,7,-11,17,-19,27,-27,37,-36,47,-44,57,-52,67,-61,77,-69,87,-77,98,-86,107,-90,120,-90,133,-90,146,-90,159,-90,172,-90,185,-90,198,-89,211,-89,224,-89,236,-86,249,-82,261,-79,273,-74,284,-68,296,-62,327,-63,336,-55,346,-48,355,-41,366,-37,378,-33,389,-30,401,-30,413,-30,425,-31,437,-31,328,-41,338,-34,348,-27,358,-22,370,-19,382,-16,393,-13,405,-13,417,-12,429,-12,3,-9,-6,2,-11,12,-17,25,-21,38,-25,51,-28,62,-27,76,-25,86,-17,97,-9,109,-1,120,8,129,18,138,28,148,39,157,49,166,60,175,71,183,82,192,93,201,462,-22,471,-32,480,-43,489,-54,498,-64,507,-75,516,-85,526,-96,535,-107,544,-117,553,-128,560,-141,565,-154,570,-167,579,-177,630,-228,643,-237,655,-247,668,-256,681,-266,694,-271,709,-277,724,-282,739,-287,754,-292,769,-298,784,-304,799,-309,814,-315,829,-321,844,-327,859,-333,874,-339,889,-345,904,-350,918,-354,934,-358,949,-362]],leaf:[[27.2907,36.8905,0,2,19,11,18,-3,-235,98,-249,105,-234,198,-232,184,-204,190,269,240,258,267,277,248,253,286,236,261,237,273,268,273,-459,425,-443,377,-475,302,-474,367,-517,306,-489,337,-469,335,-503,314,-490,369,-463,303,-509,290,-468,389,-171,130,-218,129,-212,151,-219,168,-187,147,-519,233,-545,207,-483,218,-514,194,-520,209,-476,245,-535,242,-510,222,-508,240,-553,215,-487,252,-479,233,-690,383,-706,385,-709,374,-730,445,-676,421,-691,433,-708,428,-710,407,-730,410,-694,403,-739,790,-801,799,-744,814,-747,767,-779,818,-798,810,-752,781,-746,834,-764,792,-786,793,-769,776,-754,822,-182,245,-180,227,-693,700,-730,699,-656,738,-708,698,-679,713,-681,694,-676,663,-676,735,-668,686,-722,681,-720,693,-663,697,98,26,107,58,117,29,107,35,130,45,89,37,146,38,82,46,128,21,116,354,88,362,129,348,78,380,97,311,102,361,93,398,92,333,113,372,111,314,82,401,93,416,158,116,150,95,169,114,-87,763,-81,775,-100,748,-71,753,-137,711,-133,699,-82,748,-121,740,-56,768,-131,729,-102,762,-119,720,-806,143,-780,213,-794,155,-828,165,-801,199,-785,146,-793,189,-795,171,-816,177,-824,209,-573,702,-569,683,-591,711,-581,674,-547,415,-528,405,-516,407,-340,-178,-337,-202,-314,-159,-324,-218,-353,-192,-316,-186,-306,-206,-339,-241,-352,-217,-297,-190,-354,-181,-353,-236,-406,521,-419,489,-428,542,-465,524,-435,515,-446,521,-420,524,-393,505,-407,538,-464,512,-443,540,-457,562,-421,740,-412,711,-403,742,-391,733,-393,839,-399,829,-379,824,-34,462,16,501,0,486,-45,456,-29,472,-18,458,-72,448,-65,458,185,296,198,304,168,315,175,303,176,327,187,331,-1,382,3,369,51,333,26,345,58,373,71,335,5,405,-2,420,-84,296,-101,704,-119,685,-44,721,-487,30,-174,331,-276,424,-55,547,-440,101,84,473,65,45,85,59,186,187,158,143,152,133,56,40,97,68,78,54,104,74,141,119,129,101,136,112,-139,345,-126,349,-112,353,-99,357,-86,362,-76,369,-66,379,-56,389,-46,398,-36,408,-26,418,-16,428,-6,438]],olive:[[27.2938,36.8929,0,-5,-22,-10,-743,92,-726,136,-758,88,-711,124,-460,-135,-825,-39,-773,-13,-773,-29,-971,151,-957,140,-955,167,-1002,532,-1049,539,-1041,559,-1033,534,-941,451,-1000,447,-920,470,-1013,447,-131,-239,-157,-215,-157,-201,-217,124,-145,106,-148,70,-146,55,-116,-181,-344,510,-371,470,-384,467,-383,452,-1100,-77,-1057,-92,-1058,-103,-870,413,-819,159,-606,-497,-601,-465,-609,-432,-592,-438,-681,223,-737,269,-693,236,-746,306,-680,461,-287,203,-286,228,-83,53,-97,19,-447,39,-453,53,-467,59,-481,53,-487,39,-481,25,-467,19,-453,25],[27.0955,36.8074,3,2,-25,23,28,5,140,15,11,100,135,41,78,-2,50,-38,-9,135,103,130,99,116,108,8,-57,24,118,94,60,149,18,-38,79,131,-19,28,-5,79,-14,-45,-2,77,0,111],[27.1294,36.8033,1,3,-212,-91,-120,-8,-78,-4,-110,-118,-189,-109,-144,-80,-179,-137,-129,-42,-96,17,-24,67,14,-25,69,-38,-20,-15]],cyp:[[27.256,36.8753,-1,2,124,-70,6,15,131,-57,13,27,138,-45,20,39,145,-33,27,51,152,-21,34,63,159,-9,41,75,166,3,48,87,173,15,55,99,180,27,62,112,187,40,69,124,194,52,76,136,201,64,83,148,208,76,90,160,215,88,4,-14,17,-21,30,-29,43,-36,56,-44,69,-51,82,-59,95,-66,108,-74,143,-246,-7,-132,-1,-75,-56,-48,131,-80,159,-71,-58,-19,-43,-14,100,-85,-93,-174,39,-161,78,-151,-25,-121,96,-121,-15,46,-102,-137,10,-193,168,-228,-52,-194,78,-132,40,-181,-63,-72,145,-103,186,-197,-28,-83,26,107,-6,9,140,-147,123,-195,20,-153,143,-171,11,-86,62,-185,64,-238,62,-207,-22,16,119,-97,-47,-137,0,-103,56,-73,-16,-31,84,-191,-84,-99,121,-118,33,-84,-66,-91,-64,34,193,-231,61,119,108,-185,84,-68,83,-95,117,-240,-16,-152,-65,-152,15,80,58,-116,-59,18,33,-215,113,-153]],pine:[[27.2583,36.8772,2,-2,54,-85,0,-63,42,-46,6,-182,31,9,61,-3,-9,-174,57,-21,40,-93,-55,-62,-24,-53,41,-143,42,-115,-20,-32,55,-55,1,-81,79,-12,-4,-21,101,-10,44,-64,12,-53,32,-80,-40,-59,-16,-198,18,-70,22,-164,41,25,64,-97,-7,-38,49,7,22,-91,23,-7,15,-104,0,-195,26,34,33,-20,14,-22,41,-7,66,-33,9,27,28,-55,-12,-8,3,13,23,-41,-110,-466,-67,-378,-102,-395,-234,-283,-32,-404,-268,-148,-212,-284,-122,-310,-136,-394,-49,-367,-257,-175,-213,-329,-174,-113,-257,-326,-168,-287,-304,-327,-129,-280,-182,-352,-246,-382,-185,-321,-89,-424,-218,-230,-199,-173,-283,-199,-220,-254,-292,-156,-55,-271,-317,-351,-147,-370,-279,-392,-96,-297,-275,-275,-180,-253,-291,-179,-265,-404,-271,-229,-201,-369,-91,-450,-75,-411,-122,-412],[27.2055,36.8443,-1,-4,53,27,131,252,-44,-141,-133,-186,147,150,-2,-145,199,214,-67,-186,-61,-113,-26,-83,79,104,-66,-147,137,69,124,283,165,159,109,236,-47,-63,-25,29,-85,-173,163,98,219,184,11,-61,34,91,-56,-23,128,135,-105,-69,-19,13,13,-40,115,265,-26,86,135,200,18,33,74,254,146,119,-24,58,-32,44,-9,28,-84,-90,-97,-193,0,-172,180,200,-62,25,-21,-13,-95,-155,168,121,-19,-53,77,51,228,228,155,215,-30,-30,-44,2,-28,-152,-132,-160,69,132,14,-133,-105,-118,175,180,45,60,81,217,93,116,65,114,66,66,-109,-89,22,9,11,-98,-27,-101,161,140,130,153,-78,-57,139,271,79,85,-157,-204,14,117,115,176,244,215,-121,-113,-158,-186,40,-8,-131,-209,-76,-14,116,202,27,-29,148,84,146,234,-7,-96,33,-147,129,99,218,212,22,-170,-344,170,-402,185,-246,122,-432,131,-449,154,-265,188,-385,143,-293,117,-286,205,-226,187,-388,126,-230,127,-421,184,-452,191,-154,132,-140,121,-244,199,-481,175,-215,135,-323,152,-433,153,-407,155,-312,179,-137,146,-167,168,-220,87,-170,129,-418,200,-296,176,-165,191,-195,139,-357,146,-195,97,-175,100,-233,145,-118,125,-280,143,-401,137,-269,110,-277,218,-240,82,-171,151,-258,143,-246,178,-158,116,-153,94,-198,114,-190,161,-211,202,-327,174,-268,170,-373,156,-212,167,-361,121,-272,126,-111,141,-469,152,-180,73,-233,108,-390,172,-333,134],[27.1998,36.8456,-4,-4,-12,11,11,24,-36,76,-5,-43,12,-6,-35,13,12,-37,-27,-8],[27.0692,36.7894,-1,6,-328,-36,-380,-230,-299,157,43,-67,-392,133,-308,-106,44,-43,54,22,-196,57,135,24,-158,-147,-57,-48,-276,-111,-201,40,-334,158,-286,-8,-453,-120,-254,146,-276,-316,116,-48,-138,78,-255,-213,-299,-169,-107,88,-145,-172,-448,-141,-454,-49,80,-31,-408,127,-196,120,-249,27,-222,-244,-389,-17,-212,-209,52,108,-471,-217,-269,-271,-229,-134,-99,45,-282,-54,-164,-186,-226,108,-420,-30,117,19,-227,-322,61,-137,-439,-257,-357,53,-160,57,-375,29,-26,-142,-45,50,-152,-24,-298,19,-211,7,-238,-155,-89,-29,-89,-247,-251,-403,-187,-182,-314,-16,-64,66,-451,-184,-427,92,-334,113,-435,63,-49,-67,-394,54,35,3,-243,-190,93,-18,-287,-379,-44,-27,-148,124,-269,114,-202,-166,-317,23,-67,37,-119,-203,-401,-224,-308,-294,-288,-360,-260,-43,-70,-23,-175,-119,-124,121,-337,36,-131,-273,-291,120,-412,110,-135,23,-111,-255,72,98,-455,-14,-224,-351,-79,-49,22,118,-299,-151,-109,-277,-290,-84,-261,-135,78,51,-203,-381,62,-5,26,65,-362,4,-246,-350,-359,-53,-190,-142,-209,-44,-168,115,-86,105,-71,-85,-471,-53,-264,-247,-86,-68,-361,127,-357,-212,-149,-119,-96,-46,-336,8,-340,86,-309,-354,-90,20,-440,-29,-474,-193,-275,88,1,-105,-492,-137,-247,-265,-452,-163,-304,49,-272,174,-327,-195,-402,27,85,-2,63,-80,-326,-166,-15,-55,-34,21,-289,66,-267,52,-217,79,-28,2,-53,-6,-397,-247,145,-32,-233,9,-127,-247,-453,26,-322,98,-43,-101,-213,123,-492,-164,125,-6,38,-18,-275,-30,-218,-156,-144,-254,-228,-114,8,-15,-382,102,-176,146,-159,-61,-475,12,96,-44,98,90,-134,-188,-414,-243]]};
+var F=[],G2=[],seed=11;
+function rnd(){seed=(seed*16807)%2147483647;return seed/2147483647}
+function ll(c,x,y,rot){if(rot){var r=rot*Math.PI/180,co=Math.cos(r),si=Math.sin(r),e=x*co+y*si;y=-x*si+y*co;x=e}return [c[0]+x/89000,c[1]+y/111000]}
+function poly(c,pts,b,h,col,rot){var r=pts.map(function(p){return ll(c,p[0],p[1],rot)});r.push(r[0]);F.push({type:'Feature',properties:{b:b,h:h,c:col},geometry:{type:'Polygon',coordinates:[r]}})}
+function cyl(c,rad,b,h,col,n,a0){n=n||7;a0=a0||0;var p=[];for(var i=0;i<n;i++){var a=a0+i/n*6.2832;p.push([Math.cos(a)*rad,Math.sin(a)*rad])}poly(c,p,b,h,col)}
+function box(c,x,y,w,d,b,h,col,rot){poly(c,[[x-w/2,y-d/2],[x+w/2,y-d/2],[x+w/2,y+d/2],[x-w/2,y+d/2]],b,h,col,rot)}
+function shadow(c,rad){var r=[];for(var i=0;i<=8;i++){var a=i/8*6.2832;r.push(ll(c,rad*.45+Math.cos(a)*rad,rad*.6+Math.sin(a)*rad))}G2.push({type:'Feature',properties:{},geometry:{type:'Polygon',coordinates:[r]}})}
+function seg(a,b,w,h,col,b0,maxL){var dx=(b[0]-a[0])*89000,dy=(b[1]-a[1])*111000,L=Math.hypot(dx,dy);if(L<1)return;var n=Math.ceil(L/(maxL||40));
+  for(var i=0;i<n;i++){var t=(i+.5)/n,c=[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];box(c,0,0,w,L/n+w*.5,b0||0,h,col,Math.atan2(dx,dy)*180/Math.PI)}}
+function walls(pts,w,h,col,top,maxL){for(var i=0;i<pts.length-1;i++){seg(pts[i],pts[i+1],w,h,col,0,maxL);if(top)seg(pts[i],pts[i+1],w*.55,h+1.6,top,h,maxL)}}
+function tower(c,r,h,col,top){cyl(c,r,0,h,col,10);cyl(c,r*1.12,h,h+2.5,top,10);cyl(c,r*.7,h+2.5,h+3.2,col,10)}
+var TRUNK='#7a5636';
+function tree(k,c){var s=.85+rnd()*.4,a=rnd()*3;
+  if(k==='palm'){cyl(c,.9,0,10*s,'#9a7550',5);var p=[];for(var i=0;i<12;i++){var an=a+i/12*6.2832,rr=(i%2?1.8:6.2)*s;p.push([Math.cos(an)*rr,Math.sin(an)*rr])}
+    poly(c,p,9.5*s,11*s,'#4f9a45');poly(c,p.map(function(q){return [(q[0]*.94-q[1]*.34)*.62,(q[0]*.34+q[1]*.94)*.62]}),11*s,12.6*s,'#74b84f');shadow(c,4.5*s)}
+  else if(k==='leaf'){cyl(c,1,0,5*s,TRUNK,5);cyl(c,5.6*s,4.5*s,10*s,'#5f9a48',7,a);cyl(c,3.7*s,10*s,13*s,'#7fb35a',7,a+.4);shadow(c,5.5*s)}
+  else if(k==='olive'){cyl(c,1.1,0,3.5*s,TRUNK,5);cyl(c,5.4*s,3*s,7*s,'#8aa36a',7,a);cyl(c,3.6*s,7*s,9*s,'#a6bb84',7,a+.4);shadow(c,5*s)}
+  else if(k==='cyp'){s*=1.3;cyl(c,1,0,3*s,TRUNK,5);cyl(c,3.3*s,2.5*s,11*s,'#3f7044',6,a);cyl(c,1.9*s,11*s,17*s,'#558a52',6,a+.5)}
+  else{s*=1.45;cyl(c,1.3*s,0,6*s,TRUNK,5);cyl(c,6.5*s,5*s,10*s,'#3f7d4a',6,a);cyl(c,4*s,10*s,14.5*s,'#5c9a58',6,a+.5)}}
+// Natural 3D palms along the palm avenue in front of Kasteel Neratzia.
+var PALMS=[],OLDF=[],OLDG=[];
+function isPalm3d(g,i){return g[i]<=600}
+TR.palm.forEach(function(g){for(var i=2;i<g.length;i+=2)if(isPalm3d(g,i)){var c=ll(g,g[i],g[i+1]);if(!PALMS.some(function(p){return Math.hypot((p[0]-c[0])*89000,(p[1]-c[1])*111000)<15}))PALMS.push(c)}});
+function nearPalm(c){if(Math.abs(c[0]-27.2905)>.004||Math.abs(c[1]-36.8947)>.002)return false;if(c[0]>27.2898&&c[0]<27.2918&&c[1]>36.8945&&c[1]<36.8955)return true;return PALMS.some(function(p){return Math.hypot((p[0]-c[0])*89000,(p[1]-c[1])*111000)<24})}
+Object.keys(TR).forEach(function(k){TR[k].forEach(function(g){for(var i=2;i<g.length;i+=2){var c=ll(g,g[i],g[i+1]);if(Math.hypot((c[0]-27.289184)*89000,(c[1]-36.893647)*111320)<14)continue;var f0=F.length,g0=G2.length;tree(k,c);
+  if(k==='palm'?isPalm3d(g,i):nearPalm(c)){OLDF=OLDF.concat(F.splice(f0));OLDG=OLDG.concat(G2.splice(g0));if(k==='palm'&&PALMS.some(function(p){return p[0]===c[0]&&p[1]===c[1]}))shadow(c,4.2)}}})});
+// Plane tree of Hippocrates
+var HP=[27.29095,36.89476];shadow(HP,12);
+var ST='#d9c29a',ST2='#c8ad82',ST3='#ead8b6';
+// Kasteel Neratzia
+var NZ=[[27.29027,36.89732],[27.29013,36.89738],[27.28913,36.89671],[27.28897,36.89665],[27.28898,36.89653],[27.28993,36.89557],[27.29013,36.89547],[27.29016,36.89533],[27.29028,36.89523],[27.2909,36.89527],[27.29138,36.8954],[27.29135,36.89559],[27.291,36.89597],[27.29066,36.89654],[27.2906,36.89684],[27.29027,36.89732]];
+walls(NZ,7,13,ST,ST3);
+[[27.2902,36.89735],[27.28899,36.89659],[27.29022,36.89527],[27.29136,36.89548],[27.29063,36.8967]].forEach(function(c){tower(c,12,19,ST2,ST3)});
+var NI=[[27.29089,36.89604],[27.2904,36.8957],[27.28981,36.89643],[27.2901,36.8967],[27.2905,36.8966],[27.29089,36.89604]];
+walls(NI,6,18,ST2,ST3);tower([27.28983,36.89643],9,24,ST,ST3);tower([27.2904,36.89572],9,24,ST,ST3);
+box([27.29038,36.89622],0,0,26,26,0,26,ST,40);box([27.29038,36.89622],0,0,29,29,26,29,ST3,40);cyl([27.29038,36.89622],.8,29,42,'#6b5a48',4);box([27.29038,36.89622],5,0,10,1.2,36,42,'#2f6fc0',40);
+// Asklepieion: three marble terraces climbing to the south-west
+var AK=[27.2572,36.8757],R=30,MB='#fbf8f1',MB2='#efe8da';
+box(AK,0,62,120,60,0,7,MB2,R);box(AK,0,8,108,50,0,14,MB,R);box(AK,0,-52,100,72,0,21,MB,R);
+box(AK,0,92,120,3,0,8.5,MB,R);box(AK,0,33,108,3,0,15.5,MB,R);box(AK,0,-16,100,3,0,22.5,MB,R);
+for(var i=0;i<4;i++){box(AK,0,40-i*2.5,16,3,0,8.5+i*1.6,MB,R);box(AK,0,-9-i*2.5,16,3,0,15.5+i*1.6,MB,R)}
+box(AK,0,-58,30,46,21,24,MB2,R);
+for(var i=0;i<6;i++){cyl(ll(AK,-12+i*4.8,-38,R),1.5,24,36,'#ffffff',6);cyl(ll(AK,-12+i*4.8,-78,R),1.5,24,36,'#ffffff',6)}
+for(var i=1;i<8;i++){cyl(ll(AK,-12,-38-i*5,R),1.5,24,36,'#ffffff',6);cyl(ll(AK,12,-38-i*5,R),1.5,24,36,'#ffffff',6)}
+box(AK,0,-58,29,45,36,38.5,MB,R);box(AK,0,-58,20,45,38.5,40.5,MB2,R);box(AK,0,-58,10,45,40.5,42.5,MB2,R);
+for(var i=0;i<4;i++){cyl(ll(AK,22+i*5,4,R),1.6,14,28,'#ffffff',6)}box(AK,29.5,4,20,4,28,30.5,MB2,R);
+// Kasteel Antimachia
+var AN=[[27.12741,36.80318],[27.12825,36.80381],[27.12894,36.80397],[27.12965,36.80393],[27.13006,36.8036],[27.1306,36.80295],[27.1306,36.80278],[27.12866,36.80278],[27.12822,36.80221],[27.1275,36.8018],[27.12695,36.80217],[27.12691,36.80237],[27.12741,36.80318]];
+walls(AN,8,13,ST,ST3,25);
+[0,2,4,5,7,9,10].forEach(function(i){tower(AN[i],11,19,ST2,ST3)});
+// Antimachia windmill
+var WM=[27.09594,36.80786],w0=F.length;cyl(WM,8,0,16,'#ffffff',14);cyl(WM,7.4,16,22,'#f7f3ea',14);
+cyl(WM,8.4,22,24,'#a8653c',14);cyl(WM,6.6,24,26.5,'#b5714a',14);cyl(WM,4.6,26.5,29,'#b5714a',12);cyl(WM,2.4,29,31,'#c07c52',10);
+box(WM,0,-8,3.5,1.5,0,7,'#2f6fc0',200);
+for(var i=0;i<8;i++){var an=i/8*6.2832+.39;for(var j=1;j<=7;j++){var d=j*2.1;box(WM,Math.cos(an)*d,-10,2.4,1.2,20+Math.sin(an)*d-1.2,20+Math.sin(an)*d+1.2,j>2?'#fffaf0':'#7a5636',200)}}
+for(var i=w0;i<F.length;i++){var f=F[i];f.properties.b*=1.4;f.properties.h*=1.4;f.geometry.coordinates[0]=f.geometry.coordinates[0].map(function(p){return [WM[0]+(p[0]-WM[0])*1.4,WM[1]+(p[1]-WM[1])*1.4]})}
+// Kastri islet + chapel, Agios Stefanos ruins
+var KA=[[26.98767,36.75036],[26.98742,36.75024],[26.98714,36.75014],[26.98734,36.74996],[26.98766,36.74992],[26.98753,36.7497],[26.98739,36.7495],[26.98756,36.74929],[26.98776,36.74913],[26.98799,36.74896],[26.98828,36.74899],[26.98858,36.74904],[26.98876,36.74926],[26.98891,36.74948],[26.98866,36.7496],[26.98864,36.74984],[26.98836,36.74993],[26.98812,36.75006],[26.98827,36.75026],[26.98857,36.75032],[26.9883,36.75041],[26.98798,36.75041]];
+var KC=[26.9881,36.7496];
+function isle(sc,c,b,h,col){poly(c,KA.map(function(p){return [(p[0]-KC[0])*89000*sc,(p[1]-KC[1])*111000*sc]}),b,h,col)}
+isle(.92,KC,0,5,'#d8c3a0');
+var K2=[26.9881,36.74945];cyl(K2,40,0,11,'#cdb48c',9);cyl(K2,27,11,17,'#c2a87f',8,.3);cyl(K2,14,17,21,'#b9a07a',7);
+var CH=[26.98785,36.7502],c0=F.length;box(CH,0,0,26,16,0,15,'#ffffff');box(CH,0,0,27,17,15,16,'#f1ede4');
+cyl(CH,7,16,19,'#ffffff',12);cyl(CH,7.2,19,22,'#1f63c4',12);cyl(CH,5.6,22,24.5,'#1f63c4',12);cyl(CH,3.2,24.5,26.3,'#2a70cf',10);
+box(CH,0,0,1.2,1.2,26,32,'#ffffff');box(CH,0,0,4.5,1.2,29,30.2,'#ffffff');box(CH,0,-8.2,4,1,5,12,'#1f63c4');
+for(var i=c0;i<F.length;i++){var f=F[i];f.properties.b*=1.4;f.properties.h*=1.4;f.geometry.coordinates[0]=f.geometry.coordinates[0].map(function(p){return [CH[0]+(p[0]-CH[0])*1.4,CH[1]+(p[1]-CH[1])*1.4]})}
+var AS=[26.98912,36.75265];box(AS,0,0,40,26,0,2.5,MB2,10);
+for(var i=0;i<6;i++){cyl(ll(AS,-16+i*6.4,-8,10),1.6,2.5,i%2?11:14,'#ffffff',6);cyl(ll(AS,-16+i*6.4,8,10),1.6,2.5,i%3?13:9,'#ffffff',6)}
+
+var tileUrl;
+maplibregl.addProtocol('hkv',function(p,ac){var m=p.url.replace('hkv://','').split('/'),z=+m[0],x=+m[1],y=+m[2];
+  return fetch(tileUrl.replace('{z}',z).replace('{x}',x).replace('{y}',y),{signal:ac.signal}).then(function(r){
+    if(r.status===204||r.status===404)return {data:new ArrayBuffer(0)};if(!r.ok)throw new Error('Tile '+r.status);
+    return r.arrayBuffer().then(function(buf){if(z>=9){try{buf=splitBuildings(buf,z,x,y)}catch(e){}}return {data:buf}})})});
+var map,baseLayers=[],placeLayers=[];
+fetch('https://tiles.openfreemap.org/planet').then(function(r){return r.json()}).then(start).catch(function(e){console.error(e);fail('De 3D-kaart kon niet starten op dit apparaat.')});
+
+function city(){return {center:[27.2909,36.8953],zoom:17.2,pitch:flat?0:52,bearing:flat?0:-22}}
+// Three.js custom layer: instanced natural palm trees.
+var threeP=import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js').catch(function(){return null});
+function palmGeo(T,v){
+  var sd=97+v*131,R=function(){sd=(sd*16807)%2147483647;return sd/2147483647};
+  var P=[],C=[],N=[],tmp=new T.Color();
+  function col(h,m){tmp.set(h);m=m||1;return [tmp.r*m,tmp.g*m,tmp.b*m]}
+  function tri(a,b,c,ca,cb,cc,na,nb,nc){
+    if(!na){var ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],wx=c[0]-a[0],wy=c[1]-a[1],wz=c[2]-a[2],x=uy*wz-uz*wy,y=uz*wx-ux*wz,z=ux*wy-uy*wx,l=Math.hypot(x,y,z)||1;na=nb=nc=[x/l,y/l,z/l]}
+    P.push(a[0],a[1],a[2],b[0],b[1],b[2],c[0],c[1],c[2]);C.push(ca[0],ca[1],ca[2],cb[0],cb[1],cb[2],cc[0],cc[1],cc[2]);N.push(na[0],na[1],na[2],nb[0],nb[1],nb[2],nc[0],nc[1],nc[2])}
+  function nrm(x,y,z){var l=Math.hypot(x,y,z)||1;return [x/l,y/l,z/l]}
+  var H=[10,11.5,13][v],lean=[1.6,2.3,1.1][v],S=8,K=14;
+  function at(t){var o=lean*t*t*(1.6-.6*t);return [o,-1.5+(H+1.5)*t,Math.sin(t*3.1)*.25*(v-1)]}
+  function rad(t){return .62-.26*t+(t<.2?(.2-t)*1.6:0)+(t>.9?(t-.9)*2.2:0)}
+  for(var k=0;k<K;k++){var t0=k/K,t1=(k+1)/K,a=at(t0),b=at(t1),r0=rad(t0),r1=rad(t1)*.93;
+    var c0=col(k%2?'#8C7258':'#786048',.92),c1=col(k%2?'#8C7258':'#786048',1.15);
+    for(var s=0;s<S;s++){var q0=s/S*6.2832,q1=(s+1)/S*6.2832,n0=[Math.cos(q0),.1,Math.sin(q0)],n1=[Math.cos(q1),.1,Math.sin(q1)];
+      var A=[a[0]+n0[0]*r0,a[1],a[2]+n0[2]*r0],B=[a[0]+n1[0]*r0,a[1],a[2]+n1[2]*r0],Cc=[b[0]+n0[0]*r1,b[1],b[2]+n0[2]*r1],D=[b[0]+n1[0]*r1,b[1],b[2]+n1[2]*r1];
+      tri(A,Cc,B,c0,c1,c0,n0,n0,n1);tri(B,Cc,D,c0,c1,c1,n1,n0,n1)}}
+  var top=at(1);
+  function ball(cx,cy,cz,r,sy,h){var g=new T.IcosahedronGeometry(r,0),p=g.attributes.position,cc=col(h);
+    for(var i=0;i<p.count;i+=3){var q=[0,1,2].map(function(j){return [p.getX(i+j),p.getY(i+j),p.getZ(i+j)]}),n=q.map(function(e){return nrm(e[0],e[1],e[2])});
+      q=q.map(function(e){return [cx+e[0],cy+e[1]*sy,cz+e[2]]});tri(q[0],q[1],q[2],cc,cc,cc,n[0],n[1],n[2])}g.dispose()}
+  ball(top[0],top[1]-.1,top[2],.85,1.15,'#6d6a3a');
+  for(var k=0;k<5;k++){var an=k/5*6.2832;ball(top[0]+Math.cos(an)*.62,top[1]-.75-(k%2)*.2,top[2]+Math.sin(an)*.62,.36,1.1,k%2?'#8a5a2b':'#a8742f')}
+  var greens=['#4A8B3B','#5C9E44','#3D7A31'],NF=[11,10,11][v],M=9;
+  function frond(an,len,rise,drop,wid,h,y0){
+    var dx=Math.cos(an),dz=Math.sin(an),px=-dz,pz=dx,tw=(R()-.5)*.5;
+    function sp(t){var d=len*t,sw=tw*t*t*2;return [top[0]+dx*d+px*sw,top[1]+y0+rise*Math.sin(Math.min(t*1.15,1)*1.5708)-drop*Math.pow(t,2.4),top[2]+dz*d+pz*sw]}
+    function W(t){return wid*Math.pow(Math.sin(Math.PI*Math.min(.04+t*.96,1)),.75)+.05}
+    function edge(t,side,w,fw){var c=sp(t),e=sp(Math.min(t+fw,1.08));return [e[0]+px*w*side,e[1]-w*.55,e[2]+pz*w*side]}
+    for(var m=0;m<M;m++){var t0=m/M,t1=(m+1)/M,a=sp(t0),b=sp(t1),w0=W(t0),w1=W(t1);
+      var ca=col(h,.72+.5*t0),cb=col(h,.72+.5*t1),ea=col(h,.6+.45*t0),eb=col(h,.6+.45*t1);
+      for(var sd2=-1;sd2<=1;sd2+=2){
+        var nc=nrm(dx*.25,1,dz*.25),ne=nrm(px*sd2*.75+dx*.3,.75,pz*sd2*.75+dz*.3);
+        var e0=edge(t0,sd2,w0*.62,0),e1=edge(t1,sd2,w1*.62,0),tip=edge(t0+(t1-t0)*.5,sd2,w0*1.25+.12,(t1-t0)*1.5);
+        if(sd2>0){tri(a,e0,b,ca,ea,cb,nc,ne,nc);tri(b,e0,e1,cb,ea,eb,nc,ne,ne);tri(e0,tip,e1,ea,eb,eb,ne,ne,ne)}
+        else{tri(a,b,e0,ca,cb,ea,nc,nc,ne);tri(b,e1,e0,cb,eb,ea,nc,ne,ne);tri(e0,e1,tip,ea,eb,eb,ne,ne,ne)}}}}
+  var outer=NF-3;
+  for(var f=0;f<outer;f++)frond(f/outer*6.2832+R()*.3,6.6+R()*1.1,2.6+R()*1,5+R()*1.3,1.2,greens[f%3===1?2:f%2],0);
+  for(var f=0;f<3;f++)frond(f/3*6.2832+.5+R()*.4,4.6+R()*.8,4+R()*.7,3.8+R(),1,'#5C9E44',.2);
+  var g=new T.BufferGeometry();
+  g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('color',new T.Float32BufferAttribute(C,3));g.setAttribute('normal',new T.Float32BufferAttribute(N,3));
+  return g}
+// One-way traffic on the short stretch in front of Kasteel Neratzia: from Psalidi (east) toward Kos-stad (west).
+var ROAD_BASE=[[27.291832,36.894865],[27.291635,36.895051],[27.291576,36.895077],[27.29138,36.895086],[27.291183,36.895084],[27.290996,36.895081],[27.290768,36.895069],[27.290624,36.895046],[27.290483,36.89499],[27.290146,36.894757],[27.29006,36.894706],[27.289984,36.894659]];
+var ROAD=[[27.291832,36.894865],[27.291776,36.894918],[27.291719,36.894971],[27.291663,36.895023],[27.291603,36.895064],[27.291525,36.895087],[27.291429,36.895098],[27.291331,36.895105],[27.291232,36.895107],[27.291136,36.895107],[27.291042,36.895106],[27.290949,36.8951],[27.290857,36.895092],[27.290764,36.89508],[27.290668,36.895064],[27.290571,36.895037],[27.290479,36.895001],[27.2904,36.89496],[27.290328,36.894916],[27.29026,36.89487],[27.290194,36.894822],[27.290126,36.894771],[27.290051,36.894719],[27.289976,36.894668]];
+// Island-wide real OSM road routes for natural, spread-out 3D traffic across Kos
+var ISLAND_ROUTES=[[1,[27.29486,36.89213,27.29464,36.89219,27.29394,36.89247,27.29414,36.89283,27.29345,36.89323,27.29285,36.89368,27.29282,36.89382,27.29271,36.89401,27.29163,36.89505,27.29158,36.89508,27.291,36.89508,27.29062,36.89505,27.29048,36.89499,27.29015,36.89476,27.28995,36.89482,27.28991,36.89495,27.28995,36.89482,27.29015,36.89476,27.28998,36.89466,27.28971,36.89455,27.2892,36.89444,27.28905,36.89442,27.28788,36.89441,27.28757,36.89447,27.28652,36.89513,27.28643,36.89522,27.28632,36.89534,27.28606,36.89585,27.28611,36.8959,27.28609,36.896,27.28626,36.89626,27.28645,36.89645,27.28716,36.89698,27.28759,36.8972,27.2875,36.89742,27.28721,36.89775,27.28645,36.89853,27.28581,36.8991,27.28472,36.90014,27.28374,36.90129,27.28471,36.90192,27.28434,36.90228,27.2824,36.90159,27.28054,36.90666,27.28083,36.90673]],[0,[27.29486,36.89213,27.29394,36.89247,27.29318,36.89281,27.29275,36.89204,27.29203,36.89124,27.29136,36.89085,27.29053,36.89056,27.29062,36.89042,27.29108,36.89039,27.29101,36.88986,27.29062,36.8899,27.28985,36.89017,27.2898,36.89044,27.28667,36.89037,27.28613,36.89028,27.28425,36.89032,27.28355,36.89123,27.28359,36.89139,27.28352,36.89144,27.28339,36.89144,27.28263,36.89258,27.28326,36.89437,27.28417,36.89417,27.28532,36.89518,27.28482,36.89582,27.28585,36.89589,27.28599,36.89583,27.28609,36.89587,27.28609,36.896,27.28626,36.89626,27.28692,36.89679,27.28649,36.89725]],[0,[27.29529,36.89201,27.29464,36.89219,27.29482,36.89264,27.29731,36.89193,27.30003,36.89171,27.30466,36.8878,27.30521,36.88745,27.30643,36.88703,27.30711,36.88657,27.3083,36.88615,27.31006,36.8858,27.32371,36.88427,27.32524,36.8842,27.32757,36.88431,27.3324,36.88355,27.33337,36.88325,27.33539,36.88201,27.33939,36.88134,27.34099,36.88096,27.34186,36.88051,27.34493,36.87832,27.34594,36.87708,27.34571,36.87673,27.3453,36.87659,27.34444,36.87661,27.34386,36.87571,27.34296,36.87541,27.34217,36.87533,27.34128,36.87481,27.34019,36.87518,27.33935,36.87496,27.33828,36.87332,27.33779,36.87331,27.33763,36.873,27.33778,36.87191,27.33879,36.87207,27.34012,36.87123,27.34041,36.8714,27.34117,36.87128,27.34144,36.87063,27.34204,36.87049,27.34288,36.87064,27.34339,36.87098,27.34414,36.87099,27.34514,36.87135,27.34602,36.87149,27.34603,36.87172,27.34534,36.87243,27.3454,36.87286,27.34503,36.87334,27.34505,36.87351,27.34526,36.87382,27.34749,36.87466,27.34775,36.87485,27.35059,36.87264,27.35126,36.87206,27.35169,36.87148,27.35223,36.86964,27.35294,36.86413,27.35377,36.86129,27.35342,36.8606,27.3517,36.85981,27.35187,36.8594,27.35178,36.85897,27.35024,36.85836,27.34995,36.85901,27.34937,36.85865,27.34797,36.85738,27.34654,36.8574,27.34323,36.85633,27.34072,36.85499,27.33985,36.8534]],[0,[27.28618,36.89194,27.28611,36.8918,27.28589,36.89186,27.28523,36.89223,27.28505,36.89193,27.28405,36.89223,27.28352,36.89144,27.28333,36.89139,27.28333,36.8912,27.28169,36.89028,27.2794,36.88981,27.27597,36.88997,27.27308,36.88974,27.2712,36.88994,27.27042,36.88989,27.26667,36.88896,27.26333,36.88762,27.26019,36.88721,27.25925,36.88696,27.25629,36.88575,27.25448,36.88567,27.25161,36.8852,27.2485,36.88524,27.24436,36.88427,27.24244,36.88367,27.23678,36.88162,27.23401,36.88034,27.23085,36.88004,27.22882,36.8796,27.22707,36.87883,27.22403,36.87854,27.22285,36.87824,27.22129,36.87754,27.22,36.87712,27.2221,36.87188,27.22386,36.86864,27.22499,36.86856,27.22573,36.86896,27.22595,36.8699,27.22581,36.87033,27.22595,36.87073,27.22518,36.87126,27.22525,36.87189,27.22486,36.87206,27.22525,36.87189,27.22518,36.87126,27.22595,36.87073,27.22581,36.87033,27.22595,36.8699,27.22573,36.86896,27.22499,36.86856,27.22391,36.8686,27.22212,36.87184,27.22,36.87712,27.21874,36.87694,27.21578,36.87681,27.21381,36.8766,27.20822,36.87685,27.20599,36.8765,27.20418,36.87584,27.20235,36.87554,27.19992,36.87483,27.19599,36.8753,27.1943,36.87531,27.19286,36.87514,27.18964,36.8741,27.18553,36.8724,27.18277,36.87144,27.18185,36.87125,27.17989,36.87146,27.17913,36.87139,27.17316,36.86921,27.17076,36.86858,27.16738,36.8682,27.16628,36.86774,27.165,36.86698,27.16041,36.86585,27.16006,36.86558,27.15976,36.865,27.16015,36.86397,27.1601,36.86371,27.1582,36.86268,27.15759,36.862,27.15637,36.86004,27.15621,36.85962,27.15622,36.85903,27.1565,36.85842,27.15792,36.85639,27.15933,36.85518,27.16039,36.85397,27.16116,36.85347,27.16235,36.85309,27.16291,36.85263,27.16324,36.85189,27.16407,36.85117,27.16523,36.8506,27.1663,36.84979,27.16698,36.8496,27.16536,36.84942,27.16385,36.8494,27.162,36.84975,27.16059,36.84977,27.16038,36.85038,27.15965,36.85093,27.15817,36.85242,27.15774,36.85401,27.15792,36.85616,27.15779,36.85671,27.15632,36.8588,27.1562,36.85871,27.15603,36.85879,27.15554,36.85922,27.15441,36.86128,27.15312,36.86279,27.15102,36.86216,27.14623,36.86038,27.14197,36.85854,27.1377,36.85609,27.13368,36.85444,27.13207,36.85306,27.13105,36.85166,27.12951,36.84883,27.12775,36.84741,27.12577,36.84371,27.12599,36.842,27.12551,36.84057,27.12348,36.83915,27.12292,36.83917,27.12231,36.83953,27.12188,36.83943,27.12168,36.83916,27.12161,36.83855,27.12024,36.83705,27.12022,36.83687,27.12065,36.83649,27.12081,36.83611,27.12041,36.83518,27.11989,36.83456,27.11988,36.83422,27.12071,36.8336,27.1216,36.83335,27.12255,36.83291,27.12283,36.83252,27.12275,36.8321,27.12001,36.83017,27.11695,36.82825,27.11621,36.82794,27.11415,36.82762,27.11355,36.82737,27.11301,36.8267,27.11208,36.82431,27.11105,36.82291,27.109,36.8209,27.1075,36.82012,27.10657,36.81941,27.10651,36.81824,27.10722,36.81659,27.10817,36.81488,27.10956,36.81322,27.10921,36.81244,27.10882,36.81059,27.10911,36.80952,27.10933,36.80927,27.10919,36.80919,27.1084,36.8094,27.10797,36.80978,27.10784,36.80959,27.10812,36.80903,27.10925,36.80856,27.10955,36.80868,27.10925,36.80856,27.10812,36.80903,27.10784,36.80959,27.10797,36.80978,27.1084,36.8094,27.10919,36.80919,27.10933,36.80927,27.10911,36.80952,27.10882,36.81059,27.10921,36.81244,27.10956,36.81322,27.10817,36.81488,27.10722,36.81659,27.10651,36.81824,27.10657,36.81941,27.10505,36.81791,27.10445,36.8165,27.10404,36.81605,27.10205,36.81496,27.10113,36.81478,27.10091,36.81462,27.10091,36.81441,27.1013,36.81389,27.10201,36.8079,27.10199,36.80721,27.10159,36.80654,27.10076,36.80598,27.09797,36.80511,27.0976,36.80509,27.09716,36.8053,27.09676,36.80524,27.09648,36.80491,27.09658,36.80421,27.09621,36.80388,27.09152,36.80188,27.09158,36.80173,27.09174,36.80172,27.09215,36.80209,27.09223,36.80149,27.09378,36.79932,27.09338,36.79888,27.0908,36.79754,27.09093,36.79693,27.09137,36.79628,27.09151,36.79556,27.09222,36.79528,27.09297,36.79389,27.09347,36.7936,27.09483,36.79201,27.09522,36.79182,27.09573,36.79079,27.09886,36.78683,27.09947,36.78665,27.1003,36.78602,27.1002,36.78475,27.09994,36.7844,27.09959,36.78408,27.09824,36.78372,27.09915,36.78334,27.09983,36.78272,27.10026,36.78173,27.10025,36.78119,27.10061,36.78046,27.10057,36.77994,27.1002,36.77944,27.10035,36.77867,27.10072,36.77817,27.09838,36.77762,27.097,36.77762,27.09593,36.77736,27.09463,36.77777,27.09389,36.77786,27.09317,36.77846,27.09266,36.77933,27.09189,36.7799,27.09084,36.78115,27.09072,36.78249,27.0904,36.78315,27.09039,36.78447,27.09048,36.78502,27.09098,36.78571,27.09098,36.78665,27.09066,36.78714,27.09042,36.78835,27.09042,36.78927,27.09023,36.78977,27.08937,36.7905,27.08756,36.79279,27.08632,36.79371,27.08643,36.79241,27.08598,36.79157,27.0856,36.79124,27.07983,36.788,27.07835,36.78683,27.07462,36.78316,27.07424,36.7824,27.07396,36.78101,27.07342,36.78013,27.06978,36.77701,27.06919,36.77664,27.0683,36.77664,27.06674,36.77737,27.05658,36.77825,27.05346,36.77865,27.05307,36.77858,27.04837,36.77642,27.04666,36.77607,27.0405,36.77566,27.03957,36.77584,27.03666,36.77701,27.03566,36.77729,27.03436,36.77734,27.03296,36.77703,27.03147,36.77651,27.03075,36.77607,27.0261,36.77148,27.02263,36.76916,27.02145,36.76881,27.01541,36.76817,27.01456,36.76789,27.01245,36.76688,27.01375,36.76534,27.01488,36.76486,27.01482,36.76452,27.01664,36.76439,27.01777,36.76463,27.01664,36.76439,27.01482,36.76452,27.01488,36.76486,27.01375,36.76534,27.01245,36.76688,27.00128,36.7615,26.99886,36.76058,26.99796,36.75992,26.99403,36.75991,26.99341,36.75965,26.99244,36.75894,26.99084,36.75877,26.98992,36.75789,26.98825,36.75722,26.98717,36.75611,26.98666,36.7559,26.98565,36.75582,26.98521,36.75561,26.98376,36.75414,26.98033,36.7515,26.97112,36.74665,26.96936,36.74546,26.96891,36.7454,26.96742,36.74613,26.96572,36.74588,26.96533,36.74566,26.96477,36.74484,26.96496,36.7446,26.96544,36.74466,26.96535,36.74439,26.96497,36.7443,26.96419,36.74445,26.96164,36.74307,26.9613,36.74305,26.96066,36.74333,26.96036,36.74305,26.96036,36.74396,26.9594,36.74537,26.95894,36.74619,26.95898,36.74636,26.95946,36.74665,26.9602,36.74589,26.96023,36.74571,26.96052,36.74553]],[0,[27.22525,36.87189,27.22518,36.87126,27.22597,36.87063,27.22581,36.87033,27.22595,36.8699,27.22573,36.86896,27.22499,36.86856,27.22401,36.86857,27.22386,36.86864,27.22256,36.87121,27.22228,36.87149,27.22,36.87712,27.21874,36.87694,27.21578,36.87681,27.21381,36.8766,27.20822,36.87685,27.20599,36.8765,27.20418,36.87584,27.20195,36.87545,27.20014,36.87486,27.19918,36.87485,27.19599,36.8753,27.1943,36.87531,27.19286,36.87514,27.19099,36.8747,27.19059,36.87652,27.19009,36.87792,27.18814,36.88012,27.18481,36.88634,27.18357,36.88578,27.18395,36.88502]],[0,[27.16359,36.84943,27.162,36.84975,27.16059,36.84977,27.16038,36.85038,27.15826,36.85227,27.15774,36.85401,27.15788,36.85655,27.15632,36.8588,27.1562,36.85871,27.15603,36.85879,27.15554,36.85922,27.15441,36.86128,27.15312,36.86279,27.15247,36.86257,27.15141,36.86456,27.14995,36.86806,27.14978,36.86977,27.14932,36.87126,27.14664,36.87738,27.14741,36.87767]],[0,[27.10787,36.80976,27.1084,36.8094,27.10919,36.80919,27.10933,36.80927,27.10911,36.80952,27.10882,36.81059,27.10921,36.81244,27.10956,36.81322,27.10817,36.81488,27.10722,36.81659,27.10651,36.81824,27.10657,36.81941,27.10505,36.81791,27.10445,36.8165,27.10404,36.81605,27.1016,36.81481,27.10076,36.81469,27.10023,36.81489,27.09965,36.81532,27.09655,36.81865,27.09406,36.81987,27.09284,36.82014,27.09236,36.82043,27.08972,36.82329,27.08886,36.82478,27.08841,36.82527,27.08484,36.82772,27.08113,36.83075,27.08056,36.83138,27.0802,36.83221,27.07726,36.84568,27.07637,36.84768,27.07614,36.84886,27.07627,36.84928,27.07625,36.85032,27.07774,36.85027,27.0785,36.85003,27.07809,36.84902,27.07918,36.84878,27.08013,36.84822,27.07871,36.84815,27.07863,36.84797,27.07878,36.84762]],[0,[27.10787,36.80976,27.1084,36.8094,27.10919,36.80919,27.10933,36.80927,27.10911,36.80952,27.10882,36.81059,27.10921,36.81244,27.10956,36.81322,27.10817,36.81488,27.10722,36.81659,27.10651,36.81824,27.10657,36.81941,27.10505,36.81791,27.10445,36.8165,27.10404,36.81605,27.10205,36.81496,27.10113,36.81478,27.10091,36.81462,27.10091,36.81441,27.1013,36.81389,27.10194,36.80853,27.10202,36.80741,27.10181,36.80682,27.10121,36.80621,27.09994,36.80571,27.09781,36.80508,27.09716,36.8053,27.09676,36.80524,27.09649,36.80496,27.09654,36.8046,27.09706,36.80436,27.09799,36.80463,27.10625,36.80284,27.10744,36.80241,27.10826,36.80188,27.11428,36.79647,27.1148,36.79564,27.11527,36.79446,27.11673,36.78979,27.11718,36.78919,27.11784,36.78873,27.12345,36.78667,27.12568,36.78503,27.12834,36.78442,27.13076,36.78325,27.13161,36.78298,27.1373,36.78285,27.13804,36.78265,27.13902,36.78213,27.13956,36.78204,27.14198,36.78214,27.14239,36.78246,27.14222,36.78261,27.14057,36.78303,27.14043,36.78257]],[0,[27.22525,36.87189,27.22518,36.87126,27.22597,36.87063,27.22581,36.87033,27.22595,36.8699,27.22573,36.86896,27.22499,36.86856,27.22401,36.86857,27.22386,36.86864,27.22256,36.87121,27.22228,36.87149,27.22,36.87712,27.21874,36.87694,27.21578,36.87681,27.21381,36.8766,27.20822,36.87685,27.20599,36.8765,27.20418,36.87584,27.20288,36.87563,27.203,36.8745,27.20351,36.87356,27.20488,36.87176,27.20493,36.87123,27.20447,36.87073,27.20474,36.86917,27.20528,36.8686,27.20642,36.86537,27.20752,36.86428,27.20713,36.86279,27.20731,36.86274,27.20775,36.86291,27.20803,36.86279,27.20794,36.8626,27.2074,36.86234,27.20735,36.86214,27.20758,36.86205,27.20827,36.86232,27.20852,36.86215,27.20837,36.86199,27.20757,36.86175,27.20765,36.86151,27.20826,36.86158,27.20828,36.86133,27.20735,36.86097,27.2065,36.86091,27.20627,36.86062,27.20661,36.86039,27.20824,36.86048,27.20823,36.86025,27.20727,36.85983,27.2072,36.85952,27.20747,36.85941,27.20855,36.85958,27.20871,36.85935,27.20861,36.85917,27.2077,36.85893,27.20775,36.85849,27.20829,36.85855,27.20846,36.85836,27.20791,36.85808,27.20688,36.85688,27.20708,36.85684,27.20758,36.85726,27.20794,36.85739,27.20832,36.8574,27.20841,36.85719,27.20777,36.85711,27.20735,36.85683,27.20633,36.8559,27.20628,36.85559,27.20665,36.85541,27.20715,36.8556,27.20796,36.85656,27.20822,36.85655,27.20827,36.85631,27.20665,36.85476,27.20617,36.85478,27.20605,36.85465,27.20622,36.85455,27.20662,36.85458,27.20725,36.85492,27.20777,36.85499,27.2081,36.85496,27.20825,36.85483,27.20822,36.85385,27.20807,36.85356,27.20776,36.85342,27.20695,36.85336,27.20655,36.85291,27.20675,36.8524,27.20755,36.8521,27.20737,36.85145,27.20779,36.85015,27.20767,36.85003,27.20563,36.84965,27.20541,36.84883,27.20562,36.8486,27.20582,36.84857,27.20602,36.84871,27.2061,36.84942,27.20654,36.8494,27.20645,36.84813,27.20632,36.84774,27.20576,36.84714,27.20514,36.84707,27.20473,36.84681,27.2038,36.84683,27.20374,36.84672,27.20403,36.84625,27.20452,36.84611]]];
+function vehGeo(T,kind,body,accent){
+  var P=[],C=[],N=[],tmp=new T.Color();
+  function add(g,h,x,y,z,rx,rz){g=g.index?g.toNonIndexed():g;if(rz)g.rotateZ(rz);if(rx)g.rotateX(rx);g.translate(x,y,z);tmp.set(h);
+    var p=g.attributes.position,n=g.attributes.normal;for(var i=0;i<p.count;i++){P.push(p.getX(i),p.getY(i),p.getZ(i));N.push(n.getX(i),n.getY(i),n.getZ(i));C.push(tmp.r,tmp.g,tmp.b)}g.dispose()}
+  function bx(w,h,d,c,x,y,z,rz){add(new T.BoxGeometry(w,h,d),c,x,y,z,0,rz)}
+  function wh(r,w,x,z){add(new T.CylinderGeometry(r,r,w,10),'#23262b',x,r,z,Math.PI/2);add(new T.CylinderGeometry(r*.5,r*.5,w+.04,8),'#c9ced4',x,r,z,Math.PI/2)}
+  function taper(w,h,d,front,back,side,c,x,y){var g=new T.BoxGeometry(w,h,d),p=g.attributes.position;
+    for(var i=0;i<p.count;i++)if(p.getY(i)>0){p.setX(i,p.getX(i)>0?p.getX(i)-front:p.getX(i)+back);p.setZ(i,p.getZ(i)*side)}g.computeVertexNormals();add(g,c,x,y,0)}
+  function ball(r,c,x,y,z,sx){var g=new T.IcosahedronGeometry(r,1);if(sx)g.scale(sx,1,1);add(g,c,x,y,z)}
+  // +x is the front of the vehicle
+  if(kind==='car'){
+    bx(3.9,.62,1.8,body,0,.62,0);bx(3.6,.14,1.7,body,-.05,1,0);bx(4.02,.2,1.84,'#3a3f46',0,.4,0);
+    taper(2.5,.62,1.62,.62,.3,.84,'#26323f',-.3,1.36);bx(1.6,.12,1.38,body,-.46,1.7,0);
+    [-1,1].forEach(function(s){wh(.36,.3,1.25,s*.82);wh(.36,.3,-1.25,s*.82);
+      bx(.08,.2,.42,'#fff6c8',1.97,.74,s*.58);bx(.08,.2,.4,'#e0242b',-1.97,.76,s*.6)});
+  }else if(kind==='suv'){
+    bx(4.3,.74,2.0,body,0,.78,0);bx(4.4,.22,2.04,'#343940',0,.44,0);
+    taper(2.9,.76,1.84,.48,.16,.9,'#26323f',-.38,1.52);bx(2.3,.14,1.66,body,-.5,1.94,0);
+    bx(.24,.66,.66,'#23262b',-2.22,1.02,0); // rear spare wheel
+    [-1,1].forEach(function(s){wh(.44,.34,1.38,s*.9);wh(.44,.34,-1.38,s*.9);
+      bx(.08,.24,.44,'#fff6c8',2.17,.9,s*.64);bx(.08,.24,.42,'#e0242b',-2.17,.9,s*.64)});
+  }else if(kind==='van'){
+    bx(4.9,1.2,2.05,body,-.2,1.05,0);bx(4.95,.22,2.08,'#3a3f46',-.2,.42,0);
+    bx(1.4,.75,1.92,'#26323f',1.55,1.48,0);bx(4.4,.14,1.96,body,-.25,1.94,0);
+    if(accent)bx(4.86,.26,2.09,accent,-.2,.95,0);
+    [-1,1].forEach(function(s){wh(.4,.32,1.55,s*.92);wh(.4,.32,-1.55,s*.92);
+      bx(.08,.22,.42,'#fff6c8',2.27,.84,s*.66);bx(.08,.22,.42,'#e0242b',-2.67,.9,s*.66)});
+  }else if(kind==='bus'){
+    bx(8.6,1.35,2.35,body,0,1.15,0);bx(8.7,.24,2.38,'#333840',0,.44,0);
+    bx(8.2,.88,2.38,'#243242',.05,2.15,0); // panoramic windows
+    bx(8.5,.28,2.32,body,0,2.72,0); // roof
+    bx(2.6,.18,1.5,'#dce0e4',-.4,2.92,0); // AC unit
+    if(accent)bx(8.66,.38,2.4,accent,0,1.28,0); // KTEL / tour stripe
+    [-1,1].forEach(function(s){wh(.48,.36,2.8,s*1.05);wh(.48,.36,-2.6,s*1.05);
+      bx(.1,.24,.46,'#fff6c8',4.32,.86,s*.78);bx(.1,.24,.46,'#e0242b',-4.32,.92,s*.78)});
+  }else if(kind==='bike'){
+    wh(.36,.1,.76,0);wh(.36,.1,-.76,0);
+    bx(1.1,.1,.1,body,0,.64,0,.22);bx(.1,.74,.1,body,.58,.74,0,-.22);bx(.1,.62,.1,body,-.36,.68,0,.15);
+    bx(.1,.1,.74,'#2b2f35',.48,1.12,0);bx(.38,.12,.22,'#3b2f2a',-.44,1.02,0);
+    // Cyclist
+    bx(.32,.66,.44,accent||'#e8705a',-.28,1.44,0,-.26);ball(.16,'#d9a57c',-.18,1.92,0);ball(.19,body,-.2,2.02,0);
+    [-1,1].forEach(function(s){bx(.44,.14,.14,'#34465e',-.12,1.1,s*.16);bx(.14,.52,.14,'#34465e',.06,.78,s*.18);bx(.68,.11,.11,accent||'#e8705a',.14,1.44,s*.24,-.52)});
+  }else{
+    wh(.3,.2,.78,0);wh(.3,.2,-.7,0);
+    bx(1.1,.14,.46,body,.05,.36,0);ball(.42,body,-.55,.66,0,1.5);bx(.8,.14,.42,'#3b2f2a',-.45,1.06,0);
+    bx(.16,.95,.62,body,.62,.82,0,-.22);bx(.5,.14,.3,body,.8,.64,0);bx(.12,.12,.86,'#2b2f35',.52,1.34,0);bx(.14,.2,.24,'#fff6c8',.72,1.3,0);bx(.08,.14,.24,'#e0242b',-1.17,.7,0);
+    bx(.36,.62,.5,accent||'#f2b134',-.3,1.44,0,-.12);ball(.17,'#d9a57c',-.24,1.9,0);ball(.23,'#f5f5f2',-.27,2.0,0);bx(.1,.1,.3,'#26323f',-.06,1.92,0);
+    [-1,1].forEach(function(s){bx(.5,.18,.18,'#34465e',-.1,1.16,s*.2);bx(.16,.62,.16,'#34465e',.14,.82,s*.24);bx(.78,.13,.13,accent||'#f2b134',.12,1.5,s*.32,-.42)});
+  }
+  var g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(N,3));g.setAttribute('color',new T.Float32BufferAttribute(C,3));return g}
+
+function addTraffic(T,scene,mat,O,sc){
+  var R=ISLAND_ROUTES.map(function(rt){
+    var oneWay=!!rt[0],f=rt[1],pts=[];
+    for(var i=0;i<f.length;i+=2){
+      var c=[f[i],f[i+1]],m=maplibregl.MercatorCoordinate.fromLngLat(c,0);
+      pts.push({c:c,x:(m.x-O.x)/sc,z:(m.y-O.y)/sc,d:0,e:null});
+    }
+    for(var i=1;i<pts.length;i++)pts[i].d=pts[i-1].d+Math.hypot(pts[i].x-pts[i-1].x,pts[i].z-pts[i-1].z);
+    return {oneWay:oneWay,pts:pts,len:pts[pts.length-1].d};
+  });
+  function at(rt,d){
+    var pts=rt.pts,L=rt.len;d=Math.max(0,Math.min(L,d));
+    var lo=0,hi=pts.length-1;while(lo+1<hi){var md=(lo+hi)>>1;if(pts[md].d<=d)lo=md;else hi=md}
+    var a=pts[lo],b=pts[hi],t=(d-a.d)/((b.d-a.d)||1);
+    return [a.x+(b.x-a.x)*t,(a.e||0)+((b.e||0)-(a.e||0))*t,a.z+(b.z-a.z)*t];
+  }
+  var cv=document.createElement('canvas');cv.width=cv.height=64;var cx=cv.getContext('2d'),gr=cx.createRadialGradient(32,32,4,32,32,32);gr.addColorStop(0,'rgba(20,24,30,.5)');gr.addColorStop(1,'rgba(20,24,30,0)');cx.fillStyle=gr;cx.fillRect(0,0,64,64);
+  var shm=new T.MeshBasicMaterial({map:new T.CanvasTexture(cv),transparent:true,depthWrite:false}),shg=new T.PlaneGeometry(1,1).rotateX(-Math.PI/2);
+
+  // Shared geometries cache so 50+ vehicles stay silky-smooth on mobile
+  var gCache={};
+  function getGeo(k,b,a){var key=k+'_'+b+'_'+(a||'');return gCache[key]||(gCache[key]=vehGeo(T,k,b,a))}
+
+  // Spread-out, natural fleet across ALL 9 island routes (never a clumped train!)
+  // [routeIdx, kind, bodyColor, accentColor, startFrac, dir(+1/-1), speedMps, laneOffset]
+  var fleet=[
+    // 0: Kos-stad harbor & Leoforos Finikon (STRICTLY ONE-WAY East->West under the castle bridge!)
+    [0,'car','#ffffff',0,.04,1,8.2,0.5],[0,'bike','#2f7fc1','#e8705a',.11,1,4.0,-3.9],[0,'scoot','#7fd1c0','#f2b134',.23,1,6.4,1.2],
+    [0,'suv','#5d7352',0,.37,1,8.8,0.4],[0,'bike','#e0534f','#ffffff',.48,1,3.8,-3.9],[0,'van','#f5f2ea','#2f7fc1',.61,1,7.4,0.5],
+    [0,'car','#d9534f',0,.74,1,9.0,0.4],[0,'scoot','#f4c542','#2f5d8a',.86,1,6.8,1.3],[0,'bus','#faf8f2','#1d63b8',.93,1,6.8,0.5],
+    // 1: Kos-stad inner streets
+    [1,'car','#2f7fc1',0,.08,1,7.8,2.1],[1,'scoot','#e8705a','#f4f1ea',.31,-1,6.2,2.1],[1,'van','#ffffff','#c96a4b',.55,1,7.2,2.1],
+    [1,'car','#dec89f',0,.76,-1,8.4,2.1],[1,'suv','#2f4858',0,.92,1,8.0,2.1],
+    // 2: Psalidi -> Agios Fokas -> Therma coastal road
+    [2,'car','#ffffff',0,.07,1,11.5,2.3],[2,'bus','#faf8f2','#c96a4b',.22,-1,9.2,2.3],[2,'bike','#4a9c6d','#f4c542',.35,1,4.4,3.8],
+    [2,'suv','#f4f2ec',0,.51,1,12.2,2.3],[2,'scoot','#6ab4e8','#ffffff',.66,-1,8.2,2.3],[2,'car','#d9534f',0,.82,1,11.8,2.3],
+    // 3: Main island highway (Kos-stad -> Zipari -> Pyli -> Antimachia -> Airport -> Kefalos)
+    [3,'bus','#faf8f2','#1d63b8',.03,1,15.5,2.5],[3,'car','#c2c7cc',0,.09,-1,18.0,2.5],[3,'suv','#5d7352',0,.15,1,17.2,2.5],
+    [3,'van','#f5f2ea','#1d63b8',.22,-1,15.8,2.5],[3,'car','#ffffff',0,.28,1,19.0,2.5],[3,'scoot','#f4c542','#2f5d8a',.35,-1,11.5,2.5],
+    [3,'bus','#faf8f2','#d47a46',.42,1,15.0,2.5],[3,'car','#2f7fc1',0,.49,-1,18.5,2.5],[3,'suv','#c96a4b',0,.56,1,17.8,2.5],
+    [3,'car','#d9534f',0,.63,-1,19.2,2.5],[3,'van','#ffffff',0,.70,1,16.0,2.5],[3,'car','#dec89f',0,.78,-1,18.4,2.5],
+    [3,'bus','#faf8f2','#1d63b8',.85,1,15.2,2.5],[3,'suv','#2f4858',0,.92,-1,17.5,2.5],
+    // 4: Tigaki road
+    [4,'car','#ffffff',0,.14,1,11.2,2.2],[4,'scoot','#7fd1c0','#f2b134',.45,-1,8.0,2.2],[4,'bus','#faf8f2','#1d63b8',.78,1,9.5,2.2],
+    // 5: Marmari road
+    [5,'suv','#f4f2ec',0,.21,1,11.0,2.2],[5,'car','#2f7fc1',0,.67,-1,11.8,2.2],
+    // 6: Mastichari road
+    [6,'bus','#faf8f2','#1d63b8',.16,1,11.0,2.3],[6,'car','#d9534f',0,.52,-1,12.5,2.3],[6,'van','#f5f2ea','#5d7352',.83,1,10.8,2.3],
+    // 7: Kardamena road
+    [7,'car','#ffffff',0,.12,1,12.2,2.3],[7,'bus','#faf8f2','#c96a4b',.38,-1,10.5,2.3],[7,'scoot','#e8705a','#ffffff',.64,1,8.5,2.3],[7,'suv','#5d7352',0,.88,-1,12.8,2.3],
+    // 8: Zia mountain road
+    [8,'suv','#c96a4b',0,.18,1,9.5,2.1],[8,'car','#ffffff',0,.49,-1,10.2,2.1],[8,'scoot','#f4c542','#2f5d8a',.79,1,7.8,2.1],
+    // Extra well-spaced island highway & village vehicles so every region of Kos feels alive
+    [0,'car','#c2c7cc',0,.17,1,8.5,0.5],[0,'bike','#f4c542','#2f5d8a',.69,1,3.9,-3.9],
+    [3,'car','#ffffff',0,.06,-1,18.2,2.5],[3,'van','#f5f2ea','#c96a4b',.12,1,16.2,2.5],[3,'car','#2f7fc1',0,.18,-1,18.8,2.5],
+    [3,'scoot','#7fd1c0','#f2b134',.25,1,11.8,2.5],[3,'suv','#2f4858',0,.31,-1,17.6,2.5],[3,'car','#d9534f',0,.38,1,19.1,2.5],
+    [3,'van','#ffffff','#1d63b8',.45,-1,15.6,2.5],[3,'car','#dec89f',0,.52,1,18.3,2.5],[3,'bus','#faf8f2','#1d63b8',.59,-1,15.0,2.5],
+    [3,'suv','#5d7352',0,.66,1,17.4,2.5],[3,'car','#ffffff',0,.74,-1,18.9,2.5],[3,'scoot','#e8705a','#ffffff',.81,1,11.2,2.5],
+    [3,'car','#c2c7cc',0,.88,-1,18.0,2.5],[3,'van','#f5f2ea','#5d7352',.96,1,15.9,2.5],
+    [4,'suv','#c96a4b',0,.31,1,11.5,2.2],[4,'car','#dec89f',0,.62,-1,12.0,2.2],
+    [6,'scoot','#6ab4e8','#ffffff',.34,1,8.8,2.3],[7,'van','#ffffff','#1d63b8',.25,1,11.0,2.3],[8,'bus','#faf8f2','#d47a46',.34,1,8.4,2.1]
+  ];
+
+  var V=fleet.map(function(s){
+    var rt=R[s[0]],k=s[1],g=new T.Group(),m=new T.Mesh(getGeo(k,s[2],s[3]),mat);m.frustumCulled=false;g.add(m);
+    var sh=new T.Mesh(shg,shm);sh.frustumCulled=false;
+    var sw=k==='bus'?10.2:k==='van'?6.2:k==='suv'?5.8:k==='car'?5.2:k==='bike'?2.6:3.0;
+    var sd=k==='bus'?3.8:k==='bike'?1.3:k==='scoot'?1.6:3.0;
+    sh.scale.set(sw,1,sd);sh.position.y=.12;g.add(sh);scene.add(g);
+    var baseS=k==='bus'?1.45:k==='van'?1.55:k==='suv'?1.62:k==='car'?1.68:k==='bike'?2.2:2.25;
+    return {g:g,rt:rt,o:s[4]*rt.len,dir:s[5],spd:s[6],lane:s[7],baseS:baseS,k:k};
+  });
+
+  function groundNear(cx,cz){
+    var rad=2600;
+    R.forEach(function(rt){
+      rt.pts.forEach(function(p){
+        if(Math.abs(p.x-cx)<rad&&Math.abs(p.z-cz)<rad){
+          var e=map.queryTerrainElevation(p.c);
+          if(e!==null&&e!==undefined)p.e=e;
+        }
+      });
+    });
+  }
+  var t0=performance.now(),lastG=-1e9;
+  function update(now){
+    var z=map.getZoom(),mc=map.getCenter(),mm=maplibregl.MercatorCoordinate.fromLngLat([mc.lng,mc.lat],0);
+    var cx=(mm.x-O.x)/sc,cz=(mm.y-O.y)/sc;
+    if(now-lastG>1800){lastG=now;groundNear(cx,cz)}
+    var dt=(now-t0)/1000,cull=z>15.5?1400:z>14?2800:5200;
+    var zBoost=z<14.2?1.65:z<15.5?1.28:1.0;
+    V.forEach(function(v){
+      var L=v.rt.len,raw=(v.o+v.dir*dt*v.spd)%L;if(raw<0)raw+=L;
+      var p=at(v.rt,raw);
+      if(Math.abs(p[0]-cx)>cull||Math.abs(p[2]-cz)>cull){v.g.visible=false;return}
+      v.g.visible=true;
+      var step=Math.min(4,L*.02),a=at(v.rt,raw-step*v.dir),b=at(v.rt,raw+step*v.dir);
+      var dx=b[0]-a[0],dz=b[2]-a[2],l=Math.hypot(dx,dz)||1;
+      var f=Math.max(0,Math.min(1,raw/18,(L-raw)/18));f=f*f*(3-2*f);
+      // Right-hand-drive offset (+lane to the right of travel direction)
+      var rx=-dz/l,rz=dx/l;
+      v.g.position.set(p[0]+rx*v.lane,p[1]+.16,p[2]+rz*v.lane);
+      v.g.rotation.y=Math.atan2(-dz,dx);
+      v.g.scale.setScalar(Math.max(.001,v.baseS*zBoost*f));
+    });
+  }
+  var on=false,raf=0,live=false,last=0;
+  function near(){return map.getZoom()>=12.8}
+  function tick(now){raf=0;if(!live||!near())return;if(now-last>32){last=now;map.triggerRepaint()}raf=requestAnimationFrame(tick)}
+  function wake(){if(live&&!raf&&near())raf=requestAnimationFrame(tick)}
+  function go(){if(live)return;live=true;wake()}
+  map.once('idle',go);setTimeout(go,3500);map.on('moveend',wake);map.on('move',wake);
+  return function(){on=near();if(!on){V.forEach(function(v){v.g.visible=false});return}update(performance.now())};
+}
+
+// Custom 3D architectural model: Historic Stone Arched Bridge at Kasteel Neratzia (Het kasteelbruggetje)
+function castleBridgeGeo(T){
+  var P=[],C=[],N=[],tmp=new T.Color();
+  function col(h,m){tmp.set(h);m=m||1;return [tmp.r*m,tmp.g*m,tmp.b*m]}
+  function tri(a,b,c,h,m){
+    var ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],wx=c[0]-a[0],wy=c[1]-a[1],wz=c[2]-a[2];
+    var nx=uy*wz-uz*wy,ny=uz*wx-ux*wz,nz=ux*wy-uy*wx,l=Math.hypot(nx,ny,nz)||1;
+    nx/=l;ny/=l;nz/=l;var cl=col(h,m);
+    P.push(a[0],a[1],a[2],b[0],b[1],b[2],c[0],c[1],c[2]);
+    C.push(cl[0],cl[1],cl[2],cl[0],cl[1],cl[2],cl[0],cl[1],cl[2]);
+    N.push(nx,ny,nz,nx,ny,nz,nx,ny,nz);
+  }
+  function quad(a,b,c,d,h,m){tri(a,b,c,h,m);tri(a,c,d,h,m)}
+  function box(x0,y0,z0,x1,y1,z1,h,topH){
+    var th=topH||h;
+    quad([x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1],h);
+    quad([x1,y0,z0],[x0,y0,z0],[x0,y1,z0],[x1,y1,z0],h);
+    quad([x1,y0,z1],[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],h);
+    quad([x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0],h);
+    quad([x0,y1,z1],[x1,y1,z1],[x1,y1,z0],[x0,y1,z0],th);
+    quad([x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1],h,.8);
+  }
+  // Warm rough grey-beige/ochre historic Kos stone palette (matching Triest's photo)
+  var ST=['#B5A48C','#A2927A','#C4B59E','#8F806C','#B09E86'],
+      DECK='#C6BBA7', COPE='#D4C8B4', DARK='#6B5E4E', IRON='#2A2E33', LAMP='#FFF3D1';
+  var HW=3.7, DECK_Y=9.0, PAR_Y=10.3;
+
+  // Helper: build an authentic stone arched span from xL to xR with arch opening [aL..aR], springY, crownY
+  function archSpan(xL,xR,aL,aR,springY,crownY){
+    var acx=(aL+aR)/2,rx=(aR-aL)/2,ry=crownY-springY,S=14;
+    // Left & right solid masonry piers (with subterranean footing down to -2m)
+    box(xL,-2.0,-HW, aL,springY,HW, ST[1]);
+    box(aR,-2.0,-HW, xR,springY,HW, ST[0]);
+    // Multi-tone stone masonry courses on pier faces for authentic rough stonework feel
+    for(var row=0;row<4;row++){
+      var ry0=row*1.25,ry1=ry0+1.15;
+      if(ry1<springY){
+        box(xL-.04,ry0,-HW-.05, aL+.04,ry1,-HW+.05, ST[(row*2)%5]);
+        box(xL-.04,ry0,HW-.05, aL+.04,ry1,HW+.05, ST[(row*2+1)%5]);
+        box(aR-.04,ry0,-HW-.05, xR+.04,ry1,-HW+.05, ST[(row*2+2)%5]);
+        box(aR-.04,ry0,HW-.05, xR+.04,ry1,HW+.05, ST[(row*2+3)%5]);
+      }
+    }
+    // Arch spandrels (both +Z and -Z faces), radial voussoir stones, and vaulted soffit underside!
+    for(var i=0;i<S;i++){
+      var t0=Math.PI*(1-i/S),t1=Math.PI*(1-(i+1)/S);
+      var ax0=acx+Math.cos(t0)*rx,ay0=springY+Math.sin(t0)*ry;
+      var ax1=acx+Math.cos(t1)*rx,ay1=springY+Math.sin(t1)*ry;
+      var topX0=xL+(xR-xL)*(i/S),topX1=xL+(xR-xL)*((i+1)/S);
+      var sc=ST[(i*3+1)%5];
+      // +Z face (CCW outward -> +Z)
+      quad([ax0,ay0,HW],[ax1,ay1,HW],[topX1,DECK_Y,HW],[topX0,DECK_Y,HW],sc);
+      // -Z face (CCW outward -> -Z)
+      quad([ax1,ay1,-HW],[ax0,ay0,-HW],[topX0,DECK_Y,-HW],[topX1,DECK_Y,-HW],sc);
+      // Voussoir stone ring along arch edge (protruding 0.14m)
+      var vx0=acx+Math.cos(t0)*(rx+.72),vy0=springY+Math.sin(t0)*(ry+.72);
+      var vx1=acx+Math.cos(t1)*(rx+.72),vy1=springY+Math.sin(t1)*(ry+.72);
+      var vc=ST[(i%2)?2:3];
+      quad([ax0,ay0,HW+.12],[ax1,ay1,HW+.12],[vx1,vy1,HW+.12],[vx0,vy0,HW+.12],vc);
+      quad([ax1,ay1,-HW-.12],[ax0,ay0,-HW-.12],[vx0,vy0,-HW-.12],[vx1,vy1,-HW-.12],vc);
+      // Shaded stone barrel-vault underside (soffit) spanning from -HW to +HW
+      quad([ax0,ay0,-HW],[ax1,ay1,-HW],[ax1,ay1,HW],[ax0,ay0,HW],DARK,.88);
+    }
+    // Top spandrel fill over piers from springY to DECK_Y
+    box(xL,springY,-HW, aL,DECK_Y,HW, ST[0]);
+    box(aR,springY,-HW, xR,DECK_Y,HW, ST[2]);
+  }
+
+  // Local +X runs South (Plateia Platanou, -22m) -> North (Kasteel Neratzia gate, +22m)
+  // 1. South abutment + smaller secondary stone arch (x: -22 to -6.5, arch opening -16.2 to -8.4)
+  archSpan(-22.0,-6.5, -16.2,-8.4, 2.2, 5.9);
+  // 2. Wide main stone arch spanning cleanly over Leoforos Finikon & red bike lane (x: -6.5 to +22.5, arch opening -4.8 to +11.4, crown 7.8m!)
+  archSpan(-6.5,22.5, -4.8,11.4, 2.6, 7.8);
+
+  // 3. Stone walkway deck + low stone parapets + stone coping along the full 44.5m bridge
+  box(-22.0,DECK_Y-.2,-HW-.12, 22.5,DECK_Y+.15,HW+.12, COPE, DECK);
+  // Left & right stone parapet walls
+  box(-22.0,DECK_Y+.15,-HW-.05, 22.5,PAR_Y,-HW+.72, ST[0], COPE);
+  box(-22.0,DECK_Y+.15,HW-.72, 22.5,PAR_Y,HW+.05, ST[1], COPE);
+  // Subtle stone masonry blocks along outer parapet
+  for(var x=-20;x<=20;x+=4.2){
+    box(x,DECK_Y+.2,-HW-.1, x+2.6,PAR_Y-.15,-HW, ST[(Math.abs(Math.round(x)))%5]);
+    box(x+.8,DECK_Y+.2,HW, x+3.4,PAR_Y-.15,HW+.1, ST[(Math.abs(Math.round(x))+2)%5]);
+  }
+  // 4. Historic dark wrought-iron streetlamps along the bridge parapet
+  [-13.5,-1.5,9.5,17.5].forEach(function(lx){
+    [-HW+.35,HW-.35].forEach(function(lz){
+      box(lx-.12,PAR_Y,lz-.12, lx+.12,PAR_Y+2.5,lz+.12, IRON);
+      box(lx-.22,PAR_Y+2.5,lz-.22, lx+.22,PAR_Y+3.0,lz+.22, LAMP);
+      box(lx-.28,PAR_Y+3.0,lz-.28, lx+.28,PAR_Y+3.18,lz+.28, IRON);
+    });
+  });
+
+  var geo=new T.BufferGeometry();
+  geo.setAttribute('position',new T.Float32BufferAttribute(P,3));
+  geo.setAttribute('color',new T.Float32BufferAttribute(C,3));
+  geo.setAttribute('normal',new T.Float32BufferAttribute(N,3));
+  return geo;
+}
+
+// Custom 3D model: De Plataan van Hippocrates (Ancient Plane Tree + iron supports + Ottoman fountain)
+function plataanGeo(T){
+  var P=[],C=[],N=[],tmp=new T.Color();
+  function col(h,m){tmp.set(h);m=m||1;return [tmp.r*m,tmp.g*m,tmp.b*m]}
+  function add(g,h,x,y,z,rx,ry,rz,sx,sy,sz){
+    g=g.index?g.toNonIndexed():g;
+    if(sx||sy||sz)g.scale(sx||1,sy||1,sz||1);
+    if(rz)g.rotateZ(rz);if(rx)g.rotateX(rx);if(ry)g.rotateY(ry);
+    g.translate(x,y,z);tmp.set(h);
+    var p=g.attributes.position,n=g.attributes.normal;
+    for(var i=0;i<p.count;i++){P.push(p.getX(i),p.getY(i),p.getZ(i));N.push(n.getX(i),n.getY(i),n.getZ(i));C.push(tmp.r,tmp.g,tmp.b)}
+    g.dispose();
+  }
+  function limb(a,b,r0,r1,h){
+    var dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],len=Math.hypot(dx,dy,dz)||.1;
+    var g=new T.CylinderGeometry(r1,r0,len,7);
+    var dir=new T.Vector3(dx/len,dy/len,dz/len),q=new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),dir);
+    g.applyQuaternion(q);
+    add(g,h,(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2);
+  }
+
+  // 1. Circular cobblestone step & curved stone planter wall (matching real photo!)
+  add(new T.CylinderGeometry(7.9,8.1,.28,22),'#CFC8BA',0,.14,0);
+  // Planter earth bed inside
+  add(new T.CylinderGeometry(6.5,6.6,.95,20),'#6E5C46',0,.48,0);
+  // Low stone planter wall ring (segmented stones with small front entry gap)
+  var NW=20;
+  for(var i=0;i<NW;i++){
+    if(i===14||i===15)continue; // small stone opening on square side
+    var a=(i+.5)/NW*6.2832,r=6.85;
+    add(new T.BoxGeometry(2.25,1.25,.85),i%2?'#B4AB9B':'#9E9586',Math.cos(a)*r,.62,Math.sin(a)*r,0,-a+Math.PI/2,0);
+    add(new T.BoxGeometry(2.35,.22,.98),'#DED7C8',Math.cos(a)*r,1.3,Math.sin(a)*r,0,-a+Math.PI/2,0);
+  }
+
+  // 2. Iconic dark green-grey iron support scaffolding frame holding up the ancient limbs!
+  var IR='#2E4E43', IR2='#3D6154';
+  var NP=8,PR=7.25,PH=4.35;
+  for(var i=0;i<NP;i++){
+    var a0=i/NP*6.2832,a1=(i+1)/NP*6.2832;
+    var p0=[Math.cos(a0)*PR,0,Math.sin(a0)*PR],p1=[Math.cos(a1)*PR,0,Math.sin(a1)*PR];
+    // Vertical steel support post
+    limb([p0[0],.1,p0[2]],[p0[0],PH,p0[2]],.14,.14,IR);
+    // Upper horizontal support beam + mid railing
+    if(i!==5){
+      limb([p0[0],PH-.1,p0[2]],[p1[0],PH-.1,p1[2]],.12,.12,IR2);
+      limb([p0[0],2.15,p0[2]],[p1[0],2.15,p1[2]],.07,.07,IR);
+    }
+    // Signature diamond gusset plate at top post/beam junction
+    add(new T.BoxGeometry(.75,.75,.16),IR,p0[0],PH-.35,p0[2],0,-a0,Math.PI/4);
+  }
+
+  // 3. Massive gnarled ancient hollow plane-tree trunk & wide-spreading twisted limbs
+  var BK1='#7D6D5B', BK2='#918371', BK3='#655748';
+  // Fluted ancient root base & gnarled trunk
+  add(new T.CylinderGeometry(2.05,2.75,3.2,9),BK1,0,1.9,0);
+  add(new T.CylinderGeometry(1.4,1.9,2.8,7),BK2,.95,1.8,.65,.12,0,-.18);
+  add(new T.CylinderGeometry(1.3,1.85,2.6,7),BK3,-.9,1.7,-.55,-.15,0,.22);
+  add(new T.CylinderGeometry(1.25,1.65,2.9,7),BK2,-.55,2.1,.85,.18,0,.12);
+  // 7 heavy twisted ancient limbs spreading outward and upward over the square
+  var limbs=[
+    [[0,3.1,0],[4.8,4.6,2.8],[8.8,6.8,4.6],1.05,.55,.28],
+    [[0,3.2,0],[-5.2,4.5,3.1],[-9.2,6.4,5.2],1.0,.52,.26],
+    [[0,3.3,0],[-4.6,4.9,-3.8],[-8.4,7.6,-6.2],.95,.5,.26],
+    [[0,3.1,0],[4.4,4.7,-4.2],[8.2,7.2,-6.8],1.0,.52,.25],
+    [[0,3.4,0],[1.2,5.6,5.8],[2.4,8.4,9.2],.9,.48,.24],
+    [[0,3.4,0],[-1.5,5.8,-5.4],[-2.6,8.8,-8.8],.9,.48,.24],
+    [[0,3.5,0],[.5,7.4,.6],[1.1,10.8,1.2],.85,.46,.24]
+  ];
+  limbs.forEach(function(lb,idx){
+    limb(lb[0],lb[1],lb[3],lb[4],idx%2?BK1:BK2);
+    limb(lb[1],lb[2],lb[4],lb[5],idx%2?BK2:BK3);
+    // Steel prop post under the heavy horizontal limbs!
+    if(idx<6) limb([lb[1][0]*.92,.3,lb[1][2]*.92],[lb[1][0]*.92,lb[1][1]-.2,lb[1][2]*.92],.1,.1,IR2);
+  });
+
+  // 4. Lush, layered, organic plane-tree leafy canopy (warm Mediterranean sunlit olive & deep greens)
+  var G=['#8EA93E','#6E9A35','#588830','#4A7728','#7BA238','#3F6923'];
+  var clusters=[
+    // Crown center & upper dome
+    [0,11.6,0, 4.4,2.8,4.2, 0],[2.8,10.8,1.8, 3.8,2.5,3.6, 1],[-2.6,10.6,-1.6, 3.9,2.5,3.7, 2],
+    [-1.8,11.2,2.6, 3.6,2.4,3.5, 4],[2.2,10.9,-2.8, 3.7,2.4,3.5, 0],
+    // Outer spreading canopy over the 6 heavy limbs (leaves air underneath so trunk & iron frame show!)
+    [8.4,8.0,4.4, 4.1,2.4,3.8, 1],[6.2,9.2,3.4, 3.6,2.3,3.5, 0],[10.0,6.9,5.2, 2.8,1.9,2.8, 4],
+    [-8.8,7.6,5.0, 4.2,2.4,3.9, 2],[-6.0,8.9,3.6, 3.6,2.3,3.4, 1],[-10.2,6.6,5.6, 2.9,1.9,2.8, 5],
+    [-8.0,8.6,-6.0, 4.1,2.4,3.8, 0],[-5.4,9.6,-4.2, 3.5,2.3,3.4, 4],[-9.4,7.5,-6.8, 2.8,1.9,2.7, 2],
+    [7.8,8.4,-6.4, 4.0,2.4,3.8, 1],[5.4,9.4,-4.6, 3.5,2.3,3.4, 0],[9.2,7.2,-7.2, 2.7,1.9,2.7, 3],
+    [2.4,9.2,8.8, 3.9,2.4,3.6, 4],[1.4,10.0,6.2, 3.4,2.2,3.2, 0],
+    [-2.4,9.6,-8.4, 3.9,2.4,3.6, 1],[-1.4,10.2,-5.8, 3.4,2.2,3.2, 2],
+    // Deep shaded underside tufts
+    [4.4,6.4,2.2, 2.6,1.5,2.5, 5],[-4.4,6.2,2.4, 2.6,1.5,2.5, 5],[0,7.2,-4.0, 2.8,1.5,2.6, 3]
+  ];
+  clusters.forEach(function(cl,i){
+    var g=new T.IcosahedronGeometry(1,1);
+    // Subtle organic vertex jitter so canopy looks natural, not geometric balls
+    var pos=g.attributes.position;
+    for(var j=0;j<pos.count;j++){
+      var vx=pos.getX(j),vy=pos.getY(j),vz=pos.getZ(j);
+      var k=.88+.24*Math.abs(Math.sin((vx*5.1+vy*3.7+vz*4.3+i)*3.1));
+      pos.setXYZ(j,vx*k,vy*k,vz*k);
+    }
+    g.computeVertexNormals();
+    add(g,G[cl[6]],cl[0],cl[1],cl[2],0,i*.7,0,cl[3],cl[4],cl[5]);
+  });
+
+  // 5. Adjacent Domed Ottoman Fountain (Gazi Hassan Pasha ablution pavilion, 7.6m East, 2.1m South)
+  var fx=7.6,fz=2.1,FR=3.3;
+  add(new T.CylinderGeometry(FR+.55,FR+.7,.45,8),'#D6CEBE',fx,.22,fz); // lower step
+  add(new T.CylinderGeometry(FR+.15,FR+.25,.42,8),'#E5DEC9',fx,.64,fz); // upper step
+  // Central carved marble ablution basin
+  add(new T.CylinderGeometry(1.15,1.05,1.35,8),'#EFE8D8',fx,1.52,fz);
+  // 7 slender marble columns + upper stone drum ring + terracotta-brown dome!
+  for(var i=0;i<7;i++){
+    var a=i/7*6.2832;
+    add(new T.CylinderGeometry(.22,.26,2.75,8),'#EFE8D8',fx+Math.cos(a)*(FR-.45),2.22,fz+Math.sin(a)*(FR-.45));
+    add(new T.BoxGeometry(.65,.3,.65),'#DDD4C2',fx+Math.cos(a)*(FR-.45),3.65,fz+Math.sin(a)*(FR-.45),0,-a,0);
+  }
+  add(new T.CylinderGeometry(FR-.2,FR-.15,.85,8),'#E8DFCC',fx,4.2,fz); // octagonal entablature
+  var dome=new T.SphereGeometry(FR-.38,12,8,0,6.2832,0,Math.PI/2);
+  add(dome,'#9F6B51',fx,4.6,fz,0,0,0,1,.88,1); // iconic terracotta-brown Ottoman dome
+  add(new T.CylinderGeometry(.08,.12,.7,6),'#7A5A42',fx,4.6+(FR-.38)*.88+.3,fz); // finial
+
+  var geo=new T.BufferGeometry();
+  geo.setAttribute('position',new T.Float32BufferAttribute(P,3));
+  geo.setAttribute('color',new T.Float32BufferAttribute(C,3));
+  geo.setAttribute('normal',new T.Float32BufferAttribute(N,3));
+  return geo;
+}
+
+// Custom 3D architectural model: Palazzo di Giustizia (Venetian-Gothic Governor's Palace, 1928)
+function palazzoGeo(T){
+  var P=[],C=[],N=[],tmp=new T.Color();
+  function col(h,m){tmp.set(h);m=m||1;return [tmp.r*m,tmp.g*m,tmp.b*m]}
+  function tri(a,b,c,h,m){
+    var ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],wx=c[0]-a[0],wy=c[1]-a[1],wz=c[2]-a[2];
+    var nx=uy*wz-uz*wy,ny=uz*wx-ux*wz,nz=ux*wy-uy*wx,l=Math.hypot(nx,ny,nz)||1;
+    nx/=l;ny/=l;nz/=l;var cl=col(h,m);
+    P.push(a[0],a[1],a[2],b[0],b[1],b[2],c[0],c[1],c[2]);
+    C.push(cl[0],cl[1],cl[2],cl[0],cl[1],cl[2],cl[0],cl[1],cl[2]);
+    N.push(nx,ny,nz,nx,ny,nz,nx,ny,nz);
+  }
+  function quad(a,b,c,d,h,m){tri(a,b,c,h,m);tri(a,c,d,h,m)}
+  function box(x0,y0,z0,x1,y1,z1,h,topH){
+    var th=topH||h;
+    quad([x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1],h); // +Z
+    quad([x1,y0,z0],[x0,y0,z0],[x0,y1,z0],[x1,y1,z0],h,1.06); // -Z (sea facade: crisp sunlit white)
+    quad([x1,y0,z1],[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],h,1.02); // +X
+    quad([x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0],h); // -X
+    quad([x0,y1,z1],[x1,y1,z1],[x1,y1,z0],[x0,y1,z0],th); // +Y
+    quad([x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1],h,.85); // -Y
+  }
+  // Palette directly from the real Palazzo di Giustizia photos
+  var W='#FAF8F2', WT='#FFFFFF', WS='#EAE4D7', ST='#D1C9B9', STD='#A69E8E', RF='#E6DEC9',
+      DK='#241712', FR='#5C3B2B', CL='#14171C', CW='#FFFFFF';
+
+  // Right-handed outward face mapping: (du x dy) === outward normal +n for ALL 4 directions!
+  function fpt(dir,fx,fy,fz,u,y,n){
+    if(dir==='-z')return [fx-u,fy+y,fz-n];
+    if(dir==='+z')return [fx+u,fy+y,fz+n];
+    if(dir==='+x')return [fx+n,fy+y,fz-u];
+    return [fx-n,fy+y,fz+u];
+  }
+  function fquad(dir,fx,fy,fz,u0,y0,u1,y1,n,h,m){
+    quad(fpt(dir,fx,fy,fz,u0,y0,n),fpt(dir,fx,fy,fz,u1,y0,n),fpt(dir,fx,fy,fz,u1,y1,n),fpt(dir,fx,fy,fz,u0,y1,n),h,m);
+  }
+  // Framed rectangular window with sill, crisp dark glass & reddish-brown mullions
+  function winR(dir,fx,y0,fz,w,h){
+    var hw=w/2;
+    fquad(dir,fx,y0,fz,-hw-.22,-.26,hw+.22,.05,.24,WT,1.06); // projecting sill
+    fquad(dir,fx,y0,fz,-hw-.16,0,hw+.16,h+.16,.09,WT,1.04); // white surround
+    fquad(dir,fx,y0,fz,-hw,0,hw,h,.14,DK); // dark pane
+    fquad(dir,fx,y0,fz,-.07,0,.07,h,.18,FR); // center mullion
+    fquad(dir,fx,y0,fz,-hw,h*.48,hw,h*.55,.18,FR); // horizontal muntin
+  }
+  // Arched Venetian window with semicircular top, white sill & dark shuttered pane
+  function winA(dir,fx,y0,fz,w,h){
+    var hw=w/2,rh=Math.max(.3,h-hw),S=8;
+    fquad(dir,fx,y0,fz,-hw-.22,-.24,hw+.22,.05,.24,WT,1.06); // sill
+    fquad(dir,fx,y0,fz,-hw-.14,0,hw+.14,rh,.08,WT,1.04);
+    fquad(dir,fx,y0,fz,-hw,0,hw,rh,.14,DK);
+    for(var i=0;i<S;i++){
+      var a0=Math.PI*i/S,a1=Math.PI*(i+1)/S;
+      var c0=fpt(dir,fx,y0,fz,0,rh,.14),p0=fpt(dir,fx,y0,fz,Math.cos(a0)*hw,rh+Math.sin(a0)*hw,.14),p1=fpt(dir,fx,y0,fz,Math.cos(a1)*hw,rh+Math.sin(a1)*hw,.14);
+      tri(c0,p0,p1,DK);
+      var q0=fpt(dir,fx,y0,fz,Math.cos(a0)*(hw+.14),rh+Math.sin(a0)*(hw+.14),.09),q1=fpt(dir,fx,y0,fz,Math.cos(a1)*(hw+.14),rh+Math.sin(a1)*(hw+.14),.09);
+      quad(p0,q0,q1,p1,WT,1.04);
+    }
+    fquad(dir,fx,y0,fz,-.06,0,.06,h-.15,.18,FR);
+  }
+  // Open semicircular arcade arch with real recessed shadowed loggia interior
+  function archBay(dir,fx,y0,fz,bayW,openW,hTot,springY,depth){
+    var hb=bayW/2,ho=openW/2,S=8,rad=ho;
+    // Left & right piers (facing outward)
+    fquad(dir,fx,y0,fz,-hb,0,-ho,springY,0,W,1.06);
+    fquad(dir,fx,y0,fz,ho,0,hb,springY,0,W,1.06);
+    // Warm stone pier bases
+    fquad(dir,fx,y0,fz,-hb-.05,0,-ho+.05,.95,.1,ST);
+    fquad(dir,fx,y0,fz,ho-.05,0,hb+.05,.95,.1,ST);
+    // Spandrel above arch (CCW in u,y -> outward normal!)
+    for(var i=0;i<S;i++){
+      var a0=Math.PI*i/S,a1=Math.PI*(i+1)/S;
+      var u0=Math.cos(a0)*rad,v0=springY+Math.sin(a0)*rad,u1=Math.cos(a1)*rad,v1=springY+Math.sin(a1)*rad;
+      var t0=i<S/2?hb:-hb,t1=(i+1)<=S/2?hb:-hb;
+      quad(fpt(dir,fx,y0,fz,u1,v1,0),fpt(dir,fx,y0,fz,u0,v0,0),fpt(dir,fx,y0,fz,t0,hTot,0),fpt(dir,fx,y0,fz,t1,hTot,0),W,1.06);
+      // Recessed vault soffit under arch
+      quad(fpt(dir,fx,y0,fz,u0,v0,0),fpt(dir,fx,y0,fz,u1,v1,0),fpt(dir,fx,y0,fz,u1,v1,-depth),fpt(dir,fx,y0,fz,u0,v0,-depth),WS,.72);
+    }
+    // Inner pier reveals + dark shadowed loggia back wall + stone floor
+    quad(fpt(dir,fx,y0,fz,-ho,0,-depth),fpt(dir,fx,y0,fz,-ho,0,0),fpt(dir,fx,y0,fz,-ho,springY,0),fpt(dir,fx,y0,fz,-ho,springY,-depth),WS,.78);
+    quad(fpt(dir,fx,y0,fz,ho,0,0),fpt(dir,fx,y0,fz,ho,0,-depth),fpt(dir,fx,y0,fz,ho,springY,-depth),fpt(dir,fx,y0,fz,ho,springY,0),WS,.78);
+    fquad(dir,fx,y0,fz,-ho-.1,0,ho+.1,springY+rad+.1,-depth+.08,DK,.95);
+    quad(fpt(dir,fx,y0,fz,-ho,.06,-depth),fpt(dir,fx,y0,fz,ho,.06,-depth),fpt(dir,fx,y0,fz,ho,.06,0),fpt(dir,fx,y0,fz,-ho,.06,0),ST,.75);
+  }
+  // Pointed Venetian triangular gable (^) with stone-grey decorative edge trim
+  function gable(dir,fx,y0,fz,w,h,th){
+    var hw=w/2;
+    var a=fpt(dir,fx,y0,fz,-hw,0,0),b=fpt(dir,fx,y0,fz,hw,0,0),tp=fpt(dir,fx,y0,fz,0,h,0);
+    var ab=fpt(dir,fx,y0,fz,-hw,0,-th),bb=fpt(dir,fx,y0,fz,hw,0,-th),tpb=fpt(dir,fx,y0,fz,0,h,-th);
+    tri(a,b,tp,W,1.06); tri(bb,ab,tpb,WS);
+    quad(ab,a,tp,tpb,STD); quad(b,bb,tpb,tp,STD);
+    // Crisp decorative stone-grey border band along front sloped edges (just like the real photo!)
+    var a1=fpt(dir,fx,y0,fz,-hw,0,.07),b1=fpt(dir,fx,y0,fz,hw,0,.07),tp1=fpt(dir,fx,y0,fz,0,h,.07);
+    var a2=fpt(dir,fx,y0,fz,-hw+.34,0,.07),b2=fpt(dir,fx,y0,fz,hw-.34,0,.07),tp2=fpt(dir,fx,y0,fz,0,h-.46,.07);
+    quad(a1,a2,tp2,tp1,STD); quad(tp1,tp2,b2,b1,STD);
+  }
+  // Stepped Venetian merlon / battlement pinnacle
+  function merlon(dir,fx,y0,fz,w,h,th){
+    var hw=w/2;
+    var b1=fpt(dir,fx,y0,fz,-hw,0,0),b2=fpt(dir,fx,y0,fz,hw,h*.62,-th);
+    box(Math.min(b1[0],b2[0]),y0,Math.min(b1[2],b2[2]),Math.max(b1[0],b2[0]),y0+h*.62,Math.max(b1[2],b2[2]),WT);
+    var c1=fpt(dir,fx,y0,fz,-hw*.52,h*.62,0),c2=fpt(dir,fx,y0,fz,hw*.52,h,-th);
+    box(Math.min(c1[0],c2[0]),y0+h*.62,Math.min(c1[2],c2[2]),Math.max(c1[0],c2[0]),y0+h,Math.max(c1[2],c2[2]),WT);
+  }
+  // Crisp round black clock dial with bright white bezel & hands (10:10)
+  function clockDial(dir,fx,cy,fz,r){
+    var S=14;
+    for(var i=0;i<S;i++){
+      var a0=i/S*6.2832,a1=(i+1)/S*6.2832;
+      var c=fpt(dir,fx,cy,fz,0,0,.14),p0=fpt(dir,fx,cy,fz,Math.cos(a0)*r,Math.sin(a0)*r,.14),p1=fpt(dir,fx,cy,fz,Math.cos(a1)*r,Math.sin(a1)*r,.14);
+      tri(c,p0,p1,CL);
+      var q0=fpt(dir,fx,cy,fz,Math.cos(a0)*(r+.2),Math.sin(a0)*(r+.2),.11),q1=fpt(dir,fx,cy,fz,Math.cos(a1)*(r+.2),Math.sin(a1)*(r+.2),.11);
+      quad(p0,q0,q1,p1,CW,1.08);
+    }
+    // Crisp white clock hands (10:10)
+    tri(fpt(dir,fx,cy,fz,-.08,-.06,.2),fpt(dir,fx,cy,fz,.08,.06,.2),fpt(dir,fx,cy,fz,-r*.6,r*.42,.2),CW,1.08);
+    tri(fpt(dir,fx,cy,fz,-.06,.06,.2),fpt(dir,fx,cy,fz,.06,-.06,.2),fpt(dir,fx,cy,fz,r*.74,r*.48,.2),CW,1.08);
+  }
+
+  // ===== 1. SUBTERRANEAN FOUNDATION SKIRT =====
+  box(-23.0,-2.0,-5.4, 26.8,0.0,15.2, ST);
+  box(-10.3,-2.0,-15.0, 26.8,0.0,-5.4, ST);
+
+  // ===== 2. EAST WATERFRONT 5-BAY WING (x: +1.5 to +26.5) =====
+  box(1.5,0,-11.4, 26.5,13.2,-6.3, W, RF);
+  // Protruding 5-arch ground-floor arcade along sea (z: -15.0 to -11.4, y: 0 to 4.9)
+  box(1.5,4.7,-15.1, 26.8,5.3,-11.3, WT, RF);
+  for(var i=0;i<5;i++){
+    var cx=4.0+i*5.0;
+    archBay('-z',cx,0,-15.0,5.0,3.6,4.7,2.45,3.5);
+    winR('-z',cx,5.7,-11.4,1.75,2.65);
+    winA('-z',cx,9.4,-11.4,1.65,2.45);
+    gable('-z',cx,13.1,-11.35,4.4,3.1,.68);
+  }
+  for(var i=0;i<6;i++) merlon('-z',1.7+i*4.92,13.1,-11.2,1.15,3.5,.68);
+  // East end of arcade (1 arch facing +x)
+  archBay('+x',26.75,0,-13.2,3.6,2.4,4.7,2.35,2.4);
+  // East side facade + corner gable + east courtyard wing
+  box(14.0,0,-6.3, 26.8,13.2,14.8, W, RF);
+  box(14.0,0,-6.3, 26.9,2.8,14.9, ST);
+  gable('+x',26.55,13.1,-8.9,4.5,3.1,.68);
+  winR('+x',26.55,5.7,-8.9,1.6,2.5);
+  winA('+x',26.55,9.5,-8.9,1.55,2.3);
+  for(var z=-2.5;z<=11.5;z+=4.6){
+    winR('+x',26.8,4.6,z,1.6,2.35);
+    winA('+x',26.8,8.8,z,1.5,2.15);
+  }
+  for(var z=-5.4;z<=14.0;z+=2.9) merlon('+x',26.8,13.2,z,1.2,1.9,.6);
+
+  // ===== 3. ICONIC GOVERNOR'S CLOCK TOWER (x: -10.3 to +1.5, z: -15.0 to -4.2) =====
+  box(-10.3,0,-15.0, 1.5,3.5,-4.2, ST); // warm stone plinth
+  box(-10.3,3.5,-15.0, 1.5,17.8,-4.2, W, RF); // tall square tower shaft
+  for(var i=-1;i<=1;i++) winR('-z',-4.4+i*2.3,1.0,-15.0,1.35,1.35);
+  box(-10.5,3.4,-15.2, 1.7,3.8,-4.0, WT); // cornice band
+  // 1st floor Venetian Triple Window (Trifora) + arched transom above center
+  box(-8.8,5.0,-15.3, 0.0,5.45,-14.95, WT);
+  winR('-z',-7.0,5.45,-15.0,1.45,3.2);
+  winR('-z',-4.4,5.45,-15.0,1.95,3.2);
+  winR('-z',-1.8,5.45,-15.0,1.45,3.2);
+  winA('-z',-4.4,8.9,-15.0,1.8,1.55);
+  // 2nd floor projecting stone balcony + 3 narrow arched windows
+  box(-8.0,12.0,-16.35, -.8,12.8,-14.95, WT);
+  box(-7.4,11.3,-15.85, -1.4,12.0,-14.95, ST);
+  for(var i=-1;i<=1;i++) winA('-z',-4.4+i*2.15,13.0,-15.0,1.25,2.7);
+  // East, West & South upper tower arched windows
+  for(var i=-1;i<=1;i++){
+    winA('+x',1.5,14.0,-9.6+i*2.2,1.2,2.55);
+    winA('-x',-10.3,14.0,-9.6+i*2.2,1.2,2.55);
+    winA('+z',-4.4+i*2.2,14.0,-4.2,1.2,2.55);
+  }
+  winR('+x',1.5,10.5,-12.5,1.15,1.15);
+  // Stepped Venetian Battlements ringing all 4 top edges of the square tower
+  for(var i=0;i<4;i++){
+    var u=-8.8+i*2.93;
+    merlon('-z',u,17.8,-14.9,1.6,2.6,.72);
+    merlon('+z',u,17.8,-4.3,1.6,2.6,.72);
+    var vz=-13.6+i*2.66;
+    merlon('+x',1.4,17.8,vz,1.5,2.6,.72);
+    merlon('-x',-10.2,17.8,vz,1.5,2.6,.72);
+  }
+  // Octagonal Clock Lantern rising proudly from center of square tower (y: 17.8..27.0)
+  var ocx=-4.4,ocz=-9.6,oR=3.85,oY0=17.8,oY1=27.0,oPts=[];
+  for(var i=0;i<8;i++){var a=(i+.5)/8*6.2832;oPts.push([ocx+Math.cos(a)*oR,ocz+Math.sin(a)*oR])}
+  for(var i=0;i<8;i++){
+    var p0=oPts[i],p1=oPts[(i+1)%8];
+    // CCW outward winding for octagon walls!
+    quad([p1[0],oY0,p1[1]],[p0[0],oY0,p0[1]],[p0[0],oY1,p0[1]],[p1[0],oY1,p1[1]],W,1.06);
+    tri([ocx,oY1,ocz],[p1[0],oY1,p1[1]],[p0[0],oY1,p0[1]],RF);
+    // Lacy white crenellated crown around octagon top (2 merlons per face)
+    for(var k=0;k<2;k++){
+      var t0=(k*.5+.08),t1=(k*.5+.42);
+      var m0=[p0[0]+(p1[0]-p0[0])*t0,p0[1]+(p1[1]-p0[1])*t0],m1=[p0[0]+(p1[0]-p0[0])*t1,p0[1]+(p1[1]-p0[1])*t1];
+      var in0=[m0[0]+(ocx-m0[0])*.18,m0[1]+(ocz-m0[1])*.18],in1=[m1[0]+(ocx-m1[0])*.18,m1[1]+(ocz-m1[1])*.18];
+      quad([m1[0],oY1,m1[1]],[m0[0],oY1,m0[1]],[m0[0],oY1+1.75,m0[1]],[m1[0],oY1+1.75,m1[1]],WT,1.06);
+      quad([in0[0],oY1,in0[1]],[in1[0],oY1,in1[1]],[in1[0],oY1+1.75,in1[1]],[in0[0],oY1+1.75,in0[1]],WS);
+      quad([m1[0],oY1+1.75,m1[1]],[m0[0],oY1+1.75,m0[1]],[in0[0],oY1+1.75,in0[1]],[in1[0],oY1+1.75,in1[1]],WT,1.06);
+    }
+  }
+  var cOff=oR*Math.cos(Math.PI/8);
+  clockDial('-z',ocx,24.1,ocz-cOff,1.35);
+  clockDial('+z',ocx,24.1,ocz+cOff,1.35);
+  clockDial('+x',ocx+cOff,24.1,ocz,1.35);
+  clockDial('-x',ocx-cOff,24.1,ocz,1.35);
+  winA('-z',ocx,19.4,ocz-cOff,1.4,2.0);
+  winA('+x',ocx+cOff,19.4,ocz,1.4,2.0);
+  // Slender flagpole on top of clock tower
+  box(ocx-.12,oY1,ocz-.12, ocx+.12,oY1+5.8,ocz+.12, STD);
+
+  // ===== 4. RECESSED MIDDLE LOGGIA BAY (x: -14.0 to -10.3, z: -9.4 to -4.2) =====
+  box(-14.0,0,-9.4, -10.3,12.5,-4.2, W, RF);
+  box(-14.0,0,-9.45, -10.3,3.2,-4.2, ST);
+  winR('-z',-12.15,.6,-9.45,1.8,2.2);
+  archBay('-z',-12.15,4.2,-9.45,3.6,2.8,4.7,2.2,2.2);
+  winR('-z',-12.15,9.5,-9.45,2.7,2.1);
+  // Iconic blue & white Greek flag sticking out from the loggia
+  box(-11.8,4.5,-10.3, -11.65,9.2,-10.15, STD);
+  box(-12.35,6.2,-10.75, -11.7,7.9,-10.25, '#1D63B8');
+  box(-12.38,6.8,-10.78, -11.68,7.25,-10.22, CW);
+
+  // ===== 5. WEST / CASTLE-SIDE PAVILION & WING (x: -23.0 to -14.0, z: -5.4 to +18.2) =====
+  box(-23.0,0,-5.4, -14.0,12.8,18.2, W, RF);
+  box(-23.1,0,-5.5, -13.9,2.8,18.3, ST);
+  winA('-z',-19.6,4.2,-5.45,1.3,3.7);
+  winA('-z',-17.4,4.2,-5.45,1.3,3.7);
+  box(-21.2,8.4,-6.55, -15.8,9.15,-5.4, WT);
+  winA('-z',-18.5,9.5,-5.45,1.6,2.5);
+  gable('-z',-18.5,12.7,-5.4,5.4,3.5,.72);
+  merlon('-z',-22.0,12.7,-5.3,1.2,2.3,.68);
+  merlon('-z',-15.0,12.7,-5.3,1.2,2.3,.68);
+  for(var z=-2.0;z<=15.0;z+=4.2){
+    winR('-x',-23.0,4.5,z,1.55,2.45);
+    winA('-x',-23.0,8.7,z,1.45,2.15);
+  }
+  for(var z=-4.5;z<=17.5;z+=2.9) merlon('-x',-23.0,12.8,z,1.2,1.8,.6);
+
+  // ===== 6. SOUTH & INTERIOR COURTYARD WINGS =====
+  box(-14.0,0,5.8, 26.8,12.4,15.0, W, RF);
+  box(-14.0,0,5.8, 26.9,2.8,15.1, ST);
+  box(-1.0,0,-6.3, 2.0,11.6,5.8, W, RF);
+  box(-14.0,0,-4.2, -6.3,11.6,5.8, W, RF);
+  for(var x=-19.0;x<=22.0;x+=5.2){
+    winR('+z',x,4.5,x<-14?18.2:15.0,1.6,2.4);
+    winA('+z',x,8.6,x<-14?18.2:15.0,1.5,2.1);
+  }
+  // Big courtyard c1 stone floor + cloister arches
+  box(2.0,0,-6.3, 14.0,.35,5.8, '#DCD2BD');
+  for(var x=4.0;x<=12.0;x+=4.0){
+    winA('+z',x,.5,-6.3,2.2,3.4);
+    winA('-z',x,.5,5.8,2.2,3.4);
+  }
+  box(-6.3,0,1.5, -1.0,.35,5.8, '#DCD2BD');
+
+  var geo=new T.BufferGeometry();
+  geo.setAttribute('position',new T.Float32BufferAttribute(P,3));
+  geo.setAttribute('color',new T.Float32BufferAttribute(C,3));
+  geo.setAttribute('normal',new T.Float32BufferAttribute(N,3));
+  return geo;
+}
+
+
+// Custom 3D architectural model: Gazi Hasan-moskee (Loggia Mosque, 1786)
+function gaziHasanGeo(T){
+  var P=[],C=[],N=[],tmp=new T.Color();
+  function col(h,m){tmp.set(h);m=m||1;return [tmp.r*m,tmp.g*m,tmp.b*m]}
+  function tri(a,b,c,h,m){
+    var ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],wx=c[0]-a[0],wy=c[1]-a[1],wz=c[2]-a[2];
+    var nx=uy*wz-uz*wy,ny=uz*wx-ux*wz,nz=ux*wy-uy*wx,l=Math.hypot(nx,ny,nz)||1;
+    nx/=l;ny/=l;nz/=l;var cl=col(h,m);
+    P.push(a[0],a[1],a[2],b[0],b[1],b[2],c[0],c[1],c[2]);
+    C.push(cl[0],cl[1],cl[2],cl[0],cl[1],cl[2],cl[0],cl[1],cl[2]);
+    N.push(nx,ny,nz,nx,ny,nz,nx,ny,nz);
+  }
+  function quad(a,b,c,d,h,m){tri(a,b,c,h,m);tri(a,c,d,h,m)}
+  function box(x0,y0,z0,x1,y1,z1,h,topH){
+    var th=topH||h;
+    quad([x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1],h);
+    quad([x1,y0,z0],[x0,y0,z0],[x0,y1,z0],[x1,y1,z0],h,1.04);
+    quad([x1,y0,z1],[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],h);
+    quad([x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0],h);
+    quad([x0,y1,z1],[x1,y1,z1],[x1,y1,z0],[x0,y1,z0],th);
+    quad([x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1],h,.82);
+  }
+  function add(g,h,x,y,z){
+    g=g.index?g.toNonIndexed():g;g.translate(x,y,z);tmp.set(h);
+    var p=g.attributes.position,n=g.attributes.normal;
+    for(var i=0;i<p.count;i++){P.push(p.getX(i),p.getY(i),p.getZ(i));N.push(n.getX(i),n.getY(i),n.getZ(i));C.push(tmp.r,tmp.g,tmp.b)}
+    g.dispose();
+  }
+  function fpt(dir,fx,fy,fz,u,y,n){
+    if(dir==='-z')return [fx-u,fy+y,fz-n];
+    if(dir==='+z')return [fx+u,fy+y,fz+n];
+    if(dir==='+x')return [fx+n,fy+y,fz-u];
+    return [fx-n,fy+y,fz+u];
+  }
+  function fquad(dir,fx,fy,fz,u0,y0,u1,y1,n,h,m){
+    quad(fpt(dir,fx,fy,fz,u0,y0,n),fpt(dir,fx,fy,fz,u1,y0,n),fpt(dir,fx,fy,fz,u1,y1,n),fpt(dir,fx,fy,fz,u0,y1,n),h,m);
+  }
+  var ST='#ECE7DC', ST2='#DDD5C5', BAND='#C4BAA6', ROOF='#A95E40', ROOF2='#924D33',
+      DK='#291D17', FR='#6B4B34', MIN1='#D5C8B0', MIN2='#C2B49A', CAP='#B7A88E';
+
+  // Ottoman lower rectangular window with striped stone relieving arch
+  function winLow(dir,fx,y0,fz,w,h){
+    var hw=w/2,S=6;
+    fquad(dir,fx,y0,fz,-hw-.16,-.18,hw+.16,.05,.18,ST);
+    fquad(dir,fx,y0,fz,-hw,0,hw,h,.12,DK);
+    fquad(dir,fx,y0,fz,-.06,0,.06,h,.16,FR);
+    fquad(dir,fx,y0,fz,-hw,h*.5,hw,h*.56,.16,FR);
+    // Striped relieving arch above lintel
+    for(var i=0;i<S;i++){
+      var a0=Math.PI*i/S,a1=Math.PI*(i+1)/S;
+      var p0=fpt(dir,fx,y0,fz,Math.cos(a0)*(hw+.05),h+.15+Math.sin(a0)*.5,.11);
+      var p1=fpt(dir,fx,y0,fz,Math.cos(a1)*(hw+.05),h+.15+Math.sin(a1)*.5,.11);
+      var q0=fpt(dir,fx,y0,fz,Math.cos(a0)*(hw+.42),h+.15+Math.sin(a0)*.88,.11);
+      var q1=fpt(dir,fx,y0,fz,Math.cos(a1)*(hw+.42),h+.15+Math.sin(a1)*.88,.11);
+      quad(p0,q0,q1,p1,i%2?BAND:ST);
+    }
+  }
+  // Ottoman upper arched latticed window
+  function winUp(dir,fx,y0,fz,w,h){
+    var hw=w/2,rh=Math.max(.3,h-hw),S=8;
+    fquad(dir,fx,y0,fz,-hw,0,hw,rh,.12,DK);
+    for(var i=0;i<S;i++){
+      var a0=Math.PI*i/S,a1=Math.PI*(i+1)/S;
+      tri(fpt(dir,fx,y0,fz,0,rh,.12),fpt(dir,fx,y0,fz,Math.cos(a0)*hw,rh+Math.sin(a0)*hw,.12),fpt(dir,fx,y0,fz,Math.cos(a1)*hw,rh+Math.sin(a1)*hw,.12),DK);
+    }
+    // Warm stone lattice muntins
+    fquad(dir,fx,y0,fz,-.06,0,.06,h-.1,.16,BAND);
+    fquad(dir,fx,y0,fz,-hw,rh*.45,hw,rh*.54,.16,BAND);
+    fquad(dir,fx,y0,fz,-hw,rh*.95,hw,rh*1.04,.16,BAND);
+  }
+
+  // 1. Main 2-story rectangular stone mosque body (23.8m x 17.6m, height 11.4m, foundation to -2m)
+  box(-11.9,-2.0,-8.8, 11.9,3.6,8.8, ST2);
+  box(-11.9,3.6,-8.8, 11.9,11.4,8.8, ST);
+  // Subtle horizontal Ottoman stone bands
+  box(-12.02,3.55,-8.92, 12.02,3.92,8.92, BAND);
+  box(-12.02,7.55,-8.92, 12.02,7.85,8.92, BAND);
+  // Projecting eaves cornice
+  box(-12.45,11.2,-9.35, 12.45,11.65,9.35, ST2);
+
+  // 2. Low-pitched terracotta-tiled hipped roof (y: 11.65 -> 14.8m)
+  var rx=12.45,rz=9.35,ry0=11.65,ry1=14.75,rdx=4.8;
+  quad([-rx,ry0,-rz],[rx,ry0,-rz],[rdx,ry1,0],[-rdx,ry1,0],ROOF);   // -Z slope
+  quad([rx,ry0,rz],[-rx,ry0,rz],[-rdx,ry1,0],[rdx,ry1,0],ROOF2);   // +Z slope
+  tri([rx,ry0,-rz],[rx,ry0,rz],[rdx,ry1,0],ROOF);                  // +X hip
+  tri([-rx,ry0,rz],[-rx,ry0,-rz],[-rdx,ry1,0],ROOF2);              // -X hip
+
+  // 3. Windows on all 4 facades (NE main facade -Z, SW +Z, SE +X, NW -X)
+  for(var i=0;i<7;i++){
+    var wx=-9.2+i*3.06;
+    if(i!==2){winLow('-z',wx,4.3,-8.8,1.35,2.35)} // leave bay 2 for porch door
+    winUp('-z',wx,8.2,-8.8,1.25,2.15);
+    winLow('+z',wx,4.3,8.8,1.35,2.35);
+    winUp('+z',wx,8.2,8.8,1.25,2.15);
+  }
+  for(var i=0;i<5;i++){
+    var wz=-6.2+i*3.1;
+    winLow('+x',11.9,4.3,wz,1.3,2.3); winUp('+x',11.9,8.2,wz,1.2,2.1);
+    winLow('-x',-11.9,4.3,wz,1.3,2.3); winUp('-x',-11.9,8.2,wz,1.2,2.1);
+  }
+  // Ground-floor arched shop/loggia openings along NE facade (-z, facing Platanos Square)
+  [-7.2,-4.0,3.2,6.4,9.4].forEach(function(ax){
+    winUp('-z',ax,.15,-8.8,2.2,3.1);
+  });
+
+  // 4. Iconic exterior stone staircase & columned entrance porch on NE facade (-z, around x = -1.5..+2.2)
+  // Landing platform + balustrade
+  box(-3.6,0,-11.2, -.2,3.8,-8.8, ST2);
+  box(-3.7,3.8,-11.3, -.1,4.65,-10.9, ST);
+  // Stepped stone staircase climbing up from right (+x) to landing
+  for(var s=0;s<7;s++){
+    var sy=(s+1)*.52,sx=2.8-s*.48;
+    box(sx-.5,0,-10.9, sx+.2,sy,-9.1, ST2);
+  }
+  // Porch doorway + 2 slender marble columns + pitched wooden/terracotta pediment roof
+  fquad('-z',-1.9,3.8,-8.8,-.75,0,.75,2.7,.14,DK);
+  add(new T.CylinderGeometry(.16,.18,3.0,8),ST,-3.2,5.3,-10.8);
+  add(new T.CylinderGeometry(.16,.18,3.0,8),ST,-.6,5.3,-10.8);
+  box(-3.7,6.7,-11.35, -.1,7.05,-8.7, FR);
+  quad([-3.7,7.05,-11.35],[-.1,7.05,-11.35],[-.1,8.1,-8.75],[-3.7,8.1,-8.75],ROOF);
+
+  // 5. ICONIC TALL SLENDER OTTOMAN MINARET at NW-NE corner (x=-10.2, z=-9.6, rising to 31.5m!)
+  var mx=-10.2,mz=-9.6;
+  add(new T.CylinderGeometry(2.05,2.25,7.4,8),MIN2,mx,3.7,mz); // octagonal stone base
+  add(new T.CylinderGeometry(1.35,2.05,2.7,8),MIN1,mx,8.75,mz); // tapered transition
+  add(new T.CylinderGeometry(1.18,1.32,10.5,12),MIN1,mx,15.35,mz); // tall slender shaft
+  // Corbeled circular balcony (serefe) + stone parapet ring
+  add(new T.CylinderGeometry(1.88,1.18,1.1,12),MIN2,mx,21.1,mz);
+  add(new T.CylinderGeometry(1.92,1.92,1.15,12),ST,mx,22.2,mz);
+  // Upper cylindrical drum + pointed conical spire cap + finial
+  add(new T.CylinderGeometry(1.0,1.08,4.0,12),MIN1,mx,24.75,mz);
+  add(new T.ConeGeometry(1.06,4.2,12),CAP,mx,28.85,mz);
+  add(new T.CylinderGeometry(.06,.08,1.8,6),'#635643',mx,31.6,mz);
+
+  var geo=new T.BufferGeometry();
+  geo.setAttribute('position',new T.Float32BufferAttribute(P,3));
+  geo.setAttribute('color',new T.Float32BufferAttribute(C,3));
+  geo.setAttribute('normal',new T.Float32BufferAttribute(N,3));
+  return geo;
+}
+
+// Custom 3D architectural model: Belastingpoort (14th-century medieval rough-hewn stone gatehouse)
+function belastingpoortGeo(T){
+  var P=[],C=[],N=[],tmp=new T.Color();
+  function col(h,m){tmp.set(h);m=m||1;return [tmp.r*m,tmp.g*m,tmp.b*m]}
+  function tri(a,b,c,h,m){
+    var ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],wx=c[0]-a[0],wy=c[1]-a[1],wz=c[2]-a[2];
+    var nx=uy*wz-uz*wy,ny=uz*wx-ux*wz,nz=ux*wy-uy*wx,l=Math.hypot(nx,ny,nz)||1;
+    nx/=l;ny/=l;nz/=l;var cl=col(h,m);
+    P.push(a[0],a[1],a[2],b[0],b[1],b[2],c[0],c[1],c[2]);
+    C.push(cl[0],cl[1],cl[2],cl[0],cl[1],cl[2],cl[0],cl[1],cl[2]);
+    N.push(nx,ny,nz,nx,ny,nz,nx,ny,nz);
+  }
+  function quad(a,b,c,d,h,m){tri(a,b,c,h,m);tri(a,c,d,h,m)}
+  function box(x0,y0,z0,x1,y1,z1,h,topH){
+    var th=topH||h;
+    quad([x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1],h);
+    quad([x1,y0,z0],[x0,y0,z0],[x0,y1,z0],[x1,y1,z0],h);
+    quad([x1,y0,z1],[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],h);
+    quad([x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0],h);
+    quad([x0,y1,z1],[x1,y1,z1],[x1,y1,z0],[x0,y1,z0],th);
+    quad([x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1],h,.8);
+  }
+  var ST=['#9F9986','#8A8574','#B3AC98','#7E7A69','#AAA08A'], PALE='#D4CEC0', DK='#2A241E';
+  var HW=2.3, H=7.5; // thickness 4.6m (Z), width 13.4m (X: -6.7 to +6.7), height 7.5m
+
+  // 1. Left & right massive stone gate piers (opening X: -1.75 to +1.75)
+  box(-6.7,-2.0,-HW, -1.75,H,HW, ST[0]);
+  box(1.75,-2.0,-HW, 6.7,H,HW, ST[1]);
+  // Ashlar stone masonry block accents on both faces
+  for(var r=0;r<5;r++){
+    var ry=r*1.35;
+    box(-6.75,ry,-HW-.08, -1.72,ry+1.18,-HW+.04, ST[(r*2)%5]);
+    box(1.72,ry,-HW-.08, 6.75,ry+1.18,-HW+.04, ST[(r*2+1)%5]);
+    box(-6.75,ry,HW-.04, -1.72,ry+1.18,HW+.08, ST[(r*2+2)%5]);
+    box(1.72,ry,HW-.04, 6.75,ry+1.18,HW+.08, ST[(r*2+3)%5]);
+  }
+  // Semicircular arched gateway passage (X: -1.75..+1.75, springY=2.9, crownY=4.65) + pale stone lintel!
+  var S=10,rad=1.75,spY=2.9;
+  for(var i=0;i<S;i++){
+    var t0=Math.PI*(1-i/S),t1=Math.PI*(1-(i+1)/S);
+    var ax0=Math.cos(t0)*rad,ay0=spY+Math.sin(t0)*rad,ax1=Math.cos(t1)*rad,ay1=spY+Math.sin(t1)*rad;
+    var tx0=-1.75+3.5*(i/S),tx1=-1.75+3.5*((i+1)/S);
+    quad([ax0,ay0,HW],[ax1,ay1,HW],[tx1,H,HW],[tx0,H,HW],ST[(i+1)%5]);
+    quad([ax1,ay1,-HW],[ax0,ay0,-HW],[tx0,H,-HW],[tx1,H,-HW],ST[(i+2)%5]);
+    // Shaded vaulted stone soffit inside tunnel
+    quad([ax0,ay0,-HW],[ax1,ay1,-HW],[ax1,ay1,HW],[ax0,ay0,HW],DK,.85);
+  }
+  // Iconic pale marble lintel slab across arch springing (just like the real photo!)
+  box(-1.95,2.75,-HW-.14, 1.95,3.22,-HW+.35, PALE);
+  box(-1.95,2.75,HW-.35, 1.95,3.22,HW+.14, PALE);
+  // Shaded side walls of inner passage
+  quad([-1.75,0,-HW],[-1.75,0,HW],[-1.75,spY,HW],[-1.75,spY,-HW],DK,.9);
+  quad([1.75,0,HW],[1.75,0,-HW],[1.75,spY,-HW],[1.75,spY,HW],DK,.9);
+
+  // 2. Signature projecting medieval machicolation turret on 3 stone corbels above the arch!
+  [-1.35,0,1.35].forEach(function(cx){
+    box(cx-.28,4.9,-HW-.85, cx+.28,5.75,-HW, PALE);
+    box(cx-.28,4.9,HW, cx+.28,5.75,HW+.85, PALE);
+  });
+  box(-1.85,5.75,-HW-.9, 1.85,7.95,HW+.9, ST[2]);
+  // 3 dark vertical arrow slits + pointed merlons on machicolation
+  [-1.0,0,1.0].forEach(function(sx){
+    box(sx-.14,6.4,-HW-.98, sx+.14,7.25,-HW-.86, DK);
+    box(sx-.14,6.4,HW+.86, sx+.14,7.25,HW+.98, DK);
+  });
+  for(var i=0;i<4;i++) box(-1.6+i*1.0,7.95,-HW-.85, -1.1+i*1.0,8.6,HW+.85, ST[4]);
+
+  // Iron streetlamp beside gate
+  box(7.6,0,-2.6, 7.82,4.4,-2.38, '#23272c');
+  box(7.52,4.4,-2.68, 7.9,4.95,-2.3, '#fff3d1');
+
+  var geo=new T.BufferGeometry();
+  geo.setAttribute('position',new T.Float32BufferAttribute(P,3));
+  geo.setAttribute('color',new T.Float32BufferAttribute(C,3));
+  geo.setAttribute('normal',new T.Float32BufferAttribute(N,3));
+  return geo;
+}
+
+// Custom 3D model: I Love Kos bord (crisp illuminated "I ♥ KOS" harbor landmark sign!)
+function iLoveKosGeo(T){
+  var P=[],C=[],N=[],tmp=new T.Color();
+  function col(h,m){tmp.set(h);m=m||1;return [tmp.r*m,tmp.g*m,tmp.b*m]}
+  function tri(a,b,c,h,m){
+    var ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],wx=c[0]-a[0],wy=c[1]-a[1],wz=c[2]-a[2];
+    var nx=uy*wz-uz*wy,ny=uz*wx-ux*wz,nz=ux*wy-uy*wx,l=Math.hypot(nx,ny,nz)||1;
+    nx/=l;ny/=l;nz/=l;var cl=col(h,m);
+    P.push(a[0],a[1],a[2],b[0],b[1],b[2],c[0],c[1],c[2]);
+    C.push(cl[0],cl[1],cl[2],cl[0],cl[1],cl[2],cl[0],cl[1],cl[2]);
+    N.push(nx,ny,nz,nx,ny,nz,nx,ny,nz);
+  }
+  function quad(a,b,c,d,h,m){tri(a,b,c,h,m);tri(a,c,d,h,m)}
+  // Extruded 3D bar with dark charcoal metallic rim & bright face color on BOTH +Z and -Z faces!
+  function seg(x0,y0,x1,y1,w,d,faceH,rimH){
+    var dx=x1-x0,dy=y1-y0,l=Math.hypot(dx,dy)||1,nx=-dy/l*w/2,ny=dx/l*w/2,hd=d/2;
+    var a=[x0-nx,y0-ny],b=[x1-nx,y1-ny],c=[x1+nx,y1+ny],e=[x0+nx,y0+ny];
+    // +Z and -Z bright faces
+    quad([a[0],a[1],hd],[b[0],b[1],hd],[c[0],c[1],hd],[e[0],e[1],hd],faceH,1.08);
+    quad([b[0],b[1],-hd],[a[0],a[1],-hd],[e[0],e[1],-hd],[c[0],c[1],-hd],faceH,1.08);
+    // Dark rim sides
+    quad([a[0],a[1],-hd],[b[0],b[1],-hd],[b[0],b[1],hd],[a[0],a[1],hd],rimH);
+    quad([b[0],b[1],-hd],[c[0],c[1],-hd],[c[0],c[1],hd],[b[0],b[1],hd],rimH);
+    quad([c[0],c[1],-hd],[e[0],e[1],-hd],[e[0],e[1],hd],[c[0],c[1],hd],rimH);
+    quad([e[0],e[1],-hd],[a[0],a[1],-hd],[a[0],a[1],hd],[e[0],e[1],hd],rimH);
+  }
+  function box(x0,y0,z0,x1,y1,z1,h){
+    quad([x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1],h);
+    quad([x1,y0,z0],[x0,y0,z0],[x0,y1,z0],[x1,y1,z0],h);
+    quad([x1,y0,z1],[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],h);
+    quad([x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0],h);
+    quad([x0,y1,z1],[x1,y1,z1],[x1,y1,z0],[x0,y1,z0],h);
+    quad([x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1],h,.8);
+  }
+  var BASE='#1B1F25', WH='#FFFFFF', RED='#E81E28', REDRIM='#9B131A', D='.58';
+  var yB=1.05, H=4.1, T1=.62, d=.62;
+
+  // 1. Dark charcoal base plinth (with subterranean footing)
+  box(-6.4,-1.0,-.68, 6.4,yB,.68, BASE);
+  // Subtle support pins under letters
+  [-5.1,-2.9,.0,2.4,4.9].forEach(function(px){box(px-.1,yB,-.12, px+.1,yB+.35,.12, BASE)});
+
+  // 2. "I" (x = -5.1)
+  seg(-5.1,yB+.25, -5.1,yB+H, .68,d, WH, BASE);
+
+  // 3. Vibrant Red 3D Heart "♥" (cx = -2.85, y = yB+.25 .. yB+H)
+  var hx=-2.85,hy=yB+2.2,hr=1.22,hpts=[],HS=20;
+  for(var i=0;i<HS;i++){
+    var t=i/HS*6.2832;
+    var px=16*Math.pow(Math.sin(t),3)/14.5*hr;
+    var py=(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))/14.5*hr;
+    hpts.push([hx+px,hy+py]);
+  }
+  for(var i=0;i<HS;i++){
+    var a=hpts[i],b=hpts[(i+1)%HS],hd=d/2+.04;
+    tri([hx,hy,hd],[a[0],a[1],hd],[b[0],b[1],hd],RED,1.08);
+    tri([hx,hy,-hd],[b[0],b[1],-hd],[a[0],a[1],-hd],RED,1.08);
+    quad([a[0],a[1],-hd],[b[0],b[1],-hd],[b[0],b[1],hd],[a[0],a[1],hd],REDRIM);
+  }
+
+  // 4. "K" (x = -0.6 to +1.0)
+  seg(-.5,yB+.25, -.5,yB+H, T1,d, WH, BASE);
+  seg(-.35,yB+2.05, .95,yB+H, T1,d, WH, BASE);
+  seg(-.2,yB+2.2, 1.0,yB+.25, T1,d, WH, BASE);
+
+  // 5. "O" (cx = +2.65, hollow rounded ring)
+  var ox=2.65,oy=yB+2.18,rx=1.08,ry=1.65,OS=12;
+  for(var i=0;i<OS;i++){
+    var a0=i/OS*6.2832,a1=(i+1)/OS*6.2832;
+    seg(ox+Math.cos(a0)*rx,oy+Math.sin(a0)*ry, ox+Math.cos(a1)*rx,oy+Math.sin(a1)*ry, .56,d, WH, BASE);
+  }
+
+  // 6. "S" (cx = +5.15)
+  var sx=5.15;
+  seg(sx+.85,yB+H-.25, sx-.7,yB+H-.25, .56,d, WH, BASE);
+  seg(sx-.65,yB+H-.2, sx-.65,yB+2.2, .56,d, WH, BASE);
+  seg(sx-.7,yB+2.2, sx+.75,yB+2.2, .56,d, WH, BASE);
+  seg(sx+.7,yB+2.2, sx+.7,yB+.52, .56,d, WH, BASE);
+  seg(sx+.75,yB+.52, sx-.85,yB+.52, .56,d, WH, BASE);
+
+  var geo=new T.BufferGeometry();
+  geo.setAttribute('position',new T.Float32BufferAttribute(P,3));
+  geo.setAttribute('color',new T.Float32BufferAttribute(C,3));
+  geo.setAttribute('normal',new T.Float32BufferAttribute(N,3));
+  return geo;
+}
+
+// Custom 3D model: Witte trappen (iconic whitewashed Kos steps, blue railings, blue amphorae & bougainvillea!)
+function witteTrappenGeo(T){
+  var P=[],C=[],N=[],tmp=new T.Color();
+  function add(g,h,x,y,z,rx,ry,rz,sx,sy,sz){
+    g=g.index?g.toNonIndexed():g;
+    if(sx||sy||sz)g.scale(sx||1,sy||1,sz||1);
+    if(rz)g.rotateZ(rz);if(rx)g.rotateX(rx);if(ry)g.rotateY(ry);
+    g.translate(x,y,z);tmp.set(h);
+    var p=g.attributes.position,n=g.attributes.normal;
+    for(var i=0;i<p.count;i++){P.push(p.getX(i),p.getY(i),p.getZ(i));N.push(n.getX(i),n.getY(i),n.getZ(i));C.push(tmp.r,tmp.g,tmp.b)}
+    g.dispose();
+  }
+  var WH='#FAF9F4', COB='#9A958B', ST='#9B9384', BLUE='#1A7AC2', BLUE2='#1465A8',
+      RED='#D42E38', GR='#3E7B2E', MAG='#CC1E86', WOOD='#7D5636';
+
+  // Local +X climbs from bottom (NE, x=-6.8, y=0) to top (SW, x=+6.8, y=3.6), width along Z (-2.9..+2.9)
+  // 1. 12 crisp whitewashed steps with grey cobblestone tread inlays!
+  var NS=12;
+  for(var i=0;i<NS;i++){
+    var x0=-6.6+i*1.12, yTop=.32+i*.29;
+    add(new T.BoxGeometry(1.18,yTop+1.4,5.4),WH,x0+.55,(yTop-1.4)/2,0); // solid whitewashed step
+    add(new T.BoxGeometry(.84,.06,4.2),COB,x0+.56,yTop+.02,0); // grey stone tread inlay
+  }
+  // 2. Stepped whitewashed side walls flanking the staircase
+  for(var i=0;i<6;i++){
+    var sx=-5.6+i*2.2, sy=1.1+i*.55;
+    add(new T.BoxGeometry(2.3,sy,.65),WH,sx,sy/2-.2,-2.95); // left (SE) white wall
+    add(new T.BoxGeometry(2.3,sy,.65),WH,sx,sy/2-.2,2.95);  // right (NW) white wall
+  }
+  // 3. Left (SE) terrace with iconic Aegean-blue wooden railing & café chairs!
+  add(new T.BoxGeometry(6.5,1.8,2.6),WH,-1.2,.6,-4.4);
+  for(var rx=-4.0;rx<=1.6;rx+=1.1){
+    add(new T.BoxGeometry(.12,1.15,.12),BLUE,rx,2.05,-3.25);
+  }
+  add(new T.BoxGeometry(5.8,.12,.14),BLUE,-1.2,2.6,-3.25);
+  add(new T.BoxGeometry(5.8,.1,.1),BLUE,-1.2,2.0,-3.25);
+  // Two cute Aegean-blue café chairs + small table on lower landing (just like the real photo!)
+  [-3.8,-2.1].forEach(function(cx){
+    add(new T.BoxGeometry(.58,.1,.58),BLUE,cx,1.05,1.5);
+    add(new T.BoxGeometry(.58,.62,.1),BLUE,cx,1.38,1.76);
+    add(new T.CylinderGeometry(.06,.06,.7,6),BLUE,cx,.68,1.5);
+  });
+  add(new T.CylinderGeometry(.42,.42,.08,10),'#2C3E50',-2.95,1.2,1.5);
+  add(new T.CylinderGeometry(.06,.06,.85,6),'#2C3E50',-2.95,.78,1.5);
+
+  // 4. Iconic bright blue ceramic amphorae & colorful flowerpots lining the white steps!
+  [[-1.2,1.85,2.2,.52,BLUE2],[-0.3,2.15,2.25,.64,BLUE],[1.6,2.65,2.2,.44,BLUE2],[-4.5,1.2,-2.2,.46,BLUE]].forEach(function(p){
+    add(new T.SphereGeometry(p[3],8,6),p[4],p[0],p[1]+p[3]*.7,p[2],0,0,0,1,1.3,1);
+    add(new T.CylinderGeometry(p[3]*.42,p[3]*.32,.35,8),p[4],p[0],p[1]+p[3]*1.9,p[2]);
+  });
+  // Small colorful red & green flowerpots with green plants
+  [[-2.8,1.45,-2.35,RED],[.4,2.3,-2.35,GR],[2.8,2.95,2.3,RED],[4.0,3.25,-2.3,BLUE]].forEach(function(fp){
+    add(new T.CylinderGeometry(.26,.18,.42,8),fp[3],fp[0],fp[1]+.2,fp[2]);
+    add(new T.IcosahedronGeometry(.36,1),GR,fp[0],fp[1]+.55,fp[2]);
+  });
+
+  // 5. Right (NW) rustic stone corner wall + lush magenta bougainvillea vine (Sitar corner!)
+  add(new T.BoxGeometry(4.2,3.4,1.8),ST,-3.6,1.4,4.0);
+  [[-2.2,3.4,3.4,1.3,1.1,1.1],[-1.0,4.1,3.2,1.4,1.1,1.2],[-3.4,3.2,3.5,1.1,1.0,1.0]].forEach(function(bg,i){
+    add(new T.IcosahedronGeometry(1,1),i%2?MAG:'#E0329C',bg[0],bg[1],bg[2],0,i,0,bg[3],bg[4],bg[5]);
+  });
+  add(new T.IcosahedronGeometry(1.1,1),GR,-2.8,2.8,3.6);
+
+  var geo=new T.BufferGeometry();
+  geo.setAttribute('position',new T.Float32BufferAttribute(P,3));
+  geo.setAttribute('color',new T.Float32BufferAttribute(C,3));
+  geo.setAttribute('normal',new T.Float32BufferAttribute(N,3));
+  return geo;
+}
+
+// Custom L-shaped Kos-stad house beside Witte trappen, replacing OSM building 1184501760.
+var WITTE_L_ORIGIN=[27.2873985,36.8944275];
+function witteLHouseGeo(T){
+  var ll=[[27.2873487,36.8943702],[27.287317,36.8943965],[27.2874075,36.8944875],[27.2874644,36.8944498],[27.2874343,36.8943997],[27.2873991,36.8944166]];
+  var om=maplibregl.MercatorCoordinate.fromLngLat(WITTE_L_ORIGIN,0),sc=maplibregl.MercatorCoordinate.fromLngLat([27.2906,36.895],0).meterInMercatorCoordinateUnits();
+  var ring=ll.map(function(q){var m=maplibregl.MercatorCoordinate.fromLngLat(q,0);return [(m.x-om.x)/sc,(m.y-om.y)/sc]});
+  var area=0;
+  for(var i=0;i<ring.length;i++){var a=ring[i],b=ring[(i+1)%ring.length];area+=a[0]*b[1]-b[0]*a[1]}
+  if(area<0)ring.reverse();
+  var P=[],C=[],N=[],tmp=new T.Color();
+  function tri(a,b,c,color,normal){
+    tmp.set(color);
+    [a,b,c].forEach(function(q){P.push(q[0],q[1],q[2]);C.push(tmp.r,tmp.g,tmp.b);N.push(normal[0],normal[1],normal[2])});
+  }
+  function wall(a,b,y0,y1,color){
+    var dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz)||1,n=[dz/l,0,-dx/l];
+    var A=[a[0],y0,a[1]],B=[b[0],y0,b[1]],Cc=[b[0],y1,b[1]],D=[a[0],y1,a[1]];
+    tri(A,D,Cc,color,n);tri(A,Cc,B,color,n);
+  }
+  function cap(r,y,color){
+    // Ear clipping keeps the whole concave L-shaped roof inside its walls.
+    function cross(a,b,c){return (b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0])}
+    var idx=r.map(function(_,i){return i}),guard=0;
+    while(idx.length>3&&guard++<100){
+      var cut=false;
+      for(var i=0;i<idx.length;i++){
+        var ia=idx[(i+idx.length-1)%idx.length],ib=idx[i],ic=idx[(i+1)%idx.length];
+        var a=r[ia],b=r[ib],c=r[ic];
+        if(cross(a,b,c)<=0)continue;
+        if(idx.some(function(j){return j!==ia&&j!==ib&&j!==ic&&cross(a,b,r[j])>=0&&cross(b,c,r[j])>=0&&cross(c,a,r[j])>=0}))continue;
+        tri([a[0],y,a[1]],[c[0],y,c[1]],[b[0],y,b[1]],color,[0,1,0]);
+        idx.splice(i,1);cut=true;break;
+      }
+      if(!cut)throw new Error('Could not build L-shaped roof');
+    }
+    if(idx.length===3){
+      var a=r[idx[0]],b=r[idx[1]],c=r[idx[2]];
+      tri([a[0],y,a[1]],[c[0],y,c[1]],[b[0],y,b[1]],color,[0,1,0]);
+    }
+  }
+  // Inward miter offset keeps the roof edge entirely within the drawn footprint.
+  var inner=ring.map(function(p,i){
+    var a=ring[(i+ring.length-1)%ring.length],b=ring[(i+1)%ring.length];
+    function inward(u,v){var dx=v[0]-u[0],dz=v[1]-u[1],l=Math.hypot(dx,dz);return [-dz/l,dx/l]}
+    var n1=inward(a,p),n2=inward(p,b),k=.22/(1+n1[0]*n2[0]+n1[1]*n2[1]);
+    return [p[0]+(n1[0]+n2[0])*k,p[1]+(n1[1]+n2[1])*k];
+  });
+  var H=6.2;
+  ring.forEach(function(a,i){
+    var b=ring[(i+1)%ring.length],ai=inner[i],bi=inner[(i+1)%ring.length];
+    wall(a,b,-4,.65,'#B8A88E');
+    wall(a,b,.65,H,'#F1E4CB');
+    wall(a,b,H,H+.38,'#FFF8E9');
+    wall(bi,ai,H,H+.38,'#E5D6BB');
+    var A=[a[0],H+.38,a[1]],B=[b[0],H+.38,b[1]],Cc=[bi[0],H+.38,bi[1]],D=[ai[0],H+.38,ai[1]];
+    tri(A,Cc,B,'#FFF9EC',[0,1,0]);tri(A,D,Cc,'#FFF9EC',[0,1,0]);
+
+    var dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz),ux=dx/l,uz=dz/l;
+    function panel(mid,w,y0,y1,color,offset){
+      var p=[a[0]+ux*mid,a[1]+uz*mid];
+      function pt(t){return [p[0]+ux*t+uz*offset,p[1]+uz*t-ux*offset]}
+      wall(pt(-w/2),pt(w/2),y0,y1,color);
+    }
+    // Thin floor band and roof cornice.
+    panel(l/2,l,3.05,3.18,'#FFF6E3',.018);
+    panel(l/2,l,H-.18,H,'#FFF8E9',.025);
+    var count=l>7.5?3:l>5?2:1;
+    for(var j=0;j<count;j++){
+      var mid=l*(j+.5)/count;
+      for(var floor=0;floor<2;floor++){
+        var y=floor===0?1.15:3.85;
+        if(i===0&&floor===0&&j===0){
+          panel(mid,1.28,.05,2.4,'#FFF8E9',.025);
+          panel(mid,.98,.05,2.25,'#176E9D',.045);
+          continue;
+        }
+        panel(mid,1.58,y-.08,y+1.62,'#FFF8E9',.025);
+        panel(mid,1.42,y,y+1.48,'#247BA8',.04);
+        panel(mid,.82,y+.08,y+1.4,'#384F59',.055);
+        panel(mid,.06,y+.08,y+1.4,'#F5ECD8',.07);
+        panel(mid,.82,y+.7,y+.76,'#F5ECD8',.07);
+      }
+    }
+  });
+  cap(inner,H,'#E9DCC4');
+  var geo=new T.BufferGeometry();
+  geo.setAttribute('position',new T.Float32BufferAttribute(P,3));
+  geo.setAttribute('color',new T.Float32BufferAttribute(C,3));
+  geo.setAttribute('normal',new T.Float32BufferAttribute(N,3));
+  return geo;
+}
+
+function addPalms(T){
+  if(!T){map.getSource('mini').setData({type:'FeatureCollection',features:F.concat(OLDF)});map.getSource('mshadow').setData({type:'FeatureCollection',features:G2.concat(OLDG)});return}
+  var O=maplibregl.MercatorCoordinate.fromLngLat([27.2906,36.895],0),sc=O.meterInMercatorCoordinateUnits();
+  var scene=new T.Scene(),cam=new T.Camera(),ren;
+  var L=new T.Matrix4().makeTranslation(O.x,O.y,O.z).scale(new T.Vector3(sc,-sc,sc)).multiply(new T.Matrix4().makeRotationX(Math.PI/2));
+  scene.add(new T.HemisphereLight(0xf4f8ff,0x7d8a58,2.2));
+  var sun=new T.DirectionalLight(0xfff0d2,2.9);sun.position.set(-.5,.8,.45);scene.add(sun);
+  var mat=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
+  var sd=4242,R=function(){sd=(sd*16807)%2147483647;return sd/2147483647};
+  var groups=[[],[],[]];
+  PALMS.forEach(function(p,i){if(Math.abs(p[0]-27.29094)*89000<8.5&&Math.abs(p[1]-36.89507)*111320<20)return;var m=maplibregl.MercatorCoordinate.fromLngLat(p,0);groups[(i*7+((i/3)|0))%3].push({p:p,x:(m.x-O.x)/sc,z:(m.y-O.y)/sc,r:R()*6.2832,s:1.05+R()*.18,e:null})});
+  var meshes=groups.map(function(g,v){var im=new T.InstancedMesh(palmGeo(T,v),mat,g.length);im.frustumCulled=false;scene.add(im);return im});
+  var d=new T.Object3D();
+  function ground(){var ch=false;groups.forEach(function(g,v){var c2=false;g.forEach(function(o,i){var e=map.queryTerrainElevation(o.p)||0;if(o.e!==null&&Math.abs(e-o.e)<.05)return;
+      o.e=e;c2=ch=true;d.position.set(o.x,e,o.z);d.rotation.set(0,o.r,0);d.scale.setScalar(o.s);d.updateMatrix();meshes[v].setMatrixAt(i,d.matrix)});if(c2)meshes[v].instanceMatrix.needsUpdate=true});return ch}
+  var palP=[27.291589,36.894812],palM=maplibregl.MercatorCoordinate.fromLngLat(palP,0);
+  var fillL=new T.DirectionalLight(0xeef6ff,1.05);fillL.position.set(.6,.5,-.6);scene.add(fillL);
+  var palMesh=new T.Mesh(palazzoGeo(T),new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}));
+  palMesh.position.set((palM.x-O.x)/sc,0,(palM.y-O.y)/sc);
+  palMesh.rotation.y=-50.59*Math.PI/180;
+  palMesh.frustumCulled=false;
+  scene.add(palMesh);
+  var palE=null;
+  var groundOrig=ground;
+  ground=function(){var ch=groundOrig();var e=map.queryTerrainElevation(palP)||0;if(palE===null||Math.abs(e-palE)>=.05){palE=e;palMesh.position.y=e;ch=true}return ch};
+  // Mount Historic Stone Castle Bridge (WAY 37133709, center 27.290943, 36.895072, S->N angle 99.7°)
+  var brP=[27.290943,36.895072],brM=maplibregl.MercatorCoordinate.fromLngLat(brP,0);
+  var brMesh=new T.Mesh(castleBridgeGeo(T),new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}));
+  brMesh.position.set((brM.x-O.x)/sc,0,(brM.y-O.y)/sc);
+  brMesh.rotation.y=99.7*Math.PI/180;
+  brMesh.frustumCulled=false;
+  scene.add(brMesh);
+  // Mount De Plataan van Hippocrates + Ottoman Fountain (27.290951, 36.894758)
+  var plP=[27.290951,36.894758],plM=maplibregl.MercatorCoordinate.fromLngLat(plP,0);
+  var plMesh=new T.Mesh(plataanGeo(T),new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}));
+  plMesh.position.set((plM.x-O.x)/sc,0,(plM.y-O.y)/sc);plMesh.scale.setScalar(1.22);
+  plMesh.frustumCulled=false;
+  scene.add(plMesh);
+  var brE=null,plE=null,groundOrig2=ground;
+  ground=function(){
+    var ch=groundOrig2();
+    var be=map.queryTerrainElevation(brP)||0;if(brE===null||Math.abs(be-brE)>=.05){brE=be;brMesh.position.y=be;ch=true}
+    var pe=map.queryTerrainElevation(plP)||0;if(plE===null||Math.abs(pe-plE)>=.05){plE=pe;plMesh.position.y=pe;ch=true}
+    return ch;
+  };
+  // Mount Gazi Hasan-moskee, Belastingpoort, I Love Kos bord & Witte trappen
+  var extraLms=[
+    {p:[27.290788,36.894565],r:-37.0*Math.PI/180,geo:gaziHasanGeo(T),s:1},
+    {p:[27.289184,36.893647],r:90.0*Math.PI/180,geo:belastingpoortGeo(T),s:1},
+    {p:[27.289224,36.894614],r:12.0*Math.PI/180,geo:iLoveKosGeo(T),s:1.25},
+    {p:[27.287298,36.894228],r:-126.1*Math.PI/180,geo:witteTrappenGeo(T),s:1.15},
+    {p:WITTE_L_ORIGIN,r:0,geo:witteLHouseGeo(T),s:1,groundAt:[[27.2873487,36.8943702],[27.287317,36.8943965],[27.2874075,36.8944875],[27.2874644,36.8944498],[27.2874343,36.8943997],[27.2873991,36.8944166]]}
+  ].map(function(cfg){
+    var m=maplibregl.MercatorCoordinate.fromLngLat(cfg.p,0);
+    var mesh=new T.Mesh(cfg.geo,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}));
+    mesh.position.set((m.x-O.x)/sc,0,(m.y-O.y)/sc);
+    mesh.rotation.y=cfg.r;mesh.scale.setScalar(cfg.s);mesh.frustumCulled=false;
+    scene.add(mesh);return {p:cfg.p,mesh:mesh,e:null,groundAt:cfg.groundAt};
+  });
+  var groundOrig3=ground;
+  ground=function(){
+    var ch=groundOrig3();
+    extraLms.forEach(function(o){
+      var e=map.queryTerrainElevation(o.p)||0;
+      if(o.groundAt)o.groundAt.forEach(function(q){var v=map.queryTerrainElevation(q);if(v!==null&&v!==undefined)e=Math.max(e,v)});
+      if(o.e===null||Math.abs(e-o.e)>=.05){o.e=e;o.mesh.position.y=e;ch=true}
+    });
+    return ch;
+  };
+  landmarkModels=[];
+  function registerMesh(id,p,mesh){
+    var a=mesh.geometry.attributes.position,pts=[],seen=new Set();
+    for(var i=0;i<a.count;i++){
+      if(a.getY(i)<0)continue;
+      var q=[a.getX(i),a.getY(i),a.getZ(i)],key=q.map(function(v){return Math.round(v*2)}).join(',');
+      if(!seen.has(key)){seen.add(key);pts.push(q)}
+    }
+    landmarkModels.push({id:id,p:p,mesh:mesh,points:reducedVertices(pts)});
+  }
+  registerMesh('palazzo-giustizia',palP,palMesh);
+  registerMesh('boom-hippocrates',plP,plMesh);
+  registerMesh('kasteelbrug',brP,brMesh);
+  ['gazi-hasan','belastingpoort','i-love-kos','witte-trappen','witte-l-house'].forEach(function(id,i){registerMesh(id,extraLms[i].p,extraLms[i].mesh)});
+  [[ 'neratzia',[27.2902,36.8964],150],
+   ['asklepion',[27.2572,36.8757],125],
+   ['kasteel-antimachia',[27.1280434,36.8028654],150],
+   ['molen-antimachia',[27.09594,36.80786],20],
+   ['kapel-agios-nikolaos',[26.98785,36.75026],40]
+  ].forEach(function(cfg){
+    var pts=[];
+    F.forEach(function(f){
+      if(f.properties.c===TRUNK||f.properties.c==='#4f9a45'||f.properties.c==='#74b84f')return;
+      var ring=f.geometry.coordinates[0],q=ring[0];
+      if(Math.hypot((q[0]-cfg[1][0])*89000,(q[1]-cfg[1][1])*111320)>cfg[2])return;
+      // Trees are small and have several green shades; preserve the built structures.
+      if(cfg[0]==='neratzia'&&f.properties.c!==ST2&&f.properties.c!==ST3&&f.properties.c!==ST&&f.properties.c!=='#6b5a48'&&f.properties.c!=='#2f6fc0')return;
+      ring.forEach(function(v){
+        var m=maplibregl.MercatorCoordinate.fromLngLat(v,0);
+        pts.push([(m.x-O.x)/sc,0,(m.y-O.y)/sc]);
+        pts.push([(m.x-O.x)/sc,f.properties.h,(m.y-O.y)/sc]);
+      });
+    });
+    if(pts.length)landmarkModels.push({id:cfg[0],p:cfg[1],points:reducedVertices(pts),extrusion:true});
+  });
+  landmarkModels.forEach(function(m){S.forEach(function(s){if(s.id===m.id)s.customPin=true})});
+  var traffic=addTraffic(T,scene,mat,O,sc);
+  map.addLayer({id:'palms3d',type:'custom',renderingMode:'3d',
+    onAdd:function(m,gl){ren=new T.WebGLRenderer({canvas:m.getCanvas(),context:gl,antialias:true});ren.autoClear=false;ground()},
+    render:function(gl,o){
+      if(map.getZoom()<12.8){updateLandmarkPins(null);return}
+      traffic();cam.projectionMatrix.fromArray(o.defaultProjectionData.mainMatrix).multiply(L);ren.resetState();ren.render(scene,cam);
+      landmarkModels.forEach(function(m){
+        if(!m.extrusion)return;
+        var e=flat?0:(map.queryTerrainElevation(m.p)||0);
+        if(m.base!==e){
+          if(!m.original)m.original=m.points.map(function(q){return q.slice()});
+          m.points=m.original.map(function(q){return [q[0],q[1]+e,q[2]]});m.base=e;
+        }
+      });
+      landmarkMatrix=cam.projectionMatrix.elements.slice();
+    }},'rname');
+  map.on('render',function(){
+    if(map.getZoom()<12.8){updateLandmarkPins(null);return}
+    if(landmarkMatrix)updateLandmarkPins(landmarkMatrix);
+  });
+  var again=function(){if(map.getZoom()>=12.8&&ground())map.triggerRepaint()};
+  map.on('idle',again);map.on('moveend',again);
+  map.on('sourcedata',function(e){if(e.sourceId==='terrain'&&e.isSourceLoaded)again()});
+}
+
+function wz(m,add,min){add=add||0;min=min||0;var e=['interpolate',['exponential',2],['zoom']];[9,11,13,15,17,19].forEach(function(z){e.push(z,Math.max(min,m*Math.pow(2,z)/62600+add*(z<13?.4:1)))});return e}
+function cls(a){return ['match',['get','class'],a,true,false]}
+function sub(a){return ['match',['get','subclass'],a,true,false]}
+var LINE=['match',['geometry-type'],['LineString','MultiLineString'],true,false],AREA=['match',['geometry-type'],['Polygon','MultiPolygon'],true,false];
+var NAME=['coalesce',['get','name:latin'],['get','name_en'],['get','name']];
+function L(id,type,sl,filter,paint,o){var l={id:id,type:type,source:'openmaptiles','source-layer':sl,paint:paint};if(filter)l.filter=filter;if(o)for(var k in o)l[k]=o[k];return l}
+function fill(id,sl,f,c,o){return L(id,'fill',sl,f,{'fill-color':c},o)}
+function road(id,f,c,w,o){var l=L(id,'line','transportation',['all',LINE,f],{'line-color':c,'line-width':w},o);l.layout={'line-cap':'round','line-join':'round'};return l}
+var LIGHT={anchor:'map',color:'#fff7e8',intensity:.55,position:[1.3,210,35]};
+function exag(z){return 1.5}
+var curEx;
+function start(tj){
+  tileUrl=tj.tiles[0];
+  var dem={type:'raster-dem',tiles:['hkdem://{z}/{x}/{y}.png'],encoding:'terrarium',tileSize:256,maxzoom:13,attribution:'Terrain: Mapzen / AWS'};
+  var st={version:8,glyphs:'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',sources:{
+    openmaptiles:{type:'vector',tiles:['hkv://{z}/{x}/{y}'],maxzoom:14,attribution:'<a href="https://openfreemap.org" target="_blank">OpenFreeMap</a> © <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>'},
+    terrain:dem,shade:JSON.parse(JSON.stringify(dem)),
+    mini:{type:'geojson',data:{type:'FeatureCollection',features:F},maxzoom:16,tolerance:.5},
+    asphalt:{type:'geojson',maxzoom:18,tolerance:0,data:{type:'FeatureCollection',features:[{type:'Feature',properties:{k:'b'},geometry:{type:'LineString',coordinates:ROAD_BASE}},{type:'Feature',properties:{k:'r'},geometry:{type:'LineString',coordinates:ROAD}}]}},
+    mshadow:{type:'geojson',data:{type:'FeatureCollection',features:G2},maxzoom:15},
+    sat:{type:'raster',tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],tileSize:256,maxzoom:18,attribution:'Imagery © Esri, Maxar, Earthstar Geographics'}}};
+  var minor=cls(['minor']),serv=cls(['service']),mid=cls(['secondary','tertiary']),maj=cls(['primary','trunk','motorway']);
+  var base=[
+    fill('res','landuse',cls(['residential','commercial','retail']),'#EEE7D8'),
+    fill('farm','landcover',cls(['farmland']),'#E6E6C4'),
+    fill('orch','landcover',sub(['orchard','vineyard']),'#D3DDAE'),
+    fill('grass','landcover',cls(['grass']),'#C5D8A4'),
+    fill('wood','landcover',cls(['wood']),'#A9C487'),
+    fill('wet','landcover',cls(['wetland']),'#C3D9C0'),
+    fill('hist','park',cls(['historic']),'#E9DDBF'),
+    fill('pitch','landuse',cls(['pitch','playground','cemetery']),'#B6CE94'),
+    fill('sand','landcover',cls(['sand']),'#F2DFB4'),
+    fill('aero','aeroway',AREA,'#E4DED2'),
+    L('runway','line','aeroway',LINE,{'line-color':'#CFC8BA','line-width':wz(40,0,1)}),
+    L('river','line','waterway',null,{'line-color':'#7CC8DE','line-width':wz(5,0,.6)},{minzoom:12}),
+    fill('water','water',['!=',['get','class'],'swimming_pool'],['interpolate',['linear'],['zoom'],10,'#4BA3C7',15,'#56B4D3']),
+    fill('pool','water',cls(['swimming_pool']),'#7FD6EC',{minzoom:14}),
+    L('shallow','line','coast',null,{'line-color':'#A6E8EE','line-width':wz(36,6,4),'line-blur':wz(24,4,3),'line-offset':wz(16,2.5,1.8),'line-opacity':.85},{layout:{'line-join':'round','line-cap':'round'}})
+  ];
+  var hill={id:'hill',type:'hillshade',source:'shade',paint:{'hillshade-exaggeration':['interpolate',['linear'],['zoom'],12,.65,15,.18],'hillshade-shadow-color':'#7a6440','hillshade-highlight-color':'#fffaf0','hillshade-accent-color':'#8a7652','hillshade-illumination-direction':300}};
+  var SURF=['coalesce',['get','surface'],''];
+  var UNPAVED_SURF=['match',SURF,['unpaved','dirt','ground','sand','gravel','fine_gravel','compacted','earth','pebblestone','grass','mud'],true,false];
+  var PAVED_SURF=['match',SURF,['paved','asphalt','concrete','paving_stones','sett','cobblestone','concrete:plates','concrete:lanes','metal','wood'],true,false];
+  var TRAIL=['all',cls(['path','track']),['!=',['coalesce',['get','subclass'],''],'pedestrian']];
+  var UNPAVED=['any',UNPAVED_SURF,['all',TRAIL,['!',PAVED_SURF]]];
+  var PAVED=['!',UNPAVED];
+  var WALK=['all',cls(['path']),['==',['coalesce',['get','subclass'],''],'pedestrian']];
+  var roads=[
+    fill('plaza','transportation',AREA,['match',['get','class'],'pier','#E6DCC8','#FAF6EC']),
+    road('pier',cls(['pier','bridge']),'#E6DCC8',wz(8,0,1),{minzoom:13}),
+    road('c-sand',UNPAVED,'#C7AA6B',wz(4.6,0,1.1),{minzoom:12.5}),
+    road('r-sand',UNPAVED,'#E6CE95',wz(3.5,0,.8),{minzoom:12.5}),
+    road('c-serv',['all',serv,PAVED],'#9DA4AE',wz(5,2.2),{minzoom:13}),
+    road('c-minor',['all',minor,PAVED],'#9DA4AE',wz(8,2.6),{minzoom:12}),
+    road('c-mid',['all',mid,PAVED],'#9DA4AE',wz(11,3,1.2),{minzoom:10}),
+    road('c-maj',['all',maj,PAVED],'#9DA4AE',wz(13,3,1.8)),
+    road('r-serv',['all',serv,PAVED],'#C2C7CE',wz(5),{minzoom:13}),
+    road('r-minor',['all',minor,PAVED],'#C2C7CE',wz(8,0,.6),{minzoom:12}),
+    road('r-mid',['all',mid,PAVED],'#B9BFC7',wz(11,0,.6),{minzoom:10}),
+    road('r-maj',['all',maj,PAVED],'#B9BFC7',wz(13,0,1)),
+    road('c-walk',['all',WALK,PAVED],'#9DA4AE',wz(4.4,0,1),{minzoom:14}),
+    road('r-walk',['all',WALK,PAVED],'#C2C7CE',wz(3.5,0,.8),{minzoom:14}),
+    road('c-trail',['all',cls(['path','track']),PAVED],'#9DA4AE',wz(4.4,0,1),{minzoom:13.5}),
+    road('r-trail',['all',cls(['path','track']),PAVED],'#C2C7CE',wz(3.5,0,.8),{minzoom:13.5}),
+    road('r-serv-sand',['all',serv,UNPAVED],'#E6CE95',wz(5),{minzoom:13}),
+    road('r-minor-sand',['all',minor,UNPAVED],'#E6CE95',wz(8,0,.6),{minzoom:12}),
+    road('r-mid-sand',['all',mid,UNPAVED],'#DEC282',wz(11,0,.6),{minzoom:10}),
+    road('r-maj-sand',['all',maj,UNPAVED],'#DEC282',wz(13,0,1)),
+    (function(){var l=road('r-center',['all',['any',mid,maj],PAVED],'#ffffff',wz(.6),{minzoom:14.5});l.layout['line-cap']='butt';l.paint['line-opacity']=.9;l.paint['line-dasharray']=[5,6];return l})(),
+    {id:'asph-curb',type:'line',source:'asphalt',minzoom:14,layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#9DA4AE','line-width':wz(12.4,3)}},
+    {id:'asph',type:'line',source:'asphalt',minzoom:14,layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#B9BFC7','line-width':wz(11.4)}},
+    {id:'asph-line',type:'line',source:'asphalt',minzoom:15.5,filter:['==',['get','k'],'r'],layout:{'line-cap':'butt','line-join':'round'},paint:{'line-color':'#ffffff','line-opacity':.9,'line-width':wz(.6),'line-dasharray':[5,6]}},
+    {id:'asph-bike',type:'line',source:'asphalt',minzoom:15,filter:['==',['get','k'],'r'],layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#D88B83','line-opacity':.92,'line-width':wz(2.7),'line-offset':wz(-4.1)}},
+    L('bshadow','fill','building',null,{'fill-color':'#8a7450','fill-opacity':.28,'fill-translate':[5,6],'fill-translate-anchor':'map','fill-antialias':false},{minzoom:14.5}),
+    {id:'tshadow',type:'fill',source:'mshadow',minzoom:14.5,paint:{'fill-color':'#6f6440','fill-opacity':.22,'fill-antialias':false}}
+  ];
+  var H=['coalesce',['get','h'],8];
+  var grow=function(e){return ['interpolate',['linear'],['zoom'],13.5,0,14.3,e]};
+  var layers=[{id:'bg',type:'background',paint:{'background-color':'#F3EFE6'}}].concat(base.slice(0,10),[hill],base.slice(10),roads,[
+    {id:'sat',type:'raster',source:'sat',layout:{visibility:'none'},paint:{'raster-saturation':.15,'raster-fade-duration':150}},
+    {id:'b3d',type:'fill-extrusion',source:'openmaptiles','source-layer':'building',minzoom:13.5,paint:{
+      'fill-extrusion-color':['match',['coalesce',['get','c'],0],0,'#FAF7F0',1,'#F4EDE1',2,'#EFE6D5','#F8EEDC'],
+      'fill-extrusion-height':grow(H),'fill-extrusion-base':grow(['coalesce',['get','b'],0]),'fill-extrusion-vertical-gradient':true,'fill-extrusion-opacity':1}},
+    {id:'roof',type:'fill-extrusion',source:'openmaptiles','source-layer':'building',minzoom:14.3,paint:{
+      'fill-extrusion-color':['match',['coalesce',['get','c'],0],0,'#FFFFFF',1,'#FBF4E6',2,'#E9DCC4','#D98E68'],
+      'fill-extrusion-height':['+',H,['case',['==',['coalesce',['get','c'],0],3],1.8,1]],'fill-extrusion-base':H,'fill-extrusion-vertical-gradient':false,'fill-extrusion-opacity':1}},
+    {id:'mini',type:'fill-extrusion',source:'mini',minzoom:12.5,paint:{'fill-extrusion-color':['get','c'],'fill-extrusion-height':['get','h'],'fill-extrusion-base':['get','b'],'fill-extrusion-vertical-gradient':true,'fill-extrusion-opacity':1}},
+    L('rname','symbol','transportation_name',cls(['primary','secondary','tertiary','trunk']),{'text-color':'#6d604a','text-halo-color':'rgba(255,255,255,.9)','text-halo-width':1.5},{minzoom:15,layout:{'symbol-placement':'line','text-field':NAME,'text-font':['Noto Sans Regular'],'text-size':11.5,'symbol-spacing':400,'text-padding':20}}),
+    L('pname','symbol','place',cls(['city','town','village']),{'text-color':'#3d3527','text-halo-color':'rgba(255,255,255,.9)','text-halo-width':1.6},{maxzoom:15,layout:{'text-field':NAME,'text-font':['Noto Sans Bold'],'text-size':['interpolate',['linear'],['zoom'],10,11,14,15]}})
+  ]);
+  baseLayers=base.concat(roads).map(function(l){return l.id});placeLayers=['rname','pname'];
+  st.layers=layers;st.light=LIGHT;
+  var h=city();curEx=exag(h.zoom);
+  st.terrain={source:'terrain',exaggeration:curEx};
+  st.sky={'sky-color':'#79bde8','horizon-color':'#f1f4ee','fog-color':'#dcedf2','sky-horizon-blend':.6,'horizon-fog-blend':.6,'fog-ground-blend':.5,'atmosphere-blend':0};
+  map=new maplibregl.Map({container:'map',style:st,center:h.center,zoom:h.zoom,pitch:h.pitch,bearing:h.bearing,maxPitch:75,minZoom:8.5,maxZoom:18.5,maxBounds:[[26.2,36.2],[28.1,37.5]],attributionControl:{compact:true},pixelRatio:Math.min(devicePixelRatio,2),canvasContextAttributes:{antialias:true}});
+  window.hkMap=map;
+  map.on('load',function(){map.setLight(LIGHT);map.setTerrain({source:'terrain',exaggeration:curEx});threeP.then(addPalms);threeP.then(function(TT){FLIGHTS.init(TT)});layout();var a=document.querySelector('.maplibregl-ctrl-attrib');if(a){a.classList.remove('maplibregl-compact-show');a.removeAttribute('open')}});
+  map.once('idle',function(){$('load').className='done'});
+  setTimeout(function(){$('load').className='done'},6000);
+  pins();ui();
+  map.on('click',close);
+  map.on('moveend',layout);
+  ['mousedown','touchstart','wheel'].forEach(function(e){map.on(e,stopTour)});
+}
+// Keep landmark pins and their labels outside the projected 3D models.
+var landmarkModels=[],landmarkMatrix=null,pinFrame=0;
+function overlapRect(a,b,pad){
+  pad=pad||0;
+  return a[0]<b[2]+pad&&a[2]>b[0]-pad&&a[1]<b[3]+pad&&a[3]>b[1]-pad;
+}
+function hull2d(points){
+  var p=points.slice().sort(function(a,b){return a[0]-b[0]||a[1]-b[1]});
+  if(p.length<3)return p;
+  function cross(o,a,b){return (a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0])}
+  var lo=[],up=[];
+  p.forEach(function(q){while(lo.length>=2&&cross(lo[lo.length-2],lo[lo.length-1],q)<=0)lo.pop();lo.push(q)});
+  for(var i=p.length-1;i>=0;i--){var q=p[i];while(up.length>=2&&cross(up[up.length-2],up[up.length-1],q)<=0)up.pop();up.push(q)}
+  lo.pop();up.pop();return lo.concat(up);
+}
+function reducedVertices(points){
+  if(points.length<=120)return points;
+  var chosen=new Set();
+  for(var i=0;i<96;i++){
+    var y=1-2*(i+.5)/96,r=Math.sqrt(1-y*y),a=i*2.3999632297;
+    var dx=Math.cos(a)*r,dz=Math.sin(a)*r,best=-Infinity,bi=0;
+    for(var j=0;j<points.length;j++){var p=points[j],v=p[0]*dx+p[1]*y+p[2]*dz;if(v>best){best=v;bi=j}}
+    chosen.add(bi);
+  }
+  // Include axial extremes as well.
+  for(var k=0;k<3;k++){
+    var mn=0,mx=0;
+    for(var j=1;j<points.length;j++){if(points[j][k]<points[mn][k])mn=j;if(points[j][k]>points[mx][k])mx=j}
+    chosen.add(mn);chosen.add(mx);
+  }
+  return Array.from(chosen).map(function(i){return points[i]});
+}
+function rectHitsHull(r,m){
+  if(!overlapRect(r,m.box,4))return false;
+  var h=m.hull;if(h.length<3)return false;
+  var corners=[[r[0]-4,r[1]-4],[r[2]+4,r[1]-4],[r[2]+4,r[3]+4],[r[0]-4,r[3]+4]];
+  for(var i=0;i<h.length;i++){
+    var a=h[i],b=h[(i+1)%h.length],nx=-(b[1]-a[1]),ny=b[0]-a[0];
+    var h0=Infinity,h1=-Infinity,r0=Infinity,r1=-Infinity;
+    for(var j=0;j<h.length;j++){var v=h[j][0]*nx+h[j][1]*ny;h0=Math.min(h0,v);h1=Math.max(h1,v)}
+    for(var j=0;j<4;j++){var v=corners[j][0]*nx+corners[j][1]*ny;r0=Math.min(r0,v);r1=Math.max(r1,v)}
+    if(r1<h0||h1<r0)return false;
+  }
+  return true;
+}
+function pinSize(s){
+  var sc=map.getZoom()<12.5&&s!==sel?.62:s===sel?1.22:1;
+  var lab=s.el.querySelector('.lbl');
+  if(!s.labelWidth||!s.labelHeight){
+    var old=lab.style.display;lab.style.display='block';
+    s.labelWidth=lab.offsetWidth;s.labelHeight=lab.offsetHeight;
+    lab.style.display=old;
+  }
+  var visible=s===sel||s.customPin||s.el.classList.contains('lab');
+  return {w:visible?Math.max(34,s.labelWidth||s.t.length*6.8+24):28*sc,
+          h:visible?(s===sel?44:38)+(s.labelHeight||24):36*sc};
+}
+function pinRect(x,y,size){return [x-size.w/2,y-size.h,x+size.w/2,y]}
+function resetLandmarkPin(s){
+  if(!s.pinShift)return;
+  if(s.pinDx||s.pinDy){s.pinShift.style.transform='';s.pinStem.style.display='none'}
+  s.pinDx=0;s.pinDy=0;s.pinSide=null;s.pinRect=null;
+  s.el.classList.remove('raised');
+}
+var lastPinState='';
+function updateLandmarkPins(matrix){
+  if(!map||!S.length||!S[0].el)return;
+  var state=(matrix?Array.from(matrix).map(function(v){return v.toPrecision(9)}).join(','):'none')+
+    '|'+innerWidth+'|'+innerHeight+'|'+(sel?sel.id:'')+'|'+landmarkModels.length+'|'+
+    landmarkModels.map(function(m){return m.mesh?m.mesh.position.y.toFixed(2):m.base}).join(',')+'|'+
+    S.map(function(s){return s.el.className}).join(',');
+  if(state===lastPinState)return;
+  lastPinState=state;
+  if(!map||!S.length||!S[0].el)return;
+  var W=map.getCanvas().clientWidth,H=map.getCanvas().clientHeight,z=map.getZoom();
+  var bottom=sel?innerHeight-$('sheet').offsetHeight-12:innerHeight-8;
+  var models=[];
+  if(matrix&&z>=13.8){
+    landmarkModels.forEach(function(m){
+      var p=map.project(m.p);
+      if(p.x< -W||p.x>W*2||p.y< -H||p.y>H*2)return;
+      var e=m.e;
+      if(m.mesh){
+        m.mesh.updateMatrixWorld(true);e=m.mesh.matrixWorld.elements;
+      }
+      var pts=[];
+      m.points.forEach(function(q){
+        var x=q[0],y=q[1],zz=q[2];
+        if(m.mesh){
+          var X=e[0]*x+e[4]*y+e[8]*zz+e[12],Y=e[1]*x+e[5]*y+e[9]*zz+e[13];
+          zz=e[2]*x+e[6]*y+e[10]*zz+e[14];x=X;y=Y;
+        }
+        var a=matrix,w=a[3]*x+a[7]*y+a[11]*zz+a[15];
+        if(w<=0)return;
+        pts.push([((a[0]*x+a[4]*y+a[8]*zz+a[12])/w+1)*W/2,
+                  (1-(a[1]*x+a[5]*y+a[9]*zz+a[13])/w)*H/2]);
+      });
+      if(pts.length<3)return;
+      var hull=hull2d(pts),xs=hull.map(function(q){return q[0]}),ys=hull.map(function(q){return q[1]});
+      var box=[Math.min.apply(null,xs),Math.min.apply(null,ys),Math.max.apply(null,xs),Math.max.apply(null,ys)];
+      if(box[2]<0||box[0]>W||box[3]<0||box[1]>H)return;
+      models.push({id:m.id,hull:hull,box:box});
+    });
+  }
+  var placed=[],ui=[[0,0,W,52]];
+  document.querySelectorAll('.ctrls .ctl').forEach(function(el){var r=el.getBoundingClientRect();ui.push([r.left,r.top,r.right,r.bottom])});
+  var ordered=S.slice().sort(function(a,b){
+    return ((b===sel)?2:b.customPin?1:0)-((a===sel)?2:a.customPin?1:0);
+  });
+  ordered.forEach(function(s){
+    if(!s.el||!s.pinShift)return;
+    if(s.el.classList.contains('hide')){resetLandmarkPin(s);return}
+    var own=models.find(function(m){return m.id===s.id});
+    var r=s.el.getBoundingClientRect();
+    var ax=r.left+r.width/2,ay=r.bottom;
+    if(ax< -200||ax>W+200||ay< -200||ay>H+300){resetLandmarkPin(s);return}
+    var size=pinSize(s),initial=pinRect(ax,ay,size);
+    if(!own){
+      own=models.find(function(m){return rectHitsHull(initial,m)});
+      // Keep avoiding the same neighboring model until the original position is clear,
+      // preventing oscillation between neighboring and original placements.
+      if(s.avoidId){
+        var previous=models.find(function(m){return m.id===s.avoidId});
+        if(previous&&rectHitsHull(initial,previous))own=previous;
+      }
+    }
+    if(!own){s.avoidId=null;resetLandmarkPin(s);placed.push(initial);return}
+    s.avoidId=own.id;
+    var B=own.box,cx=(B[0]+B[2])/2,cy=(B[1]+B[3])/2,gap=12;
+    var candidates=[];
+    function addCandidate(x,y,side,penalty){
+      candidates.push({x:x,y:y,side:side,penalty:penalty||0});
+    }
+    [.18,.5,.82].forEach(function(t){
+      var x=B[0]+(B[2]-B[0])*t;
+      addCandidate(x,B[1]-gap,'top'+t,0);
+      addCandidate(x,B[3]+size.h+gap,'bottom'+t,85);
+      var y=B[1]+(B[3]-B[1])*t+size.h*.45;
+      addCandidate(B[0]-size.w/2-gap,y,'left'+t,55);
+      addCandidate(B[2]+size.w/2+gap,y,'right'+t,55);
+    });
+    addCandidate(Math.max(B[0],Math.min(B[2],ax)),B[1]-gap,'top-anchor',-8);
+    // Extra positions provide alternatives when neighboring landmarks are close together.
+    [35,70,110].forEach(function(extra,j){
+      [.0,.5,1].forEach(function(t,k){
+        var x=B[0]+(B[2]-B[0])*t;
+        addCandidate(x,B[1]-gap-extra,'top-extra'+j+'-'+k,extra*.35);
+        addCandidate(B[0]-size.w/2-gap-extra,B[1]+(B[3]-B[1])*t+size.h*.45,'left-extra'+j+'-'+k,55+extra*.5);
+        addCandidate(B[2]+size.w/2+gap+extra,B[1]+(B[3]-B[1])*t+size.h*.45,'right-extra'+j+'-'+k,55+extra*.5);
+      });
+    });
+
+    function collisions(c){
+      var rr=pinRect(c.x,c.y,size);
       return models.some(function(m){return rectHitsHull(rr,m)});
     }
     var best=null,bestScore=Infinity;
