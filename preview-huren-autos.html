@@ -17,7 +17,7 @@
 html, body { background: #fff; color-scheme: light; font-family: "Manrope", "Segoe UI", sans-serif; }
 .phone.lb-page .banner.banner-tn { aspect-ratio: auto !important; height: 118px !important; }
 .phone.lb-page .banner.banner-tn > img {
-  height: 100%; object-position: center 58%;
+  height: 100%; object-position: center 40%;
   -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 80%, transparent 100%);
   mask-image: linear-gradient(to bottom, #000 0%, #000 80%, transparent 100%);
 }
@@ -32,6 +32,9 @@ html, body { background: #fff; color-scheme: light; font-family: "Manrope", "Seg
   text-shadow: none;
 }
 .phone.tn-page.lb-page > .sheet { margin-top: -4px !important; padding-top: 0; background: transparent; }
+@media (max-width: 767px) {
+  .phone.tn-page.lb-page > .sheet { padding-top: 16px; }
+}
 .phone.lb-page .tn { padding: 0 12px 84px !important; }
 .phone.lb-page .tn-bleed,
 .phone.lb-page .tn-bleed.hk-hero-bleed {
@@ -43,7 +46,7 @@ html, body { background: #fff; color-scheme: light; font-family: "Manrope", "Seg
 .phone.lb-page .tn-bleed::before { display: none; }
 .phone.lb-page .tn-bleed .ext {
   position: absolute; left: -10%; width: 120%; top: -10px; height: 360px;
-  object-fit: cover; object-position: center 58%;
+  object-fit: cover; object-position: center 40%;
   transform: scaleY(-1); filter: blur(24px) saturate(1.18); opacity: .92; pointer-events: none;
 }
 
@@ -279,10 +282,18 @@ html, body { background: #fff; color-scheme: light; font-family: "Manrope", "Seg
 .phone.lb-page .banner .brand { filter: none !important; }
 /* Rustige donkere waas voor leesbaar logo en leesbare titel */
 .phone.lb-page .banner.banner-tn .banner-shade {
-  background: linear-gradient(180deg, rgba(10,30,35,.30) 0%, rgba(10,30,35,.12) 55%, rgba(10,30,35,0) 100%),
-              linear-gradient(90deg, rgba(10,30,35,.32) 0%, rgba(10,30,35,.12) 45%, rgba(10,30,35,0) 75%);
+  background: linear-gradient(180deg, rgba(10,20,30,.12) 0%, rgba(10,20,30,.04) 55%, rgba(10,20,30,0) 100%),
+              linear-gradient(90deg, rgba(10,20,30,.30) 0%, rgba(10,20,30,.12) 45%, rgba(10,20,30,0) 75%);
   -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 75%, transparent 100%);
   mask-image: linear-gradient(to bottom, #000 0%, #000 75%, transparent 100%);
+}
+/* Op mobiel meer van de weg en de wolken laten zien */
+@media (max-width: 767px) {
+  .phone.lb-page .banner.banner-tn { height: 176px !important; }
+  .phone.lb-page .banner.banner-tn > img,
+  .phone.lb-page .tn-bleed .ext { object-position: center 30%; }
+  .phone.lb-page .tn-bleed,
+  .phone.lb-page .tn-bleed.hk-hero-bleed { top: 154px; }
 }
 </style>
 <link rel="stylesheet" href="hk-click.css?v=2">
@@ -290,7 +301,7 @@ html, body { background: #fff; color-scheme: light; font-family: "Manrope", "Seg
 <body>
 <div class="phone tn-page lb-page hk-hero-host">
   <header class="banner banner-tn">
-    <img src="img/hk/huren-autos-preview-kustweg.svg" alt="Zonnige kustweg met palmbomen langs de zee">
+    <img src="img/hk/huren-autos-preview-weg.svg" alt="Lange weg onder een bewolkte hemel">
     <div class="banner-shade"></div>
     <div class="brand brand--tl">
       <img src="img/hk/logo-header-white.svg" data-hk-logo="1" width="977" height="418" alt="Hello Kos">
@@ -298,7 +309,7 @@ html, body { background: #fff; color-scheme: light; font-family: "Manrope", "Seg
     </div>
     <h1 class="hero-title">Auto's</h1>
   </header>
-  <div class="tn-bleed hk-hero-bleed" aria-hidden="true"><img class="ext" src="img/hk/huren-autos-preview-kustweg.svg" alt=""></div>
+  <div class="tn-bleed hk-hero-bleed" aria-hidden="true"><img class="ext" src="img/hk/huren-autos-preview-weg.svg" alt=""></div>
 
   <div class="sheet">
     <main class="tn">
@@ -682,13 +693,14 @@ html, body { background: #fff; color-scheme: light; font-family: "Manrope", "Seg
     document.querySelectorAll(".deck-dot").forEach(function (d, i) { d.classList.toggle("active", i === state.index); });
   }
 
-  function step(dir) {
+  function step(dir, fromSwipe) {
     var n = state.items.length;
     if (state.busy || n <= 1) return;
     stopHint();
     whoosh();
     var current = document.querySelector(".car-card.is-active");
     if (!current) return;
+    if (fromSwipe === true && window.HKClickSound) window.HKClickSound.playSwipe();
     state.busy = true;
     var exitX = dir < 0 ? -(current.offsetWidth + 30) : (current.offsetWidth + 30);
     current.style.transition = "transform .24s cubic-bezier(.22,.61,.36,1), opacity .22s ease";
@@ -716,7 +728,7 @@ html, body { background: #fff; color-scheme: light; font-family: "Manrope", "Seg
 
   function attachSwipe(card) {
     var mode = null, pid = null, sx = 0, sy = 0, dx = 0, locked = null;
-    function startDrag(x, y) { stopHint(); sx = x; sy = y; dx = 0; locked = null; card.classList.add("is-dragging"); card.style.transition = "none"; }
+    function startDrag(x, y) { stopHint(); if (window.HKClickSound) window.HKClickSound.unlock(); sx = x; sy = y; dx = 0; locked = null; card.classList.add("is-dragging"); card.style.transition = "none"; }
     function moveDrag(x, y) {
       var mx = x - sx, my = y - sy;
       if (locked === null && (Math.abs(mx) > 7 || Math.abs(my) > 7)) locked = Math.abs(mx) >= Math.abs(my) ? "h" : "v";
@@ -727,7 +739,7 @@ html, body { background: #fff; color-scheme: light; font-family: "Manrope", "Seg
     }
     function finishDrag() {
       card.classList.remove("is-dragging");
-      if (locked === "h" && Math.abs(dx) > 44) step(dx < 0 ? -1 : 1);
+      if (locked === "h" && Math.abs(dx) > 44) step(dx < 0 ? -1 : 1, true);
       else { card.style.transition = "transform .24s cubic-bezier(.22,.61,.36,1)"; card.style.transform = "translate3d(0,0,0)"; }
       mode = null; pid = null; dx = 0; locked = null;
     }
@@ -855,6 +867,60 @@ html, body { background: #fff; color-scheme: light; font-family: "Manrope", "Seg
     showStatus("unavailable");
   }
 
+  /* Op mobiel bij openen rustig naar de swipekaarten schuiven */
+  var introDone = false, introCancelled = false, introFrame = null;
+  var introEvents = ["touchstart", "touchmove", "wheel", "pointerdown", "keydown"];
+  function stopIntro() {
+    introCancelled = true;
+    if (introFrame !== null) { cancelAnimationFrame(introFrame); introFrame = null; }
+    introEvents.forEach(function (name) { window.removeEventListener(name, stopIntro, true); });
+  }
+  introEvents.forEach(function (name) { window.addEventListener(name, stopIntro, { passive: true, capture: true }); });
+
+  function mobileView() {
+    return window.matchMedia("(max-width: 767px)").matches;
+  }
+  function introTarget() {
+    var deck = document.getElementById("deckWrap");
+    return Math.max(0, Math.round(deck.getBoundingClientRect().top + window.scrollY - 10));
+  }
+  function reserveDeckSpace() {
+    var deck = document.getElementById("deckWrap");
+    deck.style.minHeight = "";
+    if (!mobileView() || deck.hidden) return;
+    var needed = introTarget() + window.innerHeight;
+    var current = document.documentElement.scrollHeight;
+    if (current < needed) deck.style.minHeight = (deck.offsetHeight + needed - current) + "px";
+  }
+  function startIntroScroll() {
+    if (introDone) return;
+    introDone = true;
+    reserveDeckSpace();
+    if (!mobileView() || introCancelled) { stopIntro(); return; }
+    setTimeout(function () {
+      var deck = document.getElementById("deckWrap");
+      if (introCancelled || deck.hidden || window.scrollY > 2) { stopIntro(); return; }
+      reserveDeckSpace();
+      var start = window.scrollY;
+      var reduced = false;
+      try { reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+      if (reduced) { window.scrollTo(0, introTarget()); stopIntro(); return; }
+      var begun = null;
+      var duration = 950;
+      function frame(now) {
+        if (introCancelled) return;
+        if (begun === null) begun = now;
+        var t = Math.min(1, (now - begun) / duration);
+        var ease = t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+        window.scrollTo(0, start + (introTarget() - start) * ease);
+        if (t < 1) introFrame = requestAnimationFrame(frame);
+        else { introFrame = null; stopIntro(); }
+      }
+      introFrame = requestAnimationFrame(frame);
+    }, 450);
+  }
+  window.addEventListener("resize", reserveDeckSpace);
+
   function boot() {
     if (!window.supabase || !window.supabase.createClient) { fail(); return; }
     client = window.supabase.createClient(SUPA_URL, SUPA_KEY);
@@ -878,6 +944,7 @@ html, body { background: #fff; color-scheme: light; font-family: "Manrope", "Seg
       showStatus("");
       document.getElementById("deckWrap").hidden = false;
       renderDeck();
+      requestAnimationFrame(function () { requestAnimationFrame(startIntroScroll); });
     }).catch(fail);
   }
 
@@ -905,6 +972,6 @@ html, body { background: #fff; color-scheme: light; font-family: "Manrope", "Seg
   boot();
 })();
 </script>
-<script src="hk-click.js?v=2" defer></script>
+<script src="hk-click.js?v=3" defer></script>
 </body>
 </html>
