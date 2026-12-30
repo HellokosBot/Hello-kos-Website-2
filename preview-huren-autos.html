@@ -90,28 +90,41 @@ html, body { background: #fff; color-scheme: light; font-family: "Manrope", "Seg
   overflow: hidden;
 }
 .card-photo > img {
-  width: 100%; height: 100%; object-fit: cover; display: block;
+  position: absolute; inset: 0;
+  width: 100%; height: 100%; object-fit: contain; display: block;
   pointer-events: none; -webkit-user-drag: none;
 }
+.card-photo > img.photo-backdrop,
+.detail-photo-wrap > img.photo-backdrop {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; filter: blur(14px); transform: scale(1.12);
+  pointer-events: none;
+}
+.detail-photo-wrap { overflow: hidden; }
 .card-photo::after {
   content: ""; position: absolute; inset: 0; pointer-events: none;
   background: linear-gradient(180deg, rgba(0,0,0,.28) 0%, rgba(0,0,0,0) 45%, rgba(0,0,0,.16) 100%);
 }
 
-/* Bestaande auto-labels op de foto (All risk, Bezorg, eigen risico, km) */
+/* Compacte auto-labels in de vier hoeken, zodat de auto goed zichtbaar blijft */
 .flag {
-  position: absolute; top: 9px; z-index: 6; max-width: 46%;
-  display: inline-flex; align-items: center; gap: 5px;
-  color: #fff; font-size: .72rem; font-weight: 800; line-height: 1.15;
-  padding: 4px 9px 4px 4px; border-radius: 999px; pointer-events: none;
-  box-shadow: 0 2px 8px rgba(0,0,0,.26);
+  position: absolute; top: 7px; z-index: 6; max-width: 48%;
+  display: inline-flex; align-items: center; gap: 3px;
+  color: #fff; font-size: 10.5px; font-weight: 700; line-height: 1;
+  padding: 3px 7px 3px 3px; border-radius: 999px; pointer-events: none;
+  white-space: nowrap;
+  box-shadow: 0 1px 4px rgba(0,0,0,.22);
 }
-.flag.all { left: 9px; background: rgba(22, 132, 70, .95); }
-.flag.del { right: 54px; background: rgba(37, 99, 235, .95); }
-.flag.excess { top: 41px; left: 9px; background: rgba(22, 132, 70, .95); }
-.flag.km { top: 41px; right: 9px; background: rgba(37, 99, 235, .95); }
-.pip { width: 18px; height: 18px; border-radius: 50%; background: #fff; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; }
+.flag.all { left: 7px; background: rgba(22, 132, 70, .95); }
+.flag.del { right: 49px; background: rgba(37, 99, 235, .95); }
+.flag.excess { top: auto; bottom: 7px; left: 7px; background: rgba(22, 132, 70, .95); }
+.flag.km { top: auto; bottom: 7px; right: 7px; background: rgba(37, 99, 235, .95); }
+.detail-photo-wrap .flag.del { right: 7px; }
+.pip { width: 15px; height: 15px; border-radius: 50%; background: #fff; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; }
 .pip svg, .flag .van { display: block; }
+.flag .van { display: none; }
+.flag.del .van { display: block; width: 14px; height: 11px; }
+.flag.km .van { display: none; }
 
 .card-fav-btn {
   position: absolute; top: 9px; right: 9px; z-index: 7;
@@ -255,7 +268,7 @@ html, body { background: #fff; color-scheme: light; font-family: "Manrope", "Seg
   box-shadow: 0 2px 0 #b7b09a; cursor: pointer;
 }
 .detail-photo-wrap { position: relative; }
-.detail-photo { width: 100%; height: 220px; object-fit: cover; display: block; background: #e9e2d2; }
+.detail-photo { position: relative; width: 100%; height: 220px; object-fit: contain; display: block; background: transparent; }
 .detail-body { padding: 12px 12px 14px; }
 .detail h2 { margin: 0 0 3px; font-size: 1.18rem; font-weight: 800; color: #111; }
 .phone.lb-page .tn .detail .supplier { margin: 0 0 8px; color: #4a4332; font-size: .82rem; font-weight: 700; }
@@ -328,7 +341,7 @@ html, body { background: #fff; color-scheme: light; font-family: "Manrope", "Seg
       <section class="detail" id="detail" hidden>
         <button type="button" class="back-detail" id="detailBack">‹ Terug naar de auto's</button>
         <div class="detail-photo-wrap">
-          <img class="detail-photo" id="detailPhoto" alt="">
+          <img class="photo-backdrop" id="detailBackdrop" alt="" aria-hidden="true"><img class="detail-photo" id="detailPhoto" alt="">
           <div id="detailFlags"></div>
         </div>
         <div class="detail-body">
@@ -794,7 +807,7 @@ html, body { background: #fff; color-scheme: light; font-family: "Manrope", "Seg
       if (item.min_driver_age) sub.push(T.minAgeLine.replace("{n}", String(item.min_driver_age)));
       if (item.description) sub.push(String(item.description).trim());
       card.innerHTML =
-        '<div class="card-photo">'
+        '<div class="card-photo">' + '<img class="photo-backdrop" aria-hidden="true" src="' + esc(safeSrc(item.photo_url)) + '" alt="">'
           + '<img src="' + esc(safeSrc(item.photo_url)) + '" alt="' + esc(name) + '">'
           + flagsHtml(item)
           + '<button type="button" class="card-fav-btn' + (favOn ? " on" : "") + '" data-item-id="' + esc(item.id) + '" data-no-swipe="1" aria-pressed="' + (favOn ? "true" : "false") + '" aria-label="' + esc(favOn ? T.favRemove : T.favAdd) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.4 4.8 13.7a4.7 4.7 0 0 1 6.7-6.6l.5.6.5-.6a4.7 4.7 0 0 1 6.7 6.6L12 20.4z"/></svg></button>'
@@ -830,6 +843,7 @@ html, body { background: #fff; color-scheme: light; font-family: "Manrope", "Seg
     var s = one(raw.suppliers);
     var cond = one(raw.condition_templates);
     document.getElementById("detailPhoto").src = safeSrc(item.photo_url);
+    document.getElementById("detailBackdrop").src = safeSrc(item.photo_url);
     document.getElementById("detailPhoto").alt = cleanTitle(item.title);
     document.getElementById("detailFlags").innerHTML = flagsHtml(item);
     document.getElementById("detailTitle").textContent = cleanTitle(item.title) || T.none;
