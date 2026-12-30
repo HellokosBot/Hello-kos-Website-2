@@ -68,7 +68,7 @@ button{font:inherit;cursor:pointer;border:0;color:inherit}
 .pin.sel .lbl{background:var(--blue);color:#fff;bottom:44px}
 
 .pin-shift{position:absolute;inset:0}
-.pin-stem{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;pointer-events:none;display:none;filter:none!important}
+.pin .pin-stem{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;pointer-events:none;display:none;filter:none!important}
 .pin.raised .lbl{margin-left:0!important}
 
 /* Slim bottom quick-jump strip */
@@ -2233,7 +2233,7 @@ function start(tj){
   map.on('moveend',layout);
   ['mousedown','touchstart','wheel'].forEach(function(e){map.on(e,stopTour)});
 }
-// Keep landmark pins and their labels outside the projected 3D models.
+// Zoomed out: pins stay at their coordinates. Close up: short pointers clear the 3D models.
 var landmarkModels=[],landmarkMatrix=null,pinFrame=0;
 function overlapRect(a,b,pad){
   pad=pad||0;
@@ -2301,7 +2301,7 @@ var lastPinState='';
 function updateLandmarkPins(matrix){
   if(!map||!S.length||!S[0].el)return;
   var state=(matrix?Array.from(matrix).map(function(v){return v.toPrecision(9)}).join(','):'none')+
-    '|'+innerWidth+'|'+innerHeight+'|'+(sel?sel.id:'')+'|'+landmarkModels.length+'|'+
+    '|'+map.getZoom()+'|'+innerWidth+'|'+innerHeight+'|'+(sel?sel.id:'')+'|'+landmarkModels.length+'|'+
     landmarkModels.map(function(m){return m.mesh?m.mesh.position.y.toFixed(2):m.base}).join(',')+'|'+
     S.map(function(s){return s.el.className}).join(',');
   if(state===lastPinState)return;
@@ -2310,7 +2310,7 @@ function updateLandmarkPins(matrix){
   var W=map.getCanvas().clientWidth,H=map.getCanvas().clientHeight,z=map.getZoom();
   var bottom=sel?innerHeight-$('sheet').offsetHeight-12:innerHeight-8;
   var models=[];
-  if(matrix&&z>=13.8){
+  if(matrix&&z>16.5){
     landmarkModels.forEach(function(m){
       var p=map.project(m.p);
       if(p.x< -W||p.x>W*2||p.y< -H||p.y>H*2)return;
@@ -2337,119 +2337,149 @@ function updateLandmarkPins(matrix){
       models.push({id:m.id,hull:hull,box:box});
     });
   }
-  var placed=[],ui=[[0,0,W,52]];
-  document.querySelectorAll('.ctrls .ctl').forEach(function(el){var r=el.getBoundingClientRect();ui.push([r.left,r.top,r.right,r.bottom])});
+  var placed=[];
+  var blend=Math.max(0,Math.min(1,(z-16.5)/.5));
+  blend=blend*blend*(3-2*blend);
   var ordered=S.slice().sort(function(a,b){
     return ((b===sel)?2:b.customPin?1:0)-((a===sel)?2:a.customPin?1:0);
   });
+  function contains(x,y,h){
+    var sign=0;
+    for(var i=0;i<h.length;i++){
+      var a=h[i],b=h[(i+1)%h.length],c=(b[0]-a[0])*(y-a[1])-(b[1]-a[1])*(x-a[0]);
+      if(Math.abs(c)<.001)continue;
+      if(!sign)sign=Math.sign(c);else if(Math.sign(c)!==sign)return false;
+    }
+    return true;
+  }
+  function nearest(x,y,h){
+    var end=[x,y],dist=Infinity;
+    for(var i=0;i<h.length;i++){
+      var a=h[i],b=h[(i+1)%h.length],dx=b[0]-a[0],dy=b[1]-a[1],ll=dx*dx+dy*dy;
+      var t=ll?Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/ll)):0;
+      var q=[a[0]+dx*t,a[1]+dy*t],d=Math.hypot(x-q[0],y-q[1]);
+      if(d<dist){dist=d;end=q}
+    }
+    return {end:end,dist:dist};
+  }
   ordered.forEach(function(s){
     if(!s.el||!s.pinShift)return;
-    if(s.el.classList.contains('hide')){resetLandmarkPin(s);return}
+    if(z<=16.5||!matrix||s.el.classList.contains('hide')){s.avoidId=null;resetLandmarkPin(s);return}
     var own=models.find(function(m){return m.id===s.id});
-    var r=s.el.getBoundingClientRect();
-    var ax=r.left+r.width/2,ay=r.bottom;
-    if(ax< -200||ax>W+200||ay< -200||ay>H+300){resetLandmarkPin(s);return}
+    var r=s.el.getBoundingClientRect(),ax=r.left+r.width/2,ay=r.bottom;
+    if(ax< -200||ax>W+200||ay< -200||ay>H+300){s.avoidId=null;resetLandmarkPin(s);return}
     var size=pinSize(s),initial=pinRect(ax,ay,size);
+    // Other sights keep a close connection to their own coordinate.
     if(!own){
-      own=models.find(function(m){return rectHitsHull(initial,m)});
-      // Keep avoiding the same neighboring model until the original position is clear,
-      // preventing oscillation between neighboring and original placements.
-      if(s.avoidId){
-        var previous=models.find(function(m){return m.id===s.avoidId});
-        if(previous&&rectHitsHull(initial,previous))own=previous;
-      }
+      var neighbor=models.find(function(m){return rectHitsHull(initial,m)});
+      s.avoidId=null;
+      if(!neighbor){resetLandmarkPin(s);placed.push(initial);return}
     }
-    if(!own){s.avoidId=null;resetLandmarkPin(s);placed.push(initial);return}
-    s.avoidId=own.id;
-    var B=own.box,cx=(B[0]+B[2])/2,cy=(B[1]+B[3])/2,gap=12;
-    var candidates=[];
-    function addCandidate(x,y,side,penalty){
-      candidates.push({x:x,y:y,side:side,penalty:penalty||0});
-    }
-    [.18,.5,.82].forEach(function(t){
-      var x=B[0]+(B[2]-B[0])*t;
-      addCandidate(x,B[1]-gap,'top'+t,0);
-      addCandidate(x,B[3]+size.h+gap,'bottom'+t,85);
-      var y=B[1]+(B[3]-B[1])*t+size.h*.45;
-      addCandidate(B[0]-size.w/2-gap,y,'left'+t,55);
-      addCandidate(B[2]+size.w/2+gap,y,'right'+t,55);
-    });
-    addCandidate(Math.max(B[0],Math.min(B[2],ax)),B[1]-gap,'top-anchor',-8);
-    // Extra positions provide alternatives when neighboring landmarks are close together.
-    [35,70,110].forEach(function(extra,j){
-      [.0,.5,1].forEach(function(t,k){
-        var x=B[0]+(B[2]-B[0])*t;
-        addCandidate(x,B[1]-gap-extra,'top-extra'+j+'-'+k,extra*.35);
-        addCandidate(B[0]-size.w/2-gap-extra,B[1]+(B[3]-B[1])*t+size.h*.45,'left-extra'+j+'-'+k,55+extra*.5);
-        addCandidate(B[2]+size.w/2+gap+extra,B[1]+(B[3]-B[1])*t+size.h*.45,'right-extra'+j+'-'+k,55+extra*.5);
-      });
-    });
-
-    function collisions(c){
-      var rr=pinRect(c.x,c.y,size);
-      return models.some(function(m){return rectHitsHull(rr,m)});
-    }
-    var best=null,bestScore=Infinity;
-    candidates.forEach(function(c){
-      if(!collisions(c)){
-        // Bring the pointer closer to the actual silhouette instead of its bounding box.
-        var targetX=cx,targetY=cy+size.h*.5;
-        var lo=0,hi=1;
-        for(var k=0;k<12;k++){
-          var t=(lo+hi)/2;
-          var q={x:c.x+(targetX-c.x)*t,y:c.y+(targetY-c.y)*t};
-          if(collisions(q))hi=t;else lo=t;
+    s.avoidId=own?own.id:null;
+    var len=24+14*blend,best=null;
+    if(own){
+      var h=own.hull;
+      var cx=h.reduce(function(v,q){return v+q[0]},0)/h.length;
+      var cy=h.reduce(function(v,q){return v+q[1]},0)/h.length;
+      var origin=contains(ax,ay,h)?[ax,ay]:[cx,cy];
+      var directions=[[0,-1,0],[-.6,-.8,5],[.6,-.8,5],[-1,0,30],[1,0,30],[-.6,.8,65],[.6,.8,65]];
+      var bestScore=Infinity;
+      directions.forEach(function(dir,i){
+        var dx=dir[0],dy=dir[1],far=0;
+        // Leave the silhouette through the edge closest to this sight's own anchor.
+        for(var j=0;j<h.length;j++){
+          var a=h[j],b=h[(j+1)%h.length],ex=b[0]-a[0],ey=b[1]-a[1];
+          var den=dx*ey-dy*ex;
+          if(Math.abs(den)<1e-6)continue;
+          var qx=a[0]-origin[0],qy=a[1]-origin[1];
+          var t=(qx*ey-qy*ex)/den,u=(qx*dy-qy*dx)/den;
+          if(t>=0&&u>=-.001&&u<=1.001)far=Math.max(far,t);
         }
-        var len=Math.hypot(targetX-c.x,targetY-c.y)||1;
-        var t=Math.max(0,lo-gap/len);
-        c.x+=(targetX-c.x)*t;c.y+=(targetY-c.y)*t;
+        var edge=[origin[0]+dx*far,origin[1]+dy*far];
+        var x=edge[0]+dx*len,y=edge[1]+dy*len;
+        // Use separate pin and label rectangles, leaving space beside the narrow pin.
+        var pr=[x-15,y-38,x+15,y];
+        var lr=[x-size.w/2,y-size.h,x+size.w/2,y-(s===sel?44:38)];
+        var score=dir[2]+Math.hypot(x-ax,y-ay)*.12;
+        models.forEach(function(m){
+          if(rectHitsHull(pr,m))score+=m===own?180:100;
+          if((s===sel||s.customPin||s.el.classList.contains('lab'))&&rectHitsHull(lr,m))score+=m===own?160:80;
+        });
+        var full=pinRect(x,y,size);
+        score+=(Math.max(0,6-full[0])+Math.max(0,full[2]-(W-6))+Math.max(0,54-full[1])+Math.max(0,full[3]-bottom))*3;
+        placed.forEach(function(u){if(overlapRect(full,u,2))score+=100});
+        // Never draw the pointer across another landmark.
+        for(var k=1;k<5;k++){
+          var lx=edge[0]+dx*len*k/5,ly=edge[1]+dy*len*k/5;
+          if(models.some(function(m){return m!==own&&contains(lx,ly,m.hull)})){score+=120;break}
+        }
+        if(s.pinSide===i)score-=12;
+        if(score<bestScore){bestScore=score;best={x:x,y:y,end:edge,side:i}}
+      });
+      // Additional positions just above the roof help keep neighboring labels readable.
+      var upper=[[cx,0],[own.box[0]+(own.box[2]-own.box[0])*.25,1],[own.box[0]+(own.box[2]-own.box[0])*.75,1]];
+      upper.forEach(function(candidate,ui){
+        var ux=candidate[0],topY=Infinity;
+        for(var j=0;j<h.length;j++){
+          var a=h[j],b=h[(j+1)%h.length];
+          if((a[0]-ux)*(b[0]-ux)>0||Math.abs(b[0]-a[0])<1e-6)continue;
+          var t=(ux-a[0])/(b[0]-a[0]);
+          topY=Math.min(topY,a[1]+(b[1]-a[1])*t);
+        }
+        if(!isFinite(topY))return;
+        var x=ux,y=topY-len,pr=[x-15,y-38,x+15,y];
+        var lr=[x-size.w/2,y-size.h,x+size.w/2,y-(s===sel?44:38)];
+        var score=8+Math.hypot(x-ax,y-ay)*.12;
+        models.forEach(function(m){
+          if(rectHitsHull(pr,m))score+=m===own?180:100;
+          if((s===sel||s.customPin||s.el.classList.contains('lab'))&&rectHitsHull(lr,m))score+=m===own?160:80;
+        });
+        var full=pinRect(x,y,size);
+        score+=(Math.max(0,6-full[0])+Math.max(0,full[2]-(W-6))+Math.max(0,54-full[1])+Math.max(0,full[3]-bottom))*3;
+        placed.forEach(function(u){if(overlapRect(full,u,2))score+=100});
+        for(var k=1;k<5;k++){
+          var ly=topY-len*k/5;
+          if(models.some(function(m){return m!==own&&contains(x,ly,m.hull)})){score+=120;break}
+        }
+        var side=10+ui;
+        if(s.pinSide===side)score-=12;
+        if(score<bestScore){bestScore=score;best={x:x,y:y,end:[ux,topY],side:side}}
+      });
+    }else{
+      // Nearby sights only move if a short step actually clears the neighboring landmark.
+      var choices=[[0,-1],[.6,-.8],[-.6,-.8],[-1,0],[1,0],[.6,.8],[-.6,.8]];
+      for(var ci=0;ci<choices.length;ci++){
+        var d=choices[ci],gx=ax+d[0]*len,gy=ay+d[1]*len,rr=pinRect(gx,gy,size);
+        var blocked=models.some(function(m){return rectHitsHull([gx-15,gy-38,gx+15,gy],m)||rectHitsHull(rr,m)});
+        var busy=placed.some(function(u){return overlapRect(rr,u,2)});
+        if(!blocked&&!busy&&rr[0]>=6&&rr[2]<=W-6&&rr[1]>=54&&rr[3]<=bottom){
+          best={x:gx,y:gy,end:[ax,ay],side:ci};break;
+        }
       }
-      var rr=pinRect(c.x,c.y,size),score=c.penalty;
-      models.forEach(function(m){if(rectHitsHull(rr,m))score+=5000});
-      var outside=Math.max(0,6-rr[0])+Math.max(0,rr[2]-(W-6))+Math.max(0,54-rr[1])+Math.max(0,rr[3]-bottom);
-      score+=outside*12;
-      ui.forEach(function(u){if(overlapRect(rr,u,2))score+=700});
-      placed.forEach(function(u){if(overlapRect(rr,u,3))score+=1800});
-
-      // End the thin pointer at the nearest point on the landmark's silhouette.
-      var end=null,dist=Infinity;
-      for(var i=0;i<own.hull.length;i++){
-        var a=own.hull[i],b=own.hull[(i+1)%own.hull.length];
-        var dx=b[0]-a[0],dy=b[1]-a[1],ll=dx*dx+dy*dy;
-        var t=ll?Math.max(0,Math.min(1,((c.x-a[0])*dx+(c.y-a[1])*dy)/ll)):0;
-        var q=[a[0]+dx*t,a[1]+dy*t],d=Math.hypot(c.x-q[0],c.y-q[1]);
-        if(d<dist){dist=d;end=q}
-      }
-      c.end=end;score+=dist*.8;
-      if(s.pinSide===c.side)score-=18;
-      if(score<bestScore){bestScore=score;best=c}
-    });
-    if(!best)return;
-    var dx=best.x-ax,dy=best.y-ay;
-    s.pinDx=dx;s.pinDy=dy;s.pinSide=best.side;s.pinRect=pinRect(best.x,best.y,size);
+    }
+    if(!best){resetLandmarkPin(s);return}
+    var dx=(best.x-ax)*blend,dy=(best.y-ay)*blend;
+    if(Math.abs(dx)<.01&&Math.abs(dy)<.01){resetLandmarkPin(s);return}
+    var x=ax+dx,y=ay+dy,end=best.end;
+    if(blend<1&&own){
+      if(contains(x,y,own.hull)){
+        // During the short transition, connect back toward the original point.
+        end=[ax,ay];
+      }else end=nearest(x,y,own.hull).end;
+    }
+    var lineLen=Math.hypot(x-end[0],y-end[1]);
+    if(lineLen>42){
+      // Keep the visible leader short throughout the transition.
+      end=[x+(end[0]-x)*42/lineLen,y+(end[1]-y)*42/lineLen];
+    }
+    s.pinDx=dx;s.pinDy=dy;s.pinSide=best.side;s.pinRect=pinRect(x,y,size);
     s.pinShift.style.transform='translate('+dx.toFixed(1)+'px,'+dy.toFixed(1)+'px)';
     s.el.classList.add('raised');
-    var lab=s.el.querySelector('.lbl');
-    if(s.customPin)lab.style.marginLeft='0px';
-    var x1=14+dx,y1=36+dy,x2=14+best.end[0]-ax,y2=36+best.end[1]-ay;
-    // A neighboring generic pin points back toward its own location, stopping at the landmark edge.
-    if(own.id!==s.id){
-      var inside=rectHitsHull([ax-.5,ay-.5,ax+.5,ay+.5],own);
-      if(!inside){
-        x2=14;y2=36;
-        // Stop at the first landmark boundary along the line.
-        for(var ti=1;ti<=30;ti++){
-          var tt=ti/30,tx=best.x+(ax-best.x)*tt,ty=best.y+(ay-best.y)*tt;
-          if(models.some(function(m){return rectHitsHull([tx-.5,ty-.5,tx+.5,ty+.5],m)})){
-            tt=(ti-1)/30;
-            x2=14+best.x+(ax-best.x)*tt-ax;
-            y2=36+best.y+(ay-best.y)*tt-ay;
-            break;
-          }
-        }
-      }
-    }
-    s.pinStem.style.display='block';
+    if(s.customPin)s.el.querySelector('.lbl').style.marginLeft='0px';
+    var x1=14+dx,y1=36+dy,x2=14+end[0]-ax,y2=36+end[1]-ay;
+    lineLen=Math.hypot(x2-x1,y2-y1);
+    s.pinStem.style.display=lineLen>2?'block':'none';
+    s.pinStem.style.opacity=String(blend);
     Array.from(s.pinStem.querySelectorAll('line')).forEach(function(line){
       line.setAttribute('x1',x1.toFixed(1));line.setAttribute('y1',y1.toFixed(1));
       line.setAttribute('x2',x2.toFixed(1));line.setAttribute('y2',y2.toFixed(1));
