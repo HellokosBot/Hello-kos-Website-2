@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap">
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.24.2/dist/maplibre-gl.css">
 <script src="https://unpkg.com/maplibre-gl@5.24.2/dist/maplibre-gl.js"></script>
+<script src="hello-kos-places.js"></script>
 <style>
 :root{--blue:#1d5c96;--blue-d:#164a7a;--beige:#f7f1e4;--sand:#efe2c6;--line:#e4d8c4;--ink:#1b1b1b;--muted:#5e5648;--sh:0 4px 16px rgba(30,40,50,.18)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -83,6 +84,13 @@ button{font:inherit;cursor:pointer;border:0;color:inherit}
 .cat{display:inline-flex;align-items:center;gap:6px;background:var(--beige);border-radius:999px;padding:3px 10px;font-size:11.5px;font-weight:800;color:var(--muted)}
 .cat i{width:7px;height:7px;border-radius:50%}
 .sb h2{margin:6px 0 4px;font-size:20px;line-height:1.18;font-weight:800}
+.ttl{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.ttl h2{flex:1;min-width:0}
+.fav-btn{flex:0 0 auto;width:38px;height:38px;margin-top:3px;border-radius:50%;background:rgba(255,255,255,.96);border:1.5px solid #eadfd0;box-shadow:0 2px 8px rgba(0,0,0,.16);display:flex;align-items:center;justify-content:center;padding:0}
+.fav-btn svg{width:20px;height:20px;display:block}
+.fav-btn path{fill:none;stroke:#c81e4f;stroke-width:2.2}
+.fav-btn.on path{fill:#e0245e;stroke:#e0245e}
+.fav-btn:active{transform:scale(.9)}
 .sb p{margin:0 0 12px;font-size:13.5px;line-height:1.45;color:var(--muted)}
 .acts{display:flex;gap:8px}
 .btn{flex:1;height:42px;border-radius:13px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:13.5px;font-weight:800;text-decoration:none;white-space:nowrap}
@@ -176,7 +184,7 @@ button{font:inherit;cursor:pointer;border:0;color:inherit}
 <div class="bottom"><div class="chips" id="jumps"></div></div>
 <section class="sheet" id="sheet" aria-live="polite">
   <div class="ph"><img id="sImg" alt=""><div class="grab"></div><button class="x" id="close" aria-label="Sluiten">×</button></div>
-  <div class="sb"><span class="cat"><i id="sDot"></i><span id="sCat"></span></span><h2 id="sT"></h2><p id="sD"></p>
+  <div class="sb"><span class="cat"><i id="sDot"></i><span id="sCat"></span></span><div class="ttl"><h2 id="sT"></h2><button class="fav-btn" id="sFav" type="button" aria-pressed="false" aria-label="Bewaren"></button></div><p id="sD"></p>
   <div class="acts"><a class="btn b1" id="sLink" href="bezienswaardigheden.html">Bekijk op Hello Kos</a><a class="btn b2" id="sRoute" target="_blank" rel="noopener" href="#"><svg viewBox="0 0 24 24"><path d="M3 11 21 3l-8 18-2-8-8-2Z"/></svg>Route</a></div></div>
 </section>
 <div id="flights"></div>
@@ -571,18 +579,35 @@ function start(tj){
     L('shallow','line','coast',null,{'line-color':'#A6E8EE','line-width':wz(36,6,4),'line-blur':wz(24,4,3),'line-offset':wz(16,2.5,1.8),'line-opacity':.85},{layout:{'line-join':'round','line-cap':'round'}})
   ];
   var hill={id:'hill',type:'hillshade',source:'shade',paint:{'hillshade-exaggeration':['interpolate',['linear'],['zoom'],12,.65,15,.18],'hillshade-shadow-color':'#7a6440','hillshade-highlight-color':'#fffaf0','hillshade-accent-color':'#8a7652','hillshade-illumination-direction':300}};
+  var SURF=['coalesce',['get','surface'],''];
+  var UNPAVED_SURF=['match',SURF,['unpaved','dirt','ground','sand','gravel','fine_gravel','compacted','earth','pebblestone','grass','mud'],true,false];
+  var PAVED_SURF=['match',SURF,['paved','asphalt','concrete','paving_stones','sett','cobblestone','concrete:plates','concrete:lanes','metal','wood'],true,false];
+  var TRAIL=['all',cls(['path','track']),['!=',['coalesce',['get','subclass'],''],'pedestrian']];
+  var UNPAVED=['any',UNPAVED_SURF,['all',TRAIL,['!',PAVED_SURF]]];
+  var PAVED=['!',UNPAVED];
+  var WALK=['all',cls(['path']),['==',['coalesce',['get','subclass'],''],'pedestrian']];
   var roads=[
     fill('plaza','transportation',AREA,['match',['get','class'],'pier','#E6DCC8','#FAF6EC']),
     road('pier',cls(['pier','bridge']),'#E6DCC8',wz(8,0,1),{minzoom:13}),
-    road('path',cls(['path','track']),'#FFFDF7',wz(3.5,0,.8),{minzoom:13.5}),
-    road('c-serv',serv,'#D6CFC0',wz(5,2.2),{minzoom:13}),
-    road('c-minor',minor,'#D6CFC0',wz(8,2.6),{minzoom:12}),
-    road('c-mid',mid,'#D9B978',wz(11,3,1.2),{minzoom:10}),
-    road('c-maj',maj,'#D4AE68',wz(13,3,1.8)),
-    road('r-serv',serv,'#FAF8F2',wz(5),{minzoom:13}),
-    road('r-minor',minor,'#FFFFFF',wz(8,0,.6),{minzoom:12}),
-    road('r-mid',mid,'#FBE6B8',wz(11,0,.6),{minzoom:10}),
-    road('r-maj',maj,'#F7D794',wz(13,0,1)),
+    road('c-sand',UNPAVED,'#C7AA6B',wz(4.6,0,1.1),{minzoom:12.5}),
+    road('r-sand',UNPAVED,'#E6CE95',wz(3.5,0,.8),{minzoom:12.5}),
+    road('c-serv',['all',serv,PAVED],'#9DA4AE',wz(5,2.2),{minzoom:13}),
+    road('c-minor',['all',minor,PAVED],'#9DA4AE',wz(8,2.6),{minzoom:12}),
+    road('c-mid',['all',mid,PAVED],'#9DA4AE',wz(11,3,1.2),{minzoom:10}),
+    road('c-maj',['all',maj,PAVED],'#9DA4AE',wz(13,3,1.8)),
+    road('r-serv',['all',serv,PAVED],'#C2C7CE',wz(5),{minzoom:13}),
+    road('r-minor',['all',minor,PAVED],'#C2C7CE',wz(8,0,.6),{minzoom:12}),
+    road('r-mid',['all',mid,PAVED],'#B9BFC7',wz(11,0,.6),{minzoom:10}),
+    road('r-maj',['all',maj,PAVED],'#B9BFC7',wz(13,0,1)),
+    road('c-walk',['all',WALK,PAVED],'#9DA4AE',wz(4.4,0,1),{minzoom:14}),
+    road('r-walk',['all',WALK,PAVED],'#C2C7CE',wz(3.5,0,.8),{minzoom:14}),
+    road('c-trail',['all',cls(['path','track']),PAVED],'#9DA4AE',wz(4.4,0,1),{minzoom:13.5}),
+    road('r-trail',['all',cls(['path','track']),PAVED],'#C2C7CE',wz(3.5,0,.8),{minzoom:13.5}),
+    road('r-serv-sand',['all',serv,UNPAVED],'#E6CE95',wz(5),{minzoom:13}),
+    road('r-minor-sand',['all',minor,UNPAVED],'#E6CE95',wz(8,0,.6),{minzoom:12}),
+    road('r-mid-sand',['all',mid,UNPAVED],'#DEC282',wz(11,0,.6),{minzoom:10}),
+    road('r-maj-sand',['all',maj,UNPAVED],'#DEC282',wz(13,0,1)),
+    (function(){var l=road('r-center',['all',['any',mid,maj],PAVED],'#ffffff',wz(.6),{minzoom:14.5});l.layout['line-cap']='butt';l.paint['line-opacity']=.9;l.paint['line-dasharray']=[5,6];return l})(),
     {id:'asph-curb',type:'line',source:'asphalt',minzoom:14,layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#9DA4AE','line-width':wz(12.4,3)}},
     {id:'asph',type:'line',source:'asphalt',minzoom:14,layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#B9BFC7','line-width':wz(11.4)}},
     {id:'asph-line',type:'line',source:'asphalt',minzoom:15.5,filter:['==',['get','k'],'r'],layout:{'line-cap':'butt','line-join':'round'},paint:{'line-color':'#ffffff','line-opacity':.9,'line-width':wz(.6),'line-dasharray':[5,6]}},
@@ -693,6 +718,51 @@ function ui(){
   sh.addEventListener('touchmove',function(e){if(y0===null)return;var d=Math.max(0,e.touches[0].clientY-y0);sh.style.transform='translateY('+d+'px)'},{passive:true});
   sh.addEventListener('touchend',function(e){if(y0===null)return;var d=e.changedTouches[0].clientY-y0;y0=null;sh.style.transition='';sh.style.transform='';if(d>60)close()});
 }
+
+
+// ===== Favorite heart on the sight card: same storage as Hello Kos (localStorage "hk-favorites") =====
+(function(){
+  var KEY='hk-favorites';
+  var HEART='M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z';
+  function list(){try{var raw=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(raw)?raw:[]}catch(e){return []}}
+  function norm(id){return String(id||'').split('/').pop().split('?')[0].split('#')[0].replace(/\.html$/,'')}
+  function fileOf(s){return s.f||('sight-'+s.id+'.html')}
+  function idOf(s){return norm(fileOf(s))}
+  function isFav(id){var items=list();for(var i=0;i<items.length;i++){var f=items[i];if(!f)continue;if(typeof f==='string'){if(norm(f)===id)return true;continue}if(norm(f.id)===id||norm(f.link)===id)return true}return false}
+  function placeById(id){var all=window.HK_PLACES||[];for(var i=0;i<all.length;i++)if(all[i].id===id)return all[i];return null}
+  function clean(s){
+    var id=idOf(s),cat=placeById(id);
+    var out={id:id,name:String((cat&&cat.name)||s.t||id),photo:String((cat&&cat.photo)||s.img||''),link:String((cat&&cat.link)||fileOf(s))};
+    var lat=cat&&typeof cat.lat==='number'?cat.lat:s.lat;
+    var lon=cat&&typeof cat.lon==='number'?cat.lon:s.lng;
+    if(typeof lat==='number'&&typeof lon==='number'&&isFinite(lat)&&isFinite(lon)){out.lat=lat;out.lon=lon}
+    return out;
+  }
+  function write(items){localStorage.setItem(KEY,JSON.stringify(items));try{document.dispatchEvent(new CustomEvent('hk-fav'))}catch(e){}}
+  function paint(){
+    var btn=$('sFav');if(!btn)return;
+    var on=!!(sel&&isFav(idOf(sel)));
+    btn.classList.toggle('on',on);
+    btn.setAttribute('aria-pressed',on?'true':'false');
+    btn.setAttribute('aria-label',on?'Bewaard':'Bewaren');
+    btn.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+HEART+'"></path></svg>';
+    if(sel)btn.setAttribute('data-fav',idOf(sel));
+  }
+  var btn=$('sFav');
+  btn.addEventListener('click',function(e){
+    e.preventDefault();e.stopPropagation();
+    if(!sel)return;
+    var id=idOf(sel),items=list(),was=isFav(id);
+    items=items.filter(function(f){if(!f)return false;if(typeof f==='string')return norm(f)!==id;return norm(f.id)!==id&&norm(f.link)!==id});
+    if(!was)items.push(clean(sel));
+    write(items);paint();
+  });
+  btn.addEventListener('touchstart',function(e){e.stopPropagation()},{passive:true});
+  var _open=open;open=function(s){_open(s);paint()};
+  window.addEventListener('storage',function(e){if(!e.key||e.key===KEY)paint()});
+  document.addEventListener('hk-fav',paint);
+  paint();
+})();
 
 // ===== Live 3D flights around Kos + Kos Airport (LGKO) runway 14/32 =====
 // The free ADS-B feeds (adsb.fi, adsb.lol, OpenSky) send no CORS header, so a browser on
