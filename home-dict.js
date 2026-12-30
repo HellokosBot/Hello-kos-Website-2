@@ -16,7 +16,7 @@ window.HK_DICT = {
         navAccount: "Mijn account", langHint: "Kies hier je taal", introSkip: "Overslaan",
     accTitle: "Mijn account", accGoogle: "Inloggen met Google", accApple: "Doorgaan met Apple", accSoon: "Binnenkort beschikbaar", accEmail: "E-mail", accPass: "Wachtwoord", accIn: "Inloggen", accUp: "Account maken", accForgot: "Wachtwoord vergeten", accOut: "Uitloggen", accWho: "Je bent ingelogd", accSent: "We hebben een e-mail gestuurd.", accErr: "Dat lukte niet. Probeer het opnieuw.", accNeed: "Vul e-mail en wachtwoord in.", beheerAria: "Beheer",
     dealsT: "Lopende acties", dealsS: "De acties die nu lopen",
-    navHome: "Home", navMap: "Kaart", navFav: "Favorieten", navSet: "Instellingen", navLang: "Taal"
+    navHome: "Home", navMap: "Kaart", navFav: "Favorieten", navSet: "3D Hello Kos", navLang: "Taal"
   },
   de: {
     title: "Hello Kos",
@@ -35,7 +35,7 @@ window.HK_DICT = {
         navAccount: "Mein Konto", langHint: "Wähle hier deine Sprache", introSkip: "Überspringen",
     accTitle: "Mein Konto", accGoogle: "Mit Google anmelden", accApple: "Weiter mit Apple", accSoon: "Bald verfügbar", accEmail: "E-Mail", accPass: "Passwort", accIn: "Anmelden", accUp: "Konto erstellen", accForgot: "Passwort vergessen", accOut: "Abmelden", accWho: "Du bist angemeldet", accSent: "Wir haben eine E-Mail geschickt.", accErr: "Das hat nicht geklappt. Versuch es noch einmal.", accNeed: "E-Mail und Passwort ausfüllen.", beheerAria: "Verwaltung",
     dealsT: "Laufende Aktionen", dealsS: "Die Aktionen, die jetzt laufen",
-    navHome: "Start", navMap: "Karte", navFav: "Favoriten", navSet: "Einstellungen", navLang: "Sprache"
+    navHome: "Start", navMap: "Karte", navFav: "Favoriten", navSet: "3D Hello Kos", navLang: "Sprache"
   },
   en: {
     title: "Hello Kos",
@@ -54,7 +54,7 @@ window.HK_DICT = {
         navAccount: "My account", langHint: "Choose your language here", introSkip: "Skip",
     accTitle: "My account", accGoogle: "Sign in with Google", accApple: "Continue with Apple", accSoon: "Coming soon", accEmail: "Email", accPass: "Password", accIn: "Sign in", accUp: "Create account", accForgot: "Forgot password", accOut: "Sign out", accWho: "You are signed in", accSent: "We sent an email.", accErr: "That did not work. Try again.", accNeed: "Fill in email and password.", beheerAria: "Admin",
     dealsT: "Current offers", dealsS: "The offers that are on right now",
-    navHome: "Home", navMap: "Map", navFav: "Favourites", navSet: "Settings", navLang: "Language"
+    navHome: "Home", navMap: "Map", navFav: "Favourites", navSet: "3D Hello Kos", navLang: "Language"
   },
   it: {
     title: "Hello Kos",
@@ -73,7 +73,7 @@ window.HK_DICT = {
         navAccount: "Il mio account", langHint: "Scegli qui la lingua", introSkip: "Salta",
     accTitle: "Il mio account", accGoogle: "Accedi con Google", accApple: "Continua con Apple", accSoon: "Presto disponibile", accEmail: "E-mail", accPass: "Password", accIn: "Accedi", accUp: "Crea account", accForgot: "Password dimenticata", accOut: "Esci", accWho: "Hai effettuato l'accesso", accSent: "Abbiamo inviato un'e-mail.", accErr: "Non ha funzionato. Riprova.", accNeed: "Inserisci e-mail e password.", beheerAria: "Gestione",
     dealsT: "Offerte in corso", dealsS: "Le offerte attive adesso",
-    navHome: "Home", navMap: "Mappa", navFav: "Preferiti", navSet: "Impostazioni", navLang: "Lingua"
+    navHome: "Home", navMap: "Mappa", navFav: "Preferiti", navSet: "3D Hello Kos", navLang: "Lingua"
   },
   tr: {
     title: "Hello Kos",
@@ -92,7 +92,7 @@ window.HK_DICT = {
         navAccount: "Hesabım", langHint: "Dilini buradan seç", introSkip: "Geç",
     accTitle: "Hesabım", accGoogle: "Google ile giriş", accApple: "Apple ile devam et", accSoon: "Yakında", accEmail: "E-posta", accPass: "Şifre", accIn: "Giriş yap", accUp: "Hesap oluştur", accForgot: "Şifremi unuttum", accOut: "Çıkış yap", accWho: "Giriş yaptın", accSent: "Bir e-posta gönderdik.", accErr: "Olmadı. Yeniden dene.", accNeed: "E-posta ve şifreyi doldur.", beheerAria: "Yönetim",
     dealsT: "Süregelen kampanyalar", dealsS: "Şu anda devam eden kampanyalar",
-    navHome: "Ana sayfa", navMap: "Harita", navFav: "Favoriler", navSet: "Ayarlar", navLang: "Dil"
+    navHome: "Ana sayfa", navMap: "Harita", navFav: "Favoriler", navSet: "3D Hello Kos", navLang: "Dil"
   },
   es: {
     title: "Hello Kos",
@@ -111,6 +111,6 @@ window.HK_DICT = {
         navAccount: "Mi cuenta", langHint: "Elige aquí tu idioma", introSkip: "Saltar",
     accTitle: "Mi cuenta", accGoogle: "Entrar con Google", accApple: "Continuar con Apple", accSoon: "Pronto disponible", accEmail: "Correo", accPass: "Contraseña", accIn: "Entrar", accUp: "Crear cuenta", accForgot: "Olvidé la contraseña", accOut: "Cerrar sesión", accWho: "Has iniciado sesión", accSent: "Enviamos un correo.", accErr: "No funcionó. Inténtalo de nuevo.", accNeed: "Escribe correo y contraseña.", beheerAria: "Gestión",
     dealsT: "Ofertas en curso", dealsS: "Las ofertas que están activas ahora",
-    navHome: "Inicio", navMap: "Mapa", navFav: "Favoritos", navSet: "Ajustes", navLang: "Idioma"
+    navHome: "Inicio", navMap: "Mapa", navFav: "Favoritos", navSet: "3D Hello Kos", navLang: "Idioma"
   }
 };
