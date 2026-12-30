@@ -643,7 +643,15 @@ var PALMS=[],OLDF=[],OLDG=[];
 function isPalm3d(g,i){return g[i]<=600}
 TR.palm.forEach(function(g){for(var i=2;i<g.length;i+=2)if(isPalm3d(g,i)){var c=ll(g,g[i],g[i+1]);if(!PALMS.some(function(p){return Math.hypot((p[0]-c[0])*89000,(p[1]-c[1])*111000)<15}))PALMS.push(c)}});
 function nearPalm(c){if(Math.abs(c[0]-27.2905)>.004||Math.abs(c[1]-36.8947)>.002)return false;if(c[0]>27.2898&&c[0]<27.2918&&c[1]>36.8945&&c[1]<36.8955)return true;return PALMS.some(function(p){return Math.hypot((p[0]-c[0])*89000,(p[1]-c[1])*111000)<24})}
-Object.keys(TR).forEach(function(k){TR[k].forEach(function(g){for(var i=2;i<g.length;i+=2){var c=ll(g,g[i],g[i+1]);if(Math.hypot((c[0]-27.289184)*89000,(c[1]-36.893647)*111320)<14)continue;if(c[0]>=27.28815&&c[0]<=27.28902&&c[1]>=36.89295&&c[1]<=36.89355)continue;var f0=F.length,g0=G2.length;tree(k,c);
+var PLAKA_PINES=[];
+function isPlakaForest(k,g){return k==='pine'&&g[0]===27.0692&&g[1]===36.7894}
+Object.keys(TR).forEach(function(k){TR[k].forEach(function(g){for(var i=2;i<g.length;i+=2){var c=ll(g,g[i],g[i+1]);if(isPlakaForest(k,g)){
+   var px=(c[0]-27.0672551)*89000,pz=(36.7892304-c[1])*111000;
+   var ps=.85+rnd()*.4;rnd(); // preserve the random sequence for trees elsewhere
+   if(Math.abs(px)>20||Math.abs(pz)>18)PLAKA_PINES.push({p:c,s:ps});
+   continue;
+ }
+ if(Math.hypot((c[0]-27.289184)*89000,(c[1]-36.893647)*111320)<14)continue;if(c[0]>=27.28815&&c[0]<=27.28902&&c[1]>=36.89295&&c[1]<=36.89355)continue;var f0=F.length,g0=G2.length;tree(k,c);
   if(k==='palm'?isPalm3d(g,i):nearPalm(c)){OLDF=OLDF.concat(F.splice(f0));OLDG=OLDG.concat(G2.splice(g0));if(k==='palm'&&PALMS.some(function(p){return p[0]===c[0]&&p[1]===c[1]}))shadow(c,4.2)}}})});
 // Plane tree of Hippocrates
 var HP=[27.29095,36.89476];shadow(HP,12);
@@ -3337,6 +3345,81 @@ function mkGeo(T, fn){
   return geo;
 }
 
+function plakaTurkishPines(T,g,list,detail){
+        var seed=326;
+        function rnd(){seed=(seed*16807)%2147483647;return (seed-1)/2147483646}
+        function limb(a,b,r0,r1,color,sides){
+          var va=new T.Vector3(a[0],a[1],a[2]),vb=new T.Vector3(b[0],b[1],b[2]);
+          var d=vb.clone().sub(va),len=d.length();
+          var geo=new T.CylinderGeometry(r1,r0,len,detail?(sides||7):Math.min(5,sides||5),1);
+          geo.applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),d.normalize()));
+          var m=va.add(vb).multiplyScalar(.5);
+          g.add(geo,color,m.x,m.y,m.z,0,0,0);
+        }
+        var greens=['#315F36','#3D6E3B','#477D40','#548A45','#628F48','#365F3D','#4D7840'];
+        function needles(c,rx,ry,rz){
+          var geo=detail?new T.IcosahedronGeometry(1,1):new T.DodecahedronGeometry(1,0);
+          var pos=geo.attributes.position;
+          for(var i=0;i<pos.count;i++){
+            var x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i);
+            var wobble=1+.13*Math.sin(x*7.1+z*4.3+y*5.7+c[0]);
+            pos.setXYZ(i,x*rx*wobble,y*ry*wobble,z*rz*wobble);
+          }
+          geo.computeVertexNormals();
+          g.add(geo,greens[Math.floor(rnd()*greens.length)],c[0],c[1],c[2],0,rnd()*6.28,0);
+          // Small radiating sprays give the outer foliage a feathery pine-needle edge.
+          for(var j=0;j<(detail?3:1);j++){
+            var an=rnd()*Math.PI*2;
+            var p=[c[0]+Math.cos(an)*rx*.65,c[1]+(rnd()-.35)*ry*.7,c[2]+Math.sin(an)*rz*.65];
+            var q=[c[0]+Math.cos(an)*rx*1.30,c[1]+ry*(.15+rnd()*.5),c[2]+Math.sin(an)*rz*1.30];
+            limb(p,q,.25,.025,greens[1+Math.floor(rnd()*5)],4);
+          }
+        }
+        var trees=list||[[-12,-10,14.5],[-4,-11,16],[5,-10,13.8],[12,-8,15],[-13,6,12.8],[11,7,13.5],[0,-5,13.2],[-8,-5.5,12],[8,-3.5,11.8]];
+        var leans=[[.09,.03],[-.06,.06],[.04,-.08],[-.10,-.02],[.07,.07],[-.08,.04],[-.03,-.04],[.05,.02],[.08,-.05]];
+        trees.forEach(function(t,ti){
+          if(t.length>3)ti=t[3];
+          var x=t[0],z=t[1],h=t[2],lx=leans[ti][0],lz=leans[ti][1];
+          function trunk(f){
+            var bend=Math.sin(f*Math.PI*1.35+ti)*.20*Math.min(1,f*4);
+            return [x+lx*h*f+bend, .35+h*f, z+lz*h*f+Math.sin(f*4+ti*2)*.16*Math.min(1,f*4)];
+          }
+          var base=trunk(0);
+          limb([x,-.6,z],base,.40,.38,'#6F5845',8);
+          var stops=[0,.16,.35,.53,.69,.83,.94];
+          for(var i=0;i<stops.length-1;i++){
+            var f0=stops[i],f1=stops[i+1];
+            var col=i===0?'#756454':i===1?'#80614B':i===2?'#8B5D43':i%2?'#A16949':'#985F43';
+            limb(trunk(f0),trunk(f1),.38*(1-f0*.91),.38*(1-f1*.91),col,8);
+          }
+          var levels=[.47,.60,.72,.82];
+          var rot=ti*2.17;
+          levels.forEach(function(f,li){
+            var count=li===1?3:2;
+            for(var j=0;j<count;j++){
+              var an=rot+li*1.85+j*Math.PI*2/count+(rnd()-.5)*.45;
+              var reach=(3.85-li*.52)*(.82+rnd()*.30);
+              var from=trunk(Math.min(.9,f+(j%2)*.018));
+              var mid=[from[0]+Math.cos(an)*reach*.52,from[1]+.45+rnd()*.35,from[2]+Math.sin(an)*reach*.52];
+              var tip=[from[0]+Math.cos(an)*reach,Math.min(.35+h-.8,from[1]+1.25+rnd()*.85),from[2]+Math.sin(an)*reach*.88];
+              limb(from,mid,li<2?.17:.12,.10,li<2?'#875B42':'#9B684B',6);
+              limb(mid,tip,.10,.035,'#A16D4D',5);
+              var an2=an+(j%2?.65:-.65);
+              var fork=[mid[0]+Math.cos(an2)*reach*.43,mid[1]+.65+rnd()*.4,mid[2]+Math.sin(an2)*reach*.43];
+              limb(mid,fork,.08,.025,'#9C6848',5);
+              var size=1.02+rnd()*.25;
+              needles([tip[0],tip[1]+.18,tip[2]],1.35*size,.72*size,1.12*size);
+              needles([fork[0],fork[1]+.16,fork[2]],1.02*size,.65*size,.94*size);
+              if((li+j)%2===0)needles([tip[0]-Math.cos(an)*.45,tip[1]+.72,tip[2]-Math.sin(an)*.35],.88,.57,.82);
+            }
+          });
+          var top=trunk(1);
+          needles(top,1.30,.92,1.15);
+          needles([top[0]+.75,top[1]-.55,top[2]-.35],.95,.65,.85);
+          needles([top[0]-.65,top[1]-.40,top[2]+.45],.90,.62,.88);
+        });
+      }
+
 function buildIslandLandmarks(T){
   var WH='#FAF7F0',CR='#EDE4D3',CR2='#DFD3BC',ST='#CBB795',ST2='#B8A17C',ST3='#E4D5B8',MB='#F7F4EC',MB2='#E6DFCD',
       RF='#B6593C',RF2='#C96A4A',BL='#1E64BE',BL2='#2C78D4',DK='#26201A',GR='#567846',PAV='#DDD2BC',OC='#D39169',
@@ -3931,7 +4014,7 @@ function buildIslandLandmarks(T){
     })},
 
     {id:'plaka', p:[27.0672551,36.7892304], r:0, s:1, geo:mkGeo(T,function(g){
-      // Plaka Peacock Forest: lush Mediterranean umbrella pines, wooden picnic shelter & colorful stylized peacocks!
+      // Plaka Peacock Forest: tall Turkish pines (Pinus brutia), wooden picnic shelter & colorful stylized peacocks!
       g.box(-16,-3,-14, 16,0.35,14, '#7A8E59');
       // Small forest stream / pond
       g.box(-12,0.35,-2, 12,0.48,1.8, TURQ);
@@ -3939,8 +4022,8 @@ function buildIslandLandmarks(T){
       g.box(-4,0.35,4, 4,0.7,9.5, '#A07850');
       [[-3.5,4.5],[3.5,4.5],[-3.5,9],[3.5,9]].forEach(function(p){g.cyl(.2,.22,3.2,6,'#7A5636',p[0],2.2,p[1])});
       g.roof(-4.5,3.5, 4.5,10.0, 3.8,5.4, false, '#8A5E3B', '#9E6E47');
-      // Lush umbrella pine grove
-      [[-12,-10,12],[-4,-11,13],[5,-10,11.5],[12,-8,11],[-13,6,11],[11,7,12],[0,-5,10.5]].forEach(function(t){g.pine(t[0],0.35,t[1],t[2])});
+      // Turkish pines (Pinus brutia): tall, leaning, forked trunks and open, layered needle crowns
+      plakaTurkishPines(T,g,null,true);
       // Stylized blue-green peacocks with fanned turquoise-gold tails!
       [[-6,3.2],[6,3.8],[2,-3.2],[-8,-4.5]].forEach(function(pk){
         g.add(new T.SphereGeometry(.55,8,6),'#1964A8',pk[0],1.1,pk[1],0,0,0,1.2,.85,.85);
@@ -4212,6 +4295,44 @@ function buildIslandLandmarks(T){
   for(var ii=17;ii<extraLms.length;ii++){if(extraLms[ii].id)registerMesh(extraLms[ii].id,extraLms[ii].p,extraLms[ii].mesh)}
   // All 68 sights now use custom Three.js 3D models registered via registerMesh.
   landmarkModels.forEach(function(m){S.forEach(function(s){if(s.id===m.id)s.customPin=true})});
+  // Replace the entire surrounding Plaka forest with the same Turkish pines.
+  (function(){
+    var variants=3,groups=[[],[],[]];
+    PLAKA_PINES.forEach(function(p,i){groups[i%variants].push(p)});
+    var meshes=[],obj=new T.Object3D();
+    groups.forEach(function(group,v){
+      var geo=mkGeo(T,function(g){plakaTurkishPines(T,g,[[0,0,13+v*1.5,v*2]],false)});
+      // Offset the trunk base to the forest ground.
+      geo.translate(0,-.35,0);
+      var mesh=new T.InstancedMesh(geo,sharedLmMat,group.length);
+      mesh.name='plaka-pinus-brutia';
+      mesh.frustumCulled=false;
+      scene.add(mesh);meshes.push(mesh);
+      group.forEach(function(p,i){
+        var m=maplibregl.MercatorCoordinate.fromLngLat(p.p,0);
+        p.x=(m.x-O.x)/sc;p.z=(m.y-O.y)/sc;p.e=null;
+      });
+    });
+    var previousGround=ground;
+    ground=function(){
+      var ch=previousGround();
+      groups.forEach(function(group,v){
+        var changed=false;
+        group.forEach(function(p,i){
+          var e=map.queryTerrainElevation(p.p)||0;
+          if(p.e===null||Math.abs(p.e-e)>=.05){
+            p.e=e;obj.position.set(p.x,e,p.z);
+            obj.rotation.set(0,i*2.399+v,0);
+            obj.scale.set(1.05+p.s*.25,1.0+p.s*.35,1.05+p.s*.25);
+            obj.updateMatrix();meshes[v].setMatrixAt(i,obj.matrix);
+            changed=true;
+          }
+        });
+        if(changed){meshes[v].instanceMatrix.needsUpdate=true;ch=true}
+      });
+      return ch;
+    };
+  })();
   var traffic=addTraffic(T,scene,mat,O,sc);
   map.addLayer({id:'palms3d',type:'custom',renderingMode:'3d',
     onAdd:function(m,gl){ren=new T.WebGLRenderer({canvas:m.getCanvas(),context:gl,antialias:true});ren.autoClear=false;ground()},
