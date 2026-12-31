@@ -916,10 +916,27 @@ window.HK_PAGE = {
       + '<a class="book-btn" href="busplanner.html?to=sight-zia#to=sight-zia" data-no-swipe="1">Open de busplanner</a>'
       + '</div>';
   }
+  function transferSortPrice(opt) {
+    var slots = [];
+    if (opt.coverageMode === "per_town") {
+      var data = window.HK_ZIA_STORE.load();
+      (data.locations || []).forEach(function (loc) {
+        var slot = opt.townPrices && opt.townPrices[loc.id];
+        if (slot && slot.on) slots.push(slot);
+      });
+    } else if (opt.allPrice) {
+      slots.push(opt.allPrice);
+    }
+    var prices = slots.map(function (slot) { return validPrice(slot.retour); }).filter(function (n) { return n != null; });
+    if (!prices.length && opt.hasSinglePrice) {
+      prices = slots.map(function (slot) { return validPrice(slot.single); }).filter(function (n) { return n != null; });
+    }
+    return prices.length ? Math.min.apply(null, prices) : null;
+  }
   function buildCards() {
     var cards = [];
     privateOptions().forEach(function (opt) {
-      cards.push({ kind: "prive", html: privateHtml(opt), fav: "zia-dag:" + opt.id, name: transferLabel(opt), photo: opt.photo });
+      cards.push({ kind: "prive", html: privateHtml(opt), fav: "zia-dag:" + opt.id, name: transferLabel(opt), photo: opt.photo, sortPrice: transferSortPrice(opt) });
     });
     Object.keys(RENTAL_PAGES).forEach(function (key) {
       var cfg = RENTAL_PAGES[key];
@@ -927,10 +944,23 @@ window.HK_PAGE = {
         var view = rentalViews[key];
         if (!view) return;
         var href = cfg.page + "?" + cfg.param + "=" + encodeURIComponent(item.id);
-        cards.push({ kind: cfg.kind, rentalKey: key, rental: item, html: view.render(item), name: item.title, photo: item.photo_url, href: href });
+        cards.push({ kind: cfg.kind, rentalKey: key, rental: item, html: view.render(item), name: item.title, photo: item.photo_url, href: href, sortPrice: dayPrice(item) });
       });
     });
     cards.push({ kind: "bus", html: busHtml(), fav: "zia-dag-bus", name: "Bus naar Zia", photo: "img/hk/taxi-bus.jpg", href: "busplanner.html?to=sight-zia#to=sight-zia" });
+
+    /* Alleen voor de volgorde; ontbrekende prijzen blijven ontbrekend op de kaarten. */
+    var rank = { bus: 0, ebike: 1, scooter: 2, auto: 3, prive: 4 };
+    var fallback = { bus: 0, ebike: 25, scooter: 35, auto: 65, prive: 90 };
+    function sortKey(card) {
+      if (card.kind === "bus") return 0;
+      return card.sortPrice != null ? card.sortPrice : fallback[card.kind];
+    }
+    cards.forEach(function (card, i) { card.originalIndex = i; });
+    cards.sort(function (a, b) {
+      if (a.kind === "bus" || b.kind === "bus") return a.kind === b.kind ? 0 : (a.kind === "bus" ? -1 : 1);
+      return (sortKey(a) - sortKey(b)) || (rank[a.kind] - rank[b.kind]) || (a.originalIndex - b.originalIndex);
+    });
     state.cards = cards;
   }
   function placeCards() {
