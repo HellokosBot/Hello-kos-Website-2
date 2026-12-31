@@ -5,11 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" type="image/png" href="img/hk/push-icon-180.png">
-<script>
-  if (new URLSearchParams(window.location.search).get("demo") !== "scroll") {
-    document.documentElement.classList.add("demo-peek");
-  }
-</script>
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#ffffff">
 <title>Glazen boot – preview – Hello Kos</title>
@@ -57,7 +52,7 @@ html, body { background: #fff; color-scheme: light; font-family: "Manrope", "Seg
 
 /* Pickup location dropdown button */
 .zia-deck-wrap, .loc-dd { position: relative; z-index: 2; }
-.loc-dd { position: relative; z-index: 20; margin: 0 0 9px; }
+.loc-dd { position: relative; z-index: 20; margin: 18px 0 9px; }
 .loc-btn {
   width: 100%; display: flex; align-items: center; gap: 8px;
   padding: 8px 12px; border-radius: 14px; border: 1.5px solid #12393b;
@@ -442,12 +437,6 @@ a.book-btn { text-decoration: none; }
 @media (max-height: 750px), (max-width: 370px) { .phone.lb-page .tn .zia-card .card-photo { height: 238px; } }
 .card-photo > img.pos-yellow { object-position: center 57%; }
 .card-photo > img.pos-dory { object-position: center 30%; }
-/* Peek demo: show the beginning of the story below the deck */
-html.demo-peek .phone.lb-page .zia-story { margin-top: 10px; padding-top: 10px; border-top-left-radius: 16px; border-top-right-radius: 16px; }
-html.demo-peek .phone.lb-page .zia-story h2 { font-size: min(1.3rem, 5.1vw); line-height: 1.2; white-space: nowrap; }
-html.demo-peek .phone.lb-page .tn .zia-card .card-photo { height: 268px; }
-@media (max-height: 800px) { html.demo-peek .phone.lb-page .tn .zia-card .card-photo { height: 218px; } }
-@media (max-width: 370px) { html.demo-peek .phone.lb-page .tn .zia-card .card-photo { height: 190px; } }
 </style>
 <link rel="stylesheet" href="hk-click.css?v=2">
 </head>
@@ -890,15 +879,21 @@ window.HK_GLAZENBOOT = {
       active.style.transform = "";
     }
   }
-  var scrollDemo = new URLSearchParams(window.location.search).get("demo") === "scroll";
+  var DECK_TOP = 10;
+  var DECK_BOTTOM = 12;
+  var fitPending = false;
+  var fitFrame = null;
 
   function visibleBottom() {
-    var viewport = window.innerHeight;
+    var viewport = window.innerHeight || document.documentElement.clientHeight;
     var dock = document.querySelector(".dock");
     if (dock) {
       var ds = getComputedStyle(dock);
       var dr = dock.getBoundingClientRect();
-      if (ds.display !== "none" && ds.visibility !== "hidden" && dr.height > 0 && dr.top > 0 && dr.top < viewport) viewport = dr.top;
+      if (ds.display !== "none" && ds.visibility !== "hidden" && dr.height > 0) {
+        if (dr.top > 0 && dr.top < viewport) viewport = dr.top;
+        else if (dr.top <= 0 || dr.top >= viewport) viewport -= dr.height;
+      }
     }
     return viewport;
   }
@@ -908,26 +903,42 @@ window.HK_GLAZENBOOT = {
   }
   function deckTarget() {
     var top = document.getElementById("locDd").getBoundingClientRect().top + window.scrollY;
-    return clampScroll(top - (scrollDemo ? 10 : 8));
+    return clampScroll(top - DECK_TOP);
   }
-  function fitPeek() {
-    if (scrollDemo) return;
+  function fitDeck(fromPlacement) {
+    var loc = document.getElementById("locDd");
     var card = document.querySelector(".zia-card.is-active");
-    var story = document.getElementById("ziaStory");
-    if (!card || !story) return;
+    if (!loc || !card) return;
     var photo = card.querySelector(".card-photo");
     if (!photo) return;
-    // Keep the top of the story and its heading visible on both cards.
-    card.style.height = "";
-    var ddTop = document.getElementById("locDd").getBoundingClientRect().top;
-    var storyTop = story.getBoundingClientRect().top;
-    var available = visibleBottom() - 8;
-    var desiredStory = ddTop + available - 46;
-    var diff = desiredStory - storyTop;
-    var current = parseFloat(getComputedStyle(photo).height);
-    if (Number.isFinite(current)) {
-      photo.style.setProperty("height", Math.round(Math.max(120, current + diff)) + "px", "important");
+    if (card.classList.contains("is-dragging") || (state.busy && fromPlacement !== true)) {
+      fitPending = true;
+      return;
     }
+    fitPending = false;
+    // Measure the untransformed deck wrapper, leaving any card transform untouched.
+    var deck = card.closest(".zia-deck-wrap");
+    var nav = document.getElementById("deckNav");
+    var stage = document.getElementById("ziaStage");
+    var end = nav && getComputedStyle(nav).display !== "none" ? nav : stage;
+    if (!deck || !end) return;
+    var available = visibleBottom() - DECK_TOP - DECK_BOTTOM;
+    var top = loc.getBoundingClientRect().top;
+    var bottom = Math.max(deck.getBoundingClientRect().bottom, end.getBoundingClientRect().bottom);
+    var current = parseFloat(getComputedStyle(photo).height);
+    if (!Number.isFinite(current)) return;
+    var next = Math.floor(Math.max(140, Math.min(320, current + available - (bottom - top))));
+    if (Math.abs(current - next) >= 1) photo.style.setProperty("height", next + "px", "important");
+  }
+  function flushFit() {
+    if (fitPending) fitDeck();
+  }
+
+  var introScrolls = [window.scrollY];
+  function introScrollTo(y) {
+    window.scrollTo(0, y);
+    introScrolls.push(window.scrollY);
+    if (introScrolls.length > 120) introScrolls.shift();
   }
   function animateScroll(target, duration, done) {
     if (state.hintDone) return;
@@ -939,7 +950,7 @@ window.HK_GLAZENBOOT = {
       if (began === null) began = now;
       var t = Math.min(1, (now - began) / duration);
       var eased = t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
-      window.scrollTo(0, startY + (target - startY) * eased);
+      introScrollTo(startY + (target - startY) * eased);
       if (t < 1) introScrollFrame = requestAnimationFrame(frame);
       else {
         introScrollFrame = null;
@@ -951,7 +962,7 @@ window.HK_GLAZENBOOT = {
   function centerDeck(done) {
     var target = deckTarget();
     if (Math.abs(target - window.scrollY) < 2) { if (done) done(); return; }
-    animateScroll(target, 600, done);
+    animateScroll(target, 700, done);
   }
   function wiggle() {
     state.hintTimer = null;
@@ -974,48 +985,73 @@ window.HK_GLAZENBOOT = {
   function playHint() {
     if (introStarted) return;
     introStarted = true;
-    fitPeek();
+    fitDeck();
     if (state.hintDone || !state.cards.length) return;
     if (reducedMotion()) {
       window.scrollTo(0, deckTarget());
       state.hintDone = true;
       return;
     }
-    if (scrollDemo) {
-      var story = document.getElementById("ziaStory");
+    var story = document.getElementById("ziaStory");
+    state.hintTimer = setTimeout(function () {
+      state.hintTimer = null;
+      if (state.hintDone) return;
+      if (reducedMotion()) {
+        window.scrollTo(0, deckTarget());
+        state.hintDone = true;
+        return;
+      }
+      fitDeck();
       if (!story) { centerDeck(wiggle); return; }
-      state.hintTimer = setTimeout(function () {
-        state.hintTimer = null;
-        if (state.hintDone) return;
-        var storyY = story.getBoundingClientRect().top + window.scrollY;
-        // Put the story heading and its first lines in the middle of the screen.
-        var target = clampScroll(storyY - Math.max(60, visibleBottom() - 260));
-        animateScroll(target, 550, function () {
-          state.hintTimer = setTimeout(function () {
-            state.hintTimer = null;
-            animateScroll(deckTarget(), 600, wiggle);
-          }, 350);
-        });
-      }, 250);
-      return;
-    }
-    centerDeck(function () {
-      if (!state.hintDone) wiggle();
-    });
+      var opening = story.querySelector("p") || story;
+      // Scroll only as far as needed to reveal the heading and opening paragraph.
+      var openingEnd = opening.getBoundingClientRect().bottom + window.scrollY;
+      var target = clampScroll(openingEnd - visibleBottom() + 20);
+      animateScroll(Math.max(window.scrollY, target), 700, function () {
+        state.hintTimer = setTimeout(function () {
+          state.hintTimer = null;
+          if (state.hintDone) return;
+          fitDeck();
+          centerDeck(function () {
+            fitDeck();
+            wiggle();
+          });
+        }, 850);
+      });
+    }, 400);
   }
-  ["touchstart", "pointerdown", "wheel", "click"].forEach(function (name) {
+  ["touchstart", "touchmove", "pointerdown", "wheel", "click"].forEach(function (name) {
     window.addEventListener(name, function () {
       if (!state.hintDone || introScrollFrame !== null) stopHint();
     }, { passive: true, capture: true });
   });
-  function refitPeek() {
-    var card = document.querySelector(".zia-card.is-active");
-    if (card && (card.style.transform || card.classList.contains("is-dragging"))) return;
-    fitPeek();
+  window.addEventListener("keydown", function (e) {
+    if (["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " ", "Escape"].indexOf(e.key) !== -1) {
+      if (!state.hintDone || introScrollFrame !== null) stopHint();
+    }
+  }, { passive: true, capture: true });
+  window.addEventListener("scroll", function () {
+    if (state.hintDone) return;
+    var y = window.scrollY;
+    var expected = introScrolls.some(function (p) { return Math.abs(p - y) <= 1.5; });
+    if (!expected) stopHint();
+  }, { passive: true });
+
+  function refitDeck() {
+    if (fitFrame !== null) return;
+    fitFrame = requestAnimationFrame(function () {
+      fitFrame = null;
+      fitDeck();
+    });
   }
-  window.addEventListener("resize", refitPeek);
-  window.addEventListener("load", refitPeek);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(refitPeek);
+  window.addEventListener("resize", refitDeck);
+  window.addEventListener("orientationchange", refitDeck);
+  window.addEventListener("load", refitDeck);
+  if (window.visualViewport) window.visualViewport.addEventListener("resize", refitDeck);
+  if (document.fonts) {
+    if (document.fonts.ready) document.fonts.ready.then(refitDeck);
+    if (document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", refitDeck);
+  }
 
   function placeCards() {
     var cards = Array.from(document.querySelectorAll(".zia-card"));
@@ -1029,7 +1065,7 @@ window.HK_GLAZENBOOT = {
       card.setAttribute("aria-hidden", on ? "false" : "true");
     });
     document.getElementById("deckCounter").textContent = n ? (state.index + 1) + " / " + n : "0 / 0";
-    fitPeek();
+    fitDeck(true);
     document.querySelectorAll(".deck-dot").forEach(function (d, i) { d.classList.toggle("active", i === state.index); });
   }
   function step(dir) {
@@ -1063,6 +1099,7 @@ window.HK_GLAZENBOOT = {
         if (generation !== deckGeneration) return;
         if (next) { next.style.transition = ""; next.style.transform = ""; next.style.opacity = ""; }
         state.busy = false;
+        flushFit();
       }, 230);
     }, 220);
   }
@@ -1098,6 +1135,7 @@ window.HK_GLAZENBOOT = {
         card.style.transform = "translate3d(0,0,0)";
       }
       dx = 0; locked = null;
+      flushFit();
     }
     card.addEventListener("pointerup", end);
     card.addEventListener("pointercancel", end);
