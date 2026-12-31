@@ -1,0 +1,25 @@
+name: Decode Moutza preview video
+on:
+  push:
+    branches:
+      - preview-moutza-parta-voice
+    paths:
+      - .github/workflows/decode-moutza-parta.yml
+permissions:
+  contents: write
+jobs:
+  decode:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Decode and verify video
+        run: |
+          set -euo pipefail
+          base64 -d img/hk/moutza-parta-preview.mp4.b64 > img/hk/moutza-parta-preview.mp4
+          test "$(git hash-object img/hk/moutza-parta-preview.mp4)" = "1e7f34d01f9a100dd215bd6f04f6bd8bb6ab1152"
+          git rm img/hk/moutza-parta-preview.mp4.b64 .github/workflows/decode-moutza-parta.yml
+          git add img/hk/moutza-parta-preview.mp4
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Sla Moutza-voorbeelvideo op als binair MP4-bestand"
+          git push origin HEAD:preview-moutza-parta-voice
