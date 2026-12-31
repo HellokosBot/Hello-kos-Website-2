@@ -101,7 +101,7 @@
       e.stopPropagation();
       var oldMenu = document.getElementById("themeMenu");
       if (oldMenu) oldMenu.hidden = true;
-      window.location.href = "preview-3d-kos-explorer.html";
+      window.location.href = "3d-kos.html";
     });
     document.addEventListener("hk-lang", function () {
       render3DNav();
