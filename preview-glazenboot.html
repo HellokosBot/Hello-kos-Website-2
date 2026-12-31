@@ -4,6 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/png" href="img/hk/push-icon-180.png">
+<script>
+  if (new URLSearchParams(window.location.search).get("demo") !== "scroll") {
+    document.documentElement.classList.add("demo-peek");
+  }
+</script>
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#ffffff">
 <title>Glazen boot – preview – Hello Kos</title>
@@ -436,6 +442,12 @@ a.book-btn { text-decoration: none; }
 @media (max-height: 750px), (max-width: 370px) { .phone.lb-page .tn .zia-card .card-photo { height: 238px; } }
 .card-photo > img.pos-yellow { object-position: center 57%; }
 .card-photo > img.pos-dory { object-position: center 30%; }
+/* Peek demo: show the beginning of the story below the deck */
+html.demo-peek .phone.lb-page .zia-story { margin-top: 10px; padding-top: 10px; border-top-left-radius: 16px; border-top-right-radius: 16px; }
+html.demo-peek .phone.lb-page .zia-story h2 { font-size: min(1.3rem, 5.1vw); line-height: 1.2; white-space: nowrap; }
+html.demo-peek .phone.lb-page .tn .zia-card .card-photo { height: 268px; }
+@media (max-height: 800px) { html.demo-peek .phone.lb-page .tn .zia-card .card-photo { height: 218px; } }
+@media (max-width: 370px) { html.demo-peek .phone.lb-page .tn .zia-card .card-photo { height: 190px; } }
 </style>
 <link rel="stylesheet" href="hk-click.css?v=2">
 </head>
@@ -878,12 +890,9 @@ window.HK_GLAZENBOOT = {
       active.style.transform = "";
     }
   }
-  function centerDeck() {
-    var deck = document.querySelector(".zia-deck-wrap");
-    if (!deck) return;
-    var deckRect = deck.getBoundingClientRect();
-    var ddTop = document.getElementById("locDd").getBoundingClientRect().top;
-    var rect = { top: ddTop, bottom: deckRect.bottom, height: deckRect.bottom - ddTop };
+  var scrollDemo = new URLSearchParams(window.location.search).get("demo") === "scroll";
+
+  function visibleBottom() {
     var viewport = window.innerHeight;
     var dock = document.querySelector(".dock");
     if (dock) {
@@ -891,51 +900,123 @@ window.HK_GLAZENBOOT = {
       var dr = dock.getBoundingClientRect();
       if (ds.display !== "none" && ds.visibility !== "hidden" && dr.height > 0 && dr.top > 0 && dr.top < viewport) viewport = dr.top;
     }
-    var offset = 10;
-    var startY = window.scrollY;
+    return viewport;
+  }
+  function clampScroll(y) {
     var maxY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-    var target = Math.max(0, Math.min(maxY, startY + rect.top - offset));
-    if (Math.abs(target - startY) < 2) return;
+    return Math.max(0, Math.min(maxY, y));
+  }
+  function deckTarget() {
+    var top = document.getElementById("locDd").getBoundingClientRect().top + window.scrollY;
+    return clampScroll(top - (scrollDemo ? 10 : 8));
+  }
+  function fitPeek() {
+    if (scrollDemo) return;
+    var card = document.querySelector(".zia-card.is-active");
+    var story = document.getElementById("ziaStory");
+    if (!card || !story) return;
+    var photo = card.querySelector(".card-photo");
+    if (!photo) return;
+    // Keep the top of the story and its heading visible on both cards.
+    card.style.height = "";
+    var ddTop = document.getElementById("locDd").getBoundingClientRect().top;
+    var storyTop = story.getBoundingClientRect().top;
+    var available = visibleBottom() - 8;
+    var desiredStory = ddTop + available - 46;
+    var diff = desiredStory - storyTop;
+    var current = parseFloat(getComputedStyle(photo).height);
+    if (Number.isFinite(current)) {
+      photo.style.setProperty("height", Math.round(Math.max(120, current + diff)) + "px", "important");
+    }
+  }
+  function animateScroll(target, duration, done) {
+    if (state.hintDone) return;
+    var startY = window.scrollY;
     var began = null;
+    stopIntroScroll();
     function frame(now) {
+      if (state.hintDone) { introScrollFrame = null; return; }
       if (began === null) began = now;
-      var t = Math.min(1, (now - began) / 600);
+      var t = Math.min(1, (now - began) / duration);
       var eased = t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
       window.scrollTo(0, startY + (target - startY) * eased);
       if (t < 1) introScrollFrame = requestAnimationFrame(frame);
-      else introScrollFrame = null;
+      else {
+        introScrollFrame = null;
+        if (done) done();
+      }
     }
     introScrollFrame = requestAnimationFrame(frame);
+  }
+  function centerDeck(done) {
+    var target = deckTarget();
+    if (Math.abs(target - window.scrollY) < 2) { if (done) done(); return; }
+    animateScroll(target, 600, done);
+  }
+  function wiggle() {
+    state.hintTimer = null;
+    var card = document.querySelector(".zia-card.is-active");
+    if (!card || state.hintDone || reducedMotion() || state.cards.length <= 1) return;
+    if (card.animate) {
+      state.hintAnimation = card.animate([
+        { transform: "translate3d(0,0,0) rotate(0deg)", offset: 0, easing: "ease-in-out" },
+        { transform: "translate3d(-18px,0,0) rotate(-1.8deg)", offset: .28, easing: "ease-in-out" },
+        { transform: "translate3d(18px,0,0) rotate(1.8deg)", offset: .68, easing: "ease-in-out" },
+        { transform: "translate3d(0,0,0) rotate(0deg)", offset: 1 }
+      ], { duration: 1100, fill: "none" });
+    }
+    state.hintTimer = setTimeout(function () {
+      state.hintTimer = null;
+      state.hintAnimation = null;
+      state.hintDone = true;
+    }, 1100);
   }
   function playHint() {
     if (introStarted) return;
     introStarted = true;
-    if (state.hintDone || reducedMotion() || !state.cards.length) return;
-    centerDeck();
-    if (state.cards.length <= 1) return;
-    state.hintTimer = setTimeout(function () {
-      var card = document.querySelector(".zia-card.is-active");
-      if (!card || state.hintDone || reducedMotion()) { state.hintTimer = null; return; }
-      if (card.animate) {
-        state.hintAnimation = card.animate([
-          { transform: "translate3d(0,0,0) rotate(0deg)", offset: 0, easing: "ease-in-out" },
-          { transform: "translate3d(-18px,0,0) rotate(-1.8deg)", offset: .28, easing: "ease-in-out" },
-          { transform: "translate3d(18px,0,0) rotate(1.8deg)", offset: .68, easing: "ease-in-out" },
-          { transform: "translate3d(0,0,0) rotate(0deg)", offset: 1 }
-        ], { duration: 1100, fill: "none" });
-      }
+    fitPeek();
+    if (state.hintDone || !state.cards.length) return;
+    if (reducedMotion()) {
+      window.scrollTo(0, deckTarget());
+      state.hintDone = true;
+      return;
+    }
+    if (scrollDemo) {
+      var story = document.getElementById("ziaStory");
+      if (!story) { centerDeck(wiggle); return; }
       state.hintTimer = setTimeout(function () {
         state.hintTimer = null;
-        state.hintAnimation = null;
-        state.hintDone = true;
-      }, 1100);
-    }, 500);
+        if (state.hintDone) return;
+        var storyY = story.getBoundingClientRect().top + window.scrollY;
+        // Put the story heading and its first lines in the middle of the screen.
+        var target = clampScroll(storyY - Math.max(60, visibleBottom() - 260));
+        animateScroll(target, 550, function () {
+          state.hintTimer = setTimeout(function () {
+            state.hintTimer = null;
+            animateScroll(deckTarget(), 600, wiggle);
+          }, 350);
+        });
+      }, 250);
+      return;
+    }
+    centerDeck(function () {
+      if (!state.hintDone) wiggle();
+    });
   }
-  ["touchstart", "pointerdown", "wheel"].forEach(function (name) {
+  ["touchstart", "pointerdown", "wheel", "click"].forEach(function (name) {
     window.addEventListener(name, function () {
       if (!state.hintDone || introScrollFrame !== null) stopHint();
     }, { passive: true, capture: true });
   });
+  function refitPeek() {
+    var card = document.querySelector(".zia-card.is-active");
+    if (card && (card.style.transform || card.classList.contains("is-dragging"))) return;
+    fitPeek();
+  }
+  window.addEventListener("resize", refitPeek);
+  window.addEventListener("load", refitPeek);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(refitPeek);
+
   function placeCards() {
     var cards = Array.from(document.querySelectorAll(".zia-card"));
     var n = cards.length;
@@ -948,6 +1029,7 @@ window.HK_GLAZENBOOT = {
       card.setAttribute("aria-hidden", on ? "false" : "true");
     });
     document.getElementById("deckCounter").textContent = n ? (state.index + 1) + " / " + n : "0 / 0";
+    fitPeek();
     document.querySelectorAll(".deck-dot").forEach(function (d, i) { d.classList.toggle("active", i === state.index); });
   }
   function step(dir) {
