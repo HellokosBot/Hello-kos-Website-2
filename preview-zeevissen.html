@@ -356,6 +356,13 @@ a.book-btn { text-decoration: none; }
 .zia-card .t-row { grid-template-columns: 1fr; gap: 1px; padding: 3px 0; font-size: .76rem; }
 .zia-card .t-hrs { font-size: .86rem; text-align: left; }
 .phone.lb-page .tn .zia-card .card-photo { height: 225px; }
+
+.phone.lb-page .tn .empty-deck { margin: 0; padding: 28px 20px; background: #fffdf8; border: 1px solid #ded2b5; border-radius: 18px; color: #12393b; text-align: center; box-shadow: 0 3px 10px rgba(45, 36, 18, .08); }
+.phone.lb-page .tn .empty-deck strong { display: block; font-size: .98rem; line-height: 1.4; font-weight: 800; margin-bottom: 7px; }
+.phone.lb-page .tn .empty-deck span { display: block; font-size: .86rem; line-height: 1.45; color: #5a5340; }
+.zia-card .card-cols.no-prices { grid-template-columns: minmax(0, 1fr); }
+.zia-card .p-unit { min-width: 0; }
+.zia-card .p-unit-txt { max-width: 100%; overflow-wrap: anywhere; }
 </style>
 <link rel="stylesheet" href="hk-click.css?v=2">
 </head>
@@ -377,7 +384,7 @@ a.book-btn { text-decoration: none; }
       <div class="loc-dd" id="locDd">
         <button type="button" class="loc-btn" id="locBtn" aria-haspopup="listbox" aria-expanded="false">
           <svg class="pin" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg>
-          <span class="loc-btn-txt"><span class="loc-btn-lbl">Kies vertrekhaven</span><span class="loc-btn-val" id="locBtnVal"></span></span>
+          <span class="loc-btn-txt"><span class="loc-btn-lbl">Kies haven van vertrek</span><span class="loc-btn-val" id="locBtnVal"></span></span>
           <span class="loc-chev" aria-hidden="true">▾</span>
         </button>
         <div class="loc-menu" id="locMenu" role="listbox" hidden></div>
@@ -398,11 +405,11 @@ a.book-btn { text-decoration: none; }
 
       <section class="zia-story" id="ziaStory" aria-labelledby="zia-story-title">
         <h2 id="zia-story-title">Zeevissen op Kos</h2>
-        <p><strong>Ga lekker zeevissen vanaf de kant, een steiger of direct vanaf een boot.</strong> Met een ervaren visser geniet je van de frisse zeelucht en het kristalheldere water.</p>
+        <p><strong>Ga lekker een paar uurtjes het water op om te vissen in de Griekse zee.</strong> Geniet van de frisse zeelucht en kijk wie de eerste vis ophaalt.</p>
+        <figure><img src="img/hk/visregels-hengel.jpg" alt="Hengel boven het heldere zeewater" width="784" height="1168" loading="lazy"></figure>
+        <p>Aan boord helpen ervaren mensen je verder, dus je hoeft je nergens zorgen over te maken. Alle visspullen zijn aanwezig. Leuk als je het voor het eerst probeert, en net zo leuk als je al graag vist.</p>
         <figure><img src="img/hk/winkel-salty-1.jpg" alt="Visser met hengel aan de waterkant" width="800" height="1200" loading="lazy"></figure>
-        <p>De rustige baaien en de azuurblauwe zee maken het vissen extra ontspannend, of je nu beginner bent of al vaker een hengel hebt vastgehad. Vanuit de haven van Kos-stad vaar je mee op de klassieke houten vissersboot van Captain Tasos. In Kardamena ligt Kardamena Fishing Trips aan de pier.</p>
-        <figure><img src="img/hk/visregels-vissen.jpg" alt="Vissen in het heldere zeewater" width="1280" height="960" loading="lazy"></figure>
-        <p>Vissen mag zonder vergunning, maar er zijn wel regels die je moet weten.</p>
+        <p>Uiteraard kun je op Kos ook gewoon vanaf de kant vissen met je eigen spullen. Houd je daarbij wel aan de regels voor het vissen.</p>
         <a class="zia-story-btn" href="wettelijke-regels-vissen.html">Wettelijke regels vissen</a>
       </section>
     </main>
@@ -442,28 +449,27 @@ a.book-btn { text-decoration: none; }
  * Zeevissen preview data.
  * Same shape later for beheer.html (Vissen). Do not treat empty prices as zero.
  *
- * ports[]: departure harbours. active=false keeps a port ready for later
- *   (Marmari, Mastichari, Kefalos, ...) without showing it until an operator uses it.
+ * ports[]: departure harbours. Ports with active=true appear in the dropdown,
+ *   even when there are no fishing trips from that port yet.
  * operators[]:
  *   portId            departure port
- *   priceTiers[]      age tiers { label, fromAge, toAge, amount }  amount null = unknown
- *   priceOnRequest    true when no fixed price is published
+ *   prices[]          up to 4 optional slots { label, amount, commissionType, commissionValue }
+ *                     commissionType: "percent" | "fixed". Commissions are private and never shown.
+ *                     Slots without a label or amount are not shown. Amount 0 = free.
  *   days              mon..sun, null when the weekdays are not confirmed
  *   slots[]           fishing time slots { id, label, start, end }
- *   commissions[]     per price tier { tierId, type: "percent" | "fixed", value }
- *                     editable per operator in beheer.html; private, never shown to visitors.
  * Every operator is independent. Add another object to operators[] for a new swipe card.
  */
 window.HK_ZEEVISSEN = {
   ports: [
     { id: "kos-stad", name: "Kos-stad", active: true },
-    { id: "lambi", name: "Lambi", active: false },
-    { id: "psalidi", name: "Psalidi", active: false },
-    { id: "tigaki", name: "Tigaki", active: false },
-    { id: "marmari", name: "Marmari", active: false },
-    { id: "mastichari", name: "Mastichari", active: false },
     { id: "kardamena", name: "Kardamena", active: true },
-    { id: "kefalos", name: "Kefalos", active: false }
+    { id: "kefalos", name: "Kefalos", active: true },
+    { id: "marmari", name: "Marmari", active: true },
+    { id: "mastichari", name: "Mastichari", active: true },
+    { id: "tigaki", name: "Tigaki", active: true },
+    { id: "lambi", name: "Lambi", active: false },
+    { id: "psalidi", name: "Psalidi", active: false }
   ],
   operators: [
     {
@@ -477,24 +483,19 @@ window.HK_ZEEVISSEN = {
       photoClass: "pos-top",
       badge: "Boottocht",
       maxPeople: 12,
-      priceOnRequest: false,
-      priceTiers: [
-        { id: "volwassenen", label: "Volwassenen", fromAge: 10, toAge: null, amount: 50, enabled: true },
-        { id: "kinderen-1-9", label: "Kinderen (1–9 jaar)", fromAge: 1, toAge: 9, amount: 30, enabled: true },
-        { id: "meevarend", label: "Meevarende gasten (niet-vissers)", fromAge: null, toAge: null, amount: 30, enabled: true }
+      prices: [
+        { label: "Volwassenen", amount: 50, commissionType: null, commissionValue: null },
+        { label: "Kinderen (1–9 jaar)", amount: 30, commissionType: null, commissionValue: null },
+        { label: "Meevarende gasten (niet-vissers)", amount: 30, commissionType: null, commissionValue: null },
+        { label: "", amount: null, commissionType: null, commissionValue: null }
       ],
       days: { mon: true, tue: true, wed: true, thu: true, fri: true, sat: true, sun: true },
       slots: [
         { id: "ochtend", label: "Ochtend", start: "10:00", end: "13:00", enabled: true },
         { id: "middag", label: "Middag", start: "15:00", end: "18:00", enabled: true }
       ],
-      commissions: [
-        { tierId: "volwassenen", type: null, value: null },
-        { tierId: "kinderen-1-9", type: null, value: null },
-        { tierId: "meevarend", type: null, value: null }
-      ],
       includes: "Broodje, verfrissing en vistuig inbegrepen",
-      note: "Na een vangst kun je de vis laten klaarmaken bij een plaatselijke taverne. Betalen doe je bij de boot.",
+      note: "Na een vangst kun je de vis laten klaarmaken bij een plaatselijke taverne.",
       whatsapp: "306955010782",
       phone: null
     },
@@ -509,21 +510,16 @@ window.HK_ZEEVISSEN = {
       photoClass: "",
       badge: "Boottocht",
       maxPeople: null,
-      priceOnRequest: false,
-      priceTiers: [
-        { id: "volwassenen", label: "Volwassenen", fromAge: 10, toAge: null, amount: 50, enabled: true },
-        { id: "kinderen-1-9", label: "Kinderen (1–9 jaar)", fromAge: 1, toAge: 9, amount: 30, enabled: true },
-        { id: "meevarend", label: "Meevarende gasten (niet-vissers)", fromAge: null, toAge: null, amount: 30, enabled: true }
+      prices: [
+        { label: "Volwassenen", amount: 50, commissionType: null, commissionValue: null },
+        { label: "Kinderen (1–9 jaar)", amount: 30, commissionType: null, commissionValue: null },
+        { label: "Meevarende gasten (niet-vissers)", amount: 30, commissionType: null, commissionValue: null },
+        { label: "", amount: null, commissionType: null, commissionValue: null }
       ],
       days: { mon: true, tue: true, wed: true, thu: true, fri: true, sat: true, sun: true },
       slots: [
         { id: "ochtend", label: "Ochtend", start: "10:00", end: "13:00", enabled: true },
         { id: "middag", label: "Middag", start: "15:00", end: "18:00", enabled: true }
-      ],
-      commissions: [
-        { tierId: "volwassenen", type: null, value: null },
-        { tierId: "kinderen-1-9", type: null, value: null },
-        { tierId: "meevarend", type: null, value: null }
       ],
       includes: "",
       note: "Ga vissen op zee met Saltylife, vanuit Kos-stad.",
@@ -541,21 +537,16 @@ window.HK_ZEEVISSEN = {
       photoClass: "pos-kardamena",
       badge: "Boottocht",
       maxPeople: null,
-      priceOnRequest: false,
-      priceTiers: [
-        { id: "volwassenen", label: "Volwassenen", fromAge: 10, toAge: null, amount: 50, enabled: true },
-        { id: "kinderen-1-9", label: "Kinderen (1–9 jaar)", fromAge: 1, toAge: 9, amount: 30, enabled: true },
-        { id: "meevarend", label: "Meevarende gasten (niet-vissers)", fromAge: null, toAge: null, amount: 30, enabled: true }
+      prices: [
+        { label: "Volwassenen", amount: 50, commissionType: null, commissionValue: null },
+        { label: "Kinderen (1–9 jaar)", amount: 30, commissionType: null, commissionValue: null },
+        { label: "Meevarende gasten (niet-vissers)", amount: 30, commissionType: null, commissionValue: null },
+        { label: "", amount: null, commissionType: null, commissionValue: null }
       ],
       days: { mon: true, tue: true, wed: true, thu: true, fri: true, sat: true, sun: true },
       slots: [
         { id: "ochtend", label: "Ochtend", start: "10:00", end: "13:00", enabled: true },
         { id: "middag", label: "Middag", start: "15:00", end: "18:00", enabled: true }
-      ],
-      commissions: [
-        { tierId: "volwassenen", type: null, value: null },
-        { tierId: "kinderen-1-9", type: null, value: null },
-        { tierId: "meevarend", type: null, value: null }
       ],
       includes: "",
       note: "Ga vissen op zee met Kardamena Fishing, vanuit de haven van Kardamena.",
@@ -614,9 +605,7 @@ window.HK_ZEEVISSEN = {
     });
   }
   function visiblePorts() {
-    var used = {};
-    data.operators.forEach(function (op) { if (op.active !== false) used[op.portId] = true; });
-    return data.ports.filter(function (p) { return p.active !== false && used[p.id]; });
+    return data.ports.filter(function (p) { return p.active !== false || operatorsFor(p.id).length > 0; });
   }
   function daysText(days) {
     if (!days) return "";
@@ -625,14 +614,18 @@ window.HK_ZEEVISSEN = {
     if (on.length === 7) return "Beschikbaar: Dagelijks";
     return "Beschikbaar: " + on.map(function (d) { return DAY_NL[d]; }).join(" · ");
   }
+  function filledPrices(op) {
+    return (op.prices || []).slice(0, 4).filter(function (t) {
+      if (!t || t.label == null || String(t.label).trim() === "") return false;
+      if (t.amount == null || (typeof t.amount === "string" && t.amount.trim() === "")) return false;
+      return Number.isFinite(Number(t.amount));
+    });
+  }
   function priceHtml(op) {
-    var tiers = (op.priceTiers || []).filter(function (t) { return t.enabled !== false; });
-    if (op.priceOnRequest || !tiers.length) {
-      return '<div class="p-sec"><div class="p-sec-h">Prijs</div><div class="p-row zf-request"><span class="p-amt">Prijs op aanvraag</span></div></div>';
-    }
+    var tiers = filledPrices(op);
+    if (!tiers.length) return "";
     return '<div class="p-sec"><div class="p-sec-h">Prijs per persoon</div>' + tiers.map(function (t) {
-      var amt = t.amount == null ? "Prijs op aanvraag" : fmtEuro(t.amount);
-      return '<div class="p-row"><span class="p-unit"><span class="p-unit-txt">' + esc(t.label) + '</span></span><span class="p-amt">' + esc(amt) + '</span></div>';
+      return '<div class="p-row"><span class="p-unit"><span class="p-unit-txt">' + esc(String(t.label).trim()) + '</span></span><span class="p-amt">' + esc(fmtEuro(Number(t.amount))) + '</span></div>';
     }).join("") + "</div>";
   }
   function slotsHtml(op, days) {
@@ -659,7 +652,7 @@ window.HK_ZEEVISSEN = {
       + '<div class="meta-row"><div class="meta-line is-pickup"><span>' + esc(op.portLabel || (portById(op.portId) || {}).name || "") + "</span></div>"
       + (op.maxPeople ? '<div class="meta-line"><span>Max. ' + esc(op.maxPeople) + " personen</span></div>" : "")
       + "</div>"
-      + '<div class="card-cols"><div class="col-box col-prices">' + priceHtml(op) + '</div><div class="col-box col-times">' + slotsHtml(op, days.replace(/^Beschikbaar: /, "")) + "</div></div>"
+      + '<div class="card-cols' + (filledPrices(op).length ? "" : " no-prices") + '">' + (filledPrices(op).length ? '<div class="col-box col-prices">' + priceHtml(op) + '</div>' : "") + '<div class="col-box col-times">' + slotsHtml(op, days.replace(/^Beschikbaar: /, "")) + "</div></div>"
       + (op.includes ? '<p class="zf-note">' + esc(op.includes) + "</p>" : "")
       + (op.note ? '<p class="zf-note">' + esc(op.note) + "</p>" : "")
       + '<button type="button" class="book-btn" data-book="' + esc(op.id) + '">Reserveren</button>'
@@ -879,11 +872,11 @@ window.HK_ZEEVISSEN = {
     card.addEventListener("pointercancel", end);
   }
   function renderLocationChips() {
-    var label = state.selectedPort === "all" ? "Alle vertrekhavens" : ((portById(state.selectedPort) || {}).name || "");
+    var label = state.selectedPort === "all" ? "Alle havens" : ((portById(state.selectedPort) || {}).name || "");
     document.getElementById("locBtnVal").textContent = label;
     var menu = document.getElementById("locMenu");
     menu.innerHTML = "";
-    var options = [{ id: "all", name: "Alle vertrekhavens" }].concat(visiblePorts());
+    var options = [{ id: "all", name: "Alle havens" }].concat(visiblePorts());
     options.forEach(function (loc) {
       var n = operatorsFor(loc.id).length;
       var btn = document.createElement("button");
@@ -923,7 +916,7 @@ window.HK_ZEEVISSEN = {
     if (state.index >= state.cards.length) state.index = 0;
     nav.style.display = state.cards.length > 1 ? "" : "none";
     if (!state.cards.length) {
-      stage.innerHTML = '<p class="empty-deck">Voor deze haven staat nog geen vismogelijkheid.</p>';
+      stage.innerHTML = '<div class="empty-deck" role="status"><strong>Op dit moment nog geen vistochten vanuit deze haven.</strong><span>Kies hierboven een andere haven of Alle havens om de beschikbare vistochten te zien.</span></div>';
       document.getElementById("deckCounter").textContent = "0 / 0";
       return;
     }
@@ -947,7 +940,7 @@ window.HK_ZEEVISSEN = {
         action.hidden = true;
         action.removeAttribute("href");
         if (op.whatsapp) {
-          msg.textContent = "Stuur een reserveringsaanvraag via WhatsApp. Betalen doe je bij de boot.";
+          msg.textContent = "Stuur een reserveringsaanvraag via WhatsApp.";
           action.hidden = false;
           action.textContent = "WhatsApp";
           action.href = "https://wa.me/" + op.whatsapp;
