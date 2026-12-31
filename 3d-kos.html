@@ -631,6 +631,40 @@ var HC_CUTS=[
  {fr:HC_TOWN,ring:[[27.2884188,36.8942498],[27.2884244,36.8939942],[27.2885058,36.8939942],[27.2885731,36.8939517],[27.2889104,36.8939322],[27.2889981,36.8939271],[27.2889982,36.8941418],[27.2889446,36.8941405],[27.2889421,36.8941852],[27.2887856,36.894181],[27.2887813,36.8942819],[27.2885422,36.8942842],[27.2885422,36.894252],[27.2885049,36.8942513],[27.2884188,36.8942498]],cut:[-1,10,-29,-13.15]}
 ];
 HC_CUTS.forEach(function(c){c.local=c.ring.map(function(p){return hcLocal(c.fr,p)})});
+// Clear generic building portions that overlap the relocated Sitar row
+// or obscure the courtyard wall in front of Kahal Shalom.
+var WB342_AREAS=[{"p":[27.2873137,36.8943078],"r":[-0.80799,0.589196],"f":[0.589196,0.80799],"cut":[-0.4,17.6,-14.9,0.4]},{"p":[27.289421,36.893987],"r":[1,0],"f":[0,1],"cut":[-30,-10.0,-11,11]}];
+function wb342ClearAreas(polys,N,tx,ty,ext){
+ var ll=function(q){var x=(tx+q[0]/ext)/N,y=(ty+q[1]/ext)/N;return [x*360-180,Math.atan(Math.sinh(Math.PI*(1-2*y)))*180/Math.PI];};
+ var tile=function(p){var x=(p[0]+180)/360*N,la=p[1]*Math.PI/180,y=(1-Math.log(Math.tan(la)+1/Math.cos(la))/Math.PI)/2*N;return [Math.round((x-tx)*ext),Math.round((y-ty)*ext)];};
+ WB342_AREAS.forEach(function(fr){
+  var next=[],b=fr.cut;
+  polys.forEach(function(P){
+   var center=hcLocal(fr,ll([P.x,P.y]));
+   if(Math.abs(center[0])>180||Math.abs(center[1])>180){next.push(P);return;}
+   var local=P.r[0].map(function(q){return hcLocal(fr,ll(q));});
+   var minX=Infinity,maxX=-Infinity,minZ=Infinity,maxZ=-Infinity;
+   local.forEach(function(p){minX=Math.min(minX,p[0]);maxX=Math.max(maxX,p[0]);minZ=Math.min(minZ,p[1]);maxZ=Math.max(maxZ,p[1]);});
+   if(maxX<=b[0]||minX>=b[1]||maxZ<=b[2]||minZ>=b[3]){next.push(P);return;}
+   var inside=hcClip(hcClip(hcClip(hcClip(local,0,b[0],true),0,b[1],false),1,b[2],true),1,b[3],false);
+   if(!inside.length||Math.abs(hcArea(inside))<.05){next.push(P);return;}
+   var parts=[hcClip(local,0,b[0],false)];
+   var mid=hcClip(local,0,b[0],true);
+   parts.push(hcClip(mid,0,b[1],true));
+   mid=hcClip(mid,0,b[1],false);
+   parts.push(hcClip(mid,1,b[2],false));
+   parts.push(hcClip(mid,1,b[3],true));
+   parts.forEach(function(part){
+    if(part.length<3||Math.abs(hcArea(part))<=5)return;
+    var ring=part.map(function(p){return tile(hcGeo(fr,p[0],p[1]));});
+    var cx=0,cy=0;ring.forEach(function(p){cx+=p[0];cy+=p[1];});
+    next.push({r:[ring],a:P.a,x:cx/ring.length,y:cy/ring.length});
+   });
+  });
+  polys=next;
+ });
+ return polys;
+}
 function hcReplaceBuildings(polys,N,tx,ty,ext){
  var out=[];
  polys.forEach(function(P){
@@ -678,7 +712,7 @@ function hcReplaceBuildings(polys,N,tx,ty,ext){
   }
   out.push(P);
  });
- return out;
+ return wb342ClearAreas(out,N,tx,ty,ext);
 }
 
 function splitBuildings(buf,z,tx,ty){
@@ -2327,12 +2361,7 @@ function witteTrappenGeo(T){
     add(new T.IcosahedronGeometry(.36,1),GR,fp[0],fp[1]+.55,fp[2]);
   });
 
-  // 5. Right (NW) rustic stone corner wall + lush magenta bougainvillea vine (Sitar corner!)
-  add(new T.BoxGeometry(4.2,3.4,1.8),ST,-3.6,1.4,4.0);
-  [[-2.2,3.4,3.4,1.3,1.1,1.1],[-1.0,4.1,3.2,1.4,1.1,1.2],[-3.4,3.2,3.5,1.1,1.0,1.0]].forEach(function(bg,i){
-    add(new T.IcosahedronGeometry(1,1),i%2?MAG:'#E0329C',bg[0],bg[1],bg[2],0,i,0,bg[3],bg[4],bg[5]);
-  });
-  add(new T.IcosahedronGeometry(1.1,1),GR,-2.8,2.8,3.6);
+  // The Sitar corner building is modelled separately in wb342Models.
 
   var geo=new T.BufferGeometry();
   geo.setAttribute('position',new T.Float32BufferAttribute(P,3));
@@ -8552,131 +8581,177 @@ function wb342Models(T){
     g.box(-3.3,5.0,D+2.2,-1.6,6.3,D+2.24,FLAGB);
     g.box(-3.3,5.45,D+2.19,-1.6,5.65,D+2.25,WHITE);
     g.box(-3.3,5.9,D+2.19,-1.6,6.1,D+2.25,WHITE);
-    // courtyard wall in front
-    var wz=D+4.5;
-    g.box(-8.5,-.2,wz,8.5,.45,wz+.55,PLINTH);
-    g.box(-8.5,.45,wz+.05,8.5,2.3,wz+.5,WHITE,WHITE);
-    // black iron grid openings and central gate
-    [-6.2,-3.4,3.4,6.2].forEach(function(cx){
-      g.box(cx-1.05,.7,wz+.5,cx+1.05,2.15,wz+.56,IRON);
-      for(var b=-.8;b<=.8;b+=.27) g.box(cx+b,.7,wz+.56,cx+b+.05,2.15,wz+.6,'#555');
-    });
-    g.box(-1.3,.45,wz+.5,1.3,2.25,wz+.58,IRON);
-    for(var b=-1.1;b<=1.1;b+=.28) g.box(b,.5,wz+.58,b+.05,2.2,wz+.62,'#666');
-    // shrubs in the courtyard
-    [[-5.5,wz-1.6],[5.2,wz-1.8],[-7.2,D+1.5],[6.8,D+1.2]].forEach(function(p,i){
-      g.add(new T.IcosahedronGeometry(1.0,1),i%2?'#3E7A3A':'#4C8A42',p[0],1.0,p[1],0,i,0,1.2,.8,1);
-    });
+    // low white courtyard wall with black iron grids and a central double gate
+    (function(){
+      var wz=D+4.5, base=.65;
+      // Raised above the sloping ground; deep foundation reaches the terrain.
+      g.box(-8.5,-3,D,8.5,.35,wz+.55,'#D9D2C3','#E5DFD2');
+      g.box(-8.5,.2,wz,8.5,base+.15,wz+.55,'#E4DDCF');
+      var segments=[[-8.5,-1.45],[1.45,8.5]];
+      segments.forEach(function(seg){
+        g.box(seg[0],base,wz,seg[1],base+.65,wz+.45,WHITE,WHITE);
+        g.box(seg[0],base+1.85,wz-.04,seg[1],base+2.05,wz+.49,WHITE,WHITE);
+      });
+      [-8.35,-4.9,-1.45,1.45,4.9,8.35].forEach(function(cx){
+        g.box(cx-.23,base,wz-.08,cx+.23,base+2.22,wz+.53,WHITE,WHITE);
+      });
+      function grid(x0,x1,y0,y1,z){
+        var count=Math.max(2,Math.round((x1-x0)/.32));
+        for(var i=0;i<=count;i++){
+          var x=x0+(x1-x0)*i/count;
+          g.box(x-.035,y0,z,x+.035,y1,z+.08,IRON);
+        }
+        [y0,(y0+y1)/2,y1-.08].forEach(function(y){
+          g.box(x0,y,z,x1,y+.08,z+.08,IRON);
+        });
+      }
+      [-6.625,-3.175,3.175,6.625].forEach(function(cx){
+        grid(cx-1.45,cx+1.45,base+.65,base+1.85,wz+.18);
+      });
+      grid(-1.2,1.2,base,base+1.95,wz+.18);
+      // side courtyard walls
+      [-1,1].forEach(function(sg){
+        var x=sg*8.35;
+        g.box(x-.2,-3,D,x+.2,base+1.35,wz+.45,WHITE,WHITE);
+      });
+      // shrubs inside the courtyard
+      [[-5.5,wz-1.5],[5.2,wz-1.5],[-7.0,D+1.3],[6.8,D+1.3]].forEach(function(p,i){
+        g.add(new T.IcosahedronGeometry(.95,1),i%2?'#3E7A3A':'#4C8A42',p[0],1.15,p[1],0,i,0,1.2,.8,1);
+      });
+    })();
     g.trees(function(){ palm(g,8.6,0,-1.0,10.5); });
   });
 
   // ---------- Sitar row beside De Witte Trappen ----------
-  // Built in world axes (x east, z south) around the Witte trappen origin.
+  // Front facade faces the square at the lower end of De Witte Trappen.
+  // Local +X runs away from the stairs, +Z toward the square, -Z up the stairs.
   var sitar=mkGeo(T,function(g){
-    // stair-side edge runs from bottom corner B=(-15.29,10.29) to top corner T=(-0.31,-7.43)
-    var B=[-15.29,10.29], TT=[-0.31,-7.43];
-    var ex=TT[0]-B[0], ez=TT[1]-B[1], EL=Math.hypot(ex,ez); ex/=EL; ez/=EL;
-    // outward normal toward the stairs (south-east)
-    var nx=-ez, nz=ex; // check direction
-    if(nx<0){nx=-nx;nz=-nz}
-    var ang=Math.atan2(nx,nz); // local +Z -> (sin ang, cos ang) should equal (nx,nz)
-    // southwest face from B toward C=(-23.33,4.23)
-    g.frame(B[0],0,B[1],ang,function(){
-      // local +X runs up the stairs, +Z faces the stairs.
-      // Sitar stone corner house at the bottom, along the stair side
-      var sLen=8.2, depth=7.5, Hs=6.4;
-      g.box(0,-2.5,-depth,sLen,Hs,0,STONE,STONE2);
-      // ochre roofline trim
-      // ochre trim only along the roof edges, roof itself stays stone
-      g.box(-.1,Hs,-depth-.1,sLen+.1,Hs+.28,-depth+.18,OCHRE);
-      g.box(-.1,Hs,-.16,sLen+.1,Hs+.28,.12,OCHRE);
-      g.box(-.1,Hs,-depth-.1,.18,Hs+.28,.12,OCHRE);
-      g.box(sLen-.18,Hs,-depth-.1,sLen+.1,Hs+.28,.12,OCHRE);
-      // front on stair side (+Z): door + two windows lower, two upper
-      g.box(sLen/2-.75,.05,.0,sLen/2+.75,2.7,.12,WOOD);
-      g.box(sLen/2-.95,.05,.0,sLen/2-.75,2.9,.14,OCHRE);
-      g.box(sLen/2+.75,.05,.0,sLen/2+.95,2.9,.14,OCHRE);
-      g.box(sLen/2-.95,2.7,.0,sLen/2+.95,2.95,.14,OCHRE);
-      [1.5,sLen-1.5].forEach(function(cx){
-        g.box(cx-.6,.7,.0,cx+.6,2.5,.1,DARK);
-        g.box(cx-.78,.55,.0,cx-.6,2.65,.13,OCHRE);
-        g.box(cx+.6,.55,.0,cx+.78,2.65,.13,OCHRE);
-        g.box(cx-.78,2.5,.0,cx+.78,2.68,.13,OCHRE);
-        g.box(cx-.78,.55,.0,cx+.78,.72,.13,OCHRE);
-        g.box(cx-.6,3.9,.0,cx+.6,5.6,.1,DARK);
-        g.box(cx-.78,3.75,.0,cx-.6,5.75,.13,OCHRE);
-        g.box(cx+.6,3.75,.0,cx+.78,5.75,.13,OCHRE);
-        g.box(cx-.78,5.6,.0,cx+.78,5.78,.13,OCHRE);
-        g.box(cx-.78,3.75,.0,cx+.78,3.92,.13,OCHRE);
+    var Y='#F4BC20';
+    function roofTrim(x0,x1,z0,z1,h){
+      g.box(x0-.1,h,z0-.1,x1+.1,h+.3,z0+.2,Y);
+      g.box(x0-.1,h,z1-.2,x1+.1,h+.3,z1+.12,Y);
+      g.box(x0-.1,h,z0-.1,x0+.2,h+.3,z1+.12,Y);
+      g.box(x1-.2,h,z0-.1,x1+.1,h+.3,z1+.12,Y);
+    }
+    function win(cx,y,w,h,c,z){
+      z=z||0;
+      g.box(cx-w/2-.22,y-.2,z-.02,cx+w/2+.22,y+h+.2,z+.18,c);
+      g.box(cx-w/2,y,z+.18,cx+w/2,y+h,z+.24,DARK);
+      g.box(cx-.035,y,z+.24,cx+.035,y+h,z+.28,'#6D5B40');
+      g.box(cx-w/2,y+h*.5-.035,z+.24,cx+w/2,y+h*.5+.035,z+.28,'#6D5B40');
+    }
+    function door(cx,c,z){
+      z=z||0;
+      g.box(cx-1.05,.08,z-.02,cx+1.05,3.05,z+.18,c);
+      g.box(cx-.8,.08,z+.18,cx+.8,2.8,z+.24,WOOD);
+      g.box(cx-.62,.35,z+.24,cx-.08,2.55,z+.28,DARK);
+      g.box(cx+.08,.35,z+.24,cx+.62,2.55,z+.28,DARK);
+    }
+    function amphora(x,z,c){
+      g.add(new T.SphereGeometry(.43,8,6),c,x,.55,z,0,0,0,1,1.25,1);
+      g.cyl(.18,.2,.4,8,c,x,1.1,z);
+    }
+
+    g.frame(1.401,0,-8.880,(-216.1)*Math.PI/180,function(){
+      var W=7.6, Dp=7.2, H=6.4;
+      g.box(0,-3,-Dp,W,H,0,STONE,STONE2);
+      roofTrim(0,W,-Dp,0,H);
+
+      // Rustic stone relief on the front and stair-side walls, between openings.
+      var stones=['#A19783','#776E60','#9B8D76','#82796B','#A89C86'];
+      for(var row=0;row<8;row++){
+        for(var k=0;k<10;k++){
+          var sx=.4+k*.75+(row%2)*.2, sy=.35+row*.78;
+          if(sx>W-.3)continue;
+          g.box(sx-.18,sy-.1,-Dp-.06,sx+.18,sy+.1,-Dp+.01,stones[(row+k)%5]);
+        }
+      }
+      [[.3,.5],[.35,3.4],[.3,5.9],[7.3,.6],[7.3,3.4],[7.3,5.9],[2.5,3.3],[5.1,3.3],[2.55,5.95],[5.05,5.95],[3.8,4.5],[3.8,5.6],[1.4,3.35],[6.2,3.35]].forEach(function(p,i){
+        g.box(p[0]-.2,p[1]-.12,-.01,p[0]+.2,p[1]+.12,.06,stones[i%5]);
       });
-      // sign
-      g.box(sLen/2-1.3,2.95,.02,sLen/2+1.3,3.55,.1,'#4A3424');
-      // high tables and stools in front
-      [1.6,4.2,6.6].forEach(function(cx){
-        g.box(cx-.55,.95,1.0,cx+.55,1.05,1.9,WOOD);
-        g.cyl(.07,.07,.95,6,'#2A2520',cx,.48,1.45);
-        [-.55,.55].forEach(function(dz){
-          g.cyl(.22,.22,.08,8,'#2A2520',cx,.72,1.45+dz*1.6);
-          g.cyl(.04,.04,.68,6,'#2A2520',cx,.34,1.45+dz*1.6);
+
+      // Main front facade toward the square
+      door(3.8,Y,0);
+      [1.35,6.25].forEach(function(cx){win(cx,.75,1.1,1.85,Y,0);});
+      [2.25,5.35].forEach(function(cx){win(cx,3.85,1.15,1.8,Y,0);});
+      g.box(2.45,3.05,.05,5.15,3.62,.23,'#543923');
+      // Raised lettering for the Sitar sign
+      var letters={
+        S:['111','100','111','001','111'],
+        i:['010','000','010','010','010'],
+        t:['010','111','010','010','011'],
+        a:['000','011','101','101','011'],
+        r:['000','101','110','100','100']
+      };
+      'Sitar'.split('').forEach(function(ch,i){
+        letters[ch].forEach(function(line,ry){
+          for(var rx=0;rx<3;rx++)if(line[rx]==='1'){
+            var lx=2.95+i*.36+rx*.09,ly=3.51-ry*.09;
+            g.box(lx,ly-.085,.23,lx+.085,ly,.27,'#F3D9A4');
+          }
         });
       });
-      // white house with blue frames, further up the stairs
-      var b0=sLen+.1, b1=sLen+8.4, Hb=7.2;
-      g.box(b0,-2.5,-depth,b1,Hb,-.6,'#F7F6F1','#F7F6F1');
-      [b0+1.8,b0+4.2,b0+6.4].forEach(function(cx){
-        [1.0,4.2].forEach(function(y){
-          g.box(cx-.6,y,-.6,cx+.6,y+1.7,-.5,'#DDE6EA');
-          g.box(cx-.78,y-.15,-.58,cx-.6,y+1.85,-.46,BLUE);
-          g.box(cx+.6,y-.15,-.58,cx+.78,y+1.85,-.46,BLUE);
-          g.box(cx-.78,y+1.7,-.58,cx+.78,y+1.88,-.46,BLUE);
-          g.box(cx-.78,y-.15,-.58,cx+.78,y+.02,-.46,BLUE);
+
+      // Side facade facing the stairs
+      g.frame(0,0,-Dp,-Math.PI/2,function(){
+        // local +Z points toward the stairs (-parent X); local +X points toward the front
+        win(2.0,3.85,1.0,1.7,Y,0);
+        win(5.0,3.85,1.0,1.7,Y,0);
+        win(5.0,1.0,1.0,1.6,Y,0);
+      });
+
+      // High tables and stools on the square in front
+      [1.25,3.8,6.35].forEach(function(cx,i){
+        var tz=i===1?2.7:1.65;
+        g.box(cx-.72,1.0,tz-.42,cx+.72,1.13,tz+.42,'#A87540');
+        [[-.53,-.28],[.53,-.28],[-.53,.28],[.53,.28]].forEach(function(q){
+          g.box(cx+q[0]-.05,-.3,tz+q[1]-.05,cx+q[0]+.05,1.0,tz+q[1]+.05,'#3E2C20');
+        });
+        [-1,1].forEach(function(sg){
+          g.cyl(.25,.25,.1,8,'#5B3D25',cx+sg*.4,.72,tz+.7);
+          g.cyl(.05,.05,.8,6,'#2A2520',cx+sg*.4,.32,tz+.7);
         });
       });
-      // pink bougainvillea beside the steps
-      [[b0+.6,3.2,.4],[b0+1.2,4.6,.3],[sLen-.4,4.2,.5]].forEach(function(p,i){
-        g.add(new T.IcosahedronGeometry(.9,1),i%2?PINK:'#D62E8C',p[0],p[1],p[2],0,i,0,1.1,.8,.7);
-      });
-    });
-    // neighbour on the southwest face, local frame with +Z pointing southwest
-    var C=[-23.33,4.23];
-    var fx=C[0]-B[0], fz=C[1]-B[1], FL=Math.hypot(fx,fz); fx/=FL; fz/=FL;
-    // outward normal of that face: perpendicular pointing away from building interior (south)
-    var mx=-fz, mz=fx;
-    if(mz<0){mx=-mx;mz=-mz}
-    var ang2=Math.atan2(mx,mz);
-    g.frame(B[0],0,B[1],ang2,function(){
-      // +X runs from B toward C (west side), +Z outward
-      var n0=.2, n1=6.2;
-      g.box(n0,-2.5,-6.5,n1,6.3,0,'#F8F7F2','#F8F7F2');
-      g.box(n0-.05,6.3,-6.6,n1+.05,6.55,-6.35,OCHRE);
-      g.box(n0-.05,6.3,-.15,n1+.05,6.55,.1,OCHRE);
-      g.box(n0-.05,6.3,-6.6,n0+.2,6.55,.1,OCHRE);
-      g.box(n1-.2,6.3,-6.6,n1+.05,6.55,.1,OCHRE);
-      [n0+1.5,n0+4.4].forEach(function(cx){
-        [ .8, 3.6].forEach(function(y){
-          g.box(cx-.6,y,0,cx+.6,y+1.7,.1,DARK);
-          g.box(cx-.78,y-.14,0,cx-.6,y+1.84,.13,OCHRE);
-          g.box(cx+.6,y-.14,0,cx+.78,y+1.84,.13,OCHRE);
-          g.box(cx-.78,y+1.7,0,cx+.78,y+1.86,.13,OCHRE);
-          g.box(cx-.78,y-.14,0,cx+.78,y+.02,.13,OCHRE);
+      amphora(.35,.55,BLUE);
+      amphora(7.2,.6,'#C4643E');
+      amphora(4.95,.5,'#D94C3D');
+
+      // Tall white house directly behind Sitar, along the upper steps
+      var bw0=.25,bw1=W,bz0=-14.6,bz1=-Dp-.05;
+      g.box(bw0,-3,bz0,bw1,9.0,bz1,'#F7F6F1','#F7F6F1');
+      [2.0,5.4].forEach(function(cx){win(cx,6.85,1.05,1.5,BLUE,bz1);});
+      g.frame(.25,0,bz0,-Math.PI/2,function(){
+        [1.3,3.7,6.1].forEach(function(cx){
+          if(cx===3.7)door(cx,BLUE,0);else win(cx,.8,1.0,1.7,BLUE,0);
+          win(cx,4.6,1.05,1.7,BLUE,0);
         });
       });
-      g.box(n0+2.6,.05,0,n0+3.6,2.5,.1,WOOD);
-      // white umbrellas
-      [n0+1.4,n0+4.6].forEach(function(cx){
-        g.cyl(.05,.05,2.3,6,'#DDD',cx,1.15,1.8);
-        g.cone(1.5,.5,8,'#F4F1E8',cx,2.45,1.8);
+      [[.05,4.9,-6.8],[.0,5.8,-5.9],[.05,4.0,-8.3],[.1,5.6,-9.5],[.45,6.4,-6.6]].forEach(function(p,i){
+        g.add(new T.IcosahedronGeometry(.62,1),i%3===0?'#3E7A3A':i%2?PINK:'#D62E8C',p[0],p[1],p[2],0,i,0,.7,1,1.1);
       });
-      // terracotta shop with blue shutters next along the street
-      var t0=n1+.1, t1=Math.min(FL,n1+4.2);
-      g.box(t0,-2.5,-6.5,t1,5.6,0,TERRA,'#B85A38');
-      [t0+1.0,t0+2.9].forEach(function(cx){
-        g.box(cx-.55,.8,.0,cx+.55,2.6,.1,DARK);
-        g.box(cx-.95,.8,.0,cx-.57,2.6,.12,BLUE);
-        g.box(cx+.57,.8,.0,cx+.95,2.6,.12,BLUE);
-        g.box(cx-.55,3.3,.0,cx+.55,4.8,.1,DARK);
-        g.box(cx-.9,3.3,.0,cx-.57,4.8,.12,BLUE);
-        g.box(cx+.57,3.3,.0,cx+.9,4.8,.12,BLUE);
+
+      // White neighbour immediately to the right, aligned on the same front
+      var n0=W+.08,n1=W+5.7;
+      g.box(n0,-3,-6.8,n1,6.0,0,'#F8F7F2','#F8F7F2');
+      roofTrim(n0,n1,-6.8,0,6.0);
+      door((n0+n1)/2,Y,0);
+      [n0+1.15,n1-1.15].forEach(function(cx){win(cx,.8,.85,1.65,Y,0);});
+      [n0+1.55,n1-1.55].forEach(function(cx){win(cx,3.75,1.05,1.5,Y,0);});
+      [n0+1.35,n1-1.35].forEach(function(cx){
+        g.cyl(.05,.05,2.4,6,'#DDD',cx,1.2,1.9);
+        g.cone(1.15,.45,8,'#F4F1E8',cx,2.55,1.9);
+      });
+
+      // Terracotta shop with blue shutters
+      var t0=n1+.08,t1=t0+3.8;
+      g.box(t0,-3,-6.8,t1,5.6,0,TERRA,'#B85A38');
+      [t0+1.05,t0+2.75].forEach(function(cx){
+        win(cx,.8,.75,1.7,BLUE,0);
+        win(cx,3.4,.75,1.4,BLUE,0);
+        [[-.75,-.4],[.4,.75]].forEach(function(q){
+          g.box(cx+q[0],.8,.02,cx+q[0]+.3,2.5,.16,BLUE);
+          g.box(cx+q[0],3.4,.02,cx+q[0]+.3,4.8,.16,BLUE);
+        });
       });
     });
   });
