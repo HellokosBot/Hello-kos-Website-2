@@ -1,0 +1,40 @@
+name: Convert Moutza share images to binary JPEG
+
+on:
+  push:
+    branches:
+      - preview-moutza-share-order-langs
+    paths:
+      - .github/workflows/convert-moutza-share-images.yml
+
+permissions:
+  contents: write
+
+jobs:
+  convert:
+    if: github.ref == 'refs/heads/preview-moutza-share-order-langs'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Decode and verify images
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import base64, subprocess
+          expected = {"img/hk/share-moutza-de.jpg":"b5a0ef06e1e0c69487b515a4595e6c8e15ee444d","img/hk/share-moutza-en.jpg":"92eb98b9a04027bf91db9f8a18ca0c6a78da615a","img/hk/share-moutza-es.jpg":"ebc4ab7b8506ca4462e8b35e9110ad0dcbd19edf","img/hk/share-moutza-it.jpg":"cdff644cae42c866c205002ccf0b984fff209c52","img/hk/share-moutza-tr.jpg":"434536e4bd935cf96ce5c767835aa9fdd532345e","img/hk/share-moutza.jpg":"17bc3a8cd0abd1a2ea734c2a3d461371720f09a4","img/hk/share-nee-knik-de.jpg":"4c868f955ca52c49ba1ebfbe75469b36dac63e79","img/hk/share-nee-knik-en.jpg":"9b9f1daadeb24cb94b15bb82c1c23b4e995076ad","img/hk/share-nee-knik-es.jpg":"0d042b1126c1eb3c4e263bd51f07ff0ddf0d24c7","img/hk/share-nee-knik-it.jpg":"2549d32b740856e61fc78273f80e59828468ae2a","img/hk/share-nee-knik-tr.jpg":"7ddcf7523380b28afbee888287567c34c2f35138","img/hk/share-nee-knik.jpg":"e3259164b15239367f29883a067150f8a5fff96c"}
+          for name, sha in expected.items():
+              p = Path(name)
+              data = p.read_bytes()
+              if not data.startswith(bytes([255, 216, 255])):
+                  data = base64.b64decode(data, validate=True)
+                  p.write_bytes(data)
+              actual = subprocess.check_output(["git", "hash-object", name], text=True).strip()
+              if actual != sha or not data.startswith(bytes([255, 216, 255])):
+                  raise SystemExit("Verification failed: " + name)
+          PY
+          git rm .github/workflows/convert-moutza-share-images.yml
+          git add img/hk/share-moutza.jpg img/hk/share-nee-knik.jpg img/hk/share-moutza-de.jpg img/hk/share-moutza-en.jpg img/hk/share-moutza-es.jpg img/hk/share-moutza-it.jpg img/hk/share-moutza-tr.jpg img/hk/share-nee-knik-de.jpg img/hk/share-nee-knik-en.jpg img/hk/share-nee-knik-es.jpg img/hk/share-nee-knik-it.jpg img/hk/share-nee-knik-tr.jpg
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Store Moutza share images as binary JPEGs"
+          git push origin HEAD:refs/heads/preview-moutza-share-order-langs
