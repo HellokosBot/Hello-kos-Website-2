@@ -3,51 +3,1106 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#0D1A1A">
-<title>Vissen op zee – Hello Kos</title>
-<link rel="stylesheet" href="hello-kos.css">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffffff">
+<title>Zeevissen – Hello Kos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="home.css?v=68">
+<link rel="stylesheet" href="hk-hero.css?v=1">
+<link rel="stylesheet" href="hk-phone-deck.css?v=7">
+<style>
+
+html, body { background: #fff; color-scheme: light; font-family: "Manrope", "Segoe UI", sans-serif; }
+.phone.lb-page .banner.banner-tn { aspect-ratio: auto !important; height: 108px !important; }
+.phone.lb-page .banner.banner-tn > img {
+  height: 100%; object-position: center 45%;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 80%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 80%, transparent 100%);
+}
+.phone.lb-page .banner.banner-tn .brand {
+  left: 3.5%; right: auto; transform: none; top: 2px; width: 41%;
+  filter: none;
+}
+.phone.lb-page .banner.banner-tn .hk-brand-tagline text { fill: #111 !important; }
+.phone.lb-page .banner.banner-tn .hero-title {
+  position: absolute; left: 14px; right: 14px; bottom: 8px; top: auto; z-index: 4; margin: 0;
+  text-align: left; color: #fff; font-family: "Manrope", "Segoe UI", sans-serif;
+  font-size: 1.2rem; font-weight: 800; line-height: 1.15;
+  text-shadow: 0 2px 10px rgba(0,0,0,.85), 0 1px 4px rgba(0,0,0,.8);
+}
+.phone.tn-page.lb-page > .sheet { margin-top: -8px !important; padding-top: 0; background: transparent; }
+.phone.lb-page .tn { padding: 0 12px 74px !important; }
+.phone.lb-page .tn-bleed,
+.phone.lb-page .tn-bleed.hk-hero-bleed {
+  position: absolute; left: 0; right: 0; top: 86px; height: 330px; z-index: 0;
+  background: none !important; overflow: hidden; pointer-events: none;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 45%, rgba(0,0,0,.55) 72%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 45%, rgba(0,0,0,.55) 72%, transparent 100%);
+}
+.phone.lb-page .tn-bleed::before { display: none; }
+.phone.lb-page .tn-bleed .ext {
+  position: absolute; left: -10%; width: 120%; top: -10px; height: 350px;
+  object-fit: cover; object-position: center 45%;
+  transform: scaleY(-1); filter: blur(24px) saturate(1.2); opacity: .95; pointer-events: none;
+}
+
+/* Pickup location dropdown button */
+.zia-deck-wrap, .loc-dd { position: relative; z-index: 2; }
+.loc-dd { position: relative; z-index: 20; margin: 0 0 9px; }
+.loc-btn {
+  width: 100%; display: flex; align-items: center; gap: 8px;
+  padding: 8px 12px; border-radius: 14px; border: 1.5px solid #12393b;
+  background: #fffdf8; color: #12393b; font: inherit; cursor: pointer; text-align: left;
+  box-shadow: 0 3px 10px rgba(45, 36, 18, .10); -webkit-tap-highlight-color: transparent;
+}
+.loc-btn svg.pin { width: 18px; height: 18px; flex: 0 0 18px; }
+.loc-btn-txt { display: flex; flex-direction: column; min-width: 0; flex: 1; line-height: 1.15; }
+.loc-btn-lbl { font-size: .68rem; font-weight: 800; color: #6e5f44; text-transform: uppercase; letter-spacing: .03em; }
+.loc-btn-val { font-size: .98rem; font-weight: 800; color: #12393b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.loc-chev { font-size: 1.1rem; font-weight: 800; transition: transform .18s ease; }
+.loc-dd.open .loc-chev { transform: rotate(180deg); }
+.loc-menu {
+  position: absolute; left: 0; right: 0; top: calc(100% + 6px);
+  background: #fff; border: 1.5px solid #c9b592; border-radius: 14px;
+  box-shadow: 0 12px 28px rgba(0,0,0,.22); padding: 6px; display: grid; gap: 2px;
+  max-height: 60vh; overflow-y: auto;
+}
+.loc-menu[hidden] { display: none; }
+.loc-item {
+  display: grid; grid-template-columns: 20px 1fr auto; align-items: center; gap: 8px;
+  padding: 10px 10px; border: 0; border-radius: 10px; background: transparent;
+  font: inherit; font-size: .92rem; font-weight: 700; color: #2a261c; text-align: left; cursor: pointer;
+}
+.loc-item.active { background: #edf5f5; color: #12393b; font-weight: 800; }
+.loc-item .ck { width: 18px; height: 18px; color: #12393b; visibility: hidden; }
+.loc-item.active .ck { visibility: visible; }
+.loc-item .cnt { font-size: .72rem; font-weight: 800; color: #6e5f44; white-space: nowrap; }
+
+/* Swipe Deck: ONLY active card visible = ZERO peeking or overlap */
+.zia-deck-wrap { position: relative; margin: 0; }
+.zia-stage { position: relative; width: 100%; touch-action: pan-y; }
+.zia-card {
+  display: none;
+  position: relative;
+  width: 100%;
+  background: #fff;
+  border: 1.5px solid #c9b592;
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 12px 28px rgba(20, 30, 30, .22), 0 2px 6px rgba(0,0,0,.08);
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  cursor: grab;
+  will-change: transform;
+}
+.zia-card.is-active { display: block; }
+.zia-card.is-dragging { cursor: grabbing; }
+
+.card-photo {
+  position: relative;
+  width: 100%;
+  height: 250px;
+  background: #e9e2d2;
+  overflow: hidden;
+  touch-action: pan-y;
+}
+.card-photo > img {
+  width: 100%; height: 100%; object-fit: cover; display: block;
+  pointer-events: none; -webkit-user-drag: none;
+}
+.card-photo::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, rgba(0,0,0,.32) 0%, rgba(0,0,0,0) 45%, rgba(0,0,0,.18) 100%);
+}
+
+/* Pricing unit badge top-left on photo */
+.unit-badge {
+  position: absolute; top: 9px; left: 9px; z-index: 6;
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 5px 10px; border-radius: 999px;
+  font-size: .73rem; font-weight: 800; line-height: 1.1;
+  box-shadow: 0 2px 8px rgba(0,0,0,.28);
+  max-width: calc(100% - 62px);
+}
+.unit-badge.is-person { background: rgba(18, 57, 59, .93); color: #fff; border: 1px solid rgba(255,255,255,.35); }
+.unit-badge.is-group { background: rgba(154, 102, 10, .95); color: #fff; border: 1px solid rgba(255,255,255,.35); }
+.unit-badge svg { width: 14px; height: 14px; flex: 0 0 14px; display: block; }
+
+/* Favorite heart button: top-right on photo */
+.card-fav-btn {
+  position: absolute; top: 9px; right: 9px; z-index: 6;
+  width: 36px; height: 36px; border: 0; padding: 0; border-radius: 50%;
+  background: rgba(255,255,255,.94);
+  box-shadow: 0 2px 8px rgba(0,0,0,.28);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.card-fav-btn svg { width: 20px; height: 20px; display: block; pointer-events: none; }
+.card-fav-btn path { fill: none; stroke: #c81e4f; stroke-width: 2.2; }
+.card-fav-btn.on path { fill: #e0245e; stroke: #e0245e; }
+.card-fav-btn:active { transform: scale(.9); }
+
+/* Compact swipeable info block below photo */
+.card-info { padding: 10px 11px 11px; background: #fffdf8; touch-action: pan-y; }
+.card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 5px; }
+.card-title { margin: 0; font-size: 1.06rem; font-weight: 800; color: #111; line-height: 1.2; min-width: 0; overflow-wrap: anywhere; }
+.mode-pill {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 9px; border-radius: 999px; background: #12393b; color: #fff;
+  font-size: .72rem; font-weight: 800; white-space: nowrap; flex: 0 0 auto;
+}
+.mode-pill.is-flex { background: #1a6646; }
+.mode-pill svg { width: 13px; height: 13px; flex: 0 0 13px; }
+
+.meta-line {
+  display: inline-flex; align-items: center; gap: 5px;
+  margin: 0 0 8px; padding: 3px 8px; border-radius: 8px;
+  background: #edf5f5; border: 1px solid #c5dfdf; color: #12393b;
+  font: inherit; font-size: .73rem; font-weight: 800; line-height: 1.2;
+}
+.meta-line svg { width: 13px; height: 13px; flex: 0 0 13px; }
+.meta-row { display: flex; flex-wrap: wrap; gap: 5px; margin: 0 0 8px; }
+.meta-row .meta-line { margin: 0; }
+.meta-line.is-pickup { background: #eef6ee; border-color: #c3dcc3; color: #1a5a35; }
+.meta-line.is-deposit {
+  background: #fff5dc; border: 1px solid #e0b965; color: #7a4b00;
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.meta-line.is-deposit:active { transform: scale(.98); }
+
+/* 2-column card body: Left = stacked RETOUR & ENKELE RIT, Right = times/days */
+.card-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr);
+  gap: 6px;
+  margin-bottom: 9px;
+  align-items: stretch;
+}
+.col-box { border-radius: 12px; padding: 7px 8px; min-width: 0; overflow: hidden; }
+.col-prices { background: #fbf3dc; border: 1px solid #ded2b5; display: flex; flex-direction: column; gap: 6px; }
+.col-times { background: #f5f2ea; border: 1px solid #dfd7c5; display: flex; flex-direction: column; }
+
+.p-sec-h {
+  padding-bottom: 3px; margin-bottom: 3px;
+  border-bottom: 1px solid rgba(18, 57, 59, .14);
+  font-size: .65rem; font-weight: 800; color: #12393b;
+  text-transform: uppercase; letter-spacing: .03em;
+}
+.p-sec.is-single .p-sec-h { color: #5a5340; }
+.p-row {
+  display: grid;
+  grid-template-columns: 78px minmax(0, 1fr);
+  gap: 5px;
+  align-items: center;
+  padding: 2px 0;
+  font-size: .75rem;
+  line-height: 1.22;
+}
+.p-unit {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-weight: 700; color: #2a261c; white-space: nowrap;
+}
+.p-unit svg { width: 13px; height: 13px; color: #7a6b50; flex: 0 0 13px; }
+.p-unit-txt { display: inline-block; white-space: nowrap; }
+.p-row.is-child .p-unit { font-weight: 600; color: #4a4332; font-size: .74rem; }
+.p-row.is-child .p-amt { font-size: .8rem; }
+.p-amt.is-free { color: #1a6646; }
+.p-amt {
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  font-weight: 800;
+  font-size: .84rem;
+  color: #12393b;
+}
+@media (max-width: 375px) {
+  .p-row { grid-template-columns: 72px minmax(0, 1fr); gap: 4px; font-size: .72rem; }
+  .p-unit svg { width: 12px; height: 12px; flex: 0 0 12px; }
+  .p-amt { font-size: .8rem; }
+  .p-sec.is-single .p-amt { font-size: .76rem; }
+  .p-row.is-child .p-unit { font-size: .7rem; }
+  .p-row.is-child .p-amt { font-size: .76rem; }
+}
+.p-sec.is-single .p-amt { font-weight: 700; font-size: .82rem; color: #4a4332; }
+
+/* Fixed schedule vs Flexible times */
+.t-head {
+  padding-bottom: 3px; margin-bottom: 4px;
+  border-bottom: 1px solid rgba(18, 57, 59, .14);
+  font-size: .65rem; font-weight: 800; color: #12393b;
+  text-transform: uppercase; letter-spacing: .03em;
+}
+.t-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.t-row {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px; align-items: baseline;
+  font-size: .7rem; line-height: 1.24; padding: 1px 3px; border-radius: 5px;
+}
+.t-row.is-extra { background: #fff1c2; border-left: 2.5px solid #d98d0b; padding-left: 4px; }
+.t-day { font-weight: 700; color: #2a261c; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.t-row.is-extra .t-day { color: #8c5200; font-weight: 800; }
+.t-hrs { font-weight: 800; color: #12393b; font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
+
+.t-flex-box { display: flex; flex-direction: column; gap: 4px; padding-top: 2px; }
+.t-flex-main { font-size: .8rem; font-weight: 800; color: #1a6646; line-height: 1.25; }
+.t-flex-days { font-size: .72rem; font-weight: 700; color: #3a3426; line-height: 1.3; }
+.t-flex-note { font-size: .7rem; font-weight: 600; color: #635943; line-height: 1.25; }
+
+.book-btn {
+  width: 100%; display: flex; align-items: center; justify-content: center;
+  padding: 10px 14px; border-radius: 13px; border: 0;
+  background: #12393b; color: #fff; font: inherit; font-weight: 800; font-size: .92rem;
+  box-shadow: 0 3px 0 #092122; cursor: pointer;
+}
+.book-btn:active { transform: translateY(1px); box-shadow: 0 1px 0 #092122; }
+
+/* Deck controls cleanly below active card */
+.deck-nav {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  margin-top: 9px; position: relative; z-index: 2;
+}
+.deck-arrow {
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 7px 12px; border-radius: 12px;
+  background: #fbf3dc; border: 1px solid #c2bba9; color: #12393b;
+  font: inherit; font-weight: 800; font-size: .82rem;
+  box-shadow: 0 2px 0 #b7b09a; cursor: pointer; white-space: nowrap;
+}
+.deck-arrow:active { transform: translateY(1px); }
+.deck-mid { display: flex; align-items: center; justify-content: center; gap: 7px; flex: 1; min-width: 0; }
+.zia-counter {
+  display: inline-flex; align-items: center; justify-content: center;
+  white-space: nowrap; min-width: 48px; height: 26px; padding: 0 10px;
+  background: #fbf3dc; border: 1px solid #c9b592; color: #12393b;
+  border-radius: 999px; font-weight: 800; font-size: .78rem; line-height: 1; flex: 0 0 auto;
+}
+.deck-dots { display: flex; align-items: center; gap: 5px; }
+.deck-dot { width: 7px; height: 7px; border-radius: 50%; border: 0; padding: 0; background: #d5cebe; cursor: pointer; }
+.deck-dot.active { background: #12393b; transform: scale(1.25); }
+
+/* Modals (Booking + Reserveringskosten info) */
+.hk-modal {
+  position: fixed; inset: 0; z-index: 95; background: rgba(0,0,0,.48);
+  display: flex; align-items: center; justify-content: center; padding: 16px;
+}
+.hk-modal[hidden] { display: none; }
+.hk-modal-box {
+  width: 100%; max-width: 340px; background: #fff; border-radius: 18px;
+  border: 1.5px solid #c9b592; padding: 16px; box-shadow: 0 12px 32px rgba(0,0,0,.25);
+}
+.hk-modal-box h3 { margin: 0 0 8px; font-size: 1.02rem; font-weight: 800; color: #12393b; }
+.hk-modal-box p { margin: 0 0 14px; font-size: .88rem; color: #2b271e; line-height: 1.48; }
+.empty-deck {
+  padding: 24px 16px; text-align: center; background: #fbf3dc;
+  border: 1px solid #c2bba9; border-radius: 18px; color: #3b3626; font-weight: 700;
+}
+/* Verhaal onder de swipekaarten */
+.phone.lb-page .zia-story { position: relative; z-index: 2; margin: 24px 0 calc(24px + env(safe-area-inset-bottom, 0px)); padding: 16px; background: #fbf3dc; border: 1px solid #c2bba9; border-radius: 18px; color: #1b1b1b; box-shadow: 0 2px 6px rgba(0,0,0,.06); overflow-wrap: break-word; }
+.phone.lb-page .zia-story h2 { margin: 0 0 10px; font-size: 1.3rem; font-weight: 800; line-height: 1.25; color: #111; }
+.phone.lb-page .zia-story h3 { margin: 16px 0 6px; font-size: 1.08rem; font-weight: 800; line-height: 1.3; color: #111; }
+.phone.lb-page .zia-story figure + h3 { margin-top: 0; }
+.phone.lb-page .zia-story p { margin: 0; font-size: .96rem; font-weight: 500; line-height: 1.55; color: #1b1b1b; }
+.phone.lb-page .zia-story p + p { margin-top: 10px; }
+.phone.lb-page .zia-story figure { margin: 16px 0; padding: 0; border-radius: 14px; overflow: hidden; border: 1px solid #d5cebe; background: #fff; }
+.phone.lb-page .zia-story figure img { display: block; width: 100%; height: auto; }
+.phone.lb-page .zia-story .zia-story-btn { display: flex; align-items: center; justify-content: center; min-height: 46px; margin: 14px 0 2px; padding: 10px 14px; box-sizing: border-box; border-radius: 14px; background: #c2bba9; color: #111; border: 1px solid #b7b09a; box-shadow: 0 3px 0 #a89f88; font-weight: 800; font-size: .95rem; text-align: center; text-decoration: none; }
+.phone.lb-page .zia-story .zia-story-btn:active { background: #7a6b50; color: #fff; transform: translateY(2px); box-shadow: inset 0 2px 5px rgba(0,0,0,.16); }
+
+.phone.lb-page .banner.banner-tn .brand,
+.phone.lb-page .banner.banner-tn .brand * { filter: none !important; -webkit-filter: none !important; box-shadow: none !important; }
+.live-badge { position: absolute; top: 9px; left: 9px; z-index: 6; display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; background: rgba(255,255,255,.94); color: #14603a; border: 1px solid rgba(20,96,58,.25); font-size: .72rem; font-weight: 800; line-height: 1.1; box-shadow: 0 2px 8px rgba(0,0,0,.18); }
+.live-dot { width: 8px; height: 8px; border-radius: 50%; background: #1f9d55; box-shadow: 0 0 0 3px rgba(31,157,85,.18); }
+.bus-off { margin: 4px 0 8px; font-size: .86rem; font-weight: 650; line-height: 1.4; color: #1b1b1b; }
+.bus-times { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 4px 0 8px; }
+.bus-col { background: #f5f2ea; border: 1px solid #dfd7c5; border-radius: 12px; padding: 7px 8px; }
+.bus-col h3 { margin: 0 0 4px; font-size: .68rem; font-weight: 800; letter-spacing: .03em; text-transform: uppercase; color: #12393b; }
+.bus-col p { margin: 0; font-size: .78rem; font-weight: 700; line-height: 1.35; color: #1b1b1b; }
+.zd-note { margin: 0 0 8px; font-size: .78rem; font-weight: 700; color: #3a3426; }
+a.book-btn { text-decoration: none; }
+
+#ziaStage .zia-card.is-dragging { cursor: grabbing; }
+
+.zf-note { margin: 0 0 8px; font-size: .78rem; font-weight: 650; line-height: 1.35; color: #3a3426; }
+.zf-days { margin: 0 0 8px; font-size: .74rem; font-weight: 750; color: #12393b; }
+.card-photo > img.pos-top { object-position: center 18%; }
+.p-row.zf-request { grid-template-columns: 1fr; }
+.p-row.zf-request .p-amt { font-size: .82rem; }
+
+.zia-card .p-row { grid-template-columns: minmax(0, 1fr) auto; gap: 6px; }
+.zia-card .p-amt { text-align: right; }
+.zia-card .t-row { grid-template-columns: 1fr; gap: 0; }
+.zia-card .t-day { overflow: visible; }
+.zia-card .t-hrs { text-align: left; }
+.zia-card .card-cols { grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); }
+
+
+.card-photo > img.pos-kardamena { object-position: center center; }
+.phone.lb-page .tn .zia-card .zf-note { margin: 0 0 6px; font-size: .82rem; font-weight: 600; line-height: 1.4; color: #3a3426; }
+.phone.lb-page .tn .zia-card .book-btn { margin-top: 10px; }
+.zia-card .card-cols { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 8px; }
+.zia-card .col-box { padding: 9px 10px; }
+.zia-card .col-times { padding: 9px 8px; }
+.zia-card .p-row { grid-template-columns: minmax(0, 1fr) auto; gap: 6px; padding: 6px 0; font-size: .78rem; line-height: 1.25; }
+.zia-card .p-row + .p-row { border-top: 1px solid rgba(18, 57, 59, .10); }
+.zia-card .p-unit { white-space: normal; }
+.zia-card .p-unit-txt { white-space: normal; overflow-wrap: normal; }
+.zia-card .zf-days { margin: 0 0 10px; font-size: .8rem; font-weight: 800; color: #1a6646; }
+.zia-card .t-list { gap: 6px; }
+.zia-card .t-row { grid-template-columns: 1fr; gap: 1px; padding: 3px 0; font-size: .76rem; }
+.zia-card .t-hrs { font-size: .86rem; text-align: left; }
+.phone.lb-page .tn .zia-card .card-photo { height: 225px; }
+
+.phone.lb-page .tn .empty-deck { margin: 0; padding: 28px 20px; background: #fffdf8; border: 1px solid #ded2b5; border-radius: 18px; color: #12393b; text-align: center; box-shadow: 0 3px 10px rgba(45, 36, 18, .08); }
+.phone.lb-page .tn .empty-deck strong { display: block; font-size: .98rem; line-height: 1.4; font-weight: 800; margin-bottom: 7px; }
+.phone.lb-page .tn .empty-deck span { display: block; font-size: .86rem; line-height: 1.45; color: #5a5340; }
+.zia-card .card-cols.no-prices { grid-template-columns: minmax(0, 1fr); }
+.zia-card .p-unit { min-width: 0; }
+.zia-card .p-unit-txt { max-width: 100%; overflow-wrap: anywhere; }
+
+/* Compact swipe view: port selector, full card and navigation fit above the dock */
+.loc-dd { margin-bottom: 10px; }
+.phone.lb-page .tn .zia-card .card-photo { height: 215px; }
+.zia-card .card-info { padding: 10px 11px 10px; }
+.zia-card .meta-row { margin-bottom: 7px; }
+.zia-card .card-cols { margin-bottom: 8px; }
+.zia-card .p-row { padding-top: 5px; padding-bottom: 5px; }
+.zia-card .zf-days { margin-bottom: 8px; }
+.zia-card .t-list { gap: 5px; }
+.phone.lb-page .tn .zia-card .zf-note { margin-bottom: 4px; line-height: 1.35; }
+.phone.lb-page .tn .zia-card .book-btn { margin-top: 9px; padding-top: 9px; padding-bottom: 9px; }
+.deck-nav { margin-top: 10px; }
+
+@media (max-height: 750px), (max-width: 370px) {
+  .loc-dd { margin-bottom: 9px; }
+  .loc-btn { padding-top: 6px; padding-bottom: 6px; }
+  .phone.lb-page .tn .zia-card .card-photo { height: 200px; }
+  .zia-card .card-info { padding: 8px 10px 9px; }
+  .zia-card .col-box { padding: 7px 8px; }
+  .zia-card .col-times { padding: 7px 8px; }
+  .zia-card .p-row { padding-top: 4px; padding-bottom: 4px; }
+  .zia-card .zf-days { margin-bottom: 6px; }
+  .zia-card .t-list { gap: 3px; }
+  .zia-card .t-row { padding-top: 2px; padding-bottom: 2px; }
+  .deck-nav { margin-top: 9px; }
+}
+</style>
 <link rel="stylesheet" href="hk-click.css?v=2">
 </head>
-<body class="hk-page">
-<header class="app-header">
-  <div class="nav-btns">
-    <a class="nav-btn" href="index.html" title="Home">🏠</a>
-    <a class="nav-btn" href="javascript:history.back()" title="Terug">←</a>
-  </div>
-  <a class="logo" href="index.html"><span class="logo-icon">🔅</span><span class="logo-text">Hello <span>Kos</span></span></a>
-  <div class="lang-wrap">
-    <button class="lang-btn" id="langBtn" type="button" aria-haspopup="true" aria-expanded="false"><span id="flag">🇳🇱</span> <span id="code">NL</span></button>
-    <div class="lang-menu" id="langMenu">
-      <button class="lang-option" data-lang="nl" data-flag="🇳🇱" type="button">🇳🇱 Nederlands</button>
-      <button class="lang-option" data-lang="de" data-flag="🇩🇪" type="button">🇩🇪 Deutsch</button>
-      <button class="lang-option" data-lang="en" data-flag="🇬🇧" type="button">🇬🇧 English</button>
-      <button class="lang-option" data-lang="it" data-flag="🇮🇹" type="button">🇮🇹 Italiano</button>
-      <button class="lang-option" data-lang="tr" data-flag="🇹🇷" type="button">🇹🇷 Türkçe</button>
-      <button class="lang-option" data-lang="es" data-flag="🇪🇸" type="button">🇪🇸 Español</button>
+<body>
+<div class="phone tn-page lb-page hk-hero-host">
+  <header class="banner banner-tn">
+    <img src="img/hk/exc-vissen.jpg" data-zf-alt="altHero" alt="Visser op een vissersboot met een gevangen vis" style="object-position: 50% 0%">
+    <div class="banner-shade"></div>
+    <div class="brand brand--tl">
+      <img src="img/hk/logo-header-darksun.svg" data-hk-logo="1" width="977" height="418" alt="Hello Kos">
+      <svg class="brand-tagline hk-brand-tagline" viewBox="0 0 977 418" aria-hidden="true" focusable="false"><text data-i18n="tagline" x="524" y="374" text-anchor="middle" dominant-baseline="central">Kos in je broekzak</text></svg>
     </div>
+    <h1 class="hero-title" data-i18n="title">Zeevissen</h1>
+  </header>
+  <div class="tn-bleed hk-hero-bleed" aria-hidden="true"><img class="ext" src="img/hk/exc-vissen.jpg" alt="" style="object-position: 50% 0%"></div>
+
+  <div class="sheet">
+    <main class="tn">
+      <div class="loc-dd" id="locDd">
+        <button type="button" class="loc-btn" id="locBtn" aria-haspopup="listbox" aria-expanded="false">
+          <svg class="pin" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg>
+          <span class="loc-btn-txt"><span class="loc-btn-lbl" data-i18n="choose">Kies haven van vertrek</span><span class="loc-btn-val" id="locBtnVal"></span></span>
+          <span class="loc-chev" aria-hidden="true">▾</span>
+        </button>
+        <div class="loc-menu" id="locMenu" role="listbox" hidden></div>
+      </div>
+
+      <section class="zia-deck-wrap" data-zf-aria="overview" aria-label="Zeevissen overzicht">
+        <div class="zia-stage" id="ziaStage"></div>
+        <div class="deck-nav" id="deckNav">
+          <button type="button" class="deck-arrow" id="deckPrev" data-i18n="prev">Vorige</button>
+          <div class="deck-mid">
+            <span class="zia-counter" id="deckCounter">1 / 3</span>
+            <div class="deck-dots" id="deckDots" role="tablist"></div>
+          </div>
+          <button type="button" class="deck-arrow" id="deckNext" data-i18n="next">Volgende</button>
+        </div>
+      </section>
+
+      <section class="zia-story" id="ziaStory" aria-labelledby="zia-story-title">
+        <h2 id="zia-story-title" data-i18n="storyTitle">Zeevissen op Kos</h2>
+        <p data-i18n="story1"><strong>Ga lekker een paar uurtjes het water op om te vissen in de Griekse zee.</strong> Geniet van de frisse zeelucht en kijk wie de eerste vis ophaalt.</p>
+        <figure><img src="img/hk/visregels-hengel.jpg" data-zf-alt="altRod" alt="Hengel boven het heldere zeewater" width="784" height="1168" loading="lazy"></figure>
+        <p data-i18n="story2">Aan boord helpen ervaren mensen je verder, dus je hoeft je nergens zorgen over te maken. Alle visspullen zijn aanwezig. Leuk als je het voor het eerst probeert, en net zo leuk als je al graag vist.</p>
+        <figure><img src="img/hk/winkel-salty-1.jpg" data-zf-alt="altShore" alt="Visser met hengel aan de waterkant" width="800" height="1200" loading="lazy"></figure>
+        <p data-i18n="story3">Uiteraard kun je op Kos ook gewoon vanaf de kant vissen met je eigen spullen. Houd je daarbij wel aan de regels voor het vissen.</p>
+        <a class="zia-story-btn" data-i18n="rules" href="wettelijke-regels-vissen.html">Wettelijke regels vissen</a>
+      </section>
+    </main>
   </div>
-</header>
+</div>
+
+<div class="hk-modal" id="bookModal" hidden role="dialog" aria-modal="true">
+  <div class="hk-modal-box">
+    <h3 id="bookTitle">Reserveren</h3>
+    <p id="bookMsg"></p>
+    <a class="book-btn" id="bookAction" href="#" hidden>WhatsApp</a>
+    <button type="button" class="book-btn" id="bookClose" data-i18n="close">Sluiten</button>
+  </div>
+</div>
+
+<nav class="dock">
+  <a href="index.html"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1v-9.5z"/></svg></span><span data-i18n="navHome">Home</span></a>
+  <a href="account.html"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4zm0 2c-4.2 0-7 2.1-7 4.2V20h14v-1.8C19 16.1 16.2 14 12 14z"/></svg></span><span data-i18n="navAccount">Mijn account</span></a>
+  <a href="verlanglijst.html"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 4.6-7 9-7 9z"/></svg></span><span data-i18n="navFav">Favorieten</span></a>
+  <button type="button" id="homeSettings"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm9 4-2.1.6a7.7 7.7 0 0 1-.8 1.9l1.2 1.8-1.8 1.8-1.8-1.2a7.7 7.7 0 0 1-1.9.8L12 21l-.6-2.1a7.7 7.7 0 0 1-1.9-.8l-1.8 1.2-1.8-1.8 1.2-1.8a7.7 7.7 0 0 1-.8-1.9L3 12l2.1-.6a7.7 7.7 0 0 1 .8-1.9L4.7 7.7 6.5 5.9l1.8 1.2a7.7 7.7 0 0 1 1.9-.8L12 3l.6 2.1c.7.1 1.3.4 1.9.8l1.8-1.2 1.8 1.8-1.2 1.8c.4.6.7 1.2.8 1.9L21 12z"/></svg></span><span data-i18n="navSet">Instellingen</span></button>
+  <button type="button" id="langBtn" aria-haspopup="true" aria-expanded="false"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 12h16M12 4c2.5 2.4 2.5 13.6 0 16M12 4c-2.5 2.4-2.5 13.6 0 16" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span><span><span id="flag">🇳🇱</span> <span data-i18n="navLang">Taal</span></span></button>
+</nav>
 <div class="overlay" id="overlay"></div>
-<main class="main">
-  <div class="hero-wrap"><img src="excursies.jpg" alt=""></div>
-  <p class="parent-link"><a href="excursies.html" data-i18n="back">← Excursies</a></p>
-  <h1 data-i18n="title">Vissen op zee</h1>
-  <p class="lead" data-i18n="lead">De gids noemde Captain Tasos: een houten vissersboot vanuit de haven van Kos-stad, hooguit ongeveer 12 personen. Verder SaltyLife en Kardamena Fishing. Vissen zonder vergunning mocht volgens de gids, maar er zijn regels.</p>
-  <div class="badges"><span class="badge" data-i18n="b0">Prijs ter plaatse</span></div>
-  <div class="actions">
-    <button type="button" class="btn btn-audio" id="btnPlay" data-i18n="read">Voorlezen</button>
-    <button type="button" class="btn btn-stop" id="btnStop" data-i18n="stop">Stop</button>
-    <a class="btn btn-map" href="https://www.google.com/maps/search/?api=1&query=fishing%20boat%20Kos%20harbour" target="_blank" rel="noopener">Google Maps</a><a class="btn btn-map" href="https://maps.apple.com/?q=fishing%20boat%20Kos%20harbour" target="_blank" rel="noopener">Apple Maps</a>
-  </div>
-  <p class="status" id="ttsStatus"></p>
-  <div id="readText">
-    <article class="card"><h2 data-i18n="h0">Regels</h2><p data-i18n="p0">De precieze regels en de prijs van een tocht staan hier niet. Vraag de schipper.</p></article>
-    <div class="placeholder"><strong data-i18n="fill">Nog aan te vullen.</strong> <span data-i18n="note">Prijzen en openingstijden staan hier niet vast: die veranderen. Vraag het ter plaatse.</span></div>
-  </div>
-</main>
-<footer class="hk-footer"><div>Hello Kos</div><p><a href="mailto:info@hellokos.com">info@hellokos.com</a></p></footer>
-<script>window.HK_DICT = {"nl": {"title": "Vissen op zee", "lead": "De gids noemde Captain Tasos: een houten vissersboot vanuit de haven van Kos-stad, hooguit ongeveer 12 personen. Verder SaltyLife en Kardamena Fishing. Vissen zonder vergunning mocht volgens de gids, maar er zijn regels.", "back": "← Excursies", "note": "Prijzen en openingstijden staan hier niet vast: die veranderen. Vraag het ter plaatse.", "h0": "Regels", "p0": "De precieze regels en de prijs van een tocht staan hier niet. Vraag de schipper.", "b0": "Prijs ter plaatse"}, "de": {"title": "Angeln auf See", "lead": "Der Guide nannte Captain Tasos: ein hölzernes Fischerboot ab dem Hafen von Kos-Stadt, höchstens etwa 12 Personen. Dazu SaltyLife und Kardamena Fishing. Angeln ohne Lizenz war laut Guide erlaubt, aber es gibt Regeln.", "back": "← Ausflüge", "note": "Preise und Öffnungszeiten stehen hier nicht fest, sie ändern sich. Frag vor Ort nach.", "h0": "Regeln", "p0": "Die genauen Regeln und der Preis einer Fahrt stehen hier nicht. Frag den Skipper.", "b0": "Preis vor Ort"}, "en": {"title": "Fishing at sea", "lead": "The guide named Captain Tasos: a wooden fishing boat from Kos town harbour, about 12 people at most. Also SaltyLife and Kardamena Fishing. Fishing without a licence was allowed according to the guide, but there are rules.", "back": "← Excursions", "note": "Prices and opening hours are not fixed here: they change. Ask on the spot.", "h0": "Rules", "p0": "The exact rules and the price of a trip are not written here. Ask the skipper.", "b0": "Price on site"}, "it": {"title": "Pesca in mare", "lead": "La guida citava Captain Tasos: una barca di legno dal porto di Kos città, al massimo circa 12 persone. Anche SaltyLife e Kardamena Fishing. Pescare senza licenza era permesso secondo la guida, ma ci sono regole.", "back": "← Escursioni", "note": "Prezzi e orari non sono fissi: cambiano. Chiedi sul posto.", "h0": "Regole", "p0": "Le regole precise e il prezzo di un giro non sono scritti qui. Chiedi allo skipper.", "b0": "Prezzo sul posto"}, "tr": {"title": "Denizde balık", "lead": "Rehber Captain Tasos’u saydı: Kos limanından ahşap balıkçı teknesi, en fazla yaklaşık 12 kişi. Ayrıca SaltyLife ve Kardamena Fishing. Rehbere göre izinsiz balık serbestti, ama kurallar var.", "back": "← Turlar", "note": "Fiyat ve açılış saatleri burada sabit değil, değişir. Yerinde sorun.", "h0": "Kurallar", "p0": "Kesin kurallar ve tur fiyatı burada yok. Kaptana sor.", "b0": "Fiyat yerinde"}, "es": {"title": "Pesca en el mar", "lead": "La guía citaba a Captain Tasos: un barco de madera desde el puerto de la ciudad, unas 12 personas como máximo. También SaltyLife y Kardamena Fishing. Pescar sin licencia estaba permitido según la guía, pero hay normas.", "back": "← Excursiones", "note": "Los precios y horarios no están fijos: cambian. Pregunta en el sitio.", "h0": "Normas", "p0": "Las normas exactas y el precio de una salida no están aquí. Pregunta al patrón.", "b0": "Precio en el sitio"}};</script>
+<div class="lang-menu" id="langMenu">
+  <button class="lang-option" data-lang="nl" data-flag="🇳🇱" type="button">🇳🇱 Nederlands</button>
+  <button class="lang-option" data-lang="de" data-flag="🇩🇪" type="button">🇩🇪 Deutsch</button>
+  <button class="lang-option" data-lang="en" data-flag="🇬🇧" type="button">🇬🇧 English</button>
+  <button class="lang-option" data-lang="it" data-flag="🇮🇹" type="button">🇮🇹 Italiano</button>
+  <button class="lang-option" data-lang="tr" data-flag="🇹🇷" type="button">🇹🇷 Türkçe</button>
+  <button class="lang-option" data-lang="es" data-flag="🇪🇸" type="button">🇪🇸 Español</button>
+</div>
+
+
+
+<script>
+/*
+ * Zeevissen data.
+ * Same shape later for beheer.html (Vissen). Do not treat empty prices as zero.
+ *
+ * ports[]: departure harbours. Ports with active=true appear in the dropdown,
+ *   even when there are no fishing trips from that port yet.
+ * operators[]:
+ *   portId            departure port
+ *   prices[]          up to 4 optional slots { label, amount, commissionType, commissionValue }
+ *                     commissionType: "percent" | "fixed". Commissions are private and never shown.
+ *                     Slots without a label or amount are not shown. Amount 0 = free.
+ *   days              mon..sun, null when the weekdays are not confirmed
+ *   slots[]           fishing time slots { id, label, start, end }
+ * Every operator is independent. Add another object to operators[] for a new swipe card.
+ */
+window.HK_ZEEVISSEN = {
+  ports: [
+    { id: "kos-stad", name: "Kos-stad", active: true },
+    { id: "kardamena", name: "Kardamena", active: true },
+    { id: "kefalos", name: "Kefalos", active: true },
+    { id: "marmari", name: "Marmari", active: true },
+    { id: "mastichari", name: "Mastichari", active: true },
+    { id: "tigaki", name: "Tigaki", active: true },
+    { id: "lambi", name: "Lambi", active: false },
+    { id: "psalidi", name: "Psalidi", active: false }
+  ],
+  operators: [
+    {
+      id: "captain-tasos",
+      active: true,
+      name: "Captain Tasos",
+      kind: "boot",
+      portId: "kos-stad",
+      portLabel: "Haven van Kos-stad",
+      photo: "img/hk/exc-vissen.jpg",
+      photoClass: "pos-top",
+      badge: "Boottocht",
+      maxPeople: 12,
+      prices: [
+        { label: "Volwassenen", amount: 50, commissionType: null, commissionValue: null },
+        { label: "Kinderen (1–9 jaar)", amount: 30, commissionType: null, commissionValue: null },
+        { label: "Meevarende gasten (niet-vissers)", amount: 30, commissionType: null, commissionValue: null },
+        { label: "", amount: null, commissionType: null, commissionValue: null }
+      ],
+      days: { mon: true, tue: true, wed: true, thu: true, fri: true, sat: true, sun: true },
+      slots: [
+        { id: "ochtend", label: "Ochtend", start: "10:00", end: "13:00", enabled: true },
+        { id: "middag", label: "Middag", start: "15:00", end: "18:00", enabled: true }
+      ],
+      includes: "Broodje, verfrissing en vistuig inbegrepen",
+      note: "Na een vangst kun je de vis laten klaarmaken bij een plaatselijke taverne.",
+      whatsapp: "306955010782",
+      phone: null
+    },
+    {
+      id: "saltylife",
+      active: true,
+      name: "Saltylife Fishing",
+      kind: "boot",
+      portId: "kos-stad",
+      portLabel: "Kos-stad, bij de haven",
+      photo: "img/hk/winkel-salty-2.jpg",
+      photoClass: "",
+      badge: "Boottocht",
+      maxPeople: null,
+      prices: [
+        { label: "Volwassenen", amount: 50, commissionType: null, commissionValue: null },
+        { label: "Kinderen (1–9 jaar)", amount: 30, commissionType: null, commissionValue: null },
+        { label: "Meevarende gasten (niet-vissers)", amount: 30, commissionType: null, commissionValue: null },
+        { label: "", amount: null, commissionType: null, commissionValue: null }
+      ],
+      days: { mon: true, tue: true, wed: true, thu: true, fri: true, sat: true, sun: true },
+      slots: [
+        { id: "ochtend", label: "Ochtend", start: "10:00", end: "13:00", enabled: true },
+        { id: "middag", label: "Middag", start: "15:00", end: "18:00", enabled: true }
+      ],
+      includes: "",
+      note: "Ga vissen op zee met Saltylife, vanuit Kos-stad.",
+      whatsapp: null,
+      phone: "2242302990"
+    },
+    {
+      id: "kardamena-fishing",
+      active: true,
+      name: "Kardamena Fishing",
+      kind: "boot",
+      portId: "kardamena",
+      portLabel: "Haven van Kardamena",
+      photo: "img/hk/exc-zeevissen-kardamena.svg",
+      photoClass: "pos-kardamena",
+      badge: "Boottocht",
+      maxPeople: null,
+      prices: [
+        { label: "Volwassenen", amount: 50, commissionType: null, commissionValue: null },
+        { label: "Kinderen (1–9 jaar)", amount: 30, commissionType: null, commissionValue: null },
+        { label: "Meevarende gasten (niet-vissers)", amount: 30, commissionType: null, commissionValue: null },
+        { label: "", amount: null, commissionType: null, commissionValue: null }
+      ],
+      days: { mon: true, tue: true, wed: true, thu: true, fri: true, sat: true, sun: true },
+      slots: [
+        { id: "ochtend", label: "Ochtend", start: "10:00", end: "13:00", enabled: true },
+        { id: "middag", label: "Middag", start: "15:00", end: "18:00", enabled: true }
+      ],
+      includes: "",
+      note: "Ga vissen op zee met Kardamena Fishing, vanuit de haven van Kardamena.",
+      whatsapp: null,
+      phone: "306944725810"
+    }
+  ]
+};
+</script>
+<script>
+window.HK_PAGE = {"nl":{"title":"Zeevissen","choose":"Kies haven van vertrek","all":"Alle havens","overview":"Zeevissen overzicht","prev":"Vorige","next":"Volgende","countOne":"mogelijkheid","countMany":"mogelijkheden","empty":"Op dit moment nog geen vistochten vanuit deze haven.","emptyHelp":"Kies hierboven een andere haven of Alle havens om de beschikbare vistochten te zien.","price":"Prijs per persoon","available":"Beschikbaar","unknown":"Nog niet bekend","free":"Gratis","max":"Max. {n} personen","reserve":"Reserveren","close":"Sluiten","call":"Bellen","favAdd":"Bewaar als favoriet","favRemove":"Verwijder uit favorieten","bookWa":"Stuur een reserveringsaanvraag via WhatsApp.","bookPhone":"Bel om te reserveren en naar beschikbaarheid te vragen.","bookLater":"Reserveren volgt later.","storyTitle":"Zeevissen op Kos","story1":"<strong>Ga lekker een paar uurtjes het water op om te vissen in de Griekse zee.</strong> Geniet van de frisse zeelucht en kijk wie de eerste vis ophaalt.","story2":"Aan boord helpen ervaren mensen je verder, dus je hoeft je nergens zorgen over te maken. Alle visspullen zijn aanwezig. Leuk als je het voor het eerst probeert, en net zo leuk als je al graag vist.","story3":"Uiteraard kun je op Kos ook gewoon vanaf de kant vissen met je eigen spullen. Houd je daarbij wel aan de regels voor het vissen.","rules":"Wettelijke regels vissen","altHero":"Visser op een vissersboot met een gevangen vis","altRod":"Hengel boven het heldere zeewater","altShore":"Visser met hengel aan de waterkant","altCaptain":"Captain Tasos: visser op een boot","altSalty":"Saltylife Fishing: vissen op zee vanuit Kos-stad","altKardamena":"Kardamena Fishing: groep aan boord van de vissersboot","kos":"Kos-stad","portKos":"Haven van Kos-stad","portSalty":"Kos-stad, bij de haven","portKardamena":"Haven van Kardamena","boat":"Boottocht","adults":"Volwassenen","children":"Kinderen (1–9 jaar)","childrenShort":"Kinderen (1–9)","guests":"Meevarende gasten (niet-vissers)","guestsShort":"Meevarend","daily":"Dagelijks","times":"Vistijden","morning":"Ochtend","afternoon":"Middag","includes":"Broodje, verfrissing en vistuig inbegrepen","noteCaptain":"Na een vangst kun je de vis laten klaarmaken bij een plaatselijke taverne.","noteSalty":"Ga vissen op zee met Saltylife, vanuit Kos-stad.","noteKardamena":"Ga vissen op zee met Kardamena Fishing, vanuit de haven van Kardamena.","mon":"ma","tue":"di","wed":"wo","thu":"do","fri":"vr","sat":"za","sun":"zo","navHome":"Home","navAccount":"Mijn account","navFav":"Favorieten","navSet":"Instellingen","navLang":"Taal","tagline":"Kos in je broekzak"},"de":{"title":"Hochseeangeln","choose":"Abfahrtshafen wählen","all":"Alle Häfen","overview":"Übersicht Hochseeangeln","prev":"Zurück","next":"Weiter","countOne":"Option","countMany":"Optionen","empty":"Zurzeit gibt es noch keine Angelfahrten ab diesem Hafen.","emptyHelp":"Wählen Sie oben einen anderen Hafen oder „Alle Häfen“, um die verfügbaren Angelfahrten zu sehen.","price":"Preis pro Person","available":"Verfügbar","unknown":"Noch nicht bekannt","free":"Kostenlos","max":"Max. {n} Personen","reserve":"Buchen","close":"Schließen","call":"Anrufen","favAdd":"Als Favorit speichern","favRemove":"Aus Favoriten entfernen","bookWa":"Senden Sie eine Buchungsanfrage über WhatsApp.","bookPhone":"Rufen Sie an, um zu buchen und nach der Verfügbarkeit zu fragen.","bookLater":"Buchungen sind zu einem späteren Zeitpunkt möglich.","storyTitle":"Hochseeangeln auf Kos","story1":"<strong>Verbringen Sie ein paar entspannte Stunden beim Angeln im griechischen Meer.</strong> Genießen Sie die frische Seeluft und finden Sie heraus, wer den ersten Fisch fängt.","story2":"An Bord helfen Ihnen erfahrene Leute, Sie müssen sich also um nichts kümmern. Die gesamte Angelausrüstung ist vorhanden. Schön, wenn Sie es zum ersten Mal ausprobieren, und genauso schön, wenn Sie bereits gerne angeln.","story3":"Natürlich können Sie auf Kos auch mit Ihrer eigenen Ausrüstung vom Ufer aus angeln. Halten Sie sich dabei bitte an die Angelregeln.","rules":"Gesetzliche Angelregeln","altHero":"Angler auf einem Fischerboot mit einem gefangenen Fisch","altRod":"Angelrute über dem klaren Meerwasser","altShore":"Angler mit Angelrute am Wasser","altCaptain":"Captain Tasos: Angler auf einem Boot","altSalty":"Saltylife Fishing: Hochseeangeln ab Kos-Stadt","altKardamena":"Kardamena Fishing: Gruppe an Bord des Fischerboots","kos":"Kos-Stadt","portKos":"Hafen von Kos-Stadt","portSalty":"Kos-Stadt, am Hafen","portKardamena":"Hafen von Kardamena","boat":"Bootstour","adults":"Erwachsene","children":"Kinder (1–9 Jahre)","childrenShort":"Kinder (1–9)","guests":"Mitfahrende (ohne Angeln)","guestsShort":"Mitfahrend","daily":"Täglich","times":"Angelzeiten","morning":"Vormittag","afternoon":"Nachmittag","includes":"Brötchen, Erfrischung und Angelausrüstung inklusive","noteCaptain":"Nach dem Fang können Sie den Fisch in einer örtlichen Taverne zubereiten lassen.","noteSalty":"Gehen Sie mit Saltylife ab Kos-Stadt auf dem Meer angeln.","noteKardamena":"Gehen Sie mit Kardamena Fishing ab dem Hafen von Kardamena auf dem Meer angeln.","mon":"Mo","tue":"Di","wed":"Mi","thu":"Do","fri":"Fr","sat":"Sa","sun":"So","navHome":"Start","navAccount":"Mein Konto","navFav":"Favoriten","navSet":"Einstellungen","navLang":"Sprache","tagline":"Kos in der Tasche"},"en":{"title":"Sea fishing","choose":"Choose departure harbour","all":"All harbours","overview":"Sea fishing overview","prev":"Previous","next":"Next","countOne":"option","countMany":"options","empty":"There are currently no fishing trips from this harbour.","emptyHelp":"Choose another harbour above, or All harbours, to see the available fishing trips.","price":"Price per person","available":"Available","unknown":"Not yet known","free":"Free","max":"Max. {n} people","reserve":"Book now","close":"Close","call":"Call","favAdd":"Save as favourite","favRemove":"Remove from favourites","bookWa":"Send a booking request via WhatsApp.","bookPhone":"Call to book and ask about availability.","bookLater":"Booking will be available later.","storyTitle":"Sea fishing on Kos","story1":"<strong>Spend a few relaxing hours fishing in the Greek sea.</strong> Enjoy the fresh sea air and see who catches the first fish.","story2":"Experienced people will help you on board, so there's nothing to worry about. All the fishing gear is provided. It's great if you're trying it for the first time, and just as much fun if you already love fishing.","story3":"Of course, you can also fish from the shore on Kos with your own gear. Just make sure you follow the fishing rules.","rules":"Legal fishing rules","altHero":"Angler on a fishing boat with a caught fish","altRod":"Fishing rod above the clear sea water","altShore":"Angler with a fishing rod by the water","altCaptain":"Captain Tasos: angler on a boat","altSalty":"Saltylife Fishing: sea fishing from Kos Town","altKardamena":"Kardamena Fishing: group aboard the fishing boat","kos":"Kos Town","portKos":"Kos Town harbour","portSalty":"Kos Town, by the harbour","portKardamena":"Kardamena harbour","boat":"Boat trip","adults":"Adults","children":"Children (1–9 years)","childrenShort":"Children (1–9)","guests":"Accompanying guests (non-anglers)","guestsShort":"Accompanying","daily":"Daily","times":"Fishing times","morning":"Morning","afternoon":"Afternoon","includes":"Sandwich, refreshment and fishing gear included","noteCaptain":"If you catch a fish, you can have it prepared at a local tavern.","noteSalty":"Go sea fishing with Saltylife, departing from Kos Town.","noteKardamena":"Go sea fishing with Kardamena Fishing, departing from Kardamena harbour.","mon":"Mon","tue":"Tue","wed":"Wed","thu":"Thu","fri":"Fri","sat":"Sat","sun":"Sun","navHome":"Home","navAccount":"My account","navFav":"Favourites","navSet":"Settings","navLang":"Language","tagline":"Kos in your pocket"},"it":{"title":"Pesca d'altura","choose":"Scegli il porto di partenza","all":"Tutti i porti","overview":"Panoramica pesca d'altura","prev":"Precedente","next":"Successivo","countOne":"opzione","countMany":"opzioni","empty":"Al momento non ci sono uscite di pesca da questo porto.","emptyHelp":"Scegli qui sopra un altro porto o Tutti i porti per vedere le uscite di pesca disponibili.","price":"Prezzo per persona","available":"Disponibile","unknown":"Non ancora noto","free":"Gratuito","max":"Max. {n} persone","reserve":"Prenota","close":"Chiudi","call":"Chiama","favAdd":"Salva nei preferiti","favRemove":"Rimuovi dai preferiti","bookWa":"Invia una richiesta di prenotazione tramite WhatsApp.","bookPhone":"Chiama per prenotare e chiedere la disponibilità.","bookLater":"La prenotazione sarà disponibile in seguito.","storyTitle":"Pesca d'altura a Kos","story1":"<strong>Trascorri qualche ora piacevole a pescare nel mare greco.</strong> Goditi l'aria fresca del mare e scopri chi catturerà il primo pesce.","story2":"A bordo ti aiuteranno persone esperte, quindi non devi preoccuparti di nulla. Tutta l'attrezzatura da pesca è disponibile. È bello se lo provi per la prima volta e altrettanto divertente se ami già pescare.","story3":"Naturalmente a Kos puoi anche pescare dalla riva con la tua attrezzatura. Ricordati però di rispettare le regole della pesca.","rules":"Norme di legge sulla pesca","altHero":"Pescatore su un peschereccio con un pesce appena catturato","altRod":"Canna da pesca sopra l'acqua limpida del mare","altShore":"Pescatore con la canna in riva all'acqua","altCaptain":"Captain Tasos: pescatore su una barca","altSalty":"Saltylife Fishing: pesca in mare da Kos città","altKardamena":"Kardamena Fishing: gruppo a bordo del peschereccio","kos":"Kos città","portKos":"Porto di Kos città","portSalty":"Kos città, vicino al porto","portKardamena":"Porto di Kardamena","boat":"Uscita in barca","adults":"Adulti","children":"Bambini (1–9 anni)","childrenShort":"Bambini (1–9)","guests":"Accompagnatori (non pescatori)","guestsShort":"Accompagnatore","daily":"Tutti i giorni","times":"Orari di pesca","morning":"Mattina","afternoon":"Pomeriggio","includes":"Panino, bevanda e attrezzatura da pesca inclusi","noteCaptain":"Se peschi un pesce, puoi farlo preparare in una taverna locale.","noteSalty":"Vai a pescare in mare con Saltylife, partendo da Kos città.","noteKardamena":"Vai a pescare in mare con Kardamena Fishing, partendo dal porto di Kardamena.","mon":"lun","tue":"mar","wed":"mer","thu":"gio","fri":"ven","sat":"sab","sun":"dom","navHome":"Home","navAccount":"Il mio account","navFav":"Preferiti","navSet":"Impostazioni","navLang":"Lingua","tagline":"Kos in tasca"},"tr":{"title":"Deniz balıkçılığı","choose":"Kalkış limanını seçin","all":"Tüm limanlar","overview":"Deniz balıkçılığı genel bakış","prev":"Önceki","next":"Sonraki","countOne":"seçenek","countMany":"seçenek","empty":"Şu anda bu limandan kalkan balık avı turu yok.","emptyHelp":"Mevcut balık avı turlarını görmek için yukarıdan başka bir liman veya Tüm limanlar seçeneğini seçin.","price":"Kişi başı fiyat","available":"Müsaitlik","unknown":"Henüz bilinmiyor","free":"Ücretsiz","max":"En fazla {n} kişi","reserve":"Rezervasyon","close":"Kapat","call":"Ara","favAdd":"Favorilere ekle","favRemove":"Favorilerden kaldır","bookWa":"WhatsApp üzerinden rezervasyon talebi gönderin.","bookPhone":"Rezervasyon yapmak ve müsaitliği sormak için arayın.","bookLater":"Rezervasyon daha sonra açılacak.","storyTitle":"Kos'ta deniz balıkçılığı","story1":"<strong>Yunan sularında birkaç saat keyifle balık tutun.</strong> Temiz deniz havasının tadını çıkarın ve ilk balığı kimin tutacağını görün.","story2":"Teknede deneyimli kişiler size yardımcı olur, bu yüzden hiçbir şey için endişelenmenize gerek yok. Tüm balıkçılık ekipmanları mevcut. İlk kez deniyorsanız da uzun zamandır balık tutmayı seviyorsanız da çok keyifli.","story3":"Elbette Kos'ta kendi ekipmanınızla kıyıdan da balık tutabilirsiniz. Bunu yaparken balıkçılık kurallarına uymayı unutmayın.","rules":"Yasal balıkçılık kuralları","altHero":"Balıkçı teknesinde tuttuğu balıkla bir balıkçı","altRod":"Berrak deniz suyunun üzerinde olta","altShore":"Su kıyısında oltalı balıkçı","altCaptain":"Captain Tasos: teknede balık tutan kişi","altSalty":"Saltylife Fishing: Kos kentinden deniz balıkçılığı","altKardamena":"Kardamena Fishing: balıkçı teknesindeki grup","kos":"Kos kenti","portKos":"Kos kenti limanı","portSalty":"Kos kenti, liman yanı","portKardamena":"Kardamena limanı","boat":"Tekne turu","adults":"Yetişkinler","children":"Çocuklar (1–9 yaş)","childrenShort":"Çocuklar (1–9)","guests":"Refakatçi (balık tutmayan)","guestsShort":"Refakatçi","daily":"Her gün","times":"Balık avı saatleri","morning":"Sabah","afternoon":"Öğleden sonra","includes":"Sandviç, içecek ve balıkçılık ekipmanı dahil","noteCaptain":"Balık tutarsanız yerel bir tavernada hazırlatabilirsiniz.","noteSalty":"Kos kentinden Saltylife ile denize balık tutmaya çıkın.","noteKardamena":"Kardamena limanından Kardamena Fishing ile denize balık tutmaya çıkın.","mon":"Pzt","tue":"Sal","wed":"Çar","thu":"Per","fri":"Cum","sat":"Cmt","sun":"Paz","navHome":"Ana sayfa","navAccount":"Hesabım","navFav":"Favoriler","navSet":"Ayarlar","navLang":"Dil","tagline":"Kos cebinde"},"es":{"title":"Pesca en el mar","choose":"Elige puerto de salida","all":"Todos los puertos","overview":"Resumen de pesca en el mar","prev":"Anterior","next":"Siguiente","countOne":"opción","countMany":"opciones","empty":"De momento no hay salidas de pesca desde este puerto.","emptyHelp":"Elige arriba otro puerto o Todos los puertos para ver las salidas de pesca disponibles.","price":"Precio por persona","available":"Disponible","unknown":"Aún no disponible","free":"Gratis","max":"Máx. {n} personas","reserve":"Reservar","close":"Cerrar","call":"Llamar","favAdd":"Guardar como favorito","favRemove":"Quitar de favoritos","bookWa":"Envía una solicitud de reserva por WhatsApp.","bookPhone":"Llama para reservar y preguntar por la disponibilidad.","bookLater":"Las reservas estarán disponibles más adelante.","storyTitle":"Pesca en el mar en Kos","story1":"<strong>Pasa unas cuantas horas agradables pescando en el mar griego.</strong> Disfruta del aire fresco del mar y descubre quién pesca el primer pez.","story2":"A bordo te ayudarán personas con experiencia, así que no tienes que preocuparte por nada. Todo el equipo de pesca está disponible. Es una buena opción si lo pruebas por primera vez y igual de divertido si ya te gusta pescar.","story3":"Por supuesto, en Kos también puedes pescar desde la orilla con tu propio equipo. Eso sí, respeta las normas de pesca.","rules":"Normas legales de pesca","altHero":"Pescador en un barco pesquero con un pez capturado","altRod":"Caña de pescar sobre el agua clara del mar","altShore":"Pescador con caña junto al agua","altCaptain":"Captain Tasos: pescador en un barco","altSalty":"Saltylife Fishing: pesca en el mar desde Kos ciudad","altKardamena":"Kardamena Fishing: grupo a bordo del barco pesquero","kos":"Kos ciudad","portKos":"Puerto de Kos ciudad","portSalty":"Kos ciudad, junto al puerto","portKardamena":"Puerto de Kardamena","boat":"Paseo en barco","adults":"Adultos","children":"Niños (1–9 años)","childrenShort":"Niños (1–9)","guests":"Acompañantes (no pescadores)","guestsShort":"Acompañante","daily":"Todos los días","times":"Horarios de pesca","morning":"Mañana","afternoon":"Tarde","includes":"Sándwich, bebida y equipo de pesca incluidos","noteCaptain":"Si pescas un pez, pueden preparártelo en una taberna local.","noteSalty":"Ve a pescar en el mar con Saltylife desde Kos ciudad.","noteKardamena":"Ve a pescar en el mar con Kardamena Fishing desde el puerto de Kardamena.","mon":"lun","tue":"mar","wed":"mié","thu":"jue","fri":"vie","sat":"sáb","sun":"dom","navHome":"Inicio","navAccount":"Mi cuenta","navFav":"Favoritos","navSet":"Ajustes","navLang":"Idioma","tagline":"Kos en tu bolsillo"}};
+window.HK_DICT = window.HK_PAGE;
+</script>
 <script src="hello-kos-i18n.js?v=20261208a"></script>
+<script>
+(function () {
+  var FAV_KEY = "hk-favorites";
+  var HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.4s-7.5-4.9-9.5-9.2C1.2 8.2 3 5 6.2 5c2 0 3.5 1.1 4.3 2.5L12 9.4l1.5-1.9C14.3 6.1 15.8 5 17.8 5 21 5 22.8 8.2 21.5 11.2 19.5 15.5 12 20.4 12 20.4z"/></svg>';
+  var DAY_KEYS = ["mon","tue","wed","thu","fri","sat","sun"];
+  var data = window.HK_ZEEVISSEN;
+  var state = { cards: [], index: 0, busy: false, hintTimer: null, hintDone: false, selectedPort: "all", hintAnimation: null };
+  var audioCtx = null;
+  var introScrollFrame = null;
+  var introStarted = false;
+  var deckGeneration = 0;
+
+  var LANGS = ["nl","de","en","it","tr","es"];
+  function lang() {
+    var l = "nl";
+    try { l = localStorage.getItem("hk-lang") || document.documentElement.lang || "nl"; } catch (e) { l = document.documentElement.lang || "nl"; }
+    return LANGS.indexOf(l) >= 0 ? l : "nl";
+  }
+  function tr(key) {
+    var page = window.HK_PAGE || {};
+    var d = page[lang()] || page.nl || {};
+    return d[key] != null ? d[key] : ((page.nl || {})[key] || key);
+  }
+  /* Known labels are translated; custom labels entered in the data are shown as entered. */
+  var DATA_TR = {};
+  ["kos","portKos","portSalty","portKardamena","boat","adults","children","childrenShort","guests","guestsShort","daily","times","morning","afternoon","includes","noteCaptain","noteSalty","noteKardamena"].forEach(function (key) {
+    DATA_TR[window.HK_PAGE.nl[key]] = key;
+  });
+  function td(value) {
+    if (value == null) return "";
+    if (typeof value === "object") return value[lang()] || value.nl || "";
+    var v = String(value);
+    var key = DATA_TR[v.trim()];
+    return key ? tr(key) : v;
+  }
+  function photoAlt(op) {
+    if (op.photoAlt) return td(op.photoAlt);
+    var keys = { "captain-tasos": "altCaptain", "saltylife": "altSalty", "kardamena-fishing": "altKardamena" };
+    return keys[op.id] ? tr(keys[op.id]) : op.name;
+  }
+  function applyStaticLanguage() {
+    document.querySelectorAll("[data-zf-alt]").forEach(function (el) { el.setAttribute("alt", tr(el.getAttribute("data-zf-alt"))); });
+    document.querySelectorAll("[data-zf-aria]").forEach(function (el) { el.setAttribute("aria-label", tr(el.getAttribute("data-zf-aria"))); });
+  }
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function fmtEuro(v) {
+    if (v === 0) return tr("free");
+    return "€" + (lang() === "en" ? String(v) : String(v).replace(".", ","));
+  }
+  function readFavs() { try { var r = JSON.parse(localStorage.getItem(FAV_KEY) || "[]"); return Array.isArray(r) ? r : []; } catch (e) { return []; } }
+  function isFav(id) { return readFavs().some(function (x) { return x && (x.id === id || x.u === id); }); }
+  function toggleFav(item) {
+    var list = readFavs();
+    var i = list.findIndex(function (x) { return x && (x.id === item.id || x.u === item.id); });
+    if (i >= 0) list.splice(i, 1); else list.push(item);
+    try { localStorage.setItem(FAV_KEY, JSON.stringify(list)); } catch (e) {}
+    try { document.dispatchEvent(new CustomEvent("hk-fav")); } catch (e) {}
+  }
+  function syncFavButtons() {
+    document.querySelectorAll(".card-fav-btn").forEach(function (btn) {
+      var on = isFav(btn.getAttribute("data-fav-id"));
+      btn.classList.toggle("on", on);
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+      btn.setAttribute("aria-label", on ? tr("favRemove") : tr("favAdd"));
+    });
+  }
+  function portById(id) {
+    return data.ports.filter(function (p) { return p.id === id; })[0] || null;
+  }
+  function operatorsFor(portId) {
+    return data.operators.filter(function (op) {
+      if (op.active === false) return false;
+      return portId === "all" || op.portId === portId;
+    });
+  }
+  function visiblePorts() {
+    return data.ports.filter(function (p) { return p.active !== false || operatorsFor(p.id).length > 0; });
+  }
+  function daysText(days) {
+    if (!days) return "";
+    var on = DAY_KEYS.filter(function (d) { return days[d]; });
+    if (!on.length) return "";
+    if (on.length === 7) return tr("available") + ": " + tr("daily");
+    return tr("available") + ": " + on.map(function (d) { return tr(d); }).join(" · ");
+  }
+  function filledPrices(op) {
+    return (op.prices || []).slice(0, 4).filter(function (t) {
+      if (!t || t.label == null || String(t.label).trim() === "") return false;
+      if (t.amount == null || (typeof t.amount === "string" && t.amount.trim() === "")) return false;
+      return Number.isFinite(Number(t.amount));
+    });
+  }
+  function priceHtml(op) {
+    var tiers = filledPrices(op);
+    if (!tiers.length) return "";
+    return '<div class="p-sec"><div class="p-sec-h">' + esc(tr("price")) + '</div>' + tiers.map(function (t) {
+      return '<div class="p-row"><span class="p-unit"><span class="p-unit-txt">' + esc(typeof t.label === "object" ? td(t.label) : td(String(t.label).trim())) + '</span></span><span class="p-amt">' + esc(fmtEuro(Number(t.amount))) + '</span></div>';
+    }).join("") + "</div>";
+  }
+  function slotsHtml(op, days) {
+    var slots = (op.slots || []).filter(function (s) { return s.enabled !== false; });
+    return '<div class="t-head">' + esc(tr("available")) + '</div>'
+      + '<div class="zf-days">' + esc(days || "—") + '</div>'
+      + '<div class="t-head zf-times-head">' + esc(tr("times")) + '</div>'
+      + (slots.length ? '<ul class="t-list">' + slots.map(function (s) {
+          var hrs = s.start && s.end ? s.start + "–" + s.end : (s.start || s.end || "");
+          return '<li class="t-row"><span class="t-day">' + esc(td(s.label)) + '</span><span class="t-hrs">' + esc(hrs) + "</span></li>";
+        }).join("") + "</ul>" : '<p class="zf-note">' + esc(tr("unknown")) + '</p>');
+  }
+  function cardHtml(op) {
+    var favId = "zeevissen:" + op.id;
+    var saved = isFav(favId);
+    var days = daysText(op.days);
+    return '<div class="card-photo">'
+      + '<img class="' + esc(op.photoClass || "") + '" src="' + esc(op.photo) + '" alt="' + esc(photoAlt(op)) + '">'
+      + '<span class="unit-badge is-person">' + esc(td(op.badge)) + "</span>"
+      + '<button type="button" class="card-fav-btn' + (saved ? " on" : "") + '" data-fav-id="' + esc(favId) + '" data-no-swipe="1" aria-pressed="' + (saved ? "true" : "false") + '" aria-label="' + esc(saved ? tr("favRemove") : tr("favAdd")) + '">' + HEART + "</button>"
+      + "</div>"
+      + '<div class="card-info">'
+      + '<div class="card-head"><h2 class="card-title">' + esc(op.name) + "</h2></div>"
+      + '<div class="meta-row"><div class="meta-line is-pickup"><span>' + esc(td(op.portLabel || (portById(op.portId) || {}).name || "")) + "</span></div>"
+      + (op.maxPeople ? '<div class="meta-line"><span>' + esc(tr("max").replace("{n}", op.maxPeople)) + "</span></div>" : "")
+      + "</div>"
+      + '<div class="card-cols' + (filledPrices(op).length ? "" : " no-prices") + '">' + (filledPrices(op).length ? '<div class="col-box col-prices">' + priceHtml(op) + '</div>' : "") + '<div class="col-box col-times">' + slotsHtml(op, (days.indexOf(tr("available") + ": ") === 0 ? days.slice((tr("available") + ": ").length) : days)) + "</div></div>"
+      + (op.includes ? '<p class="zf-note">' + esc(td(op.includes)) + "</p>" : "")
+      + (op.note ? '<p class="zf-note">' + esc(td(op.note)) + "</p>" : "")
+      + '<button type="button" class="book-btn" data-book="' + esc(op.id) + '">' + esc(tr("reserve")) + '</button>'
+      + "</div>";
+  }
+  function buildCards() {
+    state.cards = operatorsFor(state.selectedPort).map(function (op) {
+      return { op: op, name: op.name, html: cardHtml(op), fav: "zeevissen:" + op.id, photo: op.photo };
+    });
+  }
+  function ctx() {
+    try {
+      if (!audioCtx) { var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; audioCtx = new AC(); }
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      return audioCtx;
+    } catch (e) { return null; }
+  }
+  function whoosh() {
+    var c = ctx();
+    if (!c) return;
+    try {
+      var t = c.currentTime;
+      var length = Math.floor(c.sampleRate * 0.22);
+      var buffer = c.createBuffer(1, length, c.sampleRate);
+      var dataArr = buffer.getChannelData(0);
+      for (var i = 0; i < length; i++) {
+        var fade = 1 - i / length;
+        dataArr[i] = (Math.random() * 2 - 1) * fade * fade;
+      }
+      var source = c.createBufferSource();
+      source.buffer = buffer;
+      var filter = c.createBiquadFilter();
+      filter.type = "bandpass";
+      filter.Q.value = 0.6;
+      filter.frequency.setValueAtTime(420, t);
+      filter.frequency.exponentialRampToValueAtTime(1600, t + 0.07);
+      filter.frequency.exponentialRampToValueAtTime(280, t + 0.2);
+      var gain = c.createGain();
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.exponentialRampToValueAtTime(0.06, t + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.2);
+      source.connect(filter);
+      filter.connect(gain);
+      gain.connect(c.destination);
+      source.start(t);
+      source.stop(t + 0.21);
+    } catch (e) {}
+  }
+  function reducedMotion() {
+    return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  }
+  function stopIntroScroll() {
+    if (introScrollFrame !== null) { cancelAnimationFrame(introScrollFrame); introScrollFrame = null; }
+  }
+  function stopHint() {
+    stopIntroScroll();
+    if (state.hintTimer) { clearTimeout(state.hintTimer); state.hintTimer = null; }
+    state.hintDone = true;
+    var active = document.querySelector(".zia-card.is-active");
+    if (active && state.hintAnimation) {
+      state.hintAnimation.cancel();
+      state.hintAnimation = null;
+      active.style.transition = "none";
+      active.style.transform = "";
+    }
+  }
+  function centerDeck() {
+    var deck = document.querySelector(".zia-deck-wrap");
+    if (!deck) return;
+    var deckRect = deck.getBoundingClientRect();
+    var ddTop = document.getElementById("locDd").getBoundingClientRect().top;
+    var rect = { top: ddTop, bottom: deckRect.bottom, height: deckRect.bottom - ddTop };
+    var viewport = window.innerHeight;
+    var dock = document.querySelector(".dock");
+    if (dock) {
+      var ds = getComputedStyle(dock);
+      var dr = dock.getBoundingClientRect();
+      if (ds.display !== "none" && ds.visibility !== "hidden" && dr.height > 0 && dr.top > 0 && dr.top < viewport) viewport = dr.top;
+    }
+    var offset = 10;
+    var startY = window.scrollY;
+    var maxY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    var target = Math.max(0, Math.min(maxY, startY + rect.top - offset));
+    if (Math.abs(target - startY) < 2) return;
+    var began = null;
+    function frame(now) {
+      if (began === null) began = now;
+      var t = Math.min(1, (now - began) / 600);
+      var eased = t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+      window.scrollTo(0, startY + (target - startY) * eased);
+      if (t < 1) introScrollFrame = requestAnimationFrame(frame);
+      else introScrollFrame = null;
+    }
+    introScrollFrame = requestAnimationFrame(frame);
+  }
+  function playHint() {
+    if (introStarted) return;
+    introStarted = true;
+    if (state.hintDone || reducedMotion() || !state.cards.length) return;
+    centerDeck();
+    if (state.cards.length <= 1) return;
+    state.hintTimer = setTimeout(function () {
+      var card = document.querySelector(".zia-card.is-active");
+      if (!card || state.hintDone || reducedMotion()) { state.hintTimer = null; return; }
+      if (card.animate) {
+        state.hintAnimation = card.animate([
+          { transform: "translate3d(0,0,0) rotate(0deg)", offset: 0, easing: "ease-in-out" },
+          { transform: "translate3d(-18px,0,0) rotate(-1.8deg)", offset: .28, easing: "ease-in-out" },
+          { transform: "translate3d(18px,0,0) rotate(1.8deg)", offset: .68, easing: "ease-in-out" },
+          { transform: "translate3d(0,0,0) rotate(0deg)", offset: 1 }
+        ], { duration: 1100, fill: "none" });
+      }
+      state.hintTimer = setTimeout(function () {
+        state.hintTimer = null;
+        state.hintAnimation = null;
+        state.hintDone = true;
+      }, 1100);
+    }, 500);
+  }
+  ["touchstart", "pointerdown", "wheel"].forEach(function (name) {
+    window.addEventListener(name, function () {
+      if (!state.hintDone || introScrollFrame !== null) stopHint();
+    }, { passive: true, capture: true });
+  });
+  function placeCards() {
+    var cards = Array.from(document.querySelectorAll(".zia-card"));
+    var n = cards.length;
+    cards.forEach(function (card, idx) {
+      var on = idx === state.index;
+      card.classList.toggle("is-active", on);
+      card.style.transition = "";
+      card.style.transform = "";
+      card.style.opacity = "";
+      card.setAttribute("aria-hidden", on ? "false" : "true");
+    });
+    document.getElementById("deckCounter").textContent = n ? (state.index + 1) + " / " + n : "0 / 0";
+    fitCards();
+    document.querySelectorAll(".deck-dot").forEach(function (d, i) { d.classList.toggle("active", i === state.index); });
+  }
+  function step(dir) {
+    var n = state.cards.length;
+    if (state.busy || n <= 1) return;
+    stopHint();
+    whoosh();
+    var current = document.querySelector(".zia-card.is-active");
+    if (!current) return;
+    state.busy = true;
+    var generation = deckGeneration;
+    var exitX = dir < 0 ? -(current.offsetWidth + 30) : (current.offsetWidth + 30);
+    current.style.transition = "transform .24s cubic-bezier(.22,.61,.36,1), opacity .22s ease";
+    current.style.transform = "translate3d(" + exitX + "px,0,0) rotate(" + (dir < 0 ? -5 : 5) + "deg)";
+    current.style.opacity = "0";
+    setTimeout(function () {
+      if (generation !== deckGeneration) return;
+      state.index = (state.index + (dir < 0 ? 1 : -1) + n) % n;
+      placeCards();
+      var next = document.querySelector(".zia-card.is-active");
+      if (next) {
+        next.style.transition = "none";
+        next.style.transform = "translate3d(" + (dir < 0 ? 22 : -22) + "px,0,0)";
+        next.style.opacity = "0.25";
+        void next.offsetWidth;
+        next.style.transition = "transform .22s cubic-bezier(.22,.61,.36,1), opacity .22s ease";
+        next.style.transform = "translate3d(0,0,0)";
+        next.style.opacity = "1";
+      }
+      setTimeout(function () {
+        if (generation !== deckGeneration) return;
+        if (next) { next.style.transition = ""; next.style.transform = ""; next.style.opacity = ""; }
+        state.busy = false;
+      }, 230);
+    }, 220);
+  }
+  function attachSwipe(card) {
+    var pid = null, sx = 0, sy = 0, dx = 0, locked = null;
+    card.addEventListener("pointerdown", function (e) {
+      if (state.busy || state.cards.length <= 1) return;
+      if (e.target.closest("button, a, [data-no-swipe]")) return;
+      stopHint();
+      pid = e.pointerId; sx = e.clientX; sy = e.clientY; dx = 0; locked = null;
+      card.setPointerCapture(pid);
+      card.classList.add("is-dragging");
+      card.style.transition = "none";
+    });
+    card.addEventListener("pointermove", function (e) {
+      if (e.pointerId !== pid) return;
+      var mx = e.clientX - sx, my = e.clientY - sy;
+      if (locked === null && (Math.abs(mx) > 7 || Math.abs(my) > 7)) locked = Math.abs(mx) >= Math.abs(my) ? "h" : "v";
+      if (locked !== "h") return;
+      dx = mx;
+      card.style.transform = "translate3d(" + dx + "px,0,0) rotate(" + (dx * 0.025).toFixed(2) + "deg)";
+    });
+    function end(e) {
+      if (e.pointerId !== pid) return;
+      try { card.releasePointerCapture(pid); } catch (err) {}
+      pid = null;
+      card.classList.remove("is-dragging");
+      if (locked === "h" && Math.abs(dx) > 64) {
+        card.dataset.swiped = "1";
+        step(dx < 0 ? -1 : 1);
+      } else {
+        card.style.transition = "transform .24s cubic-bezier(.22,.61,.36,1)";
+        card.style.transform = "translate3d(0,0,0)";
+      }
+      dx = 0; locked = null;
+    }
+    card.addEventListener("pointerup", end);
+    card.addEventListener("pointercancel", end);
+  }
+  function renderLocationChips() {
+    var label = state.selectedPort === "all" ? tr("all") : td((portById(state.selectedPort) || {}).name || "");
+    document.getElementById("locBtnVal").textContent = label;
+    var menu = document.getElementById("locMenu");
+    menu.innerHTML = "";
+    var options = [{ id: "all", name: tr("all") }].concat(visiblePorts().map(function (p) { return { id: p.id, name: td(p.name) }; }));
+    options.forEach(function (loc) {
+      var n = operatorsFor(loc.id).length;
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "loc-item" + (loc.id === state.selectedPort ? " active" : "");
+      btn.setAttribute("role", "option");
+      btn.setAttribute("aria-selected", loc.id === state.selectedPort ? "true" : "false");
+      btn.innerHTML = '<svg class="ck" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5"/></svg>'
+        + "<span>" + esc(loc.name) + '</span><span class="cnt">' + n + " " + esc(n === 1 ? tr("countOne") : tr("countMany")) + "</span>";
+      btn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        closeLocMenu();
+        if (state.selectedPort === loc.id) return;
+        stopHint();
+        state.selectedPort = loc.id;
+        state.index = 0;
+        state.busy = false;
+        renderDeck();
+      });
+      menu.appendChild(btn);
+    });
+  }
+  function closeLocMenu() {
+    document.getElementById("locMenu").hidden = true;
+    document.getElementById("locDd").classList.remove("open");
+    document.getElementById("locBtn").setAttribute("aria-expanded", "false");
+  }
+  var bookingOp = null;
+  function fillBooking(op) {
+    bookingOp = op;
+    document.getElementById("bookTitle").textContent = op.name;
+    var msg = document.getElementById("bookMsg");
+    var action = document.getElementById("bookAction");
+    action.hidden = true;
+    action.removeAttribute("href");
+    if (op.whatsapp) {
+      msg.textContent = tr("bookWa");
+      action.hidden = false;
+      action.textContent = "WhatsApp";
+      action.href = "https://wa.me/" + op.whatsapp;
+      action.target = "_blank";
+      action.rel = "noopener";
+    } else if (op.phone) {
+      msg.textContent = tr("bookPhone");
+      action.hidden = false;
+      action.textContent = tr("call");
+      action.href = "tel:+30" + op.phone.replace(/^30/, "");
+    } else {
+      msg.textContent = tr("bookLater");
+    }
+  }
+
+  function renderDeck() {
+    renderBaseDeck();
+    fitCards();
+  }
+
+  /* Keep the active card fully visible above the dock, even with longer translations. */
+  function fitCards() {
+    var card = document.querySelector(".zia-card.is-active");
+    if (!card) return;
+    var photo = card.querySelector(".card-photo");
+    if (!photo) return;
+    photo.style.height = "";
+    var dd = document.getElementById("locDd").getBoundingClientRect();
+    var deck = document.querySelector(".zia-deck-wrap").getBoundingClientRect();
+    var bottom = window.innerHeight;
+    var dock = document.querySelector(".dock");
+    if (dock) {
+      var ds = getComputedStyle(dock), dr = dock.getBoundingClientRect();
+      if (ds.display !== "none" && ds.visibility !== "hidden" && dr.height > 0 && dr.top > 0 && dr.top < bottom) bottom = dr.top;
+    }
+    var overflow = Math.ceil((deck.bottom - dd.top) + 10 + 10 - bottom);
+    if (overflow > 0) {
+      var h = photo.getBoundingClientRect().height;
+      photo.style.height = Math.max(120, Math.floor(h - overflow)) + "px";
+    }
+  }
+
+  function renderBaseDeck() {
+    deckGeneration++;
+    buildCards();
+    renderLocationChips();
+    var stage = document.getElementById("ziaStage");
+    var dots = document.getElementById("deckDots");
+    var nav = document.getElementById("deckNav");
+    stage.innerHTML = "";
+    dots.innerHTML = "";
+    if (state.index >= state.cards.length) state.index = 0;
+    nav.style.display = state.cards.length > 1 ? "" : "none";
+    if (!state.cards.length) {
+      stage.innerHTML = '<div class="empty-deck" role="status"><strong>' + esc(tr("empty")) + '</strong><span>' + esc(tr("emptyHelp")) + '</span></div>';
+      document.getElementById("deckCounter").textContent = "0 / 0";
+      return;
+    }
+    state.cards.forEach(function (item, idx) {
+      var card = document.createElement("article");
+      card.className = "zia-card" + (idx === state.index ? " is-active" : "");
+      card.innerHTML = item.html;
+      var fav = card.querySelector(".card-fav-btn");
+      if (fav) fav.addEventListener("click", function (e) {
+        e.stopPropagation();
+        toggleFav({ id: item.fav, name: item.name, photo: item.photo, link: "excursie-zeevissen.html" });
+        syncFavButtons();
+      });
+      var book = card.querySelector("[data-book]");
+      if (book) book.addEventListener("click", function (e) {
+        e.stopPropagation();
+        var op = item.op;
+        document.getElementById("bookTitle").textContent = op.name;
+        var msg = document.getElementById("bookMsg");
+        var action = document.getElementById("bookAction");
+        action.hidden = true;
+        action.removeAttribute("href");
+                    fillBooking(op);
+            document.getElementById("bookModal").hidden = false;
+      });
+      attachSwipe(card);
+      stage.appendChild(card);
+      var dot = document.createElement("button");
+      dot.type = "button";
+      dot.className = "deck-dot" + (idx === state.index ? " active" : "");
+      dot.setAttribute("aria-label", item.name);
+      dot.addEventListener("click", function () {
+        if (state.busy || idx === state.index) return;
+        stopHint(); state.index = idx; placeCards();
+      });
+      dots.appendChild(dot);
+    });
+    placeCards();
+  }
+  document.getElementById("locBtn").addEventListener("click", function (e) {
+    e.stopPropagation();
+    var menu = document.getElementById("locMenu");
+    var open = menu.hidden;
+    menu.hidden = !open;
+    document.getElementById("locDd").classList.toggle("open", open);
+    this.setAttribute("aria-expanded", open ? "true" : "false");
+  });
+  document.addEventListener("click", function (e) { if (!e.target.closest("#locDd")) closeLocMenu(); });
+  document.getElementById("deckPrev").addEventListener("click", function () { step(1); });
+  document.getElementById("deckNext").addEventListener("click", function () { step(-1); });
+  document.getElementById("bookClose").addEventListener("click", function () { document.getElementById("bookModal").hidden = true; });
+  document.getElementById("bookModal").addEventListener("click", function (e) { if (e.target === e.currentTarget) e.currentTarget.hidden = true; });
+  document.addEventListener("hk-lang", function () {
+    applyStaticLanguage();
+    state.busy = false;
+    if (state.hintAnimation) { state.hintAnimation.cancel(); state.hintAnimation = null; }
+    renderDeck();
+    if (bookingOp) fillBooking(bookingOp);
+  });
+  document.addEventListener("hk-fav", syncFavButtons);
+
+  /* Move favourites saved on the former preview to the live page. */
+  try {
+    var favs = readFavs(), changed = false;
+    favs.forEach(function (f) {
+      if (f && f.link === "preview-zeevissen.html") {
+        f.link = "excursie-zeevissen.html";
+        if (f.photo === "img/hk/preview-zeevissen-kardamena.svg") f.photo = "img/hk/exc-zeevissen-kardamena.svg";
+        changed = true;
+      }
+    });
+    if (changed) localStorage.setItem(FAV_KEY, JSON.stringify(favs));
+  } catch (e) {}
+
+  applyStaticLanguage();
+  renderDeck();
+  window.addEventListener("resize", fitCards);
+  window.addEventListener("load", fitCards);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitCards);
+  requestAnimationFrame(function () { playHint(); });
+})();
+</script>
 <script src="hk-click.js?v=2" defer></script>
 </body>
 </html>
