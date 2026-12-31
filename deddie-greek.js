@@ -54,6 +54,13 @@
     "κοινοτικου διαμερισματοσ": ["gemeentedistrict", "Gemeindebezirk", "community district", "distretto comunale", "belediye bölgesi", "distrito municipal"],
     "μεσησ τασησ": ["middenspanning", "Mittelspannung", "medium voltage", "media tensione", "orta gerilim", "media tensión"],
     "χαμηλησ τασησ": ["laagspanning", "Niederspannung", "low voltage", "bassa tensione", "alçak gerilim", "baja tensión"],
+    "ημερεσ δευτερα": ["maandag", "Montag", "Monday", "lunedì", "Pazartesi", "lunes"],
+    "ημερεσ τριτη": ["dinsdag", "Dienstag", "Tuesday", "martedì", "Salı", "martes"],
+    "ημερεσ τεταρτη": ["woensdag", "Mittwoch", "Wednesday", "mercoledì", "Çarşamba", "miércoles"],
+    "ημερεσ πεμπτη": ["donderdag", "Donnerstag", "Thursday", "giovedì", "Perşembe", "jueves"],
+    "ημερεσ παρασκευη": ["vrijdag", "Freitag", "Friday", "venerdì", "Cuma", "viernes"],
+    "ημερεσ σαββατο": ["zaterdag", "Samstag", "Saturday", "sabato", "Cumartesi", "sábado"],
+    "ημερεσ κυριακη": ["zondag", "Sonntag", "Sunday", "domenica", "Pazar", "domingo"],
     "ημερα δευτερα": ["(maandag)", "(Montag)", "(Monday)", "(lunedì)", "(Pazartesi)", "(lunes)"],
     "ημερα τριτη": ["(dinsdag)", "(Dienstag)", "(Tuesday)", "(martedì)", "(Salı)", "(martes)"],
     "ημερα τεταρτη": ["(woensdag)", "(Mittwoch)", "(Wednesday)", "(mercoledì)", "(Çarşamba)", "(miércoles)"],
@@ -76,9 +83,15 @@
     "ολο": ["heel", "ganz", "whole", "tutta", "tüm", "toda"],
     "ολη": ["heel", "ganz", "whole", "tutta", "tüm", "toda"],
     "ολοκληρο": ["heel", "ganz", "whole", "tutta", "tüm", "toda"],
+    "αντιστοιχα": ["respectievelijk", "jeweils", "respectively", "rispettivamente", "sırasıyla", "respectivamente"],
+    "αντιστοιχο": ["overeenkomstig", "entsprechend", "corresponding", "corrispondente", "ilgili", "correspondiente"],
+    "αντιστοιχη": ["overeenkomstig", "entsprechend", "corresponding", "corrispondente", "ilgili", "correspondiente"],
+    "μερεσ": ["dagen", "Tage", "days", "giorni", "günler", "días"],
     "επισησ": ["ook", "außerdem", "also", "inoltre", "ayrıca", "también"],
     "ιδια": ["dezelfde", "selben", "same", "stesso", "aynı", "mismo"],
     "μερα": ["dag", "Tag", "day", "giorno", "gün", "día"],
+    "ημερεσ": ["dagen", "Tage", "days", "giorni", "günler", "días"],
+    "ημερων": ["dagen", "Tage", "days", "giorni", "gün", "días"],
     "ημερα": ["dag", "Tag", "day", "giorno", "gün", "día"],
     "απο": ["van", "von", "from", "dalle", "", "desde"],
     "εωσ": ["tot", "bis", "to", "alle", "ile", "hasta"],
@@ -195,8 +208,90 @@
 
   function pick(arr, li) { return arr ? arr[li] : null; }
 
+  /* Notices naming several dates and the corresponding weekdays, in the same order. */
+  var PAIR_DAYS = ["δευτερα", "τριτη", "τεταρτη", "πεμπτη", "παρασκευη", "σαββατο", "κυριακη"];
+  var MONTH_NAMES = [
+    ["januari", "februari", "maart", "april", "mei", "juni", "juli", "augustus", "september", "oktober", "november", "december"],
+    ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"],
+    ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+    ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre"],
+    ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"],
+    ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"]
+  ];
+
+  function pairedNotice(text, li) {
+    var n = norm(text).trim();
+    var date = "(?:την|τη|τησ)\\s+\\d{1,2}\\s*[-/.]\\s*\\d{1,2}\\s*[-/.]\\s*\\d{4}";
+    var days = "(?:" + PAIR_DAYS.join("|") + ")";
+    var sepList = "\\s*(?:,\\s*(?:και\\s+)?|και\\s+)";
+    var kinds = [
+      "ολιγολεπτεσ διακοπεσ ηλεκτρικου ρευματοσ",
+      "διακοπεσ ηλεκτρικου ρευματοσ",
+      "διακοπεσ ρευματοσ",
+      "ολιγολεπτεσ διακοπεσ"
+    ];
+    var re = new RegExp(
+      "^(" + kinds.join("|") + ")\\s+" +
+      "(" + date + "(?:" + sepList + date + ")+)\\s*,?\\s*" +
+      "(?:(?:ημερεσ|μερεσ)\\s+)?(" + days + "(?:" + sepList + days + ")+)\\s*,?\\s*" +
+      "αντιστοιχα\\s*,?\\s*" +
+      "απο\\s+(\\d{1,2}:\\d{2})\\s+(?:εωσ|μεχρι)\\s+(\\d{1,2}:\\d{2})" +
+      "\\s*,?\\s*(σε ολο το νησι τησ|σε ολο το νησι του|στο νησι τησ|στο νησι του)\\s+([\\u0370-\\u03ff\\u1f00-\\u1fff]+)\\s*\\.?$"
+    );
+    var m = re.exec(n);
+    if (!m) return null;
+    var place = PLACES[m[7]];
+    if (!place) return null;
+    var dates = m[2].match(/\d{1,2}\s*[-/.]\s*\d{1,2}\s*[-/.]\s*\d{4}/g) || [];
+    var weekdays = m[3].match(new RegExp(days, "g")) || [];
+    if (dates.length !== weekdays.length) return null;
+    var valid = true;
+    var formatted = dates.map(function (d, i) {
+      var bits = d.split(/\s*[-/.]\s*/);
+      var day = Number(bits[0]), month = Number(bits[1]), year = bits[2];
+      if (day < 1 || day > 31 || month < 1 || month > 12) { valid = false; return ""; }
+      var weekday = WORDS[weekdays[i]][li];
+      var mon = MONTH_NAMES[li][month - 1];
+      switch (LANGS[li]) {
+        case "nl": return weekday + " " + day + " " + mon + " " + year;
+        case "de": return weekday + ", " + day + ". " + mon + " " + year;
+        case "en": return weekday + " " + day + " " + mon + " " + year;
+        case "it": return weekday + " " + (day === 1 ? "1º" : day) + " " + mon + " " + year;
+        case "tr": return day + " " + mon + " " + year + " " + weekday;
+        case "es": return weekday + " " + day + " de " + mon + " de " + year;
+      }
+    });
+    if (!valid) return null;
+    var and = WORDS["και"][li];
+    var joined = formatted.slice(0, -1).join(", ") + " " + and + " " + formatted[formatted.length - 1];
+    if (li === 1) joined = formatted[0] + ", " + formatted.slice(1, -1).map(function (x) { return x + ", "; }).join("") + "und " + formatted[formatted.length - 1];
+    var kind = PHRASES[m[1]][li];
+    kind = li === 4 ? kind : kind.charAt(0).toUpperCase() + kind.slice(1);
+    var start = m[4], end = m[5];
+    var whole = m[6].indexOf("σε ολο") === 0;
+    switch (LANGS[li]) {
+      case "nl":
+        return kind + " op " + joined + ", tussen " + start + " en " + end + ", " + (whole ? "op het hele eiland " : "op het eiland ") + place + ".";
+      case "de":
+        return kind + " am " + joined + ", jeweils zwischen " + start + " und " + end + " Uhr, " + (whole ? "auf der ganzen Insel " : "auf der Insel ") + place + ".";
+      case "en":
+        return kind + " on " + joined + ", between " + start + " and " + end + ", " + (whole ? "across the whole island of " : "on the island of ") + place + ".";
+      case "it":
+        return kind + " " + joined + ", dalle " + start + " alle " + end + ", " + (whole ? "in tutta l’isola di " : "nell’isola di ") + place + ".";
+      case "tr":
+        return joined + " günlerinde, saat " + start + " ile " + end + " arasında, " + place + (whole ? " adasının tamamında " : " adasında ") + kind + ".";
+      case "es":
+        return kind + " el " + formatted.slice(0, -1).join(", el ") + " y el " + formatted[formatted.length - 1] + ", entre las " + start + " y las " + end + ", " + (whole ? "en toda la isla de " : "en la isla de ") + place + ".";
+    }
+    return null;
+  }
+
   /* Translate free text into the chosen language. */
   function translate(text, lang) {
+    if (String(text || "").indexOf("\n") < 0) {
+      var paired = pairedNotice(text, langIndex(lang));
+      if (paired !== null) return paired;
+    }
     var li = langIndex(lang);
     var parts = String(text || "").split(/([\u0370-\u03ff\u1f00-\u1fff]+)/);
     var words = [];
