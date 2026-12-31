@@ -344,6 +344,15 @@ a.book-btn { text-decoration: none; }
   <div class="sheet">
     <main class="tn">
 
+      <div class="loc-dd" id="locDd">
+        <button type="button" class="loc-btn" id="locBtn" aria-haspopup="listbox" aria-expanded="false">
+          <svg class="pin" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg>
+          <span class="loc-btn-txt"><span class="loc-btn-lbl" >Waar verblijf je?</span><span class="loc-btn-val" id="locBtnVal"></span></span>
+          <span class="loc-chev" aria-hidden="true">▾</span>
+        </button>
+        <div class="loc-menu" id="locMenu" role="listbox" hidden></div>
+      </div>
+
       <section class="zia-deck-wrap" aria-labelledby="ziaDeckTitle">
         <h2 class="zia-deck-title" id="ziaDeckTitle">Zia overdag – verschillende mogelijkheden</h2>
         <div class="zia-stage" id="ziaStage"></div>
@@ -695,16 +704,7 @@ window.HK_PAGE = {
     var dayText = activeDays.length === 7 ? "Elke dag beschikbaar" : activeDays.map(function (d) { return names[d]; }).join(" · ");
     var isGroup = opt.pricingMode !== "per_person";
     var unit = isGroup ? "Per groep" : "Per persoon";
-    var slots = [];
-    if (opt.coverageMode === "per_town") {
-      (data.locations || []).forEach(function (loc) {
-        var slot = window.HK_ZIA_STORE.getPriceForLocation(opt, loc.id);
-        if (slot) slots.push({ name: loc.name, price: slot });
-      });
-    } else {
-      var all = window.HK_ZIA_STORE.getPriceForLocation(opt);
-      if (all) slots.push({ name: unit, price: all });
-    }
+    var slots = transferSlots(opt);
     function priceRows(kind) {
       return slots.filter(function (s) {
         return kind === "retour" || (s.price[kind] !== "" && s.price[kind] != null);
@@ -718,7 +718,8 @@ window.HK_PAGE = {
     if (singles) prices += '<div class="p-sec is-single"><div class="p-sec-h">Enkele rit</div>' + singles + '</div>';
     if (opt.childPricingEnabled && Array.isArray(opt.childTiers)) {
       opt.childTiers.forEach(function (ct) {
-        var v = ct.all && ct.all.retour;
+        var childPrice = opt.coverageMode === "per_town" ? (ct.towns && slots.length ? ct.towns[slots[0].id] : null) : ct.all;
+        var v = childPrice && childPrice.retour;
         if (v !== "" && v != null) prices += '<div class="p-row is-child"><span class="p-unit"><span class="p-unit-txt">' + esc(ct.label || "") + '</span></span><span class="p-amt">' + esc(Number(v) === 0 ? "Gratis" : fmtEuro(v)) + '</span></div>';
       });
     }
@@ -727,7 +728,7 @@ window.HK_PAGE = {
       times = '<div class="t-flex-box"><div class="t-flex-main">Zelf tijden bepalen</div>'
         + (dayText ? '<div class="t-flex-days">' + esc(dayText) + '</div>' : '')
         + (opt.flexNote ? '<div class="t-flex-note">' + esc(opt.flexNote) + '</div>' : '')
-        + (opt.coverageMode === "all" ? '<div class="t-flex-note">Vanaf heel Kos</div>' : '')
+        + (opt.coverageMode === "all" ? '<div class="t-flex-note">Vanaf heel Kos</div>' : '<div class="t-flex-note">' + esc(regionById(state.selectedLocId).name) + '</div>')
         + '</div>';
     } else {
       var rows = transferDepartures(opt);
@@ -844,6 +845,15 @@ window.HK_PAGE = {
         if (!fields.join(",").split(",").includes(f)) fields.push(f);
       });
       if (fields.join(",").split(",").indexOf("bike_audience") < 0) fields.push("bike_audience");
+      var requested = fields.join(",");
+      var supplier = requested.match(/suppliers\(([^)]*)\)/);
+      if (supplier) {
+        var extra = ["active", "address", "delivery_available", "delivery_areas", "delivery_price", "delivery_free_min_days"];
+        var current = supplier[1].split(",").map(function (x) { return x.trim(); });
+        extra.forEach(function (f) { if (current.indexOf(f) < 0) current.push(f); });
+        requested = requested.replace(supplier[0], "suppliers(" + current.join(",") + ")");
+      }
+      fields = [requested];
 
       var stage = document.createElement("div"), dots = document.createElement("div"), nav = document.createElement("div");
       var fakeDocument = {
@@ -916,17 +926,141 @@ window.HK_PAGE = {
       + '<a class="book-btn" href="busplanner.html?to=sight-zia#to=sight-zia" data-no-swipe="1">Open de busplanner</a>'
       + '</div>';
   }
-  function transferSortPrice(opt) {
-    var slots = [];
-    if (opt.coverageMode === "per_town") {
-      var data = window.HK_ZIA_STORE.load();
-      (data.locations || []).forEach(function (loc) {
-        var slot = opt.townPrices && opt.townPrices[loc.id];
-        if (slot && slot.on) slots.push(slot);
-      });
-    } else if (opt.allPrice) {
-      slots.push(opt.allPrice);
+  var REGIONS = [
+    { id: "kos-stad", name: "Kos-stad & Lambi", towns: [
+      { id: "kos-stad", name: "Kos-stad", match: /(^| )(kos stad|kos town|kostad|kos stad|κωσ πολισ)( |$)/ },
+      { id: "lambi", name: "Lambi", match: /(^| )(lambi|lamvi|l ampi|λαμπι)( |$)/ }
+    ] },
+    { id: "psalidi", name: "Psalidi", towns: [{ id: "psalidi", name: "Psalidi", match: /(^| )(psalidi|ψαλιδι)( |$)/ }] },
+    { id: "tigaki", name: "Tigaki", towns: [{ id: "tigaki", name: "Tigaki", match: /(^| )(tigaki|tingaki|τηγακι)( |$)/ }] },
+    { id: "marmari", name: "Marmari", towns: [{ id: "marmari", name: "Marmari", match: /(^| )(marmari|μαρμαρι)( |$)/ }] },
+    { id: "mastichari", name: "Mastichari", towns: [{ id: "mastichari", name: "Mastichari", match: /(^| )(mastichari|mastihari|mastikhari|μαστιχαρι)( |$)/ }] },
+    { id: "kardamena", name: "Kardamena", towns: [{ id: "kardamena", name: "Kardamena", match: /(^| )(kardamena|kardamaina|καρδαμαινα)( |$)/ }] },
+    { id: "kefalos", name: "Kefalos", towns: [{ id: "kefalos", name: "Kefalos", match: /(^| )(kefalos|kephalos|κεφαλοσ)( |$)/ }] }
+  ];
+  state.selectedLocId = "kos-stad";
+  state.allRentals = { autos: [], scooters: [], ebikes: [] };
+
+  function regionById(id) {
+    return REGIONS.filter(function (r) { return r.id === id; })[0] || REGIONS[0];
+  }
+  function normPlace(v) {
+    return String(v == null ? "" : v).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/ς/g, "σ").replace(/[^a-z0-9\u0370-\u03ff*]+/g, " ").trim();
+  }
+  function islandWide(v) {
+    return ["heel kos", "heel het eiland", "het hele eiland", "hele eiland", "heel het eiland kos", "heel kos eiland", "overal", "overal op kos", "alle plaatsen", "alle", "all", "all kos", "whole island", "entire island", "island wide", "everywhere", "*", "kos", "kos island", "eiland kos"].indexOf(normPlace(v)) !== -1;
+  }
+  function placeMatches(v, town) {
+    var n = normPlace(v);
+    return islandWide(v) || n === normPlace(town.name) || n === normPlace(town.id) || town.match.test(n);
+  }
+  function supplierOf(item) {
+    var s = item && item.suppliers;
+    if (Array.isArray(s)) s = s[0];
+    return s || {};
+  }
+  function feeValue(v) {
+    if (v == null || v === "" || typeof v === "boolean") return null;
+    var n = Number(typeof v === "string" ? v.trim().replace(",", ".") : v);
+    return isFinite(n) && n >= 0 ? n : null;
+  }
+  function supplierPickupIn(s, town) {
+    var address = normPlace(s.address);
+    if (!address) return false;
+    if (islandWide(s.address) && address !== "kos") return true;
+    if (town.match.test(address)) return true;
+    // 853 00 is de postcode van Kos-stad.
+    return town.id === "kos-stad" && /(^| )853 00( |$)/.test(address);
+  }
+  function rentalAvailability(item, regionId) {
+    var region = regionById(regionId || state.selectedLocId);
+    var s = supplierOf(item);
+    if (s.active === false) return { available: false, fee: 0 };
+
+    var own = item.delivery_prices;
+    var ownEntries = [];
+    if (Array.isArray(own)) ownEntries = own.map(function (p) { return [p, null]; });
+    else if (own && typeof own === "object") ownEntries = Object.keys(own).map(function (p) { return [p, own[p]]; });
+
+    var supplierAreas = Array.isArray(s.delivery_areas) ? s.delivery_areas : (typeof s.delivery_areas === "string" && s.delivery_areas.trim() ? s.delivery_areas.split(",") : []);
+    var entries = [], useSupplier = false;
+    if (item.delivery_available !== false) {
+      if (ownEntries.length) {
+        entries = ownEntries;
+      } else if (supplierAreas.length && s.delivery_available !== false) {
+        entries = supplierAreas.map(function (p) { return [p, null]; });
+        useSupplier = true;
+      } else if (item.delivery_available === true && islandWide(item.delivery_mode)) {
+        entries = [["Heel Kos", null]];
+      }
     }
+
+    var fees = [];
+    var pickup = false;
+    region.towns.forEach(function (town) {
+      if (supplierPickupIn(s, town)) pickup = true;
+      entries.forEach(function (entry) {
+        if (!placeMatches(entry[0], town)) return;
+        var source = useSupplier && item.delivery_available !== true ? s : item;
+        var mode = source.delivery_mode;
+        var minDays = Number(source.delivery_free_min_days);
+        var fee = 0;
+        if (mode === "always_free") fee = 0;
+        else if ((mode === "free_from" || (!mode && minDays > 0)) && minDays > 0 && minDays <= 1) fee = 0;
+        else {
+          fee = feeValue(entry[1]);
+          if (fee === null) fee = feeValue(source.delivery_price);
+          if (fee === null) fee = feeValue(source.delivery_cost);
+          if (fee === null) fee = 0;
+        }
+        fees.push(fee);
+      });
+    });
+    if (fees.length) return { available: true, fee: Math.min.apply(null, fees) };
+    return { available: pickup, fee: 0 };
+  }
+  function effectiveRentalPrice(item, regionId) {
+    var base = dayPrice(item);
+    if (base == null) return null;
+    return base + rentalAvailability(item, regionId).fee;
+  }
+  function rentalsForRegion(key, regionId) {
+    var list = (state.allRentals[key] || []).filter(function (x) {
+      return x && x.active !== false && !isChild(x) && rentalAvailability(x, regionId).available;
+    }).map(function (x, i) { return { item: x, i: i }; });
+    list.sort(function (a, b) {
+      var ap = effectiveRentalPrice(a.item, regionId), bp = effectiveRentalPrice(b.item, regionId);
+      if (ap == null && bp != null) return 1;
+      if (ap != null && bp == null) return -1;
+      if (ap != null && bp != null && ap !== bp) return ap - bp;
+      return a.i - b.i;
+    });
+    return list.slice(0, 2).map(function (x) { return x.item; });
+  }
+  function selectRentalsForRegion() {
+    Object.keys(RENTAL_PAGES).forEach(function (key) {
+      state.rentals[key] = rentalsForRegion(key, state.selectedLocId);
+    });
+  }
+  function transferSlots(opt, regionId) {
+    var data = window.HK_ZIA_STORE.load();
+    var region = regionById(regionId || state.selectedLocId);
+    if (!opt || !opt.active) return [];
+    if (opt.coverageMode !== "per_town") {
+      var all = window.HK_ZIA_STORE.getPriceForLocation(opt);
+      return all ? [{ id: region.id, name: opt.pricingMode !== "per_person" ? "Per groep" : "Per persoon", price: all }] : [];
+    }
+    var result = [];
+    region.towns.forEach(function (town) {
+      var loc = (data.locations || []).filter(function (l) { return l.id === town.id || normPlace(l.name) === normPlace(town.name); })[0];
+      if (!loc) return;
+      var slot = window.HK_ZIA_STORE.getPriceForLocation(opt, loc.id);
+      if (slot) result.push({ id: loc.id, name: loc.name, price: slot });
+    });
+    return result;
+  }
+  function transferSortPrice(opt) {
+    var slots = transferSlots(opt).map(function (x) { return x.price; });
     var prices = slots.map(function (slot) { return validPrice(slot.retour); }).filter(function (n) { return n != null; });
     if (!prices.length && opt.hasSinglePrice) {
       prices = slots.map(function (slot) { return validPrice(slot.single); }).filter(function (n) { return n != null; });
@@ -935,7 +1069,8 @@ window.HK_PAGE = {
   }
   function buildCards() {
     var cards = [];
-    privateOptions().forEach(function (opt) {
+    selectRentalsForRegion();
+    privateOptions().filter(function (opt) { return transferSlots(opt).length > 0; }).forEach(function (opt) {
       cards.push({ kind: "prive", html: privateHtml(opt), fav: "zia-dag:" + opt.id, name: transferLabel(opt), photo: opt.photo, sortPrice: transferSortPrice(opt) });
     });
     Object.keys(RENTAL_PAGES).forEach(function (key) {
@@ -944,7 +1079,7 @@ window.HK_PAGE = {
         var view = rentalViews[key];
         if (!view) return;
         var href = cfg.page + "?" + cfg.param + "=" + encodeURIComponent(item.id);
-        cards.push({ kind: cfg.kind, rentalKey: key, rental: item, html: view.render(item), name: item.title, photo: item.photo_url, href: href, sortPrice: dayPrice(item) });
+        cards.push({ kind: cfg.kind, rentalKey: key, rental: item, html: view.render(item), name: item.title, photo: item.photo_url, href: href, sortPrice: effectiveRentalPrice(item) });
       });
     });
     cards.push({ kind: "bus", html: busHtml(), fav: "zia-dag-bus", name: "Bus naar Zia", photo: "img/hk/taxi-bus.jpg", href: "busplanner.html?to=sight-zia#to=sight-zia" });
@@ -1057,7 +1192,9 @@ window.HK_PAGE = {
   function centerDeck() {
     var deck = document.querySelector(".zia-deck-wrap");
     if (!deck) return;
-    var rect = deck.getBoundingClientRect();
+    var deckRect = deck.getBoundingClientRect();
+    var ddTop = document.getElementById("locDd").getBoundingClientRect().top;
+    var rect = { top: ddTop, bottom: deckRect.bottom, height: deckRect.bottom - ddTop };
     var viewport = window.innerHeight;
     var dock = document.querySelector(".dock");
     if (dock) {
@@ -1122,11 +1259,13 @@ window.HK_PAGE = {
     var current = document.querySelector(".zia-card.is-active");
     if (!current) return;
     state.busy = true;
+    var generation = deckGeneration;
     var exitX = dir < 0 ? -(current.offsetWidth + 30) : (current.offsetWidth + 30);
     current.style.transition = "transform .24s cubic-bezier(.22,.61,.36,1), opacity .22s ease";
     current.style.transform = "translate3d(" + exitX + "px,0,0) rotate(" + (dir < 0 ? -5 : 5) + "deg)";
     current.style.opacity = "0";
     setTimeout(function () {
+      if (generation !== deckGeneration) return;
       state.index = (state.index + (dir < 0 ? 1 : -1) + n) % n;
       placeCards();
       var next = document.querySelector(".zia-card.is-active");
@@ -1140,6 +1279,7 @@ window.HK_PAGE = {
         next.style.opacity = "1";
       }
       setTimeout(function () {
+        if (generation !== deckGeneration) return;
         if (next) { next.style.transition = ""; next.style.transform = ""; next.style.opacity = ""; }
         state.busy = false;
       }, 230);
@@ -1181,8 +1321,11 @@ window.HK_PAGE = {
     card.addEventListener("pointerup", end);
     card.addEventListener("pointercancel", end);
   }
+  var deckGeneration = 0;
   function renderDeck() {
+    deckGeneration++;
     buildCards();
+    renderLocationChips();
     var stage = document.getElementById("ziaStage");
     var dots = document.getElementById("deckDots");
     var nav = document.getElementById("deckNav");
@@ -1252,10 +1395,11 @@ window.HK_PAGE = {
       return loadRentalView(key).then(function (view) {
         return client.from("rental_items").select(view.fields).eq("category", RENTAL_PAGES[key].category).eq("active", true).then(function (res) {
           if (res.error) throw res.error;
-          state.rentals[key] = cheapestAdults(res.data || []);
+          state.allRentals[key] = res.data || [];
         });
       }).catch(function (err) {
         console.warn("Huren laden mislukt:", key, err && err.message ? err.message : err);
+        state.allRentals[key] = [];
         state.rentals[key] = [];
       });
     }));
@@ -1284,6 +1428,57 @@ window.HK_PAGE = {
       window.__zdBus = state.bus;
     }).catch(function () { state.bus = { error: true }; });
   }
+
+  function closeLocMenu() {
+    document.getElementById("locMenu").hidden = true;
+    document.getElementById("locDd").classList.remove("open");
+    document.getElementById("locBtn").setAttribute("aria-expanded", "false");
+  }
+  function countFor(regionId) {
+    var n = 1; // Bus naar Zia
+    if (window.HK_ZIA_STORE) n += privateOptions().filter(function (opt) { return transferSlots(opt, regionId).length > 0; }).length;
+    Object.keys(RENTAL_PAGES).forEach(function (key) {
+      if (rentalViews[key]) n += rentalsForRegion(key, regionId).length;
+    });
+    return n;
+  }
+  function renderLocationChips() {
+    document.getElementById("locBtnVal").textContent = regionById(state.selectedLocId).name;
+    var menu = document.getElementById("locMenu");
+    menu.innerHTML = "";
+    REGIONS.forEach(function (loc) {
+      var n = countFor(loc.id);
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "loc-item" + (loc.id === state.selectedLocId ? " active" : "");
+      btn.setAttribute("role", "option");
+      btn.setAttribute("aria-selected", loc.id === state.selectedLocId ? "true" : "false");
+      btn.dataset.locId = loc.id;
+      btn.innerHTML = '<svg class="ck" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5"/></svg>'
+        + '<span>' + esc(loc.name) + '</span><span class="cnt">' + n + ' ' + (n === 1 ? 'optie' : 'opties') + '</span>';
+      btn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        closeLocMenu();
+        if (state.selectedLocId === loc.id) return;
+        stopHint();
+        state.selectedLocId = loc.id;
+        state.index = 0;
+        state.busy = false;
+        renderDeck();
+      });
+      menu.appendChild(btn);
+    });
+  }
+  document.getElementById("locBtn").addEventListener("click", function (e) {
+    e.stopPropagation();
+    var menu = document.getElementById("locMenu");
+    var open = menu.hidden;
+    menu.hidden = !open;
+    document.getElementById("locDd").classList.toggle("open", open);
+    this.setAttribute("aria-expanded", open ? "true" : "false");
+  });
+  document.addEventListener("click", function (e) { if (!e.target.closest("#locDd")) closeLocMenu(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeLocMenu(); });
 
   document.getElementById("deckPrev").addEventListener("click", function () { step(1); });
   document.getElementById("deckNext").addEventListener("click", function () { step(-1); });
