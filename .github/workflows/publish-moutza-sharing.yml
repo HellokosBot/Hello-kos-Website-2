@@ -1,0 +1,44 @@
+name: Publish Moutza video and remove previews
+on:
+  push:
+    branches:
+      - publish-moutza-sharing
+    paths:
+      - .github/workflows/publish-moutza-sharing.yml
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Copy approved video and remove preview files
+        run: |
+          set -euo pipefail
+          test "$(git hash-object img/hk/moutza-parta-preview.mp4)" = "1e7f34d01f9a100dd215bd6f04f6bd8bb6ab1152"
+          cp img/hk/moutza-parta-preview.mp4 img/hk/moutza-parta.mp4
+          git add img/hk/moutza-parta.mp4
+          git rm -- preview-deel-moutza-de.html
+          git rm -- preview-deel-moutza-en.html
+          git rm -- preview-deel-moutza-es.html
+          git rm -- preview-deel-moutza-it.html
+          git rm -- preview-deel-moutza-tr.html
+          git rm -- preview-deel-moutza.html
+          git rm -- preview-deel-nee-knik-de.html
+          git rm -- preview-deel-nee-knik-en.html
+          git rm -- preview-deel-nee-knik-es.html
+          git rm -- preview-deel-nee-knik-it.html
+          git rm -- preview-deel-nee-knik-tr.html
+          git rm -- preview-deel-nee-knik.html
+          git rm -- preview-moutza-de.html
+          git rm -- preview-moutza-en.html
+          git rm -- preview-moutza-es.html
+          git rm -- preview-moutza-it.html
+          git rm -- preview-moutza-tr.html
+          git rm -- preview-moutza.html
+          git rm -- img/hk/moutza-parta-preview.mp4
+          git rm -- .github/workflows/publish-moutza-sharing.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Publiceer Moutza-video en verwijder tijdelijke voorvertoningen"
+          git push origin HEAD:publish-moutza-sharing
