@@ -625,6 +625,9 @@ function hcClip(r,axis,val,greater){
 var HC_CUTS=[
  {fr:HC_ROW,ring:[[27.2872223,36.8940967],[27.2877413,36.8938897],[27.2877226,36.8934242],[27.2880096,36.8934264],[27.2880015,36.8939315],[27.28739,36.8942716]],cut:[-5,39.5,-80,5]},
  {fr:HC_TOWN,ring:[[27.2889917,36.8943047],[27.2887806,36.894299],[27.2887813,36.8942819],[27.2887856,36.894181],[27.2889421,36.8941852],[27.2889966,36.8941867]],cut:null},
+ {fr:{p:[27.2933855,36.8935133],r:[1,0],f:[0,1]},ring:[[27.2933801,36.8936522],[27.2932027,36.8935024],[27.2933883,36.8933696],[27.293571,36.8935291]],cut:null},
+ {fr:{p:[27.289359,36.893987],r:[1,0],f:[0,1]},ring:[[27.2893227,36.8941072],[27.2893173,36.8937282],[27.2893276,36.893702],[27.2893562,36.8936863],[27.2894004,36.8936867],[27.2896217,36.8937515],[27.2896165,36.8937701],[27.2896838,36.8937904],[27.2896722,36.8938192],[27.2897254,36.8938314],[27.2896634,36.8941243]],cut:[-6,9.5,-13,16]},
+ {fr:{p:[27.2871007,36.8942831],r:[1,0],f:[0,1]},ring:[[27.2870389,36.8944328],[27.2869824,36.8943646],[27.2871264,36.8942812],[27.2870359,36.8941900],[27.2871262,36.8941356],[27.2872945,36.8942947]],cut:null},
  {fr:HC_TOWN,ring:[[27.2884188,36.8942498],[27.2884244,36.8939942],[27.2885058,36.8939942],[27.2885731,36.8939517],[27.2889104,36.8939322],[27.2889981,36.8939271],[27.2889982,36.8941418],[27.2889446,36.8941405],[27.2889421,36.8941852],[27.2887856,36.894181],[27.2887813,36.8942819],[27.2885422,36.8942842],[27.2885422,36.894252],[27.2885049,36.8942513],[27.2884188,36.8942498]],cut:[-1,10,-29,-13.15]}
 ];
 HC_CUTS.forEach(function(c){c.local=c.ring.map(function(p){return hcLocal(c.fr,p)})});
@@ -8290,29 +8293,408 @@ function presentZia(T){return mkGeo(T,function(g){
   });
 });}
 
+
+// WB-342: Albergo Gelsomino row, Kahal Shalom synagogue, Sitar row beside De Witte Trappen.
+function wb342Models(T){
+  var WHITE='#F8F7F2', SAND='#D9B98C', SAND2='#C9A474', OCHRE='#E0A21E', DARK='#2B3136',
+      SHUT='#7C8378', GREEN='#1F4D33', GLASS='#3B4650', BLUE='#1E78C8', FLAGB='#1E64BE',
+      STONE='#8E8474', STONE2='#7A7062', WOOD='#6B4A2E', PLINTH='#D8B45A', IRON='#1B1B1B',
+      PINK='#E0459A', YELLOW='#F2DD8E', TERRA='#C4643E';
+
+  function archBand(g,cx,ySpring,z,r,t,depth,col){
+    // semicircular ring in the XY plane, extruded along z
+    var n=10;
+    for(var i=0;i<n;i++){
+      var a0=Math.PI*i/n, a1=Math.PI*(i+1)/n;
+      var p=function(a,rr,zz){return [cx+Math.cos(a)*rr, ySpring+Math.sin(a)*rr, zz]};
+      var z0=z, z1=z+depth;
+      g.quad(p(a0,r,z1),p(a1,r,z1),p(a1,r+t,z1),p(a0,r+t,z1),col);
+      g.quad(p(a1,r,z0),p(a0,r,z0),p(a0,r+t,z0),p(a1,r+t,z0),col);
+      g.quad(p(a0,r+t,z1),p(a1,r+t,z1),p(a1,r+t,z0),p(a0,r+t,z0),col);
+      g.quad(p(a1,r,z1),p(a0,r,z1),p(a0,r,z0),p(a1,r,z0),col,0.9);
+    }
+  }
+  function disc(g,cx,cy,z,r,col,n){
+    n=n||16;
+    for(var i=0;i<n;i++){
+      var a0=2*Math.PI*i/n,a1=2*Math.PI*(i+1)/n;
+      g.tri([cx,cy,z],[cx+Math.cos(a0)*r,cy+Math.sin(a0)*r,z],[cx+Math.cos(a1)*r,cy+Math.sin(a1)*r,z],col);
+    }
+  }
+  function star(g,cx,cy,z,r,col){
+    for(var k=0;k<2;k++){
+      var pts=[];
+      for(var i=0;i<3;i++){
+        var a=Math.PI/2 + k*Math.PI + i*2*Math.PI/3;
+        pts.push([cx+Math.cos(a)*r, cy+Math.sin(a)*r, z]);
+      }
+      g.tri(pts[0],pts[1],pts[2],col);
+    }
+  }
+  function prismZ(g,pts,z0,z1,col){
+    // extrude a convex polygon in XY from z0 to z1
+    for(var i=1;i<pts.length-1;i++){
+      g.tri([pts[0][0],pts[0][1],z1],[pts[i][0],pts[i][1],z1],[pts[i+1][0],pts[i+1][1],z1],col);
+      g.tri([pts[0][0],pts[0][1],z0],[pts[i+1][0],pts[i+1][1],z0],[pts[i][0],pts[i][1],z0],col,.92);
+    }
+    for(var i=0;i<pts.length;i++){
+      var a=pts[i],b=pts[(i+1)%pts.length];
+      g.quad([a[0],a[1],z1],[b[0],b[1],z1],[b[0],b[1],z0],[a[0],a[1],z0],col,.96);
+    }
+  }
+  function palm(g,x,y,z,h){
+    g.cyl(.22,.34,h,7,'#9A7B55',x,y+h/2,z);
+    for(var i=0;i<8;i++){
+      var a=i*Math.PI/4;
+      g.add(new T.BoxGeometry(2.6,.08,.55),'#3F7A3A',x+Math.cos(a)*1.25,y+h-.15,z+Math.sin(a)*1.25,0,-a,.35);
+    }
+    g.add(new T.SphereGeometry(.45,7,5),'#6E8B3A',x,y+h,z);
+  }
+
+  // ---------- Albergo Gelsomino (front +Z faces the sea / northeast) ----------
+  var gelsomino=mkGeo(T,function(g){
+    var W=7.6, D=6.2, H=11.2;
+    g.box(-W,-2.5,-D,W,H,D,WHITE,WHITE);
+    // sandstone cornice and base
+    g.box(-W-.15,H-.35,-D-.15,W+.15,H+.15,D+.15,SAND,SAND);
+    g.box(-W-.1,-.05,-D-.1,W+.1,.35,D+.1,SAND2);
+    // three pointed gables rising above the parapet, front and back
+    [-3.3,0,3.3].forEach(function(cx){
+      [1,-1].forEach(function(s){
+        var zf=s*(D+.05), zb=s*(D-1.2);
+        var pts=[[cx-1.55,H],[cx+1.55,H],[cx,H+3.3]];
+        prismZ(g,pts,Math.min(zf,zb),Math.max(zf,zb),WHITE);
+        // sandstone outline
+        var o=[[cx-1.75,H-.05],[cx+1.75,H-.05],[cx,H+3.65]];
+        var inner=[[cx-1.25,H+.25],[cx+1.25,H+.25],[cx,H+2.95]];
+        var zz=s*(D+.09);
+        // outline drawn as three thick edges
+        [[o[0],o[2]],[o[1],o[2]],[o[0],o[1]]].forEach(function(e){
+          var dx=e[1][0]-e[0][0], dy=e[1][1]-e[0][1], L=Math.hypot(dx,dy);
+          g.add(new T.BoxGeometry(L,.28,.12),SAND,(e[0][0]+e[1][0])/2,(e[0][1]+e[1][1])/2,zz,0,0,Math.atan2(dy,dx));
+        });
+        // recessed pointed niche
+        prismZ(g,inner,Math.min(zz,zz-s*.04),Math.max(zz,zz-s*.04),'#EFE6D6');
+        g.add(new T.SphereGeometry(.22,8,6),SAND,cx,H+3.55,s*(D-.5));
+      });
+    });
+    // ground floor: three wide pointed ochre arches on the sea front (+Z) and street side (-Z)
+    [1,-1].forEach(function(s){
+      var zf=s*(D+.02);
+      [-4.4,0,4.4].forEach(function(cx){
+        var w=1.75;
+        g.box(cx-w,.3,Math.min(zf,zf+s*.12),cx+w,3.3,Math.max(zf,zf+s*.12), s>0?GLASS:DARK);
+        prismZ(g,[[cx-w,3.3],[cx+w,3.3],[cx,4.75]],Math.min(zf,zf+s*.12),Math.max(zf,zf+s*.12),s>0?GLASS:DARK);
+        // ochre trim
+        g.box(cx-w-.28,.3,Math.min(zf,zf+s*.2),cx-w,3.4,Math.max(zf,zf+s*.2),SAND);
+        g.box(cx+w,.3,Math.min(zf,zf+s*.2),cx+w+.28,3.4,Math.max(zf,zf+s*.2),SAND);
+        [[-1],[1]].forEach(function(sg){
+          var x0=cx+sg[0]*w, y0=3.35, x1=cx, y1=4.95;
+          var dx=x1-x0, dy=y1-y0;
+          g.add(new T.BoxGeometry(Math.hypot(dx,dy)+.2,.3,.22),SAND,(x0+x1)/2,(y0+y1)/2,zf+s*.12,0,0,Math.atan2(dy,dx));
+        });
+      });
+      // white curved balcony over the central entrance
+      g.box(-1.7,4.9,Math.min(zf,zf+s*.9),1.7,5.15,Math.max(zf,zf+s*.9),WHITE,WHITE);
+      g.box(-1.7,5.15,Math.min(zf+s*.75,zf+s*.9),1.7,5.75,Math.max(zf+s*.75,zf+s*.9),WHITE);
+      // Greek flag above the balcony
+      g.cyl(.04,.04,2.2,6,'#DDD',1.9,6.4,zf+s*.3);
+      g.box(1.9,7.0,zf+s*.3-.02,3.2,7.9,zf+s*.3+.02,FLAGB);
+      g.box(1.9,7.3,zf+s*.3-.03,3.2,7.45,zf+s*.3+.03,WHITE);
+    });
+    // upper floors: 3 tall central windows + pairs of shuttered windows on each wing
+    [5.6,8.5].forEach(function(y){
+      [1,-1].forEach(function(s){
+        var zf=s*(D+.03);
+        [-2.2,0,2.2].forEach(function(cx){
+          g.box(cx-.55,y,Math.min(zf,zf+s*.08),cx+.55,y+2.1,Math.max(zf,zf+s*.08),DARK);
+          g.box(cx-.7,y-.12,Math.min(zf,zf+s*.05),cx+.7,y,Math.max(zf,zf+s*.05),SAND);
+        });
+        [-6.2,-4.3,4.3,6.2].forEach(function(cx){
+          g.box(cx-.62,y,Math.min(zf,zf+s*.08),cx+.62,y+1.8,Math.max(zf,zf+s*.08),'#F3E2B8');
+          g.box(cx-1.05,y,Math.min(zf,zf+s*.1),cx-.64,y+1.8,Math.max(zf,zf+s*.1),SHUT);
+          g.box(cx+.64,y,Math.min(zf,zf+s*.1),cx+1.05,y+1.8,Math.max(zf,zf+s*.1),SHUT);
+        });
+      });
+    });
+    // side facades: shuttered windows
+    [5.6,8.5].forEach(function(y){
+      [-1,1].forEach(function(s){
+        [-3,0,3].forEach(function(cz){
+          var xf=s*(W+.03);
+          g.box(Math.min(xf,xf+s*.08),y,cz-.55,Math.max(xf,xf+s*.08),y+1.8,cz+.55,'#F3E2B8');
+        });
+      });
+    });
+  });
+
+  // ---------- Middle white stepped Italianate building ----------
+  var middle=mkGeo(T,function(g){
+    var W=8.6, D=8.2;
+    // ground floor block
+    g.box(-W,-2.5,-D,W,5.0,D,WHITE,WHITE);
+    // recessed upper floor
+    g.box(-W+1.2,5.0,-D+1.0,W-1.2,8.6,D-1.0,WHITE,WHITE);
+    g.box(-W-.15,4.8,-D-.15,W+.15,5.15,D+.15,'#EDEAE2');
+    function arches(zs, y0, y1, r, xs){
+      zs.forEach(function(s){
+        xs.forEach(function(cx){
+          var zf=s.z;
+          g.box(cx-r,y0,Math.min(zf,zf+s.s*.1),cx+r,y1,Math.max(zf,zf+s.s*.1),GREEN);
+          g.cyl(r,r,.1,12,GREEN,cx,y1,zf+s.s*.05,Math.PI/2,0,0);
+        });
+      });
+    }
+    var faces=[{z:D,s:1},{z:-D,s:-1}];
+    arches(faces,.3,3.0,1.15,[-5,0,5]);
+    // upper arches on recessed facade
+    [{z:D-1.0,s:1},{z:-(D-1.0),s:-1}].forEach(function(s){
+      [-4.2,0,4.2].forEach(function(cx){
+        var zf=s.z;
+        g.box(cx-.95,5.5,Math.min(zf,zf+s.s*.1),cx+.95,7.2,Math.max(zf,zf+s.s*.1),GREEN);
+        g.cyl(.95,.95,.1,12,GREEN,cx,7.2,zf+s.s*.05,Math.PI/2,0,0);
+      });
+    });
+    // rounded parapet lobes along the lower roof edge (front and back) and upper roof
+    [-7.4,-4.4,-1.5,1.5,4.4,7.4].forEach(function(cx){
+      [D,-D].forEach(function(zf){
+        g.box(cx-.9,5.0,zf-.25,cx+.9,5.9,zf+.25,WHITE);
+        g.cyl(.9,.9,.5,10,WHITE,cx,5.9,zf,Math.PI/2,0,0);
+      });
+    });
+    [-6,-3,0,3,6].forEach(function(cx){
+      [D-1.0,-(D-1.0)].forEach(function(zf){
+        g.box(cx-.8,8.6,zf-.22,cx+.8,9.3,zf+.22,WHITE);
+        g.cyl(.8,.8,.44,10,WHITE,cx,9.3,zf,Math.PI/2,0,0);
+      });
+    });
+  });
+
+  // ---------- Avra / Orfeas: pastel-yellow one-storey Italianate ----------
+  var avra=mkGeo(T,function(g){
+    var W=10.2, D=9.6, H=5.6;
+    g.box(-W,-2.5,-D,W,H,D,YELLOW,YELLOW);
+    [1,-1].forEach(function(s){
+      var zf=s*(D+.02);
+      [-3.4,0,3.4].forEach(function(cx){
+        var r=1.35;
+        g.box(cx-r,.2,Math.min(zf,zf+s*.15),cx+r,3.4,Math.max(zf,zf+s*.15),'#3A332C');
+        g.cyl(r,r,.15,14,'#3A332C',cx,3.4,zf+s*.07,Math.PI/2,0,0);
+        archBand(g,cx,3.4,Math.min(zf,zf+s*.2),r,.32,.2,'#FFFEF8');
+        g.box(cx-r-.32,.2,Math.min(zf,zf+s*.2),cx-r,3.4,Math.max(zf,zf+s*.2),'#FFFEF8');
+        g.box(cx+r,.2,Math.min(zf,zf+s*.2),cx+r+.32,3.4,Math.max(zf,zf+s*.2),'#FFFEF8');
+      });
+      [-8.2,-6.3,6.3,8.2].forEach(function(cx){
+        g.box(cx-.62,.6,Math.min(zf,zf+s*.08),cx+.62,4.3,Math.max(zf,zf+s*.08),DARK);
+        g.box(cx-.78,.45,Math.min(zf,zf+s*.05),cx+.78,.6,Math.max(zf,zf+s*.05),'#FFFEF8');
+        g.box(cx-.05,.6,Math.min(zf,zf+s*.1),cx+.05,4.3,Math.max(zf,zf+s*.1),'#FFFEF8');
+        g.box(cx-.62,2.4,Math.min(zf,zf+s*.1),cx+.62,2.5,Math.max(zf,zf+s*.1),'#FFFEF8');
+      });
+      // 5 stepped rounded parapet lobes
+      [[-8.2,H],[ -4.1,H+.55],[0,H+1.1],[4.1,H+.55],[8.2,H]].forEach(function(p){
+        var cx=p[0], y=p[1];
+        g.box(cx-1.25,H-.1,s*(D)-.2*s,cx+1.25,y+.55,s*(D)+.2*s,YELLOW);
+        g.cyl(1.25,1.25,.42,12,YELLOW,cx,y+.55,s*D,Math.PI/2,0,0);
+      });
+    });
+    g.box(-W-.1,H-.25,-D,W+.1,H+.05,D,YELLOW);
+  });
+
+  // ---------- Kahal Shalom synagogue, front +Z faces west ----------
+  var synagogue=mkGeo(T,function(g){
+    var W=7.2, D=6.0, H=7.4;
+    g.box(-W,-2.5,-D,W,H,D,WHITE,WHITE);
+    // central triangular gable
+    var gz=D;
+    prismZ(g,[[-3.0,H-.1],[3.0,H-.1],[0,H+2.6]],D-.6,D+.12,WHITE);
+    // gable outline
+    [[ [-3.2,H-.1],[0,H+2.85] ],[ [3.2,H-.1],[0,H+2.85] ]].forEach(function(e){
+      var dx=e[1][0]-e[0][0], dy=e[1][1]-e[0][1];
+      g.add(new T.BoxGeometry(Math.hypot(dx,dy),.26,.14),SAND,(e[0][0]+e[1][0])/2,(e[0][1]+e[1][1])/2,D+.16,0,0,Math.atan2(dy,dx));
+    });
+    g.box(-3.2,H-.2,D-.05,3.2,H+.05,D+.2,SAND);
+    // Star of David medallion
+    disc(g,0,H+1.05,D+.15,1.15,'#E7D3AE',20);
+    disc(g,0,H+1.05,D+.17,.92,'#F4EBDD',20);
+    star(g,0,H+1.05,D+.2,.72,'#8C7A5C');
+    // zigzag bands on the side panels
+    [-1,1].forEach(function(s){
+      for(var row=0;row<3;row++){
+        var y=H+.25+row*.62;
+        for(var k=0;k<4;k++){
+          var x0=s*(3.25+k*.9), x1=s*(3.25+(k+1)*.9);
+          var ya=y+(k%2? .42:0), yb=y+(k%2?0:.42);
+          var dx=x1-x0, dy=yb-ya;
+          g.add(new T.BoxGeometry(Math.hypot(dx,dy)+.05,.16,.1),'#CDB892',(x0+x1)/2,(ya+yb)/2,D+.08,0,0,Math.atan2(dy,dx));
+        }
+      }
+      g.box(s*6.9-.12,H,D-.1,s*6.9+.12,H+2.1,D+.12,SAND);
+    });
+    // parapet only along the roof edges, so the flat roof stays white
+    g.box(-W-.1,H+1.9,-D,W+.1,H+2.15,-D+.28,SAND);
+    g.box(-W-.1,H+1.9,D-.28,W+.1,H+2.15,D,SAND);
+    g.box(-W-.1,H+1.9,-D,-W+.18,H+2.15,D,SAND);
+    g.box(W-.18,H+1.9,-D,W+.1,H+2.15,D,SAND);
+    // small white dome over the porch
+    g.dome(1.55,WHITE,0,5.0,D+1.3,.75);
+    // sandstone entrance porch
+    g.box(-2.3,0,D,2.3,4.6,D+2.6,'#E2C4A4','#E8CFB2');
+    g.box(-2.45,4.4,D-.1,2.45,4.8,D+2.75,'#D9B48C');
+    // blue double door in arched recess
+    g.box(-1.05,.45,D+2.55,1.05,3.0,D+2.66,BLUE);
+    g.cyl(1.05,1.05,.12,12,BLUE,0,3.0,D+2.6,Math.PI/2,0,0);
+    g.box(-.04,.45,D+2.66,.04,3.0,D+2.7,'#155A9A');
+    // steps
+    g.box(-2.0,0,D+2.6,2.0,.22,D+3.3,'#E6E0D4');
+    g.box(-2.3,-.05,D+3.3,2.3,.1,D+4.0,'#E6E0D4');
+    // Greek flag beside the porch
+    g.cyl(.05,.05,6.2,6,'#E8E8E8',-3.3,3.1,D+2.2);
+    g.box(-3.3,5.0,D+2.2,-1.6,6.3,D+2.24,FLAGB);
+    g.box(-3.3,5.45,D+2.19,-1.6,5.65,D+2.25,WHITE);
+    g.box(-3.3,5.9,D+2.19,-1.6,6.1,D+2.25,WHITE);
+    // courtyard wall in front
+    var wz=D+4.5;
+    g.box(-8.5,-.2,wz,8.5,.45,wz+.55,PLINTH);
+    g.box(-8.5,.45,wz+.05,8.5,2.3,wz+.5,WHITE,WHITE);
+    // black iron grid openings and central gate
+    [-6.2,-3.4,3.4,6.2].forEach(function(cx){
+      g.box(cx-1.05,.7,wz+.5,cx+1.05,2.15,wz+.56,IRON);
+      for(var b=-.8;b<=.8;b+=.27) g.box(cx+b,.7,wz+.56,cx+b+.05,2.15,wz+.6,'#555');
+    });
+    g.box(-1.3,.45,wz+.5,1.3,2.25,wz+.58,IRON);
+    for(var b=-1.1;b<=1.1;b+=.28) g.box(b,.5,wz+.58,b+.05,2.2,wz+.62,'#666');
+    // shrubs in the courtyard
+    [[-5.5,wz-1.6],[5.2,wz-1.8],[-7.2,D+1.5],[6.8,D+1.2]].forEach(function(p,i){
+      g.add(new T.IcosahedronGeometry(1.0,1),i%2?'#3E7A3A':'#4C8A42',p[0],1.0,p[1],0,i,0,1.2,.8,1);
+    });
+    g.trees(function(){ palm(g,8.6,0,-1.0,10.5); });
+  });
+
+  // ---------- Sitar row beside De Witte Trappen ----------
+  // Built in world axes (x east, z south) around the Witte trappen origin.
+  var sitar=mkGeo(T,function(g){
+    // stair-side edge runs from bottom corner B=(-15.29,10.29) to top corner T=(-0.31,-7.43)
+    var B=[-15.29,10.29], TT=[-0.31,-7.43];
+    var ex=TT[0]-B[0], ez=TT[1]-B[1], EL=Math.hypot(ex,ez); ex/=EL; ez/=EL;
+    // outward normal toward the stairs (south-east)
+    var nx=-ez, nz=ex; // check direction
+    if(nx<0){nx=-nx;nz=-nz}
+    var ang=Math.atan2(nx,nz); // local +Z -> (sin ang, cos ang) should equal (nx,nz)
+    // southwest face from B toward C=(-23.33,4.23)
+    g.frame(B[0],0,B[1],ang,function(){
+      // local +X runs up the stairs, +Z faces the stairs.
+      // Sitar stone corner house at the bottom, along the stair side
+      var sLen=8.2, depth=7.5, Hs=6.4;
+      g.box(0,-2.5,-depth,sLen,Hs,0,STONE,STONE2);
+      // ochre roofline trim
+      // ochre trim only along the roof edges, roof itself stays stone
+      g.box(-.1,Hs,-depth-.1,sLen+.1,Hs+.28,-depth+.18,OCHRE);
+      g.box(-.1,Hs,-.16,sLen+.1,Hs+.28,.12,OCHRE);
+      g.box(-.1,Hs,-depth-.1,.18,Hs+.28,.12,OCHRE);
+      g.box(sLen-.18,Hs,-depth-.1,sLen+.1,Hs+.28,.12,OCHRE);
+      // front on stair side (+Z): door + two windows lower, two upper
+      g.box(sLen/2-.75,.05,.0,sLen/2+.75,2.7,.12,WOOD);
+      g.box(sLen/2-.95,.05,.0,sLen/2-.75,2.9,.14,OCHRE);
+      g.box(sLen/2+.75,.05,.0,sLen/2+.95,2.9,.14,OCHRE);
+      g.box(sLen/2-.95,2.7,.0,sLen/2+.95,2.95,.14,OCHRE);
+      [1.5,sLen-1.5].forEach(function(cx){
+        g.box(cx-.6,.7,.0,cx+.6,2.5,.1,DARK);
+        g.box(cx-.78,.55,.0,cx-.6,2.65,.13,OCHRE);
+        g.box(cx+.6,.55,.0,cx+.78,2.65,.13,OCHRE);
+        g.box(cx-.78,2.5,.0,cx+.78,2.68,.13,OCHRE);
+        g.box(cx-.78,.55,.0,cx+.78,.72,.13,OCHRE);
+        g.box(cx-.6,3.9,.0,cx+.6,5.6,.1,DARK);
+        g.box(cx-.78,3.75,.0,cx-.6,5.75,.13,OCHRE);
+        g.box(cx+.6,3.75,.0,cx+.78,5.75,.13,OCHRE);
+        g.box(cx-.78,5.6,.0,cx+.78,5.78,.13,OCHRE);
+        g.box(cx-.78,3.75,.0,cx+.78,3.92,.13,OCHRE);
+      });
+      // sign
+      g.box(sLen/2-1.3,2.95,.02,sLen/2+1.3,3.55,.1,'#4A3424');
+      // high tables and stools in front
+      [1.6,4.2,6.6].forEach(function(cx){
+        g.box(cx-.55,.95,1.0,cx+.55,1.05,1.9,WOOD);
+        g.cyl(.07,.07,.95,6,'#2A2520',cx,.48,1.45);
+        [-.55,.55].forEach(function(dz){
+          g.cyl(.22,.22,.08,8,'#2A2520',cx,.72,1.45+dz*1.6);
+          g.cyl(.04,.04,.68,6,'#2A2520',cx,.34,1.45+dz*1.6);
+        });
+      });
+      // white house with blue frames, further up the stairs
+      var b0=sLen+.1, b1=sLen+8.4, Hb=7.2;
+      g.box(b0,-2.5,-depth,b1,Hb,-.6,'#F7F6F1','#F7F6F1');
+      [b0+1.8,b0+4.2,b0+6.4].forEach(function(cx){
+        [1.0,4.2].forEach(function(y){
+          g.box(cx-.6,y,-.6,cx+.6,y+1.7,-.5,'#DDE6EA');
+          g.box(cx-.78,y-.15,-.58,cx-.6,y+1.85,-.46,BLUE);
+          g.box(cx+.6,y-.15,-.58,cx+.78,y+1.85,-.46,BLUE);
+          g.box(cx-.78,y+1.7,-.58,cx+.78,y+1.88,-.46,BLUE);
+          g.box(cx-.78,y-.15,-.58,cx+.78,y+.02,-.46,BLUE);
+        });
+      });
+      // pink bougainvillea beside the steps
+      [[b0+.6,3.2,.4],[b0+1.2,4.6,.3],[sLen-.4,4.2,.5]].forEach(function(p,i){
+        g.add(new T.IcosahedronGeometry(.9,1),i%2?PINK:'#D62E8C',p[0],p[1],p[2],0,i,0,1.1,.8,.7);
+      });
+    });
+    // neighbour on the southwest face, local frame with +Z pointing southwest
+    var C=[-23.33,4.23];
+    var fx=C[0]-B[0], fz=C[1]-B[1], FL=Math.hypot(fx,fz); fx/=FL; fz/=FL;
+    // outward normal of that face: perpendicular pointing away from building interior (south)
+    var mx=-fz, mz=fx;
+    if(mz<0){mx=-mx;mz=-mz}
+    var ang2=Math.atan2(mx,mz);
+    g.frame(B[0],0,B[1],ang2,function(){
+      // +X runs from B toward C (west side), +Z outward
+      var n0=.2, n1=6.2;
+      g.box(n0,-2.5,-6.5,n1,6.3,0,'#F8F7F2','#F8F7F2');
+      g.box(n0-.05,6.3,-6.6,n1+.05,6.55,-6.35,OCHRE);
+      g.box(n0-.05,6.3,-.15,n1+.05,6.55,.1,OCHRE);
+      g.box(n0-.05,6.3,-6.6,n0+.2,6.55,.1,OCHRE);
+      g.box(n1-.2,6.3,-6.6,n1+.05,6.55,.1,OCHRE);
+      [n0+1.5,n0+4.4].forEach(function(cx){
+        [ .8, 3.6].forEach(function(y){
+          g.box(cx-.6,y,0,cx+.6,y+1.7,.1,DARK);
+          g.box(cx-.78,y-.14,0,cx-.6,y+1.84,.13,OCHRE);
+          g.box(cx+.6,y-.14,0,cx+.78,y+1.84,.13,OCHRE);
+          g.box(cx-.78,y+1.7,0,cx+.78,y+1.86,.13,OCHRE);
+          g.box(cx-.78,y-.14,0,cx+.78,y+.02,.13,OCHRE);
+        });
+      });
+      g.box(n0+2.6,.05,0,n0+3.6,2.5,.1,WOOD);
+      // white umbrellas
+      [n0+1.4,n0+4.6].forEach(function(cx){
+        g.cyl(.05,.05,2.3,6,'#DDD',cx,1.15,1.8);
+        g.cone(1.5,.5,8,'#F4F1E8',cx,2.45,1.8);
+      });
+      // terracotta shop with blue shutters next along the street
+      var t0=n1+.1, t1=Math.min(FL,n1+4.2);
+      g.box(t0,-2.5,-6.5,t1,5.6,0,TERRA,'#B85A38');
+      [t0+1.0,t0+2.9].forEach(function(cx){
+        g.box(cx-.55,.8,.0,cx+.55,2.6,.1,DARK);
+        g.box(cx-.95,.8,.0,cx-.57,2.6,.12,BLUE);
+        g.box(cx+.57,.8,.0,cx+.95,2.6,.12,BLUE);
+        g.box(cx-.55,3.3,.0,cx+.55,4.8,.1,DARK);
+        g.box(cx-.9,3.3,.0,cx-.57,4.8,.12,BLUE);
+        g.box(cx+.57,3.3,.0,cx+.9,4.8,.12,BLUE);
+      });
+    });
+  });
+
+  return {gelsomino:gelsomino, middle:middle, avra:avra, synagogue:synagogue, sitar:sitar};
+}
+
 function buildIslandLandmarks(T){
+  var wb342=wb342Models(T);
   var WH='#FAF7F0',CR='#EDE4D3',CR2='#DFD3BC',ST='#CBB795',ST2='#B8A17C',ST3='#E4D5B8',MB='#F7F4EC',MB2='#E6DFCD',
       RF='#B6593C',RF2='#C96A4A',BL='#1E64BE',BL2='#2C78D4',DK='#26201A',GR='#567846',PAV='#DDD2BC',OC='#D39169',
       TURQ='#3BAEC4',SAND='#E8D7B4',ROCK='#9C8E7A',BAS='#5A544E',SUL='#D9C86B';
 
   var items = [
     // === A. REMAINING 12 KOS-STAD SIGHTS ===
-    {id:'albergo-gelsomino', p:[27.2930223,36.8937593], r:128.44*Math.PI/180, s:1, geo:(function(g){g.scale(0.7762,1,0.7450);g.computeBoundingBox();g.computeBoundingSphere();return g})(mkGeo(T,function(g){
-      // 1928 Italian colonial grand waterfront hotel; aligned to OSM way 415470167, veranda facing the sea (northeast)
-      g.box(-11,-2.5,-8.5, 11,10.5,8.5, '#F0DEC4', CR);
-      g.box(-11.4,0,-8.9, 11.4,1.3,8.9, ST3);
-      g.box(-11.3,5.2,-8.8, 11.3,5.6,8.8, WH);
-      g.box(-11.4,10.2,-8.9, 11.4,10.8,8.9, WH);
-      // Symmetrical arched seaside veranda colonnade (+Z)
-      g.box(-9.5,0,8.5, 9.5,4.8,11.0, '#F5E7D0', WH);
-      [-7,-3.5,0,3.5,7].forEach(function(x){
-        g.box(x-1.0,0.4,10.8, x+1.0,3.4,11.15, DK);
-        g.cyl(1.0,1.0,.35,10,DK,x,3.4,10.95,Math.PI/2,0,0);
-        g.box(x-.8,6.5,8.4, x+.8,8.8,8.65, DK);
-        g.box(x-.8,6.5,-8.65, x+.8,8.8,-8.4, DK);
-      });
-      g.roof(-11.6,-9.0, 11.6,9.0, 10.8,13.6, false, RF, RF2);
-    }))},
+    {id:'albergo-gelsomino', p:[27.2930223,36.8937593], r:128.44*Math.PI/180, s:1, geo:wb342.gelsomino},
+    {id:'gelsomino-middle', p:[27.2931749,36.8936742], r:128.44*Math.PI/180, s:1, geo:wb342.middle},
+    {id:'gelsomino-avra', p:[27.2933855,36.8935133], r:128.44*Math.PI/180, s:1, geo:wb342.avra},
 
     {id:'altaar-dionysos', p:[27.289403,36.8907246], r:-5*Math.PI/180, s:1, geo:mkGeo(T,function(g){
       // Hellenistic white marble Altar of Dionysos
@@ -8509,21 +8891,7 @@ function buildIslandLandmarks(T){
       g.box(0.2,13.5,-.18, 5.4,14.0,.18, WH);
     })},
 
-    {id:'kahal-shalom', p:[27.289359,36.893987], r:15*Math.PI/180, s:1, geo:mkGeo(T,function(g){
-      // Historic 1935 Kos Synagogue (Kahal Shalom)
-      g.box(-6.5,-2.5,-8.0, 6.5,8.0,8.0, WH, CR);
-      g.box(-6.8,0,-8.3, 6.8,1.2,8.3, ST3);
-      g.roof(-6.9,-8.4, 6.9,8.4, 8.0,10.6, true, RF, RF2);
-      // Front neoclassical gable & arched doorway + twin arched windows
-      g.box(-1.3,0.2,7.85, 1.3,3.8,8.2, DK);
-      g.cyl(1.3,1.3,.35,10,DK,0,3.8,8.02,Math.PI/2,0,0);
-      [-3.8,3.8].forEach(function(x){
-        g.box(x-.9,2.2,7.9, x+.9,5.0,8.15, DK);
-        g.cyl(.9,.9,.28,10,DK,x,5.0,8.02,Math.PI/2,0,0);
-      });
-      // Golden medallion above entrance
-      g.cyl(.95,.95,.25,6,'#D4AF37',0,6.8,8.1,Math.PI/2,0,0);
-    })},
+    {id:'kahal-shalom', p:[27.289421,36.893987], r:-90*Math.PI/180, s:1, geo:wb342.synagogue},
 
     // === B. CENTRAL, MOUNTAIN, ASKLEPIEION, ZIA & PALEO PYLI (13) ===
     {id:'agios-nektarios', p:[27.28918,36.87635], r:0, s:1, geo:mkGeo(T,function(g){
@@ -9490,6 +9858,7 @@ function buildIslandLandmarks(T){
     {p:[27.289184,36.893647],r:90.0*Math.PI/180,geo:belastingpoortGeo(T),s:1},
     {p:[27.289224,36.894614],r:12.0*Math.PI/180,geo:iLoveKosGeo(T),s:1.25},
     {p:[27.287298,36.894228],r:-126.1*Math.PI/180,geo:witteTrappenGeo(T),s:1.15},
+    {id:'sitar-row',p:[27.287298,36.894228],r:0,geo:wb342Models(T).sitar,s:1},
     {p:WITTE_L_ORIGIN,r:0,geo:witteLHouseGeo(T),s:1,groundAt:[[27.2873487,36.8943702],[27.287317,36.8943965],[27.2874075,36.8944875],[27.2874644,36.8944498],[27.2874343,36.8943997],[27.2873991,36.8944166]]},
     {p:[27.288811,36.893326],r:26.09*Math.PI/180,geo:defterdarGeo(T),s:1},
     {p:[27.288609,36.892915],r:-1.27*Math.PI/180,geo:markthalGeo(T),s:1},
@@ -9591,7 +9960,7 @@ function buildIslandLandmarks(T){
   })();
   scene.children.forEach(function(o){
     if(o.isLight)return;
-    o.userData.hkLayer=(o.name==='palm'||o.name==='mandraki-washingtonia'||o.name==='plaka-pinus-brutia'||o.name==='asklepion-trees'||o.name==='zia-trees')?'trees':'landmarks';
+    o.userData.hkLayer=(o.name==='palm'||o.name==='mandraki-washingtonia'||o.name==='plaka-pinus-brutia'||o.name==='asklepion-trees'||o.name==='zia-trees'||o.name==='kahal-shalom-trees')?'trees':'landmarks';
   });
   function addLayerGroup(group,fn){
     var before=new Set(scene.children);var result=fn();
