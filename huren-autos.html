@@ -1094,5 +1094,69 @@ html, body { background: #fff; color-scheme: light; font-family: "Manrope", "Seg
 })();
 </script>
 <script src="hk-click.js?v=3" defer></script>
+<script>
+/* Auto-fit rental swipe card: full card + Vorige/Volgende always fit on one screen above the bottom dock. */
+(function () {
+  var pending = false;
+  function visibleBottom() {
+    var viewport = window.innerHeight;
+    var dock = document.querySelector(".dock");
+    if (dock) {
+      var ds = getComputedStyle(dock);
+      var dr = dock.getBoundingClientRect();
+      if (ds.display !== "none" && ds.visibility !== "hidden" && dr.height > 0 && dr.top > 0 && dr.top < viewport) viewport = dr.top;
+    }
+    return viewport;
+  }
+  function fitRentalPhoto() {
+    var wrap = document.getElementById("deckWrap");
+    var card = document.querySelector(".car-card.is-active");
+    if (!wrap || wrap.hidden || !card || card.classList.contains("is-dragging")) return;
+    var photo = card.querySelector(".card-photo");
+    if (!photo) return;
+    var mobile = true;
+    try { mobile = window.matchMedia("(max-width: 767px)").matches; } catch (e) {}
+    if (!mobile) { photo.style.removeProperty("height"); return; }
+    photo.style.removeProperty("height");
+    for (var pass = 0; pass < 3; pass++) {
+      var top = wrap.getBoundingClientRect().top;
+      var bottom = wrap.getBoundingClientRect().bottom;
+      var nav = document.getElementById("deckNav");
+      if (nav && !nav.hidden) bottom = Math.max(bottom, nav.getBoundingClientRect().bottom);
+      var block = bottom - top;
+      var available = visibleBottom() - 10 - 10;
+      var current = photo.getBoundingClientRect().height;
+      var next = Math.round(current + (available - block));
+      next = Math.max(96, Math.min(440, next));
+      if (Math.abs(next - current) < 1) break;
+      photo.style.setProperty("height", next + "px", "important");
+    }
+  }
+  function refit() {
+    var card = document.querySelector(".car-card.is-active");
+    if (card && card.classList.contains("is-dragging")) return;
+    fitRentalPhoto();
+  }
+  function schedule() {
+    if (pending) return;
+    pending = true;
+    requestAnimationFrame(function () { pending = false; refit(); });
+  }
+  window.addEventListener("resize", refit);
+  window.addEventListener("orientationchange", refit);
+  window.addEventListener("load", refit);
+  document.addEventListener("hk-lang", schedule);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(refit);
+  function watch() {
+    var wrap = document.getElementById("deckWrap");
+    if (wrap && window.MutationObserver) {
+      new MutationObserver(schedule).observe(wrap, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["class", "hidden"] });
+    }
+    refit();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", watch);
+  else watch();
+})();
+</script>
 </body>
 </html>
