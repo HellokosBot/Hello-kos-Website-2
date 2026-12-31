@@ -324,7 +324,6 @@ html, body { background: #fff; color-scheme: light; font-family: "Manrope", "Seg
 .zd-note { margin: 0 0 8px; font-size: .78rem; font-weight: 700; color: #3a3426; }
 a.book-btn { text-decoration: none; }
 
-.phone.lb-page .zia-deck-title { margin: 6px 2px 7px; padding: 0; font-family: inherit; font-size: clamp(0.76rem, 3.55vw, 0.9rem); white-space: nowrap; font-weight: 800; line-height: 1.3; letter-spacing: -.01em; color: #12393b; text-align: left; text-shadow: none !important; }
 #ziaStage .zia-card.is-dragging { cursor: grabbing; }
 
 .zf-note { margin: 0 0 8px; font-size: .78rem; font-weight: 650; line-height: 1.35; color: #3a3426; }
@@ -363,6 +362,33 @@ a.book-btn { text-decoration: none; }
 .zia-card .card-cols.no-prices { grid-template-columns: minmax(0, 1fr); }
 .zia-card .p-unit { min-width: 0; }
 .zia-card .p-unit-txt { max-width: 100%; overflow-wrap: anywhere; }
+
+/* Compact swipe view: port selector, full card and navigation fit above the dock */
+.loc-dd { margin-bottom: 10px; }
+.phone.lb-page .tn .zia-card .card-photo { height: 215px; }
+.zia-card .card-info { padding: 10px 11px 10px; }
+.zia-card .meta-row { margin-bottom: 7px; }
+.zia-card .card-cols { margin-bottom: 8px; }
+.zia-card .p-row { padding-top: 5px; padding-bottom: 5px; }
+.zia-card .zf-days { margin-bottom: 8px; }
+.zia-card .t-list { gap: 5px; }
+.phone.lb-page .tn .zia-card .zf-note { margin-bottom: 4px; line-height: 1.35; }
+.phone.lb-page .tn .zia-card .book-btn { margin-top: 9px; padding-top: 9px; padding-bottom: 9px; }
+.deck-nav { margin-top: 10px; }
+
+@media (max-height: 750px), (max-width: 370px) {
+  .loc-dd { margin-bottom: 9px; }
+  .loc-btn { padding-top: 6px; padding-bottom: 6px; }
+  .phone.lb-page .tn .zia-card .card-photo { height: 200px; }
+  .zia-card .card-info { padding: 8px 10px 9px; }
+  .zia-card .col-box { padding: 7px 8px; }
+  .zia-card .col-times { padding: 7px 8px; }
+  .zia-card .p-row { padding-top: 4px; padding-bottom: 4px; }
+  .zia-card .zf-days { margin-bottom: 6px; }
+  .zia-card .t-list { gap: 3px; }
+  .zia-card .t-row { padding-top: 2px; padding-bottom: 2px; }
+  .deck-nav { margin-top: 9px; }
+}
 </style>
 <link rel="stylesheet" href="hk-click.css?v=2">
 </head>
@@ -390,8 +416,7 @@ a.book-btn { text-decoration: none; }
         <div class="loc-menu" id="locMenu" role="listbox" hidden></div>
       </div>
 
-      <section class="zia-deck-wrap" aria-labelledby="ziaDeckTitle">
-        <h2 class="zia-deck-title" id="ziaDeckTitle">Zeevissen – verschillende mogelijkheden</h2>
+      <section class="zia-deck-wrap" aria-label="Zeevissen overzicht">
         <div class="zia-stage" id="ziaStage"></div>
         <div class="deck-nav" id="deckNav">
           <button type="button" class="deck-arrow" id="deckPrev">Vorige</button>
@@ -663,16 +688,6 @@ window.HK_ZEEVISSEN = {
       return { op: op, name: op.name, html: cardHtml(op), fav: "zeevissen:" + op.id, photo: op.photo };
     });
   }
-  function fitDeckTitle() {
-    var el = document.getElementById("ziaDeckTitle");
-    if (!el) return;
-    el.style.fontSize = "";
-    var size = parseFloat(getComputedStyle(el).fontSize);
-    while (el.scrollWidth > el.clientWidth + 1 && size > 10) {
-      size -= 0.25;
-      el.style.fontSize = size + "px";
-    }
-  }
   function ctx() {
     try {
       if (!audioCtx) { var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; audioCtx = new AC(); }
@@ -742,7 +757,7 @@ window.HK_ZEEVISSEN = {
       var dr = dock.getBoundingClientRect();
       if (ds.display !== "none" && ds.visibility !== "hidden" && dr.height > 0 && dr.top > 0 && dr.top < viewport) viewport = dr.top;
     }
-    var offset = Math.max(10, (viewport - rect.height) / 2);
+    var offset = 10;
     var startY = window.scrollY;
     var maxY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
     var target = Math.max(0, Math.min(maxY, startY + rect.top - offset));
@@ -985,9 +1000,6 @@ window.HK_ZEEVISSEN = {
   document.getElementById("bookModal").addEventListener("click", function (e) { if (e.target === e.currentTarget) e.currentTarget.hidden = true; });
   document.addEventListener("hk-fav", syncFavButtons);
   renderDeck();
-  fitDeckTitle();
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitDeckTitle);
-  window.addEventListener("resize", fitDeckTitle);
   requestAnimationFrame(function () { playHint(); });
 })();
 </script>
