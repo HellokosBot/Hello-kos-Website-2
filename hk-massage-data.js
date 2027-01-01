@@ -215,12 +215,12 @@
           "es": "Afrodite Massage en el centro de Kos ciudad"
         },
         {
-          "nl": "Behandeling op locatie zonder extra kosten",
-          "de": "Behandlung im Salon ohne zusätzliche Kosten",
-          "en": "Treatment at the salon at no extra cost",
-          "it": "Trattamento in salone senza costi aggiuntivi",
-          "tr": "Salonda ek ücret olmadan bakım",
-          "es": "Tratamiento en el salón sin coste adicional"
+          "nl": "Behandeling ook mogelijk in je eigen hotel — voor slechts {hotelFee} extra",
+          "de": "Behandlung auch in Ihrem eigenen Hotel möglich — für nur {hotelFee} extra",
+          "en": "Treatment is also available in your own hotel — for just {hotelFee} extra",
+          "it": "Trattamento possibile anche nel tuo hotel — con soli {hotelFee} in più",
+          "tr": "Kendi otelinizde de bakım mümkün — yalnızca {hotelFee} ek ücretle",
+          "es": "También es posible recibir el tratamiento en tu propio hotel — por solo {hotelFee} más"
         }
       ]
     },
@@ -373,7 +373,7 @@
     "ms_day_sat": "Zaterdag",
     "ms_day_sun": "Zondag",
     "ms_hSalon1": "Afrodite Massage in het centrum van Kos-stad",
-    "ms_hSalon2": "Behandeling op locatie zonder extra kosten",
+    "ms_hSalon2": "Behandeling ook mogelijk in je eigen hotel — voor slechts {hotelFee} extra",
     "ms_hHotel1": "Professionele massage in je eigen hotelkamer",
     "ms_hHotel2": "Alleen mogelijk in: {places}",
     "ms_hTherma1": "Massage bij Therma Beach, naast de warme bronnen",
@@ -410,7 +410,7 @@
     "ms_day_sat": "Samstag",
     "ms_day_sun": "Sonntag",
     "ms_hSalon1": "Afrodite Massage im Zentrum von Kos-Stadt",
-    "ms_hSalon2": "Behandlung im Salon ohne zusätzliche Kosten",
+    "ms_hSalon2": "Behandlung auch in Ihrem eigenen Hotel möglich — für nur {hotelFee} extra",
     "ms_hHotel1": "Professionelle Massage in Ihrem eigenen Hotelzimmer",
     "ms_hHotel2": "Nur möglich in: {places}",
     "ms_hTherma1": "Massage am Therma Beach, neben den warmen Quellen",
@@ -447,7 +447,7 @@
     "ms_day_sat": "Saturday",
     "ms_day_sun": "Sunday",
     "ms_hSalon1": "Afrodite Massage in the centre of Kos Town",
-    "ms_hSalon2": "Treatment at the salon at no extra cost",
+    "ms_hSalon2": "Treatment is also available in your own hotel — for just {hotelFee} extra",
     "ms_hHotel1": "Professional massage in your own hotel room",
     "ms_hHotel2": "Only available in: {places}",
     "ms_hTherma1": "Massage at Therma Beach, next to the hot springs",
@@ -484,7 +484,7 @@
     "ms_day_sat": "Sabato",
     "ms_day_sun": "Domenica",
     "ms_hSalon1": "Afrodite Massage nel centro di Kos città",
-    "ms_hSalon2": "Trattamento in salone senza costi aggiuntivi",
+    "ms_hSalon2": "Trattamento possibile anche nel tuo hotel — con soli {hotelFee} in più",
     "ms_hHotel1": "Massaggio professionale nella tua camera d'albergo",
     "ms_hHotel2": "Disponibile solo a: {places}",
     "ms_hTherma1": "Massaggio a Therma Beach, accanto alle sorgenti termali",
@@ -521,7 +521,7 @@
     "ms_day_sat": "Cumartesi",
     "ms_day_sun": "Pazar",
     "ms_hSalon1": "Kos Şehir merkezinde Afrodite Massage",
-    "ms_hSalon2": "Salonda ek ücret olmadan bakım",
+    "ms_hSalon2": "Kendi otelinizde de bakım mümkün — yalnızca {hotelFee} ek ücretle",
     "ms_hHotel1": "Kendi otel odanızda profesyonel masaj",
     "ms_hHotel2": "Yalnızca şu bölgelerde: {places}",
     "ms_hTherma1": "Therma Beach'te, sıcak su kaynaklarının yanında masaj",
@@ -558,7 +558,7 @@
     "ms_day_sat": "Sábado",
     "ms_day_sun": "Domingo",
     "ms_hSalon1": "Afrodite Massage en el centro de Kos ciudad",
-    "ms_hSalon2": "Tratamiento en el salón sin coste adicional",
+    "ms_hSalon2": "También es posible recibir el tratamiento en tu propio hotel — por solo {hotelFee} más",
     "ms_hHotel1": "Masaje profesional en tu propia habitación de hotel",
     "ms_hHotel2": "Disponible solo en: {places}",
     "ms_hTherma1": "Masaje en Therma Beach, junto a las aguas termales",
@@ -575,7 +575,7 @@
     current = copy(DEFAULTS);
     try {
       var saved = JSON.parse(localStorage.getItem(KEY) || "null");
-      if (valid(saved)) current = saved;
+      if (valid(saved)) current = migrateHotelHighlight(saved);
     } catch (e) {}
     return current;
   }
@@ -584,8 +584,9 @@
   }
   function save(value) {
     if (!valid(value)) throw new Error("Ongeldige massagegegevens");
-    localStorage.setItem(KEY, JSON.stringify(value));
-    current = copy(value);
+    var migrated = migrateHotelHighlight(copy(value));
+    localStorage.setItem(KEY, JSON.stringify(migrated));
+    current = migrated;
     notify();
   }
   function reset() { localStorage.removeItem(KEY); reload(); notify(); }
@@ -632,6 +633,65 @@
     var text=ds.length===7 ? t("ms_daily") : ds.map(function(d){return t("ms_day_"+d);}).join(" · ");
     return text+(loc.tijden ? " · "+loc.tijden : "");
   }
+  var HOTEL_HIGHLIGHT = {"nl": "Behandeling ook mogelijk in je eigen hotel — voor slechts {hotelFee} extra", "de": "Behandlung auch in Ihrem eigenen Hotel möglich — für nur {hotelFee} extra", "en": "Treatment is also available in your own hotel — for just {hotelFee} extra", "it": "Trattamento possibile anche nel tuo hotel — con soli {hotelFee} in più", "tr": "Kendi otelinizde de bakım mümkün — yalnızca {hotelFee} ek ücretle", "es": "También es posible recibir el tratamiento en tu propio hotel — por solo {hotelFee} más"};
+  var HOTEL_HIGHLIGHT_ZERO = {"nl": "Behandeling ook mogelijk in je eigen hotel — zonder hoteltoeslag", "de": "Behandlung auch in Ihrem eigenen Hotel möglich — ohne Hotelzuschlag", "en": "Treatment is also available in your own hotel — with no hotel surcharge", "it": "Trattamento possibile anche nel tuo hotel — senza supplemento per l’hotel", "tr": "Kendi otelinizde de bakım mümkün — otel için ek ücret yok", "es": "También es posible recibir el tratamiento en tu propio hotel — sin suplemento por hotel"};
+  var OLD_HOTEL_HIGHLIGHT = ["Behandeling op locatie zonder extra kosten", "Behandlung im Salon ohne zusätzliche Kosten", "Treatment at the salon at no extra cost", "Trattamento in salone senza costi aggiuntivi", "Salonda ek ücret olmadan bakım", "Tratamiento en el salón sin coste adicional"];
+  function migrateHotelHighlight(config) {
+    config.locaties.forEach(function(loc) {
+      if (!loc || !Array.isArray(loc.hoogtepunten)) return;
+      loc.hoogtepunten=loc.hoogtepunten.map(function(item) {
+        if (typeof item==="string" && OLD_HOTEL_HIGHLIGHT.indexOf(item)!==-1) return copy(HOTEL_HIGHLIGHT);
+        if (item && typeof item==="object") {
+          if (OLD_HOTEL_HIGHLIGHT.indexOf(item.nl)!==-1 &&
+              Object.keys(item).every(function(k){return OLD_HOTEL_HIGHLIGHT.indexOf(item[k])!==-1;})) {
+            return copy(HOTEL_HIGHLIGHT);
+          }
+          Object.keys(item).forEach(function(k) {
+            if (OLD_HOTEL_HIGHLIGHT.indexOf(item[k])!==-1) item[k]=HOTEL_HIGHLIGHT[k] || HOTEL_HIGHLIGHT.nl;
+          });
+        }
+        return item;
+      });
+    });
+    return config;
+  }
+  function hotelFee(config,loc,place) {
+    return Number(loc && loc.toeslag || 0)+Number(place && place.toeslag || 0);
+  }
+  function highlightText(config,loc,item,placeIndex) {
+    var text=String(name(item)||"");
+    var match=false;
+    if(item && typeof item==="object") match=Object.keys(HOTEL_HIGHLIGHT).some(function(k){return item[k]===HOTEL_HIGHLIGHT[k];});
+    if(typeof item==="string") match=Object.keys(HOTEL_HIGHLIGHT).some(function(k){return item===HOTEL_HIGHLIGHT[k];});
+    if(!match) {
+      // Support previously saved admin settings without changing custom text.
+      var legacy=typeof item==="string" && OLD_HOTEL_HIGHLIGHT.indexOf(item)!==-1;
+      if(item && typeof item==="object") legacy=OLD_HOTEL_HIGHLIGHT.indexOf(name(item))!==-1;
+      if(!legacy)return text;
+    }
+    var hotelLoc=config.locaties.find(function(l){return l.id==="hotel";});
+    if(!hotelLoc)return text.indexOf("{hotelFee}")!==-1 ? "" : text;
+    var places=config.hotelplaatsen || [];
+    var fees=places.map(function(h){return hotelFee(config,hotelLoc,h);});
+    if(loc && loc.id==="hotel" && places[placeIndex])fees=[hotelFee(config,hotelLoc,places[placeIndex])];
+    if(!fees.length)fees=[hotelFee(config,hotelLoc,null)];
+    var min=Math.min.apply(null,fees),max=Math.max.apply(null,fees);
+    if(max===0)return HOTEL_HIGHLIGHT_ZERO[lang()];
+    var fee=min===max?euro(max):euro(min)+"–"+euro(max);
+    var template=min===max?HOTEL_HIGHLIGHT[lang()]:HOTEL_HIGHLIGHT[lang()];
+    if(min!==max) {
+      var range={
+        nl:"Behandeling ook mogelijk in je eigen hotel — voor {hotelFee} extra",
+        de:"Behandlung auch in Ihrem eigenen Hotel möglich — für {hotelFee} extra",
+        en:"Treatment is also available in your own hotel — for {hotelFee} extra",
+        it:"Trattamento possibile anche nel tuo hotel — con {hotelFee} in più",
+        tr:"Kendi otelinizde de bakım mümkün — {hotelFee} ek ücretle",
+        es:"También es posible recibir el tratamiento en tu propio hotel — por {hotelFee} más"
+      };
+      template=range[lang()];
+    }
+    return template.replace("{hotelFee}",fee);
+  }
   reload();
   global.HK_MASSAGE_DATA=current;
   global.HK_MASSAGE_STORE={
@@ -640,7 +700,7 @@
     save:function(value){save(value);global.HK_MASSAGE_DATA=current;},
     reset:function(){reset();global.HK_MASSAGE_DATA=current;},
     reload:function(){reload();global.HK_MASSAGE_DATA=current;},
-    name:name,t:t,duration:duration,treatment:treatment,euro:euro,availability:availability,lang:lang
+    name:name,highlight:highlightText,t:t,duration:duration,treatment:treatment,euro:euro,availability:availability,lang:lang
   };
   global.addEventListener("storage",function(e){
     if(e.key===KEY || e.key===null){global.HK_MASSAGE_STORE.reload();notify();}
