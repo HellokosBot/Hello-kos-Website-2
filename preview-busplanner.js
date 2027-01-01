@@ -107,41 +107,63 @@
     box.textContent = "";
     $("pickerClear").hidden = !$("pickerInput").value;
     $("pickerQuick").hidden = !!q;
-    $("pickerListTitle").textContent = q ? "Zoekresultaten" : "Populaire plaatsen en plekken";
+    var stats = E.stats();
+    $("pickerHint").textContent = "Typ een naam om te zoeken uit alle " + stats.total + " hotels, stranden, supermarkten en andere plekken op Kos";
+    $("pickerListTitle").textContent = q ? "Zoekresultaten (" + list.length + ")" : "Populaire bestemmingen";
     if (!list.length) {
       var none = document.createElement("p");
       none.className = "bp-picker-empty";
       none.textContent = "Geen plek gevonden";
       box.appendChild(none);
     }
-    // Render in batches so a broad one-letter search stays responsive.
+    var tiles = !q ? list.filter(function (p) { return p.tile; }) : [];
+    var remaining = !q ? list.filter(function (p) { return !p.tile; }) : list;
+    var grid = null;
+    if (tiles.length) {
+      grid = document.createElement("div");
+      grid.className = "bp-picker-grid";
+      grid.setAttribute("role", "presentation");
+      box.appendChild(grid);
+    }
+    function make(p) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "bp-picker-item" + (p.tile ? " bp-picker-tile" : "");
+      b.setAttribute("role", "option");
+      b.setAttribute("data-id", p.id);
+      b.setAttribute("aria-selected", state[which] && state[which].id === p.id ? "true" : "false");
+      b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg><span class="bp-picker-text"><span class="bp-picker-name"></span></span>';
+      b.querySelector(".bp-picker-name").textContent = p.name;
+      if (p.detail && !p.tile) {
+        var d = document.createElement("span");
+        d.className = "bp-picker-detail";
+        d.textContent = p.detail;
+        b.querySelector(".bp-picker-text").appendChild(d);
+      }
+      if (p.kind && !p.tile && p.kind !== "Plek" && p.kind !== "Bushalte") {
+        var k = document.createElement("span");
+        k.className = "bp-picker-kind";
+        k.textContent = p.kind;
+        b.appendChild(k);
+      }
+      b.addEventListener("click", function () {
+        setPlace(which, { id: p.id, name: p.tile ? (E.name(p.id) || p.name) : p.name });
+        closePicker();
+      });
+      return b;
+    }
+    tiles.forEach(function (p) { grid.appendChild(make(p)); });
+    if (!q && remaining.length) {
+      var moreTitle = document.createElement("p");
+      moreTitle.className = "bp-picker-more";
+      moreTitle.textContent = "Meer stranden, plekken en supermarkten";
+      box.appendChild(moreTitle);
+    }
     var index = 0;
     function more() {
       var frag = document.createDocumentFragment();
-      var end = Math.min(index + (index === 0 ? 40 : 60), list.length);
-      for (; index < end; index++) {
-        (function (p) {
-          var b = document.createElement("button");
-          b.type = "button";
-          b.className = "bp-picker-item";
-          b.setAttribute("role", "option");
-          b.setAttribute("data-id", p.id);
-          b.setAttribute("aria-selected", state[which] && state[which].id === p.id ? "true" : "false");
-          b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg><span class="bp-picker-name"></span>';
-          b.querySelector(".bp-picker-name").textContent = p.name;
-          if (p.kind === "Hotel") {
-            var k = document.createElement("span");
-            k.className = "bp-picker-kind";
-            k.textContent = p.kind;
-            b.appendChild(k);
-          }
-          b.addEventListener("click", function () {
-            setPlace(which, { id: p.id, name: p.name });
-            closePicker();
-          });
-          frag.appendChild(b);
-        })(list[index]);
-      }
+      var end = Math.min(index + (index === 0 ? 40 : 60), remaining.length);
+      for (; index < end; index++) frag.appendChild(make(remaining[index]));
       box.appendChild(frag);
     }
     more();

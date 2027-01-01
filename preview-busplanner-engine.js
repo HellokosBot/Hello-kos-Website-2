@@ -47,6 +47,7 @@
     for (i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
     list = data.hotels || [];
     for (i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+    if (typeof pvExtra !== "undefined" && Object.prototype.hasOwnProperty.call(pvExtra, id)) return pvExtra[id];
     return null;
   }
   function pname(p) {
@@ -1136,7 +1137,37 @@
     }
     return null;
   }
+  function pvRouteId(id) {
+    if (typeof pvExtra === "undefined" || !ktelData || !id) return id;
+    var p = null;
+    if (Object.prototype.hasOwnProperty.call(pvExtra, id)) p = pvExtra[id];
+    else {
+      var direct = place(id);
+      if (direct && direct.pvMarket) p = direct;
+    }
+    if (!p || !pvValid(p)) return id;
+    if (id === "lidl") return id;
+    var ks = ktelData.stops || {};
+    // Route intermediate stops themselves using their existing routing rules.
+    if (ks[id] && ks[id].side) return id;
+    if (townEnd(id)) return id;
+    var mapped = (ktelData.placeMap || {})[id];
+    if (mapped && ks[mapped] && !ks[mapped].side) return id;
+    var near = nearestStop(Number(p.lat), Number(p.lng));
+    if (near && near.meters <= 1500 && !(mapped && ks[mapped])) return id;
+    var n = (mapped && ks[mapped]) ? { id: mapped } : pvNearestKtel(Number(p.lat), Number(p.lng));
+    return n ? n.id : id;
+  }
   function ktelRide(originId, destId) {
+    var routedOrigin = pvRouteId(originId), routedDest = pvRouteId(destId);
+    if (routedOrigin !== originId || routedDest !== destId) {
+      var routed = ktelRide(routedOrigin, routedDest);
+      if (routed) {
+        routed.originId = originId;
+        routed.destId = destId;
+      }
+      return routed;
+    }
     if (originId === "kart-kardamena" || destId === "kart-kardamena") return null;
     var inId = townEnd(destId) && !outStopId(destId) && !inStopId(destId) && !(ktelStop(destId) || {}).exitOut ? inboundFor(originId) : null;
     if (inId) {
@@ -1367,7 +1398,15 @@
     if (!id) return "";
     if (id === "town" || id === "harbour") return tx("kosHaven");
     if (id === "airport") return tx("airportShort");
-    if (id === "out-64") return tx("lidl");
+    if (typeof pvExtra !== "undefined") {
+      var named = null;
+      if (Object.prototype.hasOwnProperty.call(pvExtra, id)) named = pvExtra[id];
+      else if (data && data.places) {
+        for (var ni = 0; ni < data.places.length; ni++) if (data.places[ni].id === id) { named = data.places[ni]; break; }
+      }
+      if (named && named.pvName) return named.pvName;
+    }
+    if (id === "out-64") return (place(id) ? pname(place(id)) : tx("lidl"));
     var p = place(id);
     return pname(p) || id;
   }
@@ -4498,8 +4537,84 @@
     return { type: "walk", role: role, transfer: role === "transfer", from: pvPoint(a), to: pvPoint(b), start: fmtMin(start), end: fmtMin(end), min: mins, meters: meters, atStop: !mins };
   }
 
-  function pvCompute(dateStr, forceTime) {
+  var pvFallbackCache = {};
+  function pvBuildWithNearby(dateStr) {
     var full = buildHops(dateStr);
+    function active(m) {
+      return !!m && !m.nisyrosCross && runsThatDay(m.hops) && m.hops.every(function (h) { return h.board && h.exit; });
+    }
+    var originalFrom = place(fromId), originalTo = place(toId);
+    var improveMarket = false;
+    function marketWalk(m, A, B) {
+      if (!active(m)) return Infinity;
+      var total = 0;
+      if (originalFrom && originalFrom.pvMarket) total += pvDistance(A, m.hops[0].board) || 0;
+      if (originalTo && originalTo.pvMarket) total += pvDistance(B, m.hops[m.hops.length - 1].exit) || 0;
+      return total;
+    }
+    if (active(full) && ktelData && data && ((originalFrom && originalFrom.pvMarket) || (originalTo && originalTo.pvMarket))) {
+      var ma = pvSelected(fromId), mb = pvSelected(toId);
+      if (pvValid(ma) && pvValid(mb) && marketWalk(full, ma, mb) > 400) improveMarket = true;
+    }
+    if ((active(full) && !improveMarket) || full.nisyrosCross || !ktelData || !data) return full;
+    if (fromId === toId || fromId === "kart-kardamena" || toId === "kart-kardamena") return full;
+    var A = pvSelected(fromId), B = pvSelected(toId);
+    if (!pvValid(A) || !pvValid(B)) return full;
+    if (isNisyrosPlace(fromId) || isNisyrosPlace(toId)) return full;
+    if (pvDistance(A, B) < 400) return full;
+    var f = fromId, t = toId;
+    var key = [f, t, dateStr, Object.keys(pvExtra).length].join("|");
+    function attempt(af, at) {
+      try {
+        fromId = af; toId = at;
+        var m = buildHops(dateStr);
+        return active(m) ? m : null;
+      } finally {
+        fromId = f; toId = t;
+      }
+    }
+    function preserve(m) {
+      if (m) { m.origin = A; m.dest = B; }
+      return m;
+    }
+    if (Object.prototype.hasOwnProperty.call(pvFallbackCache, key)) {
+      var saved = pvFallbackCache[key];
+      if (!saved) return full;
+      return preserve(attempt(saved[0], saved[1])) || full;
+    }
+    function candidates(id, p) {
+      var out = [];
+      Object.keys(ktelData.stops || {}).forEach(function (sid) {
+        var s = ktelData.stops[sid];
+        if (sid === id || !pvValid(s) || !place(sid)) return;
+        var d = pvDistance(p, s);
+        if (d <= 1200) out.push({ id: sid, d: d });
+      });
+      out.sort(function (x, y) { return x.d - y.d; });
+      return out.slice(0, 10);
+    }
+    var pairs = [];
+    candidates(t, B).forEach(function (c) { pairs.push({ f: f, t: c.id, d: c.d }); });
+    candidates(f, A).forEach(function (c) { pairs.push({ f: c.id, t: t, d: c.d }); });
+    pairs.sort(function (x, y) { return x.d - y.d; });
+    pvFallbackCache[key] = null;
+    for (var i = 0; i < pairs.length; i++) {
+      var pair = pairs[i];
+      if (pair.f === pair.t) continue;
+      var m = attempt(pair.f, pair.t);
+      if (m && improveMarket) {
+        var baseWalk = marketWalk(full, A, B), newWalk = marketWalk(m, A, B);
+        if (newWalk + 200 > baseWalk) m = null;
+      }
+      if (m) {
+        pvFallbackCache[key] = [pair.f, pair.t];
+        return preserve(m);
+      }
+    }
+    return full;
+  }
+  function pvCompute(dateStr, forceTime) {
+    var full = pvBuildWithNearby(dateStr);
     var meta = withSkip(full);
     meta.origin = pvEndpoint("start", meta);
     meta.dest = pvEndpoint("end", meta);
@@ -4590,11 +4705,255 @@
       steps: steps
     };
   }
+  /* ---------- Preview: volledige zoekdatabase ---------- */
+  var pvExtra = {}, pvExtraAliases = {}, pvExtraPromise = null, pvIndex = null;
+  var pvSources = { supermarkets: 0, mapHotels: 0, mapSights: 0, ktel: 0 };
+
+  function pvClean(s) {
+    return fold(s).replace(/[-–—_.,()\/&]+/g, " ").replace(/\s+/g, " ").trim();
+  }
+  function pvAlias(id, values) {
+    if (!pvExtraAliases[id]) pvExtraAliases[id] = [];
+    (values || []).forEach(function (v) { if (v && typeof v === "string" && pvExtraAliases[id].indexOf(v) < 0) pvExtraAliases[id].push(v); });
+  }
+  function pvNearestKtel(lat, lng) {
+    var best = null, ks = (ktelData && ktelData.stops) || {};
+    Object.keys(ks).forEach(function (id) {
+      var s = ks[id];
+      if (!pvValid(s) || /^in-/.test(id)) return;
+      var d = hav({ lat: lat, lng: lng }, { lat: Number(s.lat), lng: Number(s.lng) });
+      if (!best || d < best.d) best = { id: id, d: d };
+    });
+    return best;
+  }
+  function pvAddExtra(p) {
+    if (!p || !p.id || place(p.id)) return;
+    pvExtra[p.id] = p;
+    if (pvValid(p) && ktelData) {
+      if (!ktelData.placeMap) ktelData.placeMap = {};
+      if (!ktelData.placeMap[p.id]) {
+        var n = pvNearestKtel(Number(p.lat), Number(p.lng));
+        if (n && n.d <= 5000) ktelData.placeMap[p.id] = n.id;
+      }
+    }
+  }
+  function pvExtractStores(html) {
+    var m = /var\s+stores\s*=\s*/.exec(html || "");
+    if (!m) return [];
+    var start = m.index + m[0].length, depth = 0, quote = false, esc = false;
+    if (html.charAt(start) !== "[") return [];
+    for (var i = start; i < html.length; i++) {
+      var c = html.charAt(i);
+      if (quote) {
+        if (esc) esc = false;
+        else if (c === "\\") esc = true;
+        else if (c === '"') quote = false;
+        continue;
+      }
+      if (c === '"') quote = true;
+      else if (c === "[") depth++;
+      else if (c === "]") {
+        depth--;
+        if (!depth) {
+          try { return JSON.parse(html.slice(start, i + 1)); } catch (err) { return []; }
+        }
+      }
+    }
+    return [];
+  }
+  function pvLoadAllSearchData() {
+    if (pvExtraPromise) return pvExtraPromise;
+    var radar = fetch("supermarkt-radar.html?v=5").then(function (r) { if (!r.ok) throw new Error("radar"); return r.text(); }).then(pvExtractStores).catch(function () { return []; });
+    return pvExtraPromise = Promise.all([loadHotels(), loadMapFeatures(), loadMapHotels(), radar]).then(function (res) {
+      var features = res[1] || {}, mapHotels = res[2] || [], stores = res[3] || [];
+      var ks = (ktelData && ktelData.stops) || {};
+
+      Object.keys(KTEL_PLACE).forEach(function (kid) {
+        var p = place(KTEL_PLACE[kid]), s = ks[kid];
+        if (p && s) {
+          if (!pvValid(p) && pvValid(s)) { p.lat = Number(s.lat); p.lng = Number(s.lng); }
+          pvAlias(p.id, nameBag(s));
+        }
+      });
+      Object.keys(ks).forEach(function (id) {
+        var s = ks[id];
+        if (!s || !pvValid(s) || !s.name) return;
+        pvSources.ktel++;
+        if (place(id)) { pvAlias(id, nameBag(s)); return; }
+        if (KTEL_PLACE[id] && place(KTEL_PLACE[id])) { pvAlias(KTEL_PLACE[id], nameBag(s)); return; }
+        var np = { id: id, lat: Number(s.lat), lng: Number(s.lng), name: s.name, aliases: (s.aliases || []).slice(), network: "ktel" };
+        if (s.plusCode) np.aliases.push(String(s.plusCode));
+        pvAddExtra(np);
+        if (ktelData && ktelData.placeMap) ktelData.placeMap[id] = ktelData.placeMap[id] || id;
+      });
+
+      var sightMap = {
+        therma: "therma", asklepieion: "asklepion", lidl: "lidl", plaka: "pauwenbos-plaka",
+        kastri: "agios-stefanos-kastri", alikes: "zoutmeren", neratzia: "sight-neratzia",
+        hippocrates: "sight-boom-hippocrates", "casa-romana": "sight-casa-romana", odeon: "sight-odeon",
+        "kasteel-antimachia": "kasteel-antimachia", "molen-antimachia": "sight-molen-antimachia",
+        "huis-antimachia": "sight-traditioneel-huis-antimachia", zia: "sight-zia", "paradise-beach": "paradise-beach"
+      };
+      (features.sights || []).forEach(function (s) {
+        if (!s || !s.name) return;
+        pvSources.mapSights++;
+        var target = sightMap[s.id] && place(sightMap[s.id]);
+        if (target) { pvAlias(target.id, nameBag(s)); return; }
+        var id = s.id === "lido" ? "pv-lido" : "pv-map-" + s.id;
+        var np = { id: id, type: "sight", name: s.id === "lido" ? "Lido Waterpark" : s.name, lat: Number(s.lat), lng: Number(s.lng), aliases: nameBag(s) };
+        if (s.id === "lido") np.aliases = np.aliases.concat(["Lido", "Lido Waterpark", "Lido Water Park", "waterpark", "water park"]);
+        pvAddExtra(np);
+        if (s.id === "lido" && ktelData && ktelData.placeMap) ktelData.placeMap[id] = "kr-lido-tamtam";
+      });
+
+      function dist(p, lat, lng) {
+        if (!pvValid(p)) return Infinity;
+        return hav({ lat: Number(p.lat), lng: Number(p.lng) }, { lat: Number(lat), lng: Number(lng) });
+      }
+      (mapHotels || []).forEach(function (mh, i) {
+        if (!mh || !mh[0] || mh[1] == null || mh[2] == null) return;
+        pvSources.mapHotels++;
+        var candidates = (data.hotels || []).concat(data.places || []);
+        var hit = null;
+        for (var k = 0; k < candidates.length; k++) {
+          var c = candidates[k], d = dist(c, mh[1], mh[2]);
+          if ((pvClean(pname(c)) === pvClean(mh[0]) && d < 1000) || (c.type === "hotel" && d < 40)) { hit = c; break; }
+        }
+        if (hit) pvAlias(hit.id, [mh[0]]);
+        else pvAddExtra({ id: "pv-map-hotel-" + i, type: "hotel", name: mh[0], lat: Number(mh[1]), lng: Number(mh[2]), aliases: [] });
+      });
+
+      function marketKey(s) {
+        return pvClean(s).replace(/bazaar/g, "bazar").replace(/zz/g, "z").replace(/vassilopoulos/g, "vasilopoulos");
+      }
+      (stores || []).forEach(function (s) {
+        if (!s || !s.name || s.lat == null || s.lon == null) return;
+        pvSources.supermarkets++;
+        var chain = marketKey(s.chain || s.name);
+        var first = chain.split(" ")[0];
+        var best = null;
+        (data.places || []).forEach(function (p) {
+          if (p.type !== "shop") return;
+          var words = marketKey(pname(p)).split(" ");
+          if (words.indexOf(first) < 0) return;
+          var d = dist(p, s.lat, s.lon);
+          if (d <= 300 && (!best || d < best.d)) best = { p: p, d: d };
+        });
+        var town = s.town || "";
+        var label = s.name + (town && marketKey(s.name).indexOf(marketKey(town)) < 0 ? " (" + town + ")" : "");
+        var aliases = [s.name, s.chain, town, s.address, "supermarkt", "supermarkten", "supermarket", "boodschappen"].filter(Boolean);
+        if (first === "ab") aliases = aliases.concat(["AB Vasilopoulos", "AB Vassilopoulos", "Vasilopoulos"]);
+        var target;
+        if (best) {
+          target = best.p;
+          pvAlias(target.id, nameBag(target));
+          target.lat = Number(s.lat);
+          target.lng = Number(s.lon);
+          target.pvName = s.name === "Lidl" ? "Lidl (supermarkt)" : label;
+        } else {
+          target = { id: "pv-supermarket-" + s.id, type: "shop", name: label, lat: Number(s.lat), lng: Number(s.lon), aliases: [] };
+          pvAddExtra(target);
+        }
+        target.pvMarket = true;
+        target.pvAddress = s.address || town;
+        pvAlias(target.id, aliases);
+      });
+
+      pvAlias("harbour", ["Kos-stad", "Kos stad", "Kos Town", "haven", "haven Kos"]);
+      pvAlias("kos-centrum", ["Kos-stad", "Kos stad", "Kos Town"]);
+      pvAlias("airport", ["Vliegveld", "luchthaven", "airport", "Kos airport"]);
+      pvAlias("kr-lido-tamtam", ["Lido Waterpark"]);
+      pvIndex = null;
+      return true;
+    });
+  }
+
+  function pvBuildIndex() {
+    var sig = (data.places || []).length + ":" + (data.hotels || []).length + ":" + Object.keys(pvExtra).length;
+    if (pvIndex && pvIndex.sig === sig) return pvIndex;
+    var list = [], seen = {}, hotelIds = {};
+    (data.hotels || []).forEach(function (p) { hotelIds[p.id] = 1; });
+    function add(p) {
+      if (!p || !p.id || seen[p.id]) return;
+      seen[p.id] = 1;
+      var n = p.pvName || nameOf(p.id) || pname(p);
+      var kind = (hotelIds[p.id] || p.type === "hotel") ? "Hotel" :
+        p.pvMarket ? "Supermarkt" :
+        p.type === "beach" ? "Strand" :
+        p.type === "sight" ? "Bezienswaardigheid" :
+        p.type === "shop" ? "Winkel" :
+        p.type === "place" ? "Plek" : "Bushalte";
+      var category = kind === "Hotel" ? ["hotel", "hotels", "accommodatie"] :
+        kind === "Strand" ? ["strand", "stranden", "beach"] :
+        kind === "Bezienswaardigheid" ? ["bezienswaardigheid", "bezienswaardigheden"] :
+        kind === "Bushalte" ? ["bushalte"] : [];
+      var raw = [n].concat(nameBag(p), pvExtraAliases[p.id] || []);
+      if (p.plus) raw.push(String(p.plus));
+      var bag = [];
+      raw.forEach(function (v) {
+        if (typeof v !== "string") return;
+        var a = fold(v), b = pvClean(v), c = fold(v, "b");
+        if (bag.indexOf(a) < 0) bag.push(a);
+        if (bag.indexOf(b) < 0) bag.push(b);
+        if (bag.indexOf(c) < 0) bag.push(c);
+      });
+      list.push({ p: p, id: p.id, name: n, kind: kind, bag: bag, category: category, clean: pvClean(n) });
+    }
+    quickPicks().forEach(function (item) { add(place(item.id)); });
+    ["lidl", "kos-centrum", "pv-lido", "therma"].forEach(function (id) { add(place(id)); });
+    (data.places || []).forEach(add);
+    Object.keys(pvExtra).forEach(function (id) { add(pvExtra[id]); });
+    (data.hotels || []).forEach(add);
+
+    var counts = {};
+    list.forEach(function (x) { counts[x.clean] = (counts[x.clean] || 0) + 1; });
+    list.forEach(function (x) {
+      var detail = "";
+      if (x.p.pvAddress) detail = x.p.pvAddress;
+      else if (counts[x.clean] > 1 && pvValid(x.p)) {
+        var near = null;
+        if (x.p.nearestStop && x.p.nearestStop !== x.id) near = place(x.p.nearestStop);
+        if (!near || fold(pname(near)) === fold(x.name)) {
+          var all = (data.places || []).filter(function (p) {
+            return p.id !== x.id && pvValid(p) && !p.type && fold(pname(p)) !== fold(x.name);
+          });
+          var bd = Infinity;
+          all.forEach(function (p) {
+            var d = hav({ lat: Number(x.p.lat), lng: Number(x.p.lng) }, { lat: Number(p.lat), lng: Number(p.lng) });
+            if (d < bd) { bd = d; near = p; }
+          });
+          var ks = (ktelData && ktelData.stops) || {};
+          Object.keys(ks).forEach(function (id) {
+            var p = ks[id];
+            if (!pvValid(p) || id === x.id) return;
+            var nn = pname(Object.assign({ id: id }, p));
+            if (fold(nn) === fold(x.name)) return;
+            var d = hav({ lat: Number(x.p.lat), lng: Number(x.p.lng) }, { lat: Number(p.lat), lng: Number(p.lng) });
+            if (d < bd) { bd = d; near = Object.assign({ id: id }, p); }
+          });
+        }
+        if (near) detail = "Bij " + (nameOf(near.id) || pname(near));
+      }
+      x.detail = detail;
+    });
+    pvIndex = { sig: sig, list: list };
+    return pvIndex;
+  }
+  function pvOut(x) { return { id: x.id, name: x.name, kind: x.kind, detail: x.detail || "" }; }
+  var PV_QUICK = [
+    ["kos-centrum", "Kos-stad"], ["airport", "Vliegveld"],
+    ["lidl", "Lidl"], ["sight-tigaki", "Tigaki"],
+    ["sight-kardamena", "Kardamena"], ["sight-zia", "Zia"],
+    ["therma", "Therma"], ["pv-lido", "Lido Waterpark"],
+    ["sight-marmari", "Marmari"], ["sight-mastichari", "Mastichari"],
+    ["kefalos", "Kefalos"], ["harbour", "Haven Kos-stad"]
+  ];
+
   window.HKPreviewBus = {
     ready: function () {
       return new Promise(function (resolve) {
         (function wait() {
-          if (data && ktelData) { loadHotels().then(function () { resolve(true); }); return; }
+          if (data && ktelData) { pvLoadAllSearchData().then(function () { resolve(true); }).catch(function () { resolve(true); }); return; }
           setTimeout(wait, 60);
         })();
       });
@@ -4617,51 +4976,58 @@
     },
     browse: function (q) {
       q = String(q || "").trim();
-      var found = [], seen = {};
-      function add(p, label) {
-        if (!p) return;
-        var n = label || nameOf(p.id) || pname(p);
-        var key = fold(n);
-        if (seen[key]) return;
-        seen[key] = 1;
-        found.push({ p: p, id: p.id, name: n, type: p.type || "" });
+      var list = pvBuildIndex().list;
+      if (!q) {
+        var tiles = [];
+        PV_QUICK.forEach(function (t) {
+          var id = t[0];
+          if (!place(id) && id === "pv-lido") id = "kr-lido-tamtam";
+          if (place(id)) tiles.push({ id: id, name: t[1], tile: true });
+        });
+        var used = {};
+        tiles.forEach(function (t) { used[t.id] = 1; });
+        var rest = list.filter(function (x) {
+          return !used[x.id] && x.p.area !== "nisyros" && !/^nisyros/.test(x.id) &&
+            (x.p.pvMarket || x.p.type === "place" || x.p.type === "beach" || x.p.type === "sight" ||
+             ["lambi", "psalidi", "antimachia", "pyli", "agios-fokas", "asklepion", "out-64", "kefalos"].indexOf(x.id) >= 0);
+        });
+        return tiles.concat(rest.map(pvOut));
       }
-      quickPicks().forEach(function (item) {
-        var p = place(item.id);
-        if (p) add(p, item.key ? tx(item.key) : pname(p));
-      });
-      ["kos-centrum", "lambi", "sight-marmari", "sight-mastichari", "antimachia", "pyli", "agios-fokas", "asklepion", "kart-marmari", "therma"].forEach(function (id) { add(place(id)); });
-      (data.places || []).forEach(function (p) { if (p.type === "place" || p.type === "beach") add(p); });
-      (data.places || []).forEach(function (p) { if (p.type === "sight") add(p); });
-      function isKos(x) { return x.p && x.p.area !== "nisyros" && !/^nisyros/.test(x.id); }
-      function out(x) {
-        var type = x.type;
-        var kind = type === "beach" ? "Strand" : type === "sight" ? "Bezienswaardigheid" : type === "shop" ? "Winkel" : x.hotel ? "Hotel" : "";
-        return { id: x.id, name: x.name, kind: kind };
-      }
-      if (!q) return found.filter(isKos).map(out);
-
-      (data.places || []).forEach(function (p) { add(p); });
-      (data.hotels || []).forEach(function (p) {
-        var before = found.length;
-        add(p);
-        if (found.length > before) found[found.length - 1].hotel = true;
-      });
-      var tokens = fold(q).split(/\s+/).filter(Boolean);
-      var fq = fold(q);
+      var fq = pvClean(q), rawQ = fold(q);
+      var tokens = fq.split(/\s+/).filter(Boolean);
+      if (!tokens.length) tokens = [rawQ];
       var result = [];
-      found.forEach(function (x, i) {
-        var bag = [x.name].concat(nameBag(x.p));
-        var folded = bag.map(function (s) { return fold(s); }).concat(bag.map(function (s) { return fold(s, "b"); }));
-        var ok = tokens.every(function (t) { return folded.some(function (s) { return s.indexOf(t) >= 0; }); });
-        if (!ok && q.length >= 2 && matches(x.p, q)) ok = true;
+      list.forEach(function (x, i) {
+        var ok = tokens.every(function (t) {
+          return x.bag.some(function (s) { return s.indexOf(t) >= 0; });
+        });
+        if (!ok) {
+          ok = x.category.some(function (c) { return c === fq; });
+        }
+        if (!ok) {
+          // Accept joined and separated spellings, such as waterpark / water park.
+          var joined = fq.replace(/\s+/g, "");
+          if (joined.length >= 5) ok = x.bag.some(function (s) { return s.replace(/\s+/g, "").indexOf(joined) >= 0; });
+        }
         if (!ok) return;
-        var n = fold(x.name);
-        var rank = n === fq ? 0 : n.indexOf(fq) === 0 ? 1 : n.split(/[\s,()-]+/).some(function (w) { return w.indexOf(fq) === 0; }) ? 2 : n.indexOf(fq) >= 0 ? 3 : 4;
+        var n = x.clean;
+        var rank = n === fq ? 0 : n.indexOf(fq) === 0 ? 1 :
+          n.split(" ").some(function (w) { return w.indexOf(fq) === 0; }) ? 2 :
+          n.indexOf(fq) >= 0 ? 3 : 4;
+        if (x.p.pvMarket && rank > 1 && n.split(" ")[0] === fq) rank = 1;
+        if (x.p.pvMarket && ["supermarkt", "supermarkten", "supermarket", "boodschappen"].indexOf(fq) >= 0) rank = 0;
         result.push({ x: x, rank: rank, i: i });
       });
-      result.sort(function (a, b) { return a.rank - b.rank || a.i - b.i; });
-      return result.map(function (r) { return out(r.x); });
+      result.sort(function (a, b) {
+        var ka = a.x.p.pvMarket ? 0 : 1, kb = b.x.p.pvMarket ? 0 : 1;
+        return a.rank - b.rank || ka - kb || a.i - b.i;
+      });
+      return result.map(function (r) { return pvOut(r.x); });
+    },
+    stats: function () {
+      var list = pvBuildIndex().list, kinds = {};
+      list.forEach(function (x) { kinds[x.kind] = (kinds[x.kind] || 0) + 1; });
+      return { total: list.length, kinds: kinds, sources: Object.assign({}, pvSources), places: (data.places || []).length, hotels: (data.hotels || []).length };
     },
     locate: function (step, cb) {
       if (!navigator.geolocation) { cb(null, "Locatie is niet beschikbaar op dit toestel."); return; }
