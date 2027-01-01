@@ -628,6 +628,11 @@ p.nf-veh { margin: 0 0 4px; }
 .zia-card p.nf-veh { margin: 0 0 4px; }
 .phone.lb-page .tn .zia-card p.nf-veh { margin: 0 0 4px; font-size: .66rem; line-height: 1.3; font-weight: 600; color: #3a3426; }
 @media (max-width: 370px) { .phone.lb-page .tn .zia-card p.nf-veh { font-size: .62rem; } }
+#nisyrosInfo section p.nf-bike-note { margin: 8px 0; padding: 8px 10px; background: #fff0c2; border: 1px solid #e0b84f; border-radius: 9px; color: #111; font-size: 1rem; line-height: 1.3; }
+#nisyrosInfo .nf-bike { display: inline; font-size: 1.05rem; font-weight: 800; color: #111; line-height: 1.25; }
+.phone.lb-page .tn .zia-card .nf-price-note .nf-bike-banner { display: block; margin: 2px 0 4px; padding: 4px 7px; background: #fff0c2; border: 1px solid #e0b84f; border-radius: 7px; color: #111; font-size: .7rem; line-height: 1.3; }
+.phone.lb-page .tn .zia-card .nf-price-note .nf-bike { display: inline; color: #111; font-size: .9rem; font-weight: 800; line-height: 1.2; white-space: nowrap; }
+@media (max-width: 370px) { .phone.lb-page .tn .zia-card .nf-price-note .nf-bike { font-size: .82rem; } .phone.lb-page .tn .zia-card .nf-price-note .nf-bike-banner { padding: 2px 6px; margin-bottom: 2px; } }
 </style>
 <link rel="stylesheet" href="hk-click.css?v=2">
 </head>
@@ -706,7 +711,9 @@ p.nf-veh { margin: 0 0 4px; }
     <section id="nisyrosFerryInfo" hidden>
       <h4>Auto- &amp; passagiersferry vanuit Kos-stad</h4>
       <p>Blue Star Ferries, SAOS en ANEM nemen passagiers, auto’s en scooters/motoren mee. Op de kaart staan de vaardagen en tijden van de komende week apart voor <strong>Heen (Kos → Nisyros)</strong> en <strong>Terug (Nisyros → Kos)</strong>. Kijk goed naar de terugvaart: die vaart niet op elke dag dat er een heenvaart is.</p>
-      <p>Een normale personenauto (eigen auto of huurauto) kost vanaf ongeveer €9 enkele reis, een scooter of motor vanaf ongeveer €2,50 enkele reis. De prijs hangt af van de grootte van het voertuig en de rederij. Dit komt bovenop het passagiersticket. <strong>Een fiets mag gratis mee op Blue Star Ferries.</strong> Met je eigen auto of scooter rijd je op Nisyros van de boot af naar de krater; bij de krater zelf parkeer je gratis.</p>
+      <p>Een normale personenauto (eigen auto of huurauto) kost vanaf ongeveer €9 enkele reis, een scooter of motor vanaf ongeveer €2,50 enkele reis. De prijs hangt af van de grootte van het voertuig en de rederij. Dit komt bovenop het passagiersticket.</p>
+      <p class="nf-bike-note"><strong class="nf-bike">Fiets gratis mee</strong> op Blue Star Ferries</p>
+      <p>Met je eigen auto of scooter rijd je op Nisyros van de boot af naar de krater; bij de krater zelf parkeer je gratis.</p>
     </section>
     <section>
       <h4>Vulkaanbus vanaf de haven van Mandraki</h4>
@@ -1385,6 +1392,21 @@ window.HK_DICT = window.HK_PAGE;
     return '<div class="nf-sail" data-ferry="' + esc(op.id) + '">' + sailCol('Heen (Kos → Nisyros)', out) + sailCol('Terug (Nisyros → Kos)', back) + '</div>'
       + '<p class="nf-veh">' + note + '</p>';
   }
+  function priceNoteHtml(op) {
+    var note = String(op.priceNote);
+    var phrase = "Fiets gratis mee";
+    var at = note.indexOf(phrase);
+    if (op.id !== "blue-star-ferry-kos" || at === -1) return esc(note);
+    var suffix = " op Blue Star Ferries.";
+    var end = at + phrase.length;
+    var extra = "";
+    if (note.slice(end, end + suffix.length) === suffix) {
+      extra = suffix.slice(0, -1);
+      end += suffix.length;
+    }
+    var rest = (note.slice(0, at) + note.slice(end)).trim();
+    return '<span class="nf-bike-banner"><strong class="nf-bike">' + phrase + '</strong>' + esc(extra) + '</span>' + esc(rest);
+  }
   function cardHtml(op) {
     var favId = "nisyros:" + op.id;
     var saved = isFav(favId);
@@ -1398,7 +1420,7 @@ window.HK_DICT = window.HK_PAGE;
       + '<div class="card-info">'
       + '<div class="card-head"><h2 class="card-title">' + (op.id === "blue-star-ferry-kos" ? 'Blue Star Ferries <span class="nf-subtitle">– auto- &amp; passagiersferry</span>' : esc(td(op.name))) + "</h2></div>"
       + (isFerry(op) ? ferryHtml(op) : factsHtml(op))
-      + (filledPrices(op).length ? '<div class="nf-prices">' + priceHtml(op) + (op.priceNote ? '<div class="nf-price-note">' + esc(op.priceNote) + '</div>' : '') + '</div>' : "")
+      + (filledPrices(op).length ? '<div class="nf-prices">' + priceHtml(op) + (op.priceNote ? '<div class="nf-price-note">' + priceNoteHtml(op) + '</div>' : '') + '</div>' : "")
       + inclusionHtml(op)
       + (op.note ? '<p class="zf-note">' + esc(td(op.note)) + "</p>" : "")
       + '<button type="button" class="book-btn" data-book="' + esc(op.id) + '">' + esc(tr("reserve")) + '</button>'
