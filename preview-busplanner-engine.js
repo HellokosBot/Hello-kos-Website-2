@@ -1397,7 +1397,7 @@
   function nameOf(id) {
     if (!id) return "";
     if (id === "town" || id === "harbour") return tx("kosHaven");
-    if (id === "airport") return tx("airportShort");
+    if (id === "airport") return (data && data.places && place(id) && place(id).pvName) || tx("airportShort");
     if (typeof pvExtra !== "undefined") {
       var named = null;
       if (Object.prototype.hasOwnProperty.call(pvExtra, id)) named = pvExtra[id];
@@ -1408,7 +1408,7 @@
     }
     if (id === "out-64") return (place(id) ? pname(place(id)) : tx("lidl"));
     var p = place(id);
-    return pname(p) || id;
+    return (p && p.pvName) || pname(p) || id;
   }
   function fieldName(step) {
     var id = step === 1 ? fromId : toId;
@@ -4656,7 +4656,7 @@
   }
   function pvPoint(p) {
     if (!p) return null;
-    return { id: p.id || "", name: pname(p), lat: pvValid(p) ? Number(p.lat) : null, lng: pvValid(p) ? Number(p.lng) : null };
+    return { id: p.id || "", name: pvPointName(p), lat: pvValid(p) ? Number(p.lat) : null, lng: pvValid(p) ? Number(p.lng) : null };
   }
   function pvJourney(c) {
     var hops = c.hops, origin = c.origin, dest = c.dest;
@@ -4700,8 +4700,8 @@
       duration: endMin - startMin,
       transfers: transfers,
       price: prices.join(" + "),
-      boardName: first.board ? pname(first.board) : "",
-      exitName: last.exit ? pname(last.exit) : "",
+      boardName: first.board ? pvPointName(first.board) : "",
+      exitName: last.exit ? pvPointName(last.exit) : "",
       steps: steps
     };
   }
@@ -4863,9 +4863,154 @@
       pvAlias("kos-centrum", ["Kos-stad", "Kos stad", "Kos Town"]);
       pvAlias("airport", ["Vliegveld", "luchthaven", "airport", "Kos airport"]);
       pvAlias("kr-lido-tamtam", ["Lido Waterpark"]);
+      pvClarifyNames();
       pvIndex = null;
       return true;
     });
+  }
+
+  var pvDisplayNames = {}, pvDisplayPoints = [];
+  var PV_LOCALITIES = [
+    ["kos-centrum", "Kos-stad"], ["lambi", "Lambi"], ["platani", "Platani"], ["ab-kos", "Marmaroto"], ["sklavenitis", "Marmaroto"],
+    ["ds-39", "Pigadaki"], ["ds-41", "Fokalia"], ["asklepion", "Asklepion"],
+    ["psalidi", "Psalidi"], ["agios-fokas", "Agios Fokas"], ["therma", "Therma"],
+    ["zipari-out-1", "Zipari"], ["linopotis-in-1", "Linopotis"], ["dikeo-in", "Dikeo"],
+    ["sight-tigaki", "Tigaki"], ["sight-zia", "Zia"], ["sight-marmari", "Marmari"],
+    ["sight-mastichari", "Mastichari"], ["antimachia", "Antimachia"], ["pyli", "Pyli"],
+    ["sight-kardamena", "Kardamena"], ["kefalos", "Kefalos"], ["kr-kampos", "Kampos"],
+    ["kr-kamari-kust", "Kamari"], ["pauwenbos-plaka", "Plaka"], ["limnionas", "Limnionas"],
+    ["nisyros-mandraki", "Mandraki"], ["nisyros-pali", "Pali"], ["nisyros-emporios", "Emporios"],
+    ["nisyros-nikia", "Nikia"]
+  ];
+  var PV_GENERIC = /(?:^| )(?:tankstation|benzinestation|benzinepomp|petrol station|gas station|supermarkt|supermarket|minimarket|mini market|winkel|bakkerij|bushalte|bushokje|halte|busstation|eindpunt|strand|stranden|naaktstrand|beach|kerk|kapel|kathedraal|moskee|haven|jachthaven|marina|vliegveld|luchthaven|gemeentehuis|stadhuis|begraafplaats|kerkhof|gevangenis|sporthal|stadion|sportveld|speeltuin|park|school|basisschool|middelbare school|ziekenhuis|gezondheidscentrum|apotheek|bankfiliaal|postkantoor|politiebureau|rotonde|kruising|plein|markt|groentemarkt|markthal|camping|molen|windmolen|scheepswerf|manege|bejaardentehuis|zuivelfabriek|museum|traditioneel huis|witte trappen|palmenlaan|oude stad|hotel|pension|studio|studios|appartementen|apartments|rivier|brug|zwembad|waterpark|uitzichtpunt|parkeerplaats|parking|kiosk|cafe|restaurant|taverne)$/;
+  var PV_GENERIC_MODIFIERS = /^(?:de|het|oude|nieuw|nieuwe|joodse|katholieke|orthodoxe|archeologisch|archeologische|gemeentelijk|gemeentelijke|eerste|tweede|naamloze|onbekende|\d+e?|\d+ste|\d+de)$/;
+
+  function pvIsGenericName(name) {
+    var base = String(name || "").replace(/\s*\((?:richting|onofficiële halte)[^)]*\)\s*$/i, "");
+    var n = pvClean(base);
+    if (!n) return true;
+    if (/^tankstation\b|^benzinestation\b/.test(n)) {
+      // Brand-only petrol station names still need a locality.
+      return true;
+    }
+    if (/^(?:bushalte|bushokje|halte|scheepswerf)\s*(?:nr\s*)?\d+$/.test(n)) return true;
+    if (/^supermarkt\s+\S+/.test(n)) return true;
+    var m = PV_GENERIC.exec(n);
+    if (!m) return false;
+    var prefix = n.slice(0, m.index).trim();
+    if (!prefix) return true;
+    return prefix.split(/\s+/).every(function (w) { return PV_GENERIC_MODIFIERS.test(w); });
+  }
+
+  function pvLocality(p) {
+    if (!p) return "";
+    if (pvValid(p)) {
+      var nisyros = p.area === "nisyros" || /^nisyros/.test(p.id || "") || Number(p.lat) < 36.66;
+      var center = place("kos-centrum") || place("harbour");
+      if (!nisyros && pvValid(center) && pvDistance(p, center) <= 1250) return "Kos-stad";
+      var best = null;
+      PV_LOCALITIES.forEach(function (l) {
+        if ((/^nisyros/.test(l[0])) !== nisyros) return;
+        var ref = place(l[0]);
+        if (!pvValid(ref)) return;
+        var d = pvDistance(p, ref);
+        if (!best || d < best.d) best = { name: l[1], d: d };
+      });
+      if (best) return best.name;
+    }
+    var lines = (ktelData && ktelData.lines) || [];
+    for (var i = 0; i < lines.length; i++) {
+      var line = lines[i];
+      if (line.stops && line.stops.indexOf(p.id) >= 0) {
+        var end = place(KTEL_PLACE[line.to] || line.to);
+        if (end && end.id !== p.id) return pname(end);
+      }
+    }
+    var city = (data && data.lines) || [];
+    for (var c = 0; c < city.length; c++) {
+      var dirs = city[c].directions || [];
+      for (var d2 = 0; d2 < dirs.length; d2++) {
+        var stops = dirs[d2].stops || [];
+        var at = stops.indexOf(p.id);
+        if (at < 0) continue;
+        for (var off = 1; off < stops.length; off++) {
+          var neighbors = [stops[at - off], stops[at + off]];
+          for (var k = 0; k < neighbors.length; k++) {
+            var nb = neighbors[k] && place(neighbors[k]);
+            if (nb && nb.id !== p.id && !pvIsGenericName(pname(nb))) {
+              if (pvValid(nb)) {
+                var nearCopy = Object.assign({}, nb);
+                // Avoid recursion into another coordinate-less place.
+                var locality = "";
+                for (var li = 0; li < PV_LOCALITIES.length; li++) {
+                  var lr = place(PV_LOCALITIES[li][0]);
+                  if (pvValid(lr) && pvDistance(nearCopy, lr) <= 1500) { locality = PV_LOCALITIES[li][1]; break; }
+                }
+                return locality || pname(nb);
+              }
+            }
+          }
+        }
+      }
+    }
+    return "";
+  }
+
+  function pvClarifyNames() {
+    pvDisplayNames = {}; pvDisplayPoints = [];
+    var all = (data.places || []).concat(Object.keys(pvExtra).map(function (id) { return pvExtra[id]; }), data.hotels || []);
+    var seen = {}, renamed = [];
+    all.forEach(function (p) {
+      if (!p || !p.id || seen[p.id]) return;
+      seen[p.id] = 1;
+      if (p.id === "harbour" || p.id === "town") return;
+      var original = p.pvName || pname(p);
+      if (!pvIsGenericName(original)) return;
+      var locality = pvLocality(p);
+      if (!locality) return;
+      var m = original.match(/^(.*?)\s*\((richting[^)]*|onofficiële halte[^)]*)\)\s*$/i);
+      var cleanOriginal = " " + pvClean(m ? m[1] : original) + " ";
+      if (cleanOriginal.indexOf(" " + pvClean(locality) + " ") >= 0) return;
+      var name = m ? m[1] + " (" + locality + ", " + m[2] + ")" : original + " (" + locality + ")";
+      renamed.push({ p: p, original: original, name: name, locality: locality, m: m });
+    });
+
+    var counts = {};
+    renamed.forEach(function (r) { var k = pvClean(r.name); counts[k] = (counts[k] || 0) + 1; });
+    renamed.forEach(function (r) {
+      var name = r.name;
+      if (counts[pvClean(r.name)] > 1 && pvValid(r.p)) {
+        var near = null;
+        all.forEach(function (o) {
+          if (!o || o.id === r.p.id || !pvValid(o) || o.type === "hotel" || pvIsGenericName(pname(o))) return;
+          var on = pname(o);
+          if (pvClean(on) === pvClean(r.locality)) return;
+          var d = pvDistance(r.p, o);
+          if (d <= 1200 && (!near || d < near.d)) near = { d: d, name: on };
+        });
+        var extra = near ? "bij " + near.name : (r.p.officialStopNo ? "halte " + r.p.officialStopNo : "");
+        if (extra) name = r.m ? r.m[1] + " (" + r.locality + ", " + extra + ", " + r.m[2] + ")" : r.original + " (" + r.locality + ", " + extra + ")";
+      }
+      r.p.pvName = name;
+      pvDisplayNames[r.p.id] = name;
+      pvAlias(r.p.id, [r.original, r.locality]);
+      pvDisplayPoints.push({ original: pvClean(r.original), p: r.p, name: name });
+    });
+  }
+  function pvPointName(p) {
+    if (!p) return "";
+    if (typeof pvDisplayNames !== "undefined") {
+      if (p.pvName) return p.pvName;
+      if (p.id && Object.prototype.hasOwnProperty.call(pvDisplayNames, p.id)) return pvDisplayNames[p.id];
+      if (pvDisplayPoints.length && pvValid(p)) {
+        var n = pvClean(pname(p));
+        for (var i = 0; i < pvDisplayPoints.length; i++) {
+          var x = pvDisplayPoints[i];
+          if (x.original === n && pvDistance(x.p, p) <= 60) return x.name;
+        }
+      }
+    }
+    return pname(p);
   }
 
   function pvBuildIndex() {
