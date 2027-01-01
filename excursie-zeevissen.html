@@ -444,7 +444,6 @@ a.book-btn { text-decoration: none; }
   <div class="hk-modal-box">
     <h3 id="bookTitle">Reserveren</h3>
     <p id="bookMsg"></p>
-    <a class="book-btn" id="bookAction" href="#" hidden>WhatsApp</a>
     <button type="button" class="book-btn" id="bookClose" data-i18n="close">Sluiten</button>
   </div>
 </div>
@@ -954,13 +953,14 @@ window.HK_DICT = window.HK_PAGE;
     document.querySelectorAll(".deck-dot").forEach(function (d, i) { d.classList.toggle("active", i === state.index); });
     fitSwipePhoto();
   }
-  function step(dir) {
+  function step(dir, fromSwipe) {
     var n = state.cards.length;
     if (state.busy || n <= 1) return;
     stopHint();
     whoosh();
     var current = document.querySelector(".zia-card.is-active");
     if (!current) return;
+    if (fromSwipe === true && window.HKClickSound) window.HKClickSound.playSwipe();
     state.busy = true;
     var generation = deckGeneration;
     var exitX = dir < 0 ? -(current.offsetWidth + 30) : (current.offsetWidth + 30);
@@ -1014,7 +1014,7 @@ window.HK_DICT = window.HK_PAGE;
       card.classList.remove("is-dragging");
       if (locked === "h" && Math.abs(dx) > 64) {
         card.dataset.swiped = "1";
-        step(dx < 0 ? -1 : 1);
+        step(dx < 0 ? -1 : 1, true);
       } else {
         card.style.transition = "transform .24s cubic-bezier(.22,.61,.36,1)";
         card.style.transform = "translate3d(0,0,0)";
@@ -1061,25 +1061,7 @@ window.HK_DICT = window.HK_PAGE;
   function fillBooking(op) {
     bookingOp = op;
     document.getElementById("bookTitle").textContent = op.name;
-    var msg = document.getElementById("bookMsg");
-    var action = document.getElementById("bookAction");
-    action.hidden = true;
-    action.removeAttribute("href");
-    if (op.whatsapp) {
-      msg.textContent = tr("bookWa");
-      action.hidden = false;
-      action.textContent = "WhatsApp";
-      action.href = "https://wa.me/" + op.whatsapp;
-      action.target = "_blank";
-      action.rel = "noopener";
-    } else if (op.phone) {
-      msg.textContent = tr("bookPhone");
-      action.hidden = false;
-      action.textContent = tr("call");
-      action.href = "tel:+30" + op.phone.replace(/^30/, "");
-    } else {
-      msg.textContent = tr("bookLater");
-    }
+    document.getElementById("bookMsg").textContent = HKExcursionBooking.notice();
   }
 
   function renderDeck() {
@@ -1123,10 +1105,6 @@ window.HK_DICT = window.HK_PAGE;
         e.stopPropagation();
         var op = item.op;
         document.getElementById("bookTitle").textContent = op.name;
-        var msg = document.getElementById("bookMsg");
-        var action = document.getElementById("bookAction");
-        action.hidden = true;
-        action.removeAttribute("href");
                     fillBooking(op);
             document.getElementById("bookModal").hidden = false;
       });
@@ -1187,6 +1165,7 @@ window.HK_DICT = window.HK_PAGE;
   requestAnimationFrame(function () { playHint(); });
 })();
 </script>
-<script src="hk-click.js?v=2" defer></script>
+<script src="hk-click.js?v=3" defer></script>
+<script src="hk-excursion-booking.js?v=1" defer></script>
 </body>
 </html>

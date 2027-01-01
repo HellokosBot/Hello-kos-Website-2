@@ -412,7 +412,7 @@ window.HK_PAGE = {
     book: "Reserveren & informatie", prev: "Vorige", next: "Volgende", close: "Sluiten",
     favAdd: "Bewaar als favoriet", favRemove: "Verwijder uit favorieten",
     noOptions: "Geen vervoersopties beschikbaar vanaf deze plaats.",
-    bookNote: "Je aanvraag voor {option} vanaf {town} wordt doorgestuurd. Neem contact op via het boekingsformulier om je reservering af te ronden.",
+    bookNote: "{option} vanaf {town}.",
     days: { mon: "Maandag", tue: "Dinsdag", wed: "Woensdag", thu: "Donderdag", fri: "Vrijdag", sat: "Zaterdag", sun: "Zondag" }
   },
   de: {
@@ -433,7 +433,7 @@ window.HK_PAGE = {
     book: "Reservieren & Infos", prev: "Zurück", next: "Weiter", close: "Schließen",
     favAdd: "Als Favorit speichern", favRemove: "Aus Favoriten entfernen",
     noOptions: "Keine Transportoptionen ab diesem Ort verfügbar.",
-    bookNote: "Deine Anfrage für {option} ab {town} wird weitergeleitet. Die Bestätigung erfolgt direkt über den Anbieter.",
+    bookNote: "{option} ab {town}.",
     days: { mon: "Montag", tue: "Dienstag", wed: "Mittwoch", thu: "Donnerstag", fri: "Freitag", sat: "Samstag", sun: "Sonntag" }
   },
   en: {
@@ -454,7 +454,7 @@ window.HK_PAGE = {
     book: "Book & info", prev: "Previous", next: "Next", close: "Close",
     favAdd: "Save as favourite", favRemove: "Remove from favourites",
     noOptions: "No transport options available from this town.",
-    bookNote: "Your request for {option} from {town} is sent to the operator. Confirmation follows directly from the operator.",
+    bookNote: "{option} from {town}.",
     days: { mon: "Monday", tue: "Tuesday", wed: "Wednesday", thu: "Thursday", fri: "Friday", sat: "Saturday", sun: "Sunday" }
   },
   it: {
@@ -475,7 +475,7 @@ window.HK_PAGE = {
     book: "Prenota e info", prev: "Precedente", next: "Successivo", close: "Chiudi",
     favAdd: "Salva nei preferiti", favRemove: "Rimuovi dai preferiti",
     noOptions: "Nessuna opzione disponibile da questa località.",
-    bookNote: "La richiesta per {option} da {town} verrà inoltrata. La conferma arriverà direttamente dal trasportatore.",
+    bookNote: "{option} da {town}.",
     days: { mon: "Lunedì", tue: "Martedì", wed: "Mercoledì", thu: "Giovedì", fri: "Venerdì", sat: "Sabato", sun: "Domenica" }
   },
   tr: {
@@ -496,7 +496,7 @@ window.HK_PAGE = {
     book: "Rezervasyon ve bilgi", prev: "Önceki", next: "Sonraki", close: "Kapat",
     favAdd: "Favorilere ekle", favRemove: "Favorilerden çıkar",
     noOptions: "Bu bölgeden ulaşım seçeneği bulunmuyor.",
-    bookNote: "{town} çıkışlı {option} talebiniz iletilir. Onay doğrudan operatör tarafından iletilir.",
+    bookNote: "{town} çıkışlı {option}.",
     days: { mon: "Pazartesi", tue: "Salı", wed: "Çarşamba", thu: "Perşembe", fri: "Cuma", sat: "Cumartesi", sun: "Pazar" }
   },
   es: {
@@ -517,7 +517,7 @@ window.HK_PAGE = {
     book: "Reservar e info", prev: "Anterior", next: "Siguiente", close: "Cerrar",
     favAdd: "Guardar en favoritos", favRemove: "Quitar de favoritos",
     noOptions: "No hay opciones de transporte desde esta localidad.",
-    bookNote: "Tu solicitud para {option} desde {town} se enviará. La confirmación llegará directamente del operador.",
+    bookNote: "{option} desde {town}.",
     days: { mon: "Lunes", tue: "Martes", wed: "Miércoles", thu: "Jueves", fri: "Viernes", sat: "Sábado", sun: "Domingo" }
   }
 };
@@ -827,13 +827,14 @@ window.HK_PAGE = {
     } catch (e) {}
   }
 
-  function step(dir) {
+  function step(dir, fromSwipe) {
     var n = state.options.length;
     if (state.busy || n <= 1) return;
     stopHint();
     whoosh();
     var current = document.querySelector(".zia-card.is-active");
     if (!current) return;
+    if (fromSwipe === true && window.HKClickSound) window.HKClickSound.playSwipe();
     state.busy = true;
     var exitX = dir < 0 ? -(current.offsetWidth + 30) : (current.offsetWidth + 30);
     current.style.transition = "transform .24s cubic-bezier(.22,.61,.36,1), opacity .22s ease";
@@ -884,7 +885,7 @@ window.HK_PAGE = {
       pid = null;
       card.classList.remove("is-dragging");
       if (locked === "h" && Math.abs(dx) > 64) {
-        step(dx < 0 ? -1 : 1);
+        step(dx < 0 ? -1 : 1, true);
       } else {
         card.style.transition = "transform .24s cubic-bezier(.22,.61,.36,1)";
         card.style.transform = "translate3d(0,0,0)";
@@ -1034,6 +1035,7 @@ window.HK_PAGE = {
   sync();
 })();
 </script>
-<script src="hk-click.js?v=2" defer></script>
+<script src="hk-click.js?v=3" defer></script>
+<script src="hk-excursion-booking.js?v=1" defer></script>
 </body>
 </html>
