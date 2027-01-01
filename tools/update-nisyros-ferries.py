@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Update the published Kos <-> Nisyros ferry timetable for preview-nisyros.html.
+"""Update the published Kos <-> Nisyros ferry timetable for excursie-nisyros.html.
 
 Greek Travel Pages publishes the timetable as an HTML table, but only after a
 small visitor check that sets a gtpv cookie. This script does that check, reads
