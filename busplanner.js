@@ -23,6 +23,10 @@
   var planned = false;
   var needPulse = "";
   var skipLeg = "";
+  var returnView = false;
+  var outboundSnap = null;
+  var outboundReady = null;
+  var returnInfo = null;
   var routeData = null;
   var routePromise = null;
   var ktelData = null;
@@ -1003,7 +1007,7 @@
     return s && s.side === "in" ? id : null;
   }
   function townEnd(id) {
-    if (id === "town" || id === "harbour" || id === "akteon" || id === "dolphin" || id === "kos-centrum") return true;
+    if (id === "kos" || id === "town" || id === "harbour" || id === "akteon" || id === "dolphin" || id === "kos-centrum") return true;
     var end = ktelEnd(id);
     if (end) return end === "kos";
     var p = place(id), kos = ktelStop("kos");
@@ -1523,6 +1527,9 @@
     return planned ? 5 : 1;
   }
   function resetAll() {
+    returnView = false;
+    outboundSnap = null;
+    outboundReady = null;
     fromId = "";
     toId = "";
     showAll = false;
@@ -1564,6 +1571,7 @@
     b.insertAdjacentHTML("beforeend", '<svg class="back-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M15.2 5.2 8.4 12l6.8 6.8-1.6 1.6L5.2 12l8.4-8.4z"/></svg>');
     b.appendChild(document.createTextNode(tx("back")));
     b.addEventListener("click", function () {
+      leaveReturnView();
       planned = false;
       sheet = "";
       forced = null;
@@ -1856,6 +1864,7 @@
     if (!root || !data) return;
     root.textContent = "";
     document.body.classList.toggle("bus-sheet-open", !!sheet);
+    document.body.classList.toggle("bus-return-view", !!(planned && returnView));
     if (!planned) {
       var home = el("div", "bus-home");
       if (!sheet) home.appendChild(waveTipCard());
@@ -1875,6 +1884,7 @@
       out.appendChild(el("p", "bus-none", tx("noSchedule")));
       out.appendChild(againWrap());
     } else renderAnswer(out);
+    if (planned && fromId && toId && schedule()) out.insertBefore(dirSwitch(), out.firstChild);
     out.appendChild(el("p", "bus-tip", tx("tip")));
     root.appendChild(markIn(out));
     afterRender();
@@ -2110,6 +2120,7 @@
       var yours = toMin(t) === chosenMin;
       var chip = el("button", "bus-chip" + (yours ? " yours" : ""));
       chip.type = "button";
+      chip.setAttribute("data-time", t);
       if (i === 0) chip.appendChild(el("span", "mark", tx("firstBus")));
       if (list.length > 1 && i === list.length - 1) chip.appendChild(el("span", "mark", tx("lastOfDay")));
       chip.appendChild(document.createTextNode((est ? tx("approx") + " " : "") + showTime(t)));
@@ -2339,6 +2350,119 @@
     if (next) wrap.appendChild(nextBusButton(next));
     return wrap;
   }
+
+  function endsSnapshot() {
+    return { fromId: fromId, toId: toId, fromGeo: fromGeo, fromLat: fromLat, fromLng: fromLng, toGeo: toGeo, toLat: toLat, toLng: toLng, skipLeg: skipLeg, forced: forced };
+  }
+  function endsRestore(s0) {
+    if (!s0) return;
+    fromId = s0.fromId; toId = s0.toId;
+    fromGeo = s0.fromGeo; fromLat = s0.fromLat; fromLng = s0.fromLng;
+    toGeo = s0.toGeo; toLat = s0.toLat; toLng = s0.toLng;
+    skipLeg = s0.skipLeg; forced = s0.forced;
+  }
+  function leaveReturnView() {
+    if (returnView && outboundSnap) endsRestore(outboundSnap);
+    returnView = false;
+    outboundSnap = null;
+    returnInfo = null;
+  }
+  function showDirection(back) {
+    if (back === returnView) return;
+    if (back) {
+      outboundSnap = endsSnapshot();
+      var id = fromId; fromId = toId; toId = id;
+      var g = fromGeo; fromGeo = toGeo; toGeo = g;
+      var la = fromLat; fromLat = toLat; toLat = la;
+      var ln = fromLng; fromLng = toLng; toLng = ln;
+      skipLeg = "";
+      forced = null;
+      returnView = true;
+    } else {
+      leaveReturnView();
+    }
+    scrollKey = "top";
+    render();
+  }
+  function dirSwitch() {
+    var wrap = el("div", "dir-switch");
+    wrap.setAttribute("role", "group");
+    wrap.setAttribute("aria-label", tx("dirSwitch"));
+    [[false, "dirOut", "\u2192"], [true, "dirBack", "\u21A9"]].forEach(function (item) {
+      var on = returnView === item[0];
+      var b = el("button", "dir-btn" + (on ? " on" : ""));
+      b.type = "button";
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+      b.appendChild(el("span", "dir-ico", item[2]));
+      b.appendChild(el("span", "dir-txt", tx(item[1])));
+      if (on) b.appendChild(el("span", "dir-check", "\u2713"));
+      b.addEventListener("click", function () { showDirection(item[0]); });
+      wrap.appendChild(b);
+    });
+    return wrap;
+  }
+  function applyReturnLimit(hops) {
+    returnInfo = null;
+    if (!returnView || outboundReady == null || !hops.length) return;
+    var first = hops[0];
+    var all = sortedTimes(first.times);
+    var possible = all.filter(function (t) { return toMin(t) > outboundReady; });
+    if (!first.chosen || toMin(first.chosen) <= outboundReady) {
+      first.chosen = possible[0] || "";
+      var cursor = first.chosen ? toMin(first.chosen) + ((first.ride && first.ride.min) || 0) + (first.walkAfter || 0) : null;
+      for (var i = 1; i < hops.length; i++) {
+        if (cursor == null) { hops[i].chosen = ""; continue; }
+        var next = sortedTimes(hops[i].times).filter(function (t) { return toMin(t) >= cursor; });
+        hops[i].chosen = next[0] || "";
+        cursor = hops[i].chosen ? toMin(hops[i].chosen) + ((hops[i].ride && hops[i].ride.min) || 0) + (hops[i].walkAfter || 0) : null;
+      }
+    }
+    returnInfo = { ready: outboundReady, all: all, possible: possible, chosen: first.chosen || "", est: !!first.est };
+  }
+  function markReturnChips(scope) {
+    if (!returnView || !returnInfo) return;
+    var chips = scope.querySelectorAll(".bus-chip[data-time]");
+    var lastP = returnInfo.possible.length ? returnInfo.possible[returnInfo.possible.length - 1] : "";
+    Array.prototype.forEach.call(chips, function (chip) {
+      var t = chip.getAttribute("data-time");
+      if (toMin(t) <= returnInfo.ready) {
+        chip.classList.add("ret-past");
+        chip.disabled = true;
+        chip.setAttribute("aria-disabled", "true");
+        chip.appendChild(el("span", "mark", tx("retBefore")));
+      } else if (lastP && toMin(t) === toMin(lastP)) {
+        chip.classList.add("ret-last");
+        if (!chip.querySelector(".mark")) chip.appendChild(el("span", "mark", tx("last")));
+      }
+    });
+  }
+  function returnSummary() {
+    if (!returnView || !returnInfo) return null;
+    var info = returnInfo;
+    var readyTxt = showTime(fmtMin(info.ready));
+    var box = el("section", "ret-card" + (info.possible.length ? "" : " ret-warn"));
+    if (info.possible.length) {
+      box.appendChild(el("p", "ret-head", tx("retAfter").replace("{time}", readyTxt)));
+      var lastT = info.possible[info.possible.length - 1];
+      box.appendChild(el("p", "ret-lastline", "\u23F1 " + tx("last") + ": " + (info.est ? tx("approx") + " " : "") + showTime(lastT)));
+    } else {
+      var msg;
+      if (info.all.length) {
+        msg = tx("retNone").replace("{time}", readyTxt).replace("{last}", showTime(info.all[info.all.length - 1]));
+      } else {
+        msg = tx("retNoneNoLast").replace("{time}", readyTxt);
+      }
+      box.appendChild(el("p", "ret-head", "\u26A0 " + msg));
+      if (info.all.length) box.appendChild(el("p", "ret-all", tx("retAllDay")));
+    }
+    if (info.all.length) {
+      var row = chipRow(info.all, info.chosen, 0, info.est);
+      row.classList.add("ret-chips");
+      box.appendChild(row);
+      markReturnChips(box);
+    }
+    return box;
+  }
   function renderAnswer(root) {
     if (toId === "kart-kardamena" || fromId === "kart-kardamena") {
       var msgs = {
@@ -2447,10 +2571,16 @@
       })(hops.length - 1, endBy);
     }
     applyForced(hops);
+    applyReturnLimit(hops);
     var first = hops[0];
     var lastHop = hops[hops.length - 1];
     var dep = first && first.chosen;
     var arr = lastHop && lastHop.chosen ? fmtMin(toMin(lastHop.chosen) + ((lastHop.ride && lastHop.ride.min) || 0)) : "";
+    if (!returnView) {
+      if (arr) outboundReady = toMin(arr);
+      else if (dep) outboundReady = toMin(dep);
+      else outboundReady = chosenClock().minutes;
+    }
     var top = el("section", "ans-top");
     var main = el("div", "ans-main");
     var clock = dep ? (first.est ? tx("approx") + " " : "") + showTime(dep) + (arr ? " \u2192 " + showTime(arr) : "") : tx("departNow");
@@ -2491,12 +2621,15 @@
     }
     root.appendChild(top);
     var card = el("section", "ans-card");
-    if (hops.length && !lastHop.chosen && !lastHop.nisyrosInfo) card.appendChild(laterNote(chosenClock().date, false));
+    if (hops.length && !lastHop.chosen && !lastHop.nisyrosInfo && !(returnView && returnInfo && !returnInfo.possible.length)) card.appendChild(laterNote(chosenClock().date, false));
     var walks = [];
     function step(num, node) {
       var row = el("div", "ans-step");
-      row.appendChild(el("span", "ans-num", String(num)));
+      var numEl = el("span", "ans-num", String(num));
+      numEl.setAttribute("aria-hidden", "true");
+      row.appendChild(numEl);
       var body = el("div", "ans-body");
+      body.appendChild(el("p", "ans-step-label", tx("stepWord") + " " + num));
       body.appendChild(node);
       row.appendChild(body);
       card.appendChild(row);
@@ -2571,7 +2704,16 @@
       if (mapsEnd) end.appendChild(mapsEnd);
     }
     step(walk1 ? 3 : 2, end);
-    root.appendChild(card);
+    if (returnView) {
+      markReturnChips(card);
+      var summary = returnSummary();
+      if (summary) root.appendChild(summary);
+      if (returnInfo && !returnInfo.possible.length) {
+        root.appendChild(card);
+        card = null;
+      }
+    }
+    if (card) root.appendChild(card);
     var mapLegs = hops.map(function (h) {
       if (h.kind === "city" && h.line && h.dir) return { line: h.line, dir: h.dir, board: h.board && h.board.id, exit: h.exit && h.exit.id };
       if (h.kind === "ktel") { var road = ktelRoad(h); if (road) return { straight: road }; }
@@ -2851,6 +2993,22 @@
     return /^\?https?:\/\//i.test(location.search || "");
   }
   function syncUrl() {
+    var swapped = false;
+    var returnSkip = skipLeg, returnForced = forced;
+    try {
+      if (returnView && outboundSnap) { endsRestore(outboundSnap); swapped = true; }
+      syncUrlInner();
+    } catch (e) {}
+    if (swapped) {
+      var o = outboundSnap;
+      var id = o.fromId; fromId = o.toId; toId = id;
+      fromGeo = o.toGeo; toGeo = o.fromGeo;
+      fromLat = o.toLat; toLat = o.fromLat;
+      fromLng = o.toLng; toLng = o.fromLng;
+      skipLeg = returnSkip; forced = returnForced;
+    }
+  }
+  function syncUrlInner() {
     try {
       if (isPreviewUrl()) return;
       if (!planned || !fromId || !toId) {
