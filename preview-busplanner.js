@@ -31,10 +31,13 @@
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
 
   /* ---------- Kaartlinks: iOS -> Apple Kaarten, Android/desktop -> Google Maps ---------- */
-  function walkUrl(target) {
+  function walkUrl(target, from) {
     if (!target || target.lat == null) return "";
-    if (isIOS()) return "https://maps.apple.com/?daddr=" + target.lat + "," + target.lng + "&dirflg=w";
-    return "https://www.google.com/maps/dir/?api=1&destination=" + target.lat + "," + target.lng + "&travelmode=walking";
+    var fixedStart = from && from.lat != null && from.lng != null && from.id !== "pv-mijn-locatie";
+    var start = fixedStart ? from.lat + "," + from.lng : "";
+    var end = target.lat + "," + target.lng;
+    if (isIOS()) return "https://maps.apple.com/?" + (fixedStart ? "saddr=" + start + "&" : "") + "daddr=" + end + "&dirflg=w";
+    return "https://www.google.com/maps/dir/?api=1" + (fixedStart ? "&origin=" + start : "") + "&destination=" + end + "&travelmode=walking";
   }
   function stopUrl(p) {
     if (!p || p.lat == null) return "";
@@ -147,7 +150,7 @@
     if (!state.from || !state.to) { showMsg("Kies eerst waar je vertrekt en waar je naartoe wilt."); return; }
     state.date = $("dateSel").value;
     state.time = ($("timeH").value + ":" + $("timeM").value) || "00:00";
-    var res = E.plan({ fromId: state.from.id, toId: state.to.id, date: state.date, time: state.time, fromGeo: !!state.from.geo, fromLat: state.from.lat, fromLng: state.from.lng });
+    var res = E.plan({ fromId: state.from.id, toId: state.to.id, date: state.date, time: state.time, fromGeo: !!state.from.geo, fromLat: state.from.lat, fromLng: state.from.lng, toGeo: !!state.to.geo, toLat: state.to.lat, toLng: state.to.lng });
     state.result = res;
     state.chosen = res.best ? res.best.firstTime : null;
     renderResult();
@@ -164,7 +167,7 @@
 
   /* ---------- Resultaat ---------- */
   var ICON = {
-    walk: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="13" cy="4.5" r="2" fill="currentColor"/><path fill="currentColor" d="M12.4 8.2 9.6 9.6 8.3 13l1.6.6 1-2.4.9-.4-.6 3.1-2.6 3.1 1.4 1.2 2.5-3 .8 2.4 1.3 3.6 1.7-.6-1.4-3.9-.6-3.4 1.6 1.3 2 .6.4-1.6-1.8-.6-2-2.2-.6-2.2a1.4 1.4 0 0 0-1.5-.4z"/></svg>',
+    walk: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13.5 5.5c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zM9.8 8.9 7 23h2.1l1.8-8 2.1 2v6h2v-7.5l-2.1-2 .6-3C14.8 12 16.8 13.5 19 13.5v-2c-1.9 0-3.5-1-4.3-2.4l-1-1.6c-.4-.6-1-1-1.7-1-.3 0-.5.1-.8.1L6 8.3V13h2V9.6l1.8-.7"/></svg>',
     bus: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 3h12a3 3 0 0 1 3 3v10a2 2 0 0 1-1.2 1.8L20 20h-2l-.5-2h-11L6 20H4l.2-2.2A2 2 0 0 1 3 16V6a3 3 0 0 1 3-3zm0 3v5h12V6H6zm1.5 7.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm9 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"/></svg>',
     transfer: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 7h9.2l-2.1-2.1L15.5 3.5 20 8l-4.5 4.5-1.4-1.4L16.2 9H7V7zm10 10H7.8l2.1 2.1-1.4 1.4L4 16l4.5-4.5 1.4 1.4L7.8 15H17v2z"/></svg>'
   };
@@ -226,7 +229,7 @@
     if (!j) {
       var p = document.createElement("p");
       p.className = "nomore";
-      p.textContent = "Na " + state.time + " rijdt er vandaag geen bus meer op deze route. Kies hieronder een eerdere vertrektijd of een andere datum.";
+      p.textContent = noMoreText(res) + (res.options.length ? " Hieronder staan de eerdere vertrektijden van deze dag." : "");
       sec.appendChild(p);
       return sec;
     }
@@ -242,36 +245,94 @@
     return sec;
   }
 
+  function lastTime(res) {
+    return res.options.length ? res.options[res.options.length - 1].firstTime : "";
+  }
+  function noMoreText(res) {
+    var last = lastTime(res);
+    var txt;
+    var laterUnavailable = (res.unavailable || []).length > 0;
+    if (last && toMinUi(last) < toMinUi(state.time)) {
+      txt = "Na " + state.time + " rijdt er die dag geen bus meer op deze route. De laatste bus vertrekt om " + last + ".";
+    } else if (last) {
+      txt = "Vanaf " + state.time + " is er die dag geen haalbare busverbinding meer op deze route. De laatste bus vertrekt om " + last + ".";
+    } else {
+      txt = "Op deze dag is er geen busverbinding op deze route.";
+    }
+    if (laterUnavailable && last && (res.unavailable || []).some(function (t) { return toMinUi(t) > toMinUi(last); })) {
+      txt = "Vanaf " + state.time + " is er die dag geen bus meer waarmee je je bestemming bereikt. De laatste aansluitende bus vertrekt om " + last + ".";
+    }
+    return txt;
+  }
+  function toMinUi(t) {
+    var p = String(t || "00:00").split(":");
+    return Number(p[0]) * 60 + Number(p[1]);
+  }
   function timesCard(res, j) {
     var sec = document.createElement("section");
     sec.className = "card times";
+    var unavailable = res.unavailable || [];
+    var n = res.options.length;
     var h = document.createElement("h2");
     h.className = "sec-title";
-    h.textContent = "Andere vertrektijden";
+    h.textContent = "Alle vertrektijden op deze dag" + (n === 1 ? " — enige bus" : " (" + n + " bussen)");
     sec.appendChild(h);
+    if (!n) {
+      var none = document.createElement("p");
+      none.className = "nomore";
+      none.textContent = "Op deze dag is er geen busverbinding op deze route.";
+      sec.appendChild(none);
+    }
+    var intro = document.createElement("p");
+    intro.className = "times-intro";
+    intro.textContent = (res.boardName ? "Vertrektijden vanaf bushalte " + res.boardName.replace(/^bushaltes+/i, "") + ". " : "") + "Tik op een tijd om die reis te bekijken.";
+    if (n) sec.appendChild(intro);
+    if (!state.result.best && j) {
+      var late = document.createElement("p");
+      late.className = "times-late";
+      late.textContent = noMoreText(res);
+      sec.appendChild(late);
+    }
     var grid = document.createElement("div");
     grid.className = "time-grid";
-    if (!res.options.length) {
-      var p = document.createElement("p");
-      p.className = "nomore";
-      p.textContent = "Geen andere vertrektijden.";
-      sec.appendChild(p);
-      return sec;
-    }
-    res.options.forEach(function (o) {
+    var items = res.options.map(function (o) { return { time: o.firstTime, ok: true }; })
+      .concat(unavailable.map(function (t) { return { time: t, ok: false }; }))
+      .sort(function (a, b) { return toMinUi(a.time) - toMinUi(b.time); });
+    items.forEach(function (o) {
       var b = document.createElement("button");
       b.type = "button";
-      b.className = "time-chip" + (j && o.firstTime === j.firstTime ? " on" : "");
-      b.setAttribute("data-time", o.firstTime);
-      b.setAttribute("aria-pressed", j && o.firstTime === j.firstTime ? "true" : "false");
-      b.textContent = o.firstTime;
-      b.addEventListener("click", function () {
-        state.chosen = o.firstTime;
-        renderResult();
-      });
+      var selected = j && o.time === j.firstTime;
+      b.className = "time-chip" + (selected ? " on" : "") + (!o.ok ? " unavailable" : "");
+      b.setAttribute("data-time", o.time);
+      b.setAttribute("aria-pressed", selected ? "true" : "false");
+      b.textContent = o.time;
+      if (!o.ok) {
+        b.disabled = true;
+        b.title = "Geen aansluiting naar je bestemming";
+        b.setAttribute("aria-label", o.time + ": geen aansluiting naar je bestemming");
+      } else {
+        b.addEventListener("click", function () {
+          state.chosen = o.time;
+          renderResult();
+        });
+      }
       grid.appendChild(b);
     });
-    sec.appendChild(grid);
+    if (items.length) sec.appendChild(grid);
+    if (unavailable.length) {
+      var un = document.createElement("p");
+      un.className = "times-intro";
+      un.style.marginTop = "8px";
+      un.textContent = "Doorgestreepte tijden: met deze bus is er die dag geen aansluiting naar je bestemming.";
+      sec.appendChild(un);
+    }
+    if (n) {
+      var last = document.createElement("p");
+      last.className = "times-last";
+      var later = unavailable.some(function (t) { return toMinUi(t) > toMinUi(lastTime(res)); });
+      last.textContent = "Laatste bus: " + lastTime(res) + (later ? " — daarna is er die dag geen aansluitende bus meer naar je bestemming" : " — daarna rijdt er die dag geen bus meer");
+      sec.appendChild(last);
+    }
     return sec;
   }
 
@@ -281,6 +342,10 @@
     j.steps.forEach(function (s) {
       var li = document.createElement("li");
       li.className = "tl-step tl-" + s.type;
+      if (s.type === "walk") {
+        li.setAttribute("data-from", JSON.stringify(s.from));
+        li.setAttribute("data-to", JSON.stringify(s.to));
+      }
       var icon = document.createElement("span");
       icon.className = "tl-ico";
       icon.innerHTML = ICON[s.type];
@@ -300,13 +365,27 @@
       pill.target = "_blank";
       pill.rel = "noopener";
       if (s.type === "walk") {
-        t2.textContent = s.min + " min lopen" + (s.meters ? " (" + s.meters + " m)" : "");
-        if (s.transfer) t3.textContent = "Naar " + (s.to ? s.to.name : "de volgende halte");
-        else if (s.to && j.steps[0] === s) t3.textContent = "Naar " + s.to.name;
-        else t3.textContent = "Naar " + (s.to ? s.to.name : "je bestemming");
+        var fromName = s.from && s.from.name ? s.from.name : "";
+        var toName = s.to && s.to.name ? s.to.name : "";
+        var stopName = function (n) { return /^bushalte\b/i.test(n) ? n : "bushalte " + n; };
+        if (s.atStop) {
+          t1.textContent = s.start;
+          if (s.role === "end") {
+            t2.textContent = "Je bestemming ligt bij de bushalte";
+            t3.textContent = "Stap uit bij " + stopName(fromName || toName);
+          } else {
+            t2.textContent = "Je vertrekpunt ligt bij de bushalte";
+            t3.textContent = "Stap in bij " + stopName(toName || fromName);
+          }
+        } else {
+          t2.textContent = s.min + " min lopen (" + s.meters + " m)";
+          if (s.role === "end") t3.textContent = "Vanaf " + stopName(fromName) + " naar " + (toName || "je bestemming");
+          else if (s.role === "transfer") t3.textContent = "Vanaf " + stopName(fromName) + " naar " + stopName(toName || "de volgende halte");
+          else t3.textContent = "Vanaf " + (fromName || "je vertrekpunt") + " naar " + stopName(toName);
+        }
         pill.textContent = "Lopen";
-        pill.setAttribute("href", walkUrl(s.to));
-        pill.setAttribute("aria-label", "Looproute naar " + (s.to ? s.to.name : "bestemming") + " openen in " + (isIOS() ? "Apple Kaarten" : "Google Maps"));
+        pill.setAttribute("href", walkUrl(s.to, s.from));
+        pill.setAttribute("aria-label", "Looproute naar " + (toName || "bestemming") + " openen in " + (isIOS() ? "Apple Kaarten" : "Google Maps"));
       } else if (s.type === "bus") {
         t2.textContent = s.label + (s.dir ? " (richting " + s.dir + ")" : "");
         t3.textContent = "Ritduur: " + (s.rideLabel || s.min) + " min · Stap in bij " + (s.board ? s.board.name : "");

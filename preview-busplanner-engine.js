@@ -4453,9 +4453,56 @@
     if (endKey && names[endKey]) return names[endKey];
     return hop.exit ? pname(hop.exit) : "";
   }
+  function pvValid(p) {
+    return !!p && p.lat != null && p.lng != null && p.lat !== "" && p.lng !== "" && isFinite(Number(p.lat)) && isFinite(Number(p.lng));
+  }
+  function pvNorm(p) {
+    if (!p || !pvValid(p)) return p;
+    return Object.assign({}, p, { lat: Number(p.lat), lng: Number(p.lng) });
+  }
+  function pvDistance(a, b) {
+    if (!pvValid(a) || !pvValid(b)) return null;
+    return hav(pvNorm(a), pvNorm(b));
+  }
+  function pvWalk(a, b) {
+    var d = pvDistance(a, b);
+    if (d == null || d < 1) return 0;
+    return Math.max(1, Math.round(d * 1.3 / 80));
+  }
+  function pvSelected(id) {
+    var p = isHub(id) ? hubPlace() : place(id);
+    if (!p) return null;
+    return Object.assign({}, p, { name: nameOf(id) || pname(p) });
+  }
+  function pvEndpoint(role, c) {
+    if (role === "start") {
+      if (fromGeo && fromLat != null && fromLng != null && isFinite(Number(fromLat)) && isFinite(Number(fromLng))) {
+        return { id: "pv-mijn-locatie", name: "Mijn locatie", lat: Number(fromLat), lng: Number(fromLng) };
+      }
+      var a = pvSelected(fromId);
+      return pvValid(a) ? a : c.origin;
+    }
+    if (toGeo && toLat != null && toLng != null && isFinite(Number(toLat)) && isFinite(Number(toLng))) {
+      return { id: "pv-mijn-bestemming", name: "Mijn locatie", lat: Number(toLat), lng: Number(toLng) };
+    }
+    var b = pvSelected(toId);
+    return pvValid(b) ? b : c.dest;
+  }
+  function pvWalkStep(a, b, mins, start, end, role) {
+    var d = pvDistance(a, b);
+    var meters = 0;
+    if (d != null && mins) {
+      var raw = d * 1.3;
+      meters = raw < 100 ? Math.max(1, Math.round(raw / 5) * 5) : Math.round(raw / 10) * 10;
+    }
+    return { type: "walk", role: role, transfer: role === "transfer", from: pvPoint(a), to: pvPoint(b), start: fmtMin(start), end: fmtMin(end), min: mins, meters: meters, atStop: !mins };
+  }
+
   function pvCompute(dateStr, forceTime) {
     var full = buildHops(dateStr);
     var meta = withSkip(full);
+    meta.origin = pvEndpoint("start", meta);
+    meta.dest = pvEndpoint("end", meta);
     var origin = meta.origin, dest = meta.dest, ride = meta.ride, A = meta.A, B = meta.B;
     if (toId === "kart-kardamena" || fromId === "kart-kardamena") return { ok: false, reason: "kart-kardamena", origin: origin, dest: dest };
     if (meta.nisyrosCross) return { ok: false, reason: "nisyros", origin: origin, dest: dest };
@@ -4466,7 +4513,7 @@
     var i;
     for (i = 0; i < hops.length; i++) {
       var nxt = hops[i + 1];
-      hops[i].walkAfter = nxt ? walkMinBetween(hops[i].exit, nxt.board) : walkMinBetween(hops[i].exit, dest);
+        hops[i].walkAfter = nxt ? pvWalk(hops[i].exit, nxt.board) : pvWalk(hops[i].exit, dest);
       hops[i].ride = hops[i].rideMin ? { min: hops[i].rideMin, label: String(hops[i].rideMin) } : (hops[i].exitAdjusted ? rideInfo(null, hops[i].board, hops[i].exit) : rideInfo(hops[i].line, hops[i].board, hops[i].exit));
       if (hops[i].outOffset && hops[i].ride && hops[i].ride.min) {
         var left = Math.max(1, hops[i].ride.min - hops[i].outOffset);
@@ -4475,7 +4522,7 @@
     }
     if (!runsThatDay(hops)) return { ok: false, reason: "noneDay", origin: origin, dest: dest, hops: hops };
     var deadline = chosenClock().minutes;
-    var cursor = deadline;
+    var cursor = deadline + (hops[0] ? pvWalk(origin, hops[0].board) : 0);
     hops.forEach(function (hop) {
       var next = sortedTimes(hop.times).filter(function (t) { return toMin(t) >= cursor; });
       hop.chosen = next[0] || "";
@@ -4494,17 +4541,17 @@
   }
   function pvPoint(p) {
     if (!p) return null;
-    return { id: p.id || "", name: pname(p), lat: p.lat, lng: p.lng };
+    return { id: p.id || "", name: pname(p), lat: pvValid(p) ? Number(p.lat) : null, lng: pvValid(p) ? Number(p.lng) : null };
   }
   function pvJourney(c) {
     var hops = c.hops, origin = c.origin, dest = c.dest;
     var first = hops[0], last = hops[hops.length - 1];
     if (!first || !first.chosen || !last.chosen) return null;
     var steps = [];
-    var walk1 = first.board ? walkMinBetween(origin, first.board) : 0;
+    var walk1 = first.board ? pvWalk(origin, first.board) : 0;
     var startMin = toMin(first.chosen) - walk1;
-    if (walk1) {
-      steps.push({ type: "walk", from: pvPoint(origin), to: pvPoint(first.board), start: fmtMin(startMin < 0 ? startMin + 1440 : startMin), end: first.chosen, min: walk1, meters: pvMeters(origin, first.board) });
+    if (first.board) {
+      steps.push(pvWalkStep(origin || first.board, first.board, walk1, startMin, toMin(first.chosen), "start"));
     }
     var transfers = 0;
     hops.forEach(function (hop, idx) {
@@ -4516,16 +4563,16 @@
       var nx = hops[idx + 1];
       if (nx && nx.chosen) {
         transfers++;
-        var w = walkMinBetween(hop.exit, nx.board);
-        if (w) steps.push({ type: "walk", transfer: true, from: pvPoint(hop.exit), to: pvPoint(nx.board), start: arr, end: fmtMin(toMin(arr) + w), min: w, meters: pvMeters(hop.exit, nx.board) });
+        var w = pvWalk(hop.exit, nx.board);
+        if (w) steps.push(pvWalkStep(hop.exit, nx.board, w, toMin(arr), toMin(arr) + w, "transfer"));
         steps.push({ type: "transfer", at: pvPoint(nx.board), from: pvPoint(hop.exit), start: fmtMin(toMin(arr) + w), end: nx.chosen, min: Math.max(0, toMin(nx.chosen) - toMin(arr) - w) });
       }
     });
     var lastArr = fmtMin(toMin(last.chosen) + ((last.ride && last.ride.min) || 0));
-    var walk2 = walkMinBetween(last.exit, dest);
+    var walk2 = pvWalk(last.exit, dest);
     var endMin = toMin(lastArr);
-    if (walk2) {
-      steps.push({ type: "walk", from: pvPoint(last.exit), to: pvPoint(dest), start: lastArr, end: fmtMin(toMin(lastArr) + walk2), min: walk2, meters: pvMeters(last.exit, dest) });
+    if (last.exit) {
+      steps.push(pvWalkStep(last.exit, pvValid(dest) ? dest : last.exit, walk2, toMin(lastArr), toMin(lastArr) + walk2, "end"));
       endMin = toMin(lastArr) + walk2;
     }
     var prices = [];
@@ -4588,7 +4635,7 @@
     plan: function (opts) {
       fromId = opts.fromId; toId = opts.toId;
       fromGeo = !!opts.fromGeo; fromLat = opts.fromLat == null ? null : opts.fromLat; fromLng = opts.fromLng == null ? null : opts.fromLng;
-      toGeo = false; skipLeg = ""; forced = null; whenAim = "depart";
+      toGeo = !!opts.toGeo; toLat = opts.toLat == null ? null : opts.toLat; toLng = opts.toLng == null ? null : opts.toLng; skipLeg = ""; forced = null; whenAim = "depart";
       whenDate = opts.date; whenTime = opts.time;
       var dateStr = opts.date;
       var base = pvCompute(dateStr, null);
@@ -4596,12 +4643,18 @@
       if (!base.ok) return out;
       var times = sortedTimes(base.hops[0].times);
       var best = pvJourney(base);
+      out.unavailable = [];
+      var seenTimes = {};
       times.forEach(function (t) {
+        if (seenTimes[t]) return;
+        seenTimes[t] = 1;
         var c = pvCompute(dateStr, t);
         if (!c.ok) return;
         var j = pvJourney(c);
         if (j && j.firstTime === t) out.options.push(j);
+        else out.unavailable.push(t);
       });
+      out.boardName = base.hops[0].board ? pname(base.hops[0].board) : "";
       out.best = best;
       out.noMore = !best;
       if (!best) {
