@@ -330,22 +330,125 @@
   });
 
   /* ---------- Datum / tijd ---------- */
+  var timeFormat = "24";
+  try {
+    var savedFormat = localStorage.getItem("hk-time-fmt");
+    if (savedFormat === "12" || savedFormat === "24") timeFormat = savedFormat;
+  } catch (err) {}
+
+  function fmtTime(t) {
+    if (t == null || t === "") return t;
+    var text = String(t);
+    if (timeFormat !== "12") return text;
+    var match = /^(\d{1,2}):(\d{2})$/.exec(text);
+    if (!match) return text;
+    var hour = Number(match[1]) % 24;
+    return (hour % 12 || 12) + ":" + match[2] + " " + (hour < 12 ? "AM" : "PM");
+  }
+  function showPickerTime() {
+    var t = $("timeInp").value;
+    if (!t) return;
+    var parts = t.split(":");
+    $("timeDisplay").textContent = timeFormat === "12" ? (Number(parts[0]) % 12 || 12) + ":" + parts[1] : t;
+  }
+  function bestTimeHtml(t) {
+    var text = fmtTime(t);
+    if (timeFormat !== "12" || !text) return esc(text);
+    var parts = String(text).split(" ");
+    return parts.length === 2 ? esc(parts[0]) + ' <span class="bp-ampm">' + esc(parts[1]) + "</span>" : esc(text);
+  }
+  function pickerTime() {
+    var h = $("timeH"), m = $("timeM");
+    if (!h.value || !m.value) return state.time || "00:00";
+    var hour = Number(h.value);
+    if (timeFormat === "12") {
+      hour = hour % 12;
+      if ($("timePeriod").value === "PM") hour += 12;
+    }
+    return pad(hour) + ":" + m.value;
+  }
+  function fillHours() {
+    var h = $("timeH");
+    h.textContent = "";
+    var hours = [];
+    if (timeFormat === "12") {
+      hours = [12, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+    } else {
+      for (var i = 0; i < 24; i++) hours.push(i);
+    }
+    hours.forEach(function (hour) {
+      var o = document.createElement("option");
+      o.value = pad(hour);
+      o.textContent = timeFormat === "12" ? String(hour) : pad(hour);
+      h.appendChild(o);
+    });
+  }
   function fillTimes() {
-    var h = $("timeH"), m = $("timeM"), i;
-    for (i = 0; i < 24; i++) { var o = document.createElement("option"); o.value = pad(i); o.textContent = pad(i); h.appendChild(o); }
+    var h = $("timeH"), m = $("timeM"), period = $("timePeriod"), i;
+    fillHours();
     for (i = 0; i < 60; i += 5) { var o2 = document.createElement("option"); o2.value = pad(i); o2.textContent = pad(i); m.appendChild(o2); }
-    function sync() { $("timeInp").value = h.value + ":" + m.value; state.time = $("timeInp").value; }
+    function sync() { $("timeInp").value = pickerTime(); state.time = $("timeInp").value; showPickerTime(); }
     h.addEventListener("change", sync);
     m.addEventListener("change", sync);
+    period.addEventListener("change", sync);
   }
   function setTime(hhmm) {
     var p = String(hhmm || "00:00").split(":");
-    var hh = pad(Number(p[0]) || 0), mm = Math.round((Number(p[1]) || 0) / 5) * 5;
+    var hour = Number(p[0]) || 0;
+    var hh = pad(hour), mm = Math.round((Number(p[1]) || 0) / 5) * 5;
     if (mm >= 60) mm = 55;
-    $("timeH").value = hh;
+    if (timeFormat === "12") {
+      $("timeH").value = pad(hour % 12 || 12);
+      $("timePeriod").value = hour < 12 ? "AM" : "PM";
+    } else {
+      $("timeH").value = hh;
+    }
     $("timeM").value = pad(mm);
     $("timeInp").value = hh + ":" + pad(mm);
+    showPickerTime();
   }
+  function syncTimeFormat() {
+    var twelve = timeFormat === "12";
+    document.body.classList.toggle("bp-12h", twelve);
+    var picker = document.querySelector(".time-pick");
+    picker.classList.toggle("is-12h", twelve);
+    picker.setAttribute("aria-label", twelve ? "Tijd in 12-uursnotatie met AM en PM" : "Tijd in 24-uursnotatie");
+    $("timeH").setAttribute("aria-label", twelve ? "Uur, 1 tot 12" : "Uur, 00 tot 23");
+    $("timePeriod").hidden = !twelve;
+    Array.prototype.forEach.call(document.querySelectorAll("[data-time-format]"), function (b) {
+      b.setAttribute("aria-pressed", b.getAttribute("data-time-format") === timeFormat ? "true" : "false");
+    });
+  }
+  function changeTimeFormat(next, persist) {
+    if (next !== "12" && next !== "24") return;
+    if (persist) {
+      try { localStorage.setItem("hk-time-fmt", next); } catch (err) {}
+    }
+    if (next === timeFormat) { syncTimeFormat(); return; }
+    var current = $("timeInp").value || state.time;
+    timeFormat = next;
+    syncTimeFormat();
+    if ($("timeH").options.length) {
+      fillHours();
+      setTime(current || "00:00");
+      state.time = $("timeInp").value;
+    }
+    if (!resultScreen.hidden && state.result) {
+      var y = window.scrollY;
+      renderResult();
+      window.scrollTo(0, y);
+    }
+  }
+  Array.prototype.forEach.call(document.querySelectorAll("[data-time-format]"), function (b) {
+    b.addEventListener("click", function () {
+      changeTimeFormat(b.getAttribute("data-time-format"), true);
+    });
+  });
+  window.addEventListener("storage", function (ev) {
+    if (ev.key === "hk-time-fmt") changeTimeFormat(ev.newValue === "12" ? "12" : "24", false);
+  });
+  syncTimeFormat();
+
   function fillDates() {
     var today = E.today().date;
     var sel = $("dateSel");
@@ -374,7 +477,7 @@
     });
     if (!state.from || !state.to) { showMsg("Kies eerst waar je vertrekt en waar je naartoe wilt."); return; }
     state.date = $("dateSel").value;
-    state.time = ($("timeH").value + ":" + $("timeM").value) || "00:00";
+    state.time = pickerTime();
     var res = E.plan({ fromId: state.from.id, toId: state.to.id, date: state.date, time: state.time, fromGeo: !!state.from.geo, fromLat: state.from.lat, fromLng: state.from.lng, toGeo: !!state.to.geo, toLat: state.to.lat, toLng: state.to.lng });
     state.result = res;
     state.chosen = res.best ? res.best.firstTime : null;
@@ -407,7 +510,7 @@
     var today = E.today().date;
     $("sumFrom").textContent = state.from ? state.from.name : "";
     $("sumTo").textContent = state.to ? state.to.name : "";
-    $("sumWhen").textContent = dateLong(state.date, today) + " · " + state.time;
+    $("sumWhen").textContent = dateLong(state.date, today) + " · " + fmtTime(state.time);
     var body = $("resultBody");
     body.textContent = "";
     if (!res.ok) {
@@ -462,9 +565,9 @@
     var row = document.createElement("div");
     row.className = "best-row";
     row.innerHTML =
-      '<div class="best-col"><strong class="best-time">' + esc(j.depart) + '</strong><span class="best-lbl">Vertrek</span><span class="best-stop">' + esc(j.boardName) + '</span></div>' +
+      '<div class="best-col"><strong class="best-time">' + bestTimeHtml(j.depart) + '</strong><span class="best-lbl">Vertrek</span><span class="best-stop">' + esc(j.boardName) + '</span></div>' +
       '<div class="best-mid"><span class="best-dur">± ' + esc(j.duration) + ' min</span><span class="best-bus">' + ICON.bus + '<i></i></span><span class="best-tr">' + (j.transfers ? j.transfers + (j.transfers === 1 ? " overstap" : " overstappen") : "Rechtstreeks") + '</span></div>' +
-      '<div class="best-col"><strong class="best-time">' + esc(j.arrive) + '</strong><span class="best-lbl">Aankomst</span><span class="best-stop">' + esc(j.exitName) + '</span></div>' +
+      '<div class="best-col"><strong class="best-time">' + bestTimeHtml(j.arrive) + '</strong><span class="best-lbl">Aankomst</span><span class="best-stop">' + esc(j.exitName) + '</span></div>' +
       '<div class="best-price"><strong>' + esc(pr.main) + '</strong><span>' + esc(pr.sub) + '</span></div>';
     sec.appendChild(row);
     return sec;
@@ -478,14 +581,14 @@
     var txt;
     var laterUnavailable = (res.unavailable || []).length > 0;
     if (last && toMinUi(last) < toMinUi(state.time)) {
-      txt = "Na " + state.time + " rijdt er die dag geen bus meer op deze route. De laatste bus vertrekt om " + last + ".";
+      txt = "Na " + fmtTime(state.time) + " rijdt er die dag geen bus meer op deze route. De laatste bus vertrekt om " + fmtTime(last) + ".";
     } else if (last) {
-      txt = "Vanaf " + state.time + " is er die dag geen haalbare busverbinding meer op deze route. De laatste bus vertrekt om " + last + ".";
+      txt = "Vanaf " + fmtTime(state.time) + " is er die dag geen haalbare busverbinding meer op deze route. De laatste bus vertrekt om " + fmtTime(last) + ".";
     } else {
       txt = "Op deze dag is er geen busverbinding op deze route.";
     }
     if (laterUnavailable && last && (res.unavailable || []).some(function (t) { return toMinUi(t) > toMinUi(last); })) {
-      txt = "Vanaf " + state.time + " is er die dag geen bus meer waarmee je je bestemming bereikt. De laatste aansluitende bus vertrekt om " + last + ".";
+      txt = "Vanaf " + fmtTime(state.time) + " is er die dag geen bus meer waarmee je je bestemming bereikt. De laatste aansluitende bus vertrekt om " + fmtTime(last) + ".";
     }
     return txt;
   }
@@ -530,11 +633,11 @@
       b.className = "time-chip" + (selected ? " on" : "") + (!o.ok ? " unavailable" : "");
       b.setAttribute("data-time", o.time);
       b.setAttribute("aria-pressed", selected ? "true" : "false");
-      b.textContent = o.time;
+      b.textContent = fmtTime(o.time);
       if (!o.ok) {
         b.disabled = true;
         b.title = "Geen aansluiting naar je bestemming";
-        b.setAttribute("aria-label", o.time + ": geen aansluiting naar je bestemming");
+        b.setAttribute("aria-label", fmtTime(o.time) + ": geen aansluiting naar je bestemming");
       } else {
         b.addEventListener("click", function () {
           state.chosen = o.time;
@@ -556,7 +659,7 @@
       last.className = "times-last";
       var dayTimes = res.options.map(function (o) { return o.firstTime; }).sort(function (a, b) { return toMinUi(a) - toMinUi(b); });
       var later = unavailable.some(function (t) { return toMinUi(t) > toMinUi(lastTime(res)); });
-      last.textContent = "Eerste bus: " + dayTimes[0] + " · Laatste bus: " + dayTimes[dayTimes.length - 1];
+      last.textContent = "Eerste bus: " + fmtTime(dayTimes[0]) + " · Laatste bus: " + fmtTime(dayTimes[dayTimes.length - 1]);
       if (later) last.textContent += " — met latere bussen is er die dag geen aansluiting meer naar je bestemming";
       sec.appendChild(last);
     }
@@ -581,7 +684,7 @@
       txt.className = "tl-txt";
       var t1 = document.createElement("p");
       t1.className = "tl-time";
-      t1.textContent = s.start + " – " + s.end;
+      t1.textContent = fmtTime(s.start) + " – " + fmtTime(s.end);
       txt.appendChild(t1);
       var t2 = document.createElement("p");
       t2.className = "tl-main";
@@ -596,7 +699,7 @@
         var toName = s.to && s.to.name ? s.to.name : "";
         var stopName = function (n) { return /^bushalte\b/i.test(n) ? n : "bushalte " + n; };
         if (s.atStop) {
-          t1.textContent = s.start;
+          t1.textContent = fmtTime(s.start);
           if (s.role === "end") {
             t2.textContent = "Je bestemming ligt bij de bushalte";
             t3.textContent = "Stap uit bij " + stopName(fromName || toName);
