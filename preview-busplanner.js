@@ -31,23 +31,25 @@
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
 
   /* ---------- Kaartlinks: iOS -> Apple Kaarten, Android/desktop -> Google Maps ---------- */
-  function walkUrl(target, from) {
-    if (!target || target.lat == null) return "";
-    var fixedStart = from && from.lat != null && from.lng != null && from.id !== "pv-mijn-locatie";
-    var start = fixedStart ? from.lat + "," + from.lng : "";
-    var end = target.lat + "," + target.lng;
-    if (isIOS()) return "https://maps.apple.com/?" + (fixedStart ? "saddr=" + start + "&" : "") + "daddr=" + end + "&dirflg=w";
-    return "https://www.google.com/maps/dir/?api=1" + (fixedStart ? "&origin=" + start : "") + "&destination=" + end + "&travelmode=walking";
+  function validPoint(p) {
+    return !!p && p.lat != null && p.lng != null && p.lat !== "" && p.lng !== "" && isFinite(Number(p.lat)) && isFinite(Number(p.lng));
   }
-  function stopUrl(p) {
-    if (!p || p.lat == null) return "";
-    if (isIOS()) return "https://maps.apple.com/?ll=" + p.lat + "," + p.lng + "&q=" + encodeURIComponent(p.name || "Bushalte");
-    return "https://www.google.com/maps/search/?api=1&query=" + p.lat + "," + p.lng;
+  function directionsUrl(from, to, mode, allowCurrentLocation) {
+    if (!validPoint(to)) return "";
+    var gps = !!allowCurrentLocation && !!from && from.id === "pv-mijn-locatie";
+    if (!gps && !validPoint(from)) return "";
+    var start = gps ? "" : Number(from.lat) + "," + Number(from.lng);
+    var end = Number(to.lat) + "," + Number(to.lng);
+    if (isIOS()) {
+      return "https://maps.apple.com/?" + (gps ? "" : "saddr=" + start + "&") + "daddr=" + end + "&dirflg=" + (mode === "walking" ? "w" : "d");
+    }
+    return "https://www.google.com/maps/dir/?api=1" + (gps ? "" : "&origin=" + start) + "&destination=" + end + "&travelmode=" + mode;
+  }
+  function walkUrl(target, from, allowCurrentLocation) {
+    return directionsUrl(from, target, "walking", allowCurrentLocation);
   }
   function routeUrl(a, b) {
-    if (!a || !b || a.lat == null || b.lat == null) return "";
-    if (isIOS()) return "https://maps.apple.com/?saddr=" + a.lat + "," + a.lng + "&daddr=" + b.lat + "," + b.lng + "&dirflg=r";
-    return "https://www.google.com/maps/dir/?api=1&origin=" + a.lat + "," + a.lng + "&destination=" + b.lat + "," + b.lng + "&travelmode=transit";
+    return directionsUrl(a, b, "transit", true);
   }
 
   /* ---------- Velden: fullscreen zoeken ---------- */
@@ -552,8 +554,10 @@
     if (n) {
       var last = document.createElement("p");
       last.className = "times-last";
+      var dayTimes = res.options.map(function (o) { return o.firstTime; }).sort(function (a, b) { return toMinUi(a) - toMinUi(b); });
       var later = unavailable.some(function (t) { return toMinUi(t) > toMinUi(lastTime(res)); });
-      last.textContent = "Laatste bus: " + lastTime(res) + (later ? " — daarna is er die dag geen aansluitende bus meer naar je bestemming" : " — daarna rijdt er die dag geen bus meer");
+      last.textContent = "Eerste bus: " + dayTimes[0] + " · Laatste bus: " + dayTimes[dayTimes.length - 1];
+      if (later) last.textContent += " — met latere bussen is er die dag geen aansluiting meer naar je bestemming";
       sec.appendChild(last);
     }
     return sec;
@@ -562,7 +566,7 @@
   function timeline(j) {
     var ol = document.createElement("ol");
     ol.className = "tl";
-    j.steps.forEach(function (s) {
+    j.steps.forEach(function (s, idx) {
       var li = document.createElement("li");
       li.className = "tl-step tl-" + s.type;
       if (s.type === "walk") {
@@ -607,20 +611,35 @@
           else t3.textContent = "Vanaf " + (fromName || "je vertrekpunt") + " naar " + stopName(toName);
         }
         pill.textContent = "Lopen";
-        pill.setAttribute("href", walkUrl(s.to, s.from));
+        var walkFrom = s.from, walkTo = s.to;
+        if (idx === 0 && state.result && validPoint(state.result.origin)) walkFrom = state.result.origin;
+        if (idx === j.steps.length - 1 && state.result && validPoint(state.result.dest)) walkTo = state.result.dest;
+        if (!validPoint(walkFrom)) {
+          for (var pi = idx - 1; pi >= 0; pi--) if (j.steps[pi].type === "bus") { walkFrom = j.steps[pi].exit; break; }
+        }
+        if (!validPoint(walkTo)) {
+          for (var ni = idx + 1; ni < j.steps.length; ni++) if (j.steps[ni].type === "bus") { walkTo = j.steps[ni].board; break; }
+        }
+        pill.setAttribute("href", walkUrl(walkTo, walkFrom, idx === 0 && !!(state.from && state.from.geo)));
         pill.setAttribute("aria-label", "Looproute naar " + (toName || "bestemming") + " openen in " + (isIOS() ? "Apple Kaarten" : "Google Maps"));
       } else if (s.type === "bus") {
         t2.textContent = s.label + (s.dir ? " (richting " + s.dir + ")" : "");
         t3.textContent = "Ritduur: " + (s.rideLabel || s.min) + " min · Stap in bij " + (s.board ? s.board.name : "");
         pill.textContent = s.label;
-        pill.setAttribute("href", stopUrl(s.board));
-        pill.setAttribute("aria-label", (s.board ? s.board.name : "Bushalte") + " openen in " + (isIOS() ? "Apple Kaarten" : "Google Maps"));
+        var board = s.board, exit = s.exit;
+        if (!validPoint(board) && idx > 0) board = j.steps[idx - 1].to || j.steps[idx - 1].at;
+        if (!validPoint(exit) && idx + 1 < j.steps.length) exit = j.steps[idx + 1].from;
+        pill.setAttribute("href", directionsUrl(board, exit, "driving", false));
+        pill.setAttribute("aria-label", "Busroute van " + (board ? board.name : "de opstaphalte") + " naar " + (exit ? exit.name : "de uitstaphalte") + " openen in " + (isIOS() ? "Apple Kaarten" : "Google Maps"));
       } else {
         t2.textContent = s.min + " min overstaptijd";
         t3.textContent = "Bij " + (s.at ? s.at.name : "de overstaphalte");
         pill.textContent = "Overstappen";
-        pill.setAttribute("href", stopUrl(s.at));
-        pill.setAttribute("aria-label", "Overstaphalte openen in " + (isIOS() ? "Apple Kaarten" : "Google Maps"));
+        var transferFrom = s.from, transferTo = s.at;
+        for (var ti = idx - 1; ti >= 0; ti--) if (j.steps[ti].type === "bus") { if (!validPoint(transferFrom)) transferFrom = j.steps[ti].exit; break; }
+        for (var tj = idx + 1; tj < j.steps.length; tj++) if (j.steps[tj].type === "bus") { if (!validPoint(transferTo)) transferTo = j.steps[tj].board; break; }
+        pill.setAttribute("href", walkUrl(transferTo, transferFrom, false));
+        pill.setAttribute("aria-label", "Looproute voor de overstap van " + (transferFrom ? transferFrom.name : "de aankomsthalte") + " naar " + (transferTo ? transferTo.name : "de volgende opstaphalte") + " openen in " + (isIOS() ? "Apple Kaarten" : "Google Maps"));
       }
       txt.appendChild(t2);
       txt.appendChild(t3);
