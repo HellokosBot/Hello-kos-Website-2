@@ -1037,7 +1037,7 @@ function addTraffic(T,scene,mat,O,sc){
 
   function makeRoute(k,coords,oneWay){
     // Keep Bodrum customs quay (blue circle) completely car- and scooter-free
-    coords=coords.filter(function(c){return !(c[0]>27.28764&&c[0]<27.28860&&c[1]>36.89715&&c[1]<36.89835)});
+    coords=coords.filter(function(c){return !(c[0]>27.28764&&c[0]<27.28860&&c[1]>36.89715&&c[1]<36.89835)&&!(c[0]>27.28702&&c[0]<27.28885&&c[1]>36.89298&&c[1]<36.89350)});
     if(coords.length<2)return;
     var pts=[];
     for(var i=0;i<coords.length;i++){
@@ -8481,6 +8481,525 @@ function addFerryPortAndBlueStar(T, scene, mat, O, sc, getGround, setGround) {
 }
 
 
+
+// === KOS-STAD HARBOR BOULEVARD & CENTER DETAILS ===
+function addKosBoulevardAndCenter(T, scene, mat, O, sc, getGround, setGround) {
+  function llToXZ(lng, lat) {
+    var m = maplibregl.MercatorCoordinate.fromLngLat([lng, lat], 0);
+    return [(m.x - O.x) / sc, (m.y - O.y) / sc];
+  }
+
+  function makeBuilder() {
+    var P = [], N = [], C = [], tmp = new T.Color();
+    function pushGeo(g, hex) {
+      g = g.index ? g.toNonIndexed() : g;
+      var p = g.attributes.position, n = g.attributes.normal;
+      if (!n) { g.computeVertexNormals(); n = g.attributes.normal; }
+      tmp.set(hex);
+      for (var i = 0; i < p.count; i++) {
+        P.push(p.getX(i), p.getY(i), p.getZ(i));
+        N.push(n.getX(i), n.getY(i), n.getZ(i));
+        C.push(tmp.r, tmp.g, tmp.b);
+      }
+      g.dispose();
+    }
+    function box(x, y, z, w, h, d, hex, ry, rx, rz) {
+      var g = new T.BoxGeometry(w, h, d);
+      if (rx) g.rotateX(rx);
+      if (rz) g.rotateZ(rz);
+      if (ry) g.rotateY(ry);
+      g.translate(x, y, z);
+      pushGeo(g, hex);
+    }
+    function cyl(x, y, z, rt, rb, h, seg, hex, rx, ry, rz) {
+      var g = new T.CylinderGeometry(rt, rb, h, seg || 8);
+      if (rx) g.rotateX(rx);
+      if (rz) g.rotateZ(rz);
+      if (ry) g.rotateY(ry);
+      g.translate(x, y, z);
+      pushGeo(g, hex);
+    }
+    function cone(x, y, z, r, h, seg, hex, ry) {
+      var g = new T.ConeGeometry(r, h, seg || 8);
+      if (ry) g.rotateY(ry);
+      g.translate(x, y, z);
+      pushGeo(g, hex);
+    }
+    function sphere(x, y, z, rx, ry, rz, hex) {
+      var g = new T.IcosahedronGeometry(1, 1);
+      g.scale(rx, ry, rz);
+      g.translate(x, y, z);
+      pushGeo(g, hex);
+    }
+    function beam(a, b, r, hex, seg) {
+      var dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2];
+      var len = Math.hypot(dx, dy, dz);
+      if (len < 1e-4) return;
+      var g = new T.CylinderGeometry(r, r, len, seg || 5);
+      var q = new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), new T.Vector3(dx / len, dy / len, dz / len));
+      g.applyMatrix4(new T.Matrix4().makeRotationFromQuaternion(q));
+      g.translate((a[0] + b[0]) * 0.5, (a[1] + b[1]) * 0.5, (a[2] + b[2]) * 0.5);
+      pushGeo(g, hex);
+    }
+    function toMesh(name, material) {
+      var g = new T.BufferGeometry();
+      g.setAttribute('position', new T.Float32BufferAttribute(P, 3));
+      g.setAttribute('normal', new T.Float32BufferAttribute(N, 3));
+      g.setAttribute('color', new T.Float32BufferAttribute(C, 3));
+      g.computeBoundingSphere();
+      var m = new T.Mesh(g, material || mat);
+      m.name = name;
+      m.frustumCulled = false;
+      return m;
+    }
+    return { box: box, cyl: cyl, cone: cone, sphere: sphere, beam: beam, toMesh: toMesh };
+  }
+
+  function addHarbourLamp(B, x, z, angle, doubleHead) {
+    var IRON = '#242B33', IRON_HI = '#37414D', GLOW = '#FFF6D6', CAP = '#1B2128';
+    B.cyl(x, 0.35, z, 0.14, 0.22, 0.70, 8, IRON);
+    B.cyl(x, 2.05, z, 0.055, 0.085, 3.10, 6, IRON);
+    B.cyl(x, 3.55, z, 0.11, 0.06, 0.18, 6, IRON_HI);
+    var sides = doubleHead ? [-1, 1] : [1];
+    var ca = Math.cos(angle || 0), sa = Math.sin(angle || 0);
+    for (var i = 0; i < sides.length; i++) {
+      var s = sides[i] * 0.44;
+      var lx = x + ca * s, lz = z + sa * s;
+      B.beam([x, 3.45, z], [lx, 3.74, lz], 0.032, IRON, 5);
+      B.cyl(lx, 3.94, lz, 0.16, 0.11, 0.36, 6, GLOW);
+      B.cone(lx, 4.20, lz, 0.20, 0.18, 6, CAP);
+    }
+  }
+
+  function addBollard(B, x, z) {
+    B.cyl(x, 0.10, z, 0.24, 0.28, 0.20, 8, '#D7CFC0');
+    B.cyl(x, 0.36, z, 0.13, 0.16, 0.44, 8, '#262D35');
+    B.cyl(x, 0.60, z, 0.18, 0.15, 0.12, 8, '#343D47');
+  }
+
+  function addBench(B, x, z, ry) {
+    var WOOD = '#9B6B43', IRON = '#272E36';
+    var ca = Math.cos(ry), sa = Math.sin(ry);
+    function lx(u, v) { return x + u * ca - v * sa; }
+    function lz(u, v) { return z + u * sa + v * ca; }
+    B.box(lx(0, 0), 0.46, lz(0, 0), 1.85, 0.08, 0.52, WOOD, -ry);
+    B.box(lx(0, -0.22), 0.78, lz(0, -0.22), 1.85, 0.34, 0.07, WOOD, -ry, -0.15);
+    B.box(lx(-0.74, 0), 0.24, lz(-0.74, 0), 0.09, 0.48, 0.50, IRON, -ry);
+    B.box(lx(0.74, 0), 0.24, lz(0.74, 0), 0.09, 0.48, 0.50, IRON, -ry);
+  }
+
+  function addPlanter(B, x, z, withFlowers, size) {
+    var s = size || 1;
+    B.cyl(x, 0.26 * s, z, 0.34 * s, 0.24 * s, 0.52 * s, 8, '#C86D4B');
+    B.cyl(x, 0.50 * s, z, 0.38 * s, 0.35 * s, 0.08 * s, 8, '#B65D3D');
+    B.sphere(x, 0.76 * s, z, 0.42 * s, 0.36 * s, 0.42 * s, '#4E7D44');
+    if (withFlowers) {
+      B.sphere(x + 0.16 * s, 0.88 * s, z + 0.12 * s, 0.22 * s, 0.20 * s, 0.22 * s, '#D6387B');
+      B.sphere(x - 0.15 * s, 0.84 * s, z - 0.10 * s, 0.18 * s, 0.17 * s, 0.18 * s, '#E24B8B');
+    }
+  }
+
+  function addParasolTable(B, x, z, canopyHex, square, radius) {
+    var r = radius || 1.35;
+    B.cyl(x, 0.06, z, 0.24, 0.26, 0.12, 8, '#464C54');
+    B.cyl(x, 1.35, z, 0.045, 0.05, 2.55, 6, '#D9D3C7');
+    if (square) {
+      B.cone(x, 2.66, z, r * 1.15, 0.44, 4, canopyHex, Math.PI / 4);
+      B.box(x, 2.40, z, r * 1.56, 0.10, r * 1.56, canopyHex);
+    } else {
+      B.cone(x, 2.68, z, r, 0.42, 8, canopyHex);
+    }
+    B.cyl(x, 0.74, z, 0.48, 0.48, 0.06, 8, '#EFE9DC');
+    B.box(x - 0.68, 0.44, z, 0.36, 0.06, 0.36, '#8B6242');
+    B.box(x - 0.82, 0.68, z, 0.06, 0.44, 0.36, '#8B6242');
+    B.box(x + 0.68, 0.44, z, 0.36, 0.06, 0.36, '#8B6242');
+    B.box(x + 0.82, 0.68, z, 0.06, 0.44, 0.36, '#8B6242');
+  }
+
+  function addBougainvilleaCluster(B, x, y, z, scale) {
+    var s = scale || 1;
+    B.sphere(x, y, z, 0.78 * s, 0.60 * s, 0.68 * s, '#46733E');
+    B.sphere(x + 0.38 * s, y + 0.20 * s, z + 0.26 * s, 0.56 * s, 0.48 * s, 0.52 * s, '#D82E78');
+    B.sphere(x - 0.34 * s, y + 0.14 * s, z - 0.20 * s, 0.50 * s, 0.44 * s, 0.48 * s, '#EC4C93');
+    B.sphere(x + 0.08 * s, y - 0.26 * s, z + 0.32 * s, 0.44 * s, 0.38 * s, 0.40 * s, '#C62068');
+  }
+
+  // Detailed Greek / Italianate waterfront facade facing local +Z
+  function addFacadeSegment(B, cx, cz, ry, W, H, D, opts) {
+    var wall = opts.wall || '#F5EFE2';
+    var trim = opts.trim || '#FFFFFF';
+    var shutter = opts.shutter || '#2C639E';
+    var awning = opts.awning || '#F6F0E4';
+    var awning2 = opts.awning2 || '#2D6DA3';
+    var roofCol = opts.roof || '#C96D4B';
+    var bays = opts.bays || 3;
+    var floors = opts.floors || 2;
+    var ca = Math.cos(ry), sa = Math.sin(ry);
+    function tx(u, v) { return cx + u * ca + v * sa; }
+    function tz(u, v) { return cz - u * sa + v * ca; }
+
+    B.box(tx(0, -D * 0.5), H * 0.5 - 0.15, tz(0, -D * 0.5), W, H + 0.5, D, wall, ry);
+    B.box(tx(0, -D * 0.5 + 0.12), H + 0.14, tz(0, -D * 0.5 + 0.12), W + 0.32, 0.28, D + 0.32, trim, ry);
+    B.box(tx(0, -D * 0.5), H + 0.44, tz(0, -D * 0.5), W + 0.16, 0.36, D + 0.16, roofCol, ry);
+    B.box(tx(0, 0.10), 3.65, tz(0, 0.10), W + 0.16, 0.18, 0.24, trim, ry);
+
+    var bayW = W / bays;
+    for (var i = 0; i <= bays; i++) {
+      var px = -W * 0.5 + i * bayW;
+      B.box(tx(px, 0.12), 1.85, tz(px, 0.12), 0.38, 3.70, 0.30, trim, ry);
+    }
+    for (var b = 0; b < bays; b++) {
+      var bx = -W * 0.5 + (b + 0.5) * bayW;
+      var ow = Math.min(bayW * 0.64, 2.35);
+      B.box(tx(bx, 0.06), 1.55, tz(bx, 0.06), ow, 3.05, 0.18, '#283645', ry);
+      B.box(tx(bx, 0.12), 3.16, tz(bx, 0.12), ow + 0.34, 0.24, 0.24, trim, ry);
+      var awnCol = (b % 2 === 0) ? awning : awning2;
+      B.box(tx(bx, 1.08), 3.12, tz(bx, 1.08), bayW * 0.92, 0.11, 2.15, awnCol, ry, 0.24);
+      B.box(tx(bx, 2.08), 2.76, tz(bx, 2.08), bayW * 0.92, 0.28, 0.08, awnCol, ry);
+    }
+
+    var floorH = (H - 3.75) / Math.max(1, floors);
+    for (var f = 0; f < floors; f++) {
+      var wy = 3.75 + (f + 0.52) * floorH;
+      for (var b2 = 0; b2 < bays; b2++) {
+        var ux = -W * 0.5 + (b2 + 0.5) * bayW;
+        B.box(tx(ux, 0.07), wy, tz(ux, 0.07), 1.12, 1.68, 0.14, '#2D4154', ry);
+        B.box(tx(ux, 0.10), wy + 0.90, tz(ux, 0.10), 1.38, 0.14, 0.18, trim, ry);
+        B.box(tx(ux, 0.12), wy - 0.88, tz(ux, 0.12), 1.38, 0.14, 0.22, trim, ry);
+        B.box(tx(ux - 0.78, 0.11), wy, tz(ux - 0.78, 0.11), 0.44, 1.66, 0.12, shutter, ry);
+        B.box(tx(ux + 0.78, 0.11), wy, tz(ux + 0.78, 0.11), 0.44, 1.66, 0.12, shutter, ry);
+        if (f === 0 && (b2 % 2 === 0 || bays <= 3)) {
+          var by = wy - 0.98;
+          B.box(tx(ux, 0.58), by, tz(ux, 0.58), Math.min(bayW * 0.78, 2.55), 0.16, 1.12, trim, ry);
+          var rw = Math.min(bayW * 0.76, 2.48);
+          B.box(tx(ux, 1.09), by + 0.52, tz(ux, 1.09), rw, 0.07, 0.07, '#222830', ry);
+          B.box(tx(ux - rw * 0.5, 0.58), by + 0.52, tz(ux - rw * 0.5, 0.58), 0.07, 0.07, 1.05, '#222830', ry);
+          B.box(tx(ux + rw * 0.5, 0.58), by + 0.52, tz(ux + rw * 0.5, 0.58), 0.07, 0.07, 1.05, '#222830', ry);
+          for (var p = -2; p <= 2; p++) {
+            B.box(tx(ux + p * (rw * 0.22), 1.09), by + 0.28, tz(ux + p * (rw * 0.22), 1.09), 0.045, 0.48, 0.045, '#222830', ry);
+          }
+        }
+      }
+    }
+  }
+
+  function buildPolyline(coords) {
+    var pts = coords.map(function (c) {
+      var xz = llToXZ(c[0], c[1]);
+      return { x: xz[0], z: xz[1], d: 0, c: c, nx: 0, nz: 0, dx: 1, dz: 0 };
+    });
+    for (var i = 0; i < pts.length; i++) {
+      if (i) pts[i].d = pts[i - 1].d + Math.hypot(pts[i].x - pts[i - 1].x, pts[i].z - pts[i - 1].z);
+      var a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)];
+      var dx = b.x - a.x, dz = b.z - a.z, l = Math.hypot(dx, dz) || 1;
+      pts[i].dx = dx / l; pts[i].dz = dz / l;
+      pts[i].nx = -dz / l; pts[i].nz = dx / l;
+    }
+    var total = pts[pts.length - 1].d;
+    function at(dist) {
+      dist = Math.max(0, Math.min(total, dist));
+      var lo = 0, hi = pts.length - 1;
+      while (hi - lo > 1) { var m = (lo + hi) >> 1; if (pts[m].d <= dist) lo = m; else hi = m; }
+      var a = pts[lo], b = pts[hi], t = (dist - a.d) / ((b.d - a.d) || 1);
+      var nx = a.nx + (b.nx - a.nx) * t, nz = a.nz + (b.nz - a.nz) * t, nl = Math.hypot(nx, nz) || 1;
+      var dx = b.x - a.x, dz = b.z - a.z, dl = Math.hypot(dx, dz) || 1;
+      return { x: a.x + dx * t, z: a.z + dz * t, nx: nx / nl, nz: nz / nl, dx: dx / dl, dz: dz / dl };
+    }
+    return { total: total, at: at };
+  }
+
+  var groundedGroups = [];
+  function mountBuilder(name, B, anchorLL, yOffset) {
+    var mesh = B.toMesh(name, mat);
+    scene.add(mesh);
+    groundedGroups.push({ obj: mesh, p: anchorLL, yOff: yOffset || 0, last: null });
+  }
+
+  // =========================================================================
+  // 1. HARBOUR PROMENADE FURNISHINGS (Akti Kountourioti & Akti Miaouli)
+  // =========================================================================
+  (function buildPromenade() {
+    var B = makeBuilder();
+    var kountourioti = buildPolyline([
+      [27.28990, 36.89471], [27.28955, 36.89459], [27.28904, 36.89449],
+      [27.28845, 36.89448], [27.28788, 36.89448], [27.28758, 36.89456],
+      [27.28710, 36.89485], [27.28660, 36.89517], [27.28638, 36.89538],
+      [27.28618, 36.89578]
+    ]);
+    for (var d = 8; d < kountourioti.total - 6; d += 18) {
+      var p = kountourioti.at(d);
+      addHarbourLamp(B, p.x + p.nx * 2.55, p.z + p.nz * 2.55, Math.atan2(p.nz, p.nx), false);
+    }
+    for (var d2 = 15; d2 < kountourioti.total - 10; d2 += 24) {
+      var p2 = kountourioti.at(d2);
+      addBench(B, p2.x + p2.nx * 3.15, p2.z + p2.nz * 3.15, Math.atan2(p2.dz, p2.dx));
+      addPlanter(B, p2.x + p2.nx * 3.15 + p2.dx * 1.45, p2.z + p2.nz * 3.15 + p2.dz * 1.45, true, 0.92);
+    }
+    for (var d3 = 6; d3 < kountourioti.total - 4; d3 += 12) {
+      var p3 = kountourioti.at(d3);
+      addBollard(B, p3.x + p3.nx * 4.45, p3.z + p3.nz * 4.45);
+    }
+
+    // Akti Miaouli seaside promenade (past Governor's Palace & Albergo Gelsomino)
+    var miaouli = buildPolyline([
+      [27.29145, 36.89476], [27.29210, 36.89448], [27.29275, 36.89416], [27.29338, 36.89384]
+    ]);
+    for (var dm = 6; dm < miaouli.total - 4; dm += 18) {
+      var pm = miaouli.at(dm);
+      var sx = -pm.nx, sz = -pm.nz;
+      addHarbourLamp(B, pm.x + sx * 1.9, pm.z + sz * 1.9, Math.atan2(sz, sx), false);
+      if (dm + 8 < miaouli.total - 4) {
+        var pb = miaouli.at(dm + 8);
+        addBench(B, pb.x - pb.nx * 2.2, pb.z - pb.nz * 2.2, Math.atan2(pb.dz, pb.dx));
+        addPlanter(B, pb.x - pb.nx * 2.2 + pb.dx * 1.4, pb.z - pb.nz * 2.2 + pb.dz * 1.4, true, 0.9);
+      }
+    }
+    for (var dc = 0; dc < miaouli.total - 3; dc += 4.5) {
+      var pc = miaouli.at(dc + 2.2);
+      B.box(pc.x - pc.nx * 3.1, 0.22, pc.z - pc.nz * 3.1, 4.4, 0.48, 0.36, '#E2DAC9', -Math.atan2(pc.dz, pc.dx));
+    }
+
+    mountBuilder('kos-boulevard-promenade', B, [27.2882, 36.8945], 0.04);
+  })();
+
+  // =========================================================================
+  // 2. AKTI KOUNTOURIOTI WATERFRONT FACADES & CAFE TERRACES (Land Side)
+  // =========================================================================
+  (function buildKountouriotiFacades() {
+    var B = makeBuilder();
+    // Dress the exact harbour-facing streetfront between HC_ROW (Witte Trappen) and HC_TOWN (Town Hall)
+    // Positioned right on the front building edge (lat 36.89432, facing harbour -Z, cleanly behind road!)
+    var specs = [
+      { ll: [27.28804, 36.89431], W: 14.2, H: 11.4, D: 5.5, wall: '#F7F1E3', shutter: '#2E6A9E', awning: '#F8F4EA', awning2: '#2B6AA0', roof: '#C96D4B', bays: 3, floors: 2, para: '#FAF6EC' },
+      { ll: [27.28820, 36.89431], W: 14.2, H: 10.6, D: 5.5, wall: '#EFE0BE', shutter: '#4D7347', awning: '#FAF5E8', awning2: '#C86646', roof: '#BF6243', bays: 3, floors: 2, para: '#E38863' },
+      { ll: [27.28836, 36.89431], W: 14.2, H: 11.8, D: 5.5, wall: '#FAF8F3', shutter: '#1F5C99', awning: '#2C6CA6', awning2: '#F8F4EA', roof: '#D27756', bays: 3, floors: 2, para: '#3B7BB5' },
+      { ll: [27.28852, 36.89431], W: 14.2, H: 10.8, D: 5.5, wall: '#F0DEC9', shutter: '#3B6E5C', awning: '#F6EFE2', awning2: '#D17A52', roof: '#C26646', bays: 3, floors: 2, para: '#FAF6EC' },
+      { ll: [27.28868, 36.89431], W: 14.0, H: 11.2, D: 5.5, wall: '#F5EAD3', shutter: '#256099', awning: '#FAF5E8', awning2: '#2B6AA0', roof: '#C96D4B', bays: 3, floors: 2, para: '#FAF6EC' }
+    ];
+    for (var i = 0; i < specs.length; i++) {
+      var sp = specs[i];
+      var xz = llToXZ(sp.ll[0], sp.ll[1]);
+      addFacadeSegment(B, xz[0], xz[1], Math.PI, sp.W, sp.H, sp.D, sp);
+      // Harbourfront sidewalk cafe terraces tucked right under the awnings (strictly clear of road!)
+      for (var t = -1; t <= 1; t += 2) {
+        addParasolTable(B, xz[0] + t * 3.4, xz[1] - 2.65, sp.para, i % 2 === 0, 1.24);
+      }
+      addPlanter(B, xz[0], xz[1] - 2.85, true, 0.90);
+      if (i % 2 === 0) addBougainvilleaCluster(B, xz[0] - sp.W * 0.44, 3.8, xz[1] - 0.35, 1.05);
+    }
+
+    // Harbour-curve land-side cafe terraces between Witte Trappen / Sitar and Dolfijnenplein
+    var westCurve = buildPolyline([
+      [27.28705, 36.89486], [27.28668, 36.89512], [27.28640, 36.89536], [27.28622, 36.89566]
+    ]);
+    var pCols = ['#FAF5EA', '#3675AD', '#FAF5EA', '#D47B56', '#FAF5EA', '#3675AD'];
+    var idx = 0;
+    for (var dw = 8; dw < westCurve.total - 6; dw += 13) {
+      var pw = westCurve.at(dw);
+      var tx = pw.x - pw.nx * 14.8, tz = pw.z - pw.nz * 14.8;
+      addParasolTable(B, tx, tz, pCols[idx % pCols.length], idx % 2 === 0, 1.26);
+      addPlanter(B, tx + pw.dx * 2.1, tz + pw.dz * 2.1, true, 0.88);
+      idx++;
+    }
+
+    mountBuilder('kos-boulevard-kountourioti', B, [27.2884, 36.8943], 0.04);
+  })();
+
+  // =========================================================================
+  // 3. AKTI MIAOULI WATERFRONT FACADES & SEASIDE TERRACES (beside Governor's Palace)
+  // =========================================================================
+  (function buildMiaouliFacade() {
+    var B = makeBuilder();
+    function dressMiaouliBlock(llA, llB, wall1, wall2, h1, h2) {
+      var aXZ = llToXZ(llA[0], llA[1]), bXZ = llToXZ(llB[0], llB[1]);
+      var cx = (aXZ[0] + bXZ[0]) * 0.5, cz = (aXZ[1] + bXZ[1]) * 0.5;
+      var dx = bXZ[0] - aXZ[0], dz = bXZ[1] - aXZ[1];
+      var span = Math.hypot(dx, dz) || 1;
+      var seaNx = dz / span, seaNz = -dx / span;
+      var faceRy = Math.atan2(seaNx, seaNz);
+
+      addFacadeSegment(B, cx - dx * 0.25, cz - dz * 0.25, faceRy, span * 0.48, h1, 6.2, {
+        wall: wall1, trim: '#FFFFFF', shutter: '#2F689B', awning: '#FAF6EC', awning2: '#2B6AA0', roof: '#C86B49', bays: 3, floors: 2
+      });
+      addFacadeSegment(B, cx + dx * 0.25, cz + dz * 0.25, faceRy, span * 0.48, h2, 6.2, {
+        wall: wall2, trim: '#FFFFFF', shutter: '#496E45', awning: '#D2744E', awning2: '#FAF6EC', roof: '#BD6040', bays: 3, floors: 2
+      });
+      for (var k = -1; k <= 1; k++) {
+        var u = k * (span * 0.30);
+        var px = cx + (dx / span) * u + seaNx * 2.95;
+        var pz = cz + (dz / span) * u + seaNz * 2.95;
+        addParasolTable(B, px, pz, k === 0 ? '#3172AB' : '#FAF6EC', true, 1.25);
+      }
+      addBougainvilleaCluster(B, cx + seaNx * 0.45, 3.8, cz + seaNz * 0.45, 1.1);
+    }
+    // Dress the bare beige waterfront block along Akti Miaouli (completely clear of Turks Badhuis & Governor's Palace!)
+    dressMiaouliBlock([27.29218, 36.89424], [27.29258, 36.89396], '#F8F2E4', '#EFE0C4', 10.4, 9.6);
+
+    mountBuilder('kos-boulevard-miaouli', B, [27.2920, 36.8942], 0.04);
+  })();
+
+  // =========================================================================
+  // 4. ELEFTHERIAS PLEIN (Natural Stone Mosaic Paving, Central Medallion, Cafes & Lamps)
+  // =========================================================================
+  (function buildEleftheriasSquare() {
+    var B = makeBuilder();
+    var c = llToXZ(27.28850, 36.89323);
+    var cx = c[0], cz = c[1];
+
+    // Light travertine-stone plaza deck (strictly bounded between Museum, Markthal, Casa del Fascio & Defterdar/Shadirvan)
+    B.box(cx - 1.0, 0.05, cz, 26.0, 0.14, 37.5, '#EDE5D4');
+    B.box(cx + 15.0, 0.05, cz + 12.2, 13.0, 0.14, 13.0, '#EDE5D4');
+
+    // Geometric stone border bands & diagonal inlays
+    B.box(cx - 1.0, 0.08, cz - 17.5, 24.5, 0.12, 1.0, '#D7CEBC');
+    B.box(cx - 1.0, 0.08, cz + 17.5, 24.5, 0.12, 1.0, '#D7CEBC');
+    B.box(cx - 12.8, 0.08, cz, 1.0, 0.12, 36.0, '#D7CEBC');
+    B.box(cx + 10.8, 0.08, cz, 1.0, 0.12, 36.0, '#D7CEBC');
+    B.box(cx - 1.0, 0.09, cz, 21.0, 0.10, 1.4, '#DDD4C2');
+    B.box(cx - 1.0, 0.09, cz, 1.4, 0.10, 33.0, '#DDD4C2');
+    B.box(cx - 1.0, 0.095, cz, 10.2, 0.10, 10.2, '#E4DCCB', Math.PI / 4);
+
+    // Central Ornamental Stone Medallion & Fountain Bowl (clear of Shadirvan)
+    var mx = cx - 1.2, mz = cz + 0.5;
+    B.cyl(mx, 0.14, mz, 3.35, 3.55, 0.22, 16, '#F4EFE4');
+    B.cyl(mx, 0.24, mz, 2.75, 2.85, 0.18, 16, '#DDD5C4');
+    B.cyl(mx, 0.34, mz, 1.65, 1.75, 0.26, 16, '#F7F3EA');
+    B.cyl(mx, 0.48, mz, 1.28, 1.28, 0.08, 16, '#6AC4D8');
+    B.cyl(mx, 0.72, mz, 0.28, 0.42, 0.52, 12, '#EAE2D2');
+    B.cyl(mx, 1.02, mz, 0.62, 0.32, 0.16, 12, '#F4EFE4');
+
+    var dirs = [0, Math.PI * 0.5, Math.PI, Math.PI * 1.5];
+    for (var i = 0; i < 4; i++) {
+      var a = dirs[i] + Math.PI * 0.25;
+      addPlanter(B, mx + Math.cos(a) * 4.35, mz + Math.sin(a) * 4.35, true, 1.08);
+      var ba = dirs[i];
+      addBench(B, mx + Math.cos(ba) * 4.85, mz + Math.sin(ba) * 4.85, -ba + Math.PI * 0.5);
+    }
+
+    // Eleftherias Cafe Terraces squarely on the stone plaza edge
+    var westCols = ['#FAF5EA', '#D8825D', '#FAF5EA', '#FAF5EA', '#D8825D'];
+    for (var w = 0; w < 5; w++) {
+      addParasolTable(B, cx - 10.2, cz - 11.0 + w * 5.5, westCols[w], true, 1.35);
+    }
+    for (var s = 0; s < 3; s++) {
+      addParasolTable(B, cx + 6.5 + s * 4.4, cz + 13.8, s === 1 ? '#3675AD' : '#FAF5EA', false, 1.28);
+    }
+
+    // 6 Ornate Double-Globe Plaza Streetlamps
+    var lampPts = [
+      [cx - 9.5, cz - 15.8], [cx + 7.5, cz - 15.8],
+      [cx - 9.5, cz + 15.8], [cx + 7.5, cz + 15.8],
+      [cx - 11.6, cz], [cx + 9.2, cz + 6.0]
+    ];
+    for (var l = 0; l < lampPts.length; l++) {
+      addHarbourLamp(B, lampPts[l][0], lampPts[l][1], 0, true);
+    }
+
+    mountBuilder('kos-eleftherias-square', B, [27.28850, 36.89323], 0.04);
+  })();
+
+  // =========================================================================
+  // 5. BARSTREET (NAFKLIROU) & OLD TOWN PEDESTRIAN ALLEYS
+  // =========================================================================
+  (function buildBarstreetAndOldTown() {
+    var B = makeBuilder();
+    function dressPedestrianAlley(coords, widthM, withFestoonLights) {
+      var poly = buildPolyline(coords);
+      // Warm limestone cobblestone alley paving
+      for (var ds = 0; ds < poly.total - 2; ds += 3.8) {
+        var ps = poly.at(ds + 1.9);
+        B.box(ps.x, 0.04, ps.z, 3.95, 0.12, widthM, (Math.floor(ds / 3.8) % 2 === 0) ? '#E3DBCA' : '#D9D0BE', -Math.atan2(ps.dz, ps.dx));
+      }
+      var wallCols = ['#FAF7F0', '#F3E3C3', '#EFE7D8', '#FAF7F0', '#EEDAC0'];
+      var shutCols = ['#1F5C99', '#3D7344', '#2A6EA6', '#467349', '#1F5C99'];
+      var awnCols  = ['#2868A0', '#FAF4E6', '#CC6B49', '#E6B856', '#2868A0'];
+      var halfW = widthM * 0.5 + 1.25;
+      var segIdx = 0;
+      for (var d = 5.5; d < poly.total - 4.5; d += 11.0) {
+        var p = poly.at(d);
+        for (var side = -1; side <= 1; side += 2) {
+          var fx = p.x + p.nx * (side * halfW);
+          var fz = p.z + p.nz * (side * halfW);
+          var inwardRy = Math.atan2(-side * p.nx, -side * p.nz);
+          var ci = (segIdx + (side > 0 ? 2 : 0)) % wallCols.length;
+          var ca = Math.cos(inwardRy), sa = Math.sin(inwardRy);
+          function tx(u, v) { return fx + u * ca + v * sa; }
+          function tz(u, v) { return fz - u * sa + v * ca; }
+
+          B.box(tx(0, -1.10), 3.3, tz(0, -1.10), 9.0, 6.8, 2.30, wallCols[ci], inwardRy);
+          B.box(tx(0, -1.05), 6.75, tz(0, -1.05), 9.2, 0.26, 2.45, '#C86D4B', inwardRy);
+          B.box(tx(-2.0, 0.08), 1.45, tz(-2.0, 0.08), 1.80, 2.85, 0.16, '#1E548C', inwardRy);
+          B.box(tx(2.0, 0.08), 1.45, tz(2.0, 0.08), 1.80, 2.85, 0.16, '#2D3A48', inwardRy);
+          B.box(tx(0, 0.85), 3.05, tz(0, 0.85), 8.2, 0.11, 1.75, awnCols[ci], inwardRy, 0.26);
+          for (var w = -1; w <= 1; w += 2) {
+            B.box(tx(w * 2.0, 0.09), 5.05, tz(w * 2.0, 0.09), 1.05, 1.48, 0.12, '#2B3E50', inwardRy);
+            B.box(tx(w * 2.0 - 0.70, 0.11), 5.05, tz(w * 2.0 - 0.70, 0.11), 0.38, 1.48, 0.10, shutCols[ci], inwardRy);
+            B.box(tx(w * 2.0 + 0.70, 0.11), 5.05, tz(w * 2.0 + 0.70, 0.11), 0.38, 1.48, 0.10, shutCols[ci], inwardRy);
+          }
+          addPlanter(B, tx(-3.4, 0.85), tz(-3.4, 0.85), (segIdx % 2 === 0), 0.86);
+          B.cyl(tx(1.7, 1.15), 0.76, tz(1.7, 1.15), 0.42, 0.42, 0.06, 8, '#A97A50');
+          B.cyl(tx(1.7, 1.15), 0.38, tz(1.7, 1.15), 0.06, 0.12, 0.72, 6, '#2A3038');
+          if ((segIdx + (side > 0 ? 1 : 0)) % 2 === 0) {
+            addBougainvilleaCluster(B, tx(side * 1.2, 0.58), 3.85, tz(side * 1.2, 0.58), 1.12);
+          }
+        }
+        if (withFestoonLights) {
+          var pNext = poly.at(Math.min(poly.total - 2, d + 7.2));
+          var aPt = [p.x - p.nx * (halfW - 0.1), 5.95, p.z - p.nz * (halfW - 0.1)];
+          var bPt = [pNext.x + pNext.nx * (halfW - 0.1), 5.95, pNext.z + pNext.nz * (halfW - 0.1)];
+          B.beam(aPt, bPt, 0.032, '#22282F', 4);
+          for (var k = 1; k <= 5; k++) {
+            var t = k / 6;
+            var sag = Math.sin(t * Math.PI) * 0.52;
+            var bx = aPt[0] + (bPt[0] - aPt[0]) * t;
+            var by = aPt[1] - sag;
+            var bz = aPt[2] + (bPt[2] - aPt[2]) * t;
+            B.sphere(bx, by - 0.14, bz, 0.14, 0.16, 0.14, '#FFF0A8');
+          }
+        }
+        segIdx++;
+      }
+    }
+
+    // 1) Barstreet (Nafklirou) — iconic festoon-lit nightlife & shopping lane centered on actual street west of Eleftherias
+    dressPedestrianAlley([
+      [27.28816, 36.89339], [27.28782, 36.89338], [27.28748, 36.89337], [27.28714, 36.89336]
+    ], 4.6, true);
+
+    // 2) Old Town main shopping & taverna lane running past Morouk Moskee & Agia Paraskevi
+    dressPedestrianAlley([
+      [27.28760, 36.89262], [27.28775, 36.89238], [27.28792, 36.89212]
+    ], 4.6, true);
+
+    // Extra lush bougainvillea & terracotta amphora accents around the Old Town heart (clear of existing old-town & Morouk models)
+    var otSpots = [
+      [27.28766, 36.89288], [27.28792, 36.89274], [27.28808, 36.89284], [27.28745, 36.89298]
+    ];
+    for (var j = 0; j < otSpots.length; j++) {
+      var oxz = llToXZ(otSpots[j][0], otSpots[j][1]);
+      addPlanter(B, oxz[0], oxz[1], true, 1.0);
+      addBougainvilleaCluster(B, oxz[0] + 0.6, 3.2, oxz[1] + 0.4, 1.05);
+    }
+
+    mountBuilder('kos-oldtown-barstreet', B, [27.2877, 36.8933], 0.04);
+  })();
+
+  var prevGround = getGround();
+  setGround(function () {
+    var ch = prevGround();
+    for (var i = 0; i < groundedGroups.length; i++) {
+      var g = groundedGroups[i];
+      var e = map.queryTerrainElevation(g.p) || 0;
+      if (g.last === null || Math.abs(e - g.last) > 0.02) {
+        g.last = e;
+        g.obj.position.y = e + g.yOff;
+        ch = true;
+      }
+    }
+    return ch;
+  });
+}
+
 // === BODRUM FERRY TERMINAL / CUSTOMS PIER, DEDDIE COMPLEX & 6 FAST FERRIES ===
 function addBodrumCustomsAndFerries(T, scene, mat, O, sc, getGround, setGround) {
  function toScene(lngLat) {
@@ -12253,6 +12772,7 @@ function buildIslandLandmarks(T){
   var layerObjects=scene.children.slice();
   var traffic=addTraffic(T,scene,mat,O,sc);
   addHarbourCornerModels(T,scene,sharedLmMat,O,sc,function(){return ground},function(fn){ground=fn});
+  addLayerGroup('landmarks',function(){addKosBoulevardAndCenter(T,scene,sharedLmMat,O,sc,function(){return ground},function(fn){ground=fn})});
   layerObjects=scene.children.slice();
   scene.children.forEach(function(o){
     if(o.name.indexOf('traffic-')===0)o.userData.hkLayer='traffic';
