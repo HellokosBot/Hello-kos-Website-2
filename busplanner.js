@@ -611,19 +611,35 @@
           approx = true;
           pts = stopPoints(leg.dir, leg.board, leg.exit);
         }
+        var nisLine = leg.line.id === "nisyros" || leg.line.id === "nisyros-vulkaan";
         if (pts.length >= 2) {
-          L.polyline(pts, { color: "#c62828", weight: 5 }).addTo(map);
+          if (leg.line.id === "nisyros-vulkaan") {
+            L.polyline(pts, { color: "#1c1b18", weight: 8, opacity: 1, lineCap: "butt", lineJoin: "round", dashArray: "8, 7", interactive: false }).addTo(map);
+            L.polyline(pts, { color: "#f57c00", weight: 5.5, opacity: 1, lineCap: "butt", lineJoin: "round", dashArray: "8, 7" }).addTo(map);
+          } else if (leg.line.id === "nisyros") {
+            L.polyline(pts, { color: "#0d47a1", weight: 5.5, opacity: 1, lineJoin: "round", lineCap: "round" }).addTo(map);
+          } else {
+            L.polyline(pts, { color: "#c62828", weight: 5 }).addTo(map);
+          }
           pts.forEach(function (p) { add(p[0], p[1]); });
         }
         [a, b].forEach(function (p) {
           if (!p || p.lat == null) return;
-          L.circleMarker([p.lat, p.lng], { radius: 7, color: "#fff", weight: 2, fillColor: "#1f8f93", fillOpacity: 1 }).bindTooltip(pname(p)).addTo(map);
+          var stopStyle = nisLine ? { radius: 7, color: leg.line.id === "nisyros" ? "#fff" : "#1c1b18", weight: 2, fillColor: leg.line.id === "nisyros" ? "#0d47a1" : "#f57c00", fillOpacity: 1 } : { radius: 7, color: "#fff", weight: 2, fillColor: "#1f8f93", fillOpacity: 1 };
+          L.circleMarker([p.lat, p.lng], stopStyle).bindTooltip(pname(p)).addTo(map);
           add(p.lat, p.lng);
         });
       });
       if (legs && legs.length) note.textContent = approx ? tx("routeApprox") : tx("routeReal");
       function mark(p, fill) {
         if (!p || p.lat == null) return;
+        var nisLeg = (legs || []).filter(function (l) { return l.line && (l.line.id === "nisyros" || l.line.id === "nisyros-vulkaan"); })[0];
+        if (nisLeg) {
+          var nv = nisLeg.line.id === "nisyros-vulkaan";
+          L.circleMarker([p.lat, p.lng], { radius: 8, color: nv ? "#1c1b18" : "#fff", weight: 2.5, fillColor: nv ? "#f57c00" : "#0d47a1", fillOpacity: 1, dashArray: nv ? "4 2" : null }).bindTooltip(pname(p)).addTo(map);
+          add(p.lat, p.lng);
+          return;
+        }
         L.circleMarker([p.lat, p.lng], { radius: 8, color: "#fff", weight: 2, fillColor: fill, fillOpacity: 1 }).bindTooltip(pname(p)).addTo(map);
         add(p.lat, p.lng);
       }
@@ -2160,6 +2176,9 @@
       var sw = el("span", "ans-swatch");
       sw.style.background = (hop.line && hop.line.color) || (hop.kind === "ktel" ? "#7a6b50" : "#1f8f93");
       badge.appendChild(sw);
+      if (hop.kind !== "ktel" && hop.line && (hop.line.id === "nisyros" || hop.line.id === "nisyros-vulkaan")) {
+        badge.className += hop.line.id === "nisyros" ? " nis-line nis-muni" : " nis-line nis-volc";
+      }
       badge.appendChild(document.createTextNode(hop.kind === "ktel" ? "KTEL" : (tx("line") + " " + (hop.line ? hop.line.number : ""))));
       metaRow.appendChild(badge);
     });
@@ -2270,7 +2289,7 @@
       return null;
     }).filter(Boolean);
     root.appendChild(buildMap(mapLegs, origin, dest, walks));
-    root.appendChild(legendBox());
+    root.appendChild(legendBox(hops));
     root.appendChild(tripActions());
     root.appendChild(againWrap());
   }
@@ -2289,6 +2308,9 @@
       var sw = el("span", "ans-swatch");
       sw.style.background = (hop.line && hop.line.color) || (hop.kind === "ktel" ? "#7a6b50" : "#1f8f93");
       badge.appendChild(sw);
+      if (hop.kind !== "ktel" && hop.line && (hop.line.id === "nisyros" || hop.line.id === "nisyros-vulkaan")) {
+        badge.className += hop.line.id === "nisyros" ? " nis-line nis-muni" : " nis-line nis-volc";
+      }
       badge.appendChild(document.createTextNode(hop.kind === "ktel" ? "KTEL" : (tx("line") + " " + (hop.line ? hop.line.number : ""))));
       metaRow.appendChild(badge);
     });
@@ -2318,12 +2340,18 @@
       return null;
     }).filter(Boolean);
     root.appendChild(buildMap(mapLegs, meta.origin, meta.dest, []));
-    root.appendChild(legendBox());
+    root.appendChild(legendBox(hops));
     root.appendChild(againWrap());
   }
-  function legendBox() {
+  function legendBox(hops) {
     var legend = el("div", "bus-legend");
     legend.innerHTML = '<span class="swatch walk"></span> ' + tx("legendWalk") + ' <span class="swatch bus"></span> ' + tx("legendBus");
+    var nis = (hops || []).filter(function (h) { return h.kind !== "ktel" && h.line && (h.line.id === "nisyros" || h.line.id === "nisyros-vulkaan"); })[0];
+    if (nis) {
+      var bus = legend.querySelector(".swatch.bus");
+      if (nis.line.id === "nisyros") bus.style.borderTop = "5px solid #0d47a1";
+      else bus.style.borderTop = "5px dashed #f57c00";
+    }
     return legend;
   }
   var hotelsPromise = null;
@@ -2677,7 +2705,7 @@
     return row;
   }
   function boot() {
-    fetch("data/bus/stadsbus.json?v=13").then(function (r) { return r.json(); }).then(function (json) {
+    fetch("data/bus/stadsbus.json?v=14").then(function (r) { return r.json(); }).then(function (json) {
       data = json;
       return loadKtel();
     }).then(function () {
@@ -2776,7 +2804,7 @@
   var KTEL_ALL_COLOR = "#d97706";
   var KTEL_NAMES = { kefalos: "Kos – Kefalos", kardamena: "Kos – Kardamena", marmari: "Kos – Marmari", pyli: "Kos – Pyli", zia: "Kos – Zia", tigaki: "Kos – Tigaki", airport: "Kos – Airport", citybus: "Citybus Kardamena" };
   var KTEL_AIRPORT = { nl: "Luchthaven", de: "Flughafen", en: "Airport", it: "Aeroporto", tr: "Havalimanı", es: "Aeropuerto" };
-  var LINE_COLOR = { "1": "#0f766e", "2": "#2563eb", "3": "#7c3aed", "4": "#16a34a", "5": "#dc2626", "6": "#db2777", "7": "#64748b", "nisyros": "#b45309", "nisyros-vulkaan": "#9a3412" };
+  var LINE_COLOR = { "1": "#0f766e", "2": "#2563eb", "3": "#7c3aed", "4": "#16a34a", "5": "#dc2626", "6": "#db2777", "7": "#64748b", "nisyros": "#0d47a1", "nisyros-vulkaan": "#f57c00" };
   var LINE_ORDER = ["1", "2", "3", "4", "5", "6", "7", "nisyros", "nisyros-vulkaan"];
   var KTEL_BY_ID = {};
   KTEL_LINES.forEach(function (k) { LINE_COLOR["K-" + k.id] = k.color; LINE_ORDER.push("K-" + k.id); KTEL_BY_ID[k.id] = k; });
@@ -2988,7 +3016,7 @@
     box.appendChild(el("p", "hkmap-pop-name", stop.name));
     var role = [];
     function roleText(word, keys) {
-      var nums = keys.filter(function (k) { return !isKtelKey(k); });
+      var nums = keys.filter(function (k) { return !isKtelKey(k); }).map(function (k) { return k === "nisyros" || k === "nisyros-vulkaan" ? lineLabel(k) : k; });
       var parts = [];
       if (nums.length) parts.push((nums.length > 1 ? MAPTX.linesL : MAPTX.lineL) + " " + nums.join(", "));
       var kk = keys.filter(isKtelKey);
@@ -3001,7 +3029,7 @@
     var badges = el("p", "hkmap-pop-badge");
     var dashedNote = false;
     stop.lines.forEach(function (k) {
-      var b = el("span", "hkmap-badge" + (lineDashed(k) ? " dashed" : ""), lineLabel(k));
+      var b = el("span", "hkmap-badge" + (lineDashed(k) ? " dashed" : "") + (k === "nisyros" ? " nis-badge-muni" : (k === "nisyros-vulkaan" ? " nis-badge-volc" : "")), lineLabel(k));
       b.style.setProperty("--lc", LINE_COLOR[k]);
       badges.appendChild(b);
       if (lineDashed(k)) dashedNote = true;
@@ -3030,7 +3058,8 @@
     var shown = shownLines(stop);
     var multi = shown.length > 1;
     var style = !multi && shown.length === 1 ? ' style="background:' + LINE_COLOR[shown[0]] + '"' : "";
-    return L.divIcon({ className: "hkmap-pin", html: '<span class="hkmap-pin-dot' + (multi ? " multi" : "") + on + '"' + style + '></span>', iconSize: [30, 30], iconAnchor: [15, 15], popupAnchor: [0, -12] });
+    var nis = !multi && shown.length === 1 ? (shown[0] === "nisyros" ? " nis-dot-muni" : (shown[0] === "nisyros-vulkaan" ? " nis-dot-volc" : "")) : "";
+    return L.divIcon({ className: "hkmap-pin", html: '<span class="hkmap-pin-dot' + (multi ? " multi" : "") + on + nis + '"' + style + '></span>', iconSize: [30, 30], iconAnchor: [15, 15], popupAnchor: [0, -12] });
   }
   function endIcon(L, stop) {
     var on = (stop.id === fromId || stop.id === toId) ? " on" : "";
@@ -3041,6 +3070,8 @@
     function addChip(k, kind) {
       if (keys.length && !activeLines[k]) return;
       var cls = "hkmap-chip " + kind, color = LINE_COLOR[k], text = k === "nisyros" ? "N" : (k === "nisyros-vulkaan" ? "V" : k);
+      if (k === "nisyros") cls += " nis-chip-muni";
+      if (k === "nisyros-vulkaan") cls += " nis-chip-volc";
       if (isKtelKey(k)) {
         cls += " kt";
         if (filtered) { cls += " two"; text = KTEL_BY_ID[k.slice(2)].short; }
@@ -3079,6 +3110,8 @@
       var b = el("button", "hkmap-pill");
       b.type = "button";
       b.setAttribute("data-key", k);
+      if (k === "nisyros") b.classList.add("nis-pill-muni");
+      if (k === "nisyros-vulkaan") b.classList.add("nis-pill-volc");
       b.setAttribute("aria-pressed", "false");
       var dot = el("i", "hkmap-pdot" + (lineDashed(k) ? " dashed" : ""));
       dot.style.setProperty("--lc", LINE_COLOR[k]);
@@ -3201,6 +3234,15 @@
         if (pts.length < 2) return;
         var opt = { color: rt.color, weight: keys.length === 1 ? 5.5 : 4.2, opacity: rt.dashed ? 0.78 : 0.92, lineJoin: "round", lineCap: "round", interactive: false, smoothFactor: 1 };
         if (rt.dashed) opt.dashArray = "6 6";
+        if (rt.key === "nisyros") opt.opacity = 1;
+        if (rt.key === "nisyros-vulkaan") {
+          opt.weight = keys.length === 1 ? 5.5 : 4.8;
+          opt.opacity = 1;
+          opt.dashArray = "8, 7";
+          opt.lineCap = "butt";
+          var casing = Object.assign({}, opt, { color: "#1c1b18", weight: opt.weight + 2.5 });
+          L.polyline(pts, casing).addTo(ui.lines);
+        }
         L.polyline(pts, opt).addTo(ui.lines);
         if (fitKey === rt.key || fitKey === "all") pts.forEach(function (p) { fitBounds.push(p); });
       });
@@ -3379,7 +3421,7 @@
       box.appendChild(el("p", "hkmap-pop-note", hx("near") + ": " + best.s.name + " · " + m + " m (~" + mins + " min)"));
       var badge = el("p", "hkmap-pop-badge");
       best.s.lines.forEach(function (k) {
-        var sp = el("span", "hkmap-badge" + (lineDashed(k) ? " dashed" : ""), lineLabel(k));
+        var sp = el("span", "hkmap-badge" + (lineDashed(k) ? " dashed" : "") + (k === "nisyros" ? " nis-badge-muni" : (k === "nisyros-vulkaan" ? " nis-badge-volc" : "")), lineLabel(k));
         sp.style.setProperty("--lc", LINE_COLOR[k]);
         badge.appendChild(sp);
       });
