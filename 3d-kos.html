@@ -1086,6 +1086,63 @@ function addTraffic(T,scene,mat,O,sc){
     return e;
   }
 
+  // Density is independent of the underlying OSM class: some mountain roads are tagged as major roads.
+  // Average metres between vehicles in each driving direction.
+  var DENSITY={
+    main:{name:'main',rank:4,spacing:45,gap:25},
+    west:{name:'main',rank:4,spacing:60,gap:25},
+    secondary:{name:'secondary',rank:3,spacing:130,gap:25},
+    local:{name:'local',rank:2,spacing:600,gap:120},
+    residential:{name:'local',rank:2,spacing:480,gap:100},
+    mountain:{name:'mountain',rank:1,spacing:2200,gap:380}
+  };
+  // Actual Kos–Kefalos road through Zipari, the Pyli junction, Antimachia and the airport.
+  var mainCorridor=[[27.28971,36.89455],[27.28905,36.89442],[27.28775,36.89442],[27.28652,36.89513],[27.28503,36.89381],[27.28352,36.89144],[27.28334,36.89141],[27.28332,36.8912],[27.28163,36.89026],[27.2793,36.88979],[27.27597,36.88997],[27.27292,36.88974],[27.2712,36.88994],[27.27042,36.88989],[27.26667,36.88896],[27.26355,36.88768],[27.26019,36.88721],[27.25925,36.88696],[27.25629,36.88575],[27.25397,36.88561],[27.25161,36.88519],[27.2485,36.88524],[27.24485,36.8844],[27.24244,36.88368],[27.23678,36.88162],[27.23385,36.88029],[27.23132,36.88012],[27.22882,36.8796],[27.22707,36.87883],[27.22373,36.87848],[27.22285,36.87824],[27.22128,36.87754],[27.22,36.87712],[27.21875,36.87694],[27.21577,36.87681],[27.21381,36.8766],[27.20792,36.87682],[27.20599,36.8765],[27.20418,36.87584],[27.20195,36.87545],[27.19992,36.87484],[27.19918,36.87484],[27.196,36.8753],[27.19429,36.87531],[27.19286,36.87514],[27.18897,36.87381],[27.18553,36.8724],[27.18277,36.87144],[27.18185,36.87124],[27.17938,36.87145],[27.17372,36.86939],[27.17144,36.86871],[27.1672,36.86815],[27.16499,36.86698],[27.16041,36.86585],[27.16006,36.86558],[27.15976,36.865],[27.15928,36.86462],[27.15102,36.86215],[27.14488,36.85985],[27.14184,36.85848],[27.13732,36.8559],[27.13389,36.85456],[27.13322,36.85412],[27.13207,36.85306],[27.13091,36.85144],[27.1295,36.84883],[27.12904,36.84835],[27.12774,36.84741],[27.12576,36.84371],[27.126,36.84201],[27.12551,36.84057],[27.12361,36.83919],[27.12292,36.83917],[27.1223,36.83953],[27.12188,36.83943],[27.1217,36.83924],[27.12161,36.83855],[27.12023,36.83706],[27.12022,36.83687],[27.12065,36.83648],[27.12081,36.83611],[27.12041,36.83518],[27.11989,36.83456],[27.11987,36.83422],[27.12071,36.83359],[27.1216,36.83335],[27.12255,36.83291],[27.12283,36.83252],[27.12271,36.83204],[27.12162,36.8314],[27.12001,36.83017],[27.11695,36.82825],[27.11621,36.82794],[27.11415,36.82762],[27.11356,36.82737],[27.11301,36.8267],[27.11208,36.82431],[27.11122,36.82311],[27.109,36.8209],[27.10727,36.81998],[27.10543,36.81835],[27.10497,36.8178],[27.10445,36.8165],[27.10404,36.81605],[27.1016,36.8148],[27.10083,36.81469],[27.09965,36.8148],[27.1007,36.8147],[27.10128,36.814],[27.10203,36.80758],[27.10194,36.80708],[27.10148,36.80642],[27.10055,36.8059],[27.09797,36.80511],[27.0976,36.80509],[27.09709,36.80531],[27.09683,36.80527],[27.09614,36.80453],[27.09121,36.80311],[27.09012,36.80323],[27.08807,36.80386],[27.08741,36.80447],[27.08611,36.80608],[27.08538,36.80654],[27.08465,36.80666],[27.08418,36.80658],[27.08246,36.80586],[27.08198,36.80552],[27.08164,36.8049],[27.08177,36.80416],[27.08511,36.79961],[27.08509,36.79914],[27.08418,36.79717],[27.08447,36.79652],[27.08625,36.79393],[27.08644,36.79279],[27.08638,36.79221],[27.08611,36.79172],[27.08557,36.79119],[27.07991,36.78794],[27.07828,36.78663],[27.07476,36.7831],[27.07445,36.78255],[27.07389,36.78085],[27.07342,36.78013],[27.06944,36.77677],[27.06908,36.77661],[27.06848,36.77658],[27.06673,36.77737],[27.05658,36.77825],[27.05346,36.77865],[27.05307,36.77858],[27.04919,36.77676],[27.04782,36.77624],[27.04183,36.77571],[27.03998,36.77573],[27.03666,36.77701],[27.03566,36.77729],[27.03436,36.77734],[27.03353,36.7772],[27.03146,36.77651],[27.03103,36.77627],[27.0303,36.77569],[27.0261,36.77148],[27.02471,36.77047],[27.0222,36.76897],[27.02145,36.76881],[27.01623,36.76831],[27.0152,36.76811],[27.01417,36.76772],[27.00128,36.7615],[26.99886,36.76058],[26.99796,36.75992],[26.99403,36.75991],[26.99357,36.75975],[26.99244,36.75894],[26.99084,36.75877],[26.98992,36.75789],[26.98825,36.75722],[26.98717,36.75611],[26.98665,36.7559],[26.98538,36.75572],[26.98376,36.75414],[26.98034,36.7515],[26.97112,36.74665],[26.96922,36.74541],[26.96891,36.7454],[26.96742,36.74614],[26.96572,36.74588],[26.96533,36.74566],[26.96477,36.74484],[26.96496,36.74461],[26.96544,36.74467],[26.96546,36.74449],[26.96527,36.74434],[26.96497,36.7443],[26.96424,36.74446],[26.96163,36.74307],[26.96121,36.74308],[26.96065,36.74333],[26.96036,36.74305],[26.96034,36.74402],[26.95892,36.74625],[26.95953,36.74668],[26.9604,36.74686]];
+  var mountainArea=[[27.160,36.851],[27.175,36.854],[27.190,36.862],[27.215,36.864],[27.240,36.870],[27.265,36.872],[27.285,36.871],[27.305,36.871],[27.330,36.869],[27.340,36.855],[27.330,36.825],[27.280,36.810],[27.220,36.795],[27.180,36.810],[27.172,36.825],[27.158,36.842]];
+  var MX=111320*Math.cos(36.85*Math.PI/180),MY=110574;
+  var corridorGrid=new Map();
+  for(var mi=1;mi<mainCorridor.length;mi++){
+    var ma=mainCorridor[mi-1],mb=mainCorridor[mi];
+    for(var mgx=Math.floor((Math.min(ma[0],mb[0])*MX-30)/250);mgx<=Math.floor((Math.max(ma[0],mb[0])*MX+30)/250);mgx++){
+      for(var mgy=Math.floor((Math.min(ma[1],mb[1])*MY-30)/250);mgy<=Math.floor((Math.max(ma[1],mb[1])*MY+30)/250);mgy++){
+        var mk=key(mgx,mgy);if(!corridorGrid.has(mk))corridorGrid.set(mk,[]);
+        corridorGrid.get(mk).push([ma,mb]);
+      }
+    }
+  }
+  function inMountain(c){
+    var inside=false;
+    for(var i=0,j=mountainArea.length-1;i<mountainArea.length;j=i++){
+      var a=mountainArea[i],b=mountainArea[j];
+      if((a[1]>c[1])!==(b[1]>c[1])&&c[0]<(b[0]-a[0])*(c[1]-a[1])/(b[1]-a[1])+a[0])inside=!inside;
+    }
+    return inside;
+  }
+  function onMainRoad(c,a,b){
+    var list=corridorGrid.get(key(Math.floor(c[0]*MX/250),Math.floor(c[1]*MY/250)));
+    if(!list)return false;
+    var ux=(b.c[0]-a.c[0])*MX,uy=(b.c[1]-a.c[1])*MY,ul=Math.hypot(ux,uy)||1;
+    for(var i=0;i<list.length;i++){
+      var p=list[i][0],q=list[i][1],vx=(q[0]-p[0])*MX,vy=(q[1]-p[1])*MY;
+      var px=(c[0]-p[0])*MX,py=(c[1]-p[1])*MY,l2=vx*vx+vy*vy;
+      var t=Math.max(0,Math.min(1,(px*vx+py*vy)/(l2||1)));
+      if(Math.hypot(px-t*vx,py-t*vy)<18&&Math.abs(ux*vx+uy*vy)/(ul*(Math.sqrt(l2)||1))>.78)return true;
+    }
+    return false;
+  }
+  function densityAt(rt,c,a,b){
+    if(onMainRoad(c,a,b))return c[0]<27.086?DENSITY.west:DENSITY.main;
+    if(inMountain(c))return DENSITY.mountain;
+    var isCity=city(c);
+    if(isCity&&rt.k>=3&&rt.k!==4)return DENSITY.main; // Busy entrances and main streets of Kos-stad
+    if(rt.k>=2)return DENSITY.secondary;
+    return isCity?DENSITY.residential:DENSITY.local;
+  }
+  function chunkAt(rt,d){
+    if(!rt.chunks||!rt.chunks.length)return null;
+    return rt.chunks[Math.max(0,Math.min(rt.chunks.length-1,Math.floor(d/140)))];
+  }
+
   function init(data,fallback){
     if(fallback){
       data.forEach(function(row){
@@ -1115,10 +1172,13 @@ function addTraffic(T,scene,mat,O,sc){
         var ca=rt.pts[i],cb=rt.pts[i+1],ct=(mid-ca.d)/((cb.d-ca.d)||1);
         var cc=[ca.c[0]+(cb.c[0]-ca.c[0])*ct,ca.c[1]+(cb.c[1]-ca.c[1])*ct];
         var ch={rt:rt,d0:d,d1:end,x:p0[0],z:p0[2],c:cc,index:Math.round(d/140),city:city(c),coast:coastal(c),active:false,slots:[],count:0};
-        var spacing=ch.city?(rt.k>=2?40:60):(rt.k>=3?70:rt.k===2?88:135);
+        ch.density=densityAt(rt,cc,ca,cb);
+        var spacing=ch.density.spacing;
         ch.spacing=spacing;
-        for(var s=d+spacing*(.15+rnd()*.5);s<end;s+=spacing*(.8+rnd()*.4))ch.slots.push(s);
-        if(!ch.slots.length&&end-d>25&&rnd()<(end-d)/spacing+.15)ch.slots.push(mid);
+        // Preserve fractional density on short road segments, especially on quiet roads.
+        var expected=(end-d)/spacing;
+        var count=Math.floor(expected)+(rnd()<expected-Math.floor(expected)?1:0);
+        for(var si=0;si<count;si++)ch.slots.push(d+(end-d)*(si+.15+rnd()*.7)/count);
         if(rt.len<35)ch.slots=ch.slots.slice(0,0);
         chunks.push(ch);if(!rt.chunks)rt.chunks=[];rt.chunks.push(ch);
         var gk=key(Math.floor(ch.x/500),Math.floor(ch.z/500));
@@ -1138,6 +1198,11 @@ function addTraffic(T,scene,mat,O,sc){
           var dot=(ux*vx+uz*vz)/(ul*vl);
           if(dot<-.75)return;
           var score=dot+(n.k===rt.k?.6:0)+(n.k>=2?.2:0);
+          var fromDensity=chunkAt(rt,rt.len-.1),toDensity=chunkAt(n,0);
+          if(fromDensity&&toDensity){
+            var diff=toDensity.density.rank-fromDensity.density.rank;
+            score+=diff===0?.65:diff<0?diff*.85:0;
+          }
           rt.next.push({rt:n,score:score});
         });
       }
@@ -1183,7 +1248,41 @@ function addTraffic(T,scene,mat,O,sc){
     var ns=v.rt.next;
     if(!ns.length)return null;
     if(ns.length===1||rnd()<.72)return ns[0].rt;
-    return ns[Math.min(ns.length-1,1+Math.floor(rnd()*(ns.length-1)))].rt;
+    // Occasional turns still happen, but quieter branches receive fewer vehicles.
+    var endChunk=chunkAt(v.rt,v.rt.len-.1),weights=[],total=0;
+    for(var i=1;i<ns.length;i++){
+      var ch=chunkAt(ns[i].rt,0);
+      var w=ch&&endChunk?Math.min(1,endChunk.density.spacing/ch.density.spacing):1;
+      weights.push(w);total+=w;
+    }
+    var pick=rnd()*total;
+    for(var j=0;j<weights.length;j++){pick-=weights[j];if(pick<=0)return ns[j+1].rt;}
+    return ns[ns.length-1].rt;
+  }
+
+  var quietGrid=new Map();
+  function indexQuiet(v){
+    var p=at(v.rt,v.d,false),k=key(Math.floor(p[0]/400),Math.floor(p[2]/400));
+    if(!quietGrid.has(k))quietGrid.set(k,[]);
+    quietGrid.get(k).push(v);
+  }
+  function quietCrowded(rt,d,density,self){
+    if(!density||density.rank>2)return false;
+    var p=at(rt,d,false),gap=density.gap*(self?.65:1);
+    var gx=Math.floor(p[0]/400),gz=Math.floor(p[2]/400);
+    for(var ix=-1;ix<=1;ix++)for(var iz=-1;iz<=1;iz++){
+      var list=quietGrid.get(key(gx+ix,gz+iz));
+      if(!list)continue;
+      for(var i=0;i<list.length;i++){
+        var o=list[i];
+        if(o===self||o.dead||o.retire)continue;
+        var ch=chunkAt(o.rt,o.d);
+        if(!ch||ch.density.name!==density.name)continue;
+        var op=at(o.rt,o.d,false);
+        if(Math.hypot(op[0]-p[0],op[2]-p[2])<gap)return true;
+      }
+    }
+    return false;
   }
 
   function laneFor(rt,po){
@@ -1194,7 +1293,7 @@ function addTraffic(T,scene,mat,O,sc){
   }
 
   function spawn(ch,d,instant){
-    if(V.length>=MAX||!freeAt(ch.rt,d))return false;
+    if(V.length>=MAX||!freeAt(ch.rt,d)||quietCrowded(ch.rt,d,ch.density,null))return false;
     var rt=ch.rt,r=rnd(),po;
     var scooterChance=ch.city?.34:ch.coast?.27:.13;
     if(rt.k>=3&&r<.065)po=bus;
@@ -1210,7 +1309,8 @@ function addTraffic(T,scene,mat,O,sc){
     var v={rt:rt,d:d,pool:po,speed:speed,desired:speed,lane:laneFor(rt,po),
       angle:null,age:instant?1:0,dead:false,fade:1,x:p[0],z:p[2],next:null,wait:0};
     v.next=chooseNext(v);
-    V.push(v);rt.vehicles.push(v);
+    v.density=ch.density;v.retire=0;
+    V.push(v);rt.vehicles.push(v);indexQuiet(v);
     var k=key(Math.floor(p[0]/30),Math.floor(p[2]/30));
     if(!spatial.has(k))spatial.set(k,[]);
     spatial.get(k).push({v:v,x:p[0],z:p[2]});
@@ -1252,7 +1352,7 @@ function addTraffic(T,scene,mat,O,sc){
           var pxMargin=Math.max(70,180*Math.pow(2,z)/62600);
           var onScreen=screen.x>-pxMargin&&screen.x<w+pxMargin&&screen.y>-pxMargin&&screen.y<h+pxMargin;
           if(onScreen&&ch.x>=minX-70&&ch.x<=maxX+70&&ch.z>=minZ-70&&ch.z<=maxZ+70&&ch.slots.length){
-            ch.dist=centerDist-ch.rt.k*35-(ch.city?80:0);
+            ch.dist=centerDist-ch.density.rank*180-(ch.city?40:0);
             ch.active=true;activeChunks.push(ch);
           }
         });
@@ -1289,6 +1389,14 @@ function addTraffic(T,scene,mat,O,sc){
       if(ch&&ch.active)ch.count++;
     });
 
+    // Prevent convoys on quiet roads when vehicles converge from different branches.
+    quietGrid.clear();
+    for(var qi=0;qi<V.length;qi++){
+      var qv=V[qi];if(qv.dead)continue;
+      var qc=chunkAt(qv.rt,qv.d);
+      if(qc&&!qv.retire&&quietCrowded(qv.rt,qv.d,qc.density,qv))qv.retire=.0001;
+      indexQuiet(qv);
+    }
     buildSpatial();
     // Multiple passes distribute vehicles across the view even when capped.
     for(var pass=0;pass<4&&V.length<MAX;pass++){
@@ -1426,6 +1534,21 @@ function addTraffic(T,scene,mat,O,sc){
           v.rt.vehicles.push(v);v.next=chooseNext(v);
         }else v.dead=true;
       }
+      if(!v.dead){
+        var current=chunkAt(v.rt,v.d),density=current&&current.density;
+        if(density&&v.density!==density){
+          var previous=v.density||density;
+          v.density=density;
+          if(!v.retire&&density.spacing>previous.spacing){
+            // Only a few vehicles continue from busier roads onto quieter stretches.
+            if(rnd()>previous.spacing/density.spacing)v.retire=.0001;
+          }
+        }
+        if(v.retire){
+          v.retire+=dt;
+          if(v.retire>=1)v.dead=true;
+        }
+      }
       // Resolve rare intersection deadlocks by fading the waiting vehicle out.
       if(v.wait>5)v.dead=true;
     }
@@ -1453,6 +1576,7 @@ function addTraffic(T,scene,mat,O,sc){
       else v.angle+=angleDiff(v.angle,angle)*Math.min(1,dt*9+dt*.0+(dt===0?1:0));
 
       var fade=Math.min(1,v.age);
+      if(v.retire)fade=Math.min(fade,Math.max(0,1-v.retire));
       if(!v.next)fade=Math.min(fade,Math.max(0,(rt.len-v.d)/12));
       if(v.wait>4)fade=Math.min(fade,Math.max(0,5-v.wait));
       fade=fade*fade*(3-2*fade);
