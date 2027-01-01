@@ -341,7 +341,8 @@ html, body { background: #efe2c6; color-scheme: light; }
   var el = document.getElementById("trainMap");
   if (!el || typeof L === "undefined") return;
 
-  var map = L.map(el, { scrollWheelZoom: false, zoomControl: true, attributionControl: true, zoomSnap: .25, dragging: !L.Browser.mobile });
+  var map = L.map(el, { scrollWheelZoom: false, zoomControl: false, attributionControl: true, zoomSnap: .25, dragging: !L.Browser.mobile });
+  L.control.zoom({position:"topright"}).addTo(map);
   L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
     maxZoom: 19, attribution: "&copy; OpenStreetMap"
   }).addTo(map);
@@ -369,6 +370,8 @@ html, body { background: #efe2c6; color-scheme: light; }
         var fits=DATA.parts.loop.every(function(c,i) {
           var q=map.project(L.latLng(c),z).subtract(target);
           var pad=(c.join()===DATA.points.A.join()||c.join()===DATA.points.B.join())?26:10;
+          var x=q.x+size.x/2,y=q.y+size.y/2;
+          if(x>size.x-50 && y<88)return false;
           return Math.abs(q.x)<size.x/2-pad && Math.abs(q.y)<size.y/2-pad;
         });
         if(fits) {
@@ -461,7 +464,7 @@ html, body { background: #efe2c6; color-scheme: light; }
 
   function drawLabels() {
     labelLayer.clearLayers();
-    occupied=[{x:0,y:0,w:44,h:82}];
+    occupied=[{x:map.getSize().x-44,y:0,w:44,h:82}];
     ["A","B"].forEach(function(k) {
       {
         var p=map.latLngToContainerPoint(DATA.points[k]);
