@@ -50,58 +50,259 @@
     return "https://www.google.com/maps/dir/?api=1&origin=" + a.lat + "," + a.lng + "&destination=" + b.lat + "," + b.lng + "&travelmode=transit";
   }
 
-  /* ---------- Velden ---------- */
+  /* ---------- Velden: fullscreen zoeken ---------- */
+  document.body.appendChild($("pickerPanel"));
+  document.body.appendChild($("waveModal"));
+  var picking = null;
+  var dialogTrigger = null;
+  var inertBefore = [];
   function fieldEls(which) {
-    return { input: $(which + "Input"), clear: $(which + "Clear"), hits: $(which + "Hits") };
+    return { input: $(which + "Input"), clear: $(which + "Clear") };
   }
   function setPlace(which, p) {
     state[which] = p;
     var f = fieldEls(which);
     f.input.value = p ? p.name : "";
     f.clear.hidden = !p;
-    f.hits.hidden = true;
     $("formMsg").hidden = true;
   }
-  function renderHits(which, q) {
-    var f = fieldEls(which);
-    var list = E.search(q);
-    f.hits.textContent = "";
+  function lockBackground(dialog) {
+    inertBefore = [];
+    Array.prototype.forEach.call(document.body.children, function (node) {
+      if (node === dialog || node.tagName === "SCRIPT") return;
+      inertBefore.push([node, node.inert]);
+      node.inert = true;
+    });
+    document.body.classList.add("bp-lock");
+  }
+  function unlockBackground() {
+    inertBefore.forEach(function (x) { x[0].inert = x[1]; });
+    inertBefore = [];
+    document.body.classList.remove("bp-lock");
+  }
+  function syncPickerViewport() {
+    var panel = $("pickerPanel");
+    if (panel.hidden) return;
+    var vv = window.visualViewport;
+    var height = vv ? vv.height : window.innerHeight;
+    var top = vv ? vv.offsetTop : 0;
+    panel.style.height = Math.round(height) + "px";
+    panel.style.top = Math.round(top) + "px";
+    panel.style.bottom = "auto";
+    panel.classList.toggle("compact", height < 560);
+  }
+  function closePicker() {
+    if (!picking) return;
+    $("pickerInput").blur();
+    $("pickerPanel").hidden = true;
+    picking = null;
+    unlockBackground();
+  }
+  function renderPicker() {
+    if (!picking || !E) return;
+    var which = picking;
+    var q = $("pickerInput").value.trim();
+    var list = E.browse(q);
+    var box = $("pickerList");
+    box.textContent = "";
+    $("pickerClear").hidden = !$("pickerInput").value;
+    $("pickerQuick").hidden = !!q;
+    $("pickerListTitle").textContent = q ? "Zoekresultaten" : "Populaire plaatsen en plekken";
     if (!list.length) {
       var none = document.createElement("p");
-      none.className = "hit-none";
+      none.className = "bp-picker-empty";
       none.textContent = "Geen plek gevonden";
-      f.hits.appendChild(none);
+      box.appendChild(none);
     }
-    list.forEach(function (p) {
-      var b = document.createElement("button");
-      b.type = "button";
-      b.className = "hit";
-      b.setAttribute("role", "option");
-      b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg><span></span>';
-      b.querySelector("span").textContent = p.name;
-      b.addEventListener("click", function () { setPlace(which, { id: p.id, name: p.name }); });
-      f.hits.appendChild(b);
-    });
-    f.hits.hidden = false;
+    // Render in batches so a broad one-letter search stays responsive.
+    var index = 0;
+    function more() {
+      var frag = document.createDocumentFragment();
+      var end = Math.min(index + (index === 0 ? 40 : 60), list.length);
+      for (; index < end; index++) {
+        (function (p) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "bp-picker-item";
+          b.setAttribute("role", "option");
+          b.setAttribute("data-id", p.id);
+          b.setAttribute("aria-selected", state[which] && state[which].id === p.id ? "true" : "false");
+          b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg><span class="bp-picker-name"></span>';
+          b.querySelector(".bp-picker-name").textContent = p.name;
+          if (p.kind === "Hotel") {
+            var k = document.createElement("span");
+            k.className = "bp-picker-kind";
+            k.textContent = p.kind;
+            b.appendChild(k);
+          }
+          b.addEventListener("click", function () {
+            setPlace(which, { id: p.id, name: p.name });
+            closePicker();
+          });
+          frag.appendChild(b);
+        })(list[index]);
+      }
+      box.appendChild(frag);
+    }
+    more();
+    pickerMore = more;
+    $("pickerScroll").scrollTop = 0;
+  }
+  var pickerMore = function () {};
+  function openPicker(which) {
+    if (!E || !document.body.classList.contains("ready")) return;
+    var panel = $("pickerPanel");
+    if (!panel.hidden) return;
+    fieldEls(which).input.blur();
+    picking = which;
+    $("pickerTitle").textContent = which === "from" ? "Vertrekpunt" : "Bestemming";
+    $("pickerGps").hidden = which !== "from";
+    $("pickerQuick").classList.toggle("single", which !== "from");
+    $("pickerInput").value = "";
+    panel.hidden = false;
+    lockBackground(panel);
+    renderPicker();
+    syncPickerViewport();
+    try { $("pickerInput").focus({ preventScroll: true }); }
+    catch (err) { $("pickerInput").focus(); }
   }
   function wireField(which) {
     var f = fieldEls(which);
-    f.input.addEventListener("focus", function () { renderHits(which, f.input.value.trim() === (state[which] && state[which].name) ? "" : f.input.value); });
-    f.input.addEventListener("input", function () {
-      state[which] = null;
-      f.clear.hidden = !f.input.value;
-      renderHits(which, f.input.value);
+    f.input.addEventListener("click", function () { openPicker(which); });
+    f.input.addEventListener("keydown", function (ev) {
+      if (ev.key === "Enter" || ev.key === " " || ev.key === "ArrowDown") {
+        ev.preventDefault();
+        openPicker(which);
+      }
     });
-    f.clear.addEventListener("click", function () {
-      setPlace(which, null);
-      f.input.focus();
+    f.clear.addEventListener("click", function () { setPlace(which, null); });
+  }
+  $("pickerBack").addEventListener("click", closePicker);
+  $("pickerInput").addEventListener("input", renderPicker);
+  $("pickerClear").addEventListener("pointerdown", function (ev) { ev.preventDefault(); });
+  $("pickerClear").addEventListener("click", function () {
+    $("pickerInput").value = "";
+    renderPicker();
+    $("pickerInput").focus({ preventScroll: true });
+  });
+  $("pickerInput").addEventListener("keydown", function (ev) {
+    if (ev.key === "Enter" && !ev.isComposing) {
+      ev.preventDefault();
+      var first = $("pickerList").querySelector(".bp-picker-item");
+      if ($("pickerInput").value.trim() && first) first.click();
+      else $("pickerInput").blur();
+    }
+  });
+  $("pickerScroll").addEventListener("scroll", function () {
+    var s = this;
+    if (s.scrollTop + s.clientHeight >= s.scrollHeight - 300) pickerMore();
+  });
+  $("pickerGps").addEventListener("click", function () {
+    closePicker();
+    $("gpsBtn").click();
+  });
+  $("pickerMap").addEventListener("click", function () {
+    var which = picking || "from";
+    closePicker();
+    $(which === "to" ? "mapToBtn" : "mapFromBtn").click();
+  });
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener("resize", syncPickerViewport);
+    window.visualViewport.addEventListener("scroll", syncPickerViewport);
+  }
+  window.addEventListener("resize", syncPickerViewport);
+
+  /* ---------- Zwaaien bij de bushalte ---------- */
+  var wavePromise = null;
+  var speaking = false;
+  function setSpeaking(on) {
+    speaking = on;
+    var b = $("waveSound");
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+    b.setAttribute("aria-label", on ? "Stop voorlezen" : "Tip voorlezen");
+    b.title = on ? "Stop voorlezen" : "Tip voorlezen";
+  }
+  function playWave() {
+    var v = $("waveVideo");
+    v.muted = true;
+    try { var p = v.play(); if (p && p.catch) p.catch(function () {}); } catch (err) {}
+  }
+  function openWave(trigger) {
+    dialogTrigger = trigger;
+    var modal = $("waveModal");
+    modal.hidden = false;
+    lockBackground(modal);
+    modal.querySelector(".bp-wave-content").scrollTop = 0;
+    $("waveClose").focus({ preventScroll: true });
+    var v = $("waveVideo");
+    if (v.getAttribute("src")) { playWave(); return; }
+    if (!wavePromise) {
+      wavePromise = fetch("data/bus/wave-video.json?v=1").then(function (r) {
+        if (!r.ok) throw new Error("video");
+        return r.json();
+      }).then(function (d) { return (d && d.src) || ""; }).catch(function () {
+        wavePromise = null;
+        return "";
+      });
+    }
+    wavePromise.then(function (src) {
+      if (!src) return;
+      v.src = src;
+      if (!modal.hidden) playWave();
     });
   }
-  document.addEventListener("click", function (ev) {
-    ["from", "to"].forEach(function (which) {
-      var f = fieldEls(which);
-      if (!f.hits.contains(ev.target) && ev.target !== f.input) f.hits.hidden = true;
-    });
+  function closeWave() {
+    var modal = $("waveModal");
+    if (modal.hidden) return;
+    $("waveVideo").pause();
+    if (speaking && window.speechSynthesis) window.speechSynthesis.cancel();
+    setSpeaking(false);
+    modal.hidden = true;
+    unlockBackground();
+    if (dialogTrigger) dialogTrigger.focus({ preventScroll: true });
+  }
+  ["waveStartBtn", "waveResultBtn"].forEach(function (id) {
+    $(id).addEventListener("click", function () { openWave(this); });
+  });
+  $("waveClose").addEventListener("click", closeWave);
+  $("waveModal").addEventListener("click", function (ev) { if (ev.target === this) closeWave(); });
+  $("waveSound").addEventListener("click", function () {
+    if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) return;
+    if (speaking) {
+      window.speechSynthesis.cancel();
+      setSpeaking(false);
+      return;
+    }
+    var text = $("waveP1").textContent + " " + $("waveP2Title").textContent + " " + $("waveP2").textContent;
+    var u = new SpeechSynthesisUtterance(text);
+    u.lang = "nl-NL";
+    u.onend = function () { setSpeaking(false); };
+    u.onerror = function () { setSpeaking(false); };
+    window.speechSynthesis.cancel();
+    setSpeaking(true);
+    window.speechSynthesis.speak(u);
+  });
+
+  document.addEventListener("keydown", function (ev) {
+    var dialog = !$("pickerPanel").hidden ? $("pickerPanel") : !$("waveModal").hidden ? $("waveModal") : null;
+    if (!dialog) return;
+    if (ev.key === "Escape") {
+      ev.preventDefault();
+      if (dialog.id === "pickerPanel") closePicker(); else closeWave();
+      return;
+    }
+    if (ev.key === "Tab") {
+      var items = Array.prototype.filter.call(dialog.querySelectorAll("button, input, video[controls]"), function (n) {
+        return !n.disabled && n.getClientRects().length > 0;
+      });
+      if (!items.length) return;
+      var first = items[0], last = items[items.length - 1];
+      if (ev.shiftKey && (document.activeElement === first || !dialog.contains(document.activeElement))) {
+        ev.preventDefault(); last.focus();
+      } else if (!ev.shiftKey && (document.activeElement === last || !dialog.contains(document.activeElement))) {
+        ev.preventDefault(); first.focus();
+      }
+    }
   });
 
   /* ---------- Datum / tijd ---------- */
@@ -454,6 +655,7 @@
 
   window.addEventListener("hk-preview-pick", function (ev) {
     var d = ev.detail || {};
+    if (picking) closePicker();
     if (!d.id || !E) return;
     var which = d.step === 2 ? "to" : "from";
     setPlace(which, { id: d.id, name: E.name(d.id) || d.name });

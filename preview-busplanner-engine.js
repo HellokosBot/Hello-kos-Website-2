@@ -4615,6 +4615,54 @@
       var seen = {};
       return found.filter(function (p) { var n = pname(p); if (seen[n]) return false; seen[n] = 1; return true; }).slice(0, 8).map(function (p) { return { id: p.id, name: nameOf(p.id) || pname(p), type: p.type || "" }; });
     },
+    browse: function (q) {
+      q = String(q || "").trim();
+      var found = [], seen = {};
+      function add(p, label) {
+        if (!p) return;
+        var n = label || nameOf(p.id) || pname(p);
+        var key = fold(n);
+        if (seen[key]) return;
+        seen[key] = 1;
+        found.push({ p: p, id: p.id, name: n, type: p.type || "" });
+      }
+      quickPicks().forEach(function (item) {
+        var p = place(item.id);
+        if (p) add(p, item.key ? tx(item.key) : pname(p));
+      });
+      ["kos-centrum", "lambi", "sight-marmari", "sight-mastichari", "antimachia", "pyli", "agios-fokas", "asklepion", "kart-marmari", "therma"].forEach(function (id) { add(place(id)); });
+      (data.places || []).forEach(function (p) { if (p.type === "place" || p.type === "beach") add(p); });
+      (data.places || []).forEach(function (p) { if (p.type === "sight") add(p); });
+      function isKos(x) { return x.p && x.p.area !== "nisyros" && !/^nisyros/.test(x.id); }
+      function out(x) {
+        var type = x.type;
+        var kind = type === "beach" ? "Strand" : type === "sight" ? "Bezienswaardigheid" : type === "shop" ? "Winkel" : x.hotel ? "Hotel" : "";
+        return { id: x.id, name: x.name, kind: kind };
+      }
+      if (!q) return found.filter(isKos).map(out);
+
+      (data.places || []).forEach(function (p) { add(p); });
+      (data.hotels || []).forEach(function (p) {
+        var before = found.length;
+        add(p);
+        if (found.length > before) found[found.length - 1].hotel = true;
+      });
+      var tokens = fold(q).split(/\s+/).filter(Boolean);
+      var fq = fold(q);
+      var result = [];
+      found.forEach(function (x, i) {
+        var bag = [x.name].concat(nameBag(x.p));
+        var folded = bag.map(function (s) { return fold(s); }).concat(bag.map(function (s) { return fold(s, "b"); }));
+        var ok = tokens.every(function (t) { return folded.some(function (s) { return s.indexOf(t) >= 0; }); });
+        if (!ok && q.length >= 2 && matches(x.p, q)) ok = true;
+        if (!ok) return;
+        var n = fold(x.name);
+        var rank = n === fq ? 0 : n.indexOf(fq) === 0 ? 1 : n.split(/[\s,()-]+/).some(function (w) { return w.indexOf(fq) === 0; }) ? 2 : n.indexOf(fq) >= 0 ? 3 : 4;
+        result.push({ x: x, rank: rank, i: i });
+      });
+      result.sort(function (a, b) { return a.rank - b.rank || a.i - b.i; });
+      return result.map(function (r) { return out(r.x); });
+    },
     locate: function (step, cb) {
       if (!navigator.geolocation) { cb(null, "Locatie is niet beschikbaar op dit toestel."); return; }
       navigator.geolocation.getCurrentPosition(function (pos) {
