@@ -27,6 +27,8 @@
   var outboundSnap = null;
   var outboundReady = null;
   var returnInfo = null;
+  var outboundInfo = null;
+  var returnPreview = null;
   var routeData = null;
   var routePromise = null;
   var ktelData = null;
@@ -1884,7 +1886,10 @@
       out.appendChild(el("p", "bus-none", tx("noSchedule")));
       out.appendChild(againWrap());
     } else renderAnswer(out);
-    if (planned && fromId && toId && schedule()) out.insertBefore(dirSwitch(), out.firstChild);
+    if (planned && fromId && toId && schedule()) {
+      computeReturnPreview();
+      out.insertBefore(compareBlock(), out.firstChild);
+    }
     out.appendChild(el("p", "bus-tip", tx("tip")));
     root.appendChild(markIn(out));
     afterRender();
@@ -2463,6 +2468,123 @@
     }
     return box;
   }
+
+  function swapEndsInPlace() {
+    var id = fromId; fromId = toId; toId = id;
+    var g = fromGeo; fromGeo = toGeo; toGeo = g;
+    var la = fromLat; fromLat = toLat; toLat = la;
+    var ln = fromLng; fromLng = toLng; toLng = ln;
+  }
+  function computeReturnPreview() {
+    returnPreview = null;
+    if (returnView || outboundReady == null || !fromId || !toId) return;
+    if (toId === "kart-kardamena" || fromId === "kart-kardamena") return;
+    var snap = endsSnapshot();
+    var savedForced = forced, savedSkip = skipLeg;
+    try {
+      swapEndsInPlace();
+      forced = null;
+      skipLeg = "";
+      var route = fieldName(1) + " → " + fieldName(2);
+      var meta = withSkip(buildHops(chosenClock().date));
+      if (meta.nisyrosCross || !meta.hops || !meta.hops.length) { returnPreview = { route: route, none: true }; return; }
+      var hops = meta.hops, dest = meta.dest, i;
+      for (i = 0; i < hops.length; i++) {
+        var nxt = hops[i + 1];
+        hops[i].walkAfter = nxt ? walkMinBetween(hops[i].exit, nxt.board) : walkMinBetween(hops[i].exit, dest);
+        hops[i].ride = hops[i].rideMin ? { min: hops[i].rideMin, label: String(hops[i].rideMin) } : (hops[i].exitAdjusted ? rideInfo(null, hops[i].board, hops[i].exit) : rideInfo(hops[i].line, hops[i].board, hops[i].exit));
+        if (hops[i].outOffset && hops[i].ride && hops[i].ride.min) {
+          var left = Math.max(1, hops[i].ride.min - hops[i].outOffset);
+          hops[i].ride = { min: left, label: String(left) };
+        }
+      }
+      var first = hops[0];
+      var all = sortedTimes(first.times);
+      var possible = all.filter(function (t) { return toMin(t) > outboundReady; });
+      first.chosen = possible[0] || "";
+      var cursor = first.chosen ? toMin(first.chosen) + ((first.ride && first.ride.min) || 0) + (first.walkAfter || 0) : null;
+      for (i = 1; i < hops.length; i++) {
+        if (cursor == null) { hops[i].chosen = ""; continue; }
+        var next = sortedTimes(hops[i].times).filter(function (t) { return toMin(t) >= cursor; });
+        hops[i].chosen = next[0] || "";
+        cursor = hops[i].chosen ? toMin(hops[i].chosen) + ((hops[i].ride && hops[i].ride.min) || 0) + (hops[i].walkAfter || 0) : null;
+      }
+      var lastHop = hops[hops.length - 1];
+      var arr = lastHop && lastHop.chosen ? fmtMin(toMin(lastHop.chosen) + ((lastHop.ride && lastHop.ride.min) || 0)) : "";
+      returnPreview = {
+        route: route,
+        ready: outboundReady,
+        all: all,
+        possible: possible,
+        chosen: first.chosen || "",
+        arr: first.chosen ? arr : "",
+        est: !!first.est
+      };
+    } catch (e) {
+      returnPreview = null;
+    } finally {
+      endsRestore(snap);
+      forced = savedForced;
+      skipLeg = savedSkip;
+    }
+  }
+  function cmpCol(back, title) {
+    var on = returnView === back;
+    var b = el("button", "cmp-col" + (on ? " on" : "") + (back ? " cmp-back" : " cmp-out"));
+    b.type = "button";
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+    var head = el("span", "cmp-head");
+    head.appendChild(el("span", "cmp-title", title));
+    if (on) head.appendChild(el("span", "cmp-check", "✓"));
+    b.appendChild(head);
+    b.addEventListener("click", function () { showDirection(back); });
+    return b;
+  }
+  function cmpLine(col, cls, text) {
+    if (text) col.appendChild(el("span", cls, text));
+  }
+  function compareBlock() {
+    var wrap = el("div", "cmp");
+    wrap.setAttribute("role", "group");
+    wrap.setAttribute("aria-label", tx("dirSwitch"));
+    var left = cmpCol(false, tx("dirOut"));
+    if (outboundInfo) {
+      cmpLine(left, "cmp-route", outboundInfo.route);
+      cmpLine(left, "cmp-time", outboundInfo.clock);
+      cmpLine(left, "cmp-meta", [outboundInfo.lines, outboundInfo.price].filter(Boolean).join(" · "));
+    } else {
+      var o = returnView && outboundSnap ? outboundSnap : null;
+      cmpLine(left, "cmp-route", returnView ? fieldName(2) + " → " + fieldName(1) : fieldName(1) + " → " + fieldName(2));
+    }
+    var right = cmpCol(true, tx("dirBack"));
+    var info = null, route = "";
+    if (returnView && returnInfo) {
+      info = { ready: returnInfo.ready, all: returnInfo.all, possible: returnInfo.possible, chosen: returnInfo.chosen, est: returnInfo.est, route: fieldName(1) + " → " + fieldName(2) };
+      var lh = null;
+      info.arr = "";
+    } else if (!returnView && returnPreview) {
+      info = returnPreview;
+    }
+    if (returnView) route = fieldName(1) + " → " + fieldName(2);
+    else if (returnPreview) route = returnPreview.route;
+    cmpLine(right, "cmp-route", route);
+    if (info && !info.none) {
+      var pre = info.est ? tx("approx") + " " : "";
+      if (info.possible.length) {
+        cmpLine(right, "cmp-time", tx("cmpNext") + " " + pre + showTime(info.possible[0]));
+        cmpLine(right, "cmp-meta", tx("cmpLast") + " " + pre + showTime(info.possible[info.possible.length - 1]));
+      } else if (info.all.length) {
+        cmpLine(right, "cmp-none", "⚠ " + tx("cmpNone"));
+        cmpLine(right, "cmp-meta", tx("cmpLastWas").replace("{time}", showTime(info.all[info.all.length - 1])));
+      } else {
+        cmpLine(right, "cmp-none", "⚠ " + tx("cmpNone"));
+      }
+    }
+    wrap.appendChild(left);
+    wrap.appendChild(el("span", "cmp-divider"));
+    wrap.appendChild(right);
+    return wrap;
+  }
   function renderAnswer(root) {
     if (toId === "kart-kardamena" || fromId === "kart-kardamena") {
       var msgs = {
@@ -2607,6 +2729,11 @@
     if (amounts.length) metaRow.appendChild(el("span", "ans-price", amounts.join(" + ")));
     main.appendChild(metaRow);
     main.appendChild(el("p", "ans-route", fieldName(1) + " \u2192 " + fieldName(2)));
+    if (!returnView) {
+      var lineNames = [];
+      Array.prototype.forEach.call(metaRow.querySelectorAll(".ans-line"), function (n) { lineNames.push(n.textContent); });
+      outboundInfo = { route: fieldName(1) + " \u2192 " + fieldName(2), clock: clock, lines: lineNames.join(" + "), price: amounts.join(" + ") };
+    }
     top.appendChild(main);
     top.appendChild(editAnswer());
     if (meta.skipped && meta.skipName) {
@@ -2619,6 +2746,7 @@
       });
       root.appendChild(back);
     }
+    top.classList.add("ans-top-dup");
     root.appendChild(top);
     var card = el("section", "ans-card");
     if (hops.length && !lastHop.chosen && !lastHop.nisyrosInfo && !(returnView && returnInfo && !returnInfo.possible.length)) card.appendChild(laterNote(chosenClock().date, false));
@@ -2704,15 +2832,7 @@
       if (mapsEnd) end.appendChild(mapsEnd);
     }
     step(walk1 ? 3 : 2, end);
-    if (returnView) {
-      markReturnChips(card);
-      var summary = returnSummary();
-      if (summary) root.appendChild(summary);
-      if (returnInfo && !returnInfo.possible.length) {
-        root.appendChild(card);
-        card = null;
-      }
-    }
+    if (returnView) markReturnChips(card);
     if (card) root.appendChild(card);
     var mapLegs = hops.map(function (h) {
       if (h.kind === "city" && h.line && h.dir) return { line: h.line, dir: h.dir, board: h.board && h.board.id, exit: h.exit && h.exit.id };
@@ -2750,6 +2870,7 @@
     main.appendChild(el("p", "ans-route", fieldName(1) + " \u2192 " + fieldName(2)));
     top.appendChild(main);
     top.appendChild(editAnswer());
+    top.classList.add("ans-top-dup");
     root.appendChild(top);
     var card = el("section", "ans-card");
     offHops.forEach(function (hop) {
