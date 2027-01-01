@@ -4823,6 +4823,15 @@
         else pvAddExtra({ id: "pv-map-hotel-" + i, type: "hotel", name: mh[0], lat: Number(mh[1]), lng: Number(mh[2]), aliases: [] });
       });
 
+      // Deze hotels staan in de hotelkaart, maar werden alleen als naburig hotel of bushalte getoond.
+      [[285, "Captain Yiannis", "Captain Yiannis"], [137, "Michelangelo Resort & Spa", "Michelangelo Resort & Spa"],
+       [333, "pelagos suites hotel", "Pelagos Suites Hotel"], [339, "Cosmopolitan Hotel", "Cosmopolitan Hotel"],
+       [341, "Aqua Blu Boutique Hotel", "Aqua Blu Boutique Hotel"]].forEach(function (item) {
+        var found = null;
+        (mapHotels || []).forEach(function (mh) { if (mh && mh[0] === item[1]) found = mh; });
+        if (!found) return;
+        pvAddExtra({ id: "pv-hotel-" + item[0], type: "hotel", name: item[2], lat: Number(found[1]), lng: Number(found[2]), aliases: [] });
+      });
       function marketKey(s) {
         return pvClean(s).replace(/bazaar/g, "bazar").replace(/zz/g, "z").replace(/vassilopoulos/g, "vasilopoulos");
       }
@@ -4863,6 +4872,26 @@
       pvAlias("kos-centrum", ["Kos-stad", "Kos stad", "Kos Town"]);
       pvAlias("airport", ["Vliegveld", "luchthaven", "airport", "Kos airport"]);
       pvAlias("kr-lido-tamtam", ["Lido Waterpark"]);
+      var cityHotel = place("hotel-way-440782129");
+      if (cityHotel) {
+        pvAlias(cityHotel.id, [pname(cityHotel), "Blue Lagoon City", "Blue Lagoon City Hotel", "Oscar Hotel"]);
+        cityHotel.pvName = "Blue Lagoon City Hotel";
+        // Officiële locatie van het hotel, Leof. El. Venizelou 73.
+        cityHotel.lat = 36.893231;
+        cityHotel.lng = 27.283775;
+      }
+      Object.keys(pvExtra).forEach(function (id) {
+        var p = pvExtra[id];
+        if (p.type === "hotel" && pvClean(pname(p)) === "blue lagoon ocean resort") {
+          pvAlias(id, [pname(p), "Blue Lagoon Ocean"]);
+          p.pvName = "Blue Lagoon Ocean";
+        }
+      });
+      ["hotel-way-429475906", "hotel-way-435314783"].forEach(function (id) {
+        if (place(id)) pvAlias(id, ["Blue Lagoon Resort Lambi", "Lambi"]);
+      });
+      pvAlias("hotel-node-1394666853", ["Blue Lagoon Village Kefalos", "Kefalos"]);
+
       pvClarifyNames();
       pvIndex = null;
       return true;
@@ -5013,6 +5042,74 @@
     return pname(p);
   }
 
+  // Herkenbare plaatsen en wijken voor de zoeklijst, afgeleid van de coördinaten.
+  var PV_SEARCH_AREAS = [
+    ["Kos-stad centrum", 36.89586, 27.28611], ["Kos-stad centrum", 36.89360, 27.28860],
+    ["Kos-stad", 36.89300, 27.27800], ["Kos-stad", 36.89350, 27.29600], ["Kos-stad", 36.89000, 27.30150],
+    ["Kos-stad", 36.89950, 27.28100], ["Kos-stad", 36.88700, 27.28600], ["Kos-stad", 36.88800, 27.29400],
+    ["Kos-stad", 36.88850, 27.30600], ["Kos-stad", 36.89980, 27.28800],
+    ["Lambi", 36.90923, 27.27975], ["Lambi", 36.91526, 27.27720], ["Lambi", 36.91185, 27.27231],
+    ["Lambi", 36.90800, 27.27000], ["Lambi", 36.90600, 27.26600], ["Lambi", 36.90360, 27.26660],
+    ["Lambi", 36.90350, 27.28250], ["Lambi", 36.90550, 27.28500], ["Lambi", 36.90300, 27.25970],
+    ["Lambi", 36.91000, 27.28300],
+    ["Platani", 36.88255, 27.26984], ["Kos-stad", 36.87929, 27.28382],
+    ["Marmaroto", 36.88531, 27.24967], ["Marmaroto", 36.88854, 27.26558],
+    ["Asklepion", 36.87567, 27.25716], ["Pigadaki", 36.88626, 27.25745],
+    ["Psalidi", 36.88119, 27.34041], ["Psalidi", 36.88513, 27.31588], ["Psalidi", 36.88600, 27.31000],
+    ["Psalidi", 36.88300, 27.32900], ["Psalidi", 36.87700, 27.34600], ["Psalidi", 36.87258, 27.34900],
+    ["Psalidi", 36.88100, 27.34200],
+    ["Agios Fokas", 36.85949, 27.35246], ["Agios Fokas", 36.85632, 27.34366], ["Agios Fokas", 36.86500, 27.35100],
+    ["Therma", 36.84608, 27.32280], ["Therma", 36.84470, 27.31716],
+    ["Zipari", 36.87669, 27.20695], ["Zipari", 36.88700, 27.21500], ["Zipari", 36.88050, 27.22500],
+    ["Linopotis", 36.87429, 27.19042], ["Linopotis", 36.86921, 27.17352],
+    ["Tigaki", 36.88944, 27.18331], ["Tigaki", 36.88980, 27.20400], ["Tigaki", 36.88300, 27.18500],
+    ["Tigaki", 36.88700, 27.16800], ["Tigaki", 36.89100, 27.23500],
+    ["Marmari", 36.87940, 27.14349], ["Marmari", 36.87406, 27.13694], ["Marmari", 36.87843, 27.15800],
+    ["Marmari", 36.86488, 27.12743], ["Marmari", 36.87260, 27.13994],
+    ["Mastichari", 36.85044, 27.07644], ["Mastichari", 36.85567, 27.11243], ["Mastichari", 36.84750, 27.07000],
+    ["Zia", 36.84611, 27.20411], ["Pyli", 36.84586, 27.15998],
+    ["Pyli", 36.83838, 27.18513], ["Pyli", 36.86481, 27.15983],
+    ["Marmaroto", 36.88142, 27.22796], ["Platani", 36.87535, 27.27750],
+    ["Platani", 36.87701, 27.28837], ["Platani", 36.85339, 27.22893],
+    ["Kardamena", 36.78366, 27.14302], ["Kardamena", 36.77464, 27.13403],
+    ["Kardamena", 36.76100, 27.11250], ["Kardamena", 36.75982, 27.10802],
+    ["Kardamena", 36.81300, 27.18100], ["Kardamena", 36.78700, 27.15000],
+    ["Antimachia", 36.80794, 27.09567], ["Antimachia", 36.80287, 27.12804],
+    ["Luchthaven", 36.80124, 27.09130],
+    ["Plaka", 36.78766, 27.06699], ["Kefalos", 36.74384, 26.96058],
+    ["Kefalos", 36.74700, 26.95600], ["Kefalos", 36.73576, 26.97136],
+    ["Kefalos", 36.75258, 26.98879], ["Kefalos", 36.75968, 27.00762],
+    ["Kefalos", 36.76871, 27.02073], ["Kefalos", 36.76726, 27.03202],
+    ["Kefalos", 36.77066, 27.05449], ["Kefalos", 36.77375, 26.96280],
+    ["Mandraki (Nisyros)", 36.61112, 27.13387], ["Pali (Nisyros)", 36.61804, 27.17140],
+    ["Emporios (Nisyros)", 36.60406, 27.17685], ["Nikia (Nisyros)", 36.57418, 27.17756]
+  ];
+  function pvSearchArea(p) {
+    if (!p) return "";
+    if (p.id === "airport") return "Luchthaven";
+    if (p.id === "hotel-way-440782129") return "Kos-stad centrum";
+    if (p.id === "hotel-way-429475906" || p.id === "hotel-way-435314783" || p.id === "bluelagoon-city") return "Lambi";
+    if (p.id === "bluelagoon-ocean") return "Psalidi";
+    if (p.id === "hotel-node-1394666853") return "Kefalos";
+    var point = p;
+    if (!pvValid(point) && p.nearestStop) point = place(p.nearestStop);
+    if (!pvValid(point)) return pvLocality(p) || "";
+    var nisyros = Number(point.lat) < 36.66;
+    var center1 = pvDistance(point, { lat: 36.89586, lng: 27.28611 });
+    var center2 = pvDistance(point, { lat: 36.89360, lng: 27.28860 });
+    if (!nisyros && Math.min(center1, center2) <= 750) return "Kos-stad centrum";
+    if (!nisyros && pvDistance(point, { lat: 36.80124, lng: 27.09130 }) <= 650) return "Luchthaven";
+    var best = null;
+    PV_SEARCH_AREAS.forEach(function (a) {
+      if ((a[1] < 36.66) !== nisyros || a[0] === "Kos-stad centrum" || a[0] === "Luchthaven") return;
+      var dy = (Number(point.lat) - a[1]) * 111195;
+      var dx = (Number(point.lng) - a[2]) * 111195 * Math.cos(Number(point.lat) * Math.PI / 180);
+      var d = Math.sqrt(dx * dx + dy * dy);
+      if (!best || d < best.d) best = { d: d, name: a[0] };
+    });
+    return best ? best.name : "";
+  }
+
   function pvBuildIndex() {
     var sig = (data.places || []).length + ":" + (data.hotels || []).length + ":" + Object.keys(pvExtra).length;
     if (pvIndex && pvIndex.sig === sig) return pvIndex;
@@ -5050,37 +5147,21 @@
     Object.keys(pvExtra).forEach(function (id) { add(pvExtra[id]); });
     (data.hotels || []).forEach(add);
 
-    var counts = {};
-    list.forEach(function (x) { counts[x.clean] = (counts[x.clean] || 0) + 1; });
     list.forEach(function (x) {
-      var detail = "";
-      if (x.p.pvAddress) detail = x.p.pvAddress;
-      else if (counts[x.clean] > 1 && pvValid(x.p)) {
-        var near = null;
-        if (x.p.nearestStop && x.p.nearestStop !== x.id) near = place(x.p.nearestStop);
-        if (!near || fold(pname(near)) === fold(x.name)) {
-          var all = (data.places || []).filter(function (p) {
-            return p.id !== x.id && pvValid(p) && !p.type && fold(pname(p)) !== fold(x.name);
-          });
-          var bd = Infinity;
-          all.forEach(function (p) {
-            var d = hav({ lat: Number(x.p.lat), lng: Number(x.p.lng) }, { lat: Number(p.lat), lng: Number(p.lng) });
-            if (d < bd) { bd = d; near = p; }
-          });
-          var ks = (ktelData && ktelData.stops) || {};
-          Object.keys(ks).forEach(function (id) {
-            var p = ks[id];
-            if (!pvValid(p) || id === x.id) return;
-            var nn = pname(Object.assign({ id: id }, p));
-            if (fold(nn) === fold(x.name)) return;
-            var d = hav({ lat: Number(x.p.lat), lng: Number(x.p.lng) }, { lat: Number(p.lat), lng: Number(p.lng) });
-            if (d < bd) { bd = d; near = Object.assign({ id: id }, p); }
-          });
+      var area = pvSearchArea(x.p);
+      var detail = area;
+      if (x.p.pvAddress) {
+        var street = String(x.p.pvAddress).split(",")[0].trim();
+        if (street && pvClean(street) !== pvClean(area) && !/^km \d+$/i.test(street)) {
+          detail = area ? area + " · " + street : street;
         }
-        if (near) detail = "Bij " + (nameOf(near.id) || pname(near));
       }
       x.detail = detail;
+      if (area) {
+        x.locationBag = pvClean(area);
+      }
     });
+
     pvIndex = { sig: sig, list: list };
     return pvIndex;
   }
@@ -5093,6 +5174,21 @@
     ["sight-marmari", "Marmari"], ["sight-mastichari", "Mastichari"],
     ["kefalos", "Kefalos"], ["harbour", "Haven Kos-stad"]
   ];
+
+  function pvArrivalMinute(c) {
+    var cursor = null;
+    for (var i = 0; i < c.hops.length; i++) {
+      var hop = c.hops[i];
+      if (!hop.chosen) return null;
+      var start = toMin(hop.chosen);
+      if (cursor !== null && start < cursor % 1440) start += (Math.floor(cursor / 1440) + 1) * 1440;
+      else if (cursor !== null) start += Math.floor(cursor / 1440) * 1440;
+      cursor = start + ((hop.ride && hop.ride.min) || 0);
+    }
+    var last = c.hops[c.hops.length - 1];
+    if (last && last.exit) cursor += pvWalk(last.exit, c.dest);
+    return cursor;
+  }
 
   window.HKPreviewBus = {
     ready: function () {
@@ -5154,6 +5250,13 @@
           var joined = fq.replace(/\s+/g, "");
           if (joined.length >= 5) ok = x.bag.some(function (s) { return s.replace(/\s+/g, "").indexOf(joined) >= 0; });
         }
+        if (!ok && x.locationBag && tokens.length > 1) {
+          ok = tokens.every(function (t) {
+            return x.locationBag.indexOf(t) >= 0 ||
+              x.bag.some(function (s) { return s.indexOf(t) >= 0; });
+          });
+        }
+        if (!ok && x.locationBag === fq) ok = true;
         if (!ok) return;
         var n = x.clean;
         var rank = n === fq ? 0 : n.indexOf(fq) === 0 ? 1 :
@@ -5210,10 +5313,28 @@
         var c = pvCompute(dateStr, t);
         if (!c.ok) return;
         var j = pvJourney(c);
+        if (j && opts.mode === "arrive") j.arrivalMinute = pvArrivalMinute(c);
         if (j && j.firstTime === t) out.options.push(j);
         else out.unavailable.push(t);
       });
       out.boardName = base.hops[0].board ? pname(base.hops[0].board) : "";
+      if (opts.mode === "arrive") {
+        var target = toMin(opts.time);
+        out.mode = "arrive";
+        out.arrivalTarget = opts.time;
+        best = null;
+        out.options.forEach(function (option) {
+          if (option.arrivalMinute == null || option.arrivalMinute > target) return;
+          if (!best || toMin(option.firstTime) > toMin(best.firstTime) ||
+              (toMin(option.firstTime) === toMin(best.firstTime) && option.arrivalMinute < best.arrivalMinute)) best = option;
+        });
+        out.nextArrival = null;
+        if (!best && out.options.length) {
+          out.nextArrival = out.options.slice().sort(function (a, b) {
+            return a.arrivalMinute - b.arrivalMinute || toMin(a.firstTime) - toMin(b.firstTime);
+          })[0];
+        }
+      }
       out.best = best;
       out.noMore = !best;
       if (!best) {
