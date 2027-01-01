@@ -460,7 +460,8 @@ a.book-btn { text-decoration: none; }
   .zia-card .card-title { font-size: .96rem; }
 }
 
-.nf-status { position: absolute; top: 12px; left: 9px; z-index: 6; display: flex; flex-wrap: nowrap; gap: 5px; max-width: calc(100% - 58px); pointer-events: none; }
+.nf-status { position: absolute; top: 10px; left: 10px; right: 58px; width: auto; z-index: 6; display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: flex-start; gap: 6px; max-width: calc(100% - 68px); box-sizing: border-box; pointer-events: none; }
+.nf-status > .nf-pill { flex: 0 0 auto; max-width: 100%; min-width: 0; box-sizing: border-box; }
 .nf-pill { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px 3px 3px; border-radius: 999px; font-size: .68rem; font-weight: 700; line-height: 1; white-space: nowrap; color: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.22); }
 .nf-pill .nf-pip { width: 15px; height: 15px; border-radius: 50%; background: #fff; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; }
 .nf-pill .nf-pip svg { display: block; width: 11px; height: 11px; }
@@ -705,7 +706,7 @@ p.nf-veh { margin: 0 0 4px; }
     <section id="nisyrosFerryInfo" hidden>
       <h4>Auto- &amp; passagiersferry vanuit Kos-stad</h4>
       <p>Blue Star Ferries, SAOS en ANEM nemen passagiers, auto’s en scooters/motoren mee. Op de kaart staan de vaardagen en tijden van de komende week apart voor <strong>Heen (Kos → Nisyros)</strong> en <strong>Terug (Nisyros → Kos)</strong>. Kijk goed naar de terugvaart: die vaart niet op elke dag dat er een heenvaart is.</p>
-      <p>Een auto kost ongeveer €35–€85 enkele reis, een scooter of motor ongeveer €15–€35. Dit zijn schattingen, bovenop het passagiersticket. De prijs verschilt per maatschappij. Met je eigen auto of scooter rijd je op Nisyros van de boot af naar de krater; bij de krater zelf parkeer je gratis.</p>
+      <p>Een normale personenauto (eigen auto of huurauto) kost vanaf ongeveer €9 enkele reis, een scooter of motor vanaf ongeveer €2,50 enkele reis. De prijs hangt af van de grootte van het voertuig en de rederij. Dit komt bovenop het passagiersticket. <strong>Een fiets mag gratis mee op Blue Star Ferries.</strong> Met je eigen auto of scooter rijd je op Nisyros van de boot af naar de krater; bij de krater zelf parkeer je gratis.</p>
     </section>
     <section>
       <h4>Vulkaanbus vanaf de haven van Mandraki</h4>
@@ -968,7 +969,7 @@ window.HK_NISYROS = {
       "facts": [
         [
           "Dagen",
-          "Op aanvraag"
+          "Maandag, woensdag & vrijdag"
         ],
         [
           "Vertrek & terugkomst",
@@ -1013,7 +1014,15 @@ window.HK_NISYROS = {
           "commissionValue": null
         }
       ],
-      "days": null,
+      "days": {
+        "mon": true,
+        "tue": false,
+        "wed": true,
+        "thu": false,
+        "fri": true,
+        "sat": false,
+        "sun": false
+      },
       "slots": [],
       "includes": "Inbegrepen: Hoteltransfer en retourboot",
       "note": "",
@@ -1061,20 +1070,20 @@ window.HK_NISYROS = {
           "shortPrice": "€6–€12"
         },
         {
-          "label": "Auto",
+          "label": "Personenauto",
           "amount": null,
-          "priceText": "ca. €35–€85",
+          "priceText": "vanaf €9",
           "commissionType": null,
           "commissionValue": null,
-          "shortPrice": "€35–€85"
+          "shortPrice": "vanaf €9"
         },
         {
           "label": "Scooter/motor",
           "amount": null,
-          "priceText": "ca. €15–€35",
+          "priceText": "vanaf €2,50",
           "commissionType": null,
           "commissionValue": null,
-          "shortPrice": "€15–€35"
+          "shortPrice": "vanaf €2,50"
         },
         {
           "label": "",
@@ -1093,6 +1102,7 @@ window.HK_NISYROS = {
       "includesVolcanoBus": false,
       "includesCraterEntry": false,
       "transportIncluded": "Enkele overtocht (Kos-stad – Mandraki)",
+      "priceNote": "Voertuigprijs hangt af van grootte en rederij. Fiets gratis mee op Blue Star Ferries.",
       "optionalBus": "Vervoer op Nisyros",
       "schedule": ""
     },
@@ -1292,11 +1302,19 @@ window.HK_DICT = window.HK_PAGE;
     }).join("") + "</ul>" : '<p class="zf-note">' + esc(tr("onRequest")) + '</p>';
     return html;
   }
+  function hotelDaysText(days) {
+    var names = { mon: "maandag", tue: "dinsdag", wed: "woensdag", thu: "donderdag", fri: "vrijdag", sat: "zaterdag", sun: "zondag" };
+    var on = DAY_KEYS.filter(function (d) { return days && days[d] === true; }).map(function (d) { return names[d]; });
+    if (!on.length) return "Geen vaardagen";
+    var text = on.length === 1 ? on[0] : on.slice(0, -1).join(", ") + " & " + on[on.length - 1];
+    return text.charAt(0).toUpperCase() + text.slice(1);
+  }
   function factsHtml(op) {
     var facts = op.facts || [];
     if (!facts.length) return "";
     return '<dl class="nf-facts">' + facts.map(function (f) {
-      var val = String(f[1]).split('\n').map(esc).join('<br>');
+      var value = op.id === "dagexcursie-hotelophalen" && f[0] === "Dagen" && op.days ? hotelDaysText(op.days) : f[1];
+      var val = String(value).split('\n').map(esc).join('<br>');
       var info = false ? '<button type="button" class="nf-info" data-info="1" data-no-swipe="1" aria-haspopup="dialog" aria-controls="nisyrosInfo" aria-label="Informatie over vervoer naar de vulkaan en Nikia"><span aria-hidden="true">i</span></button>' : '';
       return '<div' + (info ? ' class="nf-has-info"' : (f[2] ? ' class="nf-wide"' : '')) + '><dt>' + esc(f[0]) + '</dt><dd>' + val + '</dd>' + info + '</div>';
     }).join("") + "</dl>";
