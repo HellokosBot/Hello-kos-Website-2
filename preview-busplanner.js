@@ -490,6 +490,8 @@
     state.time = pickerTime();
     var res = E.plan({ mode: state.mode, fromId: state.from.id, toId: state.to.id, date: state.date, time: state.time, fromGeo: !!state.from.geo, fromLat: state.from.lat, fromLng: state.from.lng, toGeo: !!state.to.geo, toLat: state.to.lat, toLng: state.to.lng });
     state.result = res;
+    state.searched = { from: Object.assign({}, state.from), to: Object.assign({}, state.to), date: state.date, time: state.time };
+    state.ret = null;
     state.chosen = res.best ? res.best.firstTime : null;
     renderResult();
     startScreen.hidden = true;
@@ -542,6 +544,387 @@
     return card;
   }
 
+  function taxiTip(res, j, target, prefix) {
+    var show = false;
+    function longWalk(steps) {
+      var continuous = 0;
+      return (steps || []).some(function (st) {
+        if (st.type === "walk") continuous += Number(st.min) || 0;
+        else continuous = 0;
+        return continuous > 35;
+      });
+    }
+    if (res.reason === "walk" && res.walkingOnly) {
+      show = Number(res.walkingOnly.min) > 35;
+    } else if (res.reason === "nisyros" || res.reason === "same") {
+      show = false;
+    } else if (!res.ok || !res.best) {
+      show = true;
+    } else {
+      show = longWalk((j || res.best).steps);
+    }
+    if (!show) return;
+    var card = document.createElement("aside");
+    card.className = "card bp-taxi-tip";
+    card.id = prefix ? prefix + "TaxiTip" : "taxiTip";
+    card.setAttribute("aria-label", "Taxi");
+    var p = document.createElement("p");
+    p.textContent = "Op dit tijdstip of traject rijdt er geen directe bus dichtbij — een taxi is dan vaak sneller en makkelijker.";
+    card.appendChild(p);
+    var link = document.createElement("a");
+    link.id = prefix ? prefix + "TaxiTipLink" : "taxiTipLink";
+    link.className = "bp-taxi-link";
+    link.href = "taxi.html";
+    link.textContent = "Bekijk taxi-informatie";
+    card.appendChild(link);
+    (target || $("resultBody")).appendChild(card);
+  }
+
+  /* ---------- Terugreis ---------- */
+  function returnClock(mins) {
+    var m = ((mins % 1440) + 1440) % 1440;
+    return pad(Math.floor(m / 60)) + ":" + pad(m % 60);
+  }
+  function returnEl(tag, cls, text) {
+    var node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text != null) node.textContent = text;
+    return node;
+  }
+  function returnBus(j) {
+    if (!j) return null;
+    var buses = j.steps.filter(function (s) { return s.type === "bus"; });
+    return buses.filter(function (s) { return !s.local; })[0] || buses[0] || null;
+  }
+
+  function appendReturn(res, outbound) {
+    var body = $("resultBody");
+    var searched = state.searched;
+    if (!searched || !res || res.reason === "same" || res.reason === "nisyros") return;
+    var originalFrom = searched.from, originalTo = searched.to;
+    if (!originalFrom || !originalTo || originalFrom.id === originalTo.id) return;
+
+    var arrival = outbound ? outbound.arrive : res.walkingOnly ? res.walkingOnly.end : null;
+    var basis = arrival || (res.mode === "arrive" ? res.arrivalTarget : searched.time);
+    var key = [searched.date, basis, outbound ? outbound.firstTime : "", arrival ? "arrival" : "search"].join("|");
+    if (!state.ret || state.ret.key !== key) {
+      var wasOpen = !!(state.ret && state.ret.open);
+      state.ret = { key: key, open: wasOpen, time: "", date: searched.date };
+      var start = toMinUi(basis) + 120;
+      state.ret.time = returnClock(start);
+      if (start >= 1440) state.ret.date = addDays(searched.date, 1);
+      state.ret.initialized = false;
+    }
+    var ret = state.ret;
+
+    function request(time, date) {
+      return E.plan({
+        mode: "depart", fromId: originalTo.id, toId: originalFrom.id, date: date, time: time,
+        fromGeo: !!originalTo.geo, fromLat: originalTo.lat, fromLng: originalTo.lng,
+        toGeo: !!originalFrom.geo, toLat: originalFrom.lat, toLng: originalFrom.lng
+      });
+    }
+    function earliest() {
+      if (ret.date > searched.date) return 0;
+      return toMinUi(basis);
+    }
+    function possible(o) {
+      return toMinUi(o.depart) >= earliest();
+    }
+    function calculate() {
+      if (!ret.day || ret.dayDate !== ret.date) {
+        ret.day = request("00:00", ret.date);
+        ret.dayDate = ret.date;
+      }
+      ret.result = request(ret.time, ret.date);
+      ret.selected = null;
+      var r = ret.result;
+      if (r.ok && r.best) {
+        if (r.localOnly) ret.selected = r.best;
+        else if (possible(r.best) && toMinUi(r.best.depart) >= toMinUi(ret.time)) ret.selected = r.best;
+      }
+      // Als de gevraagde tijd net na het begin van de wandeling valt, maar vóór de bus,
+      // zoek dan de eerstvolgende volledige terugreis.
+      if (!ret.selected && r.ok && !r.localOnly) {
+        var candidates = (r.options || []).filter(function (o) {
+          return possible(o) && toMinUi(o.depart) >= toMinUi(ret.time);
+        });
+        if (!candidates.length && ret.day && !ret.day.localOnly) {
+          candidates = (ret.day.options || []).filter(function (o) {
+            return possible(o) && toMinUi(o.depart) >= toMinUi(ret.time);
+          });
+        }
+        candidates.sort(function (a, b) { return toMinUi(a.depart) - toMinUi(b.depart); });
+        if (candidates.length) {
+          ret.selected = candidates[0];
+          if (!r.options || r.options.indexOf(ret.selected) < 0) ret.result = ret.day;
+        }
+      }
+    }
+
+    var toggle = returnEl("button", "bp-return-toggle", "Plan terugreis");
+    toggle.type = "button";
+    toggle.id = "returnToggle";
+    toggle.setAttribute("aria-controls", "returnCard");
+    body.appendChild(toggle);
+    var card = returnEl("section", "card bp-return");
+    card.id = "returnCard";
+    card.setAttribute("aria-label", "Terugreis");
+    body.appendChild(card);
+
+    function closeReturn() {
+      ret.open = false;
+      card.hidden = true;
+      card.textContent = "";
+      toggle.hidden = false;
+      toggle.setAttribute("aria-expanded", "false");
+      toggle.focus({ preventScroll: true });
+    }
+    function drawReturn() {
+      toggle.hidden = ret.open;
+      toggle.setAttribute("aria-expanded", ret.open ? "true" : "false");
+      card.hidden = !ret.open;
+      card.textContent = "";
+      if (!ret.open) return;
+      if (!ret.initialized) {
+        calculate();
+        // Als er geen latere bus meer is, kies de laatste bus die nog na aankomst rijdt.
+        if (!ret.selected && ret.result && ret.result.reason !== "walk") {
+          var remaining = ((ret.day && !ret.day.localOnly && ret.day.options) || []).filter(possible);
+          remaining.sort(function (a, b) { return toMinUi(a.depart) - toMinUi(b.depart); });
+          if (remaining.length) {
+            ret.selected = remaining[remaining.length - 1];
+            ret.time = ret.selected.depart;
+            ret.result = ret.day;
+            ret.earlierDefault = true;
+          }
+        }
+        ret.initialized = true;
+      }
+      var r = ret.result, chosen = ret.selected;
+      var head = returnEl("div", "bp-return-head");
+      head.appendChild(returnEl("h2", "sec-title", "Terugreis"));
+      var close = returnEl("button", "bp-return-close", "Verbergen");
+      close.type = "button";
+      close.id = "returnClose";
+      close.setAttribute("aria-label", "Terugreis verbergen");
+      close.addEventListener("click", closeReturn);
+      head.appendChild(close);
+      card.appendChild(head);
+
+      var route = returnEl("p", "bp-return-route");
+      route.id = "returnRoute";
+      route.appendChild(returnEl("span", "", originalTo.name));
+      route.appendChild(returnEl("span", "bp-return-arrow", " → "));
+      route.appendChild(returnEl("span", "", originalFrom.name));
+      card.appendChild(route);
+
+      var controls = returnEl("div", "bp-return-controls");
+      var dateLabelNode = returnEl("label", "bp-return-field");
+      dateLabelNode.appendChild(returnEl("span", "", "Datum"));
+      var dateSel = returnEl("select");
+      dateSel.id = "returnDate";
+      dateSel.setAttribute("aria-label", "Datum terugreis");
+      var dates = [searched.date, addDays(searched.date, 1)];
+      dates.forEach(function (d) {
+        var op = returnEl("option", "", dateLabel(d, E.today().date));
+        op.value = d;
+        dateSel.appendChild(op);
+      });
+      dateSel.value = ret.date;
+      dateLabelNode.appendChild(dateSel);
+      controls.appendChild(dateSel.parentNode);
+
+      var timeField = returnEl("div", "bp-return-field");
+      timeField.appendChild(returnEl("span", "", "Terug vanaf"));
+      var picker = returnEl("div", "bp-return-picker");
+      picker.setAttribute("role", "group");
+      picker.setAttribute("aria-label", timeFormat === "12" ? "Tijd terugreis in 12-uursnotatie met AM en PM" : "Tijd terugreis in 24-uursnotatie");
+      var hp = toMinUi(ret.time), hour = Math.floor(hp / 60), minute = hp % 60;
+      var hs = returnEl("select"), ms = returnEl("select"), ps = returnEl("select");
+      hs.id = "returnHour"; ms.id = "returnMinute"; ps.id = "returnPeriod";
+      hs.setAttribute("aria-label", timeFormat === "12" ? "Uur terugreis, 1 tot 12" : "Uur terugreis, 00 tot 23");
+      ms.setAttribute("aria-label", "Minuten terugreis");
+      ps.setAttribute("aria-label", "AM of PM terugreis");
+      function option(sel, value, text) {
+        var op = returnEl("option", "", text);
+        op.value = String(value);
+        sel.appendChild(op);
+      }
+      if (timeFormat === "12") {
+        [12, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].forEach(function (h) { option(hs, h, String(h)); });
+        hs.value = String(hour % 12 || 12);
+      } else {
+        for (var h = 0; h < 24; h++) option(hs, h, pad(h));
+        hs.value = String(hour);
+      }
+      var minutes = {};
+      for (var m = 0; m < 60; m += 5) minutes[m] = true;
+      minutes[minute] = true;
+      Object.keys(minutes).map(Number).sort(function (a, b) { return a - b; }).forEach(function (m) { option(ms, m, pad(m)); });
+      ms.value = String(minute);
+      option(ps, "AM", "AM"); option(ps, "PM", "PM");
+      ps.value = hour < 12 ? "AM" : "PM";
+      ps.hidden = timeFormat !== "12";
+      picker.appendChild(hs);
+      picker.appendChild(returnEl("span", "", ":"));
+      picker.appendChild(ms);
+      picker.appendChild(ps);
+      timeField.appendChild(picker);
+      controls.appendChild(timeField);
+      card.appendChild(controls);
+
+      function update(id) {
+        var nh = Number(hs.value);
+        if (timeFormat === "12") {
+          nh = nh % 12;
+          if (ps.value === "PM") nh += 12;
+        }
+        ret.date = dateSel.value;
+        ret.time = returnClock(nh * 60 + Number(ms.value));
+        ret.earlierDefault = false;
+        ret.beforeArrival = ret.date === searched.date && !!arrival && toMinUi(ret.time) < toMinUi(arrival);
+        if (ret.beforeArrival) {
+          ret.time = arrival;
+          ret.beforeArrival = false;
+          ret.beforeNotice = true;
+        } else ret.beforeNotice = false;
+        calculate();
+        drawReturn();
+        if ($(id)) $(id).focus({ preventScroll: true });
+      }
+      [dateSel, hs, ms, ps].forEach(function (el) {
+        el.addEventListener("change", function () { update(el.id); });
+      });
+
+      if (ret.earlierDefault) card.appendChild(returnEl("p", "bp-return-note", "Twee uur na aankomst rijdt er geen bus meer terug. Dit is de laatste bus terug na je aankomst."));
+      if (ret.beforeNotice) card.appendChild(returnEl("p", "bp-return-note", "De terugreis kan pas beginnen na aankomst van je heenreis."));
+
+      var day = ret.day && !ret.day.localOnly ? ret.day : r;
+      var options = (day.options || []).slice();
+      if (!r.localOnly) {
+        options.sort(function (a, b) {
+          var ab = returnBus(a), bb = returnBus(b);
+          return toMinUi(ab ? ab.start : a.firstTime) - toMinUi(bb ? bb.start : b.firstTime);
+        });
+      }
+
+      if (r.reason === "walk" && r.walkingOnly) {
+        card.appendChild(returnEl("p", "bp-return-note", "Je bestemming ligt op loopafstand. Je hoeft hiervoor geen bus te nemen."));
+      } else if (!chosen) {
+        var warning = returnEl("p", "bp-return-note bp-return-warning", options.length && !r.localOnly
+          ? "Vanaf " + fmtTime(ret.time) + " is er op deze dag geen geschikte bus meer terug."
+          : "Voor deze dag is er geen geschikte busverbinding terug gevonden.");
+        warning.id = "returnWarning";
+        card.appendChild(warning);
+      } else {
+        var sum = returnEl("div", "bp-return-summary");
+        sum.id = "returnSummary";
+        sum.appendChild(returnEl("strong", "", (chosen.localBusApplied ? "± " : "") + fmtTime(chosen.depart) + " – " + fmtTime(chosen.arrive)));
+        var detail = "± " + chosen.duration + " min · " + (chosen.transfers ? chosen.transfers + (chosen.transfers === 1 ? " overstap" : " overstappen") : "Rechtstreeks");
+        if (chosen.price) detail += " · " + chosen.price + " p.p.";
+        sum.appendChild(returnEl("span", "", detail));
+        card.appendChild(sum);
+      }
+
+      var times = returnEl("div", "bp-return-times");
+      times.id = "returnTimes";
+      if (r.localOnly) {
+        times.appendChild(returnEl("p", "bp-return-note", "De Citybus Kardamena rijdt heen en terug en heeft geen vaste vertrektijden. De getoonde tijden zijn geschat."));
+        card.appendChild(times);
+      } else if (options.length) {
+        times.appendChild(returnEl("h3", "bp-return-sub", "Vertrektijden terug · " + dateLabel(ret.date, E.today().date)));
+        var firstBus = returnBus(options[0]);
+        var sameStop = options.every(function (o) {
+          var b = returnBus(o);
+          return b && firstBus && b.board && firstBus.board && b.board.name === firstBus.board.name;
+        });
+        times.appendChild(returnEl("p", "bp-return-caption", sameStop && firstBus && firstBus.board
+          ? "Bus vertrekt vanaf " + firstBus.board.name + ". Tik op een tijd om die terugreis te bekijken."
+          : "Tik op een tijd om die terugreis te bekijken."));
+        var grid = returnEl("div", "time-grid");
+        var lastOption = options[options.length - 1];
+        options.forEach(function (o) {
+          var bus = returnBus(o);
+          var label = (bus && bus.local ? "± " : "") + fmtTime(bus ? bus.start : o.firstTime);
+          if (o === lastOption) label += " · laatste";
+          var chip = returnEl("button", "time-chip", label);
+          chip.type = "button";
+          var selected = !!(chosen && (chosen === o || (chosen.firstTime === o.firstTime && chosen.depart === o.depart)));
+          if (selected) chip.classList.add("on");
+          if (o === lastOption) chip.classList.add("bp-return-lastchip");
+          chip.setAttribute("aria-pressed", selected ? "true" : "false");
+          chip.setAttribute("data-return-time", o.firstTime);
+          if (!possible(o)) {
+            chip.disabled = true;
+            chip.title = "Deze terugreis begint vóór je aankomst.";
+          }
+          chip.addEventListener("click", function () {
+            ret.time = o.depart;
+            ret.earlierDefault = false;
+            ret.beforeNotice = false;
+            ret.result = day;
+            ret.selected = o;
+            drawReturn();
+            var again = card.querySelector('[data-return-time="' + o.firstTime + '"]');
+            if (again) again.focus({ preventScroll: true });
+          });
+          grid.appendChild(chip);
+        });
+        times.appendChild(grid);
+        var lastBus = returnBus(lastOption);
+        var last = returnEl("div", "bp-return-last");
+        last.id = "returnLast";
+        last.appendChild(returnEl("strong", "", "Laatste bus terug: " + fmtTime(lastBus ? lastBus.start : lastOption.firstTime)));
+        var lastText = lastBus && lastBus.board ? "Vanaf " + lastBus.board.name + ". " : "";
+        if (lastBus && lastOption.depart !== lastBus.start) lastText += "Begin om " + fmtTime(lastOption.depart) + " met de terugreis, inclusief lopen naar de halte.";
+        if (!possible(lastOption)) lastText += (lastText ? " " : "") + "Deze bus vertrekt vóór je aankomst.";
+        if (lastText) last.appendChild(returnEl("span", "", lastText.trim()));
+        times.appendChild(last);
+        card.appendChild(times);
+      }
+
+      var context = {
+        origin: r.origin || E.place(originalTo.id),
+        dest: r.dest || E.place(originalFrom.id)
+      };
+      var steps = chosen ? chosen.steps : null;
+      if (r.reason === "walk" && r.walkingOnly) {
+        var w = r.walkingOnly;
+        steps = [{ type: "walk", role: "direct", from: w.from, to: w.to,
+          start: w.start, end: w.end, min: w.min, meters: w.meters, atStop: !w.min }];
+      }
+      if (steps) {
+        card.appendChild(returnEl("h3", "bp-return-sub bp-return-timeline-title", "Tijdlijn terugreis"));
+        var tl = timeline({ steps: steps }, context);
+        tl.id = "returnTimeline";
+        card.appendChild(tl);
+      }
+      var map = directionsUrl(context.origin, context.dest, "transit", false);
+      if (map) {
+        var mapBtn = returnEl("button", "route-btn", "Bekijk terugreis op kaart");
+        mapBtn.type = "button";
+        mapBtn.id = "returnMap";
+        mapBtn.setAttribute("data-map", map);
+        mapBtn.addEventListener("click", function () { window.open(map, "_blank", "noopener"); });
+        card.appendChild(mapBtn);
+      }
+      var taxiRes = r;
+      if (r.reason !== "walk" && r.reason !== "nisyros" && r.reason !== "same") {
+        taxiRes = Object.assign({}, r, { ok: !!chosen, best: chosen, reason: chosen ? "" : (r.reason || "nobus") });
+      }
+      taxiTip(taxiRes, chosen, card, "return");
+    }
+
+    toggle.addEventListener("click", function () {
+      ret.open = true;
+      drawReturn();
+      var close = $("returnClose");
+      if (close) close.focus({ preventScroll: true });
+    });
+    drawReturn();
+  }
+
   function renderResult() {
     var res = state.result;
     var today = E.today().date;
@@ -578,7 +961,9 @@
         start: w.start, end: w.end, min: w.min, meters: w.meters, atStop: !w.min }] });
       wc.appendChild(wt);
       body.appendChild(wc);
+      appendReturn(res, null);
       if (localDirect) body.appendChild(localDirect);
+      taxiTip(res, null);
       return;
     }
     if (!res.ok) {
@@ -594,8 +979,10 @@
       box.className = "card note";
       box.textContent = msg;
       body.appendChild(box);
+      appendReturn(res, null);
       var localNone = localBusCard(res);
       if (localNone) body.appendChild(localNone);
+      taxiTip(res, null);
       return;
     }
     var j = null;
@@ -604,6 +991,8 @@
     }
     if (!j && res.best && !state.chosen) j = res.best;
     body.appendChild(bestCard(j, res));
+    appendReturn(res, j);
+    taxiTip(res, j);
     var localCard = localBusCard(res);
     if (localCard) body.appendChild(localCard);
     else if (res.longWalk) {
@@ -794,7 +1183,8 @@
     return sec;
   }
 
-  function timeline(j) {
+  function timeline(j, returnContext) {
+    var routeContext = returnContext || state.result;
     var ol = document.createElement("ol");
     ol.className = "tl";
     j.steps.forEach(function (s, idx) {
@@ -844,15 +1234,15 @@
         }
         pill.textContent = "Lopen";
         var walkFrom = s.from, walkTo = s.to;
-        if (idx === 0 && state.result && validPoint(state.result.origin)) walkFrom = state.result.origin;
-        if (idx === j.steps.length - 1 && state.result && validPoint(state.result.dest)) walkTo = state.result.dest;
+        if (idx === 0 && state.result && validPoint(routeContext.origin)) walkFrom = routeContext.origin;
+        if (idx === j.steps.length - 1 && state.result && validPoint(routeContext.dest)) walkTo = routeContext.dest;
         if (!validPoint(walkFrom)) {
           for (var pi = idx - 1; pi >= 0; pi--) if (j.steps[pi].type === "bus") { walkFrom = j.steps[pi].exit; break; }
         }
         if (!validPoint(walkTo)) {
           for (var ni = idx + 1; ni < j.steps.length; ni++) if (j.steps[ni].type === "bus") { walkTo = j.steps[ni].board; break; }
         }
-        pill.setAttribute("href", walkUrl(walkTo, walkFrom, idx === 0 && !!(state.from && state.from.geo)));
+        pill.setAttribute("href", walkUrl(walkTo, walkFrom, idx === 0 && !returnContext && !!(state.from && state.from.geo)));
         pill.setAttribute("aria-label", "Looproute naar " + (toName || "bestemming") + " openen in " + (isIOS() ? "Apple Kaarten" : "Google Maps"));
       } else if (s.type === "bus") {
         t2.textContent = s.label + (s.dir ? " (richting " + s.dir + ")" : "");
