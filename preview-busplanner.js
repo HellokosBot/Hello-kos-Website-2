@@ -2,7 +2,7 @@
 (function () {
   "use strict";
   var E = null;
-  var state = { from: null, to: null, date: "", time: "", result: null, chosen: null };
+  var state = { from: null, to: null, date: "", time: "", result: null, chosen: null, mode: "depart" };
   var $ = function (id) { return document.getElementById(id); };
   var startScreen = $("startScreen"), resultScreen = $("resultScreen");
 
@@ -142,7 +142,7 @@
         d.textContent = p.detail;
         b.querySelector(".bp-picker-text").appendChild(d);
       }
-      if (p.kind && !p.tile && p.kind !== "Plek" && p.kind !== "Bushalte") {
+      if (p.kind && !p.tile && p.kind !== "Plek") {
         var k = document.createElement("span");
         k.className = "bp-picker-kind";
         k.textContent = p.kind;
@@ -297,7 +297,7 @@
       setSpeaking(false);
       return;
     }
-    var text = $("waveP1").textContent + " " + $("waveP2Title").textContent + " " + $("waveP2").textContent;
+    var text = $("waveP1").textContent + " " + $("waveP2Title").textContent + " " + $("waveP2").textContent + " " + $("waveP3").textContent;
     var u = new SpeechSynthesisUtterance(text);
     u.lang = "nl-NL";
     u.onend = function () { setSpeaking(false); };
@@ -466,6 +466,16 @@
   /* ---------- Zoeken ---------- */
   function showMsg(t) { var m = $("formMsg"); m.textContent = t; m.hidden = !t; }
 
+  Array.prototype.forEach.call(document.querySelectorAll("[data-time-aim]"), function (b) {
+    b.addEventListener("click", function () {
+      state.mode = b.getAttribute("data-time-aim") === "arrive" ? "arrive" : "depart";
+      Array.prototype.forEach.call(document.querySelectorAll("[data-time-aim]"), function (other) {
+        other.setAttribute("aria-pressed", other === b ? "true" : "false");
+      });
+      $("timeH").setAttribute("aria-label", (state.mode === "arrive" ? "Aankomst, " : "Vertrek, ") + (timeFormat === "12" ? "uur, 1 tot 12" : "uur, 00 tot 23"));
+    });
+  });
+
   function doSearch() {
     if (!E) return;
     ["from", "to"].forEach(function (which) {
@@ -478,7 +488,7 @@
     if (!state.from || !state.to) { showMsg("Kies eerst waar je vertrekt en waar je naartoe wilt."); return; }
     state.date = $("dateSel").value;
     state.time = pickerTime();
-    var res = E.plan({ fromId: state.from.id, toId: state.to.id, date: state.date, time: state.time, fromGeo: !!state.from.geo, fromLat: state.from.lat, fromLng: state.from.lng, toGeo: !!state.to.geo, toLat: state.to.lat, toLng: state.to.lng });
+    var res = E.plan({ mode: state.mode, fromId: state.from.id, toId: state.to.id, date: state.date, time: state.time, fromGeo: !!state.from.geo, fromLat: state.from.lat, fromLng: state.from.lng, toGeo: !!state.to.geo, toLat: state.to.lat, toLng: state.to.lng });
     state.result = res;
     state.chosen = res.best ? res.best.firstTime : null;
     renderResult();
@@ -510,7 +520,18 @@
     var today = E.today().date;
     $("sumFrom").textContent = state.from ? state.from.name : "";
     $("sumTo").textContent = state.to ? state.to.name : "";
-    $("sumWhen").textContent = dateLong(state.date, today) + " · " + fmtTime(state.time);
+    var arrivalSearch = !!(res && res.mode === "arrive");
+    $("sumWhen").textContent = "";
+    if (arrivalSearch) {
+      var datePart = document.createElement("span"), arrivalPart = document.createElement("span");
+      datePart.textContent = dateLong(state.date, today);
+      arrivalPart.id = "sumArrival";
+      arrivalPart.textContent = "Aankomst uiterlijk " + fmtTime(res.arrivalTarget);
+      arrivalPart.style.display = "block";
+      datePart.style.display = "block";
+      $("sumWhen").appendChild(datePart);
+      $("sumWhen").appendChild(arrivalPart);
+    } else $("sumWhen").textContent = dateLong(state.date, today) + " · " + fmtTime(state.time);
     var body = $("resultBody");
     body.textContent = "";
     if (!res.ok) {
@@ -554,6 +575,35 @@
     h.className = "sec-title";
     h.textContent = "Beste optie";
     sec.appendChild(h);
+    if (res.mode === "arrive") {
+      var arrivalNote = document.createElement("p");
+      arrivalNote.className = "bp-arrival-note";
+      arrivalNote.id = "arrivalNote";
+      arrivalNote.textContent = "Gezocht op aankomst: uiterlijk " + fmtTime(res.arrivalTarget) + " op je eindbestemming, inclusief het laatste stuk lopen.";
+      if (j && j.arrivalMinute > toMinUi(res.arrivalTarget)) {
+        h.textContent = res.nextArrival && j.firstTime === res.nextArrival.firstTime ? "Eerstvolgende beschikbare bus" : "Gekozen bus";
+      }
+      sec.appendChild(arrivalNote);
+      if (!j && res.nextArrival) {
+        var next = res.nextArrival;
+        var warning = document.createElement("p");
+        warning.className = "nomore";
+        warning.id = "arrivalWarning";
+        warning.textContent = "Met de bus ben je helaas niet uiterlijk om " + fmtTime(res.arrivalTarget) + " op je eindbestemming. De eerstvolgende beschikbare bus vertrekt om " + fmtTime(next.firstTime) + " en je komt daarmee om " + fmtTime(next.arrive) + " aan.";
+        sec.appendChild(warning);
+        var showNext = document.createElement("button");
+        showNext.type = "button";
+        showNext.className = "bp-next-arrival";
+        showNext.id = "showNextArrival";
+        showNext.textContent = "Bekijk bus van " + fmtTime(next.firstTime);
+        showNext.addEventListener("click", function () {
+          state.chosen = next.firstTime;
+          renderResult();
+        });
+        sec.appendChild(showNext);
+        return sec;
+      }
+    }
     if (!j) {
       var p = document.createElement("p");
       p.className = "nomore";
@@ -567,7 +617,7 @@
     row.innerHTML =
       '<div class="best-col"><strong class="best-time">' + bestTimeHtml(j.depart) + '</strong><span class="best-lbl">Vertrek</span><span class="best-stop">' + esc(j.boardName) + '</span></div>' +
       '<div class="best-mid"><span class="best-dur">± ' + esc(j.duration) + ' min</span><span class="best-bus">' + ICON.bus + '<i></i></span><span class="best-tr">' + (j.transfers ? j.transfers + (j.transfers === 1 ? " overstap" : " overstappen") : "Rechtstreeks") + '</span></div>' +
-      '<div class="best-col"><strong class="best-time">' + bestTimeHtml(j.arrive) + '</strong><span class="best-lbl">Aankomst</span><span class="best-stop">' + esc(j.exitName) + '</span></div>' +
+      '<div class="best-col"><strong class="best-time">' + bestTimeHtml(j.arrive) + '</strong><span class="best-lbl">Aankomst</span><span class="best-stop">' + esc(res.mode === "arrive" && res.dest && res.dest.name ? res.dest.name : j.exitName) + '</span></div>' +
       '<div class="best-price"><strong>' + esc(pr.main) + '</strong><span>' + esc(pr.sub) + '</span></div>';
     sec.appendChild(row);
     return sec;
@@ -619,6 +669,9 @@
       var late = document.createElement("p");
       late.className = "times-late";
       late.textContent = noMoreText(res);
+      if (res.mode === "arrive" && res.nextArrival) {
+        late.textContent = "Er komt geen bus uiterlijk om " + fmtTime(res.arrivalTarget) + " aan. De eerstvolgende beschikbare bus vertrekt om " + fmtTime(res.nextArrival.firstTime) + "; je komt daarmee om " + fmtTime(res.nextArrival.arrive) + " aan.";
+      }
       sec.appendChild(late);
     }
     var grid = document.createElement("div");
