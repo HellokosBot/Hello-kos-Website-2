@@ -466,13 +466,13 @@ html, body { background: #efe2c6; color-scheme: light; }
     labelLayer.clearLayers();
     occupied=[{x:map.getSize().x-44,y:0,w:44,h:82}];
     ["A","B"].forEach(function(k) {
-      {
+      if(mode==="both"||mode===k) {
         var p=map.latLngToContainerPoint(DATA.points[k]);
         occupied.push({x:p.x-22,y:p.y-22,w:44,h:44});
       }
     });
-    label(DATA.points.A,"Opstapplaats 1",[[0,29,"center"]],"label-A");
-    label(DATA.points.B,"Opstapplaats 2",[[-8,-31,"left"]],"label-B");
+    if(mode==="both"||mode==="A")label(DATA.points.A,"Opstapplaats 1",[[0,29,"center"]],"label-A");
+    if(mode==="both"||mode==="B")label(DATA.points.B,"Opstapplaats 2",[[-8,-31,"left"]],"label-B");
     label([36.89665,27.2905],"Kasteel Neratzia",[[18,0,"left"]]);
     label(DATA.points["5"],"Centrum",[[0,18,"center"]]);
   }
@@ -481,7 +481,11 @@ html, body { background: #efe2c6; color-scheme: light; }
     mode=next;
     map.closePopup();
     ["A","B"].forEach(function(k) {
-      if(!map.hasLayer(boarding[k]))boarding[k].addTo(map);
+      if(mode==="both"||mode===k) {
+        if(!map.hasLayer(boarding[k]))boarding[k].addTo(map);
+      } else if(map.hasLayer(boarding[k])) {
+        map.removeLayer(boarding[k]);
+      }
       el.classList.toggle("selected-"+k,mode===k);
     });
     document.querySelectorAll(".route-switch button").forEach(function(b) {
