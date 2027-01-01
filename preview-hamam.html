@@ -636,6 +636,29 @@ p.nf-veh { margin: 0 0 4px; }
 .card-photo > img.pos-marmer { object-position: center 40%; }
 .card-photo > img.pos-schuim { object-position: center 45%; }
 .card-photo > img.pos-stoom { object-position: center 55%; }
+
+.hm-all { position: relative; width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; margin: 7px 0 0; padding: 7px 10px; border-radius: 11px; border: 1.5px solid #12393b; background: #fff; color: #12393b; font: inherit; font-size: .8rem; font-weight: 800; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.hm-all .hm-i { flex: 0 0 19px; width: 19px; height: 19px; border-radius: 50%; background: #111; color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: .72rem; font-weight: 800; font-style: italic; line-height: 1; }
+.hm-all:active { transform: translateY(1px); }
+#menuModal .hk-modal-box { padding-top: 0; background: #fffdf8; }
+#menuModal .hk-modal-box, #bookModal .hk-modal-box { max-width: 400px; width: calc(100% - 24px); max-height: calc(100dvh - 32px); overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; text-align: left; }
+.hm-menu-head { position: sticky; top: 0; margin: 0 -16px 0; padding: 14px 16px 6px; background: #fffdf8; z-index: 2; display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; padding-bottom: 6px; border-bottom: 1px solid #e5dfd1; }
+.hm-menu-head h3 { margin: 0; }
+.hm-menu-sub { margin: 2px 0 0; font-size: .8rem; font-weight: 700; color: #5e584c; }
+.hm-x { flex: 0 0 34px; width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid #12393b; background: #fff; color: #12393b; font-size: 1.3rem; line-height: 1; cursor: pointer; }
+.hm-cat { margin: 12px 0 4px; font-size: .86rem; font-weight: 800; color: #12393b; }
+.hm-item { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 2px 10px; width: 100%; text-align: left; padding: 8px 9px; margin: 0 0 5px; border-radius: 10px; border: 1.5px solid #dfd7c5; background: #fff; color: #2b271e; font: inherit; cursor: pointer; }
+.hm-item.is-sel { border-color: #12393b; background: #edf5f5; box-shadow: inset 4px 0 0 #12393b; }
+.hm-item-name { font-size: .84rem; font-weight: 800; color: #111; }
+.hm-item-dur { font-weight: 700; color: #5e584c; }
+.hm-item-price { font-size: .86rem; font-weight: 800; color: #12393b; white-space: nowrap; }
+.hm-item-desc { grid-column: 1 / -1; font-size: .74rem; line-height: 1.35; color: #4a4438; }
+.hm-note { margin: 8px 0 10px; font-size: .72rem; color: #5e584c; }
+.hm-menu-foot { position: sticky; bottom: 0; background: #fffdf8; padding-top: 8px; border-top: 1px solid #e5dfd1; }
+.hm-pick-lbl { display: block; margin: 4px 0 4px; font-size: .78rem; font-weight: 800; color: #12393b; }
+.hm-pick { width: 100%; box-sizing: border-box; margin: 0 0 10px; padding: 9px 10px; border-radius: 10px; border: 1.5px solid #12393b; background: #fff; color: #111; font: inherit; font-size: .86rem; font-weight: 700; }
+.hm-soon { margin: 0 0 12px; padding: 10px 12px; border-radius: 10px; background: #fbf3dc; border: 1px solid #ded2b5; color: #111; font-size: .9rem; font-weight: 700; line-height: 1.4; }
+#bookModal .hk-modal-box p.hm-sel { margin: 0 0 10px; font-size: .86rem; font-weight: 700; color: #2b271e; }
 </style>
 <link rel="stylesheet" href="hk-click.css?v=2">
 </head>
@@ -687,11 +710,26 @@ p.nf-veh { margin: 0 0 4px; }
   </div>
 </div>
 
+<div class="hk-modal" id="menuModal" hidden role="dialog" aria-modal="true" aria-labelledby="menuTitle">
+  <div class="hk-modal-box">
+    <div class="hm-menu-head">
+      <div><h3 id="menuTitle">Behandelingen &amp; prijzen</h3><p class="hm-menu-sub" id="menuSub"></p></div>
+      <button type="button" class="hm-x" id="menuClose" aria-label="Sluiten">×</button>
+    </div>
+    <div id="menuBody"></div>
+    <div class="hm-menu-foot">
+      <button type="button" class="book-btn" id="menuBook">Reserveren &amp; informatie</button>
+    </div>
+  </div>
+</div>
+
 <div class="hk-modal" id="bookModal" hidden role="dialog" aria-modal="true">
   <div class="hk-modal-box">
     <h3 id="bookTitle">Reserveren</h3>
-    <p id="bookMsg"></p>
-    <a class="book-btn" id="bookAction" href="#" hidden>WhatsApp</a>
+    <p class="hm-sel" id="bookSel"></p>
+    <label class="hm-pick-lbl" for="bookPick">Kies een behandeling of pakket</label>
+    <select class="hm-pick" id="bookPick"></select>
+    <p class="hm-soon" id="bookMsg">Online reserveren en aanvragen is binnenkort beschikbaar.</p>
     <button type="button" class="book-btn" id="bookClose" data-i18n="close">Sluiten</button>
   </div>
 </div>
@@ -805,7 +843,190 @@ window.HK_HAMAM = {
         "Drankjes"
       ],
       "hotelPickup": true,
-      "whatsapp": "306955010782",
+      "menu": [
+        {
+          "cat": "Hamam",
+          "items": [
+            {
+              "name": "Scrub & Foam Massage",
+              "desc": "Traditionele scrub met de kese en schuimmassage",
+              "price": 49
+            }
+          ]
+        },
+        {
+          "cat": "Hamam-pakketten",
+          "items": [
+            {
+              "name": "Basic Pack",
+              "desc": "Sauna, traditionele scrub & schuimmassage, 30 min. Swedish massage",
+              "price": 80
+            },
+            {
+              "name": "Artemis Pack",
+              "desc": "Sauna, traditionele scrub & schuimmassage, 40 min. aromatherapiemassage, gezichtsmasker",
+              "price": 95
+            },
+            {
+              "name": "VIP Pack",
+              "desc": "Sauna, traditionele scrub & schuimmassage, 40 min. deep-tissue massage, gezichtsbehandeling",
+              "price": 110
+            },
+            {
+              "name": "Troy Pack",
+              "desc": "Sauna, traditionele scrub & schuimmassage, 40 min. deep-tissue massage, 30 min. reflexologie",
+              "price": 120
+            },
+            {
+              "name": "Zeus Pack",
+              "desc": "Sauna, traditionele scrub & schuimmassage, 40 min. deep-tissue massage, gezichtsbehandeling, 30 min. reflexologie",
+              "price": 140
+            },
+            {
+              "name": "Deluxe Pack",
+              "desc": "Sauna, traditionele scrub & schuimmassage, 40 min. deep-tissue massage, gezichtsbehandeling, 30 min. reflexologie, manicure & pedicure",
+              "price": 190
+            },
+            {
+              "name": "Ultra Zeus Pack",
+              "desc": "Modderbad, sauna, traditionele scrub & schuimmassage, vers fruit & glas prosecco, 60 min. deep-tissue massage, 30 min. medische massage, gezichtsbehandeling, 30 min. reflexologie",
+              "price": 200
+            },
+            {
+              "name": "Cleopatra Pack",
+              "desc": "Modderbad, sauna, traditionele scrub & schuimmassage, vers fruit & glas prosecco, 30 min. medische massage, 60 min. Swedish massage, gezichtsbehandeling, 30 min. reflexologie, manicure & pedicure",
+              "price": 250
+            },
+            {
+              "name": "Medusa Pack",
+              "desc": "Modderbad, sauna, traditionele scrub & schuimmassage, vers fruit & glas prosecco, 30 min. medische massage, 60 min. four-hand massage, kaviaarbehandeling, 30 min. reflexologie",
+              "price": 300
+            },
+            {
+              "name": "Aphrodite Pack",
+              "desc": "Modderbad, sauna, traditionele scrub & schuimmassage, vers fruit & glas prosecco, 40 min. four-hand massage, uitgebreide gezichtsbehandeling, 30 min. medische massage, 30 min. reflexologie, manicure & pedicure, oksels harsen",
+              "price": 500
+            }
+          ]
+        },
+        {
+          "cat": "Massages",
+          "items": [
+            {
+              "name": "Swedish Massage",
+              "dur": "40 / 60 min",
+              "desc": "Klassieke massage, zachte tot medium druk",
+              "priceText": "€40 / €60"
+            },
+            {
+              "name": "Aromatherapy",
+              "dur": "40 / 60 min",
+              "desc": "Ontspannende massage met etherische oliën",
+              "priceText": "€40 / €60"
+            },
+            {
+              "name": "Deep-Tissue Massage",
+              "dur": "40 / 60 min",
+              "desc": "Diepe massage bij spierspanning door stress",
+              "priceText": "€50 / €70"
+            },
+            {
+              "name": "Medical Massage",
+              "desc": "Medische massage door gediplomeerde therapeuten",
+              "price": 60
+            },
+            {
+              "name": "Four Hand Massage",
+              "dur": "40 / 60 min",
+              "desc": "Massage door twee masseurs tegelijk",
+              "priceText": "€95 / €120"
+            },
+            {
+              "name": "Reflexology",
+              "desc": "Reflexzonemassage van voeten en handen",
+              "price": 40
+            },
+            {
+              "name": "Anti Cellulite Massage",
+              "price": 40
+            },
+            {
+              "name": "Pregnancy Massage",
+              "dur": "40 / 60 min",
+              "desc": "Zachte massage voor aanstaande moeders",
+              "priceText": "€50 / €70"
+            },
+            {
+              "name": "Head Massage",
+              "desc": "Massage van hoofd, hoofdhuid en nek",
+              "price": 30
+            }
+          ]
+        },
+        {
+          "cat": "Lichaam & gezicht",
+          "items": [
+            {
+              "name": "Mud Bath",
+              "desc": "Modderbad voor de huid",
+              "price": 25
+            },
+            {
+              "name": "Chocolate Bath",
+              "desc": "Chocoladebehandeling met cacao-olie",
+              "price": 25
+            },
+            {
+              "name": "Face Mask",
+              "desc": "Voedend gezichtsmasker",
+              "price": 25
+            },
+            {
+              "name": "Facial Treatment",
+              "desc": "Reiniging, peeling, lotion en hydraterend masker",
+              "price": 50
+            },
+            {
+              "name": "Deep Cleansing Facial Ritual",
+              "dur": "ca. 1,5 – 2,5 uur",
+              "desc": "Uitgebreide gezichtsbehandeling, afgestemd op je huid",
+              "price": 139
+            },
+            {
+              "name": "Caviar Therapy",
+              "desc": "Gezichtsbehandeling met kaviaar",
+              "price": 60
+            }
+          ]
+        },
+        {
+          "cat": "Nagels & haar",
+          "items": [
+            {
+              "name": "Manicure",
+              "price": 25
+            },
+            {
+              "name": "Pedicure",
+              "price": 30
+            },
+            {
+              "name": "Keratin Mask",
+              "priceText": "Op aanvraag"
+            },
+            {
+              "name": "Blow Drying",
+              "priceText": "Op aanvraag"
+            },
+            {
+              "name": "Hair Coloring",
+              "priceText": "Op aanvraag"
+            }
+          ]
+        }
+      ],
+      "menuNote": "Volgens de eigen prijslijst van Artemis Hamam.",
+      "whatsapp": null,
       "phone": null
     },
     {
@@ -877,7 +1098,235 @@ window.HK_HAMAM = {
         "Hotelophalen"
       ],
       "hotelPickup": false,
-      "whatsapp": "306955010782",
+      "menu": [
+        {
+          "cat": "Hamam",
+          "items": [
+            {
+              "name": "Turkish Bath",
+              "dur": "50 min",
+              "desc": "20 min. zweten, 30 min. scrubben met de handschoen, schuimmassage, lichte hoofdmassage en haar wassen",
+              "price": 55
+            },
+            {
+              "name": "Signature Bath",
+              "dur": "60 min",
+              "desc": "20 min. zweten, 40 min. bodymasker met zeep en houtskool, scrub, schuimmassage, haar wassen, bodylotion",
+              "price": 65
+            },
+            {
+              "name": "Hippocrates Bath",
+              "dur": "70 min",
+              "desc": "20 min. zweten, 50 min. wit kleimasker, scrub met zachte borstel, haar wassen, hele lichaam massage en stretching",
+              "price": 90
+            },
+            {
+              "name": "Hammam Sound Journey",
+              "dur": "90 min",
+              "desc": "Hamamritueel met scrub en schuimmassage, thee, en 20 min. klankbad in de hamam",
+              "price": 120
+            }
+          ]
+        },
+        {
+          "cat": "Massages",
+          "items": [
+            {
+              "name": "Swedish massage",
+              "dur": "30 min",
+              "price": 35
+            },
+            {
+              "name": "Swedish massage",
+              "dur": "55 min",
+              "price": 65
+            },
+            {
+              "name": "Sound Massage",
+              "dur": "30 min",
+              "price": 45
+            },
+            {
+              "name": "Sound Massage met gezichtsbehandeling",
+              "dur": "90 min",
+              "price": 115
+            },
+            {
+              "name": "Deep Tissue",
+              "dur": "50 min",
+              "price": 65
+            },
+            {
+              "name": "Deep Tissue en stretching",
+              "dur": "90 min",
+              "price": 110
+            },
+            {
+              "name": "Hot Stones Massage",
+              "dur": "50 min",
+              "price": 60
+            },
+            {
+              "name": "Thai Traditional",
+              "dur": "50 min",
+              "price": 60
+            },
+            {
+              "name": "Thai Traditional",
+              "dur": "90 min",
+              "price": 105
+            },
+            {
+              "name": "Thai Oil",
+              "dur": "50 min",
+              "price": 65
+            },
+            {
+              "name": "Thai Oil",
+              "dur": "90 min",
+              "price": 110
+            },
+            {
+              "name": "Thai Handsfree",
+              "dur": "50 min",
+              "price": 65
+            },
+            {
+              "name": "Aromatherapy",
+              "dur": "50 min",
+              "price": 65
+            },
+            {
+              "name": "Candle Massage",
+              "dur": "50 min",
+              "price": 65
+            },
+            {
+              "name": "Lymphatic Drainage",
+              "dur": "45 min",
+              "price": 55
+            },
+            {
+              "name": "Sports",
+              "dur": "55 min",
+              "price": 70
+            },
+            {
+              "name": "Sports met cupping",
+              "dur": "70 min",
+              "price": 95
+            },
+            {
+              "name": "Pregnancy",
+              "dur": "30 min",
+              "desc": "Na de 12e week van de zwangerschap",
+              "price": 35
+            },
+            {
+              "name": "Pregnancy",
+              "dur": "50 min",
+              "desc": "Na de 12e week van de zwangerschap",
+              "price": 55
+            },
+            {
+              "name": "Foot Massage",
+              "dur": "25 min",
+              "price": 30
+            },
+            {
+              "name": "Head Massage",
+              "dur": "25 min",
+              "price": 30
+            },
+            {
+              "name": "Foot Reflexology",
+              "dur": "25 min",
+              "price": 35
+            },
+            {
+              "name": "Neck & back",
+              "dur": "25 min",
+              "price": 30
+            }
+          ]
+        },
+        {
+          "cat": "Scrubs & modder",
+          "items": [
+            {
+              "name": "Body Scrubs",
+              "price": 30
+            },
+            {
+              "name": "Face Scrubs",
+              "price": 25
+            },
+            {
+              "name": "Hippocrates Scrub",
+              "price": 40
+            },
+            {
+              "name": "Sunburnt Hydration Therapy",
+              "price": 25
+            },
+            {
+              "name": "Scrubs & Sauna",
+              "price": 45
+            },
+            {
+              "name": "Volcanic Muds",
+              "price": 35
+            }
+          ]
+        },
+        {
+          "cat": "Warm & koud",
+          "items": [
+            {
+              "name": "Sauna",
+              "dur": "20 min",
+              "price": 20
+            },
+            {
+              "name": "Therapeutic Sauna",
+              "dur": "20 min",
+              "desc": "Sauna met etherische oliën en kristallen",
+              "price": 30
+            },
+            {
+              "name": "Hot / Cold Therapy",
+              "dur": "30 min",
+              "desc": "Sauna en cryotherapie (ijsbad 6 °C)",
+              "price": 45
+            },
+            {
+              "name": "Cryotherapy",
+              "dur": "2 – 3 min",
+              "desc": "IJsbad van 6 °C",
+              "price": 25
+            }
+          ]
+        },
+        {
+          "cat": "Specials",
+          "items": [
+            {
+              "name": "Inversion Therapy",
+              "dur": "15 min",
+              "desc": "Hangend aan een inversietafel om de rug te ontlasten",
+              "price": 25
+            },
+            {
+              "name": "Sound Bath Journey",
+              "dur": "90 min",
+              "desc": "Zachte beweging, ademhaling en klankbad op water, buiten",
+              "price": 120
+            }
+          ]
+        }
+      ],
+      "menuNote": "Volgens de eigen prijslijst van Hammam House. Combineer je een behandeling met een hamambehandeling, dan krijg je 10% korting.",
+      "whatsapp": null,
       "phone": null
     },
     {
@@ -941,11 +1390,137 @@ window.HK_HAMAM = {
         "Hotelophalen"
       ],
       "hotelPickup": false,
-      "whatsapp": "306955010782",
+      "menu": [
+        {
+          "cat": "Hamam & stoombad",
+          "items": [
+            {
+              "name": "Herbal Steam Room",
+              "dur": "90 min",
+              "desc": "Per persoon, minimaal 2 personen. Kruidenstoombad",
+              "price": 20
+            },
+            {
+              "name": "Euphoria Hamam",
+              "dur": "90 min",
+              "desc": "Per persoon, minimaal 2 personen. Een uur kruidenstoombad en een scrub met zeezout",
+              "price": 60
+            },
+            {
+              "name": "Hamam with Facial",
+              "dur": "100 min",
+              "desc": "Per persoon, minimaal 2 personen. Een uur kruidenstoombad, scrub met zeezout en gezichtsreiniging met peeling",
+              "price": 70
+            }
+          ]
+        },
+        {
+          "cat": "Wellnesspakketten",
+          "items": [
+            {
+              "name": "Drift into Paradise",
+              "dur": "90 min",
+              "desc": "Per persoon, minimaal 2 personen. Kruidenstoombad, smoothie en keuze uit een behandeling van 30 min.: rugmassage, facial of scrub met mini-facial",
+              "price": 70
+            },
+            {
+              "name": "Time to Spa",
+              "dur": "120 min",
+              "desc": "Per persoon, minimaal 2 personen. Kruidenstoombad, smoothie en keuze uit een behandeling van 60 min.: Euphoria-massage of signature facial",
+              "price": 100
+            },
+            {
+              "name": "Euphoria Indulgence",
+              "dur": "150 min",
+              "desc": "Kruidenstoombad, welkomstdrankje, behandeling van 90 min., scrub, massage en gezichtsbehandeling",
+              "price": 140
+            }
+          ]
+        },
+        {
+          "cat": "Massages",
+          "items": [
+            {
+              "name": "Euphoria Full Body Massage",
+              "dur": "60 min",
+              "desc": "Medium druk",
+              "price": 70
+            },
+            {
+              "name": "Euphoria Targeted Massage",
+              "dur": "30 min",
+              "desc": "Gericht op één zone",
+              "price": 40
+            },
+            {
+              "name": "Neck & Scalp Massage",
+              "dur": "30 min",
+              "price": 40
+            },
+            {
+              "name": "Aromatherapy Full Body Massage",
+              "dur": "60 min",
+              "desc": "Met etherische oliën",
+              "price": 80
+            },
+            {
+              "name": "Hot Stone Full Body Massage",
+              "dur": "60 min",
+              "price": 80
+            },
+            {
+              "name": "Hot Stone Targeted Massage",
+              "dur": "30 min",
+              "price": 45
+            },
+            {
+              "name": "Deep Muscle Full Body Massage",
+              "dur": "60 min",
+              "desc": "Stevige tot diepe druk",
+              "price": 80
+            },
+            {
+              "name": "Deep Targeted Massage",
+              "dur": "30 min",
+              "price": 45
+            }
+          ]
+        },
+        {
+          "cat": "Scrubs & gezicht",
+          "items": [
+            {
+              "name": "Invigorating Salt Scrub",
+              "dur": "30 min",
+              "desc": "Scrub met zeezout en kokosolie, hele lichaam, inclusief douche",
+              "price": 40
+            },
+            {
+              "name": "Invigorating Salt Scrub with Facial",
+              "dur": "40 min",
+              "price": 50
+            },
+            {
+              "name": "Taste of the Mediterranean",
+              "dur": "30 min",
+              "desc": "Gezichtsbehandeling met gezichtsmassage",
+              "price": 40
+            },
+            {
+              "name": "Euphoria Signature Facial",
+              "dur": "60 min",
+              "desc": "Reiniging, peeling, masker en massage met warme en koude stenen",
+              "price": 70
+            }
+          ]
+        }
+      ],
+      "menuNote": "Volgens de eigen prijslijst van Euphoria beach hamam.",
+      "whatsapp": null,
       "phone": null
     }
   ]
-};
+}
 </script>
 <script>
 window.HK_PAGE = {"nl": {"title": "Hamam", "storyTitle": "Warm marmer, stoom en een huid die helemaal zacht aanvoelt", "story1": "<strong>Stel je voor: je ligt op een warme marmeren steen, onder een koepel waar zachtjes stoom hangt.</strong> Met een ruwe kese wordt je huid geschrobd tot hij helemaal glad aanvoelt, en daarna verdwijn je onder een dikke laag warm schuim. Even hoef je helemaal niets.", "story2": "Veel mensen doen dit aan het begin van hun vakantie, zodat ze daarna mooier en egaler bruin worden. Of je gaat samen, na een paar dagen zee en zon, en komt buiten met dat lome, schone gevoel alsof de dag opnieuw begint. Het is ook een fijn cadeautje voor elkaar, bijvoorbeeld om samen iets te vieren.", "story3": "Na afloop zit je nog even na met een glas thee, warm en rustig, voordat je weer naar buiten loopt. Geen haast, alleen warmte, water en tijd voor jezelf of samen.", "choose": "Kies een plaats", "all": "Alle plaatsen", "prev": "Vorige", "next": "Volgende", "countOne": "hamam", "countMany": "hamams", "price": "Prijs per persoon", "available": "Beschikbaar", "unknown": "Nog niet bekend", "free": "Gratis", "close": "Sluiten", "call": "Bellen", "favAdd": "Bewaar als favoriet", "favRemove": "Verwijder uit favorieten", "bookWa": "Stuur een reserveringsaanvraag via WhatsApp.", "bookPhone": "Bel om te reserveren en naar beschikbaarheid te vragen.", "bookLater": "Reserveren volgt later.", "daily": "Dagelijks", "mon": "ma", "tue": "di", "wed": "wo", "thu": "do", "fri": "vr", "sat": "za", "sun": "zo", "navHome": "Home", "navAccount": "Mijn account", "navFav": "Favorieten", "navSet": "Instellingen", "navLang": "Taal", "tagline": "Kos in je broekzak", "reserve": "Reserveren & informatie", "overview": "Hamam overzicht", "empty": "Op dit moment nog geen hamam op deze plaats.", "emptyHelp": "Kies hierboven een andere plaats of Alle plaatsen om de beschikbare hamams te zien.", "times": "Tijden", "onRequest": "Op aanvraag", "altHero": "Traditionele hamam met een ronde marmeren steen onder een koepel met lichtstralen door de stoom", "altKese": "Kese-scrubhandschoen, olijfzeep en een koperen schaal op warm marmer in de hamam", "altTea": "Twee glaasjes Turkse thee en opgevouwen handdoeken in een rusthoek van de hamam", "waText": "Hallo Hello Kos, ik wil graag een hamam reserveren: {name}."}};
@@ -1100,6 +1675,65 @@ window.HK_DICT = window.HK_PAGE;
     return '<div class="nf-incl"><div class="nf-inc"><strong>Inbegrepen:</strong>' + inc + '</div>'
       + '<div class="nf-exc"><strong>Niet inbegrepen:</strong>' + (exc || '<div class="nf-line"><span>Geen extra onderdelen</span></div>') + '</div></div>';
   }
+  function menuCount(op) {
+    return (op.menu || []).reduce(function (n, c) { return n + c.items.length; }, 0);
+  }
+  function menuItems(op) {
+    var out = [];
+    (op.menu || []).forEach(function (c) { c.items.forEach(function (x) { out.push(x); }); });
+    return out;
+  }
+  function itemPrice(x) {
+    if (x.priceText) return x.priceText;
+    if (x.price == null) return "Op aanvraag";
+    return fmtEuro(Number(x.price));
+  }
+  function itemLabel(x) {
+    return x.name + (x.dur ? " · " + x.dur : "") + " · " + itemPrice(x);
+  }
+  var menuOp = null, menuSel = null;
+  function openMenu(op) {
+    menuOp = op; menuSel = null;
+    document.getElementById("menuSub").textContent = td(op.name) + " · " + op.placeLabel;
+    var html = "";
+    (op.menu || []).forEach(function (c) {
+      html += '<h4 class="hm-cat">' + esc(c.cat) + '</h4>';
+      c.items.forEach(function (x) {
+        var idx = menuItems(op).indexOf(x);
+        html += '<button type="button" class="hm-item" data-idx="' + idx + '" aria-pressed="false">'
+          + '<span class="hm-item-name">' + esc(x.name) + (x.dur ? ' <span class="hm-item-dur">· ' + esc(x.dur) + '</span>' : '') + '</span>'
+          + '<span class="hm-item-price">' + esc(itemPrice(x)) + '</span>'
+          + (x.desc ? '<span class="hm-item-desc">' + esc(x.desc) + '</span>' : '')
+          + '</button>';
+      });
+    });
+    html += '<p class="hm-note">' + esc(op.menuNote || "") + ' Tik op een behandeling om hem te kiezen.</p>';
+    var body = document.getElementById("menuBody");
+    body.innerHTML = html;
+    body.querySelectorAll(".hm-item").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var idx = Number(btn.getAttribute("data-idx"));
+        menuSel = menuSel === idx ? null : idx;
+        body.querySelectorAll(".hm-item").forEach(function (b) {
+          var on = Number(b.getAttribute("data-idx")) === menuSel;
+          b.classList.toggle("is-sel", on);
+          b.setAttribute("aria-pressed", on ? "true" : "false");
+        });
+      });
+    });
+    var modal = document.getElementById("menuModal");
+    modal.hidden = false;
+    modal.querySelector(".hk-modal-box").scrollTop = 0;
+    document.body.style.overflow = "hidden";
+  }
+  function closeMenu() {
+    document.getElementById("menuModal").hidden = true;
+    document.body.style.overflow = "";
+  }
+  function openBooking(op, selIdx) {
+    fillBooking(op, selIdx);
+    document.getElementById("bookModal").hidden = false;
+  }
   function cardHtml(op) {
     var favId = "hamam:" + op.id;
     var saved = isFav(favId);
@@ -1112,7 +1746,7 @@ window.HK_DICT = window.HK_PAGE;
       + '<div class="card-head"><h2 class="card-title">' + esc(td(op.name)) + "</h2></div>"
       + factsHtml(op)
       + (filledPrices(op).length ? '<div class="nf-prices">' + priceHtml(op) + (op.priceNote ? '<div class="nf-price-note">' + esc(op.priceNote) + '</div>' : '') + '</div>' : "")
-      + inclusionHtml(op)
+      + '<button type="button" class="hm-all" data-menu="' + esc(op.id) + '" data-no-swipe="1"><span class="hm-i" aria-hidden="true">i</span>Alle behandelingen &amp; prijzen (' + menuCount(op) + ')</button>'
       + '<button type="button" class="book-btn" data-book="' + esc(op.id) + '">' + esc(tr("reserve")) + '</button>'
       + "</div>";
   }
@@ -1366,11 +2000,12 @@ window.HK_DICT = window.HK_PAGE;
     fitDeck(true);
     document.querySelectorAll(".deck-dot").forEach(function (d, i) { d.classList.toggle("active", i === state.index); });
   }
-  function step(dir) {
+  function step(dir, fromSwipe) {
     var n = state.cards.length;
     if (state.busy || n <= 1) return;
     stopHint();
     whoosh();
+    if (fromSwipe === true && window.HKClickSound) window.HKClickSound.playSwipe();
     var current = document.querySelector(".zia-card.is-active");
     if (!current) return;
     state.busy = true;
@@ -1407,6 +2042,7 @@ window.HK_DICT = window.HK_PAGE;
       if (state.busy || state.cards.length <= 1) return;
       if (e.target.closest("button, a, [data-no-swipe]")) return;
       stopHint();
+      if (window.HKClickSound) window.HKClickSound.unlock();
       pid = e.pointerId; sx = e.clientX; sy = e.clientY; dx = 0; locked = null;
       card.setPointerCapture(pid);
       card.classList.add("is-dragging");
@@ -1427,7 +2063,8 @@ window.HK_DICT = window.HK_PAGE;
       card.classList.remove("is-dragging");
       if (locked === "h" && Math.abs(dx) > 64) {
         card.dataset.swiped = "1";
-        step(dx < 0 ? -1 : 1);
+        setTimeout(function () { card.dataset.swiped = ""; }, 450);
+        step(dx < 0 ? -1 : 1, true);
       } else {
         card.style.transition = "transform .24s cubic-bezier(.22,.61,.36,1)";
         card.style.transform = "translate3d(0,0,0)";
@@ -1472,31 +2109,18 @@ window.HK_DICT = window.HK_PAGE;
     document.getElementById("locBtn").setAttribute("aria-expanded", "false");
   }
   var bookingOp = null;
-  function fillBooking(op) {
+  function fillBooking(op, selIdx) {
     bookingOp = op;
     document.getElementById("bookTitle").textContent = td(op.name);
-    var msg = document.getElementById("bookMsg");
+    var pick = document.getElementById("bookPick");
+    var items = menuItems(op);
+    pick.innerHTML = '<option value="">Nog geen keuze</option>' + items.map(function (x, i) {
+      return '<option value="' + i + '">' + esc(itemLabel(x)) + '</option>';
+    }).join("");
+    pick.value = (selIdx != null && selIdx >= 0) ? String(selIdx) : "";
+    document.getElementById("bookMsg").textContent = "Online reserveren en aanvragen is binnenkort beschikbaar.";
     var action = document.getElementById("bookAction");
-    action.hidden = true;
-    action.removeAttribute("href");
-    if (op.whatsapp) {
-      msg.textContent = tr("bookWa");
-      action.hidden = false;
-      action.textContent = "WhatsApp";
-      action.className = "book-btn wa-btn";
-      action.innerHTML = "<span class=\"ico\"><svg aria-hidden=\"true\" height=\"24\" viewbox=\"0 0 24 24\" width=\"24\"><path d=\"M12 2a10 10 0 0 0-8.7 15L2 22l5.2-1.3A10 10 0 1 0 12 2zm5.2 14.2c-.2.6-1.2 1.1-1.7 1.1-.4 0-.9.2-3.1-.6-2.6-1-4.2-3.6-4.3-3.8-.1-.2-1-1.3-1-2.5s.6-1.8.9-2c.2-.2.5-.3.7-.3h.5c.2 0 .4 0 .6.5.2.6.7 2 .8 2.1.1.2.1.3 0 .5-.1.2-.2.3-.3.5l-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.4.3.1.5.1.6-.1l.8-.9c.2-.2.4-.2.6-.1.2.1 1.6.8 1.8.9.3.1.4.2.5.3.1.3 0 .8-.2 1.4z\" fill=\"currentColor\"></path></svg></span><span class=\"call-copy\"><span class=\"call-main\">WhatsApp</span><span class=\"call-sub\">+30 695 501 0782</span></span>";
-      var request = tr("waText").replace("{name}", td(op.name));
-      action.href = "https://wa.me/" + op.whatsapp + "?text=" + encodeURIComponent(request);
-      action.target = "_blank";
-      action.rel = "noopener";
-    } else if (op.phone) {
-      msg.textContent = tr("bookPhone");
-      action.hidden = false;
-      action.textContent = tr("call");
-      action.href = "tel:+30" + op.phone.replace(/^30/, "");
-    } else {
-      msg.textContent = tr("bookLater");
-    }
+    if (action) { action.hidden = true; action.removeAttribute("href"); }
   }
   function renderDeck() {
     deckGeneration++;
@@ -1527,8 +2151,22 @@ window.HK_DICT = window.HK_PAGE;
       var book = card.querySelector("[data-book]");
       if (book) book.addEventListener("click", function (e) {
         e.stopPropagation();
-        fillBooking(item.op);
-        document.getElementById("bookModal").hidden = false;
+        openBooking(item.op, null);
+      });
+      var menuBtn = card.querySelector("[data-menu]");
+      if (menuBtn) menuBtn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        stopHint();
+        openMenu(item.op);
+      });
+      var downX = 0, downY = 0;
+      card.addEventListener("pointerdown", function (e) { downX = e.clientX; downY = e.clientY; });
+      card.addEventListener("click", function (e) {
+        if (!card.classList.contains("is-active")) return;
+        if (e.target.closest("button, a, select, [data-no-swipe]")) return;
+        if (card.dataset.swiped === "1") { card.dataset.swiped = ""; return; }
+        if (Math.abs(e.clientX - downX) > 8 || Math.abs(e.clientY - downY) > 8) return;
+        openBooking(item.op, null);
       });
       attachSwipe(card);
       stage.appendChild(card);
@@ -1557,6 +2195,18 @@ window.HK_DICT = window.HK_PAGE;
   document.getElementById("deckNext").addEventListener("click", function () { step(-1); });
   document.getElementById("bookClose").addEventListener("click", function () { document.getElementById("bookModal").hidden = true; });
   document.getElementById("bookModal").addEventListener("click", function (e) { if (e.target === e.currentTarget) e.currentTarget.hidden = true; });
+  document.getElementById("menuClose").addEventListener("click", closeMenu);
+  document.getElementById("menuModal").addEventListener("click", function (e) { if (e.target === e.currentTarget) closeMenu(); });
+  document.getElementById("menuBook").addEventListener("click", function () {
+    var op = menuOp, sel = menuSel;
+    closeMenu();
+    if (op) openBooking(op, sel);
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape") return;
+    if (!document.getElementById("menuModal").hidden) closeMenu();
+    document.getElementById("bookModal").hidden = true;
+  });
   document.addEventListener("hk-lang", function () {
     applyStaticLanguage();
     state.busy = false;
