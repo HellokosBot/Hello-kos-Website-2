@@ -943,6 +943,21 @@
       });
     });
   }
+  /* Kartbanen als bestemming via busplanner.html?to=kart-marmari of ?to=kart-kardamena. */
+  function addKartPlaces() {
+    var nameM = "Marmari Go Kart Center", nameK = "Kardamena's Go Kart";
+    var marmari = { lat: 36.875034, lng: 27.164776 };
+    var kardamena = { lat: 36.8142344, lng: 27.1715413 };
+    if (ktelData && ktelData.stops && ktelData.lines && !ktelData.stops["kart-marmari"]) {
+      ktelData.stops["kart-marmari"] = { lat: marmari.lat, lng: marmari.lng, side: "out", routeOnly: true, place: true, pairIn: "kart-marmari", name: { nl: nameM }, aliases: ["karten", "kartbaan marmari"] };
+      ktelData.lines.forEach(function (l) {
+        if ((l.id === "kos-kefalos" || l.id === "kos-kardamena") && l.stops && l.stops.indexOf("kart-marmari") < 0) l.stops.push("kart-marmari");
+      });
+    }
+    if (!place("kart-marmari")) data.places.push({ id: "kart-marmari", type: "sight", lat: marmari.lat, lng: marmari.lng, name: { nl: nameM }, aliases: ["karten", "kartbaan marmari"], network: "ktel" });
+    if (!place("kart-kardamena")) data.places.push({ id: "kart-kardamena", type: "sight", lat: kardamena.lat, lng: kardamena.lng, name: { nl: nameK }, aliases: ["karten", "kartbaan kardamena"], network: "ktel" });
+  }
+
   function addKtelPlaces() {
     var stops = (ktelData && ktelData.stops) || {};
     Object.keys(stops).forEach(function (id) {
@@ -951,6 +966,7 @@
       if (data.places.some(function (p) { return p.id === id; })) return;
       data.places.push({ id: id, lat: s.lat, lng: s.lng, name: s.name, aliases: (s.aliases || []).slice(), network: "ktel", plus: s.plusCode || s.plus });
     });
+    addKartPlaces();
   }
   function ktelStop(id) {
     if (!ktelData || !ktelData.stops) return null;
@@ -1115,6 +1131,7 @@
     return null;
   }
   function ktelRide(originId, destId) {
+    if (originId === "kart-kardamena" || destId === "kart-kardamena") return null;
     var inId = townEnd(destId) && !outStopId(destId) && !inStopId(destId) && !(ktelStop(destId) || {}).exitOut ? inboundFor(originId) : null;
     if (inId) {
       var backPassing = linesPast(inId);
@@ -2323,6 +2340,40 @@
     return wrap;
   }
   function renderAnswer(root) {
+    if (toId === "kart-kardamena" || fromId === "kart-kardamena") {
+      var msgs = {
+        nl: ["Citybus Kardamena rijdt heen en terug tussen het centrum van Kardamena en Kardamena's Go Kart.", "Reis eerst met de bus naar het centrum van Kardamena.", "Plan bus naar Kardamena"],
+        de: ["Der Citybus Kardamena fährt zwischen dem Zentrum von Kardamena und Kardamena's Go Kart hin und zurück.", "Fahre zuerst mit dem Bus ins Zentrum von Kardamena.", "Bus nach Kardamena planen"],
+        en: ["Citybus Kardamena runs back and forth between the centre of Kardamena and Kardamena's Go Kart.", "First take the bus to the centre of Kardamena.", "Plan bus to Kardamena"],
+        it: ["Il Citybus Kardamena collega il centro di Kardamena e Kardamena's Go Kart in entrambe le direzioni.", "Prendi prima l'autobus per il centro di Kardamena.", "Pianifica l'autobus per Kardamena"],
+        tr: ["Citybus Kardamena, Kardamena merkezi ile Kardamena's Go Kart arasında gidip gelir.", "Önce otobüsle Kardamena merkezine git.", "Kardamena otobüsünü planla"],
+        es: ["El Citybus Kardamena va y viene entre el centro de Kardamena y Kardamena's Go Kart.", "Primero toma el autobús hasta el centro de Kardamena.", "Planificar autobús a Kardamena"]
+      };
+      var msg = msgs[langCode()] || msgs.nl;
+      var ko = place(fromId), kd = place(toId);
+      root.appendChild(buildMap([], ko, kd));
+      root.appendChild(legendBox());
+      var kc = el("section", "bus-card");
+      kc.appendChild(el("h2", "", fieldName(1) + " \u2192 " + fieldName(2)));
+      var kother = toId === "kart-kardamena" ? ko : kd;
+      var kcenter = ktelStop("kardamena");
+      var nearby = kother && kother.lat != null && kcenter && hav(kother, kcenter) < 6000;
+      if (!nearby) {
+        kc.appendChild(el("p", "", msg[1]));
+      }
+      kc.appendChild(el("p", "", msg[0]));
+      if (!nearby && toId === "kart-kardamena" && place("sight-kardamena")) {
+        var kq = tripQuery();
+        kq.set("to", "sight-kardamena");
+        kq.delete("togeo"); kq.delete("tolat"); kq.delete("tolng"); kq.delete("skip");
+        var ka = el("a", "bus-btn", msg[2]);
+        ka.href = "busplanner.html?" + kq.toString();
+        kc.appendChild(ka);
+      }
+      root.appendChild(kc);
+      root.appendChild(againWrap());
+      return;
+    }
     var full = buildHops(chosenClock().date);
     var twoBus = full.hops.length === 2 && !skipLeg;
     var meta = withSkip(full);
