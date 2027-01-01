@@ -2536,7 +2536,7 @@
     var hops = meta.hops;
     var top = el("section", "ans-top");
     var main = el("div", "ans-main");
-    main.appendChild(el("p", "ans-times", offHops[0].status === "boats" ? tx("nisyrosVolcLine") : tx(offHops[0].status === "summer" ? "offSummerHead" : "offUnconfHead")));
+    main.appendChild(el("p", "ans-times", offHops[0].status === "boats" ? tx("nisyrosVolcLine") : tx("offUnconfHead")));
     var metaRow = el("div", "ans-meta");
     var seenLine = {};
     hops.forEach(function (hop) {
@@ -2566,7 +2566,7 @@
         box.appendChild(el("p", "bus-note", tx("nisyrosVolcTime")));
         box.appendChild(el("p", "bus-price", tx("nisyrosVolcPrice")));
         box.appendChild(el("p", "bus-note", tx("nisyrosVolcEntry")));
-      } else box.appendChild(el("p", "bus-none", tx(hop.status === "summer" ? "offSummer" : "offUnconfirmed").replace("{line}", hop.line ? hop.line.number : "")));
+      } else box.appendChild(el("p", "bus-none", panelTx().inactive));
       box.appendChild(el("p", "bus-label", tx("board")));
       box.appendChild(el("p", "bus-board", pname(hop.board)));
       box.appendChild(el("p", "bus-label", tx("exit")));
@@ -3092,14 +3092,9 @@
     }
     return pts;
   }
-  function lineLabel(key) { if (key === "nisyros") return tx("nisyrosLine"); if (key === "nisyros-vulkaan") return tx("nisyrosVolcLine"); if (key === "K-citybus") return ktelName(key) + " · " + MAPTX.summerWord; return isKtelKey(key) ? MAPTX.ktel + " " + ktelName(key) : MAPTX.line + " " + key; }
-  function lineDashed(key) {
-    if (key === "K-citybus") return true;
-    if (key === "nisyros-vulkaan") return false;
-    if (isKtelKey(key)) return false;
-    var l = lineById(key);
-    return !!(l && l.status);
-  }
+  function lineLabel(key) { if (key === "nisyros") return tx("nisyrosLine"); if (key === "nisyros-vulkaan") return tx("nisyrosVolcLine"); if (key === "K-citybus") return ktelName(key); return isKtelKey(key) ? MAPTX.ktel + " " + ktelName(key) : MAPTX.line + " " + key; }
+  function lineDashed(key) { return false; }
+
   function spotKey(lat, lng) { return lat.toFixed(5) + "," + lng.toFixed(5); }
   function collectMapStops() {
     if (mapStopList) return mapStopList;
@@ -3273,16 +3268,14 @@
     if (stop.end && stop.end.length) role.push(roleText(MAPTX.end, stop.end));
     if (role.length) box.appendChild(el("p", "hkmap-pop-role", role.join(" \u00b7 ")));
     var badges = el("p", "hkmap-pop-badge");
-    var dashedNote = false;
     stop.lines.forEach(function (k) {
       var b = el("span", "hkmap-badge" + (lineDashed(k) ? " dashed" : "") + (k === "nisyros" ? " nis-badge-muni" : (k === "nisyros-vulkaan" ? " nis-badge-volc" : "")), lineLabel(k));
       b.style.setProperty("--lc", LINE_COLOR[k]);
       badges.appendChild(b);
-      if (lineDashed(k)) dashedNote = true;
     });
     box.appendChild(badges);
-    if (stop.lines.indexOf("K-citybus") >= 0) box.appendChild(el("p", "hkmap-pop-note", MAPTX.summerNote));
-    else if (dashedNote) box.appendChild(el("p", "hkmap-pop-note", MAPTX.dashNote));
+    var offLines = shownLines(stop).filter(mapLineInactive);
+    if (offLines.length) box.appendChild(el("p", "hkmap-pop-note", offLines.length === 1 ? selectorLineName(offLines[0]) + " — " + panelTx().inactive : offLines.map(selectorLineName).join(", ") + " — " + panelTx().inactiveMany));
     var row = el("div", "hkmap-pop-btns");
     (stop.info ? [] : [[1, MAPTX.boardHere], [2, MAPTX.goHere]]).forEach(function (pair) {
       var b = el("button", "hkmap-btn " + (mapStep === pair[0] ? "primary" : "secondary"), pair[1]);
@@ -3348,6 +3341,89 @@
     }
     return lineLabel(k);
   }
+  var MAP_PANEL_TX = {
+    nl: { toggle:"Lijnen & plekken", lines:"Buslijnen", places:"Plekken op de kaart", inactive:"Deze lijn is nu nog niet in gebruik.", inactiveMany:"Deze lijnen zijn nu nog niet in gebruik.", from:"Kies opstaphalte", to:"Kies bestemming", begin:"begin", end:"eind" },
+    de: { toggle:"Linien & Orte", lines:"Buslinien", places:"Orte auf der Karte", inactive:"Diese Linie ist derzeit noch nicht in Betrieb.", inactiveMany:"Diese Linien sind derzeit noch nicht in Betrieb.", from:"Einstieg wählen", to:"Ziel wählen", begin:"Start", end:"Ende" },
+    en: { toggle:"Lines & places", lines:"Bus lines", places:"Places on the map", inactive:"This line is not in service yet.", inactiveMany:"These lines are not in service yet.", from:"Boarding stop", to:"Destination", begin:"start", end:"end" },
+    it: { toggle:"Linee e luoghi", lines:"Linee bus", places:"Luoghi sulla mappa", inactive:"Questa linea non è ancora attiva.", inactiveMany:"Queste linee non sono ancora attive.", from:"Scegli la fermata", to:"Destinazione", begin:"inizio", end:"fine" },
+    tr: { toggle:"Hatlar ve yerler", lines:"Otobüs hatları", places:"Haritadaki yerler", inactive:"Bu hat şu anda henüz hizmette değil.", inactiveMany:"Bu hatlar şu anda henüz hizmette değil.", from:"Biniş durağı", to:"Varış noktası", begin:"başlangıç", end:"bitiş" },
+    es: { toggle:"Líneas y lugares", lines:"Líneas de autobús", places:"Lugares en el mapa", inactive:"Esta línea aún no está en servicio.", inactiveMany:"Estas líneas aún no están en servicio.", from:"Elige la parada", to:"Destino", begin:"inicio", end:"final" }
+  };
+  function panelTx() { return MAP_PANEL_TX[langCode()] || MAP_PANEL_TX.nl; }
+  function mapLineInactive(k) {
+    if (isNisLine(k) || !data) return false;
+    if (k === "K-citybus") return !(ktelData && ktelData.citybusKardamena && ktelData.citybusKardamena.runningNow);
+    if (isKtelKey(k)) return false;
+    var l = lineById(k);
+    return !!(l && l.status && lineStatus(l));
+  }
+  function mapLineEnds(k) {
+    var a="", z="";
+    if (!isKtelKey(k)) {
+      var l=lineById(k);
+      if(l) {
+        var d=l.directions.filter(function(x){return /-out$/.test(x.id);})[0] || l.directions[0];
+        a=pname(place(d.stops[0])); z=pname(place(d.stops[d.stops.length-1]));
+      }
+    } else {
+      var stops=collectMapStops();
+      var b=stops.filter(function(x){return x.begin.indexOf(k)>=0;})[0];
+      var e=stops.filter(function(x){return x.end.indexOf(k)>=0;})[0];
+      a=b ? b.name : ""; z=e ? e.name : "";
+      if(k==="K-citybus" && ktelData && ktelData.citybusKardamena) {
+        var cs=(ktelData.citybusKardamena.stops||[]);
+        if(cs.length) { a=pnameKtel(cs[0]); z=pnameKtel(cs[cs.length-1]); }
+      }
+    }
+    function tidy(n) {
+      n=String(n||"");
+      n=n.replace(/\s*\([^)]*(?:eindpunt|Endhaltestelle|terminus|capolinea|son durak|final de línea)[^)]*\)\s*:?.*/i,"");
+      return n.replace(/\s*\(Nisyros\)$/,"");
+    }
+    return [tidy(a),tidy(z)];
+  }
+  function syncMapHeader() {
+    var ui=mapUi;
+    if(!ui || !ui.panelCount) return;
+    var t=panelTx(), keys=activeLineKeys();
+    ui.panelCount.textContent=keys.length ? String(keys.length) : "";
+    ui.panelCount.hidden=!keys.length;
+    var single=keys.length===1 ? keys[0] : "";
+    var ends=single && data ? mapLineEnds(single) : ["",""];
+    ui.title.textContent=mapStep===1 ? t.from : t.to;
+    ui.title.title=mapStep===1 ? MAPTX.titleFrom : MAPTX.titleTo;
+    ui.endsBar.innerHTML="";
+    ui.endsBar.classList.toggle("has-route",!!(ends[0]&&ends[1]));
+    ui.title.classList.toggle("hkmap-sr",!!(ends[0]&&ends[1]));
+    if(ends[0]&&ends[1]) {
+      [["begin",MAPTX.begin,ends[0]],["end",MAPTX.end,ends[1]]].forEach(function(e,i){
+        if(i) ui.endsBar.appendChild(el("span","hkmap-end-arrow","→"));
+        var item=el("span","hkmap-endpoint");
+        item.title=e[1]+": "+e[2];
+        var chip=el("span","hkmap-hchip "+e[0],"");
+        chip.setAttribute("aria-hidden","true");
+        item.appendChild(chip);
+        item.appendChild(el("span","hkmap-sr",e[1]+": "));
+        item.appendChild(el("span","hkmap-endpoint-name",e[2]));
+        ui.endsBar.appendChild(item);
+      });
+    } else {
+      [["begin",t.begin],["end",t.end]].forEach(function(e){
+        var item=el("span","hkmap-endpoint");
+        item.appendChild(el("span","hkmap-hchip "+e[0],""));
+        item.appendChild(el("span","",e[1]));
+        ui.endsBar.appendChild(item);
+      });
+    }
+    var off=keys.filter(mapLineInactive);
+    if(ui.seasonal) {
+      ui.seasonal.hidden=!off.length;
+      if(off.length===1 && keys.length===1) ui.seasonal.textContent=t.inactive;
+      else if(off.length) ui.seasonal.textContent=off.map(selectorLineName).join(", ") + " — " + (off.length===1 ? t.inactive : t.inactiveMany);
+      else ui.seasonal.textContent="";
+    }
+  }
+
   function buildMapUi() {
     var root = el("div", "hkmap");
     root.hidden = true;
@@ -3360,7 +3436,9 @@
     x.type = "button";
     x.setAttribute("aria-label", MAPTX.close);
     x.addEventListener("click", closeMap);
+    var hint = el("p", "hkmap-hint");
     top.appendChild(title);
+    top.appendChild(hint);
     top.appendChild(x);
     var pills = el("div", "hkmap-pills");
     pills.setAttribute("role", "group");
@@ -3393,8 +3471,6 @@
       if (key === "all") toggleAllLines();
       else if (key) toggleLineFilter(key);
     });
-    var hint = el("p", "hkmap-hint");
-    hint.innerHTML = '<span class="hkmap-hchip begin">1</span> ' + MAPTX.hintBegin + ' <span class="hkmap-hchip end">1</span> ' + MAPTX.hintEnd + ' <i class="hkmap-hdash"></i> ' + MAPTX.hintDash;
     var islandSwitch = el("div", "hkmap-islands");
     islandSwitch.setAttribute("role", "group");
     islandSwitch.setAttribute("aria-label", ({nl:"Eiland",de:"Insel",en:"Island",it:"Isola",tr:"Ada",es:"Isla"})[langCode()] || "Eiland");
@@ -3406,12 +3482,38 @@
       b.addEventListener("click", function () { selectMapIsland(pair[0], true); });
       islandSwitch.appendChild(b);
     });
+    var controls = el("div", "hkmap-controls");
+    var panel = el("div", "hkmap-panel");
+    panel.id = "hkmap-panel";
+    panel.hidden = true;
+    panel.setAttribute("role", "region");
+    panel.setAttribute("aria-label", panelTx().toggle);
+    var toggle = el("button", "hkmap-panel-toggle");
+    toggle.type = "button";
+    toggle.setAttribute("aria-expanded", "false");
+    toggle.setAttribute("aria-controls", panel.id);
+    toggle.appendChild(el("span", "hkmap-panel-label", panelTx().toggle));
+    var count = el("span", "hkmap-panel-count");
+    count.hidden = true;
+    toggle.appendChild(count);
+    var arrow = el("span", "hkmap-panel-arrow", "›");
+    arrow.setAttribute("aria-hidden", "true");
+    toggle.appendChild(arrow);
+    function setPanel(open) {
+      panel.hidden = !open;
+      toggle.setAttribute("aria-expanded", open ? "true" : "false");
+      if (open) panel.scrollTop = 0;
+    }
+    toggle.addEventListener("click", function () { setPanel(panel.hidden); });
+    controls.appendChild(islandSwitch);
+    controls.appendChild(toggle);
+    panel.appendChild(el("p", "hkmap-panel-heading", panelTx().lines));
+    panel.appendChild(pills);
     bar.appendChild(top);
-    bar.appendChild(islandSwitch);
-    bar.appendChild(pills);
-    var seasonal = el("p", "hkmap-seasonal", MAPTX.summerNote);
+    bar.appendChild(controls);
+    var seasonal = el("p", "hkmap-seasonal", "");
+    seasonal.setAttribute("role", "status");
     seasonal.hidden = true;
-    bar.appendChild(hint);
     bar.appendChild(seasonal);
     var stage = el("div", "hkmap-stage");
     var holder = el("div", "hkmap-canvas");
@@ -3443,16 +3545,26 @@
       else if (k === "sights" && mapUi.setSights) mapUi.setSights(!mapUi.sightsOn);
       else if (k === "stops" && mapUi.setStops) mapUi.setStops(!mapUi.stopsOn);
     });
+    panel.appendChild(el("p", "hkmap-panel-heading hkmap-places-heading", panelTx().places));
+    panel.appendChild(leftBar);
     stage.appendChild(holder);
-    stage.appendChild(leftBar);
+    stage.appendChild(panel);
+    stage.addEventListener("click", function (e) {
+      if (!panel.hidden && !panel.contains(e.target)) setPanel(false);
+    }, true);
     stage.appendChild(state);
     stage.appendChild(toast);
     stage.appendChild(mine);
     root.appendChild(bar);
     root.appendChild(stage);
     document.body.appendChild(root);
-    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !root.hidden) closeMap(); });
-    mapUi = { root: root, islands: islandSwitch, seasonal: seasonal, title: title, holder: holder, leftBar: leftBar, state: state, toast: toast, pills: pills, map: null, group: null, ends: null, lines: null, meMarker: null, meCircle: null, toastTimer: 0, stopsOn: false, hotelsOn: false, sightsOn: false };
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !root.hidden) {
+        if (!panel.hidden) { setPanel(false); toggle.focus(); }
+        else closeMap();
+      }
+    });
+    mapUi = { root: root, islands: islandSwitch, panel: panel, panelCount: count, endsBar: hint, setPanel: setPanel, seasonal: seasonal, title: title, holder: holder, leftBar: leftBar, state: state, toast: toast, pills: pills, map: null, group: null, ends: null, lines: null, meMarker: null, meCircle: null, toastTimer: 0, stopsOn: false, hotelsOn: false, sightsOn: false };
     return mapUi;
   }
   function mapToast(text) {
@@ -3489,7 +3601,7 @@
   function syncLinePills() {
     if (!mapUi || !mapUi.pills) return;
     var isAll = allLinesOn();
-    if (mapUi.seasonal) mapUi.seasonal.hidden = !activeLines["K-citybus"];
+    syncMapHeader();
     var pills = mapUi.pills.querySelectorAll(".hkmap-pill[data-key]");
     Array.prototype.forEach.call(pills, function (p) {
       var k = p.getAttribute("data-key");
@@ -3661,6 +3773,7 @@
     mapStep = step === 2 ? 2 : 1;
     if (!mapUi) loadMapTx();
     var ui = mapUi || buildMapUi();
+    ui.setPanel(false);
     ui.title.textContent = mapStep === 1 ? MAPTX.titleFrom : MAPTX.titleTo;
     ui.root.hidden = false;
     document.body.classList.add("hkmap-open");
@@ -3957,6 +4070,7 @@
   }
   function closeMap() {
     if (!mapUi) return;
+    if (mapUi.setPanel) mapUi.setPanel(false);
     mapUi.root.hidden = true;
     document.body.classList.remove("hkmap-open");
     if (mapUi.map) mapUi.map.closePopup();
