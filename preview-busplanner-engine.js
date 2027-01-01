@@ -1194,8 +1194,28 @@
     }
     var a = oOut ? "kos" : ktelEnd(originId), b = ktelEnd(destId);
     if (!a && !b) return null;
-    if (!a) a = "kos";
-    if (!b) b = "kos";
+    function nearestGroup(id, originSide) {
+      if (townEnd(id)) return "kos";
+      if (originSide) {
+        var access = cityAccess(id);
+        if (access && access.line) return "kos";
+      }
+      var p = place(id);
+      if (!pvValid(p)) return null;
+      var groups = ["kos", "airport", "kardamena", "tigaki", "zia", "mastichari", "marmari", "antimachia", "pyli"];
+      var best = null, bestD = Infinity;
+      Object.keys(ktelData.stops || {}).forEach(function (sid) {
+        var st = ktelData.stops[sid];
+        var group = st && st.group ? st.group : sid;
+        if (groups.indexOf(group) < 0 && group !== "kefalos") return;
+        var d = pvFastDistance(p, st);
+        if (d < bestD) { bestD = d; best = group; }
+      });
+      return best;
+    }
+    if (!a) a = nearestGroup(originId, true);
+    if (!b) b = nearestGroup(destId, false);
+    if (!a || !b) return null;
     if (a === b) return null;
     var direct = findKtelLine(a, b);
     if (direct) return { legs: [direct], originId: originId, destId: destId };
@@ -2324,7 +2344,7 @@
         var times = open ? (leg.merged ? (inbound ? mergedBackTimes(leg.mergedLines, dateStr, leg.boardId, stopInfo) : mergedOutTimes(leg.mergedLines, dateStr, outRoad ? stopInfo : null, outOffset)) : (outRoad ? mergedOutTimes([leg.line], dateStr, stopInfo, outOffset) : ktelTimes(leg.line, dateStr, leg.dir))) : [];
         var backDir = leg.dir === "out" ? "back" : "out";
         if (inbound && boardStop && (/^(?:out|in)-\d+$/.test(rawA) || rawA === leg.boardId)) meta.origin = ktelAsPlace(boardStop);
-        meta.hops.push({ kind: "ktel", est: inbound || outRoad, outOffset: outOffset, stopInfo: (inbound || outRoad) ? stopInfo : null, rideMin: inbound ? remainMin(boardStop) : 0, inTip: inbound ? (leg.boardId === "in-64" ? "ktelTipLidl" : (rawA === leg.boardId ? "" : "ktelTipRoad")) : "", line: leg.line, board: ktelAsPlace(boardStop), exit: ktelAsPlace(exitStop), times: times, back: open && !leg.merged ? ktelTimes(leg.line, dateStr, backDir) : [], price: tx("ktelPrice").replace("{eur}", money(leg.line.priceEUR)), priceSum: ktelSum(leg.line.priceEUR), suspended: open && !times.length, valid: open, fromDate: leg.line.validFrom, outNote: !!((boardStop && boardStop.side === "out") || (exitStop && exitStop.side === "out")) });
+        meta.hops.push({ kind: "ktel", dir: leg.dir, est: inbound || outRoad, outOffset: outOffset, stopInfo: (inbound || outRoad) ? stopInfo : null, rideMin: inbound ? remainMin(boardStop) : 0, inTip: inbound ? (leg.boardId === "in-64" ? "ktelTipLidl" : (rawA === leg.boardId ? "" : "ktelTipRoad")) : "", line: leg.line, board: ktelAsPlace(boardStop), exit: ktelAsPlace(exitStop), times: times, back: open && !leg.merged ? ktelTimes(leg.line, dateStr, backDir) : [], price: tx("ktelPrice").replace("{eur}", money(leg.line.priceEUR)), priceSum: ktelSum(leg.line.priceEUR), suspended: open && !times.length, valid: open, fromDate: leg.line.validFrom, outNote: !!((boardStop && boardStop.side === "out") || (exitStop && exitStop.side === "out")) });
       });
     } else {
       var fromUse = A.id, toUse = B.id, boardId = A.thermaOnly ? rawA : fromUse;
@@ -4483,10 +4503,27 @@
     var line = hop.line || {};
     var kos = ktelStop("kos");
     var endKey = null;
-    if (hop.board && hop.exit && kos && hop.board.lat != null && hop.exit.lat != null) {
+    if (line.from && line.to && line.from !== "kos" && line.to !== "kos" && (hop.dir || (hop.board && hop.exit))) {
+      if (typeof hop.dir === "string") endKey = hop.dir === "back" ? line.from : line.to;
+      else {
+        var groupDist = function (p, group) {
+          var d = Infinity;
+          Object.keys(ktelData.stops || {}).forEach(function (id) {
+            if (stopInGroup(id, group) && pvValid(ktelStop(id))) d = Math.min(d, pvFastDistance(p, ktelStop(id)));
+          });
+          return d;
+        };
+        var forward = groupDist(hop.board, line.from) + groupDist(hop.exit, line.to);
+        var backward = groupDist(hop.board, line.to) + groupDist(hop.exit, line.from);
+        endKey = forward <= backward ? line.to : line.from;
+      }
+    } else if (hop.board && hop.exit && kos && hop.board.lat != null && hop.exit.lat != null) {
       var away = hav(hop.exit, kos) >= hav(hop.board, kos);
       if (away) endKey = line.to === "kos" ? line.from : line.to;
       else endKey = "kos";
+    }
+    if (hop.kind === "ktel" && typeof hop.dir === "string" && line.from && line.to) {
+      endKey = hop.dir === "back" ? line.from : line.to;
     }
     var names = { kos: "Kos-stad", kefalos: "Kefalos", kardamena: "Kardamena", marmari: "Marmari", zia: "Zia", antimachia: "Antimachia", tigaki: "Tigaki", pyli: "Pyli", mastichari: "Mastichari", airport: "de luchthaven" };
     if (endKey && names[endKey]) return names[endKey];
@@ -4613,7 +4650,7 @@
     }
     return full;
   }
-  function pvCompute(dateStr, forceTime) {
+  function pvComputeOriginal(dateStr, forceTime) {
     var full = pvBuildWithNearby(dateStr);
     var meta = withSkip(full);
     meta.origin = pvEndpoint("start", meta);
@@ -4650,6 +4687,854 @@
     }
     return { ok: true, meta: meta, hops: hops, origin: origin, dest: dest };
   }
+
+  /* ---------- Preview: routekeuze op basis van werkelijke loopafstanden ---------- */
+  var pvNetCache = {}, pvBetterCache = {}, pvBetterCount = 0;
+  function pvFastDistance(a, b) {
+    if (!pvValid(a) || !pvValid(b)) return 1e9;
+    var x = (Number(a.lng) - Number(b.lng)) * 89000;
+    var y = (Number(a.lat) - Number(b.lat)) * 111195;
+    return Math.sqrt(x * x + y * y);
+  }
+
+  /* Door Triest vastgelegde busroutes: gebruik de werkelijke volgorde en haltes. */
+  var pvGeometryCache = null, pvGeometrySource = null;
+  function pvGeometry(lineId) {
+    if (!ktelData) return null;
+    if (!pvGeometryCache || pvGeometrySource !== ktelData) { pvGeometryCache = {}; pvGeometrySource = ktelData; }
+    if (Object.prototype.hasOwnProperty.call(pvGeometryCache, lineId)) return pvGeometryCache[lineId];
+    var key = null;
+    if (lineId === "kos-kefalos" || lineId === "airport-kefalos" || lineId === "mastichari-airport") key = "kefalosRoute";
+    if (lineId === "kos-kardamena" || lineId === "airport-kardamena") key = "kardamenaRoute";
+    var rb = key && ktelData[key];
+    if (!rb || !rb.waypoints || !rb.waypoints.length) { pvGeometryCache[lineId] = null; return null; }
+    var pts = [];
+    ["kos", "out-55", "out-56", "out-57", "out-58", "out-59", "out-60", "out-61", "out-62", "out-63", "out-64"].forEach(function (id) {
+      if (pvValid(ktelStop(id))) pts.push(ktelStop(id));
+    });
+    rb.waypoints.forEach(function (w) { if (pvValid(w)) pts.push(w); });
+    function fullProject(points, p) {
+      var best = null, cum = 0;
+      for (var i = 0; i < points.length - 1; i++) {
+        var a = points[i], b = points[i + 1];
+        var ax = (Number(a.lng) - Number(p.lng)) * 89000, ay = (Number(a.lat) - Number(p.lat)) * 111195;
+        var dx = (Number(b.lng) - Number(a.lng)) * 89000, dy = (Number(b.lat) - Number(a.lat)) * 111195;
+        var len2 = dx * dx + dy * dy, len = Math.sqrt(len2);
+        var t = len2 ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / len2)) : 0;
+        var d = Math.sqrt(Math.pow(ax + t * dx, 2) + Math.pow(ay + t * dy, 2));
+        if (!best || d < best.d) best = { d: d, i: i, along: cum + t * len, lat: Number(a.lat) + t * (Number(b.lat) - Number(a.lat)), lng: Number(a.lng) + t * (Number(b.lng) - Number(a.lng)) };
+        cum += len;
+      }
+      return best;
+    }
+    if (lineId !== "kos-kefalos" && lineId !== "kos-kardamena") {
+      var line = (ktelData.lines || []).filter(function (l) { return l.id === lineId; })[0];
+      if (line) {
+        var f = fullProject(pts, ktelStop(line.from));
+        var endKey = line.to === "kefalos" ? "kr-kefalos-eindpunt" : line.to;
+        var e = fullProject(pts, ktelStop(endKey) || ktelStop(line.to));
+        if (f && e) {
+          var lo = Math.min(f.i, e.i), hi = Math.max(f.i, e.i);
+          var start = f.i <= e.i ? f : e, finish = f.i <= e.i ? e : f;
+          var sub = [{ lat: start.lat, lng: start.lng }];
+          for (var i = lo + 1; i <= hi; i++) sub.push(pts[i]);
+          sub.push({ lat: finish.lat, lng: finish.lng });
+          if (f.i > e.i) sub.reverse();
+          pts = sub;
+        }
+      }
+    }
+    var geom = { points: pts, project: function (p) { return fullProject(pts, p); }, block: rb };
+    pvGeometryCache[lineId] = geom;
+    return geom;
+  }
+
+  function pvCorrectKtelStops(line, dir, ordered) {
+    var result = ordered.slice();
+    if (dir === "out") result = result.filter(function (id) { return !/^kr-kos-ret-/.test(id); });
+    var geom = pvGeometry(line.id);
+    if (!geom) return result;
+    var main = line.id === "kos-kefalos" || line.id === "kos-kardamena";
+    if (main) {
+      var rb = geom.block;
+      result = result.filter(function (id) {
+        if (id === "kos" || stopInGroup(id, line.to) || /^kr-/.test(id)) return true;
+        var paired = id.replace(/^in-/, "out-");
+        return (rb.routeStopIds || []).indexOf(id) >= 0 || (rb.routeStopIds || []).indexOf(paired) >= 0 ||
+          (rb.confirmedStops || []).indexOf(id) >= 0;
+      });
+      (rb.confirmedStops || []).forEach(function (id) {
+        if (id === "zipari-in" || id === "zipari-out-1" || id === "zipari-out-2") return;
+        if (ktelStop(id) && result.indexOf(id) < 0) result.push(id);
+      });
+    } else {
+      var mainLine = (ktelData.lines || []).filter(function (l) {
+        return l.id === (line.to === "kardamena" ? "kos-kardamena" : "kos-kefalos");
+      })[0];
+      ((mainLine && mainLine.stops) || []).concat(["airport", "mastichari"]).forEach(function (id) {
+        if (result.indexOf(id) >= 0 || id === "kart-marmari" || /^kr-kos-ret-/.test(id)) return;
+        if (!/^kr-/.test(id) && ["airport", "mastichari", "kardamena", "kefalos-ikos", "kefalos-kamari"].indexOf(id) < 0) return;
+        var st = ktelStop(id);
+        if (!pvValid(st)) return;
+        var pr = geom.project(st);
+        if (pr && pr.d <= 120) result.push(id);
+      });
+      // De begin- en eindpunten zijn al gesorteerd voor de gekozen richting.
+    }
+    var startId = null, endId = null;
+    if (main) {
+      if (dir === "out") startId = "kos"; else endId = "kos";
+    } else {
+      var from = dir === "out" ? line.from : line.to;
+      var to = dir === "out" ? line.to : line.from;
+      if (from !== "kefalos") startId = from;
+      if (to !== "kefalos") endId = to;
+    }
+    result = result.filter(function (id, i, arr) { return arr.indexOf(id) === i && pvValid(ktelStop(id)); });
+    var positions = {};
+    result.forEach(function (id) {
+      var pr = geom.project(ktelStop(id));
+      var v = pr ? pr.along : 0;
+      positions[id] = main && dir === "back" ? -v : ( !main && dir === "back" ? -v : v);
+    });
+    result.sort(function (a, b) {
+      if (a === b) return 0;
+      if (a === startId) return -1;
+      if (b === startId) return 1;
+      if (a === endId) return 1;
+      if (b === endId) return -1;
+      return positions[a] - positions[b];
+    });
+    return result;
+  }
+
+  function pvNetwork(dateStr) {
+    var key = dateStr + "|" + Object.keys(pvExtra).length;
+    if (pvNetCache[key]) return pvNetCache[key];
+    var nodes = [], byId = {}, services = [];
+    function node(id, p) {
+      if (!pvValid(p)) return -1;
+      if (Object.prototype.hasOwnProperty.call(byId, id)) return byId[id];
+      byId[id] = nodes.length;
+      nodes.push({ p: Object.assign({}, p, { lat: Number(p.lat), lng: Number(p.lng) }), links: [], id: id });
+      return byId[id];
+    }
+    function addService(s) {
+      s.stops = s.stops.filter(function (n, i, a) { return n >= 0 && (i === 0 || n !== a[i - 1]); });
+      if (s.stops.length < 2 || !s.times.length) return;
+      s.offsets = [0];
+      var total = 0;
+      for (var i = 1; i < s.stops.length; i++) {
+        total += pvFastDistance(nodes[s.stops[i - 1]].p, nodes[s.stops[i]].p);
+        s.offsets.push(total);
+      }
+      s.length = total;
+      s.offsets = s.offsets.map(function (d) {
+        if (s.kind === "city") return 0;
+        if (!total) return 0;
+        var duration = s.line.toKosMin || Math.max(8, Math.round(total / 1000 / 30 * 60));
+        return Math.round(duration * d / total);
+      });
+      s.times = sortedTimes(s.times);
+      s.index = services.length;
+      services.push(s);
+    }
+    ((ktelData && ktelData.lines) || []).forEach(function (line) {
+      if (line.validFrom && dateStr < line.validFrom) return;
+      ["out", "back"].forEach(function (dir) {
+        var times = ktelTimes(line, dateStr, dir);
+        if (!times.length) return;
+        var from = dir === "out" ? line.from : line.to;
+        var to = dir === "out" ? line.to : line.from;
+        function ends(group) {
+          var ids = [];
+          (line.stops || []).forEach(function (id) { if (stopInGroup(id, group) && ktelStop(id)) ids.push(id); });
+          if (!ids.length && ktelStop(group)) ids.push(group);
+          return ids;
+        }
+        var startIds = ends(from), endIds = ends(to);
+        if (!startIds.length || !endIds.length) return;
+        var ordered = [];
+        if (!line.stops || !line.stops.length || (line.from !== "kos" && line.to !== "kos")) {
+          if (line.stops && line.stops.length) {
+            ordered = line.stops.slice();
+            if (dir === "back") ordered.reverse();
+          } else ordered = startIds.concat(endIds);
+        } else {
+          var base = ktelStop("kos");
+          var seen = {};
+          var middle = [];
+          line.stops.forEach(function (original) {
+            var id = original, s = ktelStop(id);
+            if (!s || id === "kart-marmari") return;
+            if (dir === "out") {
+              if (s.side === "in") return;
+            } else {
+              if (/^out-/.test(id) && ktelStop(id.replace(/^out-/, "in-"))) id = id.replace(/^out-/, "in-");
+              s = ktelStop(id);
+              if (s.side === "out" && !s.routeOnly) {
+                if (s.pairIn && ktelStop(s.pairIn)) { id = s.pairIn; s = ktelStop(id); }
+                else return;
+              }
+            }
+            if (id === "kos" || stopInGroup(id, line.to) || seen[id] || !pvValid(s)) return;
+            seen[id] = 1;
+            middle.push(id);
+          });
+          middle.sort(function (a, b) { return pvFastDistance(ktelStop(a), base) - pvFastDistance(ktelStop(b), base); });
+          if (dir === "out") ordered = startIds.concat(middle, endIds);
+          if (dir === "back") {
+            var startBack = ends(line.to).slice().reverse();
+            ordered = startBack.concat(middle.reverse(), ["kos"]);
+          }
+        }
+        ordered = pvCorrectKtelStops(line, dir, ordered);
+        var points = ordered.map(function (id) {
+          var s = ktelStop(id);
+          return s ? node("k:" + id, ktelAsPlace(s)) : -1;
+        });
+        addService({ kind: "ktel", line: line, dir: dir, stops: points, times: times,
+          price: tx("ktelPrice").replace("{eur}", money(line.priceEUR)), priceSum: ktelSum(line.priceEUR) });
+      });
+    });
+    ((data && data.lines) || []).forEach(function (line) {
+      if (isNisLine(line.id)) return;
+      line.directions.forEach(function (dir) {
+        var therma = line.directions.some(function (d) { return d.stops.indexOf("therma") >= 0; });
+        // De speciale Therma-ritten worden hieronder apart opgenomen als gewone ritten alleen gelden.
+        var times = cityTimes(dateStr, dir.id, false);
+        addService({ kind: "city", line: line, dir: dir,
+          stops: dir.stops.map(function (id) { var p = place(id); return p ? node("c:" + id, p) : -1; }),
+          times: times, price: tx("price"), priceSum: tx("priceSum") });
+      });
+    });
+    for (var i = 0; i < nodes.length; i++) {
+      nodes[i].links.push({ n: i, d: 0 });
+      for (var j = i + 1; j < nodes.length; j++) {
+        var d = pvFastDistance(nodes[i].p, nodes[j].p);
+        if (d <= 750) {
+          nodes[i].links.push({ n: j, d: d });
+          nodes[j].links.push({ n: i, d: d });
+        }
+      }
+    }
+    var net = { nodes: nodes, services: services };
+    pvNetCache = {};
+    pvNetCache[key] = net;
+    return net;
+  }
+
+  function pvWalkPenalty(meters) {
+    var minutes = meters < 1 ? 0 : Math.max(1, meters * 1.3 / 80);
+    return minutes * 2.2 + (minutes > 30 ? 150 + (minutes - 30) * 12 : 0);
+  }
+
+  function pvMakeHop(s, a, b, nodes) {
+    var board = nodes[s.stops[a]].p, exit = nodes[s.stops[b]].p;
+    var offset = s.offsets[a];
+    var times = s.times.map(function (t) { return toMin(t) + offset; })
+      .filter(function (t) { return t < 1440; }).map(fmtMin);
+    var duration;
+    if (s.kind === "ktel") {
+      duration = Math.max(2, s.offsets[b] - s.offsets[a]);
+    } else {
+      var info = rideInfo(s.line, board, exit);
+      duration = info.min;
+    }
+    return { kind: s.kind, line: s.line, dir: s.dir, board: board, exit: exit,
+      times: times, back: [], rideMin: duration, est: offset > 0,
+      price: s.price, priceSum: s.priceSum, valid: true, suspended: !times.length };
+  }
+
+  function pvHopMinutes(h) {
+    return h.rideMin || (rideInfo(h.line, h.board, h.exit).min || 0);
+  }
+
+  function pvSimulate(hops, origin, dest, startAt, forceTime) {
+    var cursor = startAt + pvWalk(origin, hops[0].board);
+    var result = [];
+    for (var i = 0; i < hops.length; i++) {
+      var h = Object.assign({}, hops[i]);
+      var next = hops[i + 1];
+      h.walkAfter = next ? pvWalk(h.exit, next.board) : pvWalk(h.exit, dest);
+      h.ride = { min: pvHopMinutes(h), label: String(pvHopMinutes(h)) };
+      h.chosen = "";
+      for (var j = 0; j < h.times.length; j++) {
+        var t = h.times[j], m = toMin(t);
+        if (i === 0 && forceTime) {
+          if (m === toMin(forceTime)) { h.chosen = t; break; }
+        } else if (m >= cursor) { h.chosen = t; break; }
+      }
+      if (i === 0 && forceTime && !h.chosen) return null;
+      cursor = h.chosen ? toMin(h.chosen) + h.ride.min + h.walkAfter : cursor;
+      if (cursor >= 1440) h.chosen = "";
+      result.push(h);
+      if (!h.chosen) {
+        for (var k = i + 1; k < hops.length; k++) {
+          var rest = Object.assign({}, hops[k]);
+          rest.walkAfter = hops[k + 1] ? pvWalk(rest.exit, hops[k + 1].board) : pvWalk(rest.exit, dest);
+          rest.ride = { min: pvHopMinutes(rest), label: String(pvHopMinutes(rest)) };
+          rest.chosen = "";
+          result.push(rest);
+        }
+        break;
+      }
+    }
+    return result;
+  }
+
+  function pvDetourPenalty(hops, origin, dest) {
+    if (!hops || hops.length < 2) return 0;
+    var direct = pvFastDistance(origin, dest), bus = 0;
+    hops.forEach(function (h) { bus += pvFastDistance(h.board, h.exit); });
+    var allowed = direct * 1.8 + 2500;
+    return bus > allowed ? 30 + (bus - allowed) / 100 : 0;
+  }
+
+  /* Op Kos stopt de bus ook wanneer je op een veilige plek langs de route zwaait.
+     Voeg daarom tijdelijk het dichtstbijzijnde punt van een vastgelegde busroute toe. */
+  function pvWavePoint(originSide, p, pr) {
+    var who = pvPointName(p) || (originSide ? "je vertrekpunt" : "je bestemming");
+    var name = "Langs de busroute bij " + who;
+    return { id: "pv-wave-" + pr.lat.toFixed(5) + "-" + pr.lng.toFixed(5), name: { nl: name }, pvName: name,
+      lat: pr.lat, lng: pr.lng, pvWave: true };
+  }
+
+  function pvBetterWave(p, current) {
+    var currentD = current == null ? Infinity : current;
+    if (currentD <= 900) return false;
+    var keys = ["kos-kefalos", "kos-kardamena"];
+    for (var i = 0; i < keys.length; i++) {
+      var g = pvGeometry(keys[i]);
+      if (!g) continue;
+      var pr = g.project(p);
+      if (pr && pr.d <= 1800 && pr.d + 500 < currentD) return true;
+    }
+    return false;
+  }
+
+  function pvFindAlternative(origin, dest, dateStr) {
+    var net = pvNetwork(dateStr), nodes = net.nodes, initial = nodes.length, saved = [];
+    try {
+      [origin, dest].forEach(function (p, side) {
+        net.services.forEach(function (s) {
+          if (s.kind !== "ktel") return;
+          var g = pvGeometry(s.line.id);
+          if (!g) return;
+          var nearest = Infinity;
+          s.stops.forEach(function (n) { nearest = Math.min(nearest, pvFastDistance(p, nodes[n].p)); });
+          if (nearest <= 900) return;
+          var pr = g.project(p);
+          if (!pr || pr.d > 1800 || pr.d + 500 >= nearest) return;
+          if (!s.wavePositions) {
+            s.wavePositions = {};
+          }
+          function pos(n) {
+            var id = nodes[n].id;
+            if (!Object.prototype.hasOwnProperty.call(s.wavePositions, id)) {
+              var q = g.project(nodes[n].p);
+              s.wavePositions[id] = q ? (s.dir === "back" ? -q.along : q.along) : 0;
+            }
+            return s.wavePositions[id];
+          }
+          var x = s.dir === "back" ? -pr.along : pr.along;
+          for (var i = 0; i < s.stops.length - 1; i++) {
+            var a = pos(s.stops[i]), b = pos(s.stops[i + 1]);
+            if (b < a || x < a || x > b) continue;
+            var fraction = b === a ? 0 : (x - a) / (b - a);
+            if (!saved.some(function (v) { return v.s === s; })) {
+              saved.push({ s: s, stops: s.stops, offsets: s.offsets, cumulative: s.cumulative });
+              s.stops = s.stops.slice();
+              s.offsets = s.offsets.slice();
+              if (s.cumulative) s.cumulative = s.cumulative.slice();
+            }
+            var idx = nodes.length;
+            nodes.push({ id: "wave:" + side + ":" + idx, p: pvWavePoint(side === 0, p, pr), links: [{ n: idx, d: 0 }] });
+            s.stops.splice(i + 1, 0, idx);
+            s.wavePositions[nodes[idx].id] = x;
+            s.offsets.splice(i + 1, 0, Math.round(s.offsets[i] + fraction * (s.offsets[i + 1] - s.offsets[i])));
+            if (s.cumulative) s.cumulative.splice(i + 1, 0, s.cumulative[i] + fraction * (s.cumulative[i + 1] - s.cumulative[i]));
+            break;
+          }
+        });
+      });
+      return pvFindAlternativeInner(origin, dest, dateStr);
+    } finally {
+      saved.forEach(function (v) {
+        v.s.stops = v.stops; v.s.offsets = v.offsets;
+        if (v.cumulative) v.s.cumulative = v.cumulative;
+        else delete v.s.cumulative;
+        var wp = v.s.wavePositions || {};
+        Object.keys(wp).forEach(function (k) { if (/^wave:/.test(k)) delete wp[k]; });
+      });
+      nodes.length = initial;
+    }
+  }
+
+  function pvFindAlternativeInner(origin, dest, dateStr) {
+    var net = pvNetwork(dateStr), nodes = net.nodes;
+    function access(p) {
+      var all = nodes.map(function (n, i) { return { n: i, d: pvFastDistance(p, n.p) }; });
+      all.sort(function (a, b) { return a.d - b.d; });
+      if (!all.length) return [];
+      var limit = Math.min(4500, Math.max(2500, all[0].d + 1200));
+      if (all[0].d > limit) limit = all[0].d + 500;
+      var out = [];
+      for (var i = 0; i < all.length; i++) {
+        if (all[i].d > limit) break;
+        out.push(all[i]);
+        if (out.length >= 45) break;
+      }
+      // Als de eerste 45 haltes niet alle lijnen dekken, voeg per gebied de dichtstbijzijnde toe.
+      return out;
+    }
+    var starts = access(origin), ends = access(dest);
+    var endMap = {};
+    ends.forEach(function (e) { endMap[e.n] = e.d; });
+
+    // Neem per dienst de dichtstbijzijnde instap- en uitstaphalte op, ook als veel haltes dicht bij elkaar liggen.
+    net.services.forEach(function (s) {
+      [[origin, starts], [dest, ends]].forEach(function (pair, pi) {
+        var best = -1, bd = Infinity;
+        s.stops.forEach(function (n, i) {
+          var d = pvFastDistance(pair[0], nodes[n].p);
+          if (d < bd) { bd = d; best = n; }
+        });
+        if (best >= 0 && bd <= 6000) {
+          if (!pair[1].some(function (x) { return x.n === best; })) pair[1].push({ n: best, d: bd });
+          if (pi === 1) endMap[best] = bd;
+        }
+      });
+    });
+
+    var previous = {};
+    starts.forEach(function (s) {
+      previous[s.n] = [{ cost: pvWalkPenalty(s.d), path: null, n: s.n }];
+    });
+    var candidates = [];
+
+    function hopsOf(c) {
+      var legs = [pvMakeHop(c.s, c.a, c.b, nodes)];
+      var label = c.prev;
+      while (label && label.path) {
+        var p = label.path;
+        legs.unshift(pvMakeHop(p.s, p.a, p.b, nodes));
+        label = p.prev;
+      }
+      return legs;
+    }
+    function usable(hops) {
+      var times = hops[0].times;
+      var found = 0;
+      for (var i = 0; i < times.length; i++) {
+        var sim = pvSimulate(hops, origin, dest, -1, times[i]);
+        if (sim && sim.every(function (h) { return !!h.chosen; })) found++;
+      }
+      return found;
+    }
+    function collect(list) {
+      list.sort(function (a, b) { return a.cost - b.cost; });
+      var best = null, seen = {}, tried = 0;
+      for (var i = 0; i < list.length && tried < 80; i++) {
+        var c = list[i];
+        var key = c.s.index + ":" + c.a + ":" + c.b;
+        var label = c.prev;
+        while (label && label.path) {
+          key = label.path.s.index + ":" + label.path.a + ":" + label.path.b + "/" + key;
+          label = label.path.prev;
+        }
+        if (seen[key]) continue;
+        seen[key] = 1;
+        tried++;
+        var hops = hopsOf(c);
+        var detour = pvDetourPenalty(hops, origin, dest);
+        if (detour && !c.detourApplied) {
+          c.cost += detour;
+          c.detourApplied = true;
+          // Kandidaten met een onnodige omweg worden alleen gebruikt als er niets beters is.
+          if (best && c.cost >= best.cost) continue;
+        }
+        var count = usable(hops);
+        if (!count) continue;
+        // Liever een route met meerdere aansluitingen dan één toevallige aansluiting.
+        var score = c.cost + (count === 1 && hops[0].times.length > 1 ? 15 : 0);
+        if (!best || score < best.cost) best = { cost: score, hops: hops };
+        if (tried >= 12 && best && c.cost >= best.cost) break;
+      }
+      return best;
+    }
+
+    for (var round = 0; round < 3; round++) {
+      var current = {};
+      net.services.forEach(function (s) {
+        if (!s.cumulative) {
+          s.cumulative = [0];
+          for (var q = 1; q < s.stops.length; q++) {
+            s.cumulative.push(s.cumulative[q - 1] + (s.kind === "ktel" ?
+              Math.max(0, s.offsets[q] - s.offsets[q - 1]) :
+              pvFastDistance(nodes[s.stops[q - 1]].p, nodes[s.stops[q]].p) / 1000 * 2));
+          }
+        }
+        var boardings = [];
+        for (var i = 0; i < s.stops.length; i++) {
+          var n = s.stops[i];
+          for (var bi = 0; bi < boardings.length; bi++) {
+            var boarding = boardings[bi], a = s.stops[boarding.i];
+            if (pvFastDistance(nodes[a].p, nodes[n].p) <= 80) continue;
+            var cost = boarding.label.cost + Math.max(2, s.cumulative[i] - s.cumulative[boarding.i]);
+            var path = null;
+            if (Object.prototype.hasOwnProperty.call(endMap, n)) {
+              path = { prev: boarding.label, s: s, a: boarding.i, b: i };
+              // Bij vergelijkbare routes heeft een bus met een vaste vertrektijd vanaf deze halte en een lagere prijs voorrang.
+              var preference = 0;
+              if (round === 0 && s.kind === "ktel") {
+                preference = (s.offsets[boarding.i] > 0 ? 8 : 0) + (Number(s.line.priceEUR) || 0);
+              }
+              candidates.push({ cost: cost + pvWalkPenalty(endMap[n]) + preference, prev: boarding.label, s: s, a: boarding.i, b: i });
+            }
+            if (round < 2) {
+              var links = nodes[n].links;
+              for (var l = 0; l < links.length; l++) {
+                var link = links[l], list = current[link.n];
+                var tc = cost + 12 + (link.d ? pvWalkPenalty(link.d) : 0);
+                if (list && list.length >= 2 && tc >= list[list.length - 1].cost) continue;
+                if (!path) path = { prev: boarding.label, s: s, a: boarding.i, b: i };
+                if (!list) list = current[link.n] = [];
+                var same = -1;
+                for (var z = 0; z < list.length; z++) if (list[z].path.s === s) { same = z; break; }
+                var nextLabel = { cost: tc, n: link.n, path: path };
+                if (same >= 0) {
+                  if (list[same].cost <= tc) continue;
+                  list.splice(same, 1);
+                }
+                list.push(nextLabel);
+                list.sort(function (x, y) { return x.cost - y.cost; });
+                if (list.length > 2) list.length = 2;
+              }
+            }
+          }
+          var prev = previous[n] || [];
+          for (var pi = 0; pi < prev.length; pi++) {
+            var label = prev[pi], reused = false, check = label;
+            while (check && check.path) {
+              if (check.path.s === s || check.path.s.line === s.line) { reused = true; break; }
+              check = check.path.prev;
+            }
+            if (reused) continue;
+            var adjusted = label.cost - s.cumulative[i];
+            boardings.push({ label: label, i: i, adjusted: adjusted });
+            boardings.sort(function (x, y) { return x.adjusted - y.adjusted; });
+            if (boardings.length > 2) boardings.length = 2;
+          }
+        }
+      });
+      previous = current;
+      if (round === 0) {
+        var directBest = collect(candidates);
+        if (directBest && pvRouteWalks(directBest.hops, origin, dest).every(function (w) { return w <= 15; })) return directBest.hops;
+      }
+      if (round === 1) {
+        var twoBest = collect(candidates);
+        if (twoBest && pvRouteWalks(twoBest.hops, origin, dest).every(function (w) { return w <= 15; })) return twoBest.hops;
+      }
+    }
+    var result = collect(candidates);
+    return result ? result.hops : null;
+  }
+
+  function pvRouteWalks(hops, origin, dest) {
+    if (!hops || !hops.length) return [Infinity];
+    var out = [pvWalk(origin, hops[0].board)];
+    hops.forEach(function (h, i) {
+      out.push(pvWalk(h.exit, hops[i + 1] ? hops[i + 1].board : dest));
+    });
+    return out;
+  }
+
+  function pvActualWalkCost(hops, origin, dest) {
+    var cost = 0;
+    if (!hops || !hops.length) return Infinity;
+    cost += pvWalkPenalty(pvFastDistance(origin, hops[0].board));
+    hops.forEach(function (h, i) {
+      var next = hops[i + 1] ? hops[i + 1].board : dest;
+      cost += pvWalkPenalty(pvFastDistance(h.exit, next));
+      cost += h.ride ? h.ride.min : pvHopMinutes(h);
+      if (i) cost += 12;
+    });
+    return cost + pvDetourPenalty(hops, origin, dest);
+  }
+
+  /* Blijf zo nodig langer in dezelfde bus, of stap eerder uit, om de dichtstbijzijnde halte te gebruiken. */
+  function pvOptimizeStops(source, origin, dest, dateStr) {
+    var net = pvNetwork(dateStr), nodes = net.nodes;
+    var hops = source.map(function (h) {
+      return Object.assign({}, h, { rideMin: h.ride ? h.ride.min : pvHopMinutes(h) });
+    });
+    var changed = false;
+    function same(a, b) { return pvValid(a) && pvValid(b) && pvFastDistance(a, b) < 3; }
+    function feasible(hs) {
+      for (var i = 0; i < hs[0].times.length; i++) {
+        var sim = pvSimulate(hs, origin, dest, -1, hs[0].times[i]);
+        if (sim && sim.every(function (h) { return !!h.chosen; })) return true;
+      }
+      return false;
+    }
+    function improve(index, side) {
+      var h = hops[index];
+      if (!h || !h.line || (h.kind !== "ktel" && h.kind !== "city")) return;
+      var target = side === "start" ? origin : dest;
+      var current = side === "start" ? h.board : h.exit;
+      var bestD = pvFastDistance(target, current) - 200;
+      if (bestD <= 0) return;
+      var best = null;
+      net.services.forEach(function (s) {
+        if (s.kind !== h.kind || s.line.id !== h.line.id) return;
+        if (h.kind === "ktel" && typeof h.dir === "string" && h.dir !== s.dir) return;
+        if (h.kind === "city" && h.dir && typeof h.dir === "object" && h.dir.id !== s.dir.id) return;
+        for (var a = 0; a < s.stops.length; a++) {
+          if (!same(nodes[s.stops[a]].p, h.board)) continue;
+          for (var b = a + 1; b < s.stops.length; b++) {
+            if (!same(nodes[s.stops[b]].p, h.exit)) continue;
+            var from = side === "start" ? 0 : a + 1;
+            var to = side === "start" ? b - 1 : s.stops.length - 1;
+            for (var q = from; q <= to; q++) {
+              var point = nodes[s.stops[q]].p, d = pvFastDistance(target, point);
+              if (d < bestD) {
+                var na = side === "start" ? q : a, nb = side === "end" ? q : b;
+                if (pvFastDistance(nodes[s.stops[na]].p, nodes[s.stops[nb]].p) <= 80) continue;
+                bestD = d;
+                best = { s: s, a: a, b: b, na: na, nb: nb };
+              }
+            }
+          }
+        }
+      });
+      if (!best) return;
+      var replacement = pvMakeHop(best.s, best.na, best.nb, nodes);
+      if (side === "end") {
+        // Dezelfde instaphalte behoudt alle bestaande vertrektijden, ook van samengevoegde lijnen.
+        var ss = best.s;
+        var oldRide = pvMakeHop(ss, best.a, best.b, nodes).rideMin;
+        replacement = Object.assign({}, h, {
+          exit: replacement.exit,
+          rideMin: Math.max(2, h.rideMin + replacement.rideMin - oldRide),
+          dir: ss.dir
+        });
+        delete replacement.ride;
+      }
+      var trial = hops.slice();
+      trial[index] = replacement;
+      if (feasible(trial)) {
+        hops = trial;
+        changed = true;
+      }
+    }
+    improve(hops.length - 1, "end");
+    improve(0, "start");
+    return changed ? hops : null;
+  }
+
+  function pvComputeScheduled(dateStr, forceTime) {
+    var original = pvComputeOriginal(dateStr, forceTime);
+    if (!ktelData || !data || isNisyrosPlace(fromId) || isNisyrosPlace(toId)) return original;
+    if (fromId === toId || fromId === "kart-kardamena" || toId === "kart-kardamena") return original;
+    if (original.reason === "same" || original.reason === "nisyros" || original.reason === "kart-kardamena") return original;
+    var origin = pvEndpoint("start", original), dest = pvEndpoint("end", original);
+    if (!pvValid(origin) || !pvValid(dest)) return original;
+    if (Number(origin.lat) < 36.66 || Number(dest.lat) < 36.66) return original;
+
+    var key = [fromId, toId, dateStr, Object.keys(pvExtra).length,
+      origin.lat, origin.lng, dest.lat, dest.lng].join("|");
+    if (!Object.prototype.hasOwnProperty.call(pvBetterCache, key)) {
+      var base = forceTime ? pvComputeOriginal(dateStr, null) : original;
+      var baseWalks = base.ok ? pvRouteWalks(base.hops, origin, dest) : [];
+      var baseLong = base.ok && baseWalks.some(function (w, i) {
+        return w > (i > 0 && i < base.hops.length ? 15 : 25);
+      });
+      var complete = base.ok && base.hops.some(function () { return true; });
+      if (base.ok) {
+        complete = false;
+        for (var t = 0; t < base.hops[0].times.length; t++) {
+          var bh = base.hops.map(function (h) { return Object.assign({}, h, { rideMin: h.ride ? h.ride.min : h.rideMin }); });
+          var sim = pvSimulate(bh, origin, dest, -1, base.hops[0].times[t]);
+          if (sim && sim.every(function (h) { return !!h.chosen; })) { complete = true; break; }
+        }
+      }
+
+      var net = pvNetwork(dateStr);
+      function nearest(p) {
+        var d = Infinity;
+        net.nodes.forEach(function (n) { d = Math.min(d, pvFastDistance(p, n.p)); });
+        return d;
+      }
+      var excessive = false;
+      if (base.ok) {
+        var startWalk = pvFastDistance(origin, base.hops[0].board);
+        var endWalk = pvFastDistance(base.hops[base.hops.length - 1].exit, dest);
+        excessive = (startWalk > 1200 && startWalk > nearest(origin) + 800) ||
+          (endWalk > 1200 && endWalk > nearest(dest) + 800);
+        if (pvBetterWave(dest, endWalk) || pvBetterWave(origin, startWalk)) excessive = true;
+        if (base.hops.length > 1) {
+          // Een omweg is onnodig als het totale bustraject veel langer is dan nodig.
+          var busDistance = 0;
+          base.hops.forEach(function (h) { busDistance += pvFastDistance(h.board, h.exit); });
+          if (busDistance > pvFastDistance(origin, dest) * 1.6 + 3000) excessive = true;
+        }
+      }
+      var chosen = null;
+      if (!base.ok || !complete || baseLong || excessive || fromGeo || toGeo) {
+        var alt = pvFindAlternative(origin, dest, dateStr);
+        if (alt) {
+          if (!base.ok || !complete) chosen = alt;
+          else {
+            var oldCost = pvActualWalkCost(base.hops, origin, dest);
+            var newCost = pvActualWalkCost(alt, origin, dest);
+            if (newCost + 5 < oldCost) chosen = alt;
+          }
+        }
+      }
+      if (!chosen && base.ok && baseLong) {
+        // Nooit een bestaande zeer lange wandeling tonen wanneer er een kortere busroute is.
+        var retry = pvFindAlternative(origin, dest, dateStr);
+        if (retry && pvActualWalkCost(retry, origin, dest) < pvActualWalkCost(base.hops, origin, dest)) chosen = retry;
+      }
+      if (chosen || (base.ok && complete)) {
+        var optimized = pvOptimizeStops(chosen || base.hops, origin, dest, dateStr);
+        if (optimized) chosen = optimized;
+      }
+      if (pvBetterCount > 600) { pvBetterCache = {}; pvBetterCount = 0; }
+      pvBetterCache[key] = chosen;
+      pvBetterCount++;
+    }
+    var selected = pvBetterCache[key];
+    if (!selected) return original;
+    var startTime = whenAim === "arrive" || !forceTime ? chosenClock().minutes : chosenClock().minutes;
+    var hops = pvSimulate(selected, origin, dest, startTime, forceTime);
+    if (!hops) return { ok: false, reason: "nobus", origin: origin, dest: dest };
+    return { ok: true, meta: { A: {}, B: {}, ride: { legs: [] }, hops: hops, origin: origin, dest: dest },
+      hops: hops, origin: origin, dest: dest };
+  }
+
+  var pvCheapCache = {};
+  function pvCheaperEquivalent(hops, origin, dest, dateStr) {
+    var net = pvNetwork(dateStr), nodes = net.nodes, changed = false;
+    function same(a, b) { return pvValid(a) && pvValid(b) && pvFastDistance(a, b) < 40; }
+    var result = hops.map(function (h, index) {
+      if (h.kind !== "ktel" || !h.line) return Object.assign({}, h, { rideMin: h.ride ? h.ride.min : pvHopMinutes(h) });
+      var best = Object.assign({}, h, { rideMin: h.ride ? h.ride.min : pvHopMinutes(h) });
+      net.services.forEach(function (s) {
+        if (s.kind !== "ktel" || Number(s.line.priceEUR) >= Number(best.line.priceEUR)) return;
+        for (var a = 0; a < s.stops.length; a++) {
+          if (!same(nodes[s.stops[a]].p, best.board)) continue;
+          for (var b = a + 1; b < s.stops.length; b++) {
+            if (!same(nodes[s.stops[b]].p, best.exit)) continue;
+            var candidate = pvMakeHop(s, a, b, nodes);
+            var allTimes = best.times.every(function (t) { return candidate.times.indexOf(t) >= 0; });
+            if (allTimes && candidate.rideMin <= best.rideMin + 5) {
+              // Behoud exact dezelfde punten zodat aansluitingen niet veranderen.
+              candidate.board = best.board;
+              candidate.exit = best.exit;
+              best = candidate;
+              changed = true;
+            }
+          }
+        }
+      });
+      return best;
+    });
+    return changed ? result : null;
+  }
+
+  var pvShuttleRouteCache = {};
+  function pvShuttleNear(p) {
+    var cb = ktelData && ktelData.citybusKardamena;
+    if (!cb || !pvValid(p)) return false;
+    return cb.stops.some(function (st) {
+      return st.id !== "kardamena-centrum" && pvWalk(p, st) <= 15;
+    });
+  }
+  function pvEffectiveWalk(a, b) {
+    var w = pvWalk(a, b), c = pvLocalBusConnection(a, b);
+    return c ? c.first + c.last + 8 : w;
+  }
+  function pvShuttleRouteCost(hops, origin, dest) {
+    if (!hops || !hops.length) return Infinity;
+    var cost = 0;
+    var pairs = [[origin, hops[0].board]];
+    hops.forEach(function (h, i) {
+      pairs.push([h.exit, hops[i + 1] ? hops[i + 1].board : dest]);
+      cost += h.ride ? h.ride.min : pvHopMinutes(h);
+      if (i) cost += 12;
+    });
+    pairs.forEach(function (pair) {
+      var w = pvEffectiveWalk(pair[0], pair[1]);
+      cost += w * 2.2 + (w > 30 ? 150 + (w - 30) * 12 : 0);
+    });
+    return cost + pvDetourPenalty(hops, origin, dest);
+  }
+
+  function pvComputeShuttle(dateStr, forceTime) {
+    var result = pvComputeScheduled(dateStr, forceTime);
+    if (!ktelData || !data || !ktelData.citybusKardamena) return result;
+    if (fromId === toId || ["nisyros", "kart-kardamena"].indexOf(result.reason) >= 0) return result;
+    if (isNisyrosPlace(fromId) || isNisyrosPlace(toId)) return result;
+    var origin = pvEndpoint("start", result), dest = pvEndpoint("end", result);
+    if (!pvValid(origin) || !pvValid(dest)) return result;
+    var nearStart = pvShuttleNear(origin), nearEnd = pvShuttleNear(dest);
+    if (!nearStart && !nearEnd) return result;
+    if (nearStart && nearEnd) return result;
+    var center = ktelData.citybusKardamena.stops.filter(function (st) { return st.id === "kardamena-centrum"; })[0];
+    if (!center) return result;
+
+    var key = [fromId, toId, dateStr, Object.keys(pvExtra).length, origin.lat, origin.lng, dest.lat, dest.lng].join("|");
+    if (!Object.prototype.hasOwnProperty.call(pvShuttleRouteCache, key)) {
+      var base = forceTime ? pvComputeScheduled(dateStr, null) : result;
+      var currentCost = base.ok ? pvShuttleRouteCost(base.hops, origin, dest) : Infinity;
+      var chosen = null;
+      var centerPoint = Object.assign({}, center, { id: "kardamena" });
+      var candidates = [];
+      if (nearEnd && pvLocalBusConnection(centerPoint, dest)) candidates.push([origin, centerPoint]);
+      if (nearStart && pvLocalBusConnection(origin, centerPoint)) candidates.push([centerPoint, dest]);
+      candidates.forEach(function (pair) {
+        if (pvFastDistance(pair[0], pair[1]) < 300) return;
+        var alt = pvFindAlternative(pair[0], pair[1], dateStr);
+        if (!alt) return;
+        // Een iets geoptimaliseerde halte mag de aansluiting op de Citybus niet verliezen.
+        var altCost = pvShuttleRouteCost(alt, origin, dest);
+        if (altCost + 10 < currentCost) {
+          chosen = alt;
+          currentCost = altCost;
+        }
+      });
+      if (Object.keys(pvShuttleRouteCache).length > 400) pvShuttleRouteCache = {};
+      pvShuttleRouteCache[key] = chosen;
+    }
+    var selected = pvShuttleRouteCache[key];
+    if (!selected) return result;
+    var hops = pvSimulate(selected, origin, dest, chosenClock().minutes, forceTime);
+    if (!hops) return { ok: false, reason: "nobus", origin: origin, dest: dest };
+    return { ok: true, meta: { A: {}, B: {}, ride: { legs: [] }, hops: hops, origin: origin, dest: dest },
+      hops: hops, origin: origin, dest: dest };
+  }
+
+  function pvCompute(dateStr, forceTime) {
+    var result = pvComputeShuttle(dateStr, forceTime);
+    if (!result.ok || !ktelData || !data || isNisyrosPlace(fromId) || isNisyrosPlace(toId)) return result;
+    var origin = result.origin, dest = result.dest;
+    if (!pvValid(origin) || !pvValid(dest)) return result;
+    var key = [fromId, toId, dateStr, Object.keys(pvExtra).length, origin.lat, origin.lng, dest.lat, dest.lng].join("|");
+    if (!Object.prototype.hasOwnProperty.call(pvCheapCache, key)) {
+      var base = forceTime ? pvComputeShuttle(dateStr, null) : result;
+      if (Object.keys(pvCheapCache).length > 1000) pvCheapCache = {};
+      pvCheapCache[key] = base.ok ? pvCheaperEquivalent(base.hops, origin, dest, dateStr) : null;
+    }
+    var selected = pvCheapCache[key];
+    if (!selected) return result;
+    var hops = pvSimulate(selected, origin, dest, chosenClock().minutes, forceTime);
+    if (!hops) return result;
+    return Object.assign({}, result, { hops: hops });
+  }
+
   function pvMeters(a, b) {
     if (!a || !b || a.lat == null || b.lat == null) return 0;
     return Math.round(hav(a, b) * 1.3 / 10) * 10;
@@ -5190,6 +6075,213 @@
     return cursor;
   }
 
+  function pvLocalBusConnection(a, b) {
+    var cb = ktelData && ktelData.citybusKardamena;
+    if (!cb || !cb.stops || !pvValid(a) || !pvValid(b)) return null;
+    var walking = pvWalk(a, b);
+    if (walking <= 20) return null;
+    var best = null;
+    cb.stops.forEach(function (x) {
+      cb.stops.forEach(function (y) {
+        if (x.id === y.id || !pvValid(x) || !pvValid(y)) return;
+        var first = pvWalk(a, x), last = pvWalk(y, b);
+        if (first > 15 || last > 15) return;
+        if (first + last + 10 >= walking) return;
+        var cost = first + last;
+        if (!best || cost < best.cost) {
+          function stop(z) { return { id: "cb-" + z.id, name: pnameKtel(z), lat: Number(z.lat), lng: Number(z.lng), pvName: pnameKtel(z) }; }
+          best = { cost: cost, board: stop(x), exit: stop(y), first: first, last: last };
+        }
+      });
+    });
+    return best;
+  }
+
+  function pvAddLocalBus(j, o, d) {
+    if (!j || j.localBusApplied) return j;
+    var long = j.steps.some(function (st) { return st.type === "walk" && st.min > 20; });
+    if (!long) return j;
+    var cb = ktelData && ktelData.citybusKardamena;
+    if (!cb) return j;
+    var steps = [], changed = false, deltaEnd = 0, deltaStart = 0;
+    function along() {
+      return cb.waypoints || [];
+    }
+    function shuttleMin(a, b) {
+      var pts = along();
+      function index(p) {
+        var best = 0, bd = Infinity;
+        pts.forEach(function (w, i) {
+          var dd = pvFastDistance(w, p);
+          if (dd < bd) { bd = dd; best = i; }
+        });
+        return best;
+      }
+      var meters = 0;
+      if (pts.length > 1) {
+        var x = index(a), y = index(b);
+        for (var i = Math.min(x, y); i < Math.max(x, y); i++) meters += pvFastDistance(pts[i], pts[i + 1]);
+      }
+      if (!meters) meters = pvFastDistance(a, b) * 1.3;
+      return Math.max(3, Math.ceil(meters / 1000 / 25 * 60));
+    }
+    for (var i = 0; i < j.steps.length; i++) {
+      var st = j.steps[i];
+      if (st.type !== "walk" || st.min <= 20) { steps.push(st); continue; }
+      var a = st.role === "start" ? o : st.from;
+      var b = st.role === "end" ? d : st.to;
+      var c = pvLocalBusConnection(a, b);
+      if (!c) { steps.push(st); continue; }
+      var ride = shuttleMin(c.board, c.exit);
+      var total = c.first + ride + c.last;
+      var start = st.role === "start" ? toMin(st.end) - total : toMin(st.start);
+      var board = pvPoint(c.board), exit = pvPoint(c.exit);
+      var w1 = pvWalkStep(a, c.board, c.first, start, start + c.first, st.role === "start" ? "start" : "transfer");
+      var bus = { type: "bus", kind: "local", label: "Citybus Kardamena", dir: "", board: board, exit: exit,
+        start: fmtMin(start + c.first), end: fmtMin(start + c.first + ride), min: ride, rideLabel: "± " + ride,
+        est: true, local: true, price: "" };
+      var w2 = pvWalkStep(c.exit, b, c.last, start + c.first + ride, start + total, st.role === "end" ? "end" : "transfer");
+      w1.localEstimate = st.role !== "end";
+      w2.localEstimate = true;
+      if (!c.first) {
+        if (st.role === "start") { steps.push(w1); }
+      } else steps.push(w1);
+      steps.push(bus);
+      if (c.last || st.role === "end") steps.push(w2);
+      if (st.role === "transfer" && j.steps[i + 1] && j.steps[i + 1].type === "transfer") {
+        var tr = Object.assign({}, j.steps[i + 1]);
+        tr.start = fmtMin(start + total);
+        tr.min = Math.max(0, toMin(tr.end) - (start + total));
+        tr.localEstimate = true;
+        steps.push(tr);
+        i++;
+      }
+      if (st.role === "start") { deltaStart = st.min - total; j.depart = fmtMin(start); }
+      if (st.role === "end") { deltaEnd = st.min - total; j.arrive = fmtMin(start + total); }
+      j.transfers++;
+      changed = true;
+    }
+    if (changed) {
+      j.steps = steps;
+      j.duration = j.duration - deltaStart - deltaEnd;
+      j.localBusApplied = true;
+      if (j.arrivalMinute != null) j.arrivalMinute -= deltaEnd;
+    }
+    return j;
+  }
+
+  function pvFinishPlan(out, base, opts) {
+    var o = base.origin, d = base.dest;
+    if (!pvValid(o) || !pvValid(d) || opts.fromId === opts.toId) return out;
+    if (["nisyros", "kart-kardamena"].indexOf(base.reason) >= 0 || isNisyrosPlace(opts.fromId) || isNisyrosPlace(opts.toId)) return out;
+    if (Number(o.lat) < 36.66 || Number(d.lat) < 36.66) return out;
+    var direct = pvWalk(o, d);
+    var j = out.best || (out.options && out.options[0]) || null;
+    var walking = false;
+    if (direct <= 40) {
+      if (!out.ok) {
+        walking = ["same", "nobus", "noneDay"].indexOf(base.reason) >= 0 || !base.reason;
+      } else if (j) {
+        var busWalk = 0, busDistance = 0;
+        j.steps.forEach(function (st) {
+          if (st.type === "walk") busWalk += st.min || 0;
+          if (st.type === "bus") busDistance += pvFastDistance(st.board, st.exit);
+        });
+        var distance = pvFastDistance(o, d);
+        var detour = busDistance > distance * 1.8 + 2500;
+        walking = detour || busWalk >= direct - 2;
+      }
+    }
+    var local = pvLocalBusConnection(o, d);
+    if (local) {
+      var localWalk = local.first + local.last;
+      var existingWalk = j && out.ok ? j.steps.reduce(function (sum, st) { return sum + (st.type === "walk" ? st.min || 0 : 0); }, 0) : Infinity;
+      var existingBuses = j && out.ok ? j.steps.filter(function (st) { return st.type === "bus"; }).length : 0;
+      if (!out.ok || walking || localWalk + 5 < existingWalk || existingBuses > 1) {
+        var requested = toMin(opts.time || "00:00");
+        function localJourney(startAt) {
+          var lj = { firstTime: fmtMin(startAt), depart: fmtMin(startAt), boardTime: fmtMin(startAt),
+            arrive: fmtMin(startAt + direct), duration: direct, transfers: 0, price: "",
+            boardName: local.board.name, exitName: local.exit.name,
+            steps: [pvWalkStep(o, d, direct, startAt, startAt + direct, "end")] };
+          pvAddLocalBus(lj, o, d);
+          lj.transfers = 0;
+          return lj;
+        }
+        var lj = localJourney(requested);
+        if (opts.mode === "arrive") {
+          lj = localJourney(requested - lj.duration);
+          lj.arrivalMinute = requested;
+          out.mode = "arrive";
+          out.arrivalTarget = opts.time;
+          out.nextArrival = null;
+        }
+        out.ok = true;
+        out.reason = "";
+        out.options = [lj];
+        out.best = lj;
+        out.unavailable = [];
+        out.noMore = false;
+        out.boardName = local.board.name;
+        out.localBus = [];
+        out.longWalk = false;
+        out.localOnly = true;
+        return out;
+      }
+    }
+    if (out.ok && j && direct > 40) {
+      var totalWalk = j.steps.reduce(function (sum, st) { return sum + (st.type === "walk" ? st.min || 0 : 0); }, 0);
+      // Toon geen busreis die de bezoeker nauwelijks dichter bij de bestemming brengt.
+      if (totalWalk >= direct - 2) {
+        out.ok = false;
+        out.reason = "noneUseful";
+        out.options = [];
+        out.best = null;
+        out.nextArrival = null;
+        out.localBus = [];
+        return out;
+      }
+    }
+    if (walking) {
+      var duration = direct;
+      var target = toMin(opts.time || "00:00");
+      var start = opts.mode === "arrive" ? target - duration : target;
+      var step = pvWalkStep(o, d, duration, start, start + duration, "direct");
+      out.mode = opts.mode === "arrive" ? "arrive" : "depart";
+      out.arrivalTarget = opts.mode === "arrive" ? opts.time : undefined;
+      out.walkingOnly = { start: fmtMin(start), end: fmtMin(start + duration), min: duration, meters: step.meters,
+        from: pvPoint(o), to: pvPoint(d) };
+      // Een lokaal shuttlebusje kan zelfs voor een langere looproute een kortere optie zijn.
+      out.localBus = local ? [{ role: "direct", board: pvPoint(local.board), exit: pvPoint(local.exit), first: local.first, last: local.last }] : [];
+      out.ok = false;
+      out.reason = "walk";
+      out.options = [];
+      out.best = null;
+      out.nextArrival = null;
+      return out;
+    }
+
+    out.localBus = [];
+    if (j) {
+      j.steps.forEach(function (st) {
+        if (st.type !== "walk" || (st.min || 0) <= 20) return;
+        var a = st.role === "start" ? o : st.from;
+        var b = st.role === "end" ? d : st.to;
+        var conn = pvLocalBusConnection(a, b);
+        if (conn) out.localBus.push({ role: st.role, board: pvPoint(conn.board), exit: pvPoint(conn.exit), first: conn.first, last: conn.last });
+      });
+    } else if (!out.ok && local) {
+      out.localBus.push({ role: "direct", board: pvPoint(local.board), exit: pvPoint(local.exit), first: local.first, last: local.last });
+    }
+
+    // Laat de gebruiker zien wanneer er geen kortere busverbinding met bekende vertrektijden is.
+    out.longWalk = false;
+    if (j && !out.localBus.length) {
+      j.steps.forEach(function (st) { if (st.type === "walk" && st.min > 30) out.longWalk = true; });
+    }
+    return out;
+  }
+
   window.HKPreviewBus = {
     ready: function () {
       return new Promise(function (resolve) {
@@ -5302,9 +6394,9 @@
       var dateStr = opts.date;
       var base = pvCompute(dateStr, null);
       var out = { ok: base.ok, reason: base.reason || "", fromName: fieldName(1), toName: fieldName(2), options: [], best: null, origin: pvPoint(base.origin), dest: pvPoint(base.dest) };
-      if (!base.ok) return out;
+      if (!base.ok) return pvFinishPlan(out, base, opts);
       var times = sortedTimes(base.hops[0].times);
-      var best = pvJourney(base);
+      var best = pvAddLocalBus(pvJourney(base), base.origin, base.dest);
       out.unavailable = [];
       var seenTimes = {};
       times.forEach(function (t) {
@@ -5314,6 +6406,7 @@
         if (!c.ok) return;
         var j = pvJourney(c);
         if (j && opts.mode === "arrive") j.arrivalMinute = pvArrivalMinute(c);
+        j = pvAddLocalBus(j, base.origin, base.dest);
         if (j && j.firstTime === t) out.options.push(j);
         else out.unavailable.push(t);
       });
@@ -5341,7 +6434,7 @@
         var all = pvCompute(dateStr, times[0]);
         out.allTimes = times;
       }
-      return out;
+      return pvFinishPlan(out, base, opts);
     }
   };
 

@@ -515,6 +515,33 @@
     return { main: p, sub: "per persoon" };
   }
 
+  function localBusCard(res) {
+    if (!res || !res.localBus || !res.localBus.length) return null;
+    var card = document.createElement("section");
+    card.className = "card note bp-local-bus";
+    card.id = "localBusCard";
+    card.style.border = "2px solid #123f73";
+    card.style.background = "#eef5fc";
+    card.style.color = "#102a43";
+    var h = document.createElement("h2");
+    h.className = "sec-title";
+    h.textContent = "Minder lopen met Citybus Kardamena";
+    card.appendChild(h);
+    res.localBus.forEach(function (c) {
+      var p = document.createElement("p");
+      var intro = c.role === "start" ? "Rijd eerst met de Citybus Kardamena " :
+        c.role === "end" ? "Ga verder met de Citybus Kardamena " : "Neem de Citybus Kardamena ";
+      p.textContent = intro + "van " + c.board.name + " naar " + c.exit.name + ". " +
+        (c.first ? "Het is " + c.first + " min lopen naar de opstaphalte. " : "") +
+        (c.last ? "Vanaf de uitstaphalte is het nog " + c.last + " min lopen" +
+          (c.role === "start" ? " naar je volgende bushalte." : c.role === "transfer" ? " naar je volgende bushalte." : " naar je bestemming.") :
+          (c.role === "start" ? "Je zit dan bij je volgende bushalte." : "Je stapt uit bij je bestemming.")) +
+        " De Citybus rijdt steeds heen en terug.";
+      card.appendChild(p);
+    });
+    return card;
+  }
+
   function renderResult() {
     var res = state.result;
     var today = E.today().date;
@@ -534,18 +561,41 @@
     } else $("sumWhen").textContent = dateLong(state.date, today) + " · " + fmtTime(state.time);
     var body = $("resultBody");
     body.textContent = "";
+    if (res && res.reason === "walk" && res.walkingOnly) {
+      var w = res.walkingOnly;
+      var wc = document.createElement("section");
+      wc.className = "card best";
+      wc.id = "walkingResult";
+      var wh = document.createElement("h2");
+      wh.className = "sec-title";
+      wh.textContent = "Beste optie: lopen";
+      wc.appendChild(wh);
+      var wp = document.createElement("p");
+      wp.textContent = "Je bestemming ligt op loopafstand. Je hoeft hiervoor geen bus te nemen.";
+      wc.appendChild(wp);
+      var localDirect = localBusCard(res);
+      var wt = timeline({ steps: [{ type: "walk", role: "direct", from: w.from, to: w.to,
+        start: w.start, end: w.end, min: w.min, meters: w.meters, atStop: !w.min }] });
+      wc.appendChild(wt);
+      body.appendChild(wc);
+      if (localDirect) body.appendChild(localDirect);
+      return;
+    }
     if (!res.ok) {
       var msg = {
         "kart-kardamena": "De Citybus Kardamena rijdt heen en terug tussen het centrum van Kardamena en Kardamena's Go Kart. Kies eerst Kardamena als bestemming.",
         "nisyros": "Deze route gaat naar een ander eiland.",
         "same": "Vertrek en bestemming liggen bij dezelfde halte.",
         "noneDay": "Op deze dag rijdt er geen bus op deze route. Kies een andere datum.",
+        "noneUseful": "Op deze dag is er geen bruikbare busverbinding naar deze bestemming. Kies een andere datum.",
         "nobus": "Voor deze route is geen busverbinding gevonden."
       }[res.reason] || "Voor deze route is geen busverbinding gevonden.";
       var box = document.createElement("section");
       box.className = "card note";
       box.textContent = msg;
       body.appendChild(box);
+      var localNone = localBusCard(res);
+      if (localNone) body.appendChild(localNone);
       return;
     }
     var j = null;
@@ -554,7 +604,21 @@
     }
     if (!j && res.best && !state.chosen) j = res.best;
     body.appendChild(bestCard(j, res));
-    body.appendChild(timesCard(res, j));
+    var localCard = localBusCard(res);
+    if (localCard) body.appendChild(localCard);
+    else if (res.longWalk) {
+      var longCard = document.createElement("section");
+      longCard.className = "card note";
+      longCard.id = "longWalkNote";
+      longCard.textContent = "⚠ Deze route bevat een wandeling van meer dan 30 minuten. Met de beschikbare busverbindingen is geen route met een kortere wandeling gevonden.";
+      body.appendChild(longCard);
+    }
+    if (res.localOnly) {
+      var localInfo = document.createElement("section");
+      localInfo.className = "card note";
+      localInfo.textContent = "De Citybus Kardamena rijdt heen en terug tussen de Mitsis-hotels en Atlantica. De getoonde tijden zijn geschat.";
+      body.appendChild(localInfo);
+    } else body.appendChild(timesCard(res, j));
     if (j) {
       body.appendChild(timeline(j));
       var rb = document.createElement("button");
@@ -620,6 +684,17 @@
       '<div class="best-col"><strong class="best-time">' + bestTimeHtml(j.arrive) + '</strong><span class="best-lbl">Aankomst</span><span class="best-stop">' + esc(res.mode === "arrive" && res.dest && res.dest.name ? res.dest.name : j.exitName) + '</span></div>' +
       '<div class="best-price"><strong>' + esc(pr.main) + '</strong><span>' + esc(pr.sub) + '</span></div>';
     sec.appendChild(row);
+    if (j.localBusApplied) {
+      var cols = row.querySelectorAll(".best-col");
+      if (j.steps.some(function (st, ix) { return st.local && ix <= 1; })) {
+        cols[0].querySelector(".best-lbl").textContent = "Vertrek (±)";
+      }
+      var lastBus = j.steps.filter(function (st) { return st.type === "bus"; }).pop();
+      if (lastBus && lastBus.local) {
+        cols[1].querySelector(".best-lbl").textContent = "Aankomst (±)";
+        cols[1].querySelector(".best-stop").textContent = res.dest ? res.dest.name : cols[1].querySelector(".best-stop").textContent;
+      }
+    }
     return sec;
   }
 
@@ -737,7 +812,7 @@
       txt.className = "tl-txt";
       var t1 = document.createElement("p");
       t1.className = "tl-time";
-      t1.textContent = fmtTime(s.start) + " – " + fmtTime(s.end);
+      t1.textContent = (s.local || s.localEstimate ? "± " : "") + fmtTime(s.start) + " – " + fmtTime(s.end);
       txt.appendChild(t1);
       var t2 = document.createElement("p");
       t2.className = "tl-main";
@@ -750,7 +825,7 @@
       if (s.type === "walk") {
         var fromName = s.from && s.from.name ? s.from.name : "";
         var toName = s.to && s.to.name ? s.to.name : "";
-        var stopName = function (n) { return /^bushalte\b/i.test(n) ? n : "bushalte " + n; };
+        var stopName = function (n) { return /^bushalte\b/i.test(n) || /^Langs de busroute\b/i.test(n) ? n : "bushalte " + n; };
         if (s.atStop) {
           t1.textContent = fmtTime(s.start);
           if (s.role === "end") {
@@ -762,7 +837,8 @@
           }
         } else {
           t2.textContent = s.min + " min lopen (" + s.meters + " m)";
-          if (s.role === "end") t3.textContent = "Vanaf " + stopName(fromName) + " naar " + (toName || "je bestemming");
+          if (s.role === "direct") t3.textContent = "Van " + fromName + " naar " + toName;
+          else if (s.role === "end") t3.textContent = "Vanaf " + stopName(fromName) + " naar " + (toName || "je bestemming");
           else if (s.role === "transfer") t3.textContent = "Vanaf " + stopName(fromName) + " naar " + stopName(toName || "de volgende halte");
           else t3.textContent = "Vanaf " + (fromName || "je vertrekpunt") + " naar " + stopName(toName);
         }
@@ -781,7 +857,10 @@
       } else if (s.type === "bus") {
         t2.textContent = s.label + (s.dir ? " (richting " + s.dir + ")" : "");
         t3.textContent = "Ritduur: " + (s.rideLabel || s.min) + " min · Stap in bij " + (s.board ? s.board.name : "");
-        pill.textContent = s.label;
+        if (s.local) t3.textContent += ". Stap uit bij " + s.exit.name + ". De Citybus rijdt heen en terug; wachttijd kan de aankomst verschuiven.";
+        if (s.board && /^pv-wave-/.test(s.board.id || "")) t3.textContent += ". Ga op een veilige plek langs de route staan en zwaai op tijd duidelijk.";
+        if (s.exit && /^pv-wave-/.test(s.exit.id || "")) t3.textContent += ". Vraag de chauffeur of je onderweg op een veilige plek kunt uitstappen: " + s.exit.name + ".";
+        pill.textContent = s.local ? "Citybus" : s.label;
         var board = s.board, exit = s.exit;
         if (!validPoint(board) && idx > 0) board = j.steps[idx - 1].to || j.steps[idx - 1].at;
         if (!validPoint(exit) && idx + 1 < j.steps.length) exit = j.steps[idx + 1].from;
