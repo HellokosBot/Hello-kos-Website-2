@@ -1,0 +1,2226 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<link rel="icon" type="image/png" href="img/hk/push-icon-180.png">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffffff">
+<title>Hamam – Hello Kos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="home.css?v=68">
+<link rel="stylesheet" href="hk-hero.css?v=1">
+<link rel="stylesheet" href="hk-phone-deck.css?v=7">
+<style>
+
+html, body { background: #fff; color-scheme: light; font-family: "Manrope", "Segoe UI", sans-serif; }
+.phone.lb-page .banner.banner-tn { aspect-ratio: auto !important; height: 108px !important; }
+.phone.lb-page .banner.banner-tn > img {
+  height: 100%; object-position: center 45%;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 80%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 80%, transparent 100%);
+}
+.phone.lb-page .banner.banner-tn .brand {
+  left: 3.5%; right: auto; transform: none; top: 2px; width: 41%;
+  filter: none;
+}
+.phone.lb-page .banner.banner-tn .hk-brand-tagline text { fill: #111 !important; }
+.phone.lb-page .banner.banner-tn .hero-title {
+  position: absolute; left: 14px; right: 14px; bottom: 8px; top: auto; z-index: 4; margin: 0;
+  text-align: left; color: #fff; font-family: "Manrope", "Segoe UI", sans-serif;
+  font-size: 1.2rem; font-weight: 800; line-height: 1.15;
+  text-shadow: 0 2px 10px rgba(0,0,0,.85), 0 1px 4px rgba(0,0,0,.8);
+}
+.phone.tn-page.lb-page > .sheet { margin-top: -8px !important; padding-top: 0; background: transparent; }
+.phone.lb-page .tn { padding: 0 12px 74px !important; }
+.phone.lb-page .tn-bleed,
+.phone.lb-page .tn-bleed.hk-hero-bleed {
+  position: absolute; left: 0; right: 0; top: 86px; height: 330px; z-index: 0;
+  background: none !important; overflow: hidden; pointer-events: none;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 45%, rgba(0,0,0,.55) 72%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 45%, rgba(0,0,0,.55) 72%, transparent 100%);
+}
+.phone.lb-page .tn-bleed::before { display: none; }
+.phone.lb-page .tn-bleed .ext {
+  position: absolute; left: -10%; width: 120%; top: -10px; height: 350px;
+  object-fit: cover; object-position: center 45%;
+  transform: scaleY(-1); filter: blur(24px) saturate(1.2); opacity: .95; pointer-events: none;
+}
+
+/* Pickup location dropdown button */
+.zia-deck-wrap, .loc-dd { position: relative; z-index: 2; }
+.loc-dd { position: relative; z-index: 20; margin: 18px 0 9px; }
+.loc-btn {
+  width: 100%; display: flex; align-items: center; gap: 8px;
+  padding: 8px 12px; border-radius: 14px; border: 1.5px solid #12393b;
+  background: #fffdf8; color: #12393b; font: inherit; cursor: pointer; text-align: left;
+  box-shadow: 0 3px 10px rgba(45, 36, 18, .10); -webkit-tap-highlight-color: transparent;
+}
+.loc-btn svg.pin { width: 18px; height: 18px; flex: 0 0 18px; }
+.loc-btn-txt { display: flex; flex-direction: column; min-width: 0; flex: 1; line-height: 1.15; }
+.loc-btn-lbl { font-size: .68rem; font-weight: 800; color: #6e5f44; text-transform: uppercase; letter-spacing: .03em; }
+.loc-btn-val { font-size: .98rem; font-weight: 800; color: #12393b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.loc-chev { font-size: 1.1rem; font-weight: 800; transition: transform .18s ease; }
+.loc-dd.open .loc-chev { transform: rotate(180deg); }
+.loc-menu {
+  position: absolute; left: 0; right: 0; top: calc(100% + 6px);
+  background: #fff; border: 1.5px solid #c9b592; border-radius: 14px;
+  box-shadow: 0 12px 28px rgba(0,0,0,.22); padding: 6px; display: grid; gap: 2px;
+  max-height: 60vh; overflow-y: auto;
+}
+.loc-menu[hidden] { display: none; }
+.loc-item {
+  display: grid; grid-template-columns: 20px 1fr auto; align-items: center; gap: 8px;
+  padding: 10px 10px; border: 0; border-radius: 10px; background: transparent;
+  font: inherit; font-size: .92rem; font-weight: 700; color: #2a261c; text-align: left; cursor: pointer;
+}
+.loc-item.active { background: #edf5f5; color: #12393b; font-weight: 800; }
+.loc-item .ck { width: 18px; height: 18px; color: #12393b; visibility: hidden; }
+.loc-item.active .ck { visibility: visible; }
+.loc-item .cnt { font-size: .72rem; font-weight: 800; color: #6e5f44; white-space: nowrap; }
+
+/* Swipe Deck: ONLY active card visible = ZERO peeking or overlap */
+.zia-deck-wrap { position: relative; margin: 0; }
+.zia-stage { position: relative; width: 100%; touch-action: pan-y; }
+.zia-card {
+  display: none;
+  position: relative;
+  width: 100%;
+  background: #fff;
+  border: 1.5px solid #c9b592;
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 12px 28px rgba(20, 30, 30, .22), 0 2px 6px rgba(0,0,0,.08);
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  cursor: grab;
+  will-change: transform;
+}
+.zia-card.is-active { display: block; }
+.zia-card.is-dragging { cursor: grabbing; }
+
+.card-photo {
+  position: relative;
+  width: 100%;
+  height: 250px;
+  background: #e9e2d2;
+  overflow: hidden;
+  touch-action: pan-y;
+}
+.card-photo > img {
+  width: 100%; height: 100%; object-fit: cover; display: block;
+  pointer-events: none; -webkit-user-drag: none;
+}
+.card-photo::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, rgba(0,0,0,.32) 0%, rgba(0,0,0,0) 45%, rgba(0,0,0,.18) 100%);
+}
+
+/* Pricing unit badge top-left on photo */
+.unit-badge {
+  position: absolute; top: 9px; left: 9px; z-index: 6;
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 5px 10px; border-radius: 999px;
+  font-size: .73rem; font-weight: 800; line-height: 1.1;
+  box-shadow: 0 2px 8px rgba(0,0,0,.28);
+  max-width: calc(100% - 62px);
+}
+.unit-badge.is-person { background: rgba(18, 57, 59, .93); color: #fff; border: 1px solid rgba(255,255,255,.35); }
+.unit-badge.is-group { background: rgba(154, 102, 10, .95); color: #fff; border: 1px solid rgba(255,255,255,.35); }
+.unit-badge svg { width: 14px; height: 14px; flex: 0 0 14px; display: block; }
+
+/* Favorite heart button: top-right on photo */
+.card-fav-btn {
+  position: absolute; top: 9px; right: 9px; z-index: 6;
+  width: 36px; height: 36px; border: 0; padding: 0; border-radius: 50%;
+  background: rgba(255,255,255,.94);
+  box-shadow: 0 2px 8px rgba(0,0,0,.28);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.card-fav-btn svg { width: 20px; height: 20px; display: block; pointer-events: none; }
+.card-fav-btn path { fill: none; stroke: #c81e4f; stroke-width: 2.2; }
+.card-fav-btn.on path { fill: #e0245e; stroke: #e0245e; }
+.card-fav-btn:active { transform: scale(.9); }
+
+/* Compact swipeable info block below photo */
+.card-info { padding: 10px 11px 11px; background: #fffdf8; touch-action: pan-y; }
+.card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 5px; }
+.card-title { margin: 0; font-size: 1.06rem; font-weight: 800; color: #111; line-height: 1.2; min-width: 0; overflow-wrap: anywhere; }
+.mode-pill {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 9px; border-radius: 999px; background: #12393b; color: #fff;
+  font-size: .72rem; font-weight: 800; white-space: nowrap; flex: 0 0 auto;
+}
+.mode-pill.is-flex { background: #1a6646; }
+.mode-pill svg { width: 13px; height: 13px; flex: 0 0 13px; }
+
+.meta-line {
+  display: inline-flex; align-items: center; gap: 5px;
+  margin: 0 0 8px; padding: 3px 8px; border-radius: 8px;
+  background: #edf5f5; border: 1px solid #c5dfdf; color: #12393b;
+  font: inherit; font-size: .73rem; font-weight: 800; line-height: 1.2;
+}
+.meta-line svg { width: 13px; height: 13px; flex: 0 0 13px; }
+.meta-row { display: flex; flex-wrap: wrap; gap: 5px; margin: 0 0 8px; }
+.meta-row .meta-line { margin: 0; }
+.meta-line.is-pickup { background: #eef6ee; border-color: #c3dcc3; color: #1a5a35; }
+.meta-line.is-deposit {
+  background: #fff5dc; border: 1px solid #e0b965; color: #7a4b00;
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.meta-line.is-deposit:active { transform: scale(.98); }
+
+/* 2-column card body: Left = stacked RETOUR & ENKELE RIT, Right = times/days */
+.card-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr);
+  gap: 6px;
+  margin-bottom: 9px;
+  align-items: stretch;
+}
+.col-box { border-radius: 12px; padding: 7px 8px; min-width: 0; overflow: hidden; }
+.col-prices { background: #fbf3dc; border: 1px solid #ded2b5; display: flex; flex-direction: column; gap: 6px; }
+.col-times { background: #f5f2ea; border: 1px solid #dfd7c5; display: flex; flex-direction: column; }
+
+.p-sec-h {
+  padding-bottom: 3px; margin-bottom: 3px;
+  border-bottom: 1px solid rgba(18, 57, 59, .14);
+  font-size: .65rem; font-weight: 800; color: #12393b;
+  text-transform: uppercase; letter-spacing: .03em;
+}
+.p-sec.is-single .p-sec-h { color: #5a5340; }
+.p-row {
+  display: grid;
+  grid-template-columns: 78px minmax(0, 1fr);
+  gap: 5px;
+  align-items: center;
+  padding: 2px 0;
+  font-size: .75rem;
+  line-height: 1.22;
+}
+.p-unit {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-weight: 700; color: #2a261c; white-space: nowrap;
+}
+.p-unit svg { width: 13px; height: 13px; color: #7a6b50; flex: 0 0 13px; }
+.p-unit-txt { display: inline-block; white-space: nowrap; }
+.p-row.is-child .p-unit { font-weight: 600; color: #4a4332; font-size: .74rem; }
+.p-row.is-child .p-amt { font-size: .8rem; }
+.p-amt.is-free { color: #1a6646; }
+.p-amt {
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  font-weight: 800;
+  font-size: .84rem;
+  color: #12393b;
+}
+@media (max-width: 375px) {
+  .p-row { grid-template-columns: 72px minmax(0, 1fr); gap: 4px; font-size: .72rem; }
+  .p-unit svg { width: 12px; height: 12px; flex: 0 0 12px; }
+  .p-amt { font-size: .8rem; }
+  .p-sec.is-single .p-amt { font-size: .76rem; }
+  .p-row.is-child .p-unit { font-size: .7rem; }
+  .p-row.is-child .p-amt { font-size: .76rem; }
+}
+.p-sec.is-single .p-amt { font-weight: 700; font-size: .82rem; color: #4a4332; }
+
+/* Fixed schedule vs Flexible times */
+.t-head {
+  padding-bottom: 3px; margin-bottom: 4px;
+  border-bottom: 1px solid rgba(18, 57, 59, .14);
+  font-size: .65rem; font-weight: 800; color: #12393b;
+  text-transform: uppercase; letter-spacing: .03em;
+}
+.t-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.t-row {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px; align-items: baseline;
+  font-size: .7rem; line-height: 1.24; padding: 1px 3px; border-radius: 5px;
+}
+.t-row.is-extra { background: #fff1c2; border-left: 2.5px solid #d98d0b; padding-left: 4px; }
+.t-day { font-weight: 700; color: #2a261c; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.t-row.is-extra .t-day { color: #8c5200; font-weight: 800; }
+.t-hrs { font-weight: 800; color: #12393b; font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
+
+.t-flex-box { display: flex; flex-direction: column; gap: 4px; padding-top: 2px; }
+.t-flex-main { font-size: .8rem; font-weight: 800; color: #1a6646; line-height: 1.25; }
+.t-flex-days { font-size: .72rem; font-weight: 700; color: #3a3426; line-height: 1.3; }
+.t-flex-note { font-size: .7rem; font-weight: 600; color: #635943; line-height: 1.25; }
+
+.book-btn {
+  width: 100%; display: flex; align-items: center; justify-content: center;
+  padding: 10px 14px; border-radius: 13px; border: 0;
+  background: #12393b; color: #fff; font: inherit; font-weight: 800; font-size: .92rem;
+  box-shadow: 0 3px 0 #092122; cursor: pointer;
+}
+.book-btn:active { transform: translateY(1px); box-shadow: 0 1px 0 #092122; }
+
+/* Deck controls cleanly below active card */
+.deck-nav {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  margin-top: 9px; position: relative; z-index: 2;
+}
+.deck-arrow {
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 7px 12px; border-radius: 12px;
+  background: #fbf3dc; border: 1px solid #c2bba9; color: #12393b;
+  font: inherit; font-weight: 800; font-size: .82rem;
+  box-shadow: 0 2px 0 #b7b09a; cursor: pointer; white-space: nowrap;
+}
+.deck-arrow:active { transform: translateY(1px); }
+.deck-mid { display: flex; align-items: center; justify-content: center; gap: 7px; flex: 1; min-width: 0; }
+.zia-counter {
+  display: inline-flex; align-items: center; justify-content: center;
+  white-space: nowrap; min-width: 48px; height: 26px; padding: 0 10px;
+  background: #fbf3dc; border: 1px solid #c9b592; color: #12393b;
+  border-radius: 999px; font-weight: 800; font-size: .78rem; line-height: 1; flex: 0 0 auto;
+}
+.deck-dots { display: flex; align-items: center; gap: 5px; }
+.deck-dot { width: 7px; height: 7px; border-radius: 50%; border: 0; padding: 0; background: #d5cebe; cursor: pointer; }
+.deck-dot.active { background: #12393b; transform: scale(1.25); }
+
+/* Modals (Booking + Reserveringskosten info) */
+.hk-modal {
+  position: fixed; inset: 0; z-index: 95; background: rgba(0,0,0,.48);
+  display: flex; align-items: center; justify-content: center; padding: 16px;
+}
+.hk-modal[hidden] { display: none; }
+.hk-modal-box {
+  width: 100%; max-width: 340px; background: #fff; border-radius: 18px;
+  border: 1.5px solid #c9b592; padding: 16px; box-shadow: 0 12px 32px rgba(0,0,0,.25);
+}
+.hk-modal-box h3 { margin: 0 0 8px; font-size: 1.02rem; font-weight: 800; color: #12393b; }
+.hk-modal-box p { margin: 0 0 14px; font-size: .88rem; color: #2b271e; line-height: 1.48; }
+.empty-deck {
+  padding: 24px 16px; text-align: center; background: #fbf3dc;
+  border: 1px solid #c2bba9; border-radius: 18px; color: #3b3626; font-weight: 700;
+}
+/* Verhaal onder de swipekaarten */
+.phone.lb-page .zia-story { position: relative; z-index: 2; margin: 24px 0 calc(24px + env(safe-area-inset-bottom, 0px)); padding: 16px; background: #fbf3dc; border: 1px solid #c2bba9; border-radius: 18px; color: #1b1b1b; box-shadow: 0 2px 6px rgba(0,0,0,.06); overflow-wrap: break-word; }
+.phone.lb-page .zia-story h2 { margin: 0 0 10px; font-size: 1.3rem; font-weight: 800; line-height: 1.25; color: #111; }
+.phone.lb-page .zia-story h3 { margin: 16px 0 6px; font-size: 1.08rem; font-weight: 800; line-height: 1.3; color: #111; }
+.phone.lb-page .zia-story figure + h3 { margin-top: 0; }
+.phone.lb-page .zia-story p { margin: 0; font-size: .96rem; font-weight: 500; line-height: 1.55; color: #1b1b1b; }
+.phone.lb-page .zia-story p + p { margin-top: 10px; }
+.phone.lb-page .zia-story figure { margin: 16px 0; padding: 0; border-radius: 14px; overflow: hidden; border: 1px solid #d5cebe; background: #fff; }
+.phone.lb-page .zia-story figure img { display: block; width: 100%; height: auto; }
+.phone.lb-page .zia-story .zia-story-btn { display: flex; align-items: center; justify-content: center; min-height: 46px; margin: 14px 0 2px; padding: 10px 14px; box-sizing: border-box; border-radius: 14px; background: #c2bba9; color: #111; border: 1px solid #b7b09a; box-shadow: 0 3px 0 #a89f88; font-weight: 800; font-size: .95rem; text-align: center; text-decoration: none; }
+.phone.lb-page .zia-story .zia-story-btn:active { background: #7a6b50; color: #fff; transform: translateY(2px); box-shadow: inset 0 2px 5px rgba(0,0,0,.16); }
+
+.phone.lb-page .banner.banner-tn .brand,
+.phone.lb-page .banner.banner-tn .brand * { filter: none !important; -webkit-filter: none !important; box-shadow: none !important; }
+.live-badge { position: absolute; top: 9px; left: 9px; z-index: 6; display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; background: rgba(255,255,255,.94); color: #14603a; border: 1px solid rgba(20,96,58,.25); font-size: .72rem; font-weight: 800; line-height: 1.1; box-shadow: 0 2px 8px rgba(0,0,0,.18); }
+.live-dot { width: 8px; height: 8px; border-radius: 50%; background: #1f9d55; box-shadow: 0 0 0 3px rgba(31,157,85,.18); }
+.bus-off { margin: 4px 0 8px; font-size: .86rem; font-weight: 650; line-height: 1.4; color: #1b1b1b; }
+.bus-times { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 4px 0 8px; }
+.bus-col { background: #f5f2ea; border: 1px solid #dfd7c5; border-radius: 12px; padding: 7px 8px; }
+.bus-col h3 { margin: 0 0 4px; font-size: .68rem; font-weight: 800; letter-spacing: .03em; text-transform: uppercase; color: #12393b; }
+.bus-col p { margin: 0; font-size: .78rem; font-weight: 700; line-height: 1.35; color: #1b1b1b; }
+.zd-note { margin: 0 0 8px; font-size: .78rem; font-weight: 700; color: #3a3426; }
+a.book-btn { text-decoration: none; }
+
+#ziaStage .zia-card.is-dragging { cursor: grabbing; }
+
+.zf-note { margin: 0 0 8px; font-size: .78rem; font-weight: 650; line-height: 1.35; color: #3a3426; }
+.zf-days { margin: 0 0 8px; font-size: .74rem; font-weight: 750; color: #12393b; }
+.card-photo > img.pos-top { object-position: center 18%; }
+.p-row.zf-request { grid-template-columns: 1fr; }
+.p-row.zf-request .p-amt { font-size: .82rem; }
+
+.zia-card .p-row { grid-template-columns: minmax(0, 1fr) auto; gap: 6px; }
+.zia-card .p-amt { text-align: right; }
+.zia-card .t-row { grid-template-columns: 1fr; gap: 0; }
+.zia-card .t-day { overflow: visible; }
+.zia-card .t-hrs { text-align: left; }
+.zia-card .card-cols { grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); }
+
+
+.card-photo > img.pos-kardamena { object-position: center center; }
+.phone.lb-page .tn .zia-card .zf-note { margin: 0 0 6px; font-size: .82rem; font-weight: 600; line-height: 1.4; color: #3a3426; }
+.phone.lb-page .tn .zia-card .book-btn { margin-top: 10px; }
+.zia-card .card-cols { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 8px; }
+.zia-card .col-box { padding: 9px 10px; }
+.zia-card .col-times { padding: 9px 8px; }
+.zia-card .p-row { grid-template-columns: minmax(0, 1fr) auto; gap: 6px; padding: 6px 0; font-size: .78rem; line-height: 1.25; }
+.zia-card .p-row + .p-row { border-top: 1px solid rgba(18, 57, 59, .10); }
+.zia-card .p-unit { white-space: normal; }
+.zia-card .p-unit-txt { white-space: normal; overflow-wrap: normal; }
+.zia-card .zf-days { margin: 0 0 10px; font-size: .8rem; font-weight: 800; color: #1a6646; }
+.zia-card .t-list { gap: 6px; }
+.zia-card .t-row { grid-template-columns: 1fr; gap: 1px; padding: 3px 0; font-size: .76rem; }
+.zia-card .t-hrs { font-size: .86rem; text-align: left; }
+.phone.lb-page .tn .zia-card .card-photo { height: 225px; }
+
+.phone.lb-page .tn .empty-deck { margin: 0; padding: 28px 20px; background: #fffdf8; border: 1px solid #ded2b5; border-radius: 18px; color: #12393b; text-align: center; box-shadow: 0 3px 10px rgba(45, 36, 18, .08); }
+.phone.lb-page .tn .empty-deck strong { display: block; font-size: .98rem; line-height: 1.4; font-weight: 800; margin-bottom: 7px; }
+.phone.lb-page .tn .empty-deck span { display: block; font-size: .86rem; line-height: 1.45; color: #5a5340; }
+.zia-card .card-cols.no-prices { grid-template-columns: minmax(0, 1fr); }
+.zia-card .p-unit { min-width: 0; }
+.zia-card .p-unit-txt { max-width: 100%; overflow-wrap: anywhere; }
+
+/* Compact swipe view: port selector, full card and navigation fit above the dock */
+.loc-dd { margin-bottom: 10px; }
+.phone.lb-page .tn .zia-card .card-photo { height: 215px; }
+.zia-card .card-info { padding: 10px 11px 10px; }
+.zia-card .meta-row { margin-bottom: 7px; }
+.zia-card .card-cols { margin-bottom: 8px; }
+.zia-card .p-row { padding-top: 5px; padding-bottom: 5px; }
+.zia-card .zf-days { margin-bottom: 8px; }
+.zia-card .t-list { gap: 5px; }
+.phone.lb-page .tn .zia-card .zf-note { margin-bottom: 4px; line-height: 1.35; }
+.phone.lb-page .tn .zia-card .book-btn { margin-top: 9px; padding-top: 9px; padding-bottom: 9px; }
+.deck-nav { margin-top: 10px; }
+
+@media (max-height: 750px), (max-width: 370px) {
+  .loc-dd { margin-bottom: 9px; }
+  .loc-btn { padding-top: 6px; padding-bottom: 6px; }
+  .phone.lb-page .tn .zia-card .card-photo { height: 200px; }
+  .zia-card .card-info { padding: 8px 10px 9px; }
+  .zia-card .col-box { padding: 7px 8px; }
+  .zia-card .col-times { padding: 7px 8px; }
+  .zia-card .p-row { padding-top: 4px; padding-bottom: 4px; }
+  .zia-card .zf-days { margin-bottom: 6px; }
+  .zia-card .t-list { gap: 3px; }
+  .zia-card .t-row { padding-top: 2px; padding-bottom: 2px; }
+  .deck-nav { margin-top: 9px; }
+}
+
+/* Zonsondergang boottochten: cards fit with selector and nav above the dock */
+.phone.lb-page .tn .zia-card .card-photo { height: 176px; }
+.zia-card .p-row { padding-top: 4px; padding-bottom: 4px; }
+.phone.lb-page .tn .zia-card .zf-note { margin-bottom: 3px; }
+.phone.lb-page .tn .zia-card .book-btn { margin-top: 7px; padding-top: 8px; padding-bottom: 8px; }
+.deck-nav { margin-top: 8px; }
+@media (max-height: 800px) {
+  .phone.lb-page .tn .zia-card .card-photo { height: 158px; }
+  .zia-card .card-info { padding-top: 7px; padding-bottom: 7px; }
+  .zia-card .meta-row { margin-bottom: 5px; }
+  .deck-nav { margin-top: 7px; }
+}
+@media (max-height: 750px), (max-width: 370px) {
+  .phone.lb-page .tn .zia-card .card-photo { height: 142px; }
+  .zia-card .p-row { padding-top: 3px; padding-bottom: 3px; }
+  .phone.lb-page .tn .zia-card .book-btn { margin-top: 6px; padding-top: 7px; padding-bottom: 7px; }
+}
+
+
+.zia-card .p-unit-txt { overflow-wrap: normal; word-break: normal; hyphens: manual; }
+.zia-card .p-amt { white-space: nowrap; }
+
+/* Zonsondergang boottochten photo framing */
+.card-photo > img.pos-yellow { object-position: center 57%; }
+.card-photo > img.pos-dory { object-position: center 35%; }
+.hk-modal-box .book-btn + .book-btn { margin-top: 10px; }
+.hk-modal a.book-btn.wa-btn {
+  display: flex; align-items: center; gap: 12px; min-width: 0;
+  padding: 12px 14px; border-radius: 14px; text-decoration: none; color: #fff; font-family: inherit;
+  background: #25D366; border: 1.5px solid #1fb857; box-shadow: 0 3px 0 #1aa34e, 0 5px 10px rgba(0,0,0,.08);
+}
+.hk-modal a.book-btn.wa-btn .ico { flex: 0 0 40px; width: 40px; height: 40px; border-radius: 12px; background: #fff; color: #25D366; display: flex; align-items: center; justify-content: center; }
+.hk-modal a.book-btn.wa-btn .call-copy { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.hk-modal a.book-btn.wa-btn .call-main, .hk-modal a.book-btn.wa-btn .call-sub { color: #fff; }
+.hk-modal a.book-btn.wa-btn .call-sub { opacity: .95; }
+.hk-modal a.book-btn.wa-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #1aa34e; }
+.hk-modal a.book-btn.wa-btn .call-main { font-weight: 800; font-size: 1.02rem; line-height: 1.25; overflow-wrap: anywhere; }
+.hk-modal a.book-btn.wa-btn .call-sub { font-weight: 600; font-size: .82rem; line-height: 1.3; }
+.hk-modal a.book-btn.wa-btn[hidden] { display: none; }
+
+/* Use available space for larger boat photos */
+.phone.lb-page .tn .zia-card .card-photo { height: 300px; }
+@media (max-height: 800px) { .phone.lb-page .tn .zia-card .card-photo { height: 250px; } }
+@media (max-height: 750px), (max-width: 370px) { .phone.lb-page .tn .zia-card .card-photo { height: 238px; } }
+.card-photo > img.pos-yellow { object-position: center 55%; }
+.card-photo > img.pos-dory { object-position: center 50%; }
+.card-photo > img.pos-pirata { object-position: center 55%; }
+.card-photo > img.pos-krater { object-position: center 60%; }
+.card-photo > img.pos-mandraki { object-position: 70% center; }
+.card-photo > img.pos-spiliani { object-position: 60% 40%; }
+
+.nf-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin: 0 0 6px; }
+.nf-facts > div { background: #f5f2ea; border: 1px solid #dfd7c5; border-radius: 9px; padding: 4px 7px 5px; min-width: 0; }
+.nf-facts dt { margin: 0; font-size: .62rem; font-weight: 750; line-height: 1.15; color: #5e584c; }
+.nf-facts dd { margin: 1px 0 0; font-size: .78rem; font-weight: 800; line-height: 1.2; color: #12393b; }
+.nf-prices { margin: 0 0 6px; background: #fbf3dc; border: 1px solid #ded2b5; border-radius: 10px; padding: 4px 8px 3px; }
+.nf-prices .p-sec-h { font-size: .64rem; font-weight: 800; color: #5e584c; margin: 0 0 1px; }
+.zia-card .nf-prices .p-row { padding-top: 3px; padding-bottom: 3px; }
+.card-photo > img.pos-ferry { object-position: center 42%; }
+.card-photo > img.pos-catamaran { object-position: center 48%; }
+.zia-story .guide h3 { margin: 14px 0 4px; }
+.zia-story .guide h3:first-child { margin-top: 16px; }
+
+.nf-facts > div.nf-wide { grid-column: 1 / -1; }
+.nf-facts dd { white-space: normal; }
+@media (max-width: 370px) {
+  .zia-card .card-title { font-size: .96rem; }
+}
+
+.nf-status { position: absolute; top: 10px; left: 10px; right: 58px; width: auto; z-index: 6; display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: flex-start; gap: 6px; max-width: calc(100% - 68px); box-sizing: border-box; pointer-events: none; }
+.nf-status > .nf-pill { flex: 0 0 auto; max-width: 100%; min-width: 0; box-sizing: border-box; }
+.nf-pill { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px 3px 3px; border-radius: 999px; font-size: .68rem; font-weight: 700; line-height: 1; white-space: nowrap; color: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.22); }
+.nf-pill .nf-pip { width: 15px; height: 15px; border-radius: 50%; background: #fff; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; }
+.nf-pill .nf-pip svg { display: block; width: 11px; height: 11px; }
+.nf-pill.is-yes { background: rgba(22,132,70,.95); }
+.nf-pill.is-no { background: rgba(220,38,38,.95); }
+.zia-card .nf-facts { position: relative; }
+.nf-facts > div.nf-has-info { position: relative; padding-right: 32px; }
+.nf-info { position: absolute; right: 5px; top: 50%; transform: translateY(-50%); width: 23px; height: 23px; padding: 0; margin: 0; border-radius: 50%; border: 1.3px solid #527072; background: #111; color: #fff; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; font: inherit; font-size: .74rem; font-weight: 800; font-style: italic; line-height: 1; box-shadow: none; border-color: #111; }
+.nf-info::before { content: ""; position: absolute; inset: -5px; border-radius: 50%; }
+.nf-info:focus-visible, .nf-info-close:focus-visible { outline: 2px solid #12393b; outline-offset: 2px; }
+.nf-prices { margin: 0 0 6px; padding: 5px 8px; }
+.nf-price-grid { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 0; }
+.zia-card .nf-prices .p-row { display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 0; min-width: 0; padding: 2px 6px; border: 0; font-size: .70rem; line-height: 1.25; }
+.zia-card .nf-prices .p-row:first-child { padding-left: 0; }
+.zia-card .nf-prices .p-row + .p-row { border-left: 1px solid rgba(18,57,59,.13); }
+.zia-card .nf-prices .p-amt { text-align: left; font-size: .82rem; white-space: normal; }
+.zia-card .nf-prices .nf-price-grid:has(> .p-row:only-child) .p-row { flex-direction: row; justify-content: space-between; align-items: center; }
+.nf-price-note { margin-top: 3px; padding-top: 3px; border-top: 1px solid rgba(18,57,59,.10); font-size: .65rem; line-height: 1.3; color: #5e584c; font-weight: 600; }
+.nf-incl { margin: 0; font-size: .74rem; line-height: 1.35; color: #3a3426; }
+.nf-incl > div + div { margin-top: 3px; padding-top: 3px; border-top: 1px solid #e8e1d3; }
+.nf-incl strong { font-weight: 800; color: #12393b; }
+.nf-incl .nf-exc strong { color: #505762; }
+.phone.lb-page .tn .zia-card .nf-schedule { margin: 0 0 6px; font-size: .72rem; line-height: 1.35; color: #3a3426; font-weight: 500; }
+.phone.lb-page .tn .zia-card .nf-extra { margin: 3px 0 0; font-size: .68rem; line-height: 1.3; color: #5e584c; font-weight: 500; }
+#nisyrosInfo { z-index: 200; padding: 12px; }
+#nisyrosInfo .nf-info-box { max-width: 380px; max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); overflow-y: auto; overscroll-behavior: contain; background: #fffdf8; padding: 16px; box-sizing: border-box; user-select: text; -webkit-user-select: text; }
+.nf-info-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+#nisyrosInfo .nf-info-head h3 { margin: 0; font-size: 1.12rem; line-height: 1.25; }
+.nf-info-close { flex: 0 0 34px; width: 34px; height: 34px; padding: 0; border: 1px solid #ded7c7; border-radius: 50%; background: #f5f2ea; color: #12393b; font-size: 1.4rem; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+#nisyrosInfo section { margin: 0; padding: 9px 0; border-top: 1px solid #e8e1d3; }
+#nisyrosInfo section:last-child { padding-bottom: 0; }
+#nisyrosInfo section[hidden] { display: none; }
+#nisyrosInfo h4 { margin: 0 0 3px; color: #12393b; font-size: .88rem; font-weight: 800; line-height: 1.3; }
+#nisyrosInfo section p { margin: 0; color: #2b271e; font-size: .82rem; font-weight: 500; line-height: 1.42; }
+#nisyrosInfo section p + p { margin-top: 5px; }
+@media (max-width: 370px) {
+ .nf-pill { padding: 3px 6px 3px 3px; font-size: .64rem; gap: 3px; }
+ .nf-info { right: 4px; width: 21px; height: 21px; }
+ .nf-facts > div.nf-has-info { padding-right: 27px; }
+}
+.card-photo > img.pos-ferry { object-position: center 25%; }
+.nf-incl > div { display: grid; grid-template-columns: 1fr; }
+
+.nf-facts { display: block; margin: 0 0 5px; padding: 2px 8px; background: #f5f2ea; border: 1px solid #dfd7c5; border-radius: 9px; }
+.nf-facts > div, .nf-facts > div.nf-has-info { position: relative; display: grid; grid-template-columns: 118px minmax(0,1fr); align-items: center; gap: 5px; background: transparent; border: 0; border-radius: 0; padding: 3px 0; min-height: 21px; box-sizing: border-box; }
+.nf-facts > div + div { border-top: 1px solid #e5dfd1; }
+.nf-facts dt { font-size: .66rem; line-height: 1.2; color: #5e584c; }
+.nf-facts dd { margin: 0; font-size: .73rem; line-height: 1.2; }
+.nf-facts > div.nf-has-info { grid-template-columns: 118px minmax(0,1fr); padding-right: 26px; min-height: 25px; }
+.nf-info { right: 0; width: 21px; height: 21px; }
+.zia-card .card-head { margin-bottom: 5px; }
+.nf-subtitle { font-size: .78rem; font-weight: 700; color: #3a3426; letter-spacing: -.15px; }
+.nf-prices { margin: 0 0 5px; padding: 4px 8px; }
+.nf-price-grid { grid-template-columns: repeat(var(--n), minmax(0,1fr)) !important; }
+.zia-card .nf-prices .p-row { padding-top: 1px; padding-bottom: 1px; }
+.zia-card .nf-prices .p-amt { font-size: .80rem; white-space: nowrap; }
+.nf-incl { font-size: .71rem; line-height: 1.3; }
+.nf-incl > div { display: grid; grid-template-columns: 1fr; }
+.nf-incl > div { display: flex; flex-wrap: nowrap; align-items: baseline; gap: 4px; }
+.nf-incl > div { display: block; }
+.nf-incl > div + div { margin-top: 2px; padding-top: 2px; }
+.nf-incl .nf-inc strong, .nf-incl .nf-exc strong { display: block; }
+.nf-incl { display: grid; grid-template-columns: .85fr 1.15fr; gap: 8px; }
+.nf-incl > div + div { margin: 0; padding: 0 0 0 8px; border-top: 0; border-left: 1px solid #e5dfd1; }
+.nf-incl > div strong { margin-bottom: 1px; }
+.phone.lb-page .tn .zia-card .nf-schedule { margin: 0 0 5px; font-size: .69rem; line-height: 1.3; }
+.loc-btn { padding-top: 5px; padding-bottom: 5px; }
+.nf-bus { display: grid; grid-template-columns: auto minmax(0,1fr); gap: 4px 12px; margin: 8px 0; padding: 9px 10px; background: #fffdf8; border: 1px solid #dfd7c5; border-radius: 10px; font-size: .85rem; line-height: 1.35; }
+.nf-bus > div { display: contents; }
+.nf-bus dt { font-weight: 750; color: #5e584c; }
+.nf-bus dd { margin: 0; font-weight: 750; color: #12393b; }
+#nisyrosInfo .nf-info-box { padding: 12px 14px; }
+#nisyrosInfo .nf-info-head { position: sticky; top: -12px; background: #fffdf8; z-index: 2; margin: 0 0 6px; padding-top: 2px; }
+#nisyrosInfo section { padding: 7px 0; }
+#nisyrosInfo section p { font-size: .79rem; line-height: 1.38; }
+#nisyrosInfo .nf-bus { margin: 5px 0; padding: 6px 8px; gap: 2px 10px; font-size: .76rem; }
+@media (max-width: 370px) {
+ .nf-facts > div, .nf-facts > div.nf-has-info { grid-template-columns: 112px minmax(0,1fr); gap: 4px; }
+ .nf-facts dd { font-size: .69rem; }
+ .nf-facts dt { font-size: .63rem; }
+ .nf-info { right: 0; }
+ .zia-card .card-title { font-size: 1rem; }
+ .zia-card .card-title:has(.nf-subtitle) { font-size: .88rem; letter-spacing: -.3px; }
+ .nf-subtitle { font-size: .68rem; }
+ .nf-incl { grid-template-columns: .85fr 1.15fr; gap: 6px; font-size: .68rem; }
+ .nf-bus { grid-template-columns: 1fr; gap: 0; }
+ .nf-bus > div { display: block; margin-bottom: 4px; }
+ .nf-bus > div:last-child { margin-bottom: 0; }
+ #nisyrosInfo .nf-bus { grid-template-columns: auto minmax(0,1fr); gap: 2px 8px; }
+ #nisyrosInfo .nf-bus > div { display: contents; }
+}
+.card-photo > img.pos-ferry { object-position: center 30%; }
+#nisyrosInfo section p + p, #nisyrosInfo section p.nf-bus-extra { margin-top: 5px; }
+
+.nf-price-grid { grid-template-columns: repeat(var(--n), minmax(0, 1fr)) !important; }
+.zia-card .nf-prices .p-unit { white-space: normal; }
+.zia-card .nf-prices .p-unit-txt { white-space: nowrap; font-size: .66rem; }
+.nf-incl { grid-template-columns: .9fr 1.25fr; }
+.nf-incl > div, .nf-incl span { min-width: 0; overflow-wrap: normal; }
+.nf-facts > div, .nf-facts > div.nf-has-info { grid-template-columns: 112px minmax(0,1fr); }
+.phone.lb-page .tn .zia-card .card-photo { }
+@media (max-width: 370px) {
+ .nf-incl { grid-template-columns: .85fr 1.3fr; }
+ .nf-facts > div, .nf-facts > div.nf-has-info { grid-template-columns: 108px minmax(0,1fr); }
+ .zia-card .nf-prices .p-unit-txt { font-size: .62rem; }
+}
+
+.nf-incl { display: block; font-size: .71rem; line-height: 1.3; }
+.nf-incl > div { display: grid; grid-template-columns: 1fr; }
+.nf-incl > div { display: block; margin: 0; padding: 0; border: 0; }
+.nf-incl > div + div { margin: 3px 0 0; padding: 3px 0 0; border: 0; border-top: 1px solid #e5dfd1; }
+.nf-incl > div strong, .nf-incl .nf-inc strong, .nf-incl .nf-exc strong { display: inline; margin: 0; }
+.nf-incl strong::after { content: " "; }
+.zia-card .nf-prices .p-unit-txt { font-size: .67rem; white-space: normal; }
+.phone.lb-page .tn .zia-card .nf-prices .p-sec-h { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 2px 6px; letter-spacing: 0; }
+.nf-prices .p-sec-h:has(span) { text-transform: none; font-size: .66rem; line-height: 1.3; }
+.zia-card .nf-prices .p-row { padding-left: 4px; padding-right: 2px; }
+#nisyrosInfo .nf-bus { grid-template-columns: 1fr; gap: 4px; }
+#nisyrosInfo .nf-bus > div { display: grid; grid-template-columns: 108px minmax(0,1fr); gap: 8px; margin: 0; }
+@media (max-width: 370px) {
+ .nf-incl { font-size: .68rem; }
+ #nisyrosInfo .nf-bus { grid-template-columns: 1fr; }
+ #nisyrosInfo .nf-bus > div { display: grid; grid-template-columns: 100px minmax(0,1fr); }
+}
+
+.nf-incl .nf-exc strong { display: block; }
+.nf-incl .nf-exc strong::after { content: none; }
+.nf-incl .nf-line { display: flex; align-items: center; gap: 5px; margin-top: 1px; }
+.nf-incl .nf-line + .nf-line { margin-top: 2px; }
+.nf-incl .nf-line > span { min-width: 0; }
+.nf-incl .nf-info { position: relative; transform: none; flex: 0 0 19px; width: 19px; height: 19px; font-size: .68rem; }
+.nf-incl .nf-info::before { inset: -6px; }
+.nf-sail { display: grid; grid-template-columns: 1fr 1fr; gap: 0 8px; margin: 0 0 5px; padding: 4px 8px 5px; background: #f5f2ea; border: 1px solid #dfd7c5; border-radius: 9px; }
+.nf-sail-col + .nf-sail-col { border-left: 1px solid #e5dfd1; padding-left: 8px; }
+.nf-sail h3 { margin: 0 0 1px; font-size: .66rem; line-height: 1.25; font-weight: 800; color: #12393b; }
+.nf-sail-row { display: grid; grid-template-columns: auto minmax(0,1fr); column-gap: 4px; font-size: .64rem; line-height: 1.3; color: #2b271e; }
+.nf-sail-row b { font-weight: 750; white-space: nowrap; }
+.nf-sail-row span { white-space: nowrap; }
+.nf-sail-row em { font-style: normal; color: #5e584c; }
+.nf-sail-none { font-size: .64rem; line-height: 1.3; color: #5e584c; }
+.nf-veh { margin: 0 0 5px; font-size: .66rem; line-height: 1.3; color: #3a3426; font-weight: 600; }
+@media (max-width: 370px) {
+ .nf-sail { padding: 4px 6px 5px; gap: 0 6px; }
+ .nf-sail-col + .nf-sail-col { padding-left: 6px; }
+ .nf-sail-row { font-size: .6rem; }
+ .nf-sail h3 { font-size: .62rem; }
+ .nf-veh { font-size: .62rem; }
+}
+.nf-sail-row { grid-template-columns: 40px auto minmax(0,1fr); column-gap: 4px; align-items: baseline; white-space: nowrap; font-size: .62rem; line-height: 1.35; }
+.nf-sail-row em { font-size: .58rem; overflow: hidden; text-overflow: ellipsis; }
+.nf-sail { margin-bottom: 4px; padding: 3px 7px 4px; }
+.nf-veh { margin-bottom: 4px; }
+.zia-card .nf-incl { font-size: .68rem; line-height: 1.28; }
+@media (max-width: 370px) {
+ .nf-sail-row { grid-template-columns: 36px auto minmax(0,1fr); column-gap: 3px; font-size: .585rem; }
+ .nf-sail-row em { font-size: .55rem; }
+}
+.nf-sail-row { grid-template-columns: 30px auto minmax(0,1fr); }
+.nf-sail-row em { overflow: visible; text-overflow: clip; font-size: .56rem; }
+.nf-sail-row sup { font-size: .48rem; }
+.nf-sail-col + .nf-sail-col { padding-left: 5px; }
+.nf-sail { gap: 0 5px; }
+p.nf-veh { margin: 0 0 4px; }
+.zia-card p.nf-veh { margin: 0 0 4px; }
+.phone.lb-page .tn .zia-card p.nf-veh { margin: 0 0 4px; font-size: .66rem; line-height: 1.3; font-weight: 600; color: #3a3426; }
+@media (max-width: 370px) { .phone.lb-page .tn .zia-card p.nf-veh { font-size: .62rem; } }
+#nisyrosInfo section p.nf-bike-note { margin: 8px 0; padding: 8px 10px; background: #fff0c2; border: 1px solid #e0b84f; border-radius: 9px; color: #111; font-size: 1rem; line-height: 1.3; }
+#nisyrosInfo .nf-bike { display: inline; font-size: 1.05rem; font-weight: 800; color: #111; line-height: 1.25; }
+.phone.lb-page .tn .zia-card .nf-price-note .nf-bike-banner { display: block; margin: 2px 0 4px; padding: 4px 7px; background: #fff0c2; border: 1px solid #e0b84f; border-radius: 7px; color: #111; font-size: .7rem; line-height: 1.3; }
+.phone.lb-page .tn .zia-card .nf-price-note .nf-bike { display: inline; color: #111; font-size: .9rem; font-weight: 800; line-height: 1.2; white-space: nowrap; }
+@media (max-width: 370px) { .phone.lb-page .tn .zia-card .nf-price-note .nf-bike { font-size: .82rem; } .phone.lb-page .tn .zia-card .nf-price-note .nf-bike-banner { padding: 2px 6px; margin-bottom: 2px; } }
+.card-photo > img.pos-marmer { object-position: center 40%; }
+.card-photo > img.pos-schuim { object-position: center 45%; }
+.card-photo > img.pos-stoom { object-position: center 55%; }
+
+.hm-all { position: relative; width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; margin: 7px 0 0; padding: 7px 10px; border-radius: 11px; border: 1.5px solid #12393b; background: #fff; color: #12393b; font: inherit; font-size: .8rem; font-weight: 800; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.hm-all .hm-i { flex: 0 0 19px; width: 19px; height: 19px; border-radius: 50%; background: #111; color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: .72rem; font-weight: 800; font-style: italic; line-height: 1; }
+.hm-all:active { transform: translateY(1px); }
+#menuModal .hk-modal-box { padding-top: 0; background: #fffdf8; }
+#menuModal .hk-modal-box, #bookModal .hk-modal-box { max-width: 400px; width: calc(100% - 24px); max-height: calc(100dvh - 32px); overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; text-align: left; }
+.hm-menu-head { position: sticky; top: 0; margin: 0 -16px 0; padding: 14px 16px 6px; background: #fffdf8; z-index: 2; display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; padding-bottom: 6px; border-bottom: 1px solid #e5dfd1; }
+.hm-menu-head h3 { margin: 0; }
+.hm-menu-sub { margin: 2px 0 0; font-size: .8rem; font-weight: 700; color: #5e584c; }
+.hm-x { flex: 0 0 34px; width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid #12393b; background: #fff; color: #12393b; font-size: 1.3rem; line-height: 1; cursor: pointer; }
+.hm-cat { margin: 12px 0 4px; font-size: .86rem; font-weight: 800; color: #12393b; }
+.hm-item { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 2px 10px; width: 100%; text-align: left; padding: 8px 9px; margin: 0 0 5px; border-radius: 10px; border: 1.5px solid #dfd7c5; background: #fff; color: #2b271e; font: inherit; cursor: pointer; }
+.hm-item.is-sel { border-color: #12393b; background: #edf5f5; box-shadow: inset 4px 0 0 #12393b; }
+.hm-item-name { font-size: .84rem; font-weight: 800; color: #111; }
+.hm-item-dur { font-weight: 700; color: #5e584c; }
+.hm-item-price { font-size: .86rem; font-weight: 800; color: #12393b; white-space: nowrap; }
+.hm-item-desc { grid-column: 1 / -1; font-size: .74rem; line-height: 1.35; color: #4a4438; }
+.hm-note { margin: 8px 0 10px; font-size: .72rem; color: #5e584c; }
+.hm-menu-foot { position: sticky; bottom: 0; background: #fffdf8; padding-top: 8px; border-top: 1px solid #e5dfd1; }
+.hm-pick-lbl { display: block; margin: 4px 0 4px; font-size: .78rem; font-weight: 800; color: #12393b; }
+.hm-pick { width: 100%; box-sizing: border-box; margin: 0 0 10px; padding: 9px 10px; border-radius: 10px; border: 1.5px solid #12393b; background: #fff; color: #111; font: inherit; font-size: .86rem; font-weight: 700; }
+.hm-soon { margin: 0 0 12px; padding: 10px 12px; border-radius: 10px; background: #fbf3dc; border: 1px solid #ded2b5; color: #111; font-size: .9rem; font-weight: 700; line-height: 1.4; }
+#bookModal .hk-modal-box p.hm-sel { margin: 0 0 10px; font-size: .86rem; font-weight: 700; color: #2b271e; }
+</style>
+<link rel="stylesheet" href="hk-click.css?v=2">
+</head>
+<body>
+<div class="phone tn-page lb-page hk-hero-host">
+  <header class="banner banner-tn">
+    <img src="img/hk/preview-hamam-hero.svg" data-gb-alt="altHero" alt="Traditionele hamam met een ronde marmeren steen onder een koepel met lichtstralen door de stoom" style="object-position: 50% 50%">
+    <div class="banner-shade"></div>
+    <div class="brand brand--tl">
+      <img src="img/hk/logo-header-darksun.svg" data-hk-logo="1" width="977" height="418" alt="Hello Kos">
+      <svg class="brand-tagline hk-brand-tagline" viewBox="0 0 977 418" aria-hidden="true" focusable="false"><text data-i18n="tagline" x="524" y="374" text-anchor="middle" dominant-baseline="central">Kos in je broekzak</text></svg>
+    </div>
+    <h1 class="hero-title" data-i18n="title">Hamam</h1>
+  </header>
+  <div class="tn-bleed hk-hero-bleed" aria-hidden="true"><img class="ext" src="img/hk/preview-hamam-hero.svg" alt="" style="object-position: 50% 50%"></div>
+
+  <div class="sheet">
+    <main class="tn">
+      <div class="loc-dd" id="locDd">
+        <button type="button" class="loc-btn" id="locBtn" aria-haspopup="listbox" aria-expanded="false">
+          <svg class="pin" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg>
+          <span class="loc-btn-txt"><span class="loc-btn-lbl" data-i18n="choose">Kies een plaats</span><span class="loc-btn-val" id="locBtnVal"></span></span>
+          <span class="loc-chev" aria-hidden="true">▾</span>
+        </button>
+        <div class="loc-menu" id="locMenu" role="listbox" hidden></div>
+      </div>
+
+      <section class="zia-deck-wrap" data-gb-aria="overview" aria-label="Hamam overzicht">
+        <div class="zia-stage" id="ziaStage"></div>
+        <div class="deck-nav" id="deckNav">
+          <button type="button" class="deck-arrow" id="deckPrev" data-i18n="prev">Vorige</button>
+          <div class="deck-mid">
+            <span class="zia-counter" id="deckCounter">1 / 4</span>
+            <div class="deck-dots" id="deckDots" role="tablist"></div>
+          </div>
+          <button type="button" class="deck-arrow" id="deckNext" data-i18n="next">Volgende</button>
+        </div>
+      </section>
+
+      <section class="zia-story" id="ziaStory" aria-labelledby="zia-story-title">
+        <h2 id="zia-story-title" data-i18n="storyTitle">Warm marmer, stoom en een huid die helemaal zacht aanvoelt</h2>
+        <p data-i18n="story1"><strong>Stel je voor: je ligt op een warme marmeren steen, onder een koepel waar zachtjes stoom hangt.</strong> Met een ruwe kese wordt je huid geschrobd tot hij helemaal glad aanvoelt, en daarna verdwijn je onder een dikke laag warm schuim. Even hoef je helemaal niets.</p>
+        <figure><img src="img/hk/preview-hamam-verhaal-kese.svg" data-gb-alt="altKese" alt="Kese-scrubhandschoen, olijfzeep en een koperen schaal op warm marmer in de hamam" width="1152" height="864" loading="lazy"></figure>
+        <p data-i18n="story2">Veel mensen doen dit aan het begin van hun vakantie, zodat ze daarna mooier en egaler bruin worden. Of je gaat samen, na een paar dagen zee en zon, en komt buiten met dat lome, schone gevoel alsof de dag opnieuw begint. Het is ook een fijn cadeautje voor elkaar, bijvoorbeeld om samen iets te vieren.</p>
+        <figure><img src="img/hk/preview-hamam-verhaal-thee.svg" data-gb-alt="altTea" alt="Twee glaasjes Turkse thee en opgevouwen handdoeken in een rusthoek van de hamam" width="1152" height="864" loading="lazy"></figure>
+        <p data-i18n="story3">Na afloop zit je nog even na met een glas thee, warm en rustig, voordat je weer naar buiten loopt. Geen haast, alleen warmte, water en tijd voor jezelf of samen.</p>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div class="hk-modal" id="menuModal" hidden role="dialog" aria-modal="true" aria-labelledby="menuTitle">
+  <div class="hk-modal-box">
+    <div class="hm-menu-head">
+      <div><h3 id="menuTitle" data-i18n="treatmentsTitle">Behandelingen &amp; prijzen</h3><p class="hm-menu-sub" id="menuSub"></p></div>
+      <button type="button" class="hm-x" id="menuClose" aria-label="Sluiten">×</button>
+    </div>
+    <div id="menuBody"></div>
+    <div class="hm-menu-foot">
+      <button type="button" class="book-btn" id="menuBook" data-i18n="reserve">Reserveren &amp; informatie</button>
+    </div>
+  </div>
+</div>
+
+<div class="hk-modal" id="bookModal" hidden role="dialog" aria-modal="true">
+  <div class="hk-modal-box">
+    <h3 id="bookTitle" data-i18n="reserveTitle">Reserveren</h3>
+    <p class="hm-sel" id="bookSel"></p>
+    <label class="hm-pick-lbl" for="bookPick" data-i18n="pickTreatment">Kies een behandeling of pakket</label>
+    <select class="hm-pick" id="bookPick"></select>
+    <p class="hm-soon" id="bookMsg" data-i18n="bookSoon">Online reserveren en aanvragen is binnenkort beschikbaar.</p>
+    <button type="button" class="book-btn" id="bookClose" data-i18n="close">Sluiten</button>
+  </div>
+</div>
+
+<nav class="dock">
+  <a href="index.html"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1v-9.5z"/></svg></span><span data-i18n="navHome">Home</span></a>
+  <a href="account.html"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4zm0 2c-4.2 0-7 2.1-7 4.2V20h14v-1.8C19 16.1 16.2 14 12 14z"/></svg></span><span data-i18n="navAccount">Mijn account</span></a>
+  <a href="verlanglijst.html"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 4.6-7 9-7 9z"/></svg></span><span data-i18n="navFav">Favorieten</span></a>
+  <button type="button" id="homeSettings"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm9 4-2.1.6a7.7 7.7 0 0 1-.8 1.9l1.2 1.8-1.8 1.8-1.8-1.2a7.7 7.7 0 0 1-1.9.8L12 21l-.6-2.1a7.7 7.7 0 0 1-1.9-.8l-1.8 1.2-1.8-1.8 1.2-1.8a7.7 7.7 0 0 1-.8-1.9L3 12l2.1-.6a7.7 7.7 0 0 1 .8-1.9L4.7 7.7 6.5 5.9l1.8 1.2a7.7 7.7 0 0 1 1.9-.8L12 3l.6 2.1c.7.1 1.3.4 1.9.8l1.8-1.2 1.8 1.8-1.2 1.8c.4.6.7 1.2.8 1.9L21 12z"/></svg></span><span data-i18n="navSet">Instellingen</span></button>
+  <button type="button" id="langBtn" aria-haspopup="true" aria-expanded="false"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 12h16M12 4c2.5 2.4 2.5 13.6 0 16M12 4c-2.5 2.4-2.5 13.6 0 16" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span><span><span id="flag">🇳🇱</span> <span data-i18n="navLang">Taal</span></span></button>
+</nav>
+<div class="overlay" id="overlay"></div>
+<div class="lang-menu" id="langMenu">
+  <button class="lang-option" data-lang="nl" data-flag="🇳🇱" type="button">🇳🇱 Nederlands</button>
+  <button class="lang-option" data-lang="de" data-flag="🇩🇪" type="button">🇩🇪 Deutsch</button>
+  <button class="lang-option" data-lang="en" data-flag="🇬🇧" type="button">🇬🇧 English</button>
+  <button class="lang-option" data-lang="it" data-flag="🇮🇹" type="button">🇮🇹 Italiano</button>
+  <button class="lang-option" data-lang="tr" data-flag="🇹🇷" type="button">🇹🇷 Türkçe</button>
+  <button class="lang-option" data-lang="es" data-flag="🇪🇸" type="button">🇪🇸 Español</button>
+</div>
+
+
+
+<script>
+/*
+ * Hamam data for future beheer.html (Hamam).
+ * One swipe card per hamam. Add another object to operators[] for a new card.
+ * placeId: town/village of the hamam. prices[]: up to 4 optional package/price rows; blank rows are hidden.
+ * days: mon..sun, used for the "Dagen" fact and future beheer checkboxes.
+ */
+window.HK_HAMAM = {
+  "category": "hamam",
+  "places": [
+    {
+      "id": "tigaki",
+      "name": "Tigaki",
+      "active": true
+    },
+    {
+      "id": "kosstad",
+      "name": "Kos-stad",
+      "active": true
+    },
+    {
+      "id": "kardamena",
+      "name": "Kardamena",
+      "active": true
+    }
+  ],
+  "operators": [
+    {
+      "id": "artemis-hamam",
+      "active": true,
+      "name": "Artemis Hamam",
+      "placeId": "tigaki",
+      "placeLabel": "Tigaki",
+      "photo": "img/hk/preview-hamam-marmer.svg",
+      "photoClass": "pos-marmer",
+      "facts": [
+        [
+          "Plaats",
+          "Tigaki"
+        ],
+        [
+          "Dagen",
+          "Dagelijks"
+        ],
+        [
+          "Ophalen",
+          "Elk heel uur\n09:00 – 18:00"
+        ],
+        [
+          "Behandeling",
+          "ca. 50 minuten"
+        ]
+      ],
+      "prices": [
+        {
+          "label": "Scrub & schuimmassage",
+          "amount": 49,
+          "priceText": null,
+          "commissionType": null,
+          "commissionValue": null
+        },
+        {
+          "label": "VIP",
+          "amount": 110,
+          "priceText": null,
+          "commissionType": null,
+          "commissionValue": null
+        }
+      ],
+      "priceNote": "Scrub & schuimmassage: traditionele scrub met de kese en schuimmassage. VIP: sauna, scrub en schuimmassage, 40 minuten deep-tissue massage en een gezichtsbehandeling.",
+      "days": {
+        "mon": true,
+        "tue": true,
+        "wed": true,
+        "thu": true,
+        "fri": true,
+        "sat": true,
+        "sun": true
+      },
+      "included": [
+        "Hotelophalen, heen en terug",
+        "Sauna en koude douche",
+        "Scrub met de kese",
+        "Schuimmassage",
+        "Handdoeken en slippers"
+      ],
+      "notIncluded": [
+        "Drankjes"
+      ],
+      "hotelPickup": true,
+      "menu": [
+        {
+          "cat": "Hamam",
+          "items": [
+            {
+              "name": "Scrub & Foam Massage",
+              "desc": "Traditionele scrub met de kese en schuimmassage",
+              "price": 49
+            }
+          ]
+        },
+        {
+          "cat": "Hamam-pakketten",
+          "items": [
+            {
+              "name": "Basic Pack",
+              "desc": "Sauna, traditionele scrub & schuimmassage, 30 min. Swedish massage",
+              "price": 80
+            },
+            {
+              "name": "Artemis Pack",
+              "desc": "Sauna, traditionele scrub & schuimmassage, 40 min. aromatherapiemassage, gezichtsmasker",
+              "price": 95
+            },
+            {
+              "name": "VIP Pack",
+              "desc": "Sauna, traditionele scrub & schuimmassage, 40 min. deep-tissue massage, gezichtsbehandeling",
+              "price": 110
+            },
+            {
+              "name": "Troy Pack",
+              "desc": "Sauna, traditionele scrub & schuimmassage, 40 min. deep-tissue massage, 30 min. reflexologie",
+              "price": 120
+            },
+            {
+              "name": "Zeus Pack",
+              "desc": "Sauna, traditionele scrub & schuimmassage, 40 min. deep-tissue massage, gezichtsbehandeling, 30 min. reflexologie",
+              "price": 140
+            },
+            {
+              "name": "Deluxe Pack",
+              "desc": "Sauna, traditionele scrub & schuimmassage, 40 min. deep-tissue massage, gezichtsbehandeling, 30 min. reflexologie, manicure & pedicure",
+              "price": 190
+            },
+            {
+              "name": "Ultra Zeus Pack",
+              "desc": "Modderbad, sauna, traditionele scrub & schuimmassage, vers fruit & glas prosecco, 60 min. deep-tissue massage, 30 min. medische massage, gezichtsbehandeling, 30 min. reflexologie",
+              "price": 200
+            },
+            {
+              "name": "Cleopatra Pack",
+              "desc": "Modderbad, sauna, traditionele scrub & schuimmassage, vers fruit & glas prosecco, 30 min. medische massage, 60 min. Swedish massage, gezichtsbehandeling, 30 min. reflexologie, manicure & pedicure",
+              "price": 250
+            },
+            {
+              "name": "Medusa Pack",
+              "desc": "Modderbad, sauna, traditionele scrub & schuimmassage, vers fruit & glas prosecco, 30 min. medische massage, 60 min. four-hand massage, kaviaarbehandeling, 30 min. reflexologie",
+              "price": 300
+            },
+            {
+              "name": "Aphrodite Pack",
+              "desc": "Modderbad, sauna, traditionele scrub & schuimmassage, vers fruit & glas prosecco, 40 min. four-hand massage, uitgebreide gezichtsbehandeling, 30 min. medische massage, 30 min. reflexologie, manicure & pedicure, oksels harsen",
+              "price": 500
+            }
+          ]
+        },
+        {
+          "cat": "Massages",
+          "items": [
+            {
+              "name": "Swedish Massage",
+              "dur": "40 / 60 min",
+              "desc": "Klassieke massage, zachte tot medium druk",
+              "priceText": "€40 / €60"
+            },
+            {
+              "name": "Aromatherapy",
+              "dur": "40 / 60 min",
+              "desc": "Ontspannende massage met etherische oliën",
+              "priceText": "€40 / €60"
+            },
+            {
+              "name": "Deep-Tissue Massage",
+              "dur": "40 / 60 min",
+              "desc": "Diepe massage bij spierspanning door stress",
+              "priceText": "€50 / €70"
+            },
+            {
+              "name": "Medical Massage",
+              "desc": "Medische massage door gediplomeerde therapeuten",
+              "price": 60
+            },
+            {
+              "name": "Four Hand Massage",
+              "dur": "40 / 60 min",
+              "desc": "Massage door twee masseurs tegelijk",
+              "priceText": "€95 / €120"
+            },
+            {
+              "name": "Reflexology",
+              "desc": "Reflexzonemassage van voeten en handen",
+              "price": 40
+            },
+            {
+              "name": "Anti Cellulite Massage",
+              "price": 40
+            },
+            {
+              "name": "Pregnancy Massage",
+              "dur": "40 / 60 min",
+              "desc": "Zachte massage voor aanstaande moeders",
+              "priceText": "€50 / €70"
+            },
+            {
+              "name": "Head Massage",
+              "desc": "Massage van hoofd, hoofdhuid en nek",
+              "price": 30
+            }
+          ]
+        },
+        {
+          "cat": "Lichaam & gezicht",
+          "items": [
+            {
+              "name": "Mud Bath",
+              "desc": "Modderbad voor de huid",
+              "price": 25
+            },
+            {
+              "name": "Chocolate Bath",
+              "desc": "Chocoladebehandeling met cacao-olie",
+              "price": 25
+            },
+            {
+              "name": "Face Mask",
+              "desc": "Voedend gezichtsmasker",
+              "price": 25
+            },
+            {
+              "name": "Facial Treatment",
+              "desc": "Reiniging, peeling, lotion en hydraterend masker",
+              "price": 50
+            },
+            {
+              "name": "Deep Cleansing Facial Ritual",
+              "dur": "ca. 1,5 – 2,5 uur",
+              "desc": "Uitgebreide gezichtsbehandeling, afgestemd op je huid",
+              "price": 139
+            },
+            {
+              "name": "Caviar Therapy",
+              "desc": "Gezichtsbehandeling met kaviaar",
+              "price": 60
+            }
+          ]
+        },
+        {
+          "cat": "Nagels & haar",
+          "items": [
+            {
+              "name": "Manicure",
+              "price": 25
+            },
+            {
+              "name": "Pedicure",
+              "price": 30
+            },
+            {
+              "name": "Keratin Mask",
+              "priceText": "Op aanvraag"
+            },
+            {
+              "name": "Blow Drying",
+              "priceText": "Op aanvraag"
+            },
+            {
+              "name": "Hair Coloring",
+              "priceText": "Op aanvraag"
+            }
+          ]
+        }
+      ],
+      "menuNote": "Volgens de eigen prijslijst van Artemis Hamam.",
+      "whatsapp": null,
+      "phone": null
+    },
+    {
+      "id": "hammam-house",
+      "active": true,
+      "name": "Hammam House",
+      "placeId": "kosstad",
+      "placeLabel": "Kos-stad",
+      "photo": "img/hk/preview-hamam-schuim.svg",
+      "photoClass": "pos-schuim",
+      "facts": [
+        [
+          "Plaats",
+          "Kos-stad"
+        ],
+        [
+          "Dagen",
+          "Vrijdag, zaterdag & zondag"
+        ],
+        [
+          "Afspraak",
+          "Alleen op afspraak"
+        ],
+        [
+          "Behandeling",
+          "50 – 70 minuten"
+        ]
+      ],
+      "prices": [
+        {
+          "label": "Turkish Bath",
+          "amount": 55,
+          "priceText": null,
+          "commissionType": null,
+          "commissionValue": null
+        },
+        {
+          "label": "Signature",
+          "amount": 65,
+          "priceText": null,
+          "commissionType": null,
+          "commissionValue": null
+        },
+        {
+          "label": "Hippocrates",
+          "amount": 90,
+          "priceText": null,
+          "commissionType": null,
+          "commissionValue": null
+        }
+      ],
+      "priceNote": "Turkish Bath: scrub en schuimmassage. Signature: ook een masker en bodylotion. Hippocrates: kleimasker, scrub, massage en stretching.",
+      "days": {
+        "mon": false,
+        "tue": false,
+        "wed": false,
+        "thu": false,
+        "fri": true,
+        "sat": true,
+        "sun": true
+      },
+      "included": [
+        "Stoombad",
+        "Scrub",
+        "Schuimmassage of massage",
+        "Hoofdmassage en haar wassen"
+      ],
+      "notIncluded": [
+        "Hotelophalen"
+      ],
+      "hotelPickup": false,
+      "menu": [
+        {
+          "cat": "Hamam",
+          "items": [
+            {
+              "name": "Turkish Bath",
+              "dur": "50 min",
+              "desc": "20 min. zweten, 30 min. scrubben met de handschoen, schuimmassage, lichte hoofdmassage en haar wassen",
+              "price": 55
+            },
+            {
+              "name": "Signature Bath",
+              "dur": "60 min",
+              "desc": "20 min. zweten, 40 min. bodymasker met zeep en houtskool, scrub, schuimmassage, haar wassen, bodylotion",
+              "price": 65
+            },
+            {
+              "name": "Hippocrates Bath",
+              "dur": "70 min",
+              "desc": "20 min. zweten, 50 min. wit kleimasker, scrub met zachte borstel, haar wassen, hele lichaam massage en stretching",
+              "price": 90
+            },
+            {
+              "name": "Hammam Sound Journey",
+              "dur": "90 min",
+              "desc": "Hamamritueel met scrub en schuimmassage, thee, en 20 min. klankbad in de hamam",
+              "price": 120
+            }
+          ]
+        },
+        {
+          "cat": "Massages",
+          "items": [
+            {
+              "name": "Swedish massage",
+              "dur": "30 min",
+              "price": 35
+            },
+            {
+              "name": "Swedish massage",
+              "dur": "55 min",
+              "price": 65
+            },
+            {
+              "name": "Sound Massage",
+              "dur": "30 min",
+              "price": 45
+            },
+            {
+              "name": "Sound Massage met gezichtsbehandeling",
+              "dur": "90 min",
+              "price": 115
+            },
+            {
+              "name": "Deep Tissue",
+              "dur": "50 min",
+              "price": 65
+            },
+            {
+              "name": "Deep Tissue en stretching",
+              "dur": "90 min",
+              "price": 110
+            },
+            {
+              "name": "Hot Stones Massage",
+              "dur": "50 min",
+              "price": 60
+            },
+            {
+              "name": "Thai Traditional",
+              "dur": "50 min",
+              "price": 60
+            },
+            {
+              "name": "Thai Traditional",
+              "dur": "90 min",
+              "price": 105
+            },
+            {
+              "name": "Thai Oil",
+              "dur": "50 min",
+              "price": 65
+            },
+            {
+              "name": "Thai Oil",
+              "dur": "90 min",
+              "price": 110
+            },
+            {
+              "name": "Thai Handsfree",
+              "dur": "50 min",
+              "price": 65
+            },
+            {
+              "name": "Aromatherapy",
+              "dur": "50 min",
+              "price": 65
+            },
+            {
+              "name": "Candle Massage",
+              "dur": "50 min",
+              "price": 65
+            },
+            {
+              "name": "Lymphatic Drainage",
+              "dur": "45 min",
+              "price": 55
+            },
+            {
+              "name": "Sports",
+              "dur": "55 min",
+              "price": 70
+            },
+            {
+              "name": "Sports met cupping",
+              "dur": "70 min",
+              "price": 95
+            },
+            {
+              "name": "Pregnancy",
+              "dur": "30 min",
+              "desc": "Na de 12e week van de zwangerschap",
+              "price": 35
+            },
+            {
+              "name": "Pregnancy",
+              "dur": "50 min",
+              "desc": "Na de 12e week van de zwangerschap",
+              "price": 55
+            },
+            {
+              "name": "Foot Massage",
+              "dur": "25 min",
+              "price": 30
+            },
+            {
+              "name": "Head Massage",
+              "dur": "25 min",
+              "price": 30
+            },
+            {
+              "name": "Foot Reflexology",
+              "dur": "25 min",
+              "price": 35
+            },
+            {
+              "name": "Neck & back",
+              "dur": "25 min",
+              "price": 30
+            }
+          ]
+        },
+        {
+          "cat": "Scrubs & modder",
+          "items": [
+            {
+              "name": "Body Scrubs",
+              "price": 30
+            },
+            {
+              "name": "Face Scrubs",
+              "price": 25
+            },
+            {
+              "name": "Hippocrates Scrub",
+              "price": 40
+            },
+            {
+              "name": "Sunburnt Hydration Therapy",
+              "price": 25
+            },
+            {
+              "name": "Scrubs & Sauna",
+              "price": 45
+            },
+            {
+              "name": "Volcanic Muds",
+              "price": 35
+            }
+          ]
+        },
+        {
+          "cat": "Warm & koud",
+          "items": [
+            {
+              "name": "Sauna",
+              "dur": "20 min",
+              "price": 20
+            },
+            {
+              "name": "Therapeutic Sauna",
+              "dur": "20 min",
+              "desc": "Sauna met etherische oliën en kristallen",
+              "price": 30
+            },
+            {
+              "name": "Hot / Cold Therapy",
+              "dur": "30 min",
+              "desc": "Sauna en cryotherapie (ijsbad 6 °C)",
+              "price": 45
+            },
+            {
+              "name": "Cryotherapy",
+              "dur": "2 – 3 min",
+              "desc": "IJsbad van 6 °C",
+              "price": 25
+            }
+          ]
+        },
+        {
+          "cat": "Specials",
+          "items": [
+            {
+              "name": "Inversion Therapy",
+              "dur": "15 min",
+              "desc": "Hangend aan een inversietafel om de rug te ontlasten",
+              "price": 25
+            },
+            {
+              "name": "Sound Bath Journey",
+              "dur": "90 min",
+              "desc": "Zachte beweging, ademhaling en klankbad op water, buiten",
+              "price": 120
+            }
+          ]
+        }
+      ],
+      "menuNote": "Volgens de eigen prijslijst van Hammam House. Combineer je een behandeling met een hamambehandeling, dan krijg je 10% korting.",
+      "whatsapp": null,
+      "phone": null
+    },
+    {
+      "id": "euphoria-beach-hamam",
+      "active": true,
+      "name": "Euphoria beach hamam",
+      "placeId": "kardamena",
+      "placeLabel": "Kardamena",
+      "photo": "img/hk/preview-hamam-stoom.svg",
+      "photoClass": "pos-stoom",
+      "facts": [
+        [
+          "Plaats",
+          "Kardamena, aan zee"
+        ],
+        [
+          "Dagen",
+          "Dagelijks 10:00 – 19:00"
+        ],
+        [
+          "Voor",
+          "Minimaal 2 personen"
+        ],
+        [
+          "Behandeling",
+          "90 – 100 minuten"
+        ]
+      ],
+      "prices": [
+        {
+          "label": "Hamam",
+          "amount": 60,
+          "priceText": null,
+          "commissionType": null,
+          "commissionValue": null
+        },
+        {
+          "label": "Hamam met facial",
+          "amount": 70,
+          "priceText": null,
+          "commissionType": null,
+          "commissionValue": null
+        }
+      ],
+      "priceNote": "Per persoon. Hamam: een uur kruidenstoombad en een scrub met zeezout. Met facial komt daar een gezichtsbehandeling bij.",
+      "days": {
+        "mon": true,
+        "tue": true,
+        "wed": true,
+        "thu": true,
+        "fri": true,
+        "sat": true,
+        "sun": true
+      },
+      "included": [
+        "Kruidenstoombad (1 uur)",
+        "Scrub met zeezout",
+        "Douche"
+      ],
+      "notIncluded": [
+        "Hotelophalen"
+      ],
+      "hotelPickup": false,
+      "menu": [
+        {
+          "cat": "Hamam & stoombad",
+          "items": [
+            {
+              "name": "Herbal Steam Room",
+              "dur": "90 min",
+              "desc": "Per persoon, minimaal 2 personen. Kruidenstoombad",
+              "price": 20
+            },
+            {
+              "name": "Euphoria Hamam",
+              "dur": "90 min",
+              "desc": "Per persoon, minimaal 2 personen. Een uur kruidenstoombad en een scrub met zeezout",
+              "price": 60
+            },
+            {
+              "name": "Hamam with Facial",
+              "dur": "100 min",
+              "desc": "Per persoon, minimaal 2 personen. Een uur kruidenstoombad, scrub met zeezout en gezichtsreiniging met peeling",
+              "price": 70
+            }
+          ]
+        },
+        {
+          "cat": "Wellnesspakketten",
+          "items": [
+            {
+              "name": "Drift into Paradise",
+              "dur": "90 min",
+              "desc": "Per persoon, minimaal 2 personen. Kruidenstoombad, smoothie en keuze uit een behandeling van 30 min.: rugmassage, facial of scrub met mini-facial",
+              "price": 70
+            },
+            {
+              "name": "Time to Spa",
+              "dur": "120 min",
+              "desc": "Per persoon, minimaal 2 personen. Kruidenstoombad, smoothie en keuze uit een behandeling van 60 min.: Euphoria-massage of signature facial",
+              "price": 100
+            },
+            {
+              "name": "Euphoria Indulgence",
+              "dur": "150 min",
+              "desc": "Kruidenstoombad, welkomstdrankje, behandeling van 90 min., scrub, massage en gezichtsbehandeling",
+              "price": 140
+            }
+          ]
+        },
+        {
+          "cat": "Massages",
+          "items": [
+            {
+              "name": "Euphoria Full Body Massage",
+              "dur": "60 min",
+              "desc": "Medium druk",
+              "price": 70
+            },
+            {
+              "name": "Euphoria Targeted Massage",
+              "dur": "30 min",
+              "desc": "Gericht op één zone",
+              "price": 40
+            },
+            {
+              "name": "Neck & Scalp Massage",
+              "dur": "30 min",
+              "price": 40
+            },
+            {
+              "name": "Aromatherapy Full Body Massage",
+              "dur": "60 min",
+              "desc": "Met etherische oliën",
+              "price": 80
+            },
+            {
+              "name": "Hot Stone Full Body Massage",
+              "dur": "60 min",
+              "price": 80
+            },
+            {
+              "name": "Hot Stone Targeted Massage",
+              "dur": "30 min",
+              "price": 45
+            },
+            {
+              "name": "Deep Muscle Full Body Massage",
+              "dur": "60 min",
+              "desc": "Stevige tot diepe druk",
+              "price": 80
+            },
+            {
+              "name": "Deep Targeted Massage",
+              "dur": "30 min",
+              "price": 45
+            }
+          ]
+        },
+        {
+          "cat": "Scrubs & gezicht",
+          "items": [
+            {
+              "name": "Invigorating Salt Scrub",
+              "dur": "30 min",
+              "desc": "Scrub met zeezout en kokosolie, hele lichaam, inclusief douche",
+              "price": 40
+            },
+            {
+              "name": "Invigorating Salt Scrub with Facial",
+              "dur": "40 min",
+              "price": 50
+            },
+            {
+              "name": "Taste of the Mediterranean",
+              "dur": "30 min",
+              "desc": "Gezichtsbehandeling met gezichtsmassage",
+              "price": 40
+            },
+            {
+              "name": "Euphoria Signature Facial",
+              "dur": "60 min",
+              "desc": "Reiniging, peeling, masker en massage met warme en koude stenen",
+              "price": 70
+            }
+          ]
+        }
+      ],
+      "menuNote": "Volgens de eigen prijslijst van Euphoria beach hamam.",
+      "whatsapp": null,
+      "phone": null
+    }
+  ]
+}
+</script>
+<script>
+window.HK_PAGE = {"nl":{"title":"Hamam","storyTitle":"Warm marmer, stoom en een huid die helemaal zacht aanvoelt","story1":"<strong>Stel je voor: je ligt op een warme marmeren steen, onder een koepel waar zachtjes stoom hangt.</strong> Met een ruwe kese wordt je huid geschrobd tot hij helemaal glad aanvoelt, en daarna verdwijn je onder een dikke laag warm schuim. Even hoef je helemaal niets.","story2":"Veel mensen doen dit aan het begin van hun vakantie, zodat ze daarna mooier en egaler bruin worden. Of je gaat samen, na een paar dagen zee en zon, en komt buiten met dat lome, schone gevoel alsof de dag opnieuw begint. Het is ook een fijn cadeautje voor elkaar, bijvoorbeeld om samen iets te vieren.","story3":"Na afloop zit je nog even na met een glas thee, warm en rustig, voordat je weer naar buiten loopt. Geen haast, alleen warmte, water en tijd voor jezelf of samen.","choose":"Kies een plaats","all":"Alle plaatsen","prev":"Vorige","next":"Volgende","countOne":"hamam","countMany":"hamams","price":"Prijs per persoon","available":"Beschikbaar","unknown":"Nog niet bekend","free":"Gratis","close":"Sluiten","call":"Bellen","favAdd":"Bewaar als favoriet","favRemove":"Verwijder uit favorieten","bookWa":"Online reserveren en aanvragen is binnenkort beschikbaar.","bookPhone":"Online reserveren en aanvragen is binnenkort beschikbaar.","bookLater":"Online reserveren en aanvragen is binnenkort beschikbaar.","daily":"Dagelijks","mon":"ma","tue":"di","wed":"wo","thu":"do","fri":"vr","sat":"za","sun":"zo","navHome":"Home","navAccount":"Mijn account","navFav":"Favorieten","navSet":"Instellingen","navLang":"Taal","tagline":"Kos in je broekzak","reserve":"Reserveren & informatie","overview":"Hamam overzicht","empty":"Op dit moment nog geen hamam op deze plaats.","emptyHelp":"Kies hierboven een andere plaats of Alle plaatsen om de beschikbare hamams te zien.","times":"Tijden","onRequest":"Op aanvraag","altHero":"Traditionele hamam met een ronde marmeren steen onder een koepel met lichtstralen door de stoom","altKese":"Kese-scrubhandschoen, olijfzeep en een koperen schaal op warm marmer in de hamam","altTea":"Twee glaasjes Turkse thee en opgevouwen handdoeken in een rusthoek van de hamam","waText":"","bookSoon":"Online reserveren en aanvragen is binnenkort beschikbaar.","noChoice":"Nog geen keuze","pickTreatment":"Kies een behandeling of pakket","treatmentsTitle":"Behandelingen & prijzen","allTreatments":"Alle behandelingen & prijzen","tapTreatment":"Tik op een behandeling om hem te kiezen.","hotelPickup":"Hotelophalen","scrub":"Scrub","included":": inbegrepen","notIncluded":": niet inbegrepen","reserveTitle":"Reserveren","d_kosstad":"Kos-stad","d_plaats":"Plaats","d_dagen":"Dagen","d_dagelijks":"Dagelijks","d_ophalen":"Ophalen","d_elkUur":"Elk heel uur\n09:00 – 18:00","d_beh":"Behandeling","d_ca50":"ca. 50 minuten","d_scrubSchuim":"Scrub & schuimmassage","d_pnArtemis":"Scrub & schuimmassage: traditionele scrub met de kese en schuimmassage. VIP: sauna, scrub en schuimmassage, 40 minuten deep-tissue massage en een gezichtsbehandeling.","d_vrijZaZo":"Vrijdag, zaterdag & zondag","d_afspraak":"Afspraak","d_alleenAfsp":"Alleen op afspraak","d_5070":"50 – 70 minuten","d_pnHouse":"Turkish Bath: scrub en schuimmassage. Signature: ook een masker en bodylotion. Hippocrates: kleimasker, scrub, massage en stretching.","d_kardZee":"Kardamena, aan zee","d_dag1019":"Dagelijks 10:00 – 19:00","d_voor":"Voor","d_min2":"Minimaal 2 personen","d_90100":"90 – 100 minuten","d_hamamFacial":"Hamam met facial","d_pnEuph":"Per persoon. Hamam: een uur kruidenstoombad en een scrub met zeezout. Met facial komt daar een gezichtsbehandeling bij.","d_catPacks":"Hamam-pakketten","d_catBody":"Lichaam & gezicht","d_catNails":"Nagels & haar","d_catScrubs":"Scrubs & modder","d_catHotCold":"Warm & koud","d_catSteam":"Hamam & stoombad","d_catWell":"Wellnesspakketten","d_catScrubFace":"Scrubs & gezicht","d_catMassages":"Massages","d_noteArtemis":"Volgens de eigen prijslijst van Artemis Hamam.","d_noteHouse":"Volgens de eigen prijslijst van Hammam House. Combineer je een behandeling met een hamambehandeling, dan krijg je 10% korting.","d_noteEuph":"Volgens de eigen prijslijst van Euphoria beach hamam."},"de":{"title":"Hamam","storyTitle":"Warmer Marmor, Dampf und eine wunderbar weiche Haut","story1":"<strong>Stell dir vor: Du liegst auf einem warmen Marmorstein unter einer Kuppel, in der sanft Dampf schwebt.</strong> Mit einem Kese-Handschuh wird deine Haut gründlich gepeelt, bis sie sich seidig glatt anfühlt, und danach versinkst du unter einer dicken Schicht warmen Schaums. Für einen Moment musst du gar nichts tun.","story2":"Viele machen das gleich zu Beginn ihres Urlaubs, damit die Bräune danach schöner und gleichmäßiger wird. Oder ihr geht gemeinsam nach ein paar Tagen voller Sonne und Meer und kommt mit diesem herrlich entspannten, frischen Gefühl wieder heraus, als begänne der Tag von vorn. Auch als kleine Aufmerksamkeit füreinander ist es wunderschön.","story3":"Danach sitzt du noch ganz in Ruhe bei einem Glas Tee, warm und entspannt, bevor du wieder nach draußen trittst. Keine Eile – nur Wärme, Wasser und Zeit für dich oder zu zweit.","choose":"Wähle einen Ort","all":"Alle Orte","prev":"Zurück","next":"Weiter","countOne":"Hamam","countMany":"Hamams","price":"Preis pro Person","available":"Verfügbar","unknown":"Noch nicht bekannt","free":"Kostenlos","close":"Schließen","call":"Anrufen","favAdd":"Als Favorit speichern","favRemove":"Aus Favoriten entfernen","bookWa":"Online-Reservierung und Anfragen sind in Kürze verfügbar.","bookPhone":"Online-Reservierung und Anfragen sind in Kürze verfügbar.","bookLater":"Online-Reservierung und Anfragen sind in Kürze verfügbar.","daily":"Täglich","mon":"Mo","tue":"Di","wed":"Mi","thu":"Do","fri":"Fr","sat":"Sa","sun":"So","navHome":"Home","navAccount":"Mein Konto","navFav":"Favoriten","navSet":"Einstellungen","navLang":"Sprache","tagline":"Kos in der Hosentasche","reserve":"Reservieren & Infos","overview":"Hamam-Übersicht","empty":"Momentan noch kein Hamam an diesem Ort.","emptyHelp":"Wähle oben einen anderen Ort oder Alle Orte, um alle verfügbaren Hamams zu sehen.","times":"Zeiten","onRequest":"Auf Anfrage","altHero":"Traditionelles Hamam mit rundem Marmorstein unter einer Kuppel mit Lichtstrahlen durch den Dampf","altKese":"Kese-Peelinghandschuh, Olivenseife und Kupferschale auf warmem Marmor im Hamam","altTea":"Zwei Gläser türkischer Tee und gefaltete Handtücher in einer Ruheecke des Hamams","waText":"","bookSoon":"Online-Reservierung und Anfragen sind in Kürze verfügbar.","noChoice":"Noch keine Auswahl","pickTreatment":"Behandlung oder Paket wählen","treatmentsTitle":"Behandlungen & Preise","allTreatments":"Alle Behandlungen & Preise","tapTreatment":"Tippe auf eine Behandlung, um sie auszuwählen.","hotelPickup":"Hotelabholung","scrub":"Peeling","included":": inbegriffen","notIncluded":": nicht inbegriffen","reserveTitle":"Reservieren","d_kosstad":"Kos-Stadt","d_plaats":"Ort","d_dagen":"Tage","d_dagelijks":"Täglich","d_ophalen":"Abholung","d_elkUur":"Zu jeder vollen Stunde\n09:00 – 18:00","d_beh":"Behandlung","d_ca50":"ca. 50 Minuten","d_scrubSchuim":"Peeling & Schaummassage","d_pnArtemis":"Peeling & Schaummassage: traditionelles Kese-Peeling und Schaummassage. VIP: Sauna, Peeling und Schaummassage, 40 Min. Deep-Tissue-Massage und Gesichtsbehandlung.","d_vrijZaZo":"Freitag, Samstag & Sonntag","d_afspraak":"Termin","d_alleenAfsp":"Nur nach Terminvereinbarung","d_5070":"50 – 70 Minuten","d_pnHouse":"Turkish Bath: Peeling und Schaummassage. Signature: zusätzlich Maske und Bodylotion. Hippocrates: Tonerdemaske, Peeling, Massage und Stretching.","d_kardZee":"Kardamena, am Meer","d_dag1019":"Täglich 10:00 – 19:00","d_voor":"Für","d_min2":"Mindestens 2 Personen","d_90100":"90 – 100 Minuten","d_hamamFacial":"Hamam mit Gesichtsbehandlung","d_pnEuph":"Pro Person. Hamam: eine Stunde Kräuterdampfbad und Meersalz-Peeling. Mit Facial kommt eine Gesichtsbehandlung dazu.","d_catPacks":"Hamam-Pakete","d_catBody":"Körper & Gesicht","d_catNails":"Nägel & Haare","d_catScrubs":"Peelings & Schlamm","d_catHotCold":"Warm & kalt","d_catSteam":"Hamam & Dampfbad","d_catWell":"Wellness-Pakete","d_catScrubFace":"Peelings & Gesicht","d_catMassages":"Massagen","d_noteArtemis":"Laut eigener Preisliste von Artemis Hamam.","d_noteHouse":"Laut eigener Preisliste von Hammam House. Kombinierst du eine Behandlung mit einem Hamam, erhältst du 10% Rabatt.","d_noteEuph":"Laut eigener Preisliste von Euphoria beach hamam."},"en":{"title":"Hammam","storyTitle":"Warm marble, gentle steam and wonderfully soft skin","story1":"<strong>Picture yourself lying on a warm marble slab beneath a softly steaming dome.</strong> Your skin is scrubbed with a rough kese glove until it feels completely smooth, followed by a thick blanket of warm foam. For a little while, there is nothing you need to do at all.","story2":"Many visitors do this at the start of their holiday so their tan develops more evenly. Or you can go together after a few days of sun and sea, stepping back outside with that calm, refreshed feeling as if the day is starting anew. It also makes a lovely treat for each other to celebrate something special.","story3":"Afterwards you linger over a glass of tea, warm and unhurried, before heading back out. No rush—just warmth, water and time for yourself or together.","choose":"Choose a location","all":"All locations","prev":"Previous","next":"Next","countOne":"hammam","countMany":"hammams","price":"Price per person","available":"Available","unknown":"Not yet known","free":"Free","close":"Close","call":"Call","favAdd":"Save to favourites","favRemove":"Remove from favourites","bookWa":"Online booking and requests will be available soon.","bookPhone":"Online booking and requests will be available soon.","bookLater":"Online booking and requests will be available soon.","daily":"Daily","mon":"Mon","tue":"Tue","wed":"Wed","thu":"Thu","fri":"Fri","sat":"Sat","sun":"Sun","navHome":"Home","navAccount":"My account","navFav":"Favourites","navSet":"Settings","navLang":"Language","tagline":"Kos in your pocket","reserve":"Book & info","overview":"Hammam overview","empty":"No hammam listed in this location yet.","emptyHelp":"Choose another location above or All locations to view all available hammams.","times":"Times","onRequest":"On request","altHero":"Traditional hammam with a round marble slab under a dome with sunbeams shining through the steam","altKese":"Kese exfoliating glove, olive soap and a copper bowl on warm marble in the hammam","altTea":"Two glasses of Turkish tea and folded towels in a quiet lounge corner of the hammam","waText":"","bookSoon":"Online booking and requests will be available soon.","noChoice":"No choice yet","pickTreatment":"Choose a treatment or package","treatmentsTitle":"Treatments & prices","allTreatments":"All treatments & prices","tapTreatment":"Tap a treatment to select it.","hotelPickup":"Hotel pickup","scrub":"Scrub","included":": included","notIncluded":": not included","reserveTitle":"Booking","d_kosstad":"Kos Town","d_plaats":"Location","d_dagen":"Days","d_dagelijks":"Daily","d_ophalen":"Pickup","d_elkUur":"Every hour on the hour\n09:00 – 18:00","d_beh":"Treatment","d_ca50":"approx. 50 minutes","d_scrubSchuim":"Scrub & foam massage","d_pnArtemis":"Scrub & foam massage: traditional kese scrub and foam massage. VIP: sauna, scrub and foam massage, 40-minute deep-tissue massage and a facial.","d_vrijZaZo":"Friday, Saturday & Sunday","d_afspraak":"Appointment","d_alleenAfsp":"By appointment only","d_5070":"50 – 70 minutes","d_pnHouse":"Turkish Bath: scrub and foam massage. Signature: also includes a mask and body lotion. Hippocrates: clay mask, scrub, massage and stretching.","d_kardZee":"Kardamena, by the sea","d_dag1019":"Daily 10:00 – 19:00","d_voor":"For","d_min2":"Minimum 2 people","d_90100":"90 – 100 minutes","d_hamamFacial":"Hammam with facial","d_pnEuph":"Per person. Hammam: one-hour herbal steam bath and sea-salt scrub. With facial adds a facial treatment.","d_catPacks":"Hammam packages","d_catBody":"Body & face","d_catNails":"Nails & hair","d_catScrubs":"Scrubs & mud","d_catHotCold":"Hot & cold","d_catSteam":"Hammam & steam bath","d_catWell":"Wellness packages","d_catScrubFace":"Scrubs & face","d_catMassages":"Massages","d_noteArtemis":"According to Artemis Hamam's own price list.","d_noteHouse":"According to Hammam House's own price list. Combining a treatment with a hammam gives you 10% off.","d_noteEuph":"According to Euphoria beach hamam's own price list."},"it":{"title":"Hammam","storyTitle":"Marmo caldo, vapore e una pelle morbidissima","story1":"<strong>Immagina di distenderti su una pietra di marmo caldo, sotto una cupola avvolta da un vapore leggero.</strong> Con il guanto kese la pelle viene esfoliata fino a diventare liscia, e poi ti avvolge una soffice nuvola di schiuma calda. Per un po' non devi pensare a nulla.","story2":"Molti scelgono l'hammam all'inizio della vacanza per un'abbronzatura più uniforme. Oppure ci si va in coppia dopo qualche giorno di sole e mare, uscendo con quella sensazione rilassata e rigenerata come se la giornata ricominciasse. È anche un bel regalo da farsi per festeggiare qualcosa insieme.","story3":"Alla fine ti concedi ancora un momento di calma con un bicchiere di tè caldo prima di tornare fuori. Nessuna fretta: solo calore, acqua e tempo per te o per voi.","choose":"Scegli una località","all":"Tutte le località","prev":"Precedente","next":"Successivo","countOne":"hammam","countMany":"hammam","price":"Prezzo a persona","available":"Disponibile","unknown":"Non ancora noto","free":"Gratis","close":"Chiudi","call":"Chiama","favAdd":"Salva nei preferiti","favRemove":"Rimuovi dai preferiti","bookWa":"Prenotazioni e richieste online saranno disponibili a breve.","bookPhone":"Prenotazioni e richieste online saranno disponibili a breve.","bookLater":"Prenotazioni e richieste online saranno disponibili a breve.","daily":"Tutti i giorni","mon":"Lun","tue":"Mar","wed":"Mer","thu":"Gio","fri":"Ven","sat":"Sab","sun":"Dom","navHome":"Home","navAccount":"Il mio account","navFav":"Preferiti","navSet":"Impostazioni","navLang":"Lingua","tagline":"Kos in tasca","reserve":"Prenota e info","overview":"Panoramica hammam","empty":"Al momento non c'è ancora un hammam in questa località.","emptyHelp":"Scegli un'altra località qui sopra o Tutte le località per vedere gli hammam disponibili.","times":"Orari","onRequest":"Su richiesta","altHero":"Hammam tradizionale con pietra di marmo rotonda sotto una cupola con raggi di luce nel vapore","altKese":"Guanto esfoliante kese, sapone all'olio d'oliva e ciotola di rame su marmo caldo nell'hammam","altTea":"Due bicchieri di tè turco e asciugamani piegati in un angolo relax dell'hammam","waText":"","bookSoon":"Prenotazioni e richieste online saranno disponibili a breve.","noChoice":"Nessuna scelta","pickTreatment":"Scegli un trattamento o pacchetto","treatmentsTitle":"Trattamenti e prezzi","allTreatments":"Tutti i trattamenti e prezzi","tapTreatment":"Tocca un trattamento per selezionarlo.","hotelPickup":"Prelievo in hotel","scrub":"Scrub","included":": incluso","notIncluded":": non incluso","reserveTitle":"Prenotazione","d_kosstad":"Kos Città","d_plaats":"Località","d_dagen":"Giorni","d_dagelijks":"Tutti i giorni","d_ophalen":"Prelievo","d_elkUur":"Ogni ora in punto\n09:00 – 18:00","d_beh":"Trattamento","d_ca50":"circa 50 minuti","d_scrubSchuim":"Scrub e massaggio con schiuma","d_pnArtemis":"Scrub e massaggio con schiuma: tradizionale scrub con guanto kese e massaggio con schiuma. VIP: sauna, scrub e schiuma, 40 min di massaggio deep-tissue e trattamento viso.","d_vrijZaZo":"Venerdì, sabato e domenica","d_afspraak":"Appuntamento","d_alleenAfsp":"Solo su appuntamento","d_5070":"50 – 70 minuti","d_pnHouse":"Turkish Bath: scrub e massaggio con schiuma. Signature: anche maschera e lozione corpo. Hippocrates: maschera d'argilla, scrub, massaggio e stretching.","d_kardZee":"Kardamena, sul mare","d_dag1019":"Tutti i giorni 10:00 – 19:00","d_voor":"Per","d_min2":"Minimo 2 persone","d_90100":"90 – 100 minuti","d_hamamFacial":"Hammam con trattamento viso","d_pnEuph":"A persona. Hammam: un'ora di bagno turco alle erbe e scrub al sale marino. Con facial include un trattamento viso.","d_catPacks":"Pacchetti hammam","d_catBody":"Corpo e viso","d_catNails":"Unghie e capelli","d_catScrubs":"Scrub e fanghi","d_catHotCold":"Caldo e freddo","d_catSteam":"Hammam e bagno turco","d_catWell":"Pacchetti benessere","d_catScrubFace":"Scrub e viso","d_catMassages":"Massaggi","d_noteArtemis":"Secondo il listino prezzi di Artemis Hamam.","d_noteHouse":"Secondo il listino prezzi di Hammam House. Abbinando un trattamento all'hammam ricevi il 10% di sconto.","d_noteEuph":"Secondo il listino prezzi di Euphoria beach hamam."},"tr":{"title":"Hamam","storyTitle":"Sıcak mermer, buhar ve yumuşacık bir cilt","story1":"<strong>Hayal edin: hafif buharın süzüldüğü bir kubbenin altında, sıcak göbek taşında uzanıyorsunuz.</strong> Kese ile cildiniz pürüzsüz olana kadar arındırılıyor, ardından bol ve sıcak bir köpük masajıyla rahatlıyorsunuz. Kısa bir süreliğine hiçbir şey düşünmenize gerek yok.","story2":"Birçok kişi tatilinin başında hamama giderek daha eşit ve güzel bronzlaşmayı tercih ediyor. Ya da deniz ve güneşle geçen birkaç günün ardından birlikte gidip, gün yeniden başlıyormuş gibi dinlenmiş ve ferahlamış hissederek çıkabilirsiniz. Birbirinize verebileceğiniz güzel bir hediye de olur.","story3":"Sonrasında dışarı çıkmadan önce sıcacık bir bardak çay eşliğinde biraz daha dinleniyorsunuz. Acele yok; sadece sıcaklık, su ve kendinize ya da birlikte ayırdığınız zaman.","choose":"Bir bölge seçin","all":"Tüm bölgeler","prev":"Önceki","next":"Sonraki","countOne":"hamam","countMany":"hamam","price":"Kişi başı fiyat","available":"Müsait","unknown":"Henüz bilinmiyor","free":"Ücretsiz","close":"Kapat","call":"Ara","favAdd":"Favorilere ekle","favRemove":"Favorilerden çıkar","bookWa":"Online rezervasyon ve talepler yakında kullanıma sunulacak.","bookPhone":"Online rezervasyon ve talepler yakında kullanıma sunulacak.","bookLater":"Online rezervasyon ve talepler yakında kullanıma sunulacak.","daily":"Her gün","mon":"Pzt","tue":"Sal","wed":"Çar","thu":"Per","fri":"Cum","sat":"Cmt","sun":"Paz","navHome":"Ana sayfa","navAccount":"Hesabım","navFav":"Favoriler","navSet":"Ayarlar","navLang":"Dil","tagline":"Kos cebinizde","reserve":"Rezervasyon ve bilgi","overview":"Hamam özeti","empty":"Bu bölgede şu an listelenen hamam yok.","emptyHelp":"Mevcut hamamları görmek için yukarıdan başka bir bölge veya Tüm bölgeler seçeneğini seçin.","times":"Saatler","onRequest":"Talep üzerine","altHero":"Buharın arasından süzülen ışık huzmeleriyle kubbe altında yuvarlak mermer taşlı geleneksel hamam","altKese":"Hamamda sıcak mermer üzerinde kese, zeytinyağlı sabun ve bakır tas","altTea":"Hamamın dinlenme köşesinde iki bardak Türk çayı ve katlanmış havlular","waText":"","bookSoon":"Online rezervasyon ve talepler yakında kullanıma sunulacak.","noChoice":"Henüz seçim yok","pickTreatment":"Bir bakım veya paket seçin","treatmentsTitle":"Bakımlar ve fiyatlar","allTreatments":"Tüm bakımlar ve fiyatlar","tapTreatment":"Seçmek için bir bakıma dokunun.","hotelPickup":"Otelden alış","scrub":"Kese","included":": dahil","notIncluded":": dahil değil","reserveTitle":"Rezervasyon","d_kosstad":"Kos Merkez","d_plaats":"Konum","d_dagen":"Günler","d_dagelijks":"Her gün","d_ophalen":"Transfer","d_elkUur":"Her saat başı\n09:00 – 18:00","d_beh":"Bakım","d_ca50":"yaklaşık 50 dakika","d_scrubSchuim":"Kese ve köpük masajı","d_pnArtemis":"Kese ve köpük masajı: geleneksel kese ve köpük masajı. VIP: sauna, kese ve köpük masajı, 40 dakika derin doku masajı ve yüz bakımı.","d_vrijZaZo":"Cuma, Cumartesi ve Pazar","d_afspraak":"Randevu","d_alleenAfsp":"Sadece randevu ile","d_5070":"50 – 70 dakika","d_pnHouse":"Turkish Bath: kese ve köpük masajı. Signature: ek olarak maske ve vücut losyonu. Hippocrates: kil maskesi, kese, masaj ve esneme.","d_kardZee":"Kardamena, deniz kenarında","d_dag1019":"Her gün 10:00 – 19:00","d_voor":"Kişi","d_min2":"En az 2 kişi","d_90100":"90 – 100 dakika","d_hamamFacial":"Yüz bakımlı hamam","d_pnEuph":"Kişi başı. Hamam: bir saatlik bitkisel buhar banyosu ve deniz tuzu peelingi. Yüz bakımlı seçenekte yüz bakımı dahildir.","d_catPacks":"Hamam paketleri","d_catBody":"Vücut ve yüz","d_catNails":"Tırnak ve saç","d_catScrubs":"Peeling ve çamur","d_catHotCold":"Sıcak ve soğuk","d_catSteam":"Hamam ve buhar banyosu","d_catWell":"Wellness paketleri","d_catScrubFace":"Peeling ve yüz","d_catMassages":"Masajlar","d_noteArtemis":"Artemis Hamam'ın kendi fiyat listesine göre.","d_noteHouse":"Hammam House'un kendi fiyat listesine göre. Bir bakımı hamam ile birleştirirseniz %10 indirim uygulanır.","d_noteEuph":"Euphoria beach hamam'ın kendi fiyat listesine göre."},"es":{"title":"Hamam","storyTitle":"Mármol cálido, vapor y una piel totalmente suave","story1":"<strong>Imagínate tumbado sobre una piedra de mármol caliente, bajo una cúpula donde flota un suave vapor.</strong> Con el guante kese se exfolia la piel hasta dejarla completamente lisa, y después te cubre una espesa capa de espuma tibia. Durante un rato no tienes que hacer absolutamente nada.","story2":"Mucha gente lo hace al principio de sus vacaciones para broncearse de forma más uniforme. O puedes ir en pareja después de unos días de sol y mar, y salir con esa sensación relajada y renovada como si el día empezara de nuevo. También es un detalle muy especial para celebrar algo juntos.","story3":"Al terminar descansas un momento con un vaso de té, cálido y tranquilo, antes de volver a salir. Sin prisas: solo calor, agua y tiempo para ti o para compartir.","choose":"Elige una localidad","all":"Todas las localidades","prev":"Anterior","next":"Siguiente","countOne":"hamam","countMany":"hamams","price":"Precio por persona","available":"Disponible","unknown":"Aún no disponible","free":"Gratis","close":"Cerrar","call":"Llamar","favAdd":"Guardar en favoritos","favRemove":"Quitar de favoritos","bookWa":"Las reservas y solicitudes online estarán disponibles pronto.","bookPhone":"Las reservas y solicitudes online estarán disponibles pronto.","bookLater":"Las reservas y solicitudes online estarán disponibles pronto.","daily":"Todos los días","mon":"Lun","tue":"Mar","wed":"Mié","thu":"Jue","fri":"Vie","sat":"Sáb","sun":"Dom","navHome":"Inicio","navAccount":"Mi cuenta","navFav":"Favoritos","navSet":"Ajustes","navLang":"Idioma","tagline":"Kos en tu bolsillo","reserve":"Reservar e info","overview":"Resumen de hamams","empty":"Por ahora no hay ningún hamam en esta localidad.","emptyHelp":"Elige arriba otra localidad o Todas las localidades para ver los hamams disponibles.","times":"Horarios","onRequest":"Bajo petición","altHero":"Hamam tradicional con piedra de mármol redonda bajo una cúpula con rayos de luz entre el vapor","altKese":"Guante exfoliante kese, jabón de oliva y cuenco de cobre sobre mármol cálido en el hamam","altTea":"Dos vasos de té turco y toallas dobladas en un rincón de descanso del hamam","waText":"","bookSoon":"Las reservas y solicitudes online estarán disponibles pronto.","noChoice":"Sin elección aún","pickTreatment":"Elige un tratamiento o paquete","treatmentsTitle":"Tratamientos y precios","allTreatments":"Todos los tratamientos y precios","tapTreatment":"Toca un tratamiento para seleccionarlo.","hotelPickup":"Recogida en hotel","scrub":"Exfoliación","included":": incluido","notIncluded":": no incluido","reserveTitle":"Reserva","d_kosstad":"Kos Ciudad","d_plaats":"Ubicación","d_dagen":"Días","d_dagelijks":"Todos los días","d_ophalen":"Recogida","d_elkUur":"Cada hora en punto\n09:00 – 18:00","d_beh":"Tratamiento","d_ca50":"aprox. 50 minutos","d_scrubSchuim":"Exfoliación y masaje de espuma","d_pnArtemis":"Exfoliación y masaje de espuma: exfoliación tradicional con guante kese y masaje de espuma. VIP: sauna, exfoliación y espuma, masaje deep-tissue de 40 min y tratamiento facial.","d_vrijZaZo":"Viernes, sábado y domingo","d_afspraak":"Cita","d_alleenAfsp":"Solo con cita previa","d_5070":"50 – 70 minutos","d_pnHouse":"Turkish Bath: exfoliación y masaje de espuma. Signature: también mascarilla y loción corporal. Hippocrates: mascarilla de arcilla, exfoliación, masaje y estiramientos.","d_kardZee":"Kardamena, junto al mar","d_dag1019":"Todos los días 10:00 – 19:00","d_voor":"Para","d_min2":"Mínimo 2 personas","d_90100":"90 – 100 minutos","d_hamamFacial":"Hamam con facial","d_pnEuph":"Por persona. Hamam: una hora de baño de vapor de hierbas y exfoliación con sal marina. Con facial incluye tratamiento facial.","d_catPacks":"Paquetes de hamam","d_catBody":"Cuerpo y rostro","d_catNails":"Uñas y cabello","d_catScrubs":"Exfoliaciones y barro","d_catHotCold":"Calor y frío","d_catSteam":"Hamam y baño de vapor","d_catWell":"Paquetes wellness","d_catScrubFace":"Exfoliaciones y rostro","d_catMassages":"Masajes","d_noteArtemis":"Según la lista de precios de Artemis Hamam.","d_noteHouse":"Según la lista de precios de Hammam House. Si combinas un tratamiento con un hamam, tienes un 10% de descuento.","d_noteEuph":"Según la lista de precios de Euphoria beach hamam."}};
+window.HK_DICT = window.HK_PAGE;
+</script>
+<script src="hello-kos-i18n.js?v=20261208a"></script>
+<script>
+(function () {
+  var FAV_KEY = "hk-favorites";
+  var HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.4s-7.5-4.9-9.5-9.2C1.2 8.2 3 5 6.2 5c2 0 3.5 1.1 4.3 2.5L12 9.4l1.5-1.9C14.3 6.1 15.8 5 17.8 5 21 5 22.8 8.2 21.5 11.2 19.5 15.5 12 20.4 12 20.4z"/></svg>';
+  var DAY_KEYS = ["mon","tue","wed","thu","fri","sat","sun"];
+  var data = window.HK_HAMAM;
+  var state = { cards: [], index: 0, busy: false, hintTimer: null, hintDone: false, selectedPlace: "all", hintAnimation: null };
+  var audioCtx = null;
+  var introScrollFrame = null;
+  var introStarted = false;
+  var deckGeneration = 0;
+
+  var LANGS = ["nl","de","en","it","tr","es"];
+  function lang() {
+    var l = "nl";
+    try { l = localStorage.getItem("hk-lang") || document.documentElement.lang || "nl"; } catch (e) { l = document.documentElement.lang || "nl"; }
+    return LANGS.indexOf(l) >= 0 ? l : "nl";
+  }
+  function tr(key) {
+    var page = window.HK_PAGE || {};
+    var d = page[lang()] || page.nl || {};
+    return d[key] != null ? d[key] : ((page.nl || {})[key] || key);
+  }
+  /* Known labels are translated; custom labels entered in the data are shown as entered. */
+  var DATA_TR = {};
+  [].forEach(function (key) {
+    DATA_TR[window.HK_PAGE.nl[key]] = key;
+  });
+  function td(value) {
+    if (value == null) return "";
+    if (typeof value === "object") return value[lang()] || value.nl || "";
+    var v = String(value);
+    var key = DATA_TR[v.trim()];
+    return key ? tr(key) : v;
+  }
+  function applyStaticLanguage() {
+    document.querySelectorAll("[data-gb-alt]").forEach(function (el) { el.setAttribute("alt", tr(el.getAttribute("data-gb-alt"))); });
+    document.querySelectorAll("[data-gb-aria]").forEach(function (el) { el.setAttribute("aria-label", tr(el.getAttribute("data-gb-aria"))); });
+  }
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function fmtEuro(v) {
+    if (v === 0) return tr("free");
+    return "€" + (lang() === "en" ? String(v) : String(v).replace(".", ","));
+  }
+  function readFavs() { try { var r = JSON.parse(localStorage.getItem(FAV_KEY) || "[]"); return Array.isArray(r) ? r : []; } catch (e) { return []; } }
+  function isFav(id) { return readFavs().some(function (x) { return x && (x.id === id || x.u === id); }); }
+  function toggleFav(item) {
+    var list = readFavs();
+    var i = list.findIndex(function (x) { return x && (x.id === item.id || x.u === item.id); });
+    if (i >= 0) list.splice(i, 1); else list.push(item);
+    try { localStorage.setItem(FAV_KEY, JSON.stringify(list)); } catch (e) {}
+    try { document.dispatchEvent(new CustomEvent("hk-fav")); } catch (e) {}
+  }
+  function syncFavButtons() {
+    document.querySelectorAll(".card-fav-btn").forEach(function (btn) {
+      var on = isFav(btn.getAttribute("data-fav-id"));
+      btn.classList.toggle("on", on);
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+      btn.setAttribute("aria-label", on ? tr("favRemove") : tr("favAdd"));
+    });
+  }
+  function placeById(id) {
+    return data.places.filter(function (p) { return p.id === id; })[0] || null;
+  }
+  function operatorsFor(placeId) {
+    return data.operators.filter(function (op) {
+      if (op.active === false) return false;
+      return placeId === "all" || op.placeId === placeId;
+    });
+  }
+  function visiblePlaces() {
+    return data.places.filter(function (p) { return p.active !== false || operatorsFor(p.id).length > 0; });
+  }
+  function daysText(days) {
+    if (!days) return "";
+    var on = DAY_KEYS.filter(function (d) { return days[d]; });
+    if (!on.length) return "";
+    if (on.length === 7) return tr("available") + ": " + tr("daily");
+    if (on.length === 1 && on[0] === "fri") return tr("available") + ": " + tr("friday");
+    return tr("available") + ": " + on.map(function (d) { return tr(d); }).join(" · ");
+  }
+  function filledPrices(op) {
+    return (op.prices || []).slice(0, 4).filter(function (t) {
+      if (!t || t.label == null || String(t.label).trim() === "") return false;
+      if (t.priceText && String(t.priceText).trim()) return true;
+      if (t.amount == null || (typeof t.amount === "string" && t.amount.trim() === "")) return false;
+      return Number.isFinite(Number(t.amount));
+    });
+  }
+  function priceLabel(t) {
+    if (t.priceText && String(t.priceText).trim()) return String(t.priceText).trim();
+    return fmtEuro(Number(t.amount));
+  }
+  function priceHtml(op) {
+    var tiers = filledPrices(op);
+    if (!tiers.length) return "";
+    return '<div class="p-sec nf-price-sec"><div class="p-sec-h">' + esc(tr("price")) + '</div><div class="nf-price-grid" style="--n:' + tiers.length + '">' + tiers.map(function (t) {
+      return '<div class="p-row"><span class="p-unit"><span class="p-unit-txt">' + esc(td(String(t.label).trim())) + '</span></span><span class="p-amt">' + esc(td(t.shortPrice || priceLabel(t))) + '</span></div>';
+    }).join("") + "</div></div>";
+  }
+  function slotsHtml(op, days) {
+    var slots = (op.slots || []).filter(function (s) { return s.enabled !== false; });
+    var html = "";
+    if (days) html += '<div class="t-head">' + esc(tr("available")) + '</div><div class="zf-days">' + esc(days) + '</div>';
+    html += '<div class="t-head zf-times-head">' + esc(tr("times")) + '</div>';
+    html += slots.length ? '<ul class="t-list">' + slots.map(function (s) {
+      var hrs = s.start && s.end ? s.start + "–" + s.end : (s.start || s.end || "");
+      return '<li class="t-row">' + (s.label ? '<span class="t-day">' + esc(s.label) + '</span>' : '') + '<span class="t-hrs">' + esc(hrs) + "</span></li>";
+    }).join("") + "</ul>" : '<p class="zf-note">' + esc(tr("onRequest")) + '</p>';
+    return html;
+  }
+  function hotelDaysText(days) {
+    var names = { mon: "maandag", tue: "dinsdag", wed: "woensdag", thu: "donderdag", fri: "vrijdag", sat: "zaterdag", sun: "zondag" };
+    var on = DAY_KEYS.filter(function (d) { return days && days[d] === true; }).map(function (d) { return names[d]; });
+    if (!on.length) return "Geen vaardagen";
+    var text = on.length === 1 ? on[0] : on.slice(0, -1).join(", ") + " & " + on[on.length - 1];
+    return text.charAt(0).toUpperCase() + text.slice(1);
+  }
+  function factsHtml(op) {
+    var facts = op.facts || [];
+    if (!facts.length) return "";
+    return '<dl class="nf-facts">' + facts.map(function (f) {
+      var value = td(f[1]);
+      var val = String(value).split('\n').map(esc).join('<br>');
+      var info = false ? '<button type="button" class="nf-info" data-info="1" data-no-swipe="1" aria-haspopup="dialog" aria-controls="nisyrosInfo" aria-label="Informatie over vervoer naar de vulkaan en Nikia"><span aria-hidden="true">i</span></button>' : '';
+      return '<div' + (info ? ' class="nf-has-info"' : (f[2] ? ' class="nf-wide"' : '')) + '><dt>' + esc(f[0]) + '</dt><dd>' + val + '</dd>' + info + '</div>';
+    }).join("") + "</dl>";
+  }
+  function statusHtml(op) {
+    function pill(on, label) {
+      var glyph = on
+        ? '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.2 8.2 L6.4 11.4 L12.8 4.4" fill="none" stroke="#16A34A" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+        : '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.2 4.2 L11.8 11.8 M11.8 4.2 L4.2 11.8" fill="none" stroke="#DC2626" stroke-width="2.8" stroke-linecap="round"/></svg>';
+      return '<span class="nf-pill ' + (on ? 'is-yes' : 'is-no') + '" aria-label="' + esc(label + tr(on ? "included" : "notIncluded")) + '"><span class="nf-pip">' + glyph + '</span>' + label + '</span>';
+    }
+    return '<div class="nf-status">' + pill(op.hotelPickup === true, tr("hotelPickup")) + pill(true, tr("scrub")) + '</div>';
+  }
+  function inclusionHtml(op) {
+    var inc = (op.included || []).map(function (x) { return '<div class="nf-line"><span>' + esc(x) + '</span></div>'; }).join("");
+    var exc = (op.notIncluded || []).map(function (x) { return '<div class="nf-line"><span>' + esc(x) + '</span></div>'; }).join("");
+    return '<div class="nf-incl"><div class="nf-inc"><strong>Inbegrepen:</strong>' + inc + '</div>'
+      + '<div class="nf-exc"><strong>Niet inbegrepen:</strong>' + (exc || '<div class="nf-line"><span>Geen extra onderdelen</span></div>') + '</div></div>';
+  }
+  function menuCount(op) {
+    return (op.menu || []).reduce(function (n, c) { return n + c.items.length; }, 0);
+  }
+  function menuItems(op) {
+    var out = [];
+    (op.menu || []).forEach(function (c) { c.items.forEach(function (x) { out.push(x); }); });
+    return out;
+  }
+  function itemPrice(x) {
+    if (x.priceText) return x.priceText;
+    if (x.price == null) return tr("onRequest");
+    return fmtEuro(Number(x.price));
+  }
+  function itemLabel(x) {
+    return x.name + (x.dur ? " · " + x.dur : "") + " · " + itemPrice(x);
+  }
+  var menuOp = null, menuSel = null;
+  function openMenu(op) {
+    menuOp = op; menuSel = null;
+    document.getElementById("menuSub").textContent = td(op.name) + " · " + td(op.placeLabel);
+    var html = "";
+    (op.menu || []).forEach(function (c) {
+      html += '<h4 class="hm-cat">' + esc(td(c.cat)) + '</h4>';
+      c.items.forEach(function (x) {
+        var idx = menuItems(op).indexOf(x);
+        html += '<button type="button" class="hm-item" data-idx="' + idx + '" aria-pressed="false">'
+          + '<span class="hm-item-name">' + esc(x.name) + (x.dur ? ' <span class="hm-item-dur">· ' + esc(x.dur) + '</span>' : '') + '</span>'
+          + '<span class="hm-item-price">' + esc(itemPrice(x)) + '</span>'
+          + (x.desc ? '<span class="hm-item-desc">' + esc(x.desc) + '</span>' : '')
+          + '</button>';
+      });
+    });
+    html += '<p class="hm-note">' + esc(td(op.menuNote || "")) + ' ' + esc(tr("tapTreatment")) + '</p>';
+    var body = document.getElementById("menuBody");
+    body.innerHTML = html;
+    body.querySelectorAll(".hm-item").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var idx = Number(btn.getAttribute("data-idx"));
+        menuSel = menuSel === idx ? null : idx;
+        body.querySelectorAll(".hm-item").forEach(function (b) {
+          var on = Number(b.getAttribute("data-idx")) === menuSel;
+          b.classList.toggle("is-sel", on);
+          b.setAttribute("aria-pressed", on ? "true" : "false");
+        });
+      });
+    });
+    var modal = document.getElementById("menuModal");
+    modal.hidden = false;
+    modal.querySelector(".hk-modal-box").scrollTop = 0;
+    document.body.style.overflow = "hidden";
+  }
+  function closeMenu() {
+    document.getElementById("menuModal").hidden = true;
+    document.body.style.overflow = "";
+  }
+  function openBooking(op, selIdx) {
+    fillBooking(op, selIdx);
+    document.getElementById("bookModal").hidden = false;
+  }
+  function cardHtml(op) {
+    var favId = "hamam:" + op.id;
+    var saved = isFav(favId);
+    return '<div class="card-photo">'
+      + '<img class="' + esc(op.photoClass || "") + '" src="' + esc(op.photo) + '" alt="' + esc(td(op.name)) + '">'
+      + statusHtml(op)
+      + '<button type="button" class="card-fav-btn' + (saved ? " on" : "") + '" data-fav-id="' + esc(favId) + '" data-no-swipe="1" aria-pressed="' + (saved ? "true" : "false") + '" aria-label="' + esc(saved ? tr("favRemove") : tr("favAdd")) + '">' + HEART + "</button>"
+      + "</div>"
+      + '<div class="card-info">'
+      + '<div class="card-head"><h2 class="card-title">' + esc(td(op.name)) + "</h2></div>"
+      + factsHtml(op)
+      + (filledPrices(op).length ? '<div class="nf-prices">' + priceHtml(op) + (op.priceNote ? '<div class="nf-price-note">' + esc(td(op.priceNote)) + '</div>' : '') + '</div>' : "")
+      + '<button type="button" class="hm-all" data-menu="' + esc(op.id) + '" data-no-swipe="1"><span class="hm-i" aria-hidden="true">i</span>' + esc(tr("allTreatments")) + ' (' + menuCount(op) + ')</button>'
+      + '<button type="button" class="book-btn" data-book="' + esc(op.id) + '">' + esc(tr("reserve")) + '</button>'
+      + "</div>";
+  }
+  function buildCards() {
+    state.cards = operatorsFor(state.selectedPlace).map(function (op) {
+      return { op: op, name: td(op.name), html: cardHtml(op), fav: "hamam:" + op.id, photo: op.photo };
+    });
+  }
+  function ctx() {
+    try {
+      if (!audioCtx) { var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; audioCtx = new AC(); }
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      return audioCtx;
+    } catch (e) { return null; }
+  }
+  function whoosh() {
+    var c = ctx();
+    if (!c) return;
+    try {
+      var t = c.currentTime;
+      var length = Math.floor(c.sampleRate * 0.22);
+      var buffer = c.createBuffer(1, length, c.sampleRate);
+      var dataArr = buffer.getChannelData(0);
+      for (var i = 0; i < length; i++) {
+        var fade = 1 - i / length;
+        dataArr[i] = (Math.random() * 2 - 1) * fade * fade;
+      }
+      var source = c.createBufferSource();
+      source.buffer = buffer;
+      var filter = c.createBiquadFilter();
+      filter.type = "bandpass";
+      filter.Q.value = 0.6;
+      filter.frequency.setValueAtTime(420, t);
+      filter.frequency.exponentialRampToValueAtTime(1600, t + 0.07);
+      filter.frequency.exponentialRampToValueAtTime(280, t + 0.2);
+      var gain = c.createGain();
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.exponentialRampToValueAtTime(0.06, t + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.2);
+      source.connect(filter);
+      filter.connect(gain);
+      gain.connect(c.destination);
+      source.start(t);
+      source.stop(t + 0.21);
+    } catch (e) {}
+  }
+  function reducedMotion() {
+    return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  }
+  function stopIntroScroll() {
+    if (introScrollFrame !== null) { cancelAnimationFrame(introScrollFrame); introScrollFrame = null; }
+  }
+  function stopHint() {
+    stopIntroScroll();
+    if (state.hintTimer) { clearTimeout(state.hintTimer); state.hintTimer = null; }
+    state.hintDone = true;
+    var active = document.querySelector(".zia-card.is-active");
+    if (active && state.hintAnimation) {
+      state.hintAnimation.cancel();
+      state.hintAnimation = null;
+      active.style.transition = "none";
+      active.style.transform = "";
+    }
+  }
+  var DECK_TOP = 10;
+  var DECK_BOTTOM = 12;
+  var fitPending = false;
+  var fitFrame = null;
+
+  function visibleBottom() {
+    var viewport = window.innerHeight || document.documentElement.clientHeight;
+    var dock = document.querySelector(".dock");
+    if (dock) {
+      var ds = getComputedStyle(dock);
+      var dr = dock.getBoundingClientRect();
+      if (ds.display !== "none" && ds.visibility !== "hidden" && dr.height > 0) {
+        if (dr.top > 0 && dr.top < viewport) viewport = dr.top;
+        else if (dr.top <= 0 || dr.top >= viewport) viewport -= dr.height;
+      }
+    }
+    return viewport;
+  }
+  function clampScroll(y) {
+    var maxY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    return Math.max(0, Math.min(maxY, y));
+  }
+  function deckTarget() {
+    var top = document.getElementById("locDd").getBoundingClientRect().top + window.scrollY;
+    return clampScroll(top - DECK_TOP);
+  }
+  function fitDeck(fromPlacement) {
+    var loc = document.getElementById("locDd");
+    var card = document.querySelector(".zia-card.is-active");
+    if (!loc || !card) return;
+    var photo = card.querySelector(".card-photo");
+    if (!photo) return;
+    if (card.classList.contains("is-dragging") || (state.busy && fromPlacement !== true)) {
+      fitPending = true;
+      return;
+    }
+    fitPending = false;
+    // Measure the untransformed deck wrapper, leaving any card transform untouched.
+    var deck = card.closest(".zia-deck-wrap");
+    var nav = document.getElementById("deckNav");
+    var stage = document.getElementById("ziaStage");
+    var end = nav && getComputedStyle(nav).display !== "none" ? nav : stage;
+    if (!deck || !end) return;
+    var available = visibleBottom() - DECK_TOP - DECK_BOTTOM;
+    var top = loc.getBoundingClientRect().top;
+    var bottom = Math.max(deck.getBoundingClientRect().bottom, end.getBoundingClientRect().bottom);
+    var current = parseFloat(getComputedStyle(photo).height);
+    if (!Number.isFinite(current)) return;
+    var next = Math.floor(Math.max(card.querySelector('[data-ferry]') ? 84 : 140, Math.min(320, current + available - (bottom - top))));
+    if (Math.abs(current - next) >= 1) photo.style.setProperty("height", next + "px", "important");
+  }
+  function flushFit() {
+    if (fitPending) fitDeck();
+  }
+
+  var introScrolls = [window.scrollY];
+  function introScrollTo(y) {
+    window.scrollTo(0, y);
+    introScrolls.push(window.scrollY);
+    if (introScrolls.length > 120) introScrolls.shift();
+  }
+  function animateScroll(target, duration, done) {
+    if (state.hintDone) return;
+    var startY = window.scrollY;
+    var began = null;
+    stopIntroScroll();
+    function frame(now) {
+      if (state.hintDone) { introScrollFrame = null; return; }
+      if (began === null) began = now;
+      var t = Math.min(1, (now - began) / duration);
+      var eased = t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+      introScrollTo(startY + (target - startY) * eased);
+      if (t < 1) introScrollFrame = requestAnimationFrame(frame);
+      else {
+        introScrollFrame = null;
+        if (done) done();
+      }
+    }
+    introScrollFrame = requestAnimationFrame(frame);
+  }
+  function centerDeck(done) {
+    var target = deckTarget();
+    if (Math.abs(target - window.scrollY) < 2) { if (done) done(); return; }
+    animateScroll(target, 700, done);
+  }
+  function wiggle() {
+    state.hintTimer = null;
+    var card = document.querySelector(".zia-card.is-active");
+    if (!card || state.hintDone || reducedMotion() || state.cards.length <= 1) return;
+    if (card.animate) {
+      state.hintAnimation = card.animate([
+        { transform: "translate3d(0,0,0) rotate(0deg)", offset: 0, easing: "ease-in-out" },
+        { transform: "translate3d(-18px,0,0) rotate(-1.8deg)", offset: .28, easing: "ease-in-out" },
+        { transform: "translate3d(18px,0,0) rotate(1.8deg)", offset: .68, easing: "ease-in-out" },
+        { transform: "translate3d(0,0,0) rotate(0deg)", offset: 1 }
+      ], { duration: 1100, fill: "none" });
+    }
+    state.hintTimer = setTimeout(function () {
+      state.hintTimer = null;
+      state.hintAnimation = null;
+      state.hintDone = true;
+    }, 1100);
+  }
+  function playHint() {
+    if (introStarted) return;
+    introStarted = true;
+    fitDeck();
+    if (state.hintDone || !state.cards.length) return;
+    if (reducedMotion()) {
+      window.scrollTo(0, deckTarget());
+      state.hintDone = true;
+      return;
+    }
+    var story = document.getElementById("ziaStory");
+    state.hintTimer = setTimeout(function () {
+      state.hintTimer = null;
+      if (state.hintDone) return;
+      if (reducedMotion()) {
+        window.scrollTo(0, deckTarget());
+        state.hintDone = true;
+        return;
+      }
+      fitDeck();
+      if (!story) { centerDeck(wiggle); return; }
+      var opening = story.querySelector("p") || story;
+      // Scroll only as far as needed to reveal the heading and opening paragraph.
+      var openingEnd = opening.getBoundingClientRect().bottom + window.scrollY;
+      var target = clampScroll(openingEnd - visibleBottom() + 20);
+      animateScroll(Math.max(window.scrollY, target), 700, function () {
+        state.hintTimer = setTimeout(function () {
+          state.hintTimer = null;
+          if (state.hintDone) return;
+          fitDeck();
+          centerDeck(function () {
+            fitDeck();
+            wiggle();
+          });
+        }, 850);
+      });
+    }, 400);
+  }
+  ["touchstart", "touchmove", "pointerdown", "wheel", "click"].forEach(function (name) {
+    window.addEventListener(name, function () {
+      if (!state.hintDone || introScrollFrame !== null) stopHint();
+    }, { passive: true, capture: true });
+  });
+  window.addEventListener("keydown", function (e) {
+    if (["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " ", "Escape"].indexOf(e.key) !== -1) {
+      if (!state.hintDone || introScrollFrame !== null) stopHint();
+    }
+  }, { passive: true, capture: true });
+  window.addEventListener("scroll", function () {
+    if (state.hintDone) return;
+    var y = window.scrollY;
+    var expected = introScrolls.some(function (p) { return Math.abs(p - y) <= 1.5; });
+    if (!expected) stopHint();
+  }, { passive: true });
+
+  function refitDeck() {
+    if (fitFrame !== null) return;
+    fitFrame = requestAnimationFrame(function () {
+      fitFrame = null;
+      fitDeck();
+    });
+  }
+  window.addEventListener("resize", refitDeck);
+  window.addEventListener("orientationchange", refitDeck);
+  window.addEventListener("load", refitDeck);
+  if (window.visualViewport) window.visualViewport.addEventListener("resize", refitDeck);
+  if (document.fonts) {
+    if (document.fonts.ready) document.fonts.ready.then(refitDeck);
+    if (document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", refitDeck);
+  }
+
+  function placeCards() {
+    var cards = Array.from(document.querySelectorAll(".zia-card"));
+    var n = cards.length;
+    cards.forEach(function (card, idx) {
+      var on = idx === state.index;
+      card.classList.toggle("is-active", on);
+      card.style.transition = "";
+      card.style.transform = "";
+      card.style.opacity = "";
+      card.setAttribute("aria-hidden", on ? "false" : "true");
+    });
+    document.getElementById("deckCounter").textContent = n ? (state.index + 1) + " / " + n : "0 / 0";
+    fitDeck(true);
+    document.querySelectorAll(".deck-dot").forEach(function (d, i) { d.classList.toggle("active", i === state.index); });
+  }
+  function step(dir, fromSwipe) {
+    var n = state.cards.length;
+    if (state.busy || n <= 1) return;
+    stopHint();
+    whoosh();
+    if (fromSwipe === true && window.HKClickSound) window.HKClickSound.playSwipe();
+    var current = document.querySelector(".zia-card.is-active");
+    if (!current) return;
+    state.busy = true;
+    var generation = deckGeneration;
+    var exitX = dir < 0 ? -(current.offsetWidth + 30) : (current.offsetWidth + 30);
+    current.style.transition = "transform .24s cubic-bezier(.22,.61,.36,1), opacity .22s ease";
+    current.style.transform = "translate3d(" + exitX + "px,0,0) rotate(" + (dir < 0 ? -5 : 5) + "deg)";
+    current.style.opacity = "0";
+    setTimeout(function () {
+      if (generation !== deckGeneration) return;
+      state.index = (state.index + (dir < 0 ? 1 : -1) + n) % n;
+      placeCards();
+      var next = document.querySelector(".zia-card.is-active");
+      if (next) {
+        next.style.transition = "none";
+        next.style.transform = "translate3d(" + (dir < 0 ? 22 : -22) + "px,0,0)";
+        next.style.opacity = "0.25";
+        void next.offsetWidth;
+        next.style.transition = "transform .22s cubic-bezier(.22,.61,.36,1), opacity .22s ease";
+        next.style.transform = "translate3d(0,0,0)";
+        next.style.opacity = "1";
+      }
+      setTimeout(function () {
+        if (generation !== deckGeneration) return;
+        if (next) { next.style.transition = ""; next.style.transform = ""; next.style.opacity = ""; }
+        state.busy = false;
+        flushFit();
+      }, 230);
+    }, 220);
+  }
+  function attachSwipe(card) {
+    var pid = null, sx = 0, sy = 0, dx = 0, locked = null;
+    card.addEventListener("pointerdown", function (e) {
+      if (state.busy || state.cards.length <= 1) return;
+      if (e.target.closest("button, a, [data-no-swipe]")) return;
+      stopHint();
+      if (window.HKClickSound) window.HKClickSound.unlock();
+      pid = e.pointerId; sx = e.clientX; sy = e.clientY; dx = 0; locked = null;
+      card.setPointerCapture(pid);
+      card.classList.add("is-dragging");
+      card.style.transition = "none";
+    });
+    card.addEventListener("pointermove", function (e) {
+      if (e.pointerId !== pid) return;
+      var mx = e.clientX - sx, my = e.clientY - sy;
+      if (locked === null && (Math.abs(mx) > 7 || Math.abs(my) > 7)) locked = Math.abs(mx) >= Math.abs(my) ? "h" : "v";
+      if (locked !== "h") return;
+      dx = mx;
+      card.style.transform = "translate3d(" + dx + "px,0,0) rotate(" + (dx * 0.025).toFixed(2) + "deg)";
+    });
+    function end(e) {
+      if (e.pointerId !== pid) return;
+      try { card.releasePointerCapture(pid); } catch (err) {}
+      pid = null;
+      card.classList.remove("is-dragging");
+      if (locked === "h" && Math.abs(dx) > 64) {
+        card.dataset.swiped = "1";
+        setTimeout(function () { card.dataset.swiped = ""; }, 450);
+        step(dx < 0 ? -1 : 1, true);
+      } else {
+        card.style.transition = "transform .24s cubic-bezier(.22,.61,.36,1)";
+        card.style.transform = "translate3d(0,0,0)";
+      }
+      dx = 0; locked = null;
+      flushFit();
+    }
+    card.addEventListener("pointerup", end);
+    card.addEventListener("pointercancel", end);
+  }
+  function renderLocationChips() {
+    var label = state.selectedPlace === "all" ? tr("all") : td((placeById(state.selectedPlace) || {}).name || "");
+    document.getElementById("locBtnVal").textContent = label;
+    var menu = document.getElementById("locMenu");
+    menu.innerHTML = "";
+    var options = [{ id: "all", name: tr("all") }].concat(visiblePlaces().map(function (p) { return { id: p.id, name: td(p.name) }; }));
+    options.forEach(function (loc) {
+      var n = operatorsFor(loc.id).length;
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "loc-item" + (loc.id === state.selectedPlace ? " active" : "");
+      btn.setAttribute("role", "option");
+      btn.setAttribute("aria-selected", loc.id === state.selectedPlace ? "true" : "false");
+      btn.innerHTML = '<svg class="ck" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5"/></svg>'
+        + "<span>" + esc(loc.name) + '</span><span class="cnt">' + n + " " + esc(n === 1 ? tr("countOne") : tr("countMany")) + "</span>";
+      btn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        closeLocMenu();
+        if (state.selectedPlace === loc.id) return;
+        stopHint();
+        state.selectedPlace = loc.id;
+        state.index = 0;
+        state.busy = false;
+        renderDeck();
+      });
+      menu.appendChild(btn);
+    });
+  }
+  function closeLocMenu() {
+    document.getElementById("locMenu").hidden = true;
+    document.getElementById("locDd").classList.remove("open");
+    document.getElementById("locBtn").setAttribute("aria-expanded", "false");
+  }
+  var bookingOp = null;
+  function fillBooking(op, selIdx) {
+    bookingOp = op;
+    document.getElementById("bookTitle").textContent = td(op.name);
+    var pick = document.getElementById("bookPick");
+    var items = menuItems(op);
+    pick.innerHTML = '<option value="">' + esc(tr("noChoice")) + '</option>' + items.map(function (x, i) {
+      return '<option value="' + i + '">' + esc(itemLabel(x)) + '</option>';
+    }).join("");
+    pick.value = (selIdx != null && selIdx >= 0) ? String(selIdx) : "";
+    document.getElementById("bookMsg").textContent = tr("bookSoon");
+    var action = document.getElementById("bookAction");
+    if (action) { action.hidden = true; action.removeAttribute("href"); }
+  }
+  function renderDeck() {
+    deckGeneration++;
+    buildCards();
+    renderLocationChips();
+    var stage = document.getElementById("ziaStage");
+    var dots = document.getElementById("deckDots");
+    var nav = document.getElementById("deckNav");
+    stage.innerHTML = "";
+    dots.innerHTML = "";
+    if (state.index >= state.cards.length) state.index = 0;
+    nav.style.display = state.cards.length > 1 ? "" : "none";
+    if (!state.cards.length) {
+      stage.innerHTML = '<div class="empty-deck" role="status"><strong>' + esc(tr("empty")) + '</strong><span>' + esc(tr("emptyHelp")) + '</span></div>';
+      document.getElementById("deckCounter").textContent = "0 / 0";
+      return;
+    }
+    state.cards.forEach(function (item, idx) {
+      var card = document.createElement("article");
+      card.className = "zia-card" + (idx === state.index ? " is-active" : "");
+      card.innerHTML = item.html;
+      var fav = card.querySelector(".card-fav-btn");
+      if (fav) fav.addEventListener("click", function (e) {
+        e.stopPropagation();
+        toggleFav({ id: item.fav, name: item.name, photo: item.photo, link: "excursie-hamam.html" });
+        syncFavButtons();
+      });
+      var book = card.querySelector("[data-book]");
+      if (book) book.addEventListener("click", function (e) {
+        e.stopPropagation();
+        openBooking(item.op, null);
+      });
+      var menuBtn = card.querySelector("[data-menu]");
+      if (menuBtn) menuBtn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        stopHint();
+        openMenu(item.op);
+      });
+      var downX = 0, downY = 0;
+      card.addEventListener("pointerdown", function (e) { downX = e.clientX; downY = e.clientY; });
+      card.addEventListener("click", function (e) {
+        if (!card.classList.contains("is-active")) return;
+        if (e.target.closest("button, a, select, [data-no-swipe]")) return;
+        if (card.dataset.swiped === "1") { card.dataset.swiped = ""; return; }
+        if (Math.abs(e.clientX - downX) > 8 || Math.abs(e.clientY - downY) > 8) return;
+        openBooking(item.op, null);
+      });
+      attachSwipe(card);
+      stage.appendChild(card);
+      var dot = document.createElement("button");
+      dot.type = "button";
+      dot.className = "deck-dot" + (idx === state.index ? " active" : "");
+      dot.setAttribute("aria-label", item.name);
+      dot.addEventListener("click", function () {
+        if (state.busy || idx === state.index) return;
+        stopHint(); state.index = idx; placeCards();
+      });
+      dots.appendChild(dot);
+    });
+    placeCards();
+  }
+  document.getElementById("locBtn").addEventListener("click", function (e) {
+    e.stopPropagation();
+    var menu = document.getElementById("locMenu");
+    var open = menu.hidden;
+    menu.hidden = !open;
+    document.getElementById("locDd").classList.toggle("open", open);
+    this.setAttribute("aria-expanded", open ? "true" : "false");
+  });
+  document.addEventListener("click", function (e) { if (!e.target.closest("#locDd")) closeLocMenu(); });
+  document.getElementById("deckPrev").addEventListener("click", function () { step(1); });
+  document.getElementById("deckNext").addEventListener("click", function () { step(-1); });
+  document.getElementById("bookClose").addEventListener("click", function () { document.getElementById("bookModal").hidden = true; });
+  document.getElementById("bookModal").addEventListener("click", function (e) { if (e.target === e.currentTarget) e.currentTarget.hidden = true; });
+  document.getElementById("menuClose").addEventListener("click", closeMenu);
+  document.getElementById("menuModal").addEventListener("click", function (e) { if (e.target === e.currentTarget) closeMenu(); });
+  document.getElementById("menuBook").addEventListener("click", function () {
+    var op = menuOp, sel = menuSel;
+    closeMenu();
+    if (op) openBooking(op, sel);
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape") return;
+    if (!document.getElementById("menuModal").hidden) closeMenu();
+    document.getElementById("bookModal").hidden = true;
+  });
+  document.addEventListener("hk-lang", function () {
+    applyStaticLanguage();
+    state.busy = false;
+    if (state.hintAnimation) { state.hintAnimation.cancel(); state.hintAnimation = null; }
+    renderDeck();
+    if (bookingOp) fillBooking(bookingOp);
+  });
+  document.addEventListener("hk-fav", syncFavButtons);
+
+  applyStaticLanguage();
+  renderDeck();
+  requestAnimationFrame(function () { playHint(); });
+
+})();
+</script>
+<script src="hk-click.js?v=2" defer></script>
+</body>
+</html>
