@@ -529,8 +529,8 @@
       var intro = c.role === "start" ? "Rijd eerst met de Citybus Kardamena " :
         c.role === "end" ? "Ga verder met de Citybus Kardamena " : "Neem de Citybus Kardamena ";
       p.textContent = intro + "van " + c.board.name + " naar " + c.exit.name + ". " +
-        (c.first ? "Het is " + c.first + " min lopen naar de opstaphalte. " : "") +
-        (c.last ? "Vanaf de uitstaphalte is het nog " + c.last + " min lopen" +
+        (c.first ? "Het is " + fmtDuration(c.first) + " lopen naar de opstaphalte. " : "") +
+        (c.last ? "Vanaf de uitstaphalte is het nog " + fmtDuration(c.last) + " lopen" +
           (c.role === "start" ? " naar je volgende bushalte." : c.role === "transfer" ? " naar je volgende bushalte." : " naar je bestemming.") :
           (c.role === "start" ? "Je zit dan bij je volgende bushalte." : "Je stapt uit bij je bestemming.")) +
         " De Citybus rijdt steeds heen en terug.";
@@ -637,7 +637,13 @@
     if (!j && res.best && !state.chosen) j = res.best;
     var journeyCard = bestCard(j, res);
     body.appendChild(journeyCard);
-    if (j) journeyCard.appendChild(timeline(j));
+    if (!res.localOnly && (res.options.length || (res.unavailable || []).length)) body.appendChild(timesCard(res, j));
+    if (j) {
+      var timelineCard = document.createElement("section");
+      timelineCard.className = "card v14-timeline";
+      timelineCard.appendChild(timeline(j));
+      body.appendChild(timelineCard);
+    }
     taxiTip(res, j);
     var localCard = localBusCard(res);
     if (localCard) body.appendChild(localCard);
@@ -646,7 +652,34 @@
       localInfo.className = "card note";
       localInfo.textContent = "De Citybus Kardamena rijdt heen en terug. De tijden zijn geschat.";
       body.appendChild(localInfo);
-    } else if (res.options.length || (res.unavailable || []).length) body.appendChild(timesCard(res, j));
+    }
+  }
+
+  function fmtDuration(value) {
+    var n = Math.max(0, Math.round(Number(value) || 0));
+    if (n < 60) return n + " min";
+    return Math.floor(n / 60) + " uur" + (n % 60 ? " " + (n % 60) + " min" : "");
+  }
+
+  function totalFare(j) {
+    var prices = (j.steps || []).filter(function (s) {
+      return s.type === "bus" && s.price && /€/.test(String(s.price));
+    }).map(function (s) { return String(s.price).trim(); });
+    if (!prices.length && j.price) prices = String(j.price).split(/\s+\+\s+/);
+    if (!prices.length) return "";
+    if (prices.length === 1) return prices[0];
+    var low = 0, high = 0, approx = false;
+    function num(v) { return Number(String(v).replace(",", ".")); }
+    for (var i = 0; i < prices.length; i++) {
+      var m = /^(?:(ca\.|circa|approx\.|ca|ungefähr|yaklaşık|aprox\.)\s*)?€?\s*(\d+(?:[.,]\d+)?)(?:\s*[–-]\s*(?:€\s*)?(\d+(?:[.,]\d+)?))?\s*€?$/i.exec(prices[i]);
+      if (!m) return "";
+      approx = approx || !!m[1] || !!m[3];
+      low += num(m[2]);
+      high += num(m[3] || m[2]);
+    }
+    if (approx) return "ca. € " + Math.max(1, Math.round((low + high) / 2));
+    var total = Math.round(low * 100) / 100;
+    return "€ " + (total % 1 === 0 ? String(total) : total.toFixed(2).replace(".", ","));
   }
 
   function bestCard(j, res) {
@@ -696,8 +729,9 @@
     }
     var row = document.createElement("div");
     row.className = "best-row";
-    var meta = ["± " + j.duration + " min", j.transfers ? j.transfers + (j.transfers === 1 ? " overstap" : " overstappen") : "Rechtstreeks"];
-    if (j.price) meta.push(j.price + " per persoon");
+    var meta = [(Number(j.duration) >= 60 ? "" : "± ") + fmtDuration(j.duration), j.transfers ? j.transfers + (j.transfers === 1 ? " overstap" : " overstappen") : "Rechtstreeks"];
+    var fare = totalFare(j);
+    if (fare) meta.push(fare + " p.p.");
     row.innerHTML =
       '<div class="best-col"><span class="best-lbl">Vertrek</span><strong class="best-time">' + bestTimeHtml(j.depart) + '</strong></div>' +
       '<div class="best-mid" aria-hidden="true">→</div>' +
@@ -732,43 +766,32 @@
   }
   function timesCard(res, j) {
     var sec = document.createElement("section");
-    sec.className = "times v11-times";
+    sec.className = "card times";
+    sec.id = "dayTimes";
     var unavailable = res.unavailable || [];
     var n = res.options.length;
-    var details = document.createElement("details");
-    details.className = "v11-details";
-    details.id = "otherTimes";
-    details.open = !!state.timesOpen;
-    var summary = document.createElement("summary");
-    summary.id = "otherTimesToggle";
-    var label = document.createElement("span");
-    label.textContent = "Andere tijden bekijken";
-    var arrow = document.createElement("span");
-    arrow.className = "v11-arrow";
-    arrow.setAttribute("aria-hidden", "true");
-    arrow.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
-    summary.appendChild(label);
-    summary.appendChild(arrow);
-    summary.setAttribute("aria-controls", "otherTimesList");
-    details.appendChild(summary);
-    summary.addEventListener("click", function () {
-      state.timesOpen = !details.open;
-    });
-
-    var panel = document.createElement("div");
-    panel.className = "v11-time-list";
-    panel.id = "otherTimesList";
+    var h = document.createElement("h2");
+    h.className = "sec-title";
+    h.textContent = "Alle vertrektijden op deze dag" + (n === 1 ? " — enige bus" : " (" + n + " bussen)");
+    sec.appendChild(h);
+    if (!n) {
+      var none = document.createElement("p");
+      none.className = "nomore";
+      none.textContent = "Op deze dag is er geen busverbinding op deze route.";
+      sec.appendChild(none);
+    }
     var intro = document.createElement("p");
     intro.className = "times-intro";
-    intro.textContent = (res.boardName ? "Bus vanaf " + res.boardName.replace(/^bushaltes+/i, "") + ". " : "") + "Kies een vertrektijd.";
-    if (n) panel.appendChild(intro);
+    intro.textContent = (res.boardName ? "Vertrektijden vanaf bushalte " + res.boardName.replace(/^bushaltes+/i, "") + ". " : "") + "Tik op een tijd om die reis te bekijken.";
+    if (n) sec.appendChild(intro);
     if (!state.result.best && j) {
       var late = document.createElement("p");
       late.className = "times-late";
-      late.textContent = res.mode === "arrive" && res.nextArrival
-        ? "Met deze bus kom je later aan dan " + fmtTime(res.arrivalTarget) + "."
-        : "Vanaf " + fmtTime(state.time) + " rijdt er geen geschikte bus meer.";
-      panel.appendChild(late);
+      late.textContent = noMoreText(res);
+      if (res.mode === "arrive" && res.nextArrival) {
+        late.textContent = "Er komt geen bus uiterlijk om " + fmtTime(res.arrivalTarget) + " aan. De eerstvolgende beschikbare bus vertrekt om " + fmtTime(res.nextArrival.firstTime) + "; je komt daarmee om " + fmtTime(res.nextArrival.arrive) + " aan.";
+      }
+      sec.appendChild(late);
     }
     var grid = document.createElement("div");
     grid.className = "time-grid";
@@ -790,29 +813,26 @@
       } else {
         b.addEventListener("click", function () {
           state.chosen = o.time;
-          state.timesOpen = false;
           renderResult();
-          window.scrollTo(0, 0);
         });
       }
       grid.appendChild(b);
     });
-    panel.appendChild(grid);
+    if (items.length) sec.appendChild(grid);
     if (unavailable.length) {
       var un = document.createElement("p");
       un.className = "times-intro";
-      un.style.marginTop = "10px";
-      un.style.marginBottom = "0";
-      un.textContent = "Doorgestreepte tijden hebben geen aansluiting.";
-      panel.appendChild(un);
+      un.style.marginTop = "8px";
+      un.textContent = "Doorgestreepte tijden: met deze bus is er die dag geen aansluiting naar je bestemming.";
+      sec.appendChild(un);
     }
-    details.appendChild(panel);
-    sec.appendChild(details);
     if (n) {
       var last = document.createElement("p");
       last.className = "times-last";
       var dayTimes = res.options.map(function (o) { return o.firstTime; }).sort(function (a, b) { return toMinUi(a) - toMinUi(b); });
-      last.textContent = "Laatste bus: " + fmtTime(dayTimes[dayTimes.length - 1]);
+      var later = unavailable.some(function (t) { return toMinUi(t) > toMinUi(lastTime(res)); });
+      last.textContent = "Eerste bus: " + fmtTime(dayTimes[0]) + " · Laatste bus: " + fmtTime(dayTimes[dayTimes.length - 1]);
+      if (later) last.textContent += " — met latere bussen is er die dag geen aansluiting meer naar je bestemming";
       sec.appendChild(last);
     }
     return sec;
@@ -868,7 +888,7 @@
             t3.textContent = "Stap in bij " + stopName(toName || fromName);
           }
         } else {
-          t2.textContent = s.min + " min lopen";
+          t2.textContent = fmtDuration(s.min) + " lopen";
           if (s.role === "direct") t3.textContent = "Naar " + (toName || "je bestemming");
           else if (s.role === "end") t3.textContent = "Naar " + (toName || "je bestemming");
           else t3.textContent = "Naar " + stopName(toName || "de volgende halte");
@@ -899,7 +919,7 @@
         pill.setAttribute("href", directionsUrl(board, exit, "driving", false));
         pill.setAttribute("aria-label", "Busroute van " + (board ? board.name : "de opstaphalte") + " naar " + (exit ? exit.name : "de uitstaphalte") + " openen in " + (isIOS() ? "Apple Kaarten" : "Google Maps"));
       } else {
-        t2.textContent = s.min + " min overstaptijd";
+        t2.textContent = fmtDuration(s.min) + " overstaptijd";
         t3.textContent = "Bij " + (s.at ? s.at.name : "de overstaphalte");
         pill.textContent = "Overstappen";
         var transferFrom = s.from, transferTo = s.at;
