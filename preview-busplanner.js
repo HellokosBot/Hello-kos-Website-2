@@ -1111,12 +1111,17 @@
         icon.setAttribute("aria-hidden", "true");
         t3.textContent = "";
         txt.appendChild(t2);
+        var initialName, initialTarget;
         if (idx === 0) {
-          var initialName = state.from && state.from.name ? state.from.name : (startLabel || "je vertrekpunt");
-          var initialTarget = endLabel || (s.role === "direct" ? "je bestemming" : "de bushalte");
-          writeTimelineText(t3, "Vanaf " + initialName + " naar " + initialTarget);
-          txt.appendChild(t3);
+          initialName = state.from && state.from.name ? state.from.name : (startLabel || "je vertrekpunt");
+          initialTarget = endLabel || (s.role === "direct" ? "je bestemming" : "de bushalte");
+        } else {
+          initialName = startLabel || (s.role === "end" || s.role === "transfer" ? "de bushalte" : "je vertrekpunt");
+          initialTarget = endLabel || (idx === j.steps.length - 1 ? "je bestemming" : "de bushalte");
+          if (idx === j.steps.length - 1 && state.to && state.to.name) initialTarget = state.to.name;
         }
+        writeTimelineText(t3, "Vanaf " + initialName + " naar " + initialTarget);
+        txt.appendChild(t3);
       } else if (s.type === "transfer") {
         icon.className = "tl-ico tl-transfer-ico";
         icon.setAttribute("aria-hidden", "true");
