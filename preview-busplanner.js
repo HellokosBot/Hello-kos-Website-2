@@ -1106,8 +1106,27 @@
         pill.setAttribute("href", walkUrl(transferTo, transferFrom, false));
         pill.setAttribute("aria-label", "Looproute voor de overstap van " + (transferFrom ? transferFrom.name : "de aankomsthalte") + " naar " + (transferTo ? transferTo.name : "de volgende opstaphalte") + " openen in " + (isIOS() ? "Apple Kaarten" : "Google Maps"));
       }
-      txt.appendChild(t2);
-      txt.appendChild(t3);
+      if (s.type === "walk" && !s.atStop) {
+        li.removeChild(icon);
+        var inlineWalk = document.createElement("span");
+        inlineWalk.className = "tl-walk-inline";
+        inlineWalk.setAttribute("aria-hidden", "true");
+        inlineWalk.innerHTML = ICON.walk;
+        t2.insertBefore(inlineWalk, t2.firstChild);
+        t3.textContent = "";
+        txt.removeChild(t1);
+        txt.appendChild(t2);
+        txt.appendChild(t1);
+        t1.className = "tl-sub tl-walk-time";
+      } else if (s.type === "transfer" || s.type === "walk") {
+        // Lopen en overstappen verbinden de plekken; ze zijn geen afzonderlijke plek.
+        li.removeChild(icon);
+        txt.appendChild(t2);
+        txt.appendChild(t3);
+      } else {
+        txt.appendChild(t2);
+        txt.appendChild(t3);
+      }
       li.appendChild(txt);
       var href = pill.getAttribute("href");
       if (href) {
@@ -1212,6 +1231,37 @@
       endItem.appendChild(endText);
       endItem.appendChild(endLink);
       ol.appendChild(endItem);
+
+      var firstStep = j.steps[0];
+      if (firstStep.type === "walk" && ol.firstElementChild.classList.contains("tl-walk")) {
+        var origin = routeContext && routeContext.origin ? routeContext.origin : firstStep.from;
+        var originName = state.from && state.from.name ? state.from.name : (origin && origin.name ? origin.name : "Vertrekpunt");
+        var startItem = document.createElement("li");
+        startItem.className = "tl-step tl-origin";
+        var startIcon = document.createElement("span");
+        startIcon.className = "tl-ico tl-origin-ico";
+        startIcon.setAttribute("aria-hidden", "true");
+        var startText = document.createElement("div");
+        startText.className = "tl-txt";
+        var startTime = document.createElement("p");
+        startTime.className = "tl-time";
+        startTime.textContent = (firstStep.local || firstStep.localEstimate ? "± " : "") + fmtTime(firstStep.start);
+        var startName = document.createElement("p");
+        startName.className = "tl-main";
+        startName.textContent = originName;
+        startText.appendChild(startTime);
+        startText.appendChild(startName);
+        startItem.appendChild(startIcon);
+        startItem.appendChild(startText);
+        ol.insertBefore(startItem, ol.firstElementChild);
+      }
+
+      var items = Array.prototype.slice.call(ol.children);
+      items.forEach(function (item, index) {
+        var next = items[index + 1], prev = items[index - 1];
+        if (next) item.classList.add(item.classList.contains("tl-bus") ? "tl-out-bus" : "tl-out-walk");
+        if (prev) item.classList.add(prev.classList.contains("tl-bus") ? "tl-in-bus" : "tl-in-walk");
+      });
     }
     return ol;
   }
