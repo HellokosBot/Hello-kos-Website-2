@@ -4,12 +4,25 @@
   var ctx = null;
   var last = 0;
   var pressed = null;
+  var noise = null;
+  var lastSwipe = 0;
+
+  function resume(ac) {
+    try {
+      var result = ac.resume();
+      if (result && result.catch) result.catch(function () {});
+      return result;
+    } catch (e) { return null; }
+  }
 
   function audio() {
     var AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return null;
-    if (!ctx) ctx = new AC();
-    if (ctx.state === "suspended") ctx.resume();
+    if (!ctx || ctx.state === "closed") {
+      ctx = new AC();
+      noise = null;
+    }
+    if (ctx.state !== "running") resume(ctx);
     return ctx;
   }
 
@@ -47,7 +60,7 @@
     var ac = audio();
     if (ac) {
       if (deferUntilRunning === true && ac.state !== "running") {
-        var resumed = ac.resume();
+        var resumed = resume(ac);
         if (resumed && resumed.then) {
           resumed.then(function () {
             if (ac.state === "running" && Date.now() - now < 1000) playClickSound(ac);
@@ -57,7 +70,7 @@
         playClickSound(ac);
       }
     }
-    if (navigator.vibrate) {
+    if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) {
       try { navigator.vibrate(10); } catch (e) {}
     }
   }
@@ -67,7 +80,7 @@
       var ac = audio();
       if (!ac) return;
       if (ac.state !== "running") {
-        var resumed = ac.resume();
+        var resumed = resume(ac);
         if (resumed && resumed.catch) resumed.catch(function () {});
         /* Silent sample unlocks Web Audio on iOS during a user gesture. */
         var silent = ac.createBufferSource();
@@ -78,15 +91,104 @@
     } catch (e) {}
   }
 
+  function playWhooshSound(ac, dir) {
+    var dur = 0.15;
+    if (!noise) {
+      var n = Math.max(1, Math.floor(ac.sampleRate * dur));
+      noise = ac.createBuffer(1, n, ac.sampleRate);
+      var data = noise.getChannelData(0);
+      var smooth = 0;
+      for (var i = 0; i < n; i++) {
+        smooth = smooth * 0.35 + (Math.random() * 2 - 1) * 0.65;
+        var env = Math.sin(Math.PI * i / Math.max(1, n - 1));
+        data[i] = smooth * env * env;
+      }
+    }
+    var t = ac.currentTime + 0.008;
+    var left = dir < 0 || dir === "left" || dir === "next";
+    var src = ac.createBufferSource();
+    src.buffer = noise;
+    var band = ac.createBiquadFilter();
+    band.type = "bandpass";
+    band.Q.value = 0.7;
+    band.frequency.setValueAtTime(left ? 480 : 560, t);
+    band.frequency.exponentialRampToValueAtTime(left ? 1250 : 1150, t + 0.055);
+    band.frequency.exponentialRampToValueAtTime(380, t + dur);
+    var soft = ac.createBiquadFilter();
+    soft.type = "lowpass";
+    soft.frequency.value = 2800;
+    var gain = ac.createGain();
+    gain.gain.setValueAtTime(0, t);
+    gain.gain.linearRampToValueAtTime(0.16, t + 0.035);
+    gain.gain.linearRampToValueAtTime(0.10, t + 0.085);
+    gain.gain.linearRampToValueAtTime(0, t + dur);
+    src.connect(band);
+    band.connect(soft);
+    soft.connect(gain);
+    gain.connect(ac.destination);
+    src.onended = function () {
+      try {
+        src.disconnect(); band.disconnect(); soft.disconnect(); gain.disconnect();
+      } catch (e) {}
+    };
+    src.start(t);
+    src.stop(t + dur);
+  }
+
+  function playSwipe(dir) {
+    try {
+      var now = Date.now();
+      if (now - lastSwipe < 120) return false;
+      lastSwipe = now;
+      /* Vorige/Volgende already play the normal click on press.
+         Reuse that click so every card change has one click and one whoosh. */
+      var needsClick = now - last >= 280;
+      last = now;
+      var ac = audio();
+      if (ac) {
+        var playBoth = function () {
+          try {
+            if (needsClick) playClickSound(ac);
+            playWhooshSound(ac, dir);
+          } catch (e) {}
+        };
+        if (ac.state === "running") {
+          playBoth();
+        } else {
+          var resumed = resume(ac);
+          if (resumed && resumed.then) {
+            resumed.then(function () {
+              if (ac.state === "running" && Date.now() - now < 1000) playBoth();
+            }).catch(function () {});
+          }
+        }
+      }
+      if (needsClick && navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) {
+        try { navigator.vibrate(10); } catch (e) {}
+      }
+      return true;
+    } catch (e) { return false; }
+  }
+
+  window.hkPlaySwipe = playSwipe;
   window.HKClickSound = {
     unlock: unlockSwipeAudio,
-    playSwipe: function () {
-      try {
-        unlockSwipeAudio();
-        tick(true);
-      } catch (e) {}
-    }
+    playSwipe: playSwipe
   };
+
+  /* Unlock only after a real interaction; iOS activates audio on touchend. */
+  function unlockOnInteraction(e) {
+    try {
+      if (e.isTrusted === false) return;
+      if (!ctx || ctx.state !== "running") unlockSwipeAudio();
+    } catch (err) {}
+  }
+  ["pointerdown", "pointerup", "touchend", "keydown"].forEach(function (name) {
+    window.addEventListener(name, function (e) {
+      if (name === "pointerdown" && e.button != null && e.button !== 0) return;
+      unlockOnInteraction(e);
+    }, { capture: true, passive: true });
+  });
 
   function pressable(node) {
     if (!node || !node.closest) return null;
@@ -103,6 +205,10 @@
   }
 
   function down(e) {
+    try { handleDown(e); } catch (err) {}
+  }
+
+  function handleDown(e) {
     if (e.button != null && e.button !== 0) return;
     var el = pressable(e.target);
     if (!el) return;
@@ -122,7 +228,7 @@
   document.addEventListener("pointerup", up, true);
   document.addEventListener("pointercancel", up, true);
   document.addEventListener("click", function (e) {
-    if (pressable(e.target)) tick();
+    try { if (pressable(e.target)) tick(); } catch (err) {}
   }, true);
 
   /* Inline SVG map logos stay blank on Android until the press filter paints them.

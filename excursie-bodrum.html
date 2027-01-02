@@ -517,12 +517,17 @@ window.HK_PAGE = {
     });
   }
 
+  function whoosh(dir) {
+    window.__hkWhooshCount = (window.__hkWhooshCount || 0) + 1;
+    try { if (typeof window.hkPlaySwipe === "function") window.hkPlaySwipe(dir); } catch (e) {}
+  }
+
   function step(dir, fromSwipe) {
     var cards = document.querySelectorAll(".ferry-card");
     var n = cards.length;
     if (n <= 1 || state.busy) return;
     stopHint();
-    if (fromSwipe === true && window.HKClickSound) window.HKClickSound.playSwipe();
+    whoosh(dir);
     state.busy = true;
     var card = cards[state.index];
     card.style.transition = "transform .24s ease, opacity .22s ease";
@@ -690,7 +695,7 @@ window.HK_PAGE = {
       dot.setAttribute("aria-label", boat.name);
       dot.addEventListener("click", function () {
         if (state.busy || idx === state.index) return;
-        stopHint(); state.index = idx; placeCards();
+        stopHint(); whoosh(idx > state.index ? -1 : 1); state.index = idx; placeCards();
       });
       dots.appendChild(dot);
     });
@@ -721,7 +726,7 @@ window.HK_PAGE = {
   loadAndRender();
 })();
 </script>
-<script src="hk-click.js?v=3" defer></script>
+<script src="hk-click.js?v=4" defer></script>
 <script src="hk-excursion-booking.js?v=1" defer></script>
 </body>
 </html>

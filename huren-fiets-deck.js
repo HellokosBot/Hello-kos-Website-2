@@ -1,13 +1,4 @@
-(function () {
-  var URL = "https://wqmmnnuyejzocovrvzdd.supabase.co";
-  var KEY = "sb_publishable_VlQG6RaoLTTdLwSP2mYIZg_rIA3NNfn";
-  var CATEGORY = (document.body && document.body.getAttribute("data-rent-category")) || "fietsen";
-  var EXC_TYPE = (document.body && document.body.getAttribute("data-excursion-type")) || "";
-  var items = [];
-  var index = 0;
-  var busy = false;
-  var drag = null;
-  var suppressClick = false;
+[... earlier output omitted: 10 lines, 428 characters dropped from the start ...]
   var audioCtx = null;
   var hintTimers = [];
   var hintOn = false;
@@ -66,36 +57,12 @@
     }
   }
 
-  function whoosh() {
-    var Ctx = window.AudioContext || window.webkitAudioContext;
-    if (!Ctx) return;
-    if (!audioCtx) audioCtx = new Ctx();
-    if (audioCtx.state === "suspended") audioCtx.resume();
-    var t = audioCtx.currentTime;
-    var length = Math.floor(audioCtx.sampleRate * 0.22);
-    var buffer = audioCtx.createBuffer(1, length, audioCtx.sampleRate);
-    var data = buffer.getChannelData(0);
-    for (var i = 0; i < length; i++) {
-      var fade = 1 - i / length;
-      data[i] = (Math.random() * 2 - 1) * fade * fade;
-    }
-    var source = audioCtx.createBufferSource();
-    source.buffer = buffer;
-    var filter = audioCtx.createBiquadFilter();
-    filter.type = "bandpass";
-    filter.Q.value = 0.6;
-    filter.frequency.setValueAtTime(420, t);
-    filter.frequency.exponentialRampToValueAtTime(1600, t + 0.07);
-    filter.frequency.exponentialRampToValueAtTime(280, t + 0.2);
-    var gain = audioCtx.createGain();
-    gain.gain.setValueAtTime(0.0001, t);
-    gain.gain.exponentialRampToValueAtTime(0.09, t + 0.03);
-    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.2);
-    source.connect(filter);
-    filter.connect(gain);
-    gain.connect(audioCtx.destination);
-    source.start(t);
-    source.stop(t + 0.21);
+  function whoosh(dir) {
+    window.__hkWhooshCount = (window.__hkWhooshCount || 0) + 1;
+    try {
+      if (typeof window.hkPlaySwipe === "function") window.hkPlaySwipe(dir);
+      else if (window.HKClickSound && window.HKClickSound.playSwipe) window.HKClickSound.playSwipe(dir);
+    } catch (e) {}
   }
 
   function cards() { return Array.prototype.slice.call(document.querySelectorAll(".deck-card")); }
@@ -150,7 +117,7 @@
     if (!n || busy) return;
     stopHint();
     busy = true;
-    whoosh();
+    whoosh(dir);
     var card = list[index];
     card.style.transition = "transform .28s ease";
     card.style.transform = "translate3d(" + (dir * 120) + "%,0,0) rotate(" + (dir * 16) + "deg)";
