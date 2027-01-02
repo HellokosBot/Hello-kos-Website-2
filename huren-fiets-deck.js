@@ -1,4 +1,13 @@
-[... earlier output omitted: 10 lines, 428 characters dropped from the start ...]
+(function () {
+  var URL = "https://wqmmnnuyejzocovrvzdd.supabase.co";
+  var KEY = "sb_publishable_VlQG6RaoLTTdLwSP2mYIZg_rIA3NNfn";
+  var CATEGORY = (document.body && document.body.getAttribute("data-rent-category")) || "fietsen";
+  var EXC_TYPE = (document.body && document.body.getAttribute("data-excursion-type")) || "";
+  var items = [];
+  var index = 0;
+  var busy = false;
+  var drag = null;
+  var suppressClick = false;
   var audioCtx = null;
   var hintTimers = [];
   var hintOn = false;
