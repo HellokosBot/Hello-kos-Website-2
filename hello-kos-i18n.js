@@ -312,6 +312,7 @@
     var href = a.href || "";
     if (href.indexOf("http") !== 0) return;
     if (/[?&](?:query|q)=(?:&|$)/.test(href)) return;
+    if (document.documentElement.hasAttribute("data-hk-native-maps")) return;
     e.preventDefault();
     var opened = null;
     try { opened = window.open(href, "_blank", "noopener"); } catch (err) { opened = null; }

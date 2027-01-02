@@ -37,7 +37,7 @@
   function directionsUrl(from, to, mode, allowCurrentLocation) {
     if (!validPoint(to)) return "";
     var gps = !!allowCurrentLocation && !!from && from.id === "pv-mijn-locatie";
-    if (!gps && !validPoint(from)) return "";
+    if (!gps && !validPoint(from)) gps = true;
     var start = gps ? "" : Number(from.lat) + "," + Number(from.lng);
     var end = Number(to.lat) + "," + Number(to.lng);
     if (isIOS()) {
@@ -414,6 +414,14 @@
     Array.prototype.forEach.call(document.querySelectorAll("[data-time-format]"), function (b) {
       b.setAttribute("aria-pressed", b.getAttribute("data-time-format") === timeFormat ? "true" : "false");
     });
+    var toggle = $("timeFormatToggle");
+    if (toggle) {
+      toggle.textContent = twelve ? "AM·PM" : "24u";
+      toggle.setAttribute("aria-pressed", twelve ? "true" : "false");
+      var action = twelve ? "24-uurs tijdweergave" : "AM/PM-tijdweergave";
+      toggle.setAttribute("aria-label", (twelve ? "AM/PM" : "24u") + ". Wisselen naar " + action);
+      toggle.title = "Wisselen naar " + action;
+    }
   }
   function changeTimeFormat(next, persist) {
     if (next !== "12" && next !== "24") return;
@@ -439,6 +447,9 @@
     b.addEventListener("click", function () {
       changeTimeFormat(b.getAttribute("data-time-format"), true);
     });
+  });
+  $("timeFormatToggle").addEventListener("click", function () {
+    changeTimeFormat(timeFormat === "12" ? "24" : "12", true);
   });
   window.addEventListener("storage", function (ev) {
     if (ev.key === "hk-time-fmt") changeTimeFormat(ev.newValue === "12" ? "12" : "24", false);
@@ -871,7 +882,7 @@
       t2.className = "tl-main";
       var t3 = document.createElement("p");
       t3.className = "tl-sub";
-      var pill = document.createElement("button");
+      var pill = document.createElement("a");
       pill.className = "pill";
       pill.target = "_blank";
       pill.rel = "noopener";
@@ -932,11 +943,19 @@
       txt.appendChild(t2);
       txt.appendChild(t3);
       li.appendChild(txt);
-      pill.type = "button";
       var href = pill.getAttribute("href");
-      pill.removeAttribute("href");
-      if (href) pill.addEventListener("click", function () { window.open(href, "_blank", "noopener"); });
-      else pill.disabled = true;
+      if (href) {
+        pill.setAttribute("href", href);
+        pill.setAttribute("target", "_blank");
+        pill.setAttribute("rel", "noopener");
+      } else {
+        var disabledPill = document.createElement("button");
+        disabledPill.className = pill.className;
+        disabledPill.type = "button";
+        disabledPill.disabled = true;
+        disabledPill.textContent = pill.textContent;
+        pill = disabledPill;
+      }
       pill.setAttribute("data-map", href || "");
       if (s.type === "walk") li.appendChild(pill);
       ol.appendChild(li);
