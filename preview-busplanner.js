@@ -584,14 +584,14 @@
     $("sumWhen").textContent = "";
     if (arrivalSearch) {
       var datePart = document.createElement("span"), arrivalPart = document.createElement("span");
-      datePart.textContent = dateLong(state.date, today);
+      datePart.textContent = dateLabel(state.date, today);
       arrivalPart.id = "sumArrival";
-      arrivalPart.textContent = "Aankomst uiterlijk " + fmtTime(res.arrivalTarget);
-      arrivalPart.style.display = "block";
-      datePart.style.display = "block";
+      arrivalPart.textContent = " · Aankomst uiterlijk " + fmtTime(res.arrivalTarget);
+      arrivalPart.style.display = "inline";
+      datePart.style.display = "inline";
       $("sumWhen").appendChild(datePart);
       $("sumWhen").appendChild(arrivalPart);
-    } else $("sumWhen").textContent = dateLong(state.date, today) + " · " + fmtTime(state.time);
+    } else $("sumWhen").textContent = dateLabel(state.date, today) + " · " + fmtTime(state.time);
     var body = $("resultBody");
     body.textContent = "";
     if (res && res.reason === "walk" && res.walkingOnly) {
@@ -637,7 +637,7 @@
     if (!j && res.best && !state.chosen) j = res.best;
     var journeyCard = bestCard(j, res);
     body.appendChild(journeyCard);
-    if (!res.localOnly && (res.options.length || (res.unavailable || []).length)) body.appendChild(timesCard(res, j));
+    if (!res.localOnly && (res.options.length || (res.unavailable || []).length)) journeyCard.appendChild(timesCard(res, j));
     if (j) {
       var timelineCard = document.createElement("section");
       timelineCard.className = "card v14-timeline";
@@ -766,13 +766,13 @@
   }
   function timesCard(res, j) {
     var sec = document.createElement("section");
-    sec.className = "card times";
+    sec.className = "times v15-times";
     sec.id = "dayTimes";
     var unavailable = res.unavailable || [];
     var n = res.options.length;
     var h = document.createElement("h2");
     h.className = "sec-title";
-    h.textContent = "Alle vertrektijden op deze dag" + (n === 1 ? " — enige bus" : " (" + n + " bussen)");
+    h.textContent = "Alle vertrektijden (" + n + ")";
     sec.appendChild(h);
     if (!n) {
       var none = document.createElement("p");
@@ -780,10 +780,6 @@
       none.textContent = "Op deze dag is er geen busverbinding op deze route.";
       sec.appendChild(none);
     }
-    var intro = document.createElement("p");
-    intro.className = "times-intro";
-    intro.textContent = (res.boardName ? "Vertrektijden vanaf bushalte " + res.boardName.replace(/^bushaltes+/i, "") + ". " : "") + "Tik op een tijd om die reis te bekijken.";
-    if (n) sec.appendChild(intro);
     if (!state.result.best && j) {
       var late = document.createElement("p");
       late.className = "times-late";
@@ -831,9 +827,14 @@
       last.className = "times-last";
       var dayTimes = res.options.map(function (o) { return o.firstTime; }).sort(function (a, b) { return toMinUi(a) - toMinUi(b); });
       var later = unavailable.some(function (t) { return toMinUi(t) > toMinUi(lastTime(res)); });
-      last.textContent = "Eerste bus: " + fmtTime(dayTimes[0]) + " · Laatste bus: " + fmtTime(dayTimes[dayTimes.length - 1]);
-      if (later) last.textContent += " — met latere bussen is er die dag geen aansluiting meer naar je bestemming";
+      last.textContent = "Eerste " + fmtTime(dayTimes[0]) + " · Laatste " + fmtTime(dayTimes[dayTimes.length - 1]);
       sec.appendChild(last);
+      if (later) {
+        var laterNote = document.createElement("p");
+        laterNote.className = "times-intro";
+        laterNote.textContent = "Met latere bussen is er die dag geen aansluiting meer naar je bestemming.";
+        sec.appendChild(laterNote);
+      }
     }
     return sec;
   }
