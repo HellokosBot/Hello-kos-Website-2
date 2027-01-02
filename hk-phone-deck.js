@@ -103,35 +103,11 @@
     try { if (navigator.vibrate) navigator.vibrate(10); } catch (e) {}
   }
 
-  function whoosh() {
-    var c = ctx();
-    if (!c) return;
+  function whoosh(dir) {
+    window.__hkWhooshCount = (window.__hkWhooshCount || 0) + 1;
     try {
-      var t = c.currentTime;
-      var length = Math.floor(c.sampleRate * 0.22);
-      var buffer = c.createBuffer(1, length, c.sampleRate);
-      var data = buffer.getChannelData(0);
-      for (var i = 0; i < length; i++) {
-        var fade = 1 - i / length;
-        data[i] = (Math.random() * 2 - 1) * fade * fade;
-      }
-      var source = c.createBufferSource();
-      source.buffer = buffer;
-      var filter = c.createBiquadFilter();
-      filter.type = "bandpass";
-      filter.Q.value = 0.6;
-      filter.frequency.setValueAtTime(420, t);
-      filter.frequency.exponentialRampToValueAtTime(1600, t + 0.07);
-      filter.frequency.exponentialRampToValueAtTime(280, t + 0.2);
-      var gain = c.createGain();
-      gain.gain.setValueAtTime(0.0001, t);
-      gain.gain.exponentialRampToValueAtTime(0.06, t + 0.03);
-      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.2);
-      source.connect(filter);
-      filter.connect(gain);
-      gain.connect(c.destination);
-      source.start(t);
-      source.stop(t + 0.21);
+      if (typeof window.hkPlaySwipe === "function") window.hkPlaySwipe(dir);
+      else if (window.HKClickSound && window.HKClickSound.playSwipe) window.HKClickSound.playSwipe(dir);
     } catch (e) {}
   }
 
@@ -140,7 +116,7 @@
     if (!n || busy) return;
     stopHint();
     busy = true;
-    whoosh();
+    whoosh(dir);
     var card = list[index];
     card.style.transition = "transform .28s ease";
     card.style.transform = "translate3d(" + (dir * 120) + "%,0,0) rotate(" + (dir * 16) + "deg)";

@@ -1079,20 +1079,11 @@ window.HK_PH = {"chantzos":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2
     return h;
   }
 
-  function whoosh() {
-    var Ctx = window.AudioContext || window.webkitAudioContext;
-    if (!Ctx) return;
+  function whoosh(dir) {
+    window.__hkWhooshCount = (window.__hkWhooshCount || 0) + 1;
     try {
-      if (!audioCtx) audioCtx = new Ctx();
-      if (audioCtx.state === "suspended") audioCtx.resume();
-      var tt = audioCtx.currentTime, len = Math.floor(audioCtx.sampleRate * 0.22);
-      var buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate), data = buf.getChannelData(0);
-      for (var i = 0; i < len; i++) { var f = 1 - i / len; data[i] = (Math.random() * 2 - 1) * f * f; }
-      var src = audioCtx.createBufferSource(); src.buffer = buf;
-      var filt = audioCtx.createBiquadFilter(); filt.type = "bandpass"; filt.Q.value = 0.6;
-      filt.frequency.setValueAtTime(420, tt); filt.frequency.exponentialRampToValueAtTime(1600, tt + 0.07); filt.frequency.exponentialRampToValueAtTime(280, tt + 0.2);
-      var g = audioCtx.createGain(); g.gain.setValueAtTime(0.0001, tt); g.gain.exponentialRampToValueAtTime(0.09, tt + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, tt + 0.2);
-      src.connect(filt); filt.connect(g); g.connect(audioCtx.destination); src.start(tt); src.stop(tt + 0.21);
+      if (typeof window.hkPlaySwipe === "function") window.hkPlaySwipe(dir);
+      else if (window.HKClickSound && window.HKClickSound.playSwipe) window.HKClickSound.playSwipe(dir);
     } catch (e) {}
   }
 
@@ -1191,7 +1182,7 @@ window.HK_PH = {"chantzos":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2
   function step(dir) {
     var cs = cards(), n = cs.length;
     if (busy || n < 2) return;
-    busy = true; whoosh();
+    busy = true; whoosh(dir);
     var card = cs[index];
     card.style.transition = "transform .28s ease";
     card.style.transform = "translate3d(" + (dir * 120) + "%,0,0) rotate(" + (dir * 16) + "deg)";
@@ -1414,6 +1405,6 @@ window.HK_PH = {"chantzos":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2
 <script src="hello-kos-i18n.js?v=20261208a"></script>
 <script src="hk-hero.js?v=1"></script>
 <script src="home.js?v=67"></script>
-<script src="hk-click.js?v=2" defer></script>
+<script src="hk-click.js?v=4" defer></script>
 </body>
 </html>

@@ -810,35 +810,11 @@ window.HK_DICT = window.HK_PAGE;
       return audioCtx;
     } catch (e) { return null; }
   }
-  function whoosh() {
-    var c = ctx();
-    if (!c) return;
+  function whoosh(dir) {
+    window.__hkWhooshCount = (window.__hkWhooshCount || 0) + 1;
     try {
-      var t = c.currentTime;
-      var length = Math.floor(c.sampleRate * 0.22);
-      var buffer = c.createBuffer(1, length, c.sampleRate);
-      var dataArr = buffer.getChannelData(0);
-      for (var i = 0; i < length; i++) {
-        var fade = 1 - i / length;
-        dataArr[i] = (Math.random() * 2 - 1) * fade * fade;
-      }
-      var source = c.createBufferSource();
-      source.buffer = buffer;
-      var filter = c.createBiquadFilter();
-      filter.type = "bandpass";
-      filter.Q.value = 0.6;
-      filter.frequency.setValueAtTime(420, t);
-      filter.frequency.exponentialRampToValueAtTime(1600, t + 0.07);
-      filter.frequency.exponentialRampToValueAtTime(280, t + 0.2);
-      var gain = c.createGain();
-      gain.gain.setValueAtTime(0.0001, t);
-      gain.gain.exponentialRampToValueAtTime(0.06, t + 0.03);
-      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.2);
-      source.connect(filter);
-      filter.connect(gain);
-      gain.connect(c.destination);
-      source.start(t);
-      source.stop(t + 0.21);
+      if (typeof window.hkPlaySwipe === "function") window.hkPlaySwipe(dir);
+      else if (window.HKClickSound && window.HKClickSound.playSwipe) window.HKClickSound.playSwipe(dir);
     } catch (e) {}
   }
   /* Auto-fit: selector + full active card + Vorige/Volgende always fit above the bottom dock. */
@@ -1036,10 +1012,9 @@ window.HK_DICT = window.HK_PAGE;
     var n = state.cards.length;
     if (state.busy || n <= 1) return;
     stopHint();
-    whoosh();
+    whoosh(dir);
     var current = document.querySelector(".zia-card.is-active");
     if (!current) return;
-    if (fromSwipe === true && window.HKClickSound) window.HKClickSound.playSwipe();
     state.busy = true;
     var generation = deckGeneration;
     var exitX = dir < 0 ? -(current.offsetWidth + 30) : (current.offsetWidth + 30);
@@ -1183,7 +1158,7 @@ window.HK_DICT = window.HK_PAGE;
       dot.setAttribute("aria-label", item.name);
       dot.addEventListener("click", function () {
         if (state.busy || idx === state.index) return;
-        stopHint(); state.index = idx; placeCards();
+        stopHint(); whoosh(idx > state.index ? -1 : 1); state.index = idx; placeCards();
       });
       dots.appendChild(dot);
     });
@@ -1230,7 +1205,7 @@ window.HK_DICT = window.HK_PAGE;
   requestAnimationFrame(function () { playHint(); });
 })();
 </script>
-<script src="hk-click.js?v=3" defer></script>
+<script src="hk-click.js?v=4" defer></script>
 <script src="hk-excursion-booking.js?v=1" defer></script>
 </body>
 </html>
