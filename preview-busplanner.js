@@ -1124,8 +1124,74 @@
       }
       pill.setAttribute("data-map", href || "");
       if (s.type === "walk") li.appendChild(pill);
+      var exitItem = null;
+      if (s.type === "bus") {
+        var stopRows = t3.querySelectorAll(".tl-stop-row");
+        var boardRow = stopRows[0], exitRow = stopRows[1];
+        if (boardRow) li.appendChild(boardRow.querySelector(".tl-stop-link"));
+        if (exitRow) {
+          exitItem = document.createElement("li");
+          exitItem.className = "tl-step tl-exit";
+          var exitIcon = document.createElement("span");
+          exitIcon.className = "tl-ico tl-exit-ico";
+          exitIcon.setAttribute("aria-hidden", "true");
+          var exitText = document.createElement("div");
+          exitText.className = "tl-txt tl-exit-txt";
+          exitItem.appendChild(exitIcon);
+          exitItem.appendChild(exitText);
+          exitItem.appendChild(exitRow.querySelector(".tl-stop-link"));
+          var exitLine = document.createElement("p");
+          exitLine.className = "tl-sub";
+          exitLine.appendChild(exitRow);
+          exitText.appendChild(exitLine);
+          if (s.exit && /^pv-wave-/.test(s.exit.id || "")) {
+            Array.prototype.forEach.call(Array.prototype.slice.call(t3.children), function (child) {
+              if (child.textContent === "Vraag de chauffeur of je hier veilig kunt uitstappen.") {
+                var note = document.createElement("p");
+                note.className = "tl-sub";
+                note.textContent = child.textContent;
+                exitText.appendChild(note);
+                t3.removeChild(child);
+              }
+            });
+          }
+        }
+      }
       ol.appendChild(li);
+      if (exitItem) ol.appendChild(exitItem);
     });
+    if (ol.firstElementChild && j.steps.length) {
+      var firstStep = j.steps[0];
+      if (firstStep.type === "walk" && ol.firstElementChild.classList.contains("tl-walk")) {
+        var startIcon = ol.firstElementChild.querySelector(".tl-ico");
+        startIcon.classList.add("tl-start-ico");
+        startIcon.innerHTML = "";
+      }
+      var lastStep = j.steps[j.steps.length - 1];
+      var destination = routeContext && routeContext.dest;
+      if (!destination) destination = lastStep.type === "bus" ? lastStep.exit : (lastStep.to || lastStep.at);
+      var destinationName = state.to && state.to.name ? state.to.name : (destination && destination.name ? destination.name : "Bestemming");
+      var arrival = j.arrive || lastStep.end;
+      var endItem = document.createElement("li");
+      endItem.className = "tl-step tl-destination";
+      var endIcon = document.createElement("span");
+      endIcon.className = "tl-ico tl-destination-ico";
+      endIcon.setAttribute("aria-hidden", "true");
+      endIcon.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 2h2v2h11l-2.5 4L19 12H8v10H6V2z"/></svg>';
+      var endText = document.createElement("div");
+      endText.className = "tl-txt";
+      var endTime = document.createElement("p");
+      endTime.className = "tl-time";
+      endTime.textContent = (lastStep.local || lastStep.localEstimate ? "± " : "") + fmtTime(arrival);
+      var endName = document.createElement("p");
+      endName.className = "tl-main";
+      endName.textContent = "Bestemming: " + destinationName;
+      endText.appendChild(endTime);
+      endText.appendChild(endName);
+      endItem.appendChild(endIcon);
+      endItem.appendChild(endText);
+      ol.appendChild(endItem);
+    }
     return ol;
   }
 
