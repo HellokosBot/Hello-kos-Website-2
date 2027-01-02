@@ -1097,7 +1097,19 @@
         pill.setAttribute("href", directionsUrl(board, exit, "driving", false));
         pill.setAttribute("aria-label", "Busroute van " + (board ? board.name : "de opstaphalte") + " naar " + (exit ? exit.name : "de uitstaphalte") + " openen in " + (isIOS() ? "Apple Kaarten" : "Google Maps"));
       } else {
-        t2.textContent = fmtDuration(s.min) + " overstaptijd";
+        var walkedToTransfer = false;
+        for (var wi = idx - 1; wi >= 0 && j.steps[wi].type !== "bus"; wi--) {
+          if (j.steps[wi].type === "walk" && !j.steps[wi].atStop) walkedToTransfer = true;
+        }
+        var nextBus = null;
+        for (var nbi = idx + 1; nbi < j.steps.length; nbi++) {
+          if (j.steps[nbi].type === "bus") { nextBus = j.steps[nbi]; break; }
+        }
+        var nextBusName = nextBus && nextBus.label ? String(nextBus.label).trim() : "";
+        if (!nextBusName || nextBusName === "Bus") nextBusName = "de volgende bus";
+        else if (nextBusName.toUpperCase() === "KTEL") nextBusName = "de KTEL-bus";
+        li.classList.add(walkedToTransfer ? "tl-wait-after-walk" : "tl-same-stop");
+        t2.textContent = fmtDuration(s.min) + (walkedToTransfer ? " wachten op " : " overstappen op ") + nextBusName;
         t3.textContent = "Bij " + (s.at ? timelineStopName(s.at) : "de overstaphalte");
         pill.textContent = "Overstappen";
         var transferFrom = s.from, transferTo = s.at;
@@ -1155,7 +1167,7 @@
       if (s.type === "transfer") {
         var transferInfo = document.createElement("span");
         transferInfo.className = "pill tl-transfer-info";
-        transferInfo.textContent = "Overstap";
+        transferInfo.textContent = li.classList.contains("tl-wait-after-walk") ? "Wachten" : "Overstap";
         li.appendChild(transferInfo);
       }
       var exitItem = null;
