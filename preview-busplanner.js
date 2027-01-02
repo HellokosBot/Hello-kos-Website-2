@@ -1118,8 +1118,13 @@
         txt.appendChild(t2);
         txt.appendChild(t1);
         t1.className = "tl-sub tl-walk-time";
-      } else if (s.type === "transfer" || s.type === "walk") {
-        // Lopen en overstappen verbinden de plekken; ze zijn geen afzonderlijke plek.
+      } else if (s.type === "transfer") {
+        icon.className = "tl-ico tl-transfer-ico";
+        icon.setAttribute("aria-hidden", "true");
+        icon.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/></svg>';
+        txt.appendChild(t2);
+      } else if (s.type === "walk") {
+        // Lopen verbindt de plekken.
         li.removeChild(icon);
         txt.appendChild(t2);
         txt.appendChild(t3);
@@ -1143,6 +1148,12 @@
       }
       pill.setAttribute("data-map", href || "");
       if (s.type === "walk") li.appendChild(pill);
+      if (s.type === "transfer") {
+        var transferInfo = document.createElement("span");
+        transferInfo.className = "pill tl-transfer-info";
+        transferInfo.textContent = "Overstap";
+        li.appendChild(transferInfo);
+      }
       var exitItem = null;
       if (s.type === "bus") {
         var stopRows = t3.querySelectorAll(".tl-stop-row");
@@ -1253,6 +1264,29 @@
         startText.appendChild(startName);
         startItem.appendChild(startIcon);
         startItem.appendChild(startText);
+        var startPoint = origin;
+        if (!validPoint(startPoint) && state.from && validPoint(state.from)) startPoint = state.from;
+        if (!validPoint(startPoint) && state.from && state.from.id && E && E.place) startPoint = E.place(state.from.id);
+        if (!validPoint(startPoint)) startPoint = firstStep.from;
+        var startUrl;
+        if (validPoint(startPoint)) {
+          var startCoords = Number(startPoint.lat) + "," + Number(startPoint.lng);
+          startUrl = isIOS() ? "https://maps.apple.com/?ll=" + startCoords + "&q=" + encodeURIComponent(originName) :
+            "https://www.google.com/maps/search/?api=1&query=" + startCoords;
+        } else {
+          var startQuery = encodeURIComponent(originName + ", Kos, Greece");
+          startUrl = isIOS() ? "https://maps.apple.com/?q=" + startQuery :
+            "https://www.google.com/maps/search/?api=1&query=" + startQuery;
+        }
+        var startLink = endLink.cloneNode(true);
+        startLink.className = "pill tl-origin-link";
+        startLink.href = startUrl;
+        startLink.target = "_blank";
+        startLink.rel = "noopener";
+        startLink.setAttribute("data-map", startUrl);
+        startLink.setAttribute("aria-label", "Startpunt " + originName + " openen in " + (isIOS() ? "Apple Kaarten" : "Google Maps"));
+        startLink.lastChild.textContent = "Start";
+        startItem.appendChild(startLink);
         ol.insertBefore(startItem, ol.firstElementChild);
       }
 
@@ -1261,6 +1295,8 @@
         var next = items[index + 1], prev = items[index - 1];
         if (next) item.classList.add(item.classList.contains("tl-bus") ? "tl-out-bus" : "tl-out-walk");
         if (prev) item.classList.add(prev.classList.contains("tl-bus") ? "tl-in-bus" : "tl-in-walk");
+        if (next && (item.classList.contains("tl-walk") || next.classList.contains("tl-walk"))) item.classList.add("tl-out-walking");
+        if (prev && (prev.classList.contains("tl-walk") || item.classList.contains("tl-walk"))) item.classList.add("tl-in-walking");
       });
     }
     return ol;
