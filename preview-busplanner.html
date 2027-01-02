@@ -711,8 +711,6 @@ body.bp-lock { overflow: hidden; }
 }
 .sum-bottom { flex-wrap: wrap; row-gap: 7px; }
 .sum-when { flex: 1 1 190px; min-width: 0; }
-.bp-result-timecontrols { display: flex; align-items: center; justify-content: flex-end; gap: 7px; margin-left: auto; flex: 0 0 auto; }
-#timeFormatResult button { font-size: .75rem; padding: 5px 9px; min-height: 25px; }
 .time-chip, .tl-time { overflow-wrap: normal; }
 body.bp-12h .best-time { font-size: 1rem; white-space: normal; }
 body.bp-12h .best-time .bp-ampm { display: block; font-size: .72rem; line-height: 1.2; margin-top: 1px; }
@@ -755,9 +753,7 @@ body.bp-12h .best-price { padding-left: 6px; }
  gap: 7px 8px; align-items: center;
 }
 .sum-bottom .sum-when { grid-area: when; }
-.bp-result-timecontrols { display: contents; }
 .sum-bottom #editBtn { grid-area: edit; }
-.sum-bottom #timeFormatResult { grid-area: format; justify-self: start; }
 
 /* ---------- v8: vertrek of aankomst ---------- */
 .when-row { position: relative; }
@@ -893,9 +889,6 @@ body.bp-12h #resultScreen .best-time .bp-ampm { display: inline; font-size: 1rem
 #resultScreen .summary .edit-btn { grid-area: edit; align-self: center; min-height: 32px; padding: 3px 11px; font-size: .85rem; border: 1px solid #9fbedf; }
 #resultScreen .sum-bottom { grid-area: date; display: flex; flex-wrap: nowrap; justify-content: space-between; align-items: center; gap: 6px; margin: 0; padding: 0; }
 #resultScreen .sum-bottom .sum-when { flex: 1 1 auto; min-width: 0; font-size: .84rem; line-height: 1.3; }
-#resultScreen .sum-bottom .bp-result-timecontrols { display: contents; }
-#resultScreen .sum-bottom #timeFormatResult { flex: 0 0 auto; padding: 2px; }
-#resultScreen #timeFormatResult button { font-size: .74rem; min-height: 25px; padding: 2px 8px; line-height: 1.2; }
 
 #resultScreen .card { border-color: #cfe0f2; border-radius: 12px; margin: 0 0 8px; }
 #resultScreen .best { padding: 9px 11px; background: #fff; overflow: hidden; }
@@ -957,6 +950,24 @@ body.bp-12h #resultScreen .v15-times .times-last { order: 3; flex-basis: 100%; t
  #startScreen .bp-intro { margin-top: clamp(14px, 2.4dvh, 24px); font-size: clamp(.85rem, 3.6vw, .98rem); line-height: 1.4; }
 }
 .bp-waves { margin-top: 10px; }
+
+/* v17: aparte prijsbadge naast reistijd en overstappen. */
+#resultScreen .best > .best-row { grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); }
+#resultScreen .best { padding-top: 7px; }
+#resultScreen .best-meta { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-width: 0; margin-top: 4px; white-space: nowrap; font-size: .86rem; line-height: 1.2; }
+#resultScreen .best-details { flex: 0 0 auto; white-space: nowrap; }
+#resultScreen .best-fare { display: inline-flex; align-items: center; justify-content: center; gap: 4px; flex: 0 0 auto; margin-left: auto; box-sizing: border-box; padding: 2px 9px; border: 1.5px solid #0d47a1; border-radius: 999px; background: #e4effc; color: #082f6f; font-size: .88rem; font-weight: 800; line-height: 1.2; white-space: nowrap; }
+#resultScreen .best-fare svg { width: 15px; height: 15px; flex: 0 0 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#resultScreen .best-fare-label { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+@media (max-width: 375px) {
+ #resultScreen .best .best-meta { font-size: .79rem; }
+ #resultScreen .best-fare { font-size: .82rem; padding: 2px 7px; gap: 3px; }
+}
+
+/* v17: rustige kop zonder herhaalde tijdkeuze. */
+#resultScreen .summary { gap: 1px 8px; padding: 6px 12px 6px; }
+#resultScreen .summary .edit-btn { grid-area: auto; grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+#resultScreen .sum-bottom .sum-when { font-size: .84rem; }
 </style>
 </head>
 <body>
@@ -1116,7 +1127,6 @@ body.bp-12h #resultScreen .v15-times .times-last { order: 3; flex-basis: 100%; t
         <button type="button" class="edit-btn" id="editBtn">Wijzig</button>
         <div class="sum-bottom">
           <span class="sum-when"><svg class="bp-calendar" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg><span id="sumWhen"></span></span>
-          <span class="bp-result-timecontrols"><span class="bp-time-format" id="timeFormatResult" role="group" aria-label="Tijdweergave"><button type="button" data-time-format="24" aria-pressed="true" aria-label="24-uurs tijdweergave">24u</button><button type="button" data-time-format="12" aria-pressed="false" aria-label="12-uurs tijdweergave met AM en PM">AM·PM</button></span></span>
         </div>
       </section>
       <div id="resultBody"></div>
@@ -1190,8 +1200,8 @@ body.bp-12h #resultScreen .v15-times .times-last { order: 3; flex-basis: 100%; t
 <script>window.HK_BUS = window.HK_DICT;</script>
 <script src="home-dict.js?v=67"></script>
 <script>Object.keys(window.HK_BUS || {}).forEach(function (l) { window.HK_DICT[l] = Object.assign(window.HK_DICT[l] || {}, window.HK_BUS[l]); });</script>
-<script src="preview-busplanner-engine.js?v=16"></script>
-<script src="preview-busplanner.js?v=16"></script>
+<script src="preview-busplanner-engine.js?v=17"></script>
+<script src="preview-busplanner.js?v=17"></script>
 <script src="hello-kos-i18n.js?v=20261208a"></script>
 <script src="home.js?v=67"></script>
 <script src="hk-click.js?v=2" defer></script>
