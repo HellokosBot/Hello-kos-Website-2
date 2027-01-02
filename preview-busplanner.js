@@ -850,13 +850,165 @@
     return sec;
   }
 
+  function writeTimelineText(el, text) {
+    var parts = String(text).split(" ");
+    parts.forEach(function (part, i) {
+      if (i) el.appendChild(document.createTextNode(" "));
+      if (part.indexOf("-") > 0 && part.length <= 19) {
+        var word = document.createElement("b");
+        word.className = "tl-nowrap";
+        word.textContent = part;
+        el.appendChild(word);
+      } else el.appendChild(document.createTextNode(part));
+    });
+  }
   function stepSpan(text) {
     var span = document.createElement("span");
-    span.textContent = text;
+    writeTimelineText(span, text);
     return span;
   }
+  var TL_STOP_NAMES = [
+    [36.8913, 27.28779, "Kos-stad", "Kos-stad (KTEL-busstation)"],
+    [36.801237, 27.091297, "Luchthaven", "Luchthaven Kos (KTEL-bushalte)"],
+    [36.783663, 27.143016, "Kardamena", "Kardamena (KTEL-eindhalte)"],
+    [36.889437, 27.183312, "Tigaki", "Tigaki (KTEL-bushalte in het centrum)"],
+    [36.846113, 27.204109, "Zia", "Zia (KTEL-eindhalte)"],
+    [36.850437, 27.076437, "Mastichari", "Mastichari (KTEL-bushalte)"],
+    [36.807938, 27.095672, "Antimachia", "Antimachia (KTEL-bushalte bij de molen)"],
+    [36.845863, 27.159984, "Pyli", "Pyli (KTEL-bushalte)"],
+    [36.783838, 27.143203, "Kardamena", "Kardamena (Citybus-halte centrum)"],
+    [36.8811889, 27.3404101, "Psalidi", "Psalidi (stadsbushalte)"],
+    [36.8594905, 27.3524562, "Agios Fokas", "Agios Fokas (stadsbushalte)"],
+    [36.9092273, 27.2797512, "Lambi", "Lambi (stadsbushalte)"],
+    [36.8825518, 27.26984, "Platani", "Platani (stadsbushalte)"],
+    [36.8756656, 27.2571585, "Asklepion", "Asklepion (stadsbushalte)"],
+    [36.895314, 27.250698, "Pigadaki", "Pigadaki (stadsbushalte)"],
+    [36.890012, 27.241406, "Fokalia", "Fokalia (stadsbushalte)"],
+    [36.880937, 27.278861, "Ampavris", "Ampavris (stadsbushalte)"],
+  ];
+
+  function timelineStopName(p) {
+    if (!p) return "";
+    var name = p.name || "";
+    if (validPoint(p)) {
+      for (var i = 0; i < TL_STOP_NAMES.length; i++) {
+        var entry = TL_STOP_NAMES[i];
+        if (entry[2].toLowerCase() === name.toLowerCase() &&
+            Math.abs(Number(p.lat) - entry[0]) < 0.00002 &&
+            Math.abs(Number(p.lng) - entry[1]) < 0.00002) return entry[3];
+      }
+    }
+    return name;
+  }
+  function timelineDistance(a, b) {
+    if (!validPoint(a) || !validPoint(b)) return null;
+    var rad = Math.PI / 180;
+    var dlat = (Number(b.lat) - Number(a.lat)) * rad;
+    var dlng = (Number(b.lng) - Number(a.lng)) * rad;
+    var x = Math.sin(dlat / 2) * Math.sin(dlat / 2) +
+      Math.cos(Number(a.lat) * rad) * Math.cos(Number(b.lat) * rad) *
+      Math.sin(dlng / 2) * Math.sin(dlng / 2);
+    return 6371000 * 2 * Math.atan2(Math.sqrt(x), Math.sqrt(Math.max(0, 1 - x)));
+  }
+  function timelineSeparate(a, b) {
+    var d = timelineDistance(a, b);
+    return d != null && d >= 1;
+  }
+  function timelineClock(t, delta) {
+    var m = /^(\d{1,2}):(\d{2})$/.exec(String(t || ""));
+    if (!m) return t;
+    var n = ((Number(m[1]) * 60 + Number(m[2]) + delta) % 1440 + 1440) % 1440;
+    return pad(Math.floor(n / 60)) + ":" + pad(n % 60);
+  }
+  function completeTimeline(j, ctx) {
+    if (!ctx || !j.steps.some(function (s) { return s.type === "bus"; })) return j;
+    var list = j.steps.map(function (s) { return Object.assign({}, s); });
+    function makeWalk(a, b, role, time, before) {
+      var d = timelineDistance(a, b) || 0;
+      var mins = Math.max(1, Math.round(d * 1.3 / 80));
+      return { type: "walk", role: role, transfer: role === "transfer", from: a, to: b,
+        start: before ? timelineClock(time, -mins) : time,
+        end: before ? time : timelineClock(time, mins),
+        min: mins, meters: Math.round(d * 1.3), atStop: false };
+    }
+    var firstBus = list.findIndex(function (s) { return s.type === "bus"; });
+    if (firstBus === 0 && timelineSeparate(ctx.origin, list[0].board)) {
+      list.unshift(makeWalk(ctx.origin, list[0].board, "start", list[0].start, true));
+    }
+    for (var i = 0; i < list.length; i++) {
+      var s = list[i];
+      if (s.type === "walk") {
+        var a = i === 0 && validPoint(ctx.origin) ? ctx.origin : s.from;
+        var b = i === list.length - 1 && validPoint(ctx.dest) ? ctx.dest : s.to;
+        if (s.atStop && timelineSeparate(a, b)) {
+          var d = timelineDistance(a, b);
+          s.atStop = false;
+          s.min = Math.max(1, Math.round(d * 1.3 / 80));
+          s.meters = Math.round(d * 1.3);
+        }
+      }
+    }
+    var out = [], previousBus = null, walked = false;
+    list.forEach(function (s) {
+      if (s.type === "bus") {
+        if (previousBus && !walked && timelineSeparate(previousBus.exit, s.board)) {
+          out.push(makeWalk(previousBus.exit, s.board, "transfer", previousBus.end, false));
+        }
+        previousBus = s;
+        walked = false;
+      } else if (s.type === "walk") walked = true;
+      out.push(s);
+    });
+    if (out.length && out[out.length - 1].type === "bus") {
+      var last = out[out.length - 1];
+      if (timelineSeparate(last.exit, ctx.dest)) out.push(makeWalk(last.exit, ctx.dest, "end", last.end, false));
+    }
+    return Object.assign({}, j, { steps: out });
+  }
+  function stopLocationRow(label, point, bus) {
+    var originalName = point && point.name ? point.name : "bushalte";
+    var name = timelineStopName(point) || originalName;
+    var location = point;
+    if (!validPoint(location) && point && point.id && E && E.place) {
+      var known = E.place(point.id);
+      if (validPoint(known)) location = known;
+    }
+    var url;
+    if (validPoint(location)) {
+      var coords = Number(location.lat) + "," + Number(location.lng);
+      url = isIOS() ? "https://maps.apple.com/?ll=" + coords + "&q=" + encodeURIComponent(name) :
+        "https://www.google.com/maps/search/?api=1&query=" + coords;
+    } else {
+      var query = encodeURIComponent(name + ", Kos, Greece");
+      url = isIOS() ? "https://maps.apple.com/?q=" + query :
+        "https://www.google.com/maps/search/?api=1&query=" + query;
+    }
+    var row = document.createElement("span");
+    row.className = "tl-stop-row";
+    var text = document.createElement("span");
+    text.className = "tl-stop-name";
+    writeTimelineText(text, label + ": " + (point ? name : ""));
+    var a = document.createElement("a");
+    a.className = "pill tl-stop-link";
+    a.href = url;
+    a.target = "_blank";
+    a.rel = "noopener";
+    a.setAttribute("data-map", url);
+    a.setAttribute("aria-label", "Locatie van halte " + name + " openen in " + (isIOS() ? "Apple Kaarten" : "Google Maps"));
+    var pin = document.createElement("span");
+    pin.className = "tl-stop-pin";
+    pin.setAttribute("aria-hidden", "true");
+    pin.textContent = "📍";
+    a.appendChild(pin);
+    a.appendChild(document.createTextNode("Halte"));
+    row.appendChild(text);
+    row.appendChild(a);
+    return row;
+  }
+
   function timeline(j) {
     var routeContext = state.result;
+    j = completeTimeline(j, routeContext);
     var ol = document.createElement("ol");
     ol.className = "tl";
     j.steps.forEach(function (s, idx) {
@@ -916,13 +1068,27 @@
           for (var ni = idx + 1; ni < j.steps.length; ni++) if (j.steps[ni].type === "bus") { walkTo = j.steps[ni].board; break; }
         }
         pill.setAttribute("href", walkUrl(walkTo, walkFrom, idx === 0 && !!(state.from && state.from.geo)));
+        if (!s.atStop) {
+          var walkingStart = walkFrom || s.from, walkingEnd = walkTo || s.to;
+          var startLabel = walkingStart && walkingStart.name ? (s.role === "start" || s.role === "direct" ? walkingStart.name : timelineStopName(walkingStart)) : fromName;
+          var endLabel = walkingEnd && walkingEnd.name ? (s.role === "end" || s.role === "direct" ? walkingEnd.name : timelineStopName(walkingEnd)) : toName;
+          if (s.role === "end" || s.role === "transfer") startLabel = stopName(startLabel);
+          if (s.role !== "end" && s.role !== "direct") endLabel = stopName(endLabel);
+          if (s.role === "end" || s.role === "transfer") {
+            if (startLabel.indexOf("bushalte ") === 0 && /KTEL|Citybus|stadsbus/i.test(startLabel)) startLabel = startLabel.slice(9);
+          }
+          if (s.role !== "end" && s.role !== "direct") {
+            if (endLabel.indexOf("bushalte ") === 0 && /KTEL|Citybus|stadsbus/i.test(endLabel)) endLabel = endLabel.slice(9);
+          }
+          t3.textContent = "";
+          if (startLabel) t3.appendChild(stepSpan("Van " + startLabel));
+          t3.appendChild(stepSpan((startLabel ? "naar " : "Naar ") + (endLabel || "je bestemming")));
+        }
         pill.setAttribute("aria-label", "Looproute naar " + (toName || "bestemming") + " openen in " + (isIOS() ? "Apple Kaarten" : "Google Maps"));
       } else if (s.type === "bus") {
         t2.textContent = s.label + (s.dir ? " richting " + s.dir : "");
-        var boardText = "Instappen: " + (s.board ? s.board.name : "");
-        var exitText = s.exit ? "Uitstappen: " + s.exit.name : "";
-        t3.appendChild(stepSpan(boardText));
-        if (exitText) t3.appendChild(stepSpan(exitText));
+        t3.appendChild(stopLocationRow("Instappen", s.board, s));
+        if (s.exit) t3.appendChild(stopLocationRow("Uitstappen", s.exit, s));
         if (s.board && /^pv-wave-/.test(s.board.id || "")) t3.appendChild(stepSpan("Wacht op een veilige plek en zwaai naar de bus."));
         if (s.exit && /^pv-wave-/.test(s.exit.id || "")) t3.appendChild(stepSpan("Vraag de chauffeur of je hier veilig kunt uitstappen."));
         var board = s.board, exit = s.exit;
@@ -932,7 +1098,7 @@
         pill.setAttribute("aria-label", "Busroute van " + (board ? board.name : "de opstaphalte") + " naar " + (exit ? exit.name : "de uitstaphalte") + " openen in " + (isIOS() ? "Apple Kaarten" : "Google Maps"));
       } else {
         t2.textContent = fmtDuration(s.min) + " overstaptijd";
-        t3.textContent = "Bij " + (s.at ? s.at.name : "de overstaphalte");
+        t3.textContent = "Bij " + (s.at ? timelineStopName(s.at) : "de overstaphalte");
         pill.textContent = "Overstappen";
         var transferFrom = s.from, transferTo = s.at;
         for (var ti = idx - 1; ti >= 0; ti--) if (j.steps[ti].type === "bus") { if (!validPoint(transferFrom)) transferFrom = j.steps[ti].exit; break; }
