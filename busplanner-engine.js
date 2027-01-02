@@ -4487,7 +4487,7 @@
     state: function () { return { activeLines: activeLineKeys(), stopsOn: !!(mapUi && mapUi.stopsOn), hotelsOn: !!(mapUi && mapUi.hotelsOn), sightsOn: !!(mapUi && mapUi.sightsOn) }; }
   };
 
-  /* ---- Preview-API voor preview-busplanner.html (gebruikt de bestaande rekenlogica) ---- */
+  /* ---- API voor busplanner.html (gebruikt de bestaande rekenlogica) ---- */
   function pvDirEnd(hop) {
     if (hop.kind === "city" && hop.dir && hop.dir.stops && hop.dir.stops.length) {
       var e = place(hop.dir.stops[hop.dir.stops.length - 1]);
