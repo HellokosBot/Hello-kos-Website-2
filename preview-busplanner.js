@@ -1107,17 +1107,16 @@
         pill.setAttribute("aria-label", "Looproute voor de overstap van " + (transferFrom ? transferFrom.name : "de aankomsthalte") + " naar " + (transferTo ? transferTo.name : "de volgende opstaphalte") + " openen in " + (isIOS() ? "Apple Kaarten" : "Google Maps"));
       }
       if (s.type === "walk" && !s.atStop) {
-        li.removeChild(icon);
-        var inlineWalk = document.createElement("span");
-        inlineWalk.className = "tl-walk-inline";
-        inlineWalk.setAttribute("aria-hidden", "true");
-        inlineWalk.innerHTML = ICON.walk;
-        t2.insertBefore(inlineWalk, t2.firstChild);
+        icon.className = "tl-ico tl-walk-ico";
+        icon.setAttribute("aria-hidden", "true");
         t3.textContent = "";
-        txt.removeChild(t1);
         txt.appendChild(t2);
-        txt.appendChild(t1);
-        t1.className = "tl-sub tl-walk-time";
+        if (idx === 0) {
+          var initialName = state.from && state.from.name ? state.from.name : (startLabel || "je vertrekpunt");
+          var initialTarget = endLabel || (s.role === "direct" ? "je bestemming" : "de bushalte");
+          writeTimelineText(t3, "Vanaf " + initialName + " naar " + initialTarget);
+          txt.appendChild(t3);
+        }
       } else if (s.type === "transfer") {
         icon.className = "tl-ico tl-transfer-ico";
         icon.setAttribute("aria-hidden", "true");
@@ -1242,53 +1241,6 @@
       endItem.appendChild(endText);
       endItem.appendChild(endLink);
       ol.appendChild(endItem);
-
-      var firstStep = j.steps[0];
-      if (firstStep.type === "walk" && ol.firstElementChild.classList.contains("tl-walk")) {
-        var origin = routeContext && routeContext.origin ? routeContext.origin : firstStep.from;
-        var originName = state.from && state.from.name ? state.from.name : (origin && origin.name ? origin.name : "Vertrekpunt");
-        var startItem = document.createElement("li");
-        startItem.className = "tl-step tl-origin";
-        var startIcon = document.createElement("span");
-        startIcon.className = "tl-ico tl-origin-ico";
-        startIcon.setAttribute("aria-hidden", "true");
-        var startText = document.createElement("div");
-        startText.className = "tl-txt";
-        var startTime = document.createElement("p");
-        startTime.className = "tl-time";
-        startTime.textContent = (firstStep.local || firstStep.localEstimate ? "± " : "") + fmtTime(firstStep.start);
-        var startName = document.createElement("p");
-        startName.className = "tl-main";
-        startName.textContent = originName;
-        startText.appendChild(startTime);
-        startText.appendChild(startName);
-        startItem.appendChild(startIcon);
-        startItem.appendChild(startText);
-        var startPoint = origin;
-        if (!validPoint(startPoint) && state.from && validPoint(state.from)) startPoint = state.from;
-        if (!validPoint(startPoint) && state.from && state.from.id && E && E.place) startPoint = E.place(state.from.id);
-        if (!validPoint(startPoint)) startPoint = firstStep.from;
-        var startUrl;
-        if (validPoint(startPoint)) {
-          var startCoords = Number(startPoint.lat) + "," + Number(startPoint.lng);
-          startUrl = isIOS() ? "https://maps.apple.com/?ll=" + startCoords + "&q=" + encodeURIComponent(originName) :
-            "https://www.google.com/maps/search/?api=1&query=" + startCoords;
-        } else {
-          var startQuery = encodeURIComponent(originName + ", Kos, Greece");
-          startUrl = isIOS() ? "https://maps.apple.com/?q=" + startQuery :
-            "https://www.google.com/maps/search/?api=1&query=" + startQuery;
-        }
-        var startLink = endLink.cloneNode(true);
-        startLink.className = "pill tl-origin-link";
-        startLink.href = startUrl;
-        startLink.target = "_blank";
-        startLink.rel = "noopener";
-        startLink.setAttribute("data-map", startUrl);
-        startLink.setAttribute("aria-label", "Startpunt " + originName + " openen in " + (isIOS() ? "Apple Kaarten" : "Google Maps"));
-        startLink.lastChild.textContent = "Start";
-        startItem.appendChild(startLink);
-        ol.insertBefore(startItem, ol.firstElementChild);
-      }
 
       var items = Array.prototype.slice.call(ol.children);
       items.forEach(function (item, index) {
