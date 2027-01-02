@@ -1161,12 +1161,6 @@
       if (exitItem) ol.appendChild(exitItem);
     });
     if (ol.firstElementChild && j.steps.length) {
-      var firstStep = j.steps[0];
-      if (firstStep.type === "walk" && ol.firstElementChild.classList.contains("tl-walk")) {
-        var startIcon = ol.firstElementChild.querySelector(".tl-ico");
-        startIcon.classList.add("tl-start-ico");
-        startIcon.innerHTML = "";
-      }
       var lastStep = j.steps[j.steps.length - 1];
       var destination = routeContext && routeContext.dest;
       if (!destination) destination = lastStep.type === "bus" ? lastStep.exit : (lastStep.to || lastStep.at);
@@ -1188,8 +1182,35 @@
       endName.textContent = "Bestemming: " + destinationName;
       endText.appendChild(endTime);
       endText.appendChild(endName);
+      var endPoint = destination;
+      if (!validPoint(endPoint) && state.to && state.to.geo && validPoint({ lat: state.to.lat, lng: state.to.lng })) endPoint = state.to;
+      if (!validPoint(endPoint) && state.to && state.to.id && E && E.place) endPoint = E.place(state.to.id);
+      var endUrl;
+      if (validPoint(endPoint)) {
+        var endCoords = Number(endPoint.lat) + "," + Number(endPoint.lng);
+        endUrl = isIOS() ? "https://maps.apple.com/?ll=" + endCoords + "&q=" + encodeURIComponent(destinationName) :
+          "https://www.google.com/maps/search/?api=1&query=" + endCoords;
+      } else {
+        var endQuery = encodeURIComponent(destinationName + ", Kos, Greece");
+        endUrl = isIOS() ? "https://maps.apple.com/?q=" + endQuery :
+          "https://www.google.com/maps/search/?api=1&query=" + endQuery;
+      }
+      var endLink = document.createElement("a");
+      endLink.className = "pill tl-destination-link";
+      endLink.href = endUrl;
+      endLink.target = "_blank";
+      endLink.rel = "noopener";
+      endLink.setAttribute("data-map", endUrl);
+      endLink.setAttribute("aria-label", "Locatie van " + destinationName + " openen in " + (isIOS() ? "Apple Kaarten" : "Google Maps"));
+      var endPin = document.createElement("span");
+      endPin.className = "tl-destination-pin";
+      endPin.setAttribute("aria-hidden", "true");
+      endPin.textContent = "📍";
+      endLink.appendChild(endPin);
+      endLink.appendChild(document.createTextNode("Locatie"));
       endItem.appendChild(endIcon);
       endItem.appendChild(endText);
+      endItem.appendChild(endLink);
       ol.appendChild(endItem);
     }
     return ol;
