@@ -729,14 +729,14 @@
     }
     var row = document.createElement("div");
     row.className = "best-row";
-    var meta = [(Number(j.duration) >= 60 ? "" : "± ") + fmtDuration(j.duration), j.transfers ? j.transfers + (j.transfers === 1 ? " overstap" : " overstappen") : "Rechtstreeks"];
+    var meta = [(Number(j.duration) >= 60 ? "" : "± ") + fmtDuration(j.duration), j.transfers ? j.transfers + "× overstappen" : "Rechtstreeks"];
     var fare = totalFare(j);
-    if (fare) meta.push(fare + " p.p.");
+    var fareHtml = fare ? '<span class="best-fare"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4V6z"/><path d="M15 9v1m0 4v1"/></svg><span class="best-fare-label">Prijs: </span>' + esc(fare + " p.p.") + '</span>' : "";
     row.innerHTML =
       '<div class="best-col"><span class="best-lbl">Vertrek</span><strong class="best-time">' + bestTimeHtml(j.depart) + '</strong></div>' +
       '<div class="best-mid" aria-hidden="true">→</div>' +
       '<div class="best-col"><span class="best-lbl">Aankomst</span><strong class="best-time">' + bestTimeHtml(j.arrive) + '</strong></div>' +
-      '<div class="best-meta">' + esc(meta.join(" · ")) + '</div>';
+      '<div class="best-meta"><span class="best-details">' + esc(meta.join(" · ")) + '</span>' + fareHtml + '</div>';
     sec.appendChild(row);
     return sec;
   }
